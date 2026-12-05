@@ -30,7 +30,15 @@ class CopyrightTests(unittest.TestCase):
         self.assertEqual(game[0x0ffe],0)
         self.assertEqual(sum(game[0x24c1:0x25c1])&255,sum(base[0x24c1:0x25c1])&255)
         self.assertEqual(game[0x0500:0x0700],base[0x0500:0x0700])
-        self.assertEqual(game[0x4000:],base[0x4000:])
+        # Nova fire v1 changes only the reconstructed firing span plus the
+        # address of a discarded load used to retain the full native sum.
+        allowed.update(range(0x2bb3,0x2d1a))
+        allowed.update((0x5fb0,0x5fb1))
+        self.assertEqual(game[0x4000:0x5fb0],base[0x4000:0x5fb0])
+        self.assertEqual(game[0x5fb2:],base[0x5fb2:])
+        self.assertEqual(game[0x2c37:0x2c55],base[0x2c37:0x2c55])
+        self.assertEqual(game[0x5faf],0x3a)
+        self.assertEqual(game[0x5fb1:0x5fb4],bytes.fromhex('003e5a'))
         self.assertTrue({i for i,(a,b) in enumerate(zip(base,game))if a!=b}<=allowed)
         self.assertEqual((game[0]+sum(game))&255,0)
         xor=0

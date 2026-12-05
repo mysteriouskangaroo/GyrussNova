@@ -24,7 +24,9 @@ try {
         $arguments = @($project, 'Gyruss', '-import', $image, '-overwrite', '-processor', $language, '-scriptPath', (Join-Path $ProjectRoot 'tools/ghidra_scripts'))
         if ($cpu -eq 'main') { $arguments += @('-preScript','SeedGyruss.java') }
         else { $arguments += @('-loader','BinaryLoader','-loader-baseAddr','0xe000','-noanalysis','-postScript','SeedGyrussKonami1.java',(Join-Path $build 'konami1-decode.txt')) }
-        $arguments += @('-postScript','AnnotateGyrussGameplay.java',(Join-Path $ProjectRoot 'tools/analysis-labels.tsv'),$cpu,'-postScript','ExportGyruss.java',$listing,'-analysisTimeoutPerFile','120','-log',(Join-Path $build "ghidra-$cpu.log"),'-scriptlog',(Join-Path $build "ghidra-$cpu-scripts.log"))
+        $arguments += @('-postScript','AnnotateGyrussGameplay.java',(Join-Path $ProjectRoot 'tools/analysis-labels.tsv'),$cpu)
+        $arguments += @('-postScript','AnnotateGyrussGameplay.java',(Join-Path $ProjectRoot "tools/analysis-labels-$Tree.tsv"),$cpu)
+        $arguments += @('-postScript','ExportGyruss.java',$listing,'-analysisTimeoutPerFile','120','-log',(Join-Path $build "ghidra-$cpu.log"),'-scriptlog',(Join-Path $build "ghidra-$cpu-scripts.log"))
         & $headless @arguments
         if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $listing)) { throw "Ghidra import failed: $cpu" }
         if (Select-String -LiteralPath $log -Pattern 'REPORT SCRIPT ERROR:|Error running script|Failed to compile|ERROR.*\.java' -Quiet) { throw "Ghidra script failed: inspect $log" }

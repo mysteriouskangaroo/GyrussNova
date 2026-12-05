@@ -377,30 +377,236 @@ READ_ENEMY_ROUTE_STEP:
     DB $7E,$00,$32,$04,$99,$32,$0C,$99,$FD,$7E,$03,$C6,$03,$32,$07,$99 ; $2B75
     DB $D6,$06,$32,$0F,$99,$AF,$32,$F1,$92,$3D,$32,$F0,$92,$C3,$62,$5D ; $2B85
     DB $C9,$3A,$AE,$91,$A7,$C2,$A8,$2B,$DD,$7E,$09,$FE,$28,$DA,$B2,$5C ; $2B95
-    DB $C3,$45,$5D,$3A,$0D,$96,$CB,$47,$C2,$45,$5D,$C3,$B2,$5C,$3A,$00 ; $2BA5
-    DB $94,$E6,$0F,$47,$DD,$7E,$0F,$E6,$0F,$B8,$C0,$3A,$9E,$93,$A7,$C8 ; $2BB5
-    DB $3A,$00,$90,$3C,$C0,$3A,$AE,$91,$A7,$C0,$3A,$BE,$90,$A7,$C0,$3A ; $2BC5
-    DB $AE,$92,$47,$87,$3C,$4F,$3A,$3C,$94,$E6,$0F,$FE,$0F,$20,$05,$3A ; $2BD5
-    DB $0D,$90,$18,$03,$3A,$01,$90,$FD,$96,$03,$80,$B9,$D0,$3A,$1E,$91 ; $2BE5
-    DB $47,$3A,$44,$94,$87,$D6,$06,$ED,$44,$80,$FD,$7E,$00,$B8,$D8,$3A ; $2BF5
-    DB $8E,$90,$A7,$C8,$47,$3A,$05,$96,$FE,$21,$38,$0C,$D6,$24,$ED,$44 ; $2C05
-    DB $87,$C6,$02,$4F,$90,$30,$01,$41,$78,$21,$30,$93,$11,$10,$00,$D9 ; $2C15
-    DB $21,$18,$99,$11,$04,$00,$47,$D9,$7E,$A7,$28,$24,$19,$D9,$19,$10 ; $2C25
-    DB $F6,$C9,$0E,$6E,$1E,$1A,$6A,$38,$06,$96,$03,$03,$00,$00,$46,$00 ; $2C35
-    DB $00,$0E,$6E,$1E,$1A,$6A,$38,$06,$96,$03,$03,$70,$01,$46,$00,$00 ; $2C45
-    DB $FD,$46,$03,$DD,$4E,$02,$FD,$56,$00,$DD,$5E,$03,$DD,$E5,$FD,$E5 ; $2C55
-    DB $E5,$DD,$E1,$D9,$E5,$FD,$E1,$D9,$FD,$70,$03,$DD,$71,$02,$FD,$72 ; $2C65
-    DB $00,$DD,$73,$03,$3A,$0A,$96,$87,$21,$74,$44,$CF,$DD,$77,$08,$23 ; $2C75
-    DB $7E,$DD,$77,$07,$FD,$7E,$00,$26,$28,$94,$67,$DD,$6E,$03,$54,$5D ; $2C85
-    DB $CB,$3A,$CB,$1B,$CB,$3A,$CB,$1B,$A7,$ED,$52,$3A,$3C,$94,$E6,$0F ; $2C95
-    DB $FE,$0F,$20,$05,$3A,$0D,$90,$18,$03,$3A,$01,$90,$47,$FD,$96,$03 ; $2CA5
-    DB $C6,$03,$FE,$07,$38,$59,$78,$06,$01,$FD,$56,$03,$1E,$00,$92,$FE ; $2CB5
-    DB $80,$38,$04,$ED,$44,$06,$FF,$DD,$70,$04,$57,$AF,$ED,$52,$3C,$30 ; $2CC5
-    DB $FB,$DD,$77,$05,$DD,$77,$09,$29,$29,$29,$29,$AF,$ED,$52,$3C,$30 ; $2CD5
-    DB $FB,$DD,$77,$06,$DD,$77,$0A,$3A,$5E,$90,$47,$3A,$44,$94,$87,$D6 ; $2CE5
-    DB $06,$ED,$44,$80,$32,$BE,$90,$DD,$36,$00,$FF,$DD,$36,$01,$C0,$CD ; $2CF5
-    DB $55,$31,$FD,$E1,$DD,$E1,$FD,$7E,$00,$FE,$90,$DA,$AC,$5C,$C9,$DD ; $2D05
-    DB $36,$05,$00,$18,$E2,$3A,$00,$94,$E6,$07,$47,$DD,$7E,$0F,$E6,$07 ; $2D15
+    DB $C3,$45,$5D,$3A,$0D,$96,$CB,$47,$C2,$45,$5D,$C3,$B2,$5C ; $2BA5
+; Nova enemy fire v3. Same entry/end and embedded parameter records as original.
+; 5 eligible phases per64 versus4:25% more opportunities, not guaranteed shots.
+; Widen the existing cone by floor(width/4); keep native cooldown/window/pool caps.
+; C caches the target until acceptance. AF-prime is scratch inside saved NMI state;
+; no live AF-prime flow crosses callers into this routine (renderer4E77 owns its own).
+; Bullet fields+01/+02 have no consumers in2190,39B1,5921/5B79; omit those dead writes.
+; No ROM/RAM allocation. See docs/ENEMY_FIREPOWER.md for liveness and timing limits.
+NOVA_TRY_ENEMY_SHOT:
+    LD A,($9400)
+    LD B,A
+    AND $30
+    LD C,$0F
+    JR NZ,NOVA_PHASE_MASK_READY
+    LD C,$0B
+NOVA_PHASE_MASK_READY:
+    LD A,(IX+$0F)
+    XOR B
+    AND C
+    RET NZ
+    LD A,($939E)
+    AND A
+    RET Z
+    LD A,($9000)
+    INC A
+    RET NZ
+    LD A,($91AE)
+    AND A
+    RET NZ
+    LD A,($90BE)
+    AND A
+    RET NZ
+    LD A,($92AE)
+    LD B,A
+    SRL A
+    SRL A
+    ADD A,B
+    LD B,A
+    ADD A,A
+    INC A
+    LD D,A
+NOVA_TARGET_CURRENT:
+    LD A,($9001)
+    LD C,A
+    ; Share three aim lanes around the current player position, not movement lead.
+    ; Actor phase&3 assigns left/centre/right/centre. One angle unit=360/256deg;
+    ; signed offsets -21/0/+21/0 are about29.53deg either side, with half centred.
+    LD A,(IX+$0F)
+    AND 3
+    DEC A
+    CP 2
+    JR NZ,NOVA_SPREAD_LANE
+    XOR A
+NOVA_SPREAD_LANE:
+    LD E,A
+    ADD A,A
+    ADD A,A
+    ADD A,E
+    ADD A,A
+    ADD A,A
+    ADD A,E
+    ADD A,C
+    LD C,A
+NOVA_TARGET_READY:
+    SUB (IY+3)
+    ADD A,B
+    CP D
+    RET NC
+    LD HL,$911E
+    LD A,(IY+0)
+    CP (HL)
+    RET C
+    LD A,($908E)
+    AND A
+    RET Z
+    LD B,A
+    LD A,($9605)
+    ; For populations0..32,74-2*n>=10: min with native N<=8 is unchanged.
+    ; For33..255 this is the identical original population formula. No new slots.
+    CPL
+    ADD A,A
+    ADD A,76
+    CP B
+    JR NC,NOVA_SLOT_LIMIT_READY
+    LD B,A
+NOVA_SLOT_LIMIT_READY:
+    LD A,B
+    LD HL,$9330
+    LD DE,$0010
+    EXX
+    LD HL,$9918
+    LD DE,$0004
+    LD B,A
+NOVA_SCAN_SLOT:
+    EXX
+    LD A,(HL)
+    AND A
+    JR Z,NOVA_INIT_SHOT
+    ADD HL,DE
+    EXX
+    ADD HL,DE
+    DJNZ NOVA_SCAN_SLOT
+    RET
+    ASSERT $ == $2C37
+    DB $0E,$6E,$1E,$1A,$6A,$38,$06,$96,$03,$03,$00,$00,$46,$00,$00
+    DB $0E,$6E,$1E,$1A,$6A,$38,$06,$96,$03,$03,$70,$01,$46,$00,$00
+    ASSERT $ == $2C55
+NOVA_INIT_SHOT:
+; Only successful allocations use AF-prime. Player target is sampled once.
+    LD A,C
+    EX AF,AF'
+    LD B,(IY+3)
+    LD D,(IY+0)
+    LD E,(IX+3)
+    PUSH IX
+    PUSH IY
+    PUSH HL
+    POP IX
+    EXX
+    PUSH HL
+    POP IY
+    EXX
+; Preserve native position/fraction and all consumed projectile fields.
+    LD (IY+3),B
+    LD (IY+0),D
+    LD (IX+3),E
+    LD A,($960A)
+    ADD A,A
+    LD HL,$4474
+    RST $08
+    LD E,A
+    INC HL
+    LD D,(HL)
+    ; Native velocity is FE00..FE67. Threshold169-floor(low/3) bounds
+    ; doubled-refresh jitter within33% of the native inward speed.
+    ; Mix the enemy angle (B) to avoid refresh-only speed correlations.
+    ; At most35 limit-loop iterations,12 samples. No new state or table.
+    LD A,E
+    LD C,169
+NOVA_SPEED_LIMIT:
+    SUB 3
+    JR C,NOVA_SPEED_LIMIT_READY
+    DEC C
+    JR NOVA_SPEED_LIMIT
+NOVA_SPEED_LIMIT_READY:
+NOVA_SPEED_SAMPLE:
+    LD A,R
+    XOR B
+    ADD A,A
+    CP C
+    JR NC,NOVA_SPEED_SAMPLE
+    LD C,A
+    LD A,E
+    SUB C
+    LD (IX+8),A
+    LD A,D
+    SBC A,0
+    LD (IX+7),A
+    LD A,(IY+0)
+    LD H,$28
+    SUB H
+    LD H,A
+    LD L,(IX+3)
+    LD D,H
+    LD E,L
+    SRL D
+    RR E
+    SRL D
+    RR E
+    AND A
+    SBC HL,DE
+    EX AF,AF'
+NOVA_TARGET_FOR_TRAJECTORY:
+    LD B,A
+    SUB (IY+3)
+    ADD A,3
+    CP 7
+    JR C,NOVA_STRAIGHT_SHOT
+    LD A,B
+    LD B,1
+    LD D,(IY+3)
+    LD E,0
+    SUB D
+    CP $80
+    JR C,NOVA_TURN_READY
+    NEG
+    LD B,$FF
+NOVA_TURN_READY:
+    LD (IX+4),B
+    LD D,A
+    XOR A
+NOVA_DIVIDE_ANGLE:
+    SBC HL,DE
+    INC A
+    JR NC,NOVA_DIVIDE_ANGLE
+    LD (IX+5),A
+    LD (IX+9),A
+    ADD HL,HL
+    ADD HL,HL
+    ADD HL,HL
+    ADD HL,HL
+    XOR A
+NOVA_DIVIDE_FRACTION:
+    SBC HL,DE
+    INC A
+    JR NC,NOVA_DIVIDE_FRACTION
+    LD (IX+6),A
+    LD (IX+10),A
+    LD A,($905E)
+    LD B,A
+    LD A,($9444)
+    ADD A,A
+    SUB 6
+    NEG
+    ADD A,B
+    LD ($90BE),A
+NOVA_ACTIVATE_SHOT:
+    LD (IX+0),$FF
+    CALL $3155
+    POP IY
+    POP IX
+    LD A,(IY+0)
+    CP $90
+    JP C,$5CAC
+    RET
+NOVA_STRAIGHT_SHOT:
+    LD (IX+5),0
+    JR NOVA_ACTIVATE_SHOT
+    ASSERT $ == $2D1A
+    DB $3A,$00,$94,$E6,$07,$47,$DD,$7E,$0F,$E6,$07 ; $2D1A
     DB $B8,$C0,$FD,$7E,$03,$C6,$08,$07,$07,$4F,$E6,$03,$21,$1F,$32,$CF ; $2D25
     DB $FD,$77,$02,$FD,$7E,$00,$07,$07,$07,$E6,$07,$21,$0D,$32,$D7,$79 ; $2D35
     DB $07,$07,$E6,$07,$EB,$CF,$FD,$77,$01,$C9,$20,$28,$00,$11,$10,$16 ; $2D45

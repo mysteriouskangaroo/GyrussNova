@@ -1,0 +1,157 @@
+# Gyruss game rules: difficulty and enemy shooting
+
+Initial analysis, 2026-12-04. Target: Konami's 1983 `gyruss` parent.
+These are static findings from the source-built canonical main-Z80 program
+and its Ghidra listing, cross-checked with the pinned MAME driver. Relevant
+findings describe the canonical program. The current variation changes are
+documented separately in [enemy firepower](docs/ENEMY_FIREPOWER.md). This is a
+starting rules document, not a complete gameplay specification or a measured
+comparison of all eight settings. Addresses and byte constants are hexadecimal;
+level numbers, table counts and durations below are decimal.
+
+## What difficulty changes
+
+Difficulty does more than increase bullet count. It changes the firing-window
+schedule and a shared inter-shot cooldown. Levels 5-8 also select the next
+entry in a progression table, which can change the available bullet slots,
+firing cone and formation-attack parameters. Individual notches within 1-4 or
+5-8 do not directly add another bullet slot.
+
+The targeting method is shared across settings: enemies can aim at the ship's
+current angular position or a fixed angle ahead of sustained movement. Once
+launched, the normal enemy bullet follows stored movement parameters; it does
+not keep reading the player's position to home in.
+
+## DIP setting versus progression
+
+The pinned [MAME driver](docs/references/mame/gyruss.cpp) assigns difficulty to
+SW2:5-7, mask `70`: raw `70` is level 1, raw `00` is level 8; Konami's default
+is level 5, raw `30`. Code `0FB7-0FC1` complements and shifts the DIP input at
+`C000`, storing an internal value `d = level - 1` in `9444`. Startup `599D`
+also reads the setting. Attract initialization can supply its own difficulty
+(`2EF1` sets 2); attract footage is not sufficient to compare live DIP settings.
+
+`960A` is a separate progression index, not the DIP value. Wave advancement
+updates it at `0DBA-0E06`. Parameter loader `4171` selects:
+
+```text
+row = progression[960A] + (d >= 4 ? 1 : 0)
+```
+
+Each row at `41DF` contains three pointers. `900E` chooses the initial,
+second, then repeating third parameter record. Consequently, a difficulty
+comparison must hold both progression and this parameter phase constant.
+Do not label an internal row as a specific planet without tracing the mapping.
+
+## When an enemy is allowed to fire
+
+Normal firing is handled by `2BB3-2D18`, called from enemy updates such as
+`26CF` and `2978`. It requires all of the following:
+
+- The frame counter's low nibble matches the enemy's phase field `+0F`.
+  An eligible enemy gets an opportunity once per 16 counter values.
+- Firing-window flag `939E` is enabled, the player is live (`9000 = FF`),
+  the challenge-stage flag `91AE` is clear, and shared cooldown `90BE` is zero.
+- The chosen player/lead angle lies within the enemy's firing cone. The
+  modular test is `target - enemy_angle + w < 2*w + 1`, with `w` from `92AE`.
+- The enemy passes a position threshold and an available projectile record
+  can be found. A failed opportunity does not guarantee a later shot.
+
+There are eight physical logical-shot records, `9330-93A0`, stride 16, with
+four-byte output records starting at `9918`. This allocator searches only the
+first N records allowed by parameter `908E`. It further limits that search
+while many enemies remain: 36 enemies permits at most 2 slots, 35 permits 4,
+34 permits 6, and 33 permits 8. The stage-selected limit still applies.
+Thus actual bullet density depends on the wave, occupied slots and firing
+opportunities as well as the DIP setting. This is not a spare-capacity claim.
+
+## Firing windows and shot spacing
+
+Parameter loader `4194-41A9` supplies the base values used by `1686-16C7`:
+
+```text
+enabled-window counter = base[90AE] + 4*d - 12
+disabled-window counter = base[90DE] + 12 - 4*d
+angled-shot cooldown   = base[905E] + 6 - 2*d
+```
+
+These are eight-bit calculations, so wraparound matters at late progression.
+The window controller alternates counters `90EE` and `937E`, switching `939E`.
+The shared shot cooldown is decremented at `16C8-16CF`. Values are update
+ticks, not a promise of that many wall-clock frames in every game mode.
+
+For example, at internal progression `960A = 1`, initial parameter phase
+`900E = 0`, the source tables give:
+
+| DIP level | Searched slots, before population limit | Angled-shot cooldown | Enabled window | Disabled window | Firing-cone half-width |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 1 | 5 | 21 | 88 | 42 | 24 |
+| 2 | 5 | 19 | 92 | 38 | 24 |
+| 3 | 5 | 17 | 96 | 34 | 24 |
+| 4 | 5 | 15 | 100 | 30 | 24 |
+| 5 | 6 | 12 | 114 | 26 | 26 |
+| 6 | 6 | 10 | 118 | 22 | 26 |
+| 7 | 6 | 8 | 122 | 18 | 26 |
+| 8 | 6 | 6 | 126 | 14 | 26 |
+
+The records are `42CD` for levels 1-4 and `2C37` for levels 5-8. Cone units
+are angular byte units: 256 spans a full turn. This is one fixed internal
+state, not a table of universal rates or a measured first-wave comparison.
+
+An important exception: when target and firing angles differ by at most
+3 angular units, `2CB1-2CB9` branches to `2D14`, sets the bullet's turn
+counter to zero and jumps directly to activation at `2CFC`. It skips the
+cooldown assignment at `2CEC-2CF9`. Nearly aligned shots therefore do not
+reset the shared cooldown through this path. Actual volleys cannot be
+predicted by treating the cooldown as a universal fixed interval.
+
+## How bullets aim and move
+
+The angle selection occurs twice, at `2BDB-2BEC` for firing eligibility and
+`2CA0-2CB2` for trajectory setup:
+
+```text
+if (movement_state[943C] & 0F) == 0F:
+    target = movement_lead_angle[900D]
+else:
+    target = player_angle[9001]
+```
+
+Player movement code `1898-18FC` maintains that movement state. At sustained
+movement, `900D` is the current angle minus `40` in one direction or plus `40`
+in the other: a fixed quarter-turn lead. Resting/aligned movement at `1910`
+resets the movement state and copies the current angle to `900C/900D`.
+This is a movement-dependent lead rule, not a measured interception calculation.
+There is no difficulty-specific branch in this target selection.
+
+At launch, `2C79-2CE9` derives the bullet's distance increment and angular
+turn direction/timing. Update loop `2190-21F7` advances those stored values;
+it does not reread the player's angle to retarget the shot. A bullet can turn
+as it travels because of its launch parameters, without being a homing shot.
+
+The distance increment comes from the table at `4474`, indexed by `960A`.
+It progresses from signed fixed-point `FE67` toward `FE00`. The DIP is not
+directly used for this lookup. Likewise, ordinary enemy movement's table
+selection at `4ECB` uses `960A`. Do not equate a higher DIP setting with a
+universal increase in enemy or bullet speed.
+
+## Other aggression changes and cautions
+
+The higher table row for levels 5-8 also supplies attack-burst duration,
+formation-attack limits and pauses. `324B-3345` consumes `91DE`, `912E` and
+`907E` to gate formation releases. Difficulty also enters a special-object
+cooldown at `45FA-4606`; that object's full identity/lifecycle is still open.
+
+Not every apparent difficulty calculation has an effect. At `2BF6-2BFE`, a
+difficulty-adjusted value is calculated in A, then overwritten at `2BFF`
+before `CP B`. B still contains the original `911E` threshold. Similarly,
+`5FAF` loads difficulty immediately before another instruction replaces A.
+These are not evidence of a difficulty-dependent threshold or delay.
+
+Next useful evidence is a controlled live-play comparison at levels 1, 5 and
+8: record successful launches, target angle, player movement, window/cooldown
+state, active slots and progression. Include stationary and sustained-moving
+targets, direct versus angled shots, death and challenge transitions. This
+initial analysis did not run that experiment or change any ROM/build/deployment.
+The later Nova implementation and its separate measured tests are recorded in
+[enemy firepower](docs/ENEMY_FIREPOWER.md).

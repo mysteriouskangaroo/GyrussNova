@@ -60,8 +60,10 @@ transfer to formation. Leftover copies persist until slot reuse. The test
 audits native coordinate consumers and requires zero reads for these IDs;
 only those unused coordinate copies may differ in the state comparison.
 
-Only sixteen bytes change, in gyrussk.1/.2. The third main chip, Konami-1,
-graphics, PROMs and sound remain unchanged. Source-only tests verify exact
+The copyright-only change alters sixteen bytes, in gyrussk.1/.2. For that
+change, the third main chip, Konami-1, graphics, PROMs and sound remain unchanged.
+The later [enemy firepower](ENEMY_FIREPOWER.md) change has a separate scope.
+Source-only tests verify exact
 glyph aliases, visible year, sound-command borrower, borrowed constants,
 protected ranges, permitted byte changes and native protection. Exact-package
 MAME comparisons cover default-DIP attract/coin/start, and a long joystick/fire

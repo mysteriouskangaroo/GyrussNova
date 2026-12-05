@@ -1,0 +1,5 @@
+# Canonical source-built program; local firing evidence.
+main	2BB3	ORIGINAL_TRY_ENEMY_SHOT	Called from live enemy handlers under22F3 in normal08B3 NMI gameplay. Match actor phase+0F to frame9400 low4; then window939E, player9000, challenge91AE, cooldown90BE, cone92AE and distance911E gates. Eight9330 stride16 slots, reduced near populations33..36. DIP9444 affects windows/cooldown, not targeting.
+main	2C37	ORIGINAL_EMBEDDED_FIRE_PARAMETERS	Two15-byte parameter records referenced by stage parameter selection. Executable routine branches around them. Preserve addresses and bytes during in-place edits.
+main	4474	NATIVE_BULLET_RADIAL_VELOCITIES	18 little-endian negative16-bit velocities selected by960A. Native magnitudes409..512, FE67..FE00. Bullet update2190 consumes +7 high/+8 low; no post-launch player retargeting.
+main	5FAF	ORIGINAL_DISCARDED_DIFFICULTY_LOAD	LD A,(9444) immediately followed by LD A,5A at5FB2; loaded value and flags have no consumers. No direct interior entry found. Variation uses operand as whole-program checksum compensation, with immutable low-ROM read and identical instruction timing.

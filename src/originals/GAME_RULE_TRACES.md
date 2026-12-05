@@ -1,5 +1,9 @@
 # Initial gameplay analysis
 
+The difficulty and enemy-shooting cross-function trace is now in
+[GAME_RULES.md](../../GAME_RULES.md), including firing-window/cooldown
+formulas, progression-table selection and movement-dependent lead aiming.
+
 Target: unmodified Konami 1983 parent. Findings below are from source-built
 Ghidra listings and the pinned MAME hardware driver. This is the initial
 analysis, not a complete game disassembly or evidence of spare capacity.

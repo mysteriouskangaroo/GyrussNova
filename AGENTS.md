@@ -169,3 +169,52 @@ relevant death/transition paths, as well as boot/attract/input checks. Keep
 shipping ROMs independent of test Lua. Document test DIP settings and limits.
 A native integrity failure, unexpected reset or unexplained gameplay-state
 divergence blocks deployment; investigate it instead of relaxing assertions.
+
+## Enemy firepower regression
+
+The Nova firing change is documented in docs/ENEMY_FIREPOWER.md. Preserve the
+eight-slot pool, fixed embedded parameter records2C37/2C46, AF-prime liveness
+and native EXX bank-return convention. Bullet fields+01/+02 are omitted only
+because the traced update, transition and collision consumers do not read them;
+re-audit before introducing a consumer. The refresh-register speed sampler
+depends on all18 base velocities remaining FE00..FE67. Its bounded retry loop
+must remain bounded; do not substitute an unbounded random rejection scheme.
+The unused read5FAF is a low-ROM-only checksum compensation operand, followed
+by LD A,5A. Do not turn it into an I/O read or remove the full-program check.
+
+Run tools/test_enemy_fire.py and tools/test_firepower_gameplay.py before
+deploying firing changes. They check source-built canonical and Nova packages,
+all8 DIP phase schedules, speed bounds, cone edges, native pool/cooldown caps,
+multiple actual clears, challenge/death transitions and observed NMI timing.
+Exact actor-state equality from the older copyright-only comparisons is no
+longer a valid assertion for intentional gameplay changes. Preserve those
+historical tests; use the feature scenarios to explain expected divergence.
+Never treat observed emulation timings as exhaustive physical-board proof.
+Stage advancement and the round-check return are separate state-machine
+events. Keep observing after a clear until the required native checksum return
+occurs; the historical v1 difficulty5 scenario reaches its fourth clear at frame17012 and
+its third checksum return at17168. Stopping on the clear alone is insufficient.
+
+The current coordinated spread is documented in docs/COORDINATED_SPREAD.md.
+Use current player9001 plus the actor-phase lanes -21/0/+21/0; do not restore
+the original900D movement lead while claiming ship-centred spread. Check the
+actual selected target at2CB5, not just the firing-cone width. Test all three
+lanes in live gameplay, wraparound and movement-state cases, turn direction,
+and the retained opportunity/speed/capacity assertions. The compact population
+cap depends on all19 parameter rows having slot counts<=8; keep the build
+guard. The discarded compensation read5FAF now addresses00C3.
+
+The current wide-spread/speed contract is in docs/WIDE_SPREAD_SPEED.md:
+approximately30 degrees either side, inward travel speeds100..133percent.
+Velocity must affect the actual2190 fixed-point update toward the player
+collision orbit28 from5921, not merely firing cadence or angular stepping.
+Run tools/test_bullet_travel.py as well as the launch/gameplay regressions:
+require actual displacement and ticks-to-orbit agreement, sampled speeds
+above130percent and faster arrivals. Keep the source-build-only inputs.
+The speed sampler mixes refresh with enemy angle, with threshold
+169-floor(native low/3); maintain the proven35-iteration/12-sample bounds.
+Run tools/test_live_bullet_speed.py to require the fast end in actual
+real-input gameplay as well as fixtures. Retain observer taps in callbacks
+throughout a run; a local variable used only at setup can be garbage-collected
+and silently stop collecting evidence. Bind all reports to source/archive
+identities before using them to approve deployment.

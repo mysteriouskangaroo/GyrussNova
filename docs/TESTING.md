@@ -1,5 +1,17 @@
 # Testing and evidence
 
+For the current wider/faster build, also run `python tools/test_bullet_travel.py`.
+It executes the source-built incoming-shot updater and measures ten-update
+displacement plus exact ticks to the player's collision orbit. See
+[wide spread and incoming speed](WIDE_SPREAD_SPEED.md). A launch-velocity
+range check alone is insufficient to demonstrate observable speed variation.
+
+The current spread assertions and measured targets are described in
+[coordinated spread](COORDINATED_SPREAD.md). `tools/test_firepower_gameplay.py
+--jobs 3` runs independent scenarios in parallel with separate runtime folders;
+the default remains sequential. A pass requires left/centre/right live targets
+in addition to the existing transition, integrity and timing checks.
+
 Run `python -m unittest discover -s tests -p 'test_*.py' -v` for ROM-free
 failure checks. These cover chip identity/capacity/address/encoding,
 external/binary source input rejection, native integrity checks, vectors,
@@ -39,6 +51,14 @@ Measure interrupts/raster deadlines and shared-RAM handshakes. Interactive
 gameplay and actual-board timing/chip review remain required.
 
 ## Copyright and round-transition regression
+
+The following equality comparisons describe the copyright-only change.
+They intentionally reject later gameplay divergence. For the current enemy
+firing variant, run `python tools/test_enemy_fire.py` and
+`python tools/test_firepower_gameplay.py` instead; see
+[enemy firepower](ENEMY_FIREPOWER.md) for assertions and limits. The latter
+requires real-input clears/challenge/death transitions and intact delayed
+integrity checks at difficulties1,5,8 without requiring identical actor traces.
 
 Use `./build.ps1 -SkipDeployment` to assemble, package and smoke-test a candidate
 without replacing the installed set. A final normal build deploys it.

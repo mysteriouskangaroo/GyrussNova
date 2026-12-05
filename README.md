@@ -2,13 +2,22 @@
 
 A gameplay and graphics variant of **Konami's 1983 Gyruss**, using MAME's
 `gyruss` parent set and the development approach from `C:/code/MsPacIsBack`.
-The variation displays **©COWNAMI 1983** on its title screen. Gameplay,
-scoring and sound remain original. See [copyright implementation](docs/COPYRIGHT_NAME.md).
+The variation displays **©COWNAMI 1983** on its title screen. Its
+scoring and sound remain original. Enemy shooting now has 25% more eligible
+firing opportunities, a 25% wider firing cone (rounded to whole angular units),
+and incoming travel speeds from 100% to 133% of each stage's normal speed.
+See [enemy firepower](docs/ENEMY_FIREPOWER.md) and
+[copyright implementation](docs/COPYRIGHT_NAME.md).
+Enemy targets now cover your current position and about 30 degrees to either
+side; see [wide spread and travel speed](docs/WIDE_SPREAD_SPEED.md).
 
 Planned work: varied enemy movements/formations, a couple of new enemy types,
 more asteroids and more aggressive enemies. All features must fit the original
 board, populated ROM capacities, physical RAM and measured frame/sprite budgets.
 These requirements are recorded in [AGENTS.md](AGENTS.md).
+
+See [game rules](GAME_RULES.md) for the initial analysis of difficulty,
+enemy firing windows, bullet limits and player targeting.
 
 ## Build, test and play
 

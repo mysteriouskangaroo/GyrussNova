@@ -104,6 +104,8 @@ def tool_digest():
     paths = [ROOT/"tools/project.py", ROOT/"project.json", ROOT/"tests/mame-smoke.lua",
              ROOT/"tools/analysis-labels.tsv", ROOT/"tools/Project.ps1"]
     paths += sorted((ROOT/"tools/ghidra_scripts").glob("*.java"))
+    paths += sorted((ROOT/"tools").glob("analysis-labels-*.tsv"))
+    paths.append(ROOT/"tools/Initialize-Ghidra.ps1")
     for path in paths:
         if path.is_file():
             digest.update(path.relative_to(ROOT).as_posix().encode()+b"\0"+path.read_bytes()+b"\0")
@@ -206,6 +208,31 @@ def check_source_layout(path, origin):
         raise ValueError(f"Expected one ORG at {origin:04X}: {path.name}")
 
 
+def check_enemy_fire(main, feature):
+    """Assumptions supporting the in-place Nova firing implementation."""
+    if feature != {"eligible_opportunities_percent": 125, "cone_width_percent": 125,
+                   "bullet_speed_percent": [100, 133], "new_rom_or_ram_bytes": 0, "pool_slots": 8}:
+        raise ValueError("Unreviewed enemy fire feature configuration")
+    speeds = [int.from_bytes(main[a:a+2], "little") for a in range(0x4474, 0x4498, 2)]
+    if any(not 0xfe00 <= speed <= 0xfe67 for speed in speeds):
+        raise ValueError("Enemy speed sampler requires native FE00..FE67 stage velocities")
+    records = bytes.fromhex("0e6e1e1a6a380696030300004600000e6e1e1a6a38069603037001460000")
+    if main[0x2c37:0x2c55] != records:
+        raise ValueError("Embedded firing parameter records moved or changed")
+    if main[0x2195:0x2199] != bytes.fromhex("dd213093") or main[0x21a4:0x21a6] != bytes.fromhex("0608"):
+        raise ValueError("Native eight-slot bullet updater changed")
+    if main[0x5faf] != 0x3a or main[0x5fb1:0x5fb4] != bytes.fromhex("003e5a"):
+        raise ValueError("Checksum compensation must remain a discarded low-ROM read followed by LD A,5A")
+    # The compact population cap is equivalent only while the native slot
+    # parameter stays <=8. Check all19 progression/difficulty rows, not one wave.
+    for a in range(0x41df, 0x41df+19*6, 2):
+        pointer = int.from_bytes(main[a:a+2], "little")
+        if not 0 <= pointer <= len(main)-15 or main[pointer+6] > 8:
+            raise ValueError("Native firing parameter exceeds eight-slot allocator assumption")
+    return ["Enemy fire v1: native 8 slots; no extra ROM/RAM; embedded parameter records retained",
+            "Enemy speed sampler: all 18 native velocities within FE00..FE67; discarded-read compensation confined to ROM0000..00FF"]
+
+
 def structural(chips, manifest):
     checks = []
     for name, region, origin, size in CHIPS:
@@ -217,6 +244,13 @@ def structural(chips, manifest):
         if chips[guard["chip"]][guard["offset"]:guard["offset"]+len(expected)] != expected:
             raise ValueError("Native startup/vector guard changed: "+guard["reason"])
     main = b"".join(chips[name] for name in ("gyrussk.1", "gyrussk.2", "gyrussk.3"))
+    if "enemy_firepower_v1" in manifest.get("features", {}):
+        checks += check_enemy_fire(main, manifest["features"]["enemy_firepower_v1"])
+    spread = manifest.get("features", {}).get("enemy_spread_v3")
+    if spread is not None:
+        if spread != {"target": "current_player_angle", "phase_lane_offsets": [-21, 0, 21, 0], "angle_units_per_turn": 256}:
+            raise ValueError("Unreviewed coordinated spread configuration")
+        checks.append("Enemy spread v3: current player anchor; phase lanes -21/0/+21/0 angular units;100..133percent inward speed; no additional allocations")
     # Reset0000 -> 04EA: B=0 iterates 256 bytes, 0F10..100F, then
     # SUB B3 / JP NZ,3785. This is Gyruss's native test, not Pac-Man's sums.
     if main[0x04ea:0x0519] != bytes.fromhex(manifest["native_startup_bytes"]):
@@ -510,7 +544,7 @@ def build(args):
     output.mkdir(parents=True, exist_ok=True)
     archive = output/"mame-roms/gyruss.7z"
     remove_output(archive)
-    for name in ("mame-smoke.json", "mame-installed.json", "package.json", "deployment.json", "copyright-test.json", "gameplay-test.json"):
+    for name in ("mame-smoke.json", "mame-installed.json", "package.json", "deployment.json", "copyright-test.json", "gameplay-test.json", "enemy-fire-test.json", "firepower-gameplay.json", "bullet-travel-test.json"):
         (output/name).unlink(missing_ok=True)
     report_path = output/"verification.json"
     write(report_path, {"status": "running", "tree": args.tree, "created_utc": now()})

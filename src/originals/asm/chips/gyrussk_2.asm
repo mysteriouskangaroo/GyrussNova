@@ -122,6 +122,11 @@ RETIRE_PLAYER_SHOT:
 
 ; IX9330/IY9918;8 records, logical stride16/output stride4. Physical species and all allocation callers need further trace.
 UPDATE_EIGHT_PROJECTILE_RECORDS:
+; Incoming-shot travel:2190 is gated by shared A7FD.21BB loads signed velocity
+; from record+8(low)/+7(high), adds shadow radius:fraction(+3), then stores both.
+; Negative velocity reduces radius toward the player collision orbit28;5921
+; sets L=28 and5B79 compares radial/angular separation. This is travel speed,
+; independent of launch-window/cooldown timing. Angular stepping follows21CB.
     DB $3A,$FD,$A7,$A7,$C0,$DD,$21,$30,$93,$FD,$21,$18,$99,$11,$04,$00 ; $2190
     DB $01,$10,$00,$D9,$06,$08,$C5,$DD,$7E,$00,$A7,$CA,$EE,$21,$3C,$C2 ; $21A0
     DB $F8,$21,$FD,$56,$00,$7A,$FE,$20,$DA,$F8,$21,$DD,$6E,$08,$DD,$66 ; $21B0
@@ -375,30 +380,204 @@ READ_ENEMY_ROUTE_STEP:
     DB $7E,$00,$32,$04,$99,$32,$0C,$99,$FD,$7E,$03,$C6,$03,$32,$07,$99 ; $2B75
     DB $D6,$06,$32,$0F,$99,$AF,$32,$F1,$92,$3D,$32,$F0,$92,$C3,$62,$5D ; $2B85
     DB $C9,$3A,$AE,$91,$A7,$C2,$A8,$2B,$DD,$7E,$09,$FE,$28,$DA,$B2,$5C ; $2B95
-    DB $C3,$45,$5D,$3A,$0D,$96,$CB,$47,$C2,$45,$5D,$C3,$B2,$5C,$3A,$00 ; $2BA5
-    DB $94,$E6,$0F,$47,$DD,$7E,$0F,$E6,$0F,$B8,$C0,$3A,$9E,$93,$A7,$C8 ; $2BB5
-    DB $3A,$00,$90,$3C,$C0,$3A,$AE,$91,$A7,$C0,$3A,$BE,$90,$A7,$C0,$3A ; $2BC5
-    DB $AE,$92,$47,$87,$3C,$4F,$3A,$3C,$94,$E6,$0F,$FE,$0F,$20,$05,$3A ; $2BD5
-    DB $0D,$90,$18,$03,$3A,$01,$90,$FD,$96,$03,$80,$B9,$D0,$3A,$1E,$91 ; $2BE5
-    DB $47,$3A,$44,$94,$87,$D6,$06,$ED,$44,$80,$FD,$7E,$00,$B8,$D8,$3A ; $2BF5
-    DB $8E,$90,$A7,$C8,$47,$3A,$05,$96,$FE,$21,$38,$0C,$D6,$24,$ED,$44 ; $2C05
-    DB $87,$C6,$02,$4F,$90,$30,$01,$41,$78,$21,$30,$93,$11,$10,$00,$D9 ; $2C15
-    DB $21,$18,$99,$11,$04,$00,$47,$D9,$7E,$A7,$28,$24,$19,$D9,$19,$10 ; $2C25
-    DB $F6,$C9,$0E,$6E,$1E,$1A,$6A,$38,$06,$96,$03,$03,$00,$00,$46,$00 ; $2C35
-    DB $00,$0E,$6E,$1E,$1A,$6A,$38,$06,$96,$03,$03,$70,$01,$46,$00,$00 ; $2C45
-    DB $FD,$46,$03,$DD,$4E,$02,$FD,$56,$00,$DD,$5E,$03,$DD,$E5,$FD,$E5 ; $2C55
-    DB $E5,$DD,$E1,$D9,$E5,$FD,$E1,$D9,$FD,$70,$03,$DD,$71,$02,$FD,$72 ; $2C65
-    DB $00,$DD,$73,$03,$3A,$0A,$96,$87,$21,$74,$44,$CF,$DD,$77,$08,$23 ; $2C75
-    DB $7E,$DD,$77,$07,$FD,$7E,$00,$26,$28,$94,$67,$DD,$6E,$03,$54,$5D ; $2C85
-    DB $CB,$3A,$CB,$1B,$CB,$3A,$CB,$1B,$A7,$ED,$52,$3A,$3C,$94,$E6,$0F ; $2C95
-    DB $FE,$0F,$20,$05,$3A,$0D,$90,$18,$03,$3A,$01,$90,$47,$FD,$96,$03 ; $2CA5
-    DB $C6,$03,$FE,$07,$38,$59,$78,$06,$01,$FD,$56,$03,$1E,$00,$92,$FE ; $2CB5
-    DB $80,$38,$04,$ED,$44,$06,$FF,$DD,$70,$04,$57,$AF,$ED,$52,$3C,$30 ; $2CC5
-    DB $FB,$DD,$77,$05,$DD,$77,$09,$29,$29,$29,$29,$AF,$ED,$52,$3C,$30 ; $2CD5
-    DB $FB,$DD,$77,$06,$DD,$77,$0A,$3A,$5E,$90,$47,$3A,$44,$94,$87,$D6 ; $2CE5
-    DB $06,$ED,$44,$80,$32,$BE,$90,$DD,$36,$00,$FF,$DD,$36,$01,$C0,$CD ; $2CF5
-    DB $55,$31,$FD,$E1,$DD,$E1,$FD,$7E,$00,$FE,$90,$DA,$AC,$5C,$C9,$DD ; $2D05
-    DB $36,$05,$00,$18,$E2,$3A,$00,$94,$E6,$07,$47,$DD,$7E,$0F,$E6,$07 ; $2D15
+    DB $C3,$45,$5D,$3A,$0D,$96,$CB,$47,$C2,$45,$5D,$C3,$B2,$5C ; $2BA5
+; Native enemy-shot admission, allocation and launch trajectory.
+; Calls from enemy states use existing eight9330..93A0 slots.
+; 2C37/2C46 are live15-byte parameter records, not free code capacity.
+ORIGINAL_TRY_ENEMY_SHOT:
+; Each actor phase gets one opportunity per16 frame-counter values.
+    LD A,(0x9400) ; $2BB3 | 3A0094
+    AND 0xf ; $2BB6 | E60F
+    LD B,A ; $2BB8 | 47
+    LD A,(IX+0xf) ; $2BB9 | DD7E0F
+    AND 0xf ; $2BBC | E60F
+    CP B ; $2BBE | B8
+    RET NZ ; $2BBF | C0
+    LD A,(0x939e) ; $2BC0 | 3A9E93
+    AND A ; $2BC3 | A7
+    RET Z ; $2BC4 | C8
+    LD A,(0x9000) ; $2BC5 | 3A0090
+    INC A ; $2BC8 | 3C
+    RET NZ ; $2BC9 | C0
+    LD A,(0x91ae) ; $2BCA | 3AAE91
+    AND A ; $2BCD | A7
+    RET NZ ; $2BCE | C0
+    LD A,(0x90be) ; $2BCF | 3ABE90
+    AND A ; $2BD2 | A7
+    RET NZ ; $2BD3 | C0
+    LD A,(0x92ae) ; $2BD4 | 3AAE92
+    LD B,A ; $2BD7 | 47
+    ADD A,A ; $2BD8 | 87
+    INC A ; $2BD9 | 3C
+    LD C,A ; $2BDA | 4F
+    LD A,(0x943c) ; $2BDB | 3A3C94
+    AND 0xf ; $2BDE | E60F
+    CP 0xf ; $2BE0 | FE0F
+    JR NZ,ORIGINAL_FIRE_2BE9 ; $2BE2 | 2005
+    LD A,(0x900d) ; $2BE4 | 3A0D90
+    JR ORIGINAL_FIRE_2BEC ; $2BE7 | 1803
+ORIGINAL_FIRE_2BE9:
+    LD A,(0x9001) ; $2BE9 | 3A0190
+ORIGINAL_FIRE_2BEC:
+    SUB (IY+0x3) ; $2BEC | FD9603
+    ADD A,B ; $2BEF | 80
+    CP C ; $2BF0 | B9
+    RET NC ; $2BF1 | D0
+    LD A,(0x911e) ; $2BF2 | 3A1E91
+    LD B,A ; $2BF5 | 47
+; A computes a difficulty offset that2BFF overwrites; B remains911E.
+    LD A,(0x9444) ; $2BF6 | 3A4494
+    ADD A,A ; $2BF9 | 87
+    SUB 0x6 ; $2BFA | D606
+    NEG ; $2BFC | ED44
+    ADD A,B ; $2BFE | 80
+    LD A,(IY+0x0) ; $2BFF | FD7E00
+    CP B ; $2C02 | B8
+    RET C ; $2C03 | D8
+    LD A,(0x908e) ; $2C04 | 3A8E90
+    AND A ; $2C07 | A7
+    RET Z ; $2C08 | C8
+    LD B,A ; $2C09 | 47
+    LD A,(0x9605) ; $2C0A | 3A0596
+    CP 0x21 ; $2C0D | FE21
+    JR C,ORIGINAL_FIRE_2C1D ; $2C0F | 380C
+    SUB 0x24 ; $2C11 | D624
+    NEG ; $2C13 | ED44
+    ADD A,A ; $2C15 | 87
+    ADD A,0x2 ; $2C16 | C602
+    LD C,A ; $2C18 | 4F
+    SUB B ; $2C19 | 90
+    JR NC,ORIGINAL_FIRE_2C1D ; $2C1A | 3001
+    LD B,C ; $2C1C | 41
+ORIGINAL_FIRE_2C1D:
+    LD A,B ; $2C1D | 78
+    LD HL,0x9330 ; $2C1E | 213093
+    LD DE,0x10 ; $2C21 | 111000
+    EXX ; $2C24 | D9
+    LD HL,0x9918 ; $2C25 | 211899
+    LD DE,0x4 ; $2C28 | 110400
+    LD B,A ; $2C2B | 47
+ORIGINAL_FIRE_2C2C:
+    EXX ; $2C2C | D9
+    LD A,(HL) ; $2C2D | 7E
+    AND A ; $2C2E | A7
+    JR Z,ORIGINAL_INIT_ENEMY_SHOT ; $2C2F | 2824
+    ADD HL,DE ; $2C31 | 19
+    EXX ; $2C32 | D9
+    ADD HL,DE ; $2C33 | 19
+    DJNZ ORIGINAL_FIRE_2C2C ; $2C34 | 10F6
+    RET ; $2C36 | C9
+ORIGINAL_FIRE_PARAMETERS_2C37:
+    DB $0E,$6E,$1E,$1A,$6A,$38,$06,$96,$03,$03,$00,$00,$46,$00,$00 ; $2C37
+ORIGINAL_FIRE_PARAMETERS_2C46:
+    DB $0E,$6E,$1E,$1A,$6A,$38,$06,$96,$03,$03,$70,$01,$46,$00,$00 ; $2C46
+ORIGINAL_INIT_ENEMY_SHOT:
+    LD B,(IY+0x3) ; $2C55 | FD4603
+    LD C,(IX+0x2) ; $2C58 | DD4E02
+    LD D,(IY+0x0) ; $2C5B | FD5600
+    LD E,(IX+0x3) ; $2C5E | DD5E03
+    PUSH IX ; $2C61 | DDE5
+    PUSH IY ; $2C63 | FDE5
+    PUSH HL ; $2C65 | E5
+    POP IX ; $2C66 | DDE1
+    EXX ; $2C68 | D9
+    PUSH HL ; $2C69 | E5
+    POP IY ; $2C6A | FDE1
+    EXX ; $2C6C | D9
+    LD (IY+0x3),B ; $2C6D | FD7003
+    LD (IX+0x2),C ; $2C70 | DD7102
+    LD (IY+0x0),D ; $2C73 | FD7200
+    LD (IX+0x3),E ; $2C76 | DD7303
+; Velocity table4474 is progression-indexed; physical signed FE00..FE67.
+    LD A,(0x960a) ; $2C79 | 3A0A96
+    ADD A,A ; $2C7C | 87
+    LD HL,0x4474 ; $2C7D | 217444
+    RST 0x0008 ; $2C80 | CF
+    LD (IX+0x8),A ; $2C81 | DD7708
+    INC HL ; $2C84 | 23
+    LD A,(HL) ; $2C85 | 7E
+    LD (IX+0x7),A ; $2C86 | DD7707
+    LD A,(IY+0x0) ; $2C89 | FD7E00
+    LD H,0x28 ; $2C8C | 2628
+    SUB H ; $2C8E | 94
+    LD H,A ; $2C8F | 67
+    LD L,(IX+0x3) ; $2C90 | DD6E03
+    LD D,H ; $2C93 | 54
+    LD E,L ; $2C94 | 5D
+    SRL D ; $2C95 | CB3A
+    RR E ; $2C97 | CB1B
+    SRL D ; $2C99 | CB3A
+    RR E ; $2C9B | CB1B
+    AND A ; $2C9D | A7
+    SBC HL,DE ; $2C9E | ED52
+; Same target as admission: current angle or900D lead when943C low nibble=F.
+    LD A,(0x943c) ; $2CA0 | 3A3C94
+    AND 0xf ; $2CA3 | E60F
+    CP 0xf ; $2CA5 | FE0F
+    JR NZ,ORIGINAL_FIRE_2CAE ; $2CA7 | 2005
+    LD A,(0x900d) ; $2CA9 | 3A0D90
+    JR ORIGINAL_FIRE_2CB1 ; $2CAC | 1803
+ORIGINAL_FIRE_2CAE:
+    LD A,(0x9001) ; $2CAE | 3A0190
+ORIGINAL_FIRE_2CB1:
+    LD B,A ; $2CB1 | 47
+    SUB (IY+0x3) ; $2CB2 | FD9603
+    ADD A,0x3 ; $2CB5 | C603
+    CP 0x7 ; $2CB7 | FE07
+    JR C,ORIGINAL_FIRE_2D14 ; $2CB9 | 3859
+    LD A,B ; $2CBB | 78
+    LD B,0x1 ; $2CBC | 0601
+    LD D,(IY+0x3) ; $2CBE | FD5603
+    LD E,0x0 ; $2CC1 | 1E00
+    SUB D ; $2CC3 | 92
+    CP 0x80 ; $2CC4 | FE80
+    JR C,ORIGINAL_FIRE_2CCC ; $2CC6 | 3804
+    NEG ; $2CC8 | ED44
+    LD B,0xff ; $2CCA | 06FF
+ORIGINAL_FIRE_2CCC:
+    LD (IX+0x4),B ; $2CCC | DD7004
+    LD D,A ; $2CCF | 57
+    XOR A ; $2CD0 | AF
+ORIGINAL_FIRE_2CD1:
+    SBC HL,DE ; $2CD1 | ED52
+    INC A ; $2CD3 | 3C
+    JR NC,ORIGINAL_FIRE_2CD1 ; $2CD4 | 30FB
+    LD (IX+0x5),A ; $2CD6 | DD7705
+    LD (IX+0x9),A ; $2CD9 | DD7709
+    ADD HL,HL ; $2CDC | 29
+    ADD HL,HL ; $2CDD | 29
+    ADD HL,HL ; $2CDE | 29
+    ADD HL,HL ; $2CDF | 29
+    XOR A ; $2CE0 | AF
+ORIGINAL_FIRE_2CE1:
+    SBC HL,DE ; $2CE1 | ED52
+    INC A ; $2CE3 | 3C
+    JR NC,ORIGINAL_FIRE_2CE1 ; $2CE4 | 30FB
+    LD (IX+0x6),A ; $2CE6 | DD7706
+    LD (IX+0xa),A ; $2CE9 | DD770A
+; Angled-shot cooldown. Straight branch2D14 bypasses this assignment.
+    LD A,(0x905e) ; $2CEC | 3A5E90
+    LD B,A ; $2CEF | 47
+    LD A,(0x9444) ; $2CF0 | 3A4494
+    ADD A,A ; $2CF3 | 87
+    SUB 0x6 ; $2CF4 | D606
+    NEG ; $2CF6 | ED44
+    ADD A,B ; $2CF8 | 80
+    LD (0x90be),A ; $2CF9 | 32BE90
+ORIGINAL_FIRE_2CFC:
+    LD (IX+0x0),0xff ; $2CFC | DD3600FF
+    LD (IX+0x1),0xc0 ; $2D00 | DD3601C0
+    CALL 0x3155 ; $2D04 | CD5531
+    POP IY ; $2D07 | FDE1
+    POP IX ; $2D09 | DDE1
+    LD A,(IY+0x0) ; $2D0B | FD7E00
+    CP 0x90 ; $2D0E | FE90
+    JP C,0x5cac ; $2D10 | DAAC5C
+    RET ; $2D13 | C9
+ORIGINAL_FIRE_2D14:
+    LD (IX+0x5),0x0 ; $2D14 | DD360500
+    JR ORIGINAL_FIRE_2CFC ; $2D18 | 18E2
+    DB $3A,$00,$94,$E6,$07,$47,$DD,$7E,$0F,$E6,$07 ; $2D1A
     DB $B8,$C0,$FD,$7E,$03,$C6,$08,$07,$07,$4F,$E6,$03,$21,$1F,$32,$CF ; $2D25
     DB $FD,$77,$02,$FD,$7E,$00,$07,$07,$07,$E6,$07,$21,$0D,$32,$D7,$79 ; $2D35
     DB $07,$07,$E6,$07,$EB,$CF,$FD,$77,$01,$C9,$20,$28,$00,$11,$10,$16 ; $2D45
