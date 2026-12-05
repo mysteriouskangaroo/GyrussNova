@@ -1,0 +1,18 @@
+# Immutable supplied inputs, local tools, and generated evidence.
+/roms/
+/tools/downloads/
+/tools/sjasmplus-*/
+/ghidra_*/
+/build/
+/src/**/build/
+/src/**/ghidra/*.gpr
+/src/**/ghidra/*.rep/
+/src/**/ghidra/*.lock*
+/releases/**/*.7z
+/releases/**/*.zip
+__pycache__/
+*.pyc
+.vscode/
+.idea/
+Thumbs.db
+Desktop.ini

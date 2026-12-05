@@ -1,0 +1,56 @@
+# cpu<TAB>hex address<TAB>symbol<TAB>local evidence/comment
+main	01C6	CHECK_COPYRIGHT_RECORD_SUM	Sum37A8..38A7; SUB operand01D1 must match actual data. Stock3F, COWNAMI9F. Preserve loop and JP NZ0000.
+main	01E1	CHECK_COPYRIGHT_HANDLER_SUM	Sum3900..39EF; operand01EC is stock1E, COWNAMI BE. Covers on-screen operands3917/391B/391F and discarded ADD3930.
+main	056F	CHECK_ATTRACT_TEXT_XOR	XOR3778..37F7 then ADD057A must return00. Both trees retain XORF0/ADD10. JP NZ1845 remains intact; operand also affects1B77,0DA8,24CD and4569; keep these original inputs unchanged.
+main	0711	LOAD_BLANK_FOR_SIX_CELL_FILL	Stock borrows blank83 from37AC. COWNAMI reads unchanged83 at2AB9, same13T LD A,(nn); operand-byte sums are equal.
+main	07E4	DRAW_TEXT_RECORD	Index pointer table40A6; read little-endian tile destination, color, literal glyphs.07EF stops only at9E; RST20 steps destination-32. Copyright record37A8.
+main	37A8	COPYRIGHT_TEXT_RECORD	Header DB86/02;13 literal cells then9E. Stock copyright-space-KONAMI-space1983. COWNAMI consumes the first space; native glyph aliases preserve startup invariants without extra storage.
+main	3911	CHECK_COPYRIGHT_SCREEN_LETTERS	Video869B/867B/865B versus SUB operands3917/391B/391F. Stock K/O/N; variation O/W/N. JP NZ07FF and instruction timing stay unchanged.
+main	3930	COPYRIGHT_DISCARDED_ADD	A=C0 from unchanged IX bytes02+63 plus L5B. Stock ADD00, variation ADDC2 yields82/carry1. JP080B discards A, INC942C replaces flags except carry; caller0F4C clears carry via3804->38EF AND01 in mode1 or credit AND0F56 in other modes before any carry use. Balances coupled native sums without changing behavior/timing.
+main	1B77	CHECK_ATTRACT_HANDLER_SUM	Sum0560..065F plus operand1B81 must return00. Both trees retain9E+62 and all input bytes. Preserve the reset branch.
+main	4569	DERIVE_SPECIAL_OBJECT_SUBSTATE	Subtract128 bytes055E..05DD from00, then ADD operand4574 and store942C. Native result07; Both trees retain ADD9F and original inputs. Preserve this dispatch state.
+main	4C15	CHECK_STARTUP_XOR	XOR0100..01FF=A9; mismatch JP NZ0066. Copyright comparison operands01D1/01EC are covered; preserve their combined XOR.
+main	4FB5	CHECK_FULL_MAIN_PROGRAM	Seed A with ROM0000, add0000..5FFF, counting0000 twice. Result00 required. SUB00 / JP NZ4FCC retained. Stock byte sum3D plus firstbyteC3=00.
+main	0000	RESET	JP04EA enters native startup. Physical chip image, no emulator-only startup patch.
+main	0030	INLINE_WORD_TABLE_DISPATCH	POP HL; index inline little-endian pointer via RST10; EX DE,HL; JP(HL). Caller tables are data.
+main	0066	VBLANK_NMI	JP0103. Per-frame register save, sprite-buffer handshake, input capture and mode dispatch.
+main	0103	MAIN_NMI_HANDLER	0111 toggles A700 parity; A701/A702 serialize copy0244 with Konami-1. Preserve ordering and frame timing.
+main	014F	CAPTURE_PHYSICAL_INPUTS	C000/C080/C0A0/C0C0/C0E0 are complemented into942D..9431; fire is shadow bit4.
+main	018A	MAIN_MODE_POINTERS	Four inline words indexed by942B&3, consumed by RST30 at0189; continuation0192 was pushed explicitly.
+main	0244	COPY_SPRITE_OUTPUT_SHADOW	Source9800 goes to A000/A200 selected by A700. Main9000 objects are separate from9800 output bytes.
+main	04EA	NATIVE_STARTUP	Optional diagnostic signature55 at6000; sum0F10..100F must equalB3; failure JP NZ3785 remains intact.
+main	0830	GAME_SUBSTATE_POINTERS	Initial24 gameplay-state targets seeded for analysis. Later bytes are not assumed executable or free capacity.
+main	08B3	ACTIVE_GAME_UPDATE	Calls player1857, firing1F30, attack release324B, projectile/object work2190/22F3 and special object handlers4516/4816.
+main	1720	READ_SELECTED_PLAYER_INPUT	9407 selects complemented9430 or942F. Returns movement bits0..3 and fire bit4; no RAM seeding needed.
+main	1857	UPDATE_PLAYER_OBJECT	IX9000/IY9800; state0 inactive, FF live, other states use death/transition work. Motion goes through1720/191F.
+main	191F	BUILD_PLAYER_SPRITE_PIECES	Angle9001 generates derived values9006..900B and orientation-driven graphics output via19A1/1A15/5EAD.
+main	19A1	ANGLE_COMPONENT_LOOKUP	Quadrant folding of angle using low6 bits and table5DDA; signs/quadrants applied from original high bits.
+main	1A15	PLACE_PLAYER_SPRITE_PIECES	Four-byte offset record at5E2D plus object coordinates places four8x16 hardware pieces. No spare sprite claim.
+main	1F30	UPDATE_PLAYER_FIRE	A7FD gate;9669 selects live input or attract timer. Four RLCA put firebit4 in carry; RL90CE retains edge history.
+main	1F5C	ALLOCATE_PLAYER_SHOT	Requires player9000=FF. Scan3 logical records9300/9310/9320, stride16; matching shadows9900, stride8.
+main	2008	ALLOCATE_PAIRED_PLAYER_SHOT	930E selects paired shots. Two angles player-3/player+3, two display records per logical slot, stateFE.
+main	204A	UPDATE_THREE_PLAYER_SHOTS	Three logical shot slots; FF single and FE paired paths. Radius advances5 through21xx, collision2D1A, retire2170.
+main	2170	RETIRE_PLAYER_SHOT	Clear logical state and output radius, plus second output record when paired-shot mode owns it.
+main	2190	UPDATE_EIGHT_PROJECTILE_RECORDS	IX9330/IY9918;8 records, logical stride16/output stride4. Physical species and all allocation callers need further trace.
+main	22F3	UPDATE_ENEMY_OBJECT_GROUPS	2339 updates9010..90A0;23B0 additional group. Counts feed attack release324B; no global enemy capacity inferred yet.
+main	2339	UPDATE_TEN_PRIMARY_OBJECTS	Explicit2518 calls with IX9010..90A0 and IY9810..9858, logical stride16/output stride8.
+main	2518	DISPATCH_ENEMY_OBJECT_STATE	Record+00 is activity/state. FF uses13-word behavior dispatch2541 by+0A; FE transitions differ. Not a species table yet.
+main	2541	ENEMY_BEHAVIOR_POINTERS	13 little-endian targets selected by record+0A at253D/2540. Map each behavior against live waves before changing.
+main	26EF	READ_ENEMY_ROUTE_STEP	+05&7F indexes pointer table577E;2*+06 reads angle/value pair. Selectorbit7 mirrors angle. FF/FE are state transitions.
+main	324B	RELEASE_FORMATION_ATTACK	Uses9605,924E,91DE/913E,timers921E/90FE/912E and group table336D, then transfers candidate to free active record.
+main	336D	ATTACK_GROUP_POINTERS	Eight4-byte group descriptors selected by916E&7. Candidate logical and output pointers move together; audit full ownership.
+main	577E	ENEMY_ROUTE_POINTERS	26EF indexes by route selector low7 bits. Valid selector population, lengths and all route data ownership are unresolved.
+main	5DDA	PLAYER_ANGLE_COMPONENTS	19A1 folds quadrants and indexes this component table. Live motion data, not unused padding.
+main	5E2D	PLAYER_PIECE_OFFSETS	1A15 indexes this offset data to place the four hardware pieces of the player actor.
+main	5EAD	PLAYER_ORIENTATION_GRAPHICS	32 five-byte entries selected by angle; attributes plus four code bytes.191F consumes the record to draw four pieces.
+sub	F000	KONAMI1_RESET	Encoded physical ROM; analysis changes opcode fetch bytes only. Optional diagnostic sum reports rawE000..FFFF through67F2/F3.
+sub	F095	INIT_SPRITE_LOCAL_RAM	Clear/initialize local sprite work; DP becomes42 atF0A4 and SP4800 atF0AB. Preserve physical4000..47FF bounds.
+sub	F0B6	KONAMI1_IDLE_WAIT	Busy loop while IRQ drives raster work. Frame-boundary PC samples commonly land here and do not measure CPU activity.
+sub	F0B8	KONAMI1_RASTER_IRQ	DisableIRQ; check shared67FF, wait6701, choose buffer using6700, then await6702 before queue work. Shared aliases mainA700..A702.
+sub	F48B	PREPARE_ALTERNATE_SPRITE_QUEUE	Called fromF1A3 before selecting shared6200 buffer; follow local counters and queue ownership before changes.
+sub	F4E4	PREPARE_PRIMARY_SPRITE_QUEUE	Called fromF0D6 before selecting shared6000 buffer. Physical input shared6000 aliases mainA000.
+sub	F695	EMIT_PRIMARY_BUFFER_SPRITES	Scanline-driven transfer into4040..40FF from shared6000 bank; preserve raster timing and queue limits.
+sub	F6EE	EMIT_ALTERNATE_BUFFER_SPRITES	Scanline-driven transfer into4040..40FF from shared6200 bank.48 physical4-byte records are reused over raster time.
+main	0DA8	CHECK_ROUND_END_PROGRAM_SUM	DE0500; BC8000 means128 iterations. Sum0500..057F must equalC9; JP NZ0000 resets on failure. Both trees retain this range and every instruction. An intermediate057A change caused the reported first-wave restart.
+main	24CD	CHECK_TITLE_HANDLER_XOR	BC0002 means two256-byte blocks0500..06FF; XOR2D plusD3 returns00. JP NZ07FF retained; both trees preserve original input bytes.
+main	24E0	LOAD_ZERO_FOR_COPYRIGHT_SCREEN_FLAG	Stock reads00 at0808, variant reads unchanged00 at0FFE. CP24E8 changesB1 toB4 for W at867B. Pointer delta-03 cancels CP delta+03 so sum24C1..25C0 for1581 is unchanged. Same instruction lengths/timing; A7FF flag retains its original value.

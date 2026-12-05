@@ -1,0 +1,120 @@
+{
+  "format": 1,
+  "driver": "gyruss",
+  "target": "Konami 1983 parent",
+  "status": "initial byte reconstruction; gameplay and graphics only",
+  "chips": [
+    {
+      "name": "gyrussk.1",
+      "region": "maincpu",
+      "origin": 0,
+      "size": 8192,
+      "encoding": "physical",
+      "source": "chips/gyrussk_1.asm"
+    },
+    {
+      "name": "gyrussk.2",
+      "region": "maincpu",
+      "origin": 8192,
+      "size": 8192,
+      "encoding": "physical",
+      "source": "chips/gyrussk_2.asm"
+    },
+    {
+      "name": "gyrussk.3",
+      "region": "maincpu",
+      "origin": 16384,
+      "size": 8192,
+      "encoding": "physical",
+      "source": "chips/gyrussk_3.asm"
+    },
+    {
+      "name": "gyrussk.9",
+      "region": "sub",
+      "origin": 57344,
+      "size": 8192,
+      "encoding": "physical",
+      "source": "chips/gyrussk_9.asm"
+    },
+    {
+      "name": "gyrussk.4",
+      "region": "tiles",
+      "origin": 0,
+      "size": 8192,
+      "encoding": "physical",
+      "source": "graphics/gyrussk_4.asm"
+    },
+    {
+      "name": "gyrussk.6",
+      "region": "sprites",
+      "origin": 0,
+      "size": 8192,
+      "encoding": "physical",
+      "source": "graphics/gyrussk_6.asm"
+    },
+    {
+      "name": "gyrussk.5",
+      "region": "sprites",
+      "origin": 8192,
+      "size": 8192,
+      "encoding": "physical",
+      "source": "graphics/gyrussk_5.asm"
+    },
+    {
+      "name": "gyrussk.8",
+      "region": "sprites",
+      "origin": 16384,
+      "size": 8192,
+      "encoding": "physical",
+      "source": "graphics/gyrussk_8.asm"
+    },
+    {
+      "name": "gyrussk.7",
+      "region": "sprites",
+      "origin": 24576,
+      "size": 8192,
+      "encoding": "physical",
+      "source": "graphics/gyrussk_7.asm"
+    },
+    {
+      "name": "gyrussk.pr3",
+      "region": "proms",
+      "origin": 0,
+      "size": 32,
+      "encoding": "physical",
+      "source": "graphics/gyrussk_pr3.asm"
+    },
+    {
+      "name": "gyrussk.pr1",
+      "region": "proms",
+      "origin": 32,
+      "size": 256,
+      "encoding": "physical",
+      "source": "graphics/gyrussk_pr1.asm"
+    },
+    {
+      "name": "gyrussk.pr2",
+      "region": "proms",
+      "origin": 288,
+      "size": 256,
+      "encoding": "physical",
+      "source": "graphics/gyrussk_pr2.asm"
+    }
+  ],
+  "startup_guards": [
+    {
+      "chip": "gyrussk.1",
+      "offset": 0,
+      "bytes": "c3ea04ffffff044b856f3001247ec94f87df5e235623c94e856fd024c9ffff417bd6205fd015c94d7bc6205fd014c949e1d7ebe9ffffffffe526953a32946fcb7e280a722c732c7de63f323294e1c9ffffffffffffffffffffffffffffffffffffffffffffffc303013100a02180c1060836002310fb3200c00600210000af862310fcd600c38800c3dc57cd385c3a91093280c13200c0c3f7052120840e0e112000190610cdb000232310f90d20f0c9e536af23364f111f00193605233686e1c9524a400a184a0006e035d015c005a031b00affd020e00cf0080010200c0010f002e002d002c006b002a00290028008700260025002400cff213b867ed6eec0",
+      "reason": "Initial reset/NMI/startup preservation; checksum algorithm not yet traced"
+    },
+    {
+      "chip": "gyrussk.9",
+      "offset": 8176,
+      "bytes": "f000f270f270f270f0b8f270f270f000",
+      "reason": "Native 6809 vectors; operands/data are not opcode-decrypted"
+    }
+  ],
+  "startup_integrity": "Main startup sum0F10-100F=B3 enforced; native routine and vectors preserved. Secondary diagnostic paths require further review.",
+  "native_startup_bytes": "3100983200c02180c1060836002310fb3a0060fe55ca0060af3200c04721100f862310fcd6b33200c0c28537c36900"
+}

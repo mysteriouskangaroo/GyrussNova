@@ -1,0 +1,285 @@
+{
+  "created_utc": "2026-12-05T02:45:11.873671+00:00",
+  "tree": "originals",
+  "source_sha256": "915cde001aa04743b49fc1b83fc4868fa8bf469dcc1bffeb366bd7fb8eab8d55",
+  "structural_verification": {
+    "status": "passed",
+    "tree": "originals",
+    "driver": "gyruss",
+    "created_utc": "2026-12-05T02:44:55.405657+00:00",
+    "source_sha256": "915cde001aa04743b49fc1b83fc4868fa8bf469dcc1bffeb366bd7fb8eab8d55",
+    "tools_sha256": "03e99be3d216636b636f1b267625272021082358c6ecae23364074109a715722",
+    "assembler_sha256": "8ecee2fe6c1e3c34e59a5574d07f65670c000d43ca47072e79f2a6341c5b2a5f",
+    "checks": [
+      "gyrussk.1: 8192 bytes, maincpu 0000-1FFF, physical order",
+      "gyrussk.2: 8192 bytes, maincpu 2000-3FFF, physical order",
+      "gyrussk.3: 8192 bytes, maincpu 4000-5FFF, physical order",
+      "gyrussk.9: 8192 bytes, sub E000-FFFF, physical order",
+      "gyrussk.4: 8192 bytes, tiles 0000-1FFF, physical order",
+      "gyrussk.6: 8192 bytes, sprites 0000-1FFF, physical order",
+      "gyrussk.5: 8192 bytes, sprites 2000-3FFF, physical order",
+      "gyrussk.8: 8192 bytes, sprites 4000-5FFF, physical order",
+      "gyrussk.7: 8192 bytes, sprites 6000-7FFF, physical order",
+      "gyrussk.pr3: 32 bytes, proms 0000-001F, physical order",
+      "gyrussk.pr1: 256 bytes, proms 0020-011F, physical order",
+      "gyrussk.pr2: 256 bytes, proms 0120-021F, physical order",
+      "Native 01C6 checksum: 37A8-38A7 sum=3F",
+      "Native 01E1 checksum: 3900-39EF sum=1E",
+      "Native 13AC checksum: 4BC7-4CC6 sum=C8",
+      "Native 1B77 checksum: 0560-065F sum=9E",
+      "Native 258E checksum: 0BC0-0CBF sum=31",
+      "Native 2E2C checksum: 1550-164F sum=8C",
+      "Native 3513 checksum: 1C58-1D57 sum=AD",
+      "Native 410D checksum: 0071-0170 sum=09",
+      "Native 4C6D checksum: 0D50-0D5C sum=40",
+      "Native reset/NMI/startup bytes and 6809 vectors retained",
+      "Native 04EA startup: 8-bit sum of 0F10-100F = B3; SUB B3 / JP NZ,3785 retained",
+      "Other service/secondary-CPU integrity paths still require review before behavior changes"
+    ],
+    "sub_vectors": {
+      "FFF2": "F270",
+      "FFF4": "F270",
+      "FFF6": "F270",
+      "FFF8": "F0B8",
+      "FFFA": "F270",
+      "FFFC": "F270",
+      "FFFE": "F000"
+    },
+    "chips_sha256": {
+      "gyrussk.1": "fac75c573024fdc442a7b1b4fd4278a061f7f0c767325436c2bcc96511bfc002",
+      "gyrussk.2": "188e7d2a921d0874d7ff5f60a10f93b8bb261e3b60fd26a22942f87a5b488a88",
+      "gyrussk.3": "fb4c4230f2083b5dfa1016245bab1c8f95df0b85f08152d350da83d7d5e3175c",
+      "gyrussk.9": "eae598f80a9a037ba6fc6e07fc6e8a5b3951cec94175e7668841ba07a0b1f449",
+      "gyrussk.4": "5ca2c2e7d5b7500146c1b331d7db745bf621506ed75b4ce84cfbe745e2bcc6c0",
+      "gyrussk.6": "ab08433d342ddf6476461618ece13eb57a66c7c5ea32179511644f641146869a",
+      "gyrussk.5": "b6b7c6e9edb74c3fdffdf0fafb8ea3d9a2ee21e1988608b4f6c1f1c6356e0832",
+      "gyrussk.8": "1a222b02a205d63ff065837be946b9e16a987a479f85fad07d50f42369496379",
+      "gyrussk.7": "9547797f59c521a0b8e49f13294d614e57cc8edfb591a51bc91bbc9a176e7e4f",
+      "gyrussk.pr3": "b8c0985174c022852335b02fd32a07450e74df7b92caaec437235e95ff1f94d3",
+      "gyrussk.pr1": "233438afefbd182856cb5bbddbfe28f8a61f51fdc05e85a58af1668c315157ad",
+      "gyrussk.pr2": "862d1fb6fb8ad57d3d66a1965c7b1152f5c87bbaf784cbada93796bed34eacfc"
+    },
+    "source_only_validation": true,
+    "packaged": true,
+    "emulator_validated": true,
+    "startup_integrity": "Main startup sum0F10-100F=B3 enforced; native routine and vectors preserved. Secondary diagnostic paths require further review.",
+    "physical_capacity": {
+      "main_cpu_bytes": 24576,
+      "konami1_bytes": 8192,
+      "graphics_bytes": 40960,
+      "prom_bytes": 544,
+      "extra_chips": 0,
+      "allocation_status": "All populated chip capacities covered; no spare ROM/RAM/art allocation established"
+    },
+    "archive": "C:\\code\\GyrussNova\\src\\originals\\build\\mame-roms\\gyruss.7z",
+    "archive_sha256": "5a751807b7b65d68d99a84e1b2ca4ce33c60b05c0fe61d7f287042badf172104",
+    "package": {
+      "status": "passed",
+      "archive": "C:\\code\\GyrussNova\\src\\originals\\build\\mame-roms\\gyruss.7z",
+      "archive_sha256": "5a751807b7b65d68d99a84e1b2ca4ce33c60b05c0fe61d7f287042badf172104",
+      "template_sha256": "6fc365407279a0734be6c5784a5228b91b60c262a8b5a488171f533de61bd80c",
+      "original_structure_preserved": true,
+      "files": 22,
+      "directories": 3,
+      "replacements": [
+        "gyrussk.1",
+        "gyrussk.2",
+        "gyrussk.3",
+        "gyrussk.4",
+        "gyrussk.5",
+        "gyrussk.6",
+        "gyrussk.7",
+        "gyrussk.8",
+        "gyrussk.9",
+        "gyrussk.pr1",
+        "gyrussk.pr2",
+        "gyrussk.pr3"
+      ],
+      "unchanged_sound": [
+        "gyrussk.1a",
+        "gyrussk.2a",
+        "gyrussk.3a"
+      ],
+      "members": {
+        "venus/r1": {
+          "size": 8192,
+          "directory": false
+        },
+        "venus/r2": {
+          "size": 8192,
+          "directory": false
+        },
+        "venus/r3": {
+          "size": 8192,
+          "directory": false
+        },
+        "gyrussb/1.bin": {
+          "size": 8192,
+          "directory": false
+        },
+        "gyrussce/gya-1.bin": {
+          "size": 8192,
+          "directory": false
+        },
+        "gyrussce/gya-2.bin": {
+          "size": 8192,
+          "directory": false
+        },
+        "gyrussce/gya-3.bin": {
+          "size": 8192,
+          "directory": false
+        },
+        "gyrussk.1": {
+          "size": 8192,
+          "directory": false
+        },
+        "gyrussk.1a": {
+          "size": 8192,
+          "directory": false
+        },
+        "gyrussk.2": {
+          "size": 8192,
+          "directory": false
+        },
+        "gyrussk.2a": {
+          "size": 8192,
+          "directory": false
+        },
+        "gyrussk.3": {
+          "size": 8192,
+          "directory": false
+        },
+        "gyrussk.3a": {
+          "size": 4096,
+          "directory": false
+        },
+        "gyrussk.4": {
+          "size": 8192,
+          "directory": false
+        },
+        "gyrussk.5": {
+          "size": 8192,
+          "directory": false
+        },
+        "gyrussk.6": {
+          "size": 8192,
+          "directory": false
+        },
+        "gyrussk.7": {
+          "size": 8192,
+          "directory": false
+        },
+        "gyrussk.8": {
+          "size": 8192,
+          "directory": false
+        },
+        "gyrussk.9": {
+          "size": 8192,
+          "directory": false
+        },
+        "gyrussk.pr1": {
+          "size": 256,
+          "directory": false
+        },
+        "gyrussk.pr2": {
+          "size": 256,
+          "directory": false
+        },
+        "gyrussk.pr3": {
+          "size": 32,
+          "directory": false
+        },
+        "venus": {
+          "size": 0,
+          "directory": true
+        },
+        "gyrussce": {
+          "size": 0,
+          "directory": true
+        },
+        "gyrussb": {
+          "size": 0,
+          "directory": true
+        }
+      },
+      "loose_files_required": false
+    }
+  },
+  "mame_smoke": {
+    "passed": true,
+    "frames": 1100,
+    "checks": {
+      "fire_port_asserted": true,
+      "video_changed": true,
+      "sub_pc_in_rom": true,
+      "shared_changed": true,
+      "ram_changed": true,
+      "main_pc_in_rom": true,
+      "start_port_asserted": true,
+      "shared_ram_alias": true,
+      "inputs_released": true,
+      "coin_port_asserted": true,
+      "main_cpu_running": true,
+      "sprite_cpu_running": true,
+      "loaded_gyrussk.1": true,
+      "loaded_gyrussk.2": true,
+      "loaded_gyrussk.3": true,
+      "loaded_gyrussk.9": true,
+      "loaded_gyrussk.4": true,
+      "loaded_gyrussk.6": true,
+      "loaded_gyrussk.5": true,
+      "loaded_gyrussk.8": true,
+      "loaded_gyrussk.7": true,
+      "loaded_gyrussk.pr3": true,
+      "loaded_gyrussk.pr1": true,
+      "loaded_gyrussk.pr2": true
+    },
+    "samples": {
+      "sub_unique_pcs": 2,
+      "main_unique_pcs": 10,
+      "final_sub_pc": 61624,
+      "final_ram": 1702138030,
+      "attract_shared": 974264159,
+      "sprite_ram_writes": 149482,
+      "attract_ram": 149048341,
+      "attract_video": 1548479027,
+      "final_main_pc": 1527,
+      "final_shared": 1031641897,
+      "attract_main_pc": 1530,
+      "attract_sub_pc": 61624,
+      "final_video": 943280271
+    },
+    "loaded_chips": {
+      "gyrussk.2": 369630811,
+      "gyrussk.1": 1940439554,
+      "gyrussk.6": 1002190783,
+      "gyrussk.9": 281199447,
+      "gyrussk.3": 1767388684,
+      "gyrussk.pr2": 119447512,
+      "gyrussk.pr1": 1145937980,
+      "gyrussk.pr3": 1070767337,
+      "gyrussk.4": 1328771869,
+      "gyrussk.8": 1073215824,
+      "gyrussk.7": 412741715,
+      "gyrussk.5": 44200623
+    },
+    "created_utc": "2026-12-05T02:44:58.001598+00:00",
+    "archive_sha256": "5a751807b7b65d68d99a84e1b2ca4ce33c60b05c0fe61d7f287042badf172104",
+    "source_sha256": "915cde001aa04743b49fc1b83fc4868fa8bf469dcc1bffeb366bd7fb8eab8d55",
+    "tools_sha256": "03e99be3d216636b636f1b267625272021082358c6ecae23364074109a715722",
+    "script_sha256": "b4e5f066215932d9b86fa8855148829e0ef587f003af5dc6d092f90bd98508c9",
+    "tested_archive": "C:\\code\\GyrussNova\\src\\originals\\build\\mame-roms\\gyruss.7z",
+    "mame": "C:/games/mame/wolfmame256/mame.exe",
+    "limits": "Loaded gameplay/graphics chips, CPU execution, input-port pulses and changing RAM/video only; audio disabled. No complete rules or hardware timing validation."
+  },
+  "ghidra": {
+    "source_sha256": "915cde001aa04743b49fc1b83fc4868fa8bf469dcc1bffeb366bd7fb8eab8d55",
+    "status": "passed",
+    "views": [
+      "main Z80",
+      "Konami-1 selectively decoded opcodes"
+    ],
+    "limits": "Reachable static code only; computed branches and data tables need manual analysis."
+  },
+  "behavior_changes": []
+}

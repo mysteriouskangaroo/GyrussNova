@@ -1,0 +1,121 @@
+# Gyruss Nova
+
+A gameplay and graphics variant of **Konami's 1983 Gyruss**, using MAME's
+`gyruss` parent set and the development approach from `C:/code/MsPacIsBack`.
+The variation displays **©COWNAMI 1983** on its title screen. Gameplay,
+scoring and sound remain original. See [copyright implementation](docs/COPYRIGHT_NAME.md).
+
+Planned work: varied enemy movements/formations, a couple of new enemy types,
+more asteroids and more aggressive enemies. All features must fit the original
+board, populated ROM capacities, physical RAM and measured frame/sprite budgets.
+These requirements are recorded in [AGENTS.md](AGENTS.md).
+
+## Build, test and play
+
+Run in PowerShell from this directory:
+
+```powershell
+./build.ps1
+./tools/Start-Mame.ps1
+# Optional original reference or interactive debugger:
+./tools/Start-Mame.ps1 -Tree originals
+./tools/Start-Mame.ps1 -Debugger
+```
+
+A normal variation build assembles all gameplay/graphics sources, verifies
+layout and native integrity constraints, creates the complete merged
+`gyruss.7z`, tests that exact archive in MAME, and deploys it to
+`C:/games/mame/MAME 0.158 ROMs/gyruss.7z`. The first installed archive is kept
+at `build/deployment-backup/gyruss.pre-build.7z`. The source archive under
+`roms/` is immutable. Packaging retains all **22 files and three folders**, with
+sound and clone contents checked byte for byte. Shared parent changes may also
+affect clones; preserving them does not establish unchanged clone gameplay.
+
+Keys use standard MAME bindings: **5** coin, **1/2** start, arrows move,
+**Ctrl** fire, **Tab** settings, **Esc** exit. Interactive validation is still
+required before gameplay-ready or hardware-ready claims.
+
+```powershell
+# Source-only CI path: no ROM inputs, sound, packaging, MAME or deployment.
+./src/originals/asm/build.ps1 -SkipPackaging
+./build.ps1 -SkipPackaging
+python -m unittest discover -s tests -p 'test_*.py' -v
+
+# Restore complete local packages after source-only builds:
+./src/originals/asm/build.ps1
+./build.ps1
+./src/gyruss-nova/asm/test-mame.ps1 -Installed
+```
+
+`-SkipPackaging` and failed builds invalidate old local packages. Installed
+archives are not silently deleted on a failed build; consult the current
+verification/deployment reports and rebuild before use.
+
+## Structure and tools
+
+| Path | Purpose |
+| --- | --- |
+| `src/originals/asm/` | Canonical physical gameplay chips and graphics/PROM source. |
+| `src/originals/ghidra/Gyruss.gpr` | Local main-Z80 and Konami-1 analysis. |
+| `src/originals/HARDWARE_MAP.md` | Memory, physical chip and sprite mappings. |
+| `src/originals/GAME_RULE_TRACES.md` | Cross-function gameplay evidence and open questions. |
+| `src/gyruss-nova/` | Named variation; all future behavior changes go here. |
+| `src/gyruss-nova/BASELINE.json` | Source digest and canonical build/Ghidra/MAME evidence. |
+| `src/<tree>/build/` | Generated chip images, listings, symbols and verification records. |
+| `tools/` | Bootstrap, source builds, Ghidra scripts, package tests and launcher. |
+| `tests/` | ROM-free regression checks and local MAME scenarios. |
+| `docs/references/` | Pinned official MAME source and provenance. |
+| `roms/` | Immutable, ignored local archive and extracted inputs. |
+| `releases/` | Explicitly requested dated physical-chip exports. |
+
+The same **Ghidra 12.2** distribution and **SjASMPlus 1.24.1** used by
+MsPacIsBack are copied locally, with pinned assembler installation for CI.
+MAME is the same configured WolfMAME 0.256 executable. See
+[tool/workflow provenance](docs/METHODOLOGY.md) and [test scope](docs/TESTING.md).
+
+The source currently includes an initial byte reconstruction with analyzed
+labels/comments, not a fully understood instruction-level disassembly.
+SjASMPlus assembles Z80 instructions and physical byte declarations. It does
+**not** assemble 6809 mnemonics: the Konami-1 chip remains encoded DB source
+until a suitable instruction assembler/encoder is added and validated.
+Ghidra's Konami-1 view selectively decrypts opcode bytes; raw operands and
+vectors stay unchanged. Never program that analysis view into an EPROM.
+
+## Reproduce analysis
+
+Build first, close the local Ghidra project, then run:
+
+```powershell
+./tools/Initialize-Ghidra.ps1 -Tree originals
+# For variation analysis after future changes:
+./tools/Initialize-Ghidra.ps1 -Tree gyruss-nova
+```
+
+The scripts seed memory maps, vectors, inline state tables and verified local
+gameplay labels. Konami-1 traversal begins at native vectors and follows
+direct control flow, applying encryption masks only at opcode fetches. Static
+analysis does not prove that every dispatch target, data table or object use
+has been discovered. Keep exact-package emulator evidence alongside traces.
+
+`python tools/annotate_source.py --tree originals` is the explicit operation
+that carries reviewed labels and selected traced Z80 instructions into source;
+rebuild and reimport afterward. `python tools/export_graphics.py --tree
+originals` creates an indexed grayscale sprite/tile atlas under that tree's
+`build/graphics-analysis/index.html`, using source-built graphics only. The
+atlas catalogs physical codes/pens; it does not identify unused artwork.
+
+For a fresh workstation, supply the original archive locally, extract it with
+7-Zip to `roms/gyruss/`, install/configure the same tools in `project.json`,
+and build the committed source. `python tools/project.py bootstrap` is the
+one-time initial import command and refuses to overwrite established source.
+`python tools/project.py fork` refuses to overwrite the variation and requires
+current canonical source, Ghidra and exact-package MAME evidence.
+
+## Physical exports
+
+When a dated physical export is explicitly wanted, run
+`./release.ps1 -Date YYYYMMDD`. It rebuilds/tests normally and exports twelve
+full-size gameplay/graphics/PROM files under `releases/YYYYMMDD/`; no sound or
+complete archive is exported. Existing different images for that date are
+rejected. A dated export is not certification for a real board; verify the
+board revision, physical chip types, programmer settings and timing first.

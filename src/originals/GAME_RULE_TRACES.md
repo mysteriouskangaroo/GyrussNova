@@ -1,0 +1,147 @@
+# Initial gameplay analysis
+
+Target: unmodified Konami 1983 parent. Findings below are from source-built
+Ghidra listings and the pinned MAME hardware driver. This is the initial
+analysis, not a complete game disassembly or evidence of spare capacity.
+No scoring, sound, graphics or behavior change has been implemented.
+
+## Per-frame caller and sprite handoff
+
+Reset0000 jumps04EA. Main VBLANK NMI0066 jumps0103. At0111-012B it toggles
+A700 parity, asserts A701, clears A702, calls0244 to copy output-shadow records
+from9800 into the selected A000/A200 buffer, clears A701 and asserts A702.
+These are shared physical RAM aliases of sub6700-6702. This order is a timing
+contract; density changes must not stretch one side past the other's window.
+
+NMI014F-016F samples/complements physical inputs into942D-9431. At0184 it
+dispatches942B&3 through four inline pointers018A, using RST30. RST30 pops
+the inline table address, indexes a little-endian pointer through RST10, and
+jumps to it. Nested mode/substate tables need explicit Ghidra seeds. The
+normal active-game handler08B3 calls1857 (player),1F30 (player firing),324B,
+2190,22F3 (object updates),4516 and4816 among other work. Other modes/stages
+have different call schedules; this is not the only live update path.
+
+Sub reset vector pointsF000. It initializes DP=42 and SP=4800, enables IRQ
+and waits atF0B6. IRQ F0B8 branches by flags/parity, waits on6701/6702 and
+builds/interleaves queues. F6EE feeds hardware sprite RAM4040-40FF using
+scanline0000 and queue counts. F695 handles the other buffer. Do not replace
+this raster multiplexing with an assumed single list of on-screen sprites.
+
+## Player input and bullets
+
+1720 chooses the complemented P1/P2 shadow942F/9430 using9407 (flip/player
+orientation), returning it in A. Player update1857 uses IX=9000 and IY=9800;
+input movement is mapped through1D1F, angle/state lives in the9000 record,
+19A1 maps angular components through5DDA, and191F/1A15 assemble output pieces.
+1952-199D selects one of32 five-byte orientation records at5EAD and updates
+four display pieces. Each record combines graphics attributes and four code
+bytes. This is a verified sprite-definition entry point, not spare art.
+
+1F30 rejects the A7FD gate, distinguishes live input via9669 and calls1720.
+Four RLCA instructions move physical fire bit4 into carry; RL(90CE), AND3
+and CP1 detect the rising edge. The live non-edge path at1F50 performs CP3
+then unconditionally jumps204A; it does not allocate another shot there.
+The attract/no-live-input path1FC2 uses a929E timer rather than physical fire.
+Trace all callers before changing cadence or adding held-fire behavior.
+
+1F5C requires player9000=FF, then checks three logical shot records at9300,
+9310,9320 (16-byte stride). A free record gets FF and sprite shadow starts at
+9900 (8-byte stride between logical shots). Single-shot initialization writes
+radius28, player angle, attribute08 and code5B. When930E is nonzero,2008
+initializes paired shots, stateFE, with angles player-3/player+3. 204A updates
+the same three logical slots: FF/FE choose single/paired paths,21xx advances
+the radius by5,2D1A supplies collision work, and2170 retires shot state/output.
+Three logical slots does not mean three hardware sprite entries in paired mode.
+Changing bullet density requires auditing this pool, its paired display usage,
+collision work and the sprite scheduler together.
+
+## Enemy movement, layout and aggression
+
+22F3 ->2339 explicitly updates object records9010..90A0 through2518, paired
+with output shadows9810..9858 at eight-byte strides.23B0 handles additional
+objects from90B0 onward. These are observed pools, not a claim that every
+object in9000-93FF has been classified or that all slots can be repurposed.
+
+2518 tests the record's leading state. StateFF dispatches by byte+0A through
+13 pointers at2541-255A (targets26BE,26CF,2735,280A,2978,29AB,275B,463A,
+4713,477E,2661,25F3,261F). FE uses other transitions, including special
+types7/8. Other values enter2A2B. These are behavior states, not yet a named
+enemy-species enumeration.
+
+26EF uses route selector byte+05 masked7F to index little-endian pointers at
+577E, then route step+06 doubled to read a two-byte entry. A normal entry
+writes angular value+01 and companion value+07, then increments+06. Selector
+bit7 mirrors the angular value. FF changes behavior state+0A to2 or4 based
+on91AE; FE selects state5 and initializes+0B=C0. This establishes the route
+interpreter and terminator semantics. Route lengths, valid selector range,
+companion value meaning, entry-wave ownership and all motion states still
+need to be traced; do not rewrite the table as a guessed coordinate list.
+
+324B gates formation-to-active movement using player state,9605 counts,
+924E and91DE/913E, timers921E/90FE/912E, and an eight-group pointer table336D.
+It scans candidate records and transfers data into a free active record with
+16-byte object and eight-byte shadow strides. This is an attack-release
+control point. Exact stage/difficulty timer setup and enemy-shot scheduling
+remain open; changing a single timer is not yet justified.
+
+Asteroid-specific type identity, spawn eligibility/count, collision ownership
+and complete lifecycle are unresolved. Do not label generic slots or special
+types as asteroids based only on appearance or one state value. First capture
+an actual asteroid scene and link sprite codes, record state and caller PCs.
+
+## Native integrity constraints
+
+04EA startup sums256 bytes0F10-100F, subtractsB3 and branches to3785 on
+failure. The build enforces this and preserves the complete routine. Additional
+native additive checks occur at01C6 (37A8+256=3F),01E1 (3900+240=1E),13AC
+(4BC7+256=C8),1B77 (0560+256=9E),258E (0BC0+256=31),2E2C (1550+256=8C),
+3513 (1C58+256=AD),410D (0071+256=09),4C6D (0D50+13=40). All sums are
+eight-bit and are enforced from assembled chips. The last begins A=50, so
+sum40 yields its compared90. Do not bypass any branch to make a change boot.
+
+Additional traced paths:4C15 XORs0100..01FF and requiresA9; failure jumps0066.
+4FB5 seeds A with byte0000 and adds0000..5FFF (byte0000 counted twice),
+requiring00; failure stays at4FCC.056F XORs3778..37F7 then adds operand057A
+(stock10), requiring00 or jumping1845. That operand is also inside the1B77
+sum and4569's negated128-byte sum055E..05DD;4569 adds9F to produce state07
+in942C. All these paths are now structurally enforced. The variation's
+coupled copyright edit and otherwise unrelated ROM-byte borrowers are traced
+in docs/COPYRIGHT_NAME.md and the reproducible Ghidra annotations.
+
+Other loops use code/data sums to derive942B/942C state instead of explicitly
+failing: examples1581,1FF3,427A,4404,4569. A future edit to their input ranges
+can alter gameplay dispatch even when ordinary checksum tests pass. Service
+and secondary-CPU diagnostic reporting also require further review. No free
+compensation byte or safe allocation has been established.
+
+## Next evidence for the planned variant
+
+Audit all route/formation entries and map them to observed waves; finish
+behavior-state and enemy-species classification; identify asteroid records;
+trace enemy firing/collision and stage/difficulty settings; catalog sprite
+codes/palettes; then measure logical pool use and per-scanline/frame deadlines
+under the densest native scenes. Preserve scoring and sound throughout. No
+new feature may assume unused code/art/RAM or an expanded chip/board target.
+
+## Round-transition integrity and displayed-text dependencies
+
+0DA8 sums128 bytes0500-057F (DE0500,BC8000), then SUBC9/JP NZ0000. This
+is reached through gameplay substate21 at0D97 after its countdown. 24CD XORs
+two256-byte blocks0500-06FF and ADDD3 must return00. Preserve these checks
+as well as056F's text XOR. An intermediate copyright edit to057A caused the
+reported first-wave reset; final variation leaves this whole block unchanged.
+
+Text is also protection input:00F9 expects A=EE in863B;3523 uses M=3A in861B
+to derive mode1;24E4 compares867B before writing A7FF;3911 checks three more
+letters. Check every displayed-cell reader before moving or recoding glyphs.
+1581 subtracts sum24C1-25C0 from942C then XOR1E; the variation's24E0 borrowed
+zero and24E8 comparison are balanced so that sum remains unchanged. Detailed
+local proof is in Ghidra labels and docs/COPYRIGHT_NAME.md.
+
+35AE uses3760+2*object09 for formation-coordinate fields0C/0D. The table has
+36 entries before copyright37A8, but challenge-wave IDs36-39 also pass through
+3581. Their copied coordinates therefore overlap text. 91AE selects route
+completion state4 at271C/2727 during the challenge, bypassing formation states
+2/6 and their coordinate consumers. Native-read auditing in tests/gameplay.lua
+covers2402/240B,2771-27E9 and330E/3314 for these IDs. Do not infer from these
+unused copies that the formation table or title record is free capacity.

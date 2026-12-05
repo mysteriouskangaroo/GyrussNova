@@ -1,0 +1,20 @@
+{
+  "status": "passed",
+  "change": "copyright name KONAMI to COWNAMI; year1983 preserved",
+  "main_bytes_changed": 16,
+  "changed_chips": [
+    "gyrussk.1",
+    "gyrussk.2"
+  ],
+  "source_sha256": "f0b860e7957cb70d1da6b4d6622b9b473a34547cb8c14e01d21f2252169aebca",
+  "installed_archive_sha256": "eeb1103913886819b98686f0ef37a545b96754e5dcc28f22327eadaa0a5f3302",
+  "source_tests": 21,
+  "title_attract_frames_per_run": 9000,
+  "wave_frames_per_run": 15000,
+  "wave_clears": 4,
+  "round_integrity_returns": 3,
+  "unexpected_restarts": 0,
+  "wave_test_dip_lives": 255,
+  "unused_challenge_coordinate_reads": 0,
+  "limits": "Scripted comparisons; physical hardware and complete gameplay are not validated."
+}

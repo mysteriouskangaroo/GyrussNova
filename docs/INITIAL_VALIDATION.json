@@ -1,0 +1,88 @@
+{
+  "validation_date_local": "2026-12-04",
+  "timezone": "America/New_York",
+  "target": "Konami Gyruss (1983), parent gyruss",
+  "status": "passed",
+  "source_sha256": "915cde001aa04743b49fc1b83fc4868fa8bf469dcc1bffeb366bd7fb8eab8d55",
+  "tools_sha256": "03e99be3d216636b636f1b267625272021082358c6ecae23364074109a715722",
+  "unchanged_canonical_variation_images": true,
+  "source_only_builds": [
+    "originals",
+    "gyruss-nova"
+  ],
+  "unit_tests_passed": 15,
+  "source_built_chips": 12,
+  "main_z80_disassembled_instructions": 7118,
+  "konami1_disassembled_instructions": 832,
+  "physical_capacity": {
+    "main_cpu_bytes": 24576,
+    "konami1_bytes": 8192,
+    "graphics_bytes": 40960,
+    "prom_bytes": 544,
+    "extra_chips": 0,
+    "allocation_status": "All populated chip capacities covered; no spare ROM/RAM/art allocation established"
+  },
+  "native_integrity_constraints": "Startup sum plus nine additional native additive checks enforced; other sum-derived state paths still need audit",
+  "package": {
+    "files": 22,
+    "directories": 3,
+    "original_structure_preserved": true,
+    "unchanged_sound_and_clone_members_verified": true
+  },
+  "mame": {
+    "version": "WolfMAME 0.256",
+    "frames": 1100,
+    "built_archive_passed": true,
+    "installed_exact_copy_passed": true,
+    "checks": {
+      "main_cpu_running": true,
+      "coin_port_asserted": true,
+      "fire_port_asserted": true,
+      "start_port_asserted": true,
+      "sprite_cpu_running": true,
+      "ram_changed": true,
+      "video_changed": true,
+      "sub_pc_in_rom": true,
+      "shared_changed": true,
+      "shared_ram_alias": true,
+      "inputs_released": true,
+      "main_pc_in_rom": true,
+      "loaded_gyrussk.1": true,
+      "loaded_gyrussk.2": true,
+      "loaded_gyrussk.3": true,
+      "loaded_gyrussk.9": true,
+      "loaded_gyrussk.4": true,
+      "loaded_gyrussk.6": true,
+      "loaded_gyrussk.5": true,
+      "loaded_gyrussk.8": true,
+      "loaded_gyrussk.7": true,
+      "loaded_gyrussk.pr3": true,
+      "loaded_gyrussk.pr1": true,
+      "loaded_gyrussk.pr2": true
+    },
+    "samples": {
+      "attract_sub_pc": 61624,
+      "final_main_pc": 1527,
+      "final_sub_pc": 61624,
+      "attract_ram": 149048341,
+      "attract_main_pc": 1530,
+      "attract_shared": 974264159,
+      "sprite_ram_writes": 149482,
+      "attract_video": 1548479027,
+      "sub_unique_pcs": 2,
+      "final_video": 943280271,
+      "main_unique_pcs": 10,
+      "final_shared": 1031641897,
+      "final_ram": 1702138030
+    }
+  },
+  "first_installed_archive_backup_preserved": true,
+  "limitations": [
+    "Initial partial reconstruction; unknown data remains DB.",
+    "No new gameplay features implemented; scoring and sound unchanged.",
+    "Asteroid identity and complete enemy-type/route ownership unresolved.",
+    "No audited spare ROM/RAM/art allocation or worst-case timing budget yet.",
+    "Konami-1 remains encoded byte source; mnemonic assembler/encoder not added.",
+    "MAME smoke checks only; interactive gameplay and physical-board validation remain outstanding."
+  ]
+}

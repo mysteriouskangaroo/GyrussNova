@@ -1,0 +1,12 @@
+[
+  {
+    "path": "docs/references/mame/gyruss.cpp",
+    "url": "https://raw.githubusercontent.com/mamedev/mame/mame0256/src/mame/konami/gyruss.cpp",
+    "sha256": "3dc597da7bc590fdc5bfe221fdbfa88d1f97732b2593c7308e6eaa19c040444e"
+  },
+  {
+    "path": "docs/references/mame/konami1.cpp",
+    "url": "https://raw.githubusercontent.com/mamedev/mame/mame0256/src/mame/konami/konami1.cpp",
+    "sha256": "5d0c14c97c85339bd227ac6f325a12bd24699b03e0b5c31cce955e62e7221adf"
+  }
+]

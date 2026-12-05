@@ -1,0 +1,656 @@
+"""Gyruss source builds, immutable-input bootstrap and exact-package MAME tests.
+
+Adapted from MsPacIsBack's tools/project.py. CPU/graphics validation is source
+only. Sound inputs are used unchanged only during local packaging.
+"""
+from __future__ import annotations
+
+import argparse
+from datetime import datetime, timezone
+import hashlib
+import json
+import os
+from pathlib import Path, PurePosixPath
+import re
+import shutil
+import stat
+import subprocess
+import sys
+import tempfile
+
+ROOT = Path(__file__).resolve().parents[1]
+TREES = ("originals", "gyruss-nova")
+# Physical files and CPU/region origins, from pinned MAME 0.256 gyruss.cpp.
+CHIPS = [
+    ("gyrussk.1", "maincpu", 0x0000, 0x2000),
+    ("gyrussk.2", "maincpu", 0x2000, 0x2000),
+    ("gyrussk.3", "maincpu", 0x4000, 0x2000),
+    ("gyrussk.9", "sub", 0xe000, 0x2000),
+    ("gyrussk.4", "tiles", 0x0000, 0x2000),
+    ("gyrussk.6", "sprites", 0x0000, 0x2000),
+    ("gyrussk.5", "sprites", 0x2000, 0x2000),
+    ("gyrussk.8", "sprites", 0x4000, 0x2000),
+    ("gyrussk.7", "sprites", 0x6000, 0x2000),
+    ("gyrussk.pr3", "proms", 0x0000, 0x20),
+    ("gyrussk.pr1", "proms", 0x0020, 0x100),
+    ("gyrussk.pr2", "proms", 0x0120, 0x100),
+]
+SOUND = [("gyrussk.1a", 0x2000), ("gyrussk.2a", 0x2000), ("gyrussk.3a", 0x1000)]
+REGION_SIZES = {"maincpu": 0x8000, "sub": 0x10000, "tiles": 0x2000,
+                "sprites": 0x8000, "proms": 0x220}
+# Additional native checks reached during game/state transitions. Expected
+# values come from the program's arithmetic/branches, never catalog ROM hashes.
+INTEGRITY_REGIONS = [
+    (0x37a8, 0x100, 0x3f, "01C6"), (0x3900, 0xf0, 0x1e, "01E1"),
+    (0x4bc7, 0x100, 0xc8, "13AC"), (0x0560, 0x100, 0x9e, "1B77"),
+    (0x0bc0, 0x100, 0x31, "258E"), (0x1550, 0x100, 0x8c, "2E2C"),
+    (0x1c58, 0x100, 0xad, "3513"), (0x0071, 0x100, 0x09, "410D"),
+    (0x0d50, 13, 0x40, "4C6D"),
+]
+# These two sums protect the copyright record and its on-screen guard.
+# Text changes may update SUB's expected byte, while every instruction,
+# iteration count, source address and failure branch must remain intact.
+COPYRIGHT_SUM_ROUTINES = {
+    "01C6": (0x01c6, bytes.fromhex("060021a837af862310fcd63fc20000c9")),
+    "01E1": (0x01e1, bytes.fromhex("06f0210039af862310fcd61ec2ab0fc9")),
+}
+FULL_STARTUP_ROUTINE = bytes.fromhex("2100003a00008623087cfe603006083200c018f208d600c2cc4f")
+STARTUP_XOR_ROUTINE = bytes.fromhex("2100010600afae2310fcd6a9c26600")
+ATTRACT_XOR_ROUTINE = bytes.fromhex("068021783797ae2310fcc610c24518c9")
+ATTRACT_SUM_ROUTINE = bytes.fromhex("216005af47862310fcc662c20000c9")
+COPYRIGHT_STATE_ROUTINE = bytes.fromhex("215e05af0680962310fcc69f322c94c9")
+ROUND_SUM_ROUTINE = bytes.fromhex("1100050100801a814f1310fad6c9c20000c9")
+TITLE_BLOCK_XOR_ROUTINE = bytes.fromhex("01020021000597ae2310fc0d20f9c6d3c2ff07")
+
+
+def now():
+    return datetime.now(timezone.utc).isoformat()
+
+
+def write(path, value):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(value if isinstance(value, str) else json.dumps(value, indent=2)+"\n", encoding="utf-8")
+
+
+def config():
+    return json.loads((ROOT/"project.json").read_text(encoding="utf-8-sig"))
+
+
+def resolve(value):
+    path = Path(value)
+    return path if path.is_absolute() else ROOT/path
+
+
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def remove_output(path):
+    if path.exists():
+        path.chmod(path.stat().st_mode | stat.S_IWRITE)
+        path.unlink()
+
+
+def source_digest(asm):
+    digest = hashlib.sha256()
+    for path in sorted(asm.rglob("*")):
+        if path.is_file() and path.suffix in (".asm", ".json"):
+            digest.update(path.relative_to(asm).as_posix().encode()+b"\0"+path.read_bytes()+b"\0")
+    return digest.hexdigest()
+
+
+def tool_digest():
+    digest = hashlib.sha256()
+    paths = [ROOT/"tools/project.py", ROOT/"project.json", ROOT/"tests/mame-smoke.lua",
+             ROOT/"tools/analysis-labels.tsv", ROOT/"tools/Project.ps1"]
+    paths += sorted((ROOT/"tools/ghidra_scripts").glob("*.java"))
+    for path in paths:
+        if path.is_file():
+            digest.update(path.relative_to(ROOT).as_posix().encode()+b"\0"+path.read_bytes()+b"\0")
+    return digest.hexdigest()
+
+
+def konami_opcode(value, address):
+    """Opcode fetch ONLY; operands and data must not be transformed."""
+    return value ^ {0: 0x22, 2: 0x82, 8: 0x28, 10: 0x88}[address & 0xa]
+
+
+def inventory():
+    return [{"name": name, "region": region, "origin": origin, "size": size,
+             "encoding": "physical", "source": ("chips/" if region in ("maincpu", "sub") else "graphics/")+name.replace(".", "_")+".asm"}
+            for name, region, origin, size in CHIPS]
+
+
+def bootstrap(args):
+    asm = ROOT/"src/originals/asm"
+    if (asm/"manifest.json").exists():
+        raise ValueError("Canonical source already exists; bootstrap refuses to overwrite it")
+    inputs = resolve(config()["rom_inputs"])
+    items = inventory()
+    # Read all gameplay/graphics inputs before creating any source. Never read sound.
+    imported = {item["name"]: (inputs/item["name"]).read_bytes() for item in items}
+    for item in items:
+        if len(imported[item["name"]]) != item["size"]:
+            raise ValueError("Wrong supplied chip size: "+item["name"])
+    for item in items:
+        name, origin, size = item["name"], item["origin"], item["size"]
+        data = imported[name]
+        lines = [f"; Konami Gyruss (1983): physical chip {name}; region {item['region']}.",
+                 f"; Mapped origin ${origin:04X}; exact capacity {size} bytes.",
+                 "; Initial byte reconstruction, not a fully analyzed program.",
+                 "; Build with SjASMPlus. No supplied binary is read during assembly."]
+        if item["region"] == "sub":
+            lines += ["; Konami-1: these are ENCODED physical bytes, including raw operands.",
+                      "; Ghidra selectively decrypts opcode fetches in its analysis copy only.",
+                      "; SjASMPlus emits DB storage; it cannot assemble 6809 mnemonics."]
+        elif item["region"] not in ("maincpu", "sub"):
+            lines += ["; Graphics/PROM storage, not executable Z80 instructions."]
+        lines += [f"    ORG ${origin:04X}", f"CHIP_{name.replace('.', '_').upper()}_START:"]
+        for offset in range(0, size, 16):
+            if item["region"] == "maincpu" and origin+offset == 0:
+                lines += ["; Z80 reset entry; follow startup and interrupt setup before modifying.", "RESET:"]
+            lines += ["    DB "+",".join(f"${b:02X}" for b in data[offset:offset+16])+f" ; ${origin+offset:04X}"]
+        lines += [f"    ASSERT $ == ${origin+size:04X}"]
+        write(asm/item["source"], "\n".join(lines)+"\n")
+    # Guards come from the imported source, not original-ROM hashes at build time.
+    # Preserve the whole initial startup/NMI region until its checks are traced.
+    guards = [{"chip": "gyrussk.1", "offset": 0, "bytes": imported["gyrussk.1"][:0x100].hex(),
+               "reason": "Initial reset/NMI/startup preservation; checksum algorithm not yet traced"},
+              {"chip": "gyrussk.9", "offset": 0x1ff0, "bytes": imported["gyrussk.9"][-16:].hex(),
+               "reason": "Native 6809 vectors; operands/data are not opcode-decrypted"}]
+    write(asm/"manifest.json", {"format": 1, "driver": "gyruss", "target": "Konami 1983 parent",
+          "status": "initial byte reconstruction; gameplay and graphics only", "chips": items,
+          "startup_guards": guards, "native_startup_bytes": imported["gyrussk.1"][0x04ea:0x0519].hex(),
+          "startup_integrity": "Main startup sum0F10-100F=B3 enforced; native routine and vectors preserved. Secondary diagnostic paths require further review."})
+    write(ROOT/"build/input-inventory.json", {"created_utc": now(), "files": [
+        {"name": item["name"], "size": item["size"]} for item in items], "sound_imported": False})
+    print("Imported four gameplay CPU chips and eight graphics/PROM chips. Sound was not imported.")
+
+
+def check_layout(manifest):
+    if manifest.get("driver") != "gyruss" or manifest.get("format") != 1:
+        raise ValueError("Unreviewed target or manifest format")
+    items = manifest["chips"]
+    if len(items) != len(CHIPS) or {x["name"] for x in items} != {x[0] for x in CHIPS}:
+        raise ValueError("Missing, duplicate or unknown physical chip")
+    expected = {x["name"]: x for x in inventory()}
+    for item in items:
+        for key in ("region", "origin", "size", "encoding", "source"):
+            if item.get(key) != expected[item["name"]][key]:
+                raise ValueError(f"Unreviewed chip {key}: {item['name']}")
+    regions = {}
+    for item in items:
+        occupied = regions.setdefault(item["region"], set())
+        addresses = set(range(item["origin"], item["origin"]+item["size"]))
+        if occupied & addresses or max(addresses) >= REGION_SIZES[item["region"]]:
+            raise ValueError("Overlapping or out-of-range region")
+        occupied.update(addresses)
+    guards = manifest.get("startup_guards", [])
+    if len(guards) != 2 or [(x["chip"], x["offset"], len(bytes.fromhex(x["bytes"]))) for x in guards] != [
+        ("gyrussk.1", 0, 0x100), ("gyrussk.9", 0x1ff0, 16)]:
+        raise ValueError("Missing native startup/vector guards")
+    if len(bytes.fromhex(manifest.get("native_startup_bytes", ""))) != 0x2f:
+        raise ValueError("Missing native startup routine guard")
+
+
+def check_source_layout(path, origin):
+    origins = []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        code = line.split(";", 1)[0].strip()
+        match = re.fullmatch(r"ORG\s+\$([0-9a-f]+)", code, re.I)
+        if match:
+            origins.append(int(match[1], 16))
+        elif re.search(r"\b(ORG|DISP|ENT|PHASE|DEPHASE|DEVICE|INCBIN|OUTPUT|SAVEBIN|INCLUDE|INCLUA|LUA|ENDLUA|SHELL|MACRO|ENDM|REPT|DUP|IF|IFDEF|IFNDEF|ELSE|ENDIF|END)\b", code, re.I):
+            raise ValueError(f"Unreviewed layout or external-input directive in {path.name}: {code}")
+    if origins != [origin]:
+        raise ValueError(f"Expected one ORG at {origin:04X}: {path.name}")
+
+
+def structural(chips, manifest):
+    checks = []
+    for name, region, origin, size in CHIPS:
+        if len(chips[name]) != size:
+            raise ValueError(f"Wrong assembled size for {name}")
+        checks.append(f"{name}: {size} bytes, {region} {origin:04X}-{origin+size-1:04X}, physical order")
+    for guard in manifest["startup_guards"]:
+        expected = bytes.fromhex(guard["bytes"])
+        if chips[guard["chip"]][guard["offset"]:guard["offset"]+len(expected)] != expected:
+            raise ValueError("Native startup/vector guard changed: "+guard["reason"])
+    main = b"".join(chips[name] for name in ("gyrussk.1", "gyrussk.2", "gyrussk.3"))
+    # Reset0000 -> 04EA: B=0 iterates 256 bytes, 0F10..100F, then
+    # SUB B3 / JP NZ,3785. This is Gyruss's native test, not Pac-Man's sums.
+    if main[0x04ea:0x0519] != bytes.fromhex(manifest["native_startup_bytes"]):
+        raise ValueError("Native startup checksum routine changed")
+    if sum(main[0x0f10:0x1010]) & 255 != 0xb3:
+        raise ValueError("Native startup 0F10-100F checksum must equal B3")
+    for origin, size, expected, caller in INTEGRITY_REGIONS:
+        if caller in COPYRIGHT_SUM_ROUTINES:
+            site, template = COPYRIGHT_SUM_ROUTINES[caller]
+            expected = main[site+11]
+            guarded = bytearray(template)
+            guarded[11] = expected
+            if main[site:site+len(guarded)] != guarded:
+                raise ValueError(f"Native copyright checksum routine/failure branch changed at {caller}")
+        if caller == "1B77":
+            guarded = bytearray(ATTRACT_SUM_ROUTINE)
+            guarded[10] = main[0x1b81]
+            if main[0x1b77:0x1b77+len(guarded)] != guarded:
+                raise ValueError("Native attract additive test/failure branch changed")
+            expected = (-main[0x1b81]) & 255
+        if sum(main[origin:origin+size]) & 255 != expected:
+            raise ValueError(f"Native checksum at {caller}: {origin:04X}+{size} must sum to {expected:02X}")
+        checks.append(f"Native {caller} checksum: {origin:04X}-{origin+size-1:04X} sum={expected:02X}")
+    if main[0x0da8:0x0da8+len(ROUND_SUM_ROUTINE)] != ROUND_SUM_ROUTINE:
+        raise ValueError("Native round-end checksum routine/failure branch changed")
+    if sum(main[0x0500:0x0580]) & 255 != 0xc9:
+        raise ValueError("Native round-end checksum0500-057F must equalC9")
+    if main[0x24cd:0x24cd+len(TITLE_BLOCK_XOR_ROUTINE)] != TITLE_BLOCK_XOR_ROUTINE:
+        raise ValueError("Native title-block XOR routine/failure branch changed")
+    xor = 0
+    for value in main[0x0500:0x0700]: xor ^= value
+    if xor != 0x2d:
+        raise ValueError("Native title-block XOR0500-06FF must equal2D")
+    checks += ["Native 0DA8 round-end sum0500-057F =C9; conditional reset retained",
+               "Native 24CD title-block XOR0500-06FF =2D; conditional failure branch retained"]
+    guarded = bytearray(ATTRACT_XOR_ROUTINE)
+    guarded[11] = main[0x057a]
+    if main[0x056f:0x056f+len(guarded)] != guarded:
+        raise ValueError("Native attract XOR test/failure branch changed")
+    xor = 0
+    for value in main[0x3778:0x37f8]: xor ^= value
+    if (xor+main[0x057a]) & 255:
+        raise ValueError("Native attract XOR3778-37F7 plus057A must equal00")
+    guarded = bytearray(COPYRIGHT_STATE_ROUTINE)
+    guarded[11] = main[0x4574]
+    if main[0x4569:0x4569+len(guarded)] != guarded:
+        raise ValueError("Native sum-derived state routine changed")
+    if (-sum(main[0x055e:0x05de])+main[0x4574]) & 255 != 7:
+        raise ValueError("Native copyright-dependent state calculation must produce07")
+    checks += ["Native attract XOR3778-37F7 + operand057A =00; failure branch retained",
+               "Native state4569: -sum055E-05DD + operand4574 =07; state transition retained"]
+    if main[0x4c15:0x4c15+len(STARTUP_XOR_ROUTINE)] != STARTUP_XOR_ROUTINE:
+        raise ValueError("Native startup XOR loop/failure branch changed")
+    xor = 0
+    for value in main[0x0100:0x0200]:
+        xor ^= value
+    if xor != 0xa9:
+        raise ValueError("Native startup XOR of0100-01FF must equalA9")
+    checks.append("Native 4C15 startup: XOR0100-01FF =A9; conditional failure branch retained")
+    # 4FB8 seeds A with ROM[0000], then adds every byte0000..5FFF,
+    # including0000 again. SUB00 / JP NZ,4FCC must remain enabled.
+    if main[0x4fb5:0x4fcf] != FULL_STARTUP_ROUTINE:
+        raise ValueError("Native full-program startup checksum loop/failure branch changed")
+    if (main[0]+sum(main)) & 255:
+        raise ValueError("Native full-program startup checksum must equal00 (ROM[0000] + sum0000-5FFF)")
+    checks.append("Native 4FB5 full-program startup: ROM[0000] + sum0000-5FFF =00; failure loop4FCC retained")
+    vectors = {}
+    sub = chips["gyrussk.9"]
+    for address in range(0xfff2, 0x10000, 2):
+        target = int.from_bytes(sub[address-0xe000:address-0xe000+2], "big")
+        if not 0xe000 <= target <= 0xffff:
+            raise ValueError(f"6809 vector {address:04X} points outside ROM: {target:04X}")
+        vectors[f"{address:04X}"] = f"{target:04X}"
+    checks += ["Native reset/NMI/startup bytes and 6809 vectors retained",
+               "Native 04EA startup: 8-bit sum of 0F10-100F = B3; SUB B3 / JP NZ,3785 retained",
+               "Other service/secondary-CPU integrity paths still require review before behavior changes"]
+    return checks, vectors
+
+
+def run7(arguments, output, name):
+    result = subprocess.run([str(resolve(config()["seven_zip"])), *map(str, arguments)],
+                            text=True, capture_output=True, timeout=120)
+    write(output/(name+".log"), result.stdout+result.stderr)
+    if result.returncode != 0:
+        raise ValueError(f"7-Zip failed ({name}); see build log")
+    return result.stdout
+
+
+def archive_entries(archive, output, name):
+    listing = run7(["l", "-slt", archive], output, name)
+    result = {}
+    for block in listing.split("----------", 1)[1].strip().split("\n\n"):
+        fields = dict(line.split(" = ", 1) for line in block.splitlines() if " = " in line)
+        if "Path" not in fields:
+            continue
+        path = fields["Path"].replace("\\", "/")
+        if path in result or PurePosixPath(path).is_absolute() or any(p in ("", ".", "..") for p in path.split("/")) or ":" in path:
+            raise ValueError("Unsafe or duplicate archive path: "+path)
+        result[path] = {"size": int(fields["Size"]), "directory": "D" in fields.get("Attributes", "")}
+    if not result:
+        raise ValueError("Empty archive")
+    return result
+
+
+def verify_members(before, after, replacements):
+    if before.keys() != after.keys():
+        raise ValueError("Archive members or directory structure changed")
+    for name, original in before.items():
+        expected = replacements.get(name, original)
+        if after[name] != expected:
+            raise ValueError("Unexpected archive member bytes: "+name)
+    if not replacements.keys() <= before.keys():
+        raise ValueError("Replacement absent from original archive")
+
+
+def package(chips, output):
+    template = resolve(config()["deployment"]["template"])
+    before = archive_entries(template, output, "template-members")
+    for name, size in SOUND:
+        if before.get(name) != {"size": size, "directory": False}:
+            raise ValueError("Missing unchanged sound input: "+name)
+    template_hash = sha(template.read_bytes())
+    archive = output/"mame-roms/gyruss.7z"
+    archive.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix="gyruss-package-", dir=output) as temp:
+        temp = Path(temp)
+        original, updated = temp/"original", temp/"updated"
+        run7(["x", "-y", "-o"+str(original), template], output, "template-extract")
+        members = {name: None if item["directory"] else (original/name).read_bytes() for name, item in before.items()}
+        for name, data in chips.items():
+            if before.get(name) != {"size": len(data), "directory": False}:
+                raise ValueError("Invalid replacement location: "+name)
+        stage = temp/"stage"
+        shutil.copytree(original, stage)
+        for name, data in chips.items():
+            (stage/name).chmod((stage/name).stat().st_mode | stat.S_IWRITE)
+            (stage/name).write_bytes(data)
+        # Recompress every member, including the original directories. The
+        # supplied archive has a non-member trailing block that 7-Zip cannot
+        # update in place. Verify every path and unchanged byte after creation.
+        result = subprocess.run([str(resolve(config()["seven_zip"])), "a", "-t7z", "-mx=9", str(archive), "*"],
+                                cwd=stage, text=True, capture_output=True, timeout=120)
+        write(output/"archive-update.log", result.stdout+result.stderr)
+        if result.returncode:
+            raise ValueError("Archive update failed")
+        after = archive_entries(archive, output, "package-members")
+        if before != after:
+            raise ValueError("Archive paths, directories or sizes changed")
+        run7(["x", "-y", "-o"+str(updated), archive], output, "package-extract")
+        actual = {name: None if item["directory"] else (updated/name).read_bytes() for name, item in after.items()}
+        verify_members(members, actual, chips)
+    if sha(template.read_bytes()) != template_hash:
+        raise ValueError("Immutable archive changed during packaging")
+    report = {"status": "passed", "archive": str(archive), "archive_sha256": sha(archive.read_bytes()),
+              "template_sha256": template_hash, "original_structure_preserved": True,
+              "files": sum(not x["directory"] for x in before.values()),
+              "directories": sum(x["directory"] for x in before.values()),
+              "replacements": sorted(chips), "unchanged_sound": [x[0] for x in SOUND],
+              "members": before, "loose_files_required": False}
+    write(output/"package.json", report)
+    return archive, report
+
+
+def current_build(tree, require_package=False):
+    output = ROOT/"src"/tree/"build"
+    report = json.loads((output/"verification.json").read_text())
+    if report.get("status") != "passed" or source_digest(ROOT/"src"/tree/"asm") != report["source_sha256"] or report["tools_sha256"] != tool_digest():
+        raise ValueError("Build is missing, failed, or stale; rebuild first")
+    for name, digest in report["chips_sha256"].items():
+        if sha((output/"chips"/name).read_bytes()) != digest:
+            raise ValueError("Built chip changed: "+name)
+    if require_package:
+        if not report.get("packaged") or sha(Path(report["archive"]).read_bytes()) != report["archive_sha256"]:
+            raise ValueError("Complete validated archive missing or changed; rebuild first")
+    return output, report
+
+
+def rolling(data):
+    value = 0
+    for byte in data:
+        value = (value*33+byte) % 2147483647
+    return value
+
+
+def smoke(args, archive_path=None, report_name="mame-smoke"):
+    output, verification = current_build(args.tree, require_package=True)
+    archive = Path(archive_path or verification["archive"])
+    if sha(archive.read_bytes()) != verification["archive_sha256"]:
+        raise ValueError("Test archive differs from validated build")
+    # An isolated rompath containing just the exact complete archive avoids CRC
+    # fallback to a conflicting ZIP, loose directory or another installed set.
+    runtime = output/report_name
+    runtime.mkdir(parents=True, exist_ok=True)
+    isolated = runtime/"roms"
+    isolated.mkdir(exist_ok=True)
+    tested = isolated/"gyruss.7z"
+    remove_output(tested)
+    shutil.copy2(archive, tested)
+    result_path = output/(report_name+".json")
+    result_path.unlink(missing_ok=True)
+    evidence = runtime/"smoke-result.json"
+    evidence.unlink(missing_ok=True)
+    command = [str(resolve(config()["mame"])), "gyruss", "-noreadconfig", "-rompath", str(isolated),
+               "-window", "-video", "none", "-sound", "none", "-nothrottle", "-skip_gameinfo",
+               "-seconds_to_run", "25", "-autoboot_delay", "0", "-autoboot_script", str(ROOT/"tests/mame-smoke.lua"),
+               "-cfg_directory", str(runtime/"cfg"), "-nvram_directory", str(runtime/"nvram"),
+               "-snapshot_directory", str(runtime/"snap"), "-state_directory", str(runtime/"sta")]
+    try:
+        process = subprocess.run(command, cwd=runtime, text=True, capture_output=True, timeout=120)
+        write(runtime/"mame.log", process.stdout+process.stderr)
+        if process.returncode or not evidence.exists():
+            raise ValueError("MAME produced no successful scripted evidence; inspect "+str(runtime/"mame.log"))
+        result = json.loads(evidence.read_text())
+        for name, region, origin, size in CHIPS:
+            data = (output/"chips"/name).read_bytes()
+            result["checks"]["loaded_"+name] = result["loaded_chips"].get(name) == rolling(data)
+        result["passed"] = all(result["checks"].values())
+        result.update(created_utc=now(), archive_sha256=verification["archive_sha256"], source_sha256=verification["source_sha256"],
+                      tools_sha256=verification["tools_sha256"], script_sha256=sha((ROOT/"tests/mame-smoke.lua").read_bytes()),
+                      tested_archive=str(archive), mame=config()["mame"],
+                      limits="Loaded gameplay/graphics chips, CPU execution, input-port pulses and changing RAM/video only; audio disabled. No complete rules or hardware timing validation.")
+        if sha(tested.read_bytes()) != verification["archive_sha256"] or sha(archive.read_bytes()) != verification["archive_sha256"]:
+            raise ValueError("Archive changed during MAME testing")
+        write(result_path, result)
+        if not result["passed"]:
+            raise ValueError("Scripted smoke check failed: "+str(result["checks"]))
+    except Exception as error:
+        if not result_path.exists():
+            write(result_path, {"passed": False, "error": str(error), "created_utc": now()})
+        raise
+    print(f"PASS {args.tree}: exact complete archive passed the reported MAME smoke checks")
+    return result
+
+
+def assert_no_conflicts(directory):
+    conflicts = [directory/name for name in ("gyruss.zip", "gyruss") if (directory/name).exists()]
+    if conflicts:
+        raise ValueError("Conflicting installed set would make loading ambiguous: "+", ".join(map(str, conflicts)))
+
+
+def deploy(archive, output):
+    settings = config()["deployment"]
+    target = resolve(settings["rom_directory"]).resolve()
+    target.mkdir(parents=True, exist_ok=True)
+    assert_no_conflicts(target)
+    destination = target/"gyruss.7z"
+    template = resolve(settings["template"]).resolve()
+    if destination.resolve() == template:
+        raise ValueError("Deployment must not overwrite immutable input")
+    backup_dir = ROOT/"build/deployment-backup"
+    backup_dir.mkdir(parents=True, exist_ok=True)
+    backup = backup_dir/"gyruss.pre-build.7z"
+    if destination.exists() and not backup.exists():
+        shutil.copy2(destination, backup)
+        write(backup_dir/"first-deployment.json", {"created_utc": now(), "original": str(destination),
+              "backup": str(backup), "sha256": sha(backup.read_bytes())})
+    previous = output/"deployment-previous.7z"
+    had_previous = destination.exists()
+    if had_previous:
+        remove_output(previous)  # Prior snapshots may inherit the installed archive's read-only bit.
+        shutil.copy2(destination, previous)
+    temporary = target/"gyruss.nova-pending.7z"
+    try:
+        shutil.copy2(archive, temporary)
+        temporary.chmod(temporary.stat().st_mode | stat.S_IWRITE)
+        if sha(temporary.read_bytes()) != sha(archive.read_bytes()):
+            raise ValueError("Deployment copy verification failed")
+        old_mode = destination.stat().st_mode if had_previous else None
+        if had_previous:
+            destination.chmod(old_mode | stat.S_IWRITE)
+        os.replace(temporary, destination)
+        if sha(destination.read_bytes()) != sha(archive.read_bytes()):
+            raise ValueError("Installed archive verification failed")
+    except Exception:
+        if had_previous:
+            shutil.copy2(previous, destination)
+        else:
+            destination.unlink(missing_ok=True)
+        raise
+    finally:
+        temporary.unlink(missing_ok=True)
+    report = {"status": "passed", "created_utc": now(), "archive": str(destination),
+              "archive_sha256": sha(destination.read_bytes()), "backup": str(backup) if backup.exists() else None}
+    write(output/"deployment.json", report)
+    return report
+
+
+def build(args):
+    asm = ROOT/"src"/args.tree/"asm"
+    output = ROOT/"src"/args.tree/"build"
+    output.mkdir(parents=True, exist_ok=True)
+    archive = output/"mame-roms/gyruss.7z"
+    remove_output(archive)
+    for name in ("mame-smoke.json", "mame-installed.json", "package.json", "deployment.json", "copyright-test.json", "gameplay-test.json"):
+        (output/name).unlink(missing_ok=True)
+    report_path = output/"verification.json"
+    write(report_path, {"status": "running", "tree": args.tree, "created_utc": now()})
+    try:
+        manifest = json.loads((asm/"manifest.json").read_text(encoding="utf-8-sig"))
+        check_layout(manifest)
+        assembler = resolve(args.assembler or config()["assembler"])
+        if not assembler.is_file():
+            raise ValueError("Assembler missing; run tools/Get-Sjasmplus.ps1")
+        chips = {}
+        for item in manifest["chips"]:
+            source = asm/item["source"]
+            check_source_layout(source, item["origin"])
+            binary = output/"chips"/item["name"]
+            binary.parent.mkdir(parents=True, exist_ok=True)
+            binary.unlink(missing_ok=True)
+            command = [str(assembler), "--nologo", "--syntax=abf", "--raw="+str(binary),
+                       "--lst="+str(output/(item["name"]+".lst")), "--sym="+str(output/(item["name"]+".sym")), str(source)]
+            process = subprocess.run(command, cwd=asm, capture_output=True, text=True, timeout=60)
+            write(output/(item["name"]+".assembly.log"), process.stdout+process.stderr)
+            if process.returncode:
+                raise ValueError("Assembly failed for "+item["name"]+": "+process.stdout+process.stderr)
+            chips[item["name"]] = binary.read_bytes()
+        checks, vectors = structural(chips, manifest)
+        main = b"".join(chips[name] for name in ("gyrussk.1", "gyrussk.2", "gyrussk.3"))
+        (output/"cpu-main.bin").write_bytes(main)
+        (output/"cpu-sub-physical.bin").write_bytes(chips["gyrussk.9"])
+        report = {"status": "passed", "tree": args.tree, "driver": "gyruss", "created_utc": now(),
+                  "source_sha256": source_digest(asm), "tools_sha256": tool_digest(),
+                  "assembler_sha256": sha(assembler.read_bytes()), "checks": checks, "sub_vectors": vectors,
+                  "chips_sha256": {name: sha(data) for name, data in chips.items()},
+                  "source_only_validation": True, "packaged": False, "emulator_validated": False,
+                  "startup_integrity": manifest["startup_integrity"]}
+        report["physical_capacity"] = {"main_cpu_bytes": 24576, "konami1_bytes": 8192,
+            "graphics_bytes": 40960, "prom_bytes": 544, "extra_chips": 0,
+            "allocation_status": "All populated chip capacities covered; no spare ROM/RAM/art allocation established"}
+        write(output/"structural-verification.json", report)
+        write(report_path, report)
+        if not args.skip_packaging:
+            archive, package_report = package(chips, output)
+            report.update(packaged=True, archive=str(archive), archive_sha256=package_report["archive_sha256"], package=package_report)
+            write(report_path, report)
+            smoke(args)
+            report["emulator_validated"] = True
+            write(report_path, report)
+            if args.tree == config()["deployment"]["tree"] and not getattr(args, "skip_deployment", False):
+                deploy(archive, output)
+        print(f"PASS {args.tree}: 4 gameplay CPU chips + 8 graphics/PROM chips; "+
+              ("source-only, no ROM inputs or MAME" if args.skip_packaging else "complete archive tested"))
+    except Exception as error:
+        remove_output(archive)
+        write(report_path, {"status": "failed", "created_utc": now(), "tree": args.tree, "error": str(error), "packaged": False})
+        raise
+
+
+def fork(args):
+    source = ROOT/"src/originals"
+    target = ROOT/"src/gyruss-nova"
+    if (target/"asm/manifest.json").exists():
+        raise ValueError("Variation already exists; refusing to overwrite it")
+    output, verification = current_build("originals", require_package=True)
+    evidence = json.loads((output/"mame-smoke.json").read_text())
+    analysis = json.loads((output/"ghidra-analysis.json").read_text(encoding="utf-8-sig"))
+    if not evidence["passed"] or evidence["source_sha256"] != verification["source_sha256"] or evidence["archive_sha256"] != verification["archive_sha256"]:
+        raise ValueError("Canonical exact-package MAME smoke required before fork")
+    if analysis["status"] != "passed" or analysis["source_sha256"] != verification["source_sha256"]:
+        raise ValueError("Canonical Ghidra import required before fork")
+    for path in (source/"asm").rglob("*"):
+        if path.is_file() and path.suffix in (".asm", ".json"):
+            destination = target/"asm"/path.relative_to(source/"asm")
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(path, destination)
+    for name in ("HARDWARE_MAP.md", "GAME_RULE_TRACES.md"):
+        shutil.copy2(source/name, target/name)
+    # The canonical project is closed by analyzeHeadless before this copy.
+    for path in (source/"ghidra").iterdir():
+        if path.suffix in (".gpr", ".rep"):
+            destination = target/"ghidra"/path.name
+            if destination.exists():
+                raise ValueError("Existing variation Ghidra project: "+str(destination))
+            if path.is_dir():
+                shutil.copytree(path, destination)
+            else:
+                shutil.copy2(path, destination)
+    write(target/"BASELINE.json", {"created_utc": now(), "tree": "originals", "source_sha256": verification["source_sha256"],
+          "structural_verification": verification, "mame_smoke": evidence, "ghidra": analysis, "behavior_changes": []})
+    print("Forked Gyruss Nova from the source-built, Ghidra-imported, MAME-smoke-checked canonical baseline.")
+
+
+def installed(args):
+    directory = resolve(config()["deployment"]["rom_directory"])
+    assert_no_conflicts(directory)
+    smoke(args, archive_path=directory/"gyruss.7z", report_name="mame-installed")
+
+
+def release(args):
+    output, report = current_build(args.tree, require_package=True)
+    evidence = json.loads((output/"mame-smoke.json").read_text())
+    if not evidence["passed"] or evidence["archive_sha256"] != report["archive_sha256"] or evidence["source_sha256"] != report["source_sha256"]:
+        raise ValueError("Current exact-package MAME smoke required for release")
+    destination = ROOT/"releases"/args.date
+    destination.mkdir(parents=True, exist_ok=True)
+    for name, region, origin, size in CHIPS:
+        data = (output/"chips"/name).read_bytes()
+        if len(data) != size or sha(data) != report["chips_sha256"][name]:
+            raise ValueError("Release chip changed")
+        path = destination/f"gyruss-nova-{name}-{args.date}.bin"
+        if path.exists() and path.read_bytes() != data:
+            raise ValueError("Existing dated release differs; select a new date")
+        path.write_bytes(data)
+    print("Exported 12 source-built physical gameplay/graphics/PROM images; no sound or complete archive.")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    commands = parser.add_subparsers(dest="command", required=True)
+    commands.add_parser("bootstrap").set_defaults(function=bootstrap)
+    commands.add_parser("fork").set_defaults(function=fork)
+    build_parser = commands.add_parser("build")
+    build_parser.add_argument("--tree", choices=TREES, default="originals")
+    build_parser.add_argument("--skip-packaging", action="store_true")
+    build_parser.add_argument("--skip-deployment", action="store_true", help="Build/package/test locally without replacing the installed archive")
+    build_parser.add_argument("--assembler")
+    build_parser.set_defaults(function=build)
+    for name, function in (("smoke", smoke), ("installed", installed)):
+        command = commands.add_parser(name)
+        command.add_argument("--tree", choices=TREES, default="gyruss-nova")
+        command.set_defaults(function=function)
+    command = commands.add_parser("release")
+    command.add_argument("--tree", choices=TREES, default="gyruss-nova")
+    command.add_argument("--date", required=True, type=lambda value: value if re.fullmatch(r"\d{8}", value) else parser.error("date must be YYYYMMDD"))
+    command.set_defaults(function=release)
+    args = parser.parse_args()
+    try:
+        args.function(args)
+    except Exception as error:
+        print("FAIL: "+str(error), file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

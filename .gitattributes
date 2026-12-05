@@ -1,0 +1,5 @@
+# Preserve the exact downloaded reference bytes recorded in manifest.json.
+docs/references/** -text
+
+# Published physical-chip images must retain their exact bytes.
+releases/**/*.bin binary

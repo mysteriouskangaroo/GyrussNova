@@ -1,0 +1,14 @@
+{
+  "name": "GyrussNova",
+  "driver": "gyruss",
+  "mame": "C:/games/mame/wolfmame256/mame.exe",
+  "rom_inputs": "roms/gyruss",
+  "assembler": "tools/sjasmplus-1.24.1/sjasmplus-1.24.1.win/sjasmplus.exe",
+  "ghidra": "ghidra_12.2_PUBLIC_20261016/ghidra_12.2_PUBLIC",
+  "seven_zip": "C:/Program Files/7-Zip/7z.exe",
+  "deployment": {
+    "tree": "gyruss-nova",
+    "rom_directory": "C:/games/mame/MAME 0.158 ROMs",
+    "template": "roms/gyruss.7z"
+  }
+}
