@@ -1,5 +1,27 @@
 # Initial gameplay analysis
 
+## Three spinning-ball groups
+
+08B3 ->324B ->3481 reserves actors9070/9080/9090 and shadows9840/9848/9850.
+Capture player9001 in926E, set kinds0/1/2, stateFE, handler7 and countdown4F,
+and add3 to9605.463A dispatches4649's pointers to464F/4668/4686.470A starts
+24-tick handler8.4713 applies23 angular steps-1/0/+1 before474F starts route9,
+overwriting+06/+07. Kind1 checks930E for power-up artwork and exit kind28;
+ordinary exit kind is2C. This group is separate from special4516 and trio4816.
+
+960E resets at wave/life setup2E51;231F uses it to cap groups per wave. It
+cannot track appearances across a life. Native player-record900F has no
+identified consumer: player handlers use00..0E; actor-phase+0F loops start9010,
+and sprite+0F addresses980F. Cold57DC and new-game2E96 bulk clears cover900F;
+ordinary wave/death setup does not. See local Ghidra/source annotations and
+the variation's [allocation and behavior review](../../docs/RANDOM_SPINNER_CIRCLES.md).
+
+46D4 XORs34A3..35A2, adds13 and conditionally resets04EA; required XOR isED.
+427A subtracts sum4683..4782 and operand4288 from942B; canonicalF2+0E=00
+preserves state. Player shooting2008 also borrows3504=03 as a slot count.
+Build guards enforce these dependencies; canonical reconstruction retains the
+preceding source-built CPU bytes.
+
 The difficulty and enemy-shooting cross-function trace is now in
 [GAME_RULES.md](../../GAME_RULES.md), including firing-window/cooldown
 formulas, progression-table selection and movement-dependent lead aiming.

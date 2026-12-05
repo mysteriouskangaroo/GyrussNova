@@ -155,3 +155,12 @@ targets, direct versus angled shots, death and challenge transitions. This
 initial analysis did not run that experiment or change any ROM/build/deployment.
 The later Nova implementation and its separate measured tests are recorded in
 [enemy firepower](docs/ENEMY_FIREPOWER.md).
+
+## Nova spinning-ball placement
+
+Keep the first two three-ball appearances of each life in their original
+pattern. From the third appearance onward, positions vary around the full
+circle, at least90 degrees apart. Later groups rotate together while circling.
+The sequence continues across waves and resets after death. Scoring, power-up
+eligibility and the three-object limit remain unchanged. See
+[random spinning-ball circles](docs/RANDOM_SPINNER_CIRCLES.md).

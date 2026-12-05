@@ -42,7 +42,7 @@
     DB $20,$06,$06,$00,$0E,$21,$51,$42,$3A,$00,$94,$0F,$0F,$0F,$E6,$03 ; $4250
     DB $CF,$21,$70,$82,$11,$E0,$FF,$06,$0C,$77,$19,$10,$FC,$3E,$FD,$32 ; $4260
     DB $3B,$94,$CD,$31,$38,$21,$65,$94,$35,$C0,$0E,$00,$21,$83,$46,$3A ; $4270
-    DB $2B,$94,$96,$23,$0D,$20,$FB,$D6,$0E,$32,$2B,$94,$CD,$A0,$15,$D2 ; $4280
+    DB $2B,$94,$96,$23,$0D,$20,$FB,$D6,$E9,$32,$2B,$94,$CD,$A0,$15,$D2 ; $4280
     DB $A3,$42,$11,$09,$03,$FF,$11,$0B,$03,$FF,$3A,$25,$5E,$32,$2C,$94 ; $4290
     DB $C3,$D1,$13,$CD,$D6,$01,$C3,$0B,$08,$F7,$86,$06,$EE,$47,$01,$83 ; $42A0
     DB $39,$6D,$A7,$83,$39,$7F,$48,$37,$83,$9D,$EE,$3A,$0F,$9E,$0F,$64 ; $42B0
@@ -101,23 +101,101 @@
     DB $94,$87,$87,$D6,$0C,$80,$32,$6E,$90,$C9,$70,$D8,$70,$D8,$6E,$D8 ; $4600
     DB $6C,$D8,$6A,$C8,$69,$C8,$68,$C8,$68,$C8,$60,$51,$80,$10,$60,$06 ; $4610
     DB $50,$02,$40,$05,$20,$02,$00,$1A,$E8,$1A,$DA,$2A,$FF,$5F,$85,$06 ; $4620
-    DB $93,$6D,$0F,$0F,$83,$FA,$8B,$EE,$A7,$9E,$DD,$7E,$08,$A7,$CA,$0A ; $4630
-    DB $47,$DD,$35,$08,$47,$DD,$7E,$09,$F7,$4F,$46,$68,$46,$86,$46,$3A ; $4640
-    DB $6E,$92,$FD,$77,$03,$3A,$00,$94,$67,$78,$CB,$44,$20,$02,$ED,$44 ; $4650
-    DB $C6,$70,$FD,$77,$00,$C3,$A3,$46,$78,$CB,$2F,$C6,$70,$FD,$77,$00 ; $4660
-    DB $3A,$6E,$92,$4F,$3A,$00,$94,$67,$78,$CB,$44,$20,$02,$ED,$44,$81 ; $4670
-    DB $FD,$77,$03,$C3,$A3,$46,$78,$CB,$2F,$ED,$44,$C6,$70,$FD,$77,$00 ; $4680
-    DB $3A,$6E,$92,$4F,$3A,$00,$94,$67,$78,$CB,$44,$20,$02,$ED,$44,$81 ; $4690
-    DB $FD,$77,$03,$21,$F8,$46,$78,$0F,$0F,$0F,$0F,$E6,$07,$CF,$FD,$77 ; $46A0
-    DB $01,$FD,$36,$02,$08,$C9,$3E,$01,$32,$FF,$A7,$3A,$C9,$25,$32,$0B ; $46B0
+    DB $93,$6D,$0F,$0F,$83,$FA,$8B,$EE,$A7,$9E ; $4630
+
+; Spinner approach: countdown79; kind0/1/2 enter around saved player angle926E; polar orbit70.
+    LD A,(IX+0x8) ; $463A
+    AND A ; $463D
+    JP Z,0x470a ; $463E
+    DEC (IX+0x8) ; $4641
+    LD B,A ; $4644
+    LD A,(IX+0x7) ; $4645 | Entry shape is independent of scoring/power-up kind.
+    RST 0x0030 ; $4648
+    DB $4F ; $4649
+    DB $46 ; $464A
+    DB $68 ; $464B
+    DB $46 ; $464C
+    DB $86 ; $464D
+    DB $46 ; $464E
+    LD A,(IX+6) ; $464F | Per-ball circle angle; opening groups retain926E.
+    LD (IY+0x3),A ; $4652
+    LD A,(0x9400) ; $4655
+    LD H,A ; $4658
+    LD A,B ; $4659
+    BIT 0x0,H ; $465A
+    JR NZ,0x4660 ; $465C
+    NEG ; $465E
+    ADD A,0x70 ; $4660
+    LD (IY+0x0),A ; $4662
+    JP 0x46a3 ; $4665
+    LD A,B ; $4668
+    SRA A ; $4669
+    ADD A,0x70 ; $466B
+    LD (IY+0x0),A ; $466D
+    LD A,(IX+6) ; $4670 | Per-ball circle angle; opening groups retain926E.
+    LD C,A ; $4673
+    LD A,(0x9400) ; $4674
+    LD H,A ; $4677
+    LD A,B ; $4678
+    BIT 0x0,H ; $4679
+    JR NZ,0x467f ; $467B
+    NEG ; $467D
+    ADD A,C ; $467F
+    LD (IY+0x3),A ; $4680
+    JP 0x46a3 ; $4683
+    LD A,B ; $4686
+    SRA A ; $4687
+    NEG ; $4689
+    ADD A,0x70 ; $468B
+    LD (IY+0x0),A ; $468D
+    LD A,(IX+6) ; $4690 | Per-ball circle angle; opening groups retain926E.
+    LD C,A ; $4693
+    LD A,(0x9400) ; $4694
+    LD H,A ; $4697
+    LD A,B ; $4698
+    BIT 0x0,H ; $4699
+    JR NZ,0x469f ; $469B
+    NEG ; $469D
+    ADD A,C ; $469F
+    LD (IY+0x3),A ; $46A0
+    LD HL,0x46f8 ; $46A3
+    LD A,B ; $46A6
+    RRCA ; $46A7
+    RRCA ; $46A8
+    RRCA ; $46A9
+    RRCA ; $46AA
+    AND 0x7 ; $46AB
+    RST 0x0008 ; $46AD
+    LD (IY+0x1),A ; $46AE
+    LD (IY+0x2),0x8 ; $46B1
+    RET ; $46B5
+    DB $3E,$01,$32,$FF,$A7,$3A,$C9,$25,$32,$0B ; $46B6
     DB $96,$CD,$EA,$4C,$11,$00,$01,$FF,$1C,$FF,$1C,$FF,$1C,$FF,$11,$04 ; $46C0
     DB $01,$FF,$1C,$FF,$06,$00,$21,$A3,$34,$97,$AE,$23,$10,$FC,$C6,$13 ; $46D0
     DB $C2,$EA,$04,$3A,$40,$94,$A7,$20,$04,$11,$07,$01,$FF,$16,$07,$FF ; $46E0
     DB $3E,$B4,$32,$65,$94,$C3,$0B,$08,$27,$28,$28,$29,$29,$6D,$86,$0D ; $46F0
     DB $FA,$8B,$EE,$A7,$0F,$6D,$83,$8F,$83,$9E,$DD,$36,$08,$18,$DD,$36 ; $4700
-    DB $0A,$08,$C9,$DD,$35,$08,$28,$37,$3E,$FF,$DD,$86,$09,$FD,$86,$03 ; $4710
-    DB $FD,$77,$03,$CD,$3C,$47,$DD,$7E,$08,$06,$FC,$FE,$0C,$30,$02,$06 ; $4720
-    DB $FE,$FD,$7E,$02,$80,$FD,$77,$02,$FD,$77,$06,$C9,$DD,$7E,$09,$3D ; $4730
+    DB $0A,$08,$C9 ; $4710
+
+; Spinner orbit: countdown24; native angular steps-1/0/+1, then route9.
+    DEC (IX+0x8) ; $4713
+    JR Z,0x474f ; $4716
+    LD A,0xff ; $4718
+    ADD A,(IX+7) ; $471A | Later groups rotate together and retain their separation.
+    ADD A,(IY+0x3) ; $471D
+    LD (IY+0x3),A ; $4720
+    CALL 0x473c ; $4723
+    LD A,(IX+0x8) ; $4726
+    LD B,0xfc ; $4729
+    CP 0xc ; $472B
+    JR NC,0x4731 ; $472D
+    LD B,0xfe ; $472F
+    LD A,(IY+0x2) ; $4731
+    ADD A,B ; $4734
+    LD (IY+0x2),A ; $4735
+    LD (IY+0x6),A ; $4738
+    RET ; $473B
+    DB $DD,$7E,$09,$3D ; $473C
     DB $28,$03,$C3,$4B,$30,$3A,$0E,$93,$A7,$CA,$C4,$30,$C3,$4B,$30,$DD ; $4740
     DB $36,$0A,$09,$DD,$36,$00,$FF,$DD,$36,$01,$C0,$DD,$36,$07,$07,$DD ; $4750
     DB $36,$06,$00,$DD,$36,$05,$05,$DD,$7E,$09,$FE,$01,$28,$05,$DD,$36 ; $4760
@@ -525,7 +603,7 @@ PLAYER_ORIENTATION_GRAPHICS:
 ; 5FAF unused LD A,(nn), followed immediately by LD A,5A. Read an immutable
 ; low-ROM byte with the same13T instruction; address bytes balance full-ROM sum00.
 ; A and flags have no live use here. Never disable the native integrity checks.
-    DB $45,$96,$3A,$C3,$00,$3E,$5A,$32,$65,$94,$CD,$43,$0E,$CD,$F2,$3A ; $5FAD
+    DB $45,$96,$3A,$B5,$00,$3E,$5A,$32,$65,$94,$CD,$43,$0E,$CD,$F2,$3A ; $5FAD
     DB $C3,$0B,$08,$30,$31,$32,$33,$2E,$2F,$2C,$2D,$2A,$2B,$28,$29,$26 ; $5FBD
     DB $27,$24,$25,$22,$23,$20,$21,$26,$27,$24,$25,$2A,$2B,$28,$29,$2E ; $5FCD
     DB $2F,$2C,$2D,$30,$31,$32,$33,$2D,$2C,$2F,$2E,$29,$28,$2B,$2A,$25 ; $5FDD

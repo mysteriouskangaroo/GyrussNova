@@ -11,6 +11,10 @@ See [enemy firepower](docs/ENEMY_FIREPOWER.md) and
 Enemy targets now cover your current position and about 30 degrees to either
 side; see [wide spread and travel speed](docs/WIDE_SPREAD_SPEED.md).
 
+Spinning-ball groups keep their first two appearances per life, then appear
+at random positions at least90 degrees apart around their circle. Death resets
+the sequence. See [random spinner circles](docs/RANDOM_SPINNER_CIRCLES.md).
+
 Planned work: varied enemy movements/formations, a couple of new enemy types,
 more asteroids and more aggressive enemies. All features must fit the original
 board, populated ROM capacities, physical RAM and measured frame/sprite budgets.

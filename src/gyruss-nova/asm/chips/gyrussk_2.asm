@@ -732,15 +732,88 @@ ATTACK_GROUP_POINTERS:
     DB $3C,$AC,$39,$AD,$AD,$AD,$54,$2D,$20,$3A,$85,$85,$85,$D6,$0A,$D0 ; $344D
     DB $0E,$E0,$07,$B0,$0E,$A0,$07,$90,$0E,$A0,$07,$B0,$07,$C0,$07,$D0 ; $345D
     DB $07,$E0,$07,$00,$1D,$20,$03,$50,$15,$F0,$07,$E0,$0E,$D0,$07,$20 ; $346D
-    DB $03,$30,$07,$FF,$3A,$70,$90,$A7,$C2,$80,$32,$3A,$80,$90,$A7,$C2 ; $347D
-    DB $80,$32,$3A,$90,$90,$A7,$C2,$80,$32,$CD,$3F,$5D,$DD,$21,$70,$90 ; $348D
-    DB $FD,$21,$40,$98,$3A,$01,$90,$32,$6E,$92,$3A,$F0,$00,$32,$7E,$92 ; $349D
-    DB $DD,$36,$08,$4F,$DD,$36,$18,$4F,$DD,$36,$28,$4F,$DD,$36,$00,$FE ; $34AD
-    DB $DD,$36,$10,$FE,$DD,$36,$20,$FE,$DD,$36,$09,$00,$DD,$36,$19,$01 ; $34BD
-    DB $DD,$36,$29,$02,$DD,$36,$0A,$07,$DD,$36,$1A,$07,$DD,$36,$2A,$07 ; $34CD
-    DB $DD,$36,$06,$00,$DD,$36,$16,$00,$DD,$36,$26,$00,$DD,$36,$07,$00 ; $34DD
-    DB $DD,$36,$17,$00,$DD,$36,$27,$00,$AF,$32,$4E,$92,$32,$8E,$92,$21 ; $34ED
-    DB $0E,$96,$34,$3A,$05,$96,$C6,$03,$32,$05,$96,$C9,$11,$13,$01,$FF ; $34FD
+    DB $03,$30,$07,$FF ; $347D
+
+; Random spinner circles, third and later appearances in the current life.
+;900F: saturated appearance count0/1/2, player record byte unused by native
+; consumers. Cold/new-game clears cover it; death0911 calls34F7. Wave clears
+; preserve it. Native per-wave960E, actor kinds/scores/power-ups remain intact.
+;+06 stores each angle until474F resets it; +07 holds entry/turn kind until
+;475B overwrites it. No extra object slots, ROM chips or graphics allocations.
+SPINNER_SPAWN:
+    LD A,($9070)
+    LD HL,$9080
+    OR (HL)
+    LD HL,$9090
+    OR (HL)
+    JP NZ,$3280
+    CALL $5D3F
+    LD IX,$9070
+    LD HL,$900F
+    LD A,(HL)
+    CP 2
+    JR NC,SPINNER_COUNT_READY
+    INC (HL) ; INC preserves the carry from CP2.
+SPINNER_COUNT_READY:
+    LD H,A ; Original count survives native RNG1381's EXX convention.
+    LD A,($9001)
+    JR C,SPINNER_ANCHOR
+    CALL $1381
+SPINNER_ANCHOR:
+    LD ($926E),A
+    LD L,A
+    LD A,($00F0)
+    LD ($927E),A
+    LD BC,$0300
+    LD DE,$0010
+SPINNER_INIT:
+    LD A,L
+    LD (IX+6),A
+    LD (IX+8),$4F
+    LD (IX+0),$FE
+    LD (IX+9),C ; Native ordinal/scoring/power-up identity0/1/2.
+    LD (IX+10),7
+    LD A,H
+    CP 2
+    LD A,C
+    JR C,SPINNER_ENTRY_SHAPE
+    XOR A ; Same approach and rotation preserves random groups' gaps.
+SPINNER_ENTRY_SHAPE:
+    LD (IX+7),A
+    INC C
+    LD A,H
+    CP 2
+    JR C,SPINNER_NEXT
+    CALL $1381
+    AND $1F
+    ADD A,64 ; Two forward gaps64..95; wrap gap66..128. All >=90deg.
+    ADD A,L
+    LD L,A
+SPINNER_NEXT:
+    ADD IX,DE
+    DJNZ SPINNER_INIT
+    XOR A
+    LD ($924E),A
+    LD ($928E),A
+    LD HL,$960E
+    INC (HL)
+    JP $3500
+    ASSERT $ <= $34F7
+    DEFS $34F7-$,$00
+SPINNER_RESET_LIFE:
+    LD ($930E),A ; A=0 from0910, preserve original power-up clear and flags.
+    LD ($900F),A
+    RET
+SPINNER_XOR_BALANCE:
+    DB $80 ; Unreachable padding; preserve native XOR34A3-35A2=ED.
+    DEFS $3500-$,$00
+    LD A,($9605)
+    ADD A,3 ;3504=03 is also borrowed by the player-shot allocator2008.
+    LD ($9605),A
+    RET
+    ASSERT $ == $3509
+
+    DB $11,$13,$01,$FF ; $3509
     DB $16,$07,$FF,$CD,$3E,$14,$21,$58,$1C,$01,$00,$00,$97,$86,$23,$10 ; $350D
     DB $FC,$D6,$AD,$C2,$FF,$07,$3A,$1B,$86,$06,$3A,$90,$3C,$32,$2B,$94 ; $351D
     DB $C3,$0B,$08,$21,$2E,$90,$7E,$A7,$C2,$CA,$35,$35,$DD,$21,$10,$90 ; $352D

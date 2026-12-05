@@ -251,6 +251,16 @@ def structural(chips, manifest):
         if spread != {"target": "current_player_angle", "phase_lane_offsets": [-21, 0, 21, 0], "angle_units_per_turn": 256}:
             raise ValueError("Unreviewed coordinated spread configuration")
         checks.append("Enemy spread v3: current player anchor; phase lanes -21/0/+21/0 angular units;100..133percent inward speed; no additional allocations")
+    spinner = manifest.get("features", {}).get("random_spinner_circles_v1")
+    if spinner is not None:
+        if spinner != {"opening_groups": 2, "angle_units_per_turn": 256, "minimum_gap_units": 64,
+                       "life_counter": 0x900f, "actor_slots": [0x9070,0x9080,0x9090]}:
+            raise ValueError("Unreviewed random spinner configuration")
+        if main[0x0910:0x0917] != bytes.fromhex("afcdf73432fda7") or main[0x34f7:0x34fe] != bytes.fromhex("320e93320f90c9"):
+            raise ValueError("Spinner life reset must preserve native power-up clear")
+        if main[0x3500:0x3509] != bytes.fromhex("3a0596c603320596c9"):
+            raise ValueError("Native spinner population increment/player-shot constant changed")
+        checks.append("Random spinner circles: same3 reserved slots; one mapped player-record byte900F; native power-up/death hook retained; exact chip capacities")
     # Reset0000 -> 04EA: B=0 iterates 256 bytes, 0F10..100F, then
     # SUB B3 / JP NZ,3785. This is Gyruss's native test, not Pac-Man's sums.
     if main[0x04ea:0x0519] != bytes.fromhex(manifest["native_startup_bytes"]):
@@ -310,6 +320,20 @@ def structural(chips, manifest):
     if xor != 0xa9:
         raise ValueError("Native startup XOR of0100-01FF must equalA9")
     checks.append("Native 4C15 startup: XOR0100-01FF =A9; conditional failure branch retained")
+    # Spinner initialization overlaps a delayed XOR check. Its native failure
+    # branch must remain intact;3504 is also borrowed as the player-shot count.
+    if main[0x46d4:0x46e3] != bytes.fromhex("060021a33497ae2310fcc613c2ea04"):
+        raise ValueError("Native spinner-region XOR routine/failure branch changed")
+    xor = 0
+    for value in main[0x34a3:0x35a3]: xor ^= value
+    if xor != 0xed or main[0x3504] != 3:
+        raise ValueError("Spinner-region XOR34A3-35A2 must equalED; borrowed player-shot count3504 must remain03")
+    state = bytearray.fromhex("0e002183463a2b9496230d20fbd60e322b94")
+    state[14] = main[0x4288]
+    if main[0x427a:0x428c] != state or (sum(main[0x4683:0x4783])+main[0x4288]) & 255:
+        raise ValueError("Native spinner-region sum-derived state427A changed")
+    checks += ["Native46D4: XOR34A3-35A2=ED; reset branch retained; player-shot constant3504=03",
+               "Native427A: sum4683-4782 + operand4288 =00; dispatch state preserved"]
     # 4FB8 seeds A with ROM[0000], then adds every byte0000..5FFF,
     # including0000 again. SUB00 / JP NZ,4FCC must remain enabled.
     if main[0x4fb5:0x4fcf] != FULL_STARTUP_ROUTINE:

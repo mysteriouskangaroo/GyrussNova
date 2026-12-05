@@ -202,7 +202,7 @@ actual selected target at2CB5, not just the firing-cone width. Test all three
 lanes in live gameplay, wraparound and movement-state cases, turn direction,
 and the retained opportunity/speed/capacity assertions. The compact population
 cap depends on all19 parameter rows having slot counts<=8; keep the build
-guard. The discarded compensation read5FAF now addresses00C3.
+guard. The discarded compensation read5FAF now addresses00B5 after the spinner change.
 
 The current wide-spread/speed contract is in docs/WIDE_SPREAD_SPEED.md:
 approximately30 degrees either side, inward travel speeds100..133percent.
@@ -218,3 +218,25 @@ real-input gameplay as well as fixtures. Retain observer taps in callbacks
 throughout a run; a local variable used only at setup can be garbage-collected
 and silently stop collecting evidence. Bind all reports to source/archive
 identities before using them to approve deployment.
+
+## Spinning-ball circles
+
+See docs/RANDOM_SPINNER_CIRCLES.md. Preserve the first two appearances per life,
+then randomize the same three actors with >=64 angular units between balls.
+900F is the allocated saturated per-life counter; cold/new-game clears and
+death0911->34F7 reset it, ordinary wave clears do not. Native960E is per wave
+and must retain its existing meaning. Actor+06/+07 hold temporary angle/shape
+only until native departure474F overwrites them. Keep+09 power-up/score kinds.
+Do not change scoring, add actors, or expand any physical chip for placement.
+
+Preserve native XOR34A3..35A2=ED at46D4 and its reset branch, borrowed player-shot
+count3504=03, and state427A's sum4683..4782 + operand4288 =00. The padding34FE
+is unreachable; helper34F7 returns34FD and initialization jumps3500. Re-audit
+all overlapping and borrowed-byte dependencies before rearranging this span.
+
+Run tools/test_spinner_circles.py and tools/test_spinner_gameplay.py for changes
+to this feature, plus the canonical/Nova multi-wave scenarios. Require opening
+trajectory/power-up/departure checks, minimum-gap and native renderer bounding
+box evidence, random groups in actual play, and verified death resets. Distinguish
+the ordinary observer-only scenario from the declared one-byte counter-seeded
+integration scenario. Neither fixture nor observer is a shipping dependency.

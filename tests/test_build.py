@@ -92,12 +92,29 @@ class ValidationTests(unittest.TestCase):
         chips["gyrussk.1"][0x06ff] ^= xor ^ 0x2d
         xor = 0
         chips["gyrussk.3"][0x4574-0x4000] = (sum(chips["gyrussk.1"][0x055e:0x05de])+7) & 255
+        chips["gyrussk.3"][0x6d4:0x6e3] = bytes.fromhex("060021a33497ae2310fcc613c2ea04")
+        chips["gyrussk.3"][0x27a:0x28c] = bytes.fromhex("0e002183463a2b9496230d20fbd600322b94")
+        chips["gyrussk.2"][0x1504] = 3
+        chips["gyrussk.2"][0x14a3] = 0xed ^ 3
+        chips["gyrussk.3"][0x288] = (-sum(chips["gyrussk.3"][0x683:0x783])) & 255
         for value in chips["gyrussk.1"][0x100:0x200]:
             xor ^= value
         chips["gyrussk.1"][0x1ff] ^= xor ^ 0xa9
         whole_sum = chips["gyrussk.1"][0]+sum(sum(chips[name]) for name in ("gyrussk.1","gyrussk.2","gyrussk.3"))
         chips["gyrussk.3"][-1] = (chips["gyrussk.3"][-1]-whole_sum) & 255
         return chips, m
+
+    def test_spinner_integrity_and_borrowed_shot_count_are_required(self):
+        for chip, offset, message in (("gyrussk.2",0x14a3,"Spinner-region XOR"),
+                                      ("gyrussk.2",0x1504,"borrowed player-shot count"),
+                                      ("gyrussk.3",0x6e0,"XOR routine/failure branch"),
+                                      ("gyrussk.3",0x288,"sum-derived state")):
+            chips,m=self.synthetic_chips()
+            chips[chip][offset] ^= 1
+            total=chips["gyrussk.1"][0]+sum(sum(chips[name])for name in ("gyrussk.1","gyrussk.2","gyrussk.3"))
+            chips["gyrussk.3"][-1]=(chips["gyrussk.3"][-1]-total)&255
+            with self.subTest(offset=offset),self.assertRaisesRegex(ValueError,message):
+                project.structural(chips,m)
 
     def test_full_program_sum_and_failure_branch_enforced(self):
         chips, m = self.synthetic_chips()

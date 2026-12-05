@@ -120,7 +120,12 @@
   "features": {
     "enemy_spread_v3": {
       "target": "current_player_angle",
-      "phase_lane_offsets": [-21, 0, 21, 0],
+      "phase_lane_offsets": [
+        -21,
+        0,
+        21,
+        0
+      ],
       "angle_units_per_turn": 256
     },
     "enemy_firepower_v1": {
@@ -132,6 +137,17 @@
       ],
       "new_rom_or_ram_bytes": 0,
       "pool_slots": 8
+    },
+    "random_spinner_circles_v1": {
+      "opening_groups": 2,
+      "angle_units_per_turn": 256,
+      "minimum_gap_units": 64,
+      "life_counter": 36879,
+      "actor_slots": [
+        36976,
+        36992,
+        37008
+      ]
     }
   }
 }

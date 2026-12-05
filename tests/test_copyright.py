@@ -34,7 +34,13 @@ class CopyrightTests(unittest.TestCase):
         # address of a discarded load used to retain the full native sum.
         allowed.update(range(0x2bb3,0x2d1a))
         allowed.update((0x5fb0,0x5fb1))
-        self.assertEqual(game[0x4000:0x5fb0],base[0x4000:0x5fb0])
+        # Spinner feature: one death call, the reconstructed136-byte spawn
+        # body, three per-actor angle reads, two shape selectors and the native
+        # sum-derived-state constant. All other CPU bytes remain guarded below.
+        allowed.update(range(0x0911,0x0914))
+        allowed.update(range(0x3481,0x3509))
+        allowed.update((0x4288,0x4647,0x471c))
+        for address in (0x464f,0x4670,0x4690):allowed.update(range(address,address+3))
         self.assertEqual(game[0x5fb2:],base[0x5fb2:])
         self.assertEqual(game[0x2c37:0x2c55],base[0x2c37:0x2c55])
         self.assertEqual(game[0x5faf],0x3a)

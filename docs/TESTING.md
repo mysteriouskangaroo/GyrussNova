@@ -1,5 +1,11 @@
 # Testing and evidence
 
+For random spinning-ball placement, run `python tools/test_spinner_circles.py`
+and `python tools/test_spinner_gameplay.py`. The first executes actual packaged
+code and checks native-table sprite bounds; the second records ordinary
+real-input groups/death resets and a separately declared one-byte seeded
+integration scenario. See [spinner behavior and evidence](RANDOM_SPINNER_CIRCLES.md).
+
 For the current wider/faster build, also run `python tools/test_bullet_travel.py`.
 It executes the source-built incoming-shot updater and measures ten-update
 displacement plus exact ticks to the player's collision orbit. See
