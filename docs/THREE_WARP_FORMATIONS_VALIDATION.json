@@ -1,0 +1,1770 @@
+{
+  "created_utc": "2026-12-13T23:26:43.354172+00:00",
+  "status": "passed",
+  "source_sha256": "6985d8bd21a7e65b19d655b34c03e2762793bbcb29accd71074598dbdbd6b0f0",
+  "tools_sha256": "a7be805aeffa6accbff1849094437f87594d9c7acf21ea6a57f0cf45b1368b3d",
+  "feature": "three_warp_formations_v1",
+  "native_planet_travel": {
+    "passed": true,
+    "identical_native_ticks": 288,
+    "travel_frames": 289,
+    "native_radial_step_fixed8": 192,
+    "radial_steps_compared": 268,
+    "inherited_initial_fractions": [
+      46,
+      210
+    ],
+    "evidence": "C:\\code\\GyrussNova\\build\\validation\\three-warp-formations-v1\\chance-travel.json"
+  },
+  "actual_route_motion": {
+    "passed": true,
+    "traces": 26,
+    "matching_samples": 2434,
+    "speed_percent": 150,
+    "test_sha256": "528bae435afe509a97c7057e27449e8673fe4645b7c07c28be7767975dfcff66",
+    "evidence": "C:\\code\\GyrussNova\\build\\validation\\three-warp-formations-v1\\chance-motion-score.json"
+  },
+  "immediate_score_checks": 82,
+  "recorded_music": {
+    "passed": true,
+    "source_sha256": "6985d8bd21a7e65b19d655b34c03e2762793bbcb29accd71074598dbdbd6b0f0",
+    "archive_sha256": "d7a50c45d95393c105544ff029baa59fecf8a93b4d9b9e20722a627b27773d6a",
+    "script_sha256": "9367d9f41e3a5091a8514375de30ac7983be247e5ada236676dcbfa98f5ac2da",
+    "gameplay_report_sha256": "739aaf6de39b19d9e77a9a5f883c2ca1550415559e9a15e04e3c5085c37ef04e",
+    "runs": [
+      {
+        "mode": "difficulty-5",
+        "wave_file": "C:\\code\\GyrussNova\\src\\gyruss-nova\\build\\combat-challenge-gameplay-difficulty-5\\chance-audio.wav",
+        "wave_sha256": "9239ca6d196c442e4c4e55ff2134c66bbd7a156ba9acdbfa4496fee30a010d61",
+        "duration_seconds": 247.48,
+        "mid_tune_rms": 2651.284491340157,
+        "pre_exit_rms": 0.0,
+        "result_frames": 510
+      },
+      {
+        "mode": "difficulty-1",
+        "wave_file": "C:\\code\\GyrussNova\\src\\gyruss-nova\\build\\combat-challenge-gameplay-difficulty-1\\chance-audio.wav",
+        "wave_sha256": "5320dba7b186bf741d8592e9961d808db1ec97d8dd170124243832c8afc42aad",
+        "duration_seconds": 247.48,
+        "mid_tune_rms": 2729.0156513708534,
+        "pre_exit_rms": 0.0,
+        "result_frames": 510
+      },
+      {
+        "mode": "difficulty-8",
+        "wave_file": "C:\\code\\GyrussNova\\src\\gyruss-nova\\build\\combat-challenge-gameplay-difficulty-8\\chance-audio.wav",
+        "wave_sha256": "2709e6b6060f86eda8b9c49f0d2bf0c1215f04ef779d831629ef0178d4b05f8d",
+        "duration_seconds": 247.48,
+        "mid_tune_rms": 2707.8776565655776,
+        "pre_exit_rms": 0.0,
+        "result_frames": 510
+      }
+    ],
+    "limits": "MAME16-bit PCM recordings. Audible midpoint and silent final100ms before advancement in three scenarios; not subjective listening or physical sound-board validation.",
+    "deployment_equivalence": {
+      "passed": true,
+      "tested_candidate": "C:\\code\\GyrussNova\\build\\validation\\three-warp-formations-v1\\gyruss-candidate.7z",
+      "tested_candidate_sha256": "d7a50c45d95393c105544ff029baa59fecf8a93b4d9b9e20722a627b27773d6a",
+      "deployed_archive_sha256": "946a91c8985f1a1cb6ec8131f4614642c7054793711d6d1c14d16bb9f478077f",
+      "all_member_paths_and_bytes_identical": true,
+      "source_and_tools_identical": true,
+      "all_physical_chips_identical": true
+    }
+  },
+  "presentation_review": {
+    "passed": true,
+    "source_sha256": "6985d8bd21a7e65b19d655b34c03e2762793bbcb29accd71074598dbdbd6b0f0",
+    "archive_sha256": "d7a50c45d95393c105544ff029baa59fecf8a93b4d9b9e20722a627b27773d6a",
+    "observer_script_sha256": "c6c664e65044422caa7c9a7b7c45cc1cdf9f47cb779739bae3b7bd1a0cafecbd",
+    "gameplay_script_sha256": "3a7dae5f9b37ec251c99cc531c269f108d3aacec865fb87527d2e563f230dafa",
+    "snapshots": {
+      "build\\three-warp-presentation\\snap\\gyruss\\0000.png": "5d89445cf5687c45d3e15ec0e792c74e64d768c348e4dfca30ddc8abd8fc9c06",
+      "build\\three-warp-presentation\\snap\\gyruss\\0001.png": "f132e123d99c6ed7eafde92ae7d48d81236ed8429ae7bff7c484146cabcbfd82",
+      "build\\three-warp-presentation\\snap\\gyruss\\0002.png": "8dd8c7ab27abcbf4ca388e44021f3b2bb077e167dba459eca9646fc97b5d26a7",
+      "build\\three-warp-presentation\\snap\\gyruss\\0003.png": "d2c8cafdbb72c46b29d5b4788bd641431915619cb54b96727fa91faee415b24e",
+      "build\\three-warp-presentation\\snap\\gyruss\\0004.png": "e05e188430edbcd88b4824241ef248fa54202a8323ceffa54d53dc6dbbf1990b",
+      "build\\three-warp-presentation\\snap\\gyruss\\0005.png": "c1aa38c2b30b28aa96fcbfb8a1da8aac4c2d0a66d36b017e58116b87b4a22412",
+      "build\\three-warp-presentation\\snap\\gyruss\\0006.png": "02d1767bcc6c421c759b05bbbeb3ba6749534c0cfc7be63de63b6d9856088d27",
+      "build\\three-warp-presentation\\snap\\gyruss\\0007.png": "54ea6850edeffa0b99ad6daa763344b0f6cc7e692c22b12481faa86b2176f36f",
+      "build\\three-warp-presentation\\snap\\gyruss\\0008.png": "36219205da30f548a852e988fba0146c55d62e9ed51d50986dd5c2bdbaf4fb37",
+      "build\\three-warp-presentation\\snap\\gyruss\\0009.png": "24df1def566a946027ea636db5a707388e5dc84ae2cee16d94e599cdc130672c",
+      "build\\three-warp-presentation\\snap\\gyruss\\0010.png": "00e76086e57a13533703b73f0582c968d07b27c7ae9cd4f9aef2ff8ebeedbea3",
+      "build\\three-warp-presentation\\snap\\gyruss\\0011.png": "79363d08e4c325f83c72fb595b4dca450257e8f6749d3c51b7f7ee80c4fd6a39",
+      "build\\three-warp-presentation\\snap\\gyruss\\0012.png": "65db2d0f48fb6e1409ab249f7ede7fa35edd168782ba582848b9b2206a3e91a2",
+      "build\\three-warp-presentation\\snap\\gyruss\\0013.png": "6ec1342fb429f6fedd06d563c16f779e232b5199f0d84d4a09602ad9e04faebd",
+      "build\\three-warp-presentation\\snap\\gyruss\\0014.png": "f640df307331266513d2f352a3f42929f8e9bef9c6649061537546318109d1b5",
+      "build\\three-warp-presentation\\snap\\gyruss\\0015.png": "5589627b0e395f81b12f0313ef8ac77d48cecc1547a6acd0b013bd13ec8e1265",
+      "build\\three-warp-presentation\\snap\\gyruss\\0016.png": "9624184014e8b0d0afa0e1bfaeb1937abd113cb0e236bfea8ce0ec361965cc35",
+      "build\\three-warp-presentation\\snap\\gyruss\\0017.png": "c8f3c38dffbedb857f5d7feeba61071216d106af2ff4f5f756bf56b3d66e5b22",
+      "build\\three-warp-presentation\\snap\\gyruss\\0018.png": "72c4e0ca5138c690bcf28b1ac7c8a66fd82973aa01e1d6f6df952534a9a7521c",
+      "build\\three-warp-presentation\\snap\\gyruss\\0019.png": "5bcb3684e6bc14e9d394efb0958033e258c97a899d3712fa53b9bb9a8c0e1668"
+    },
+    "event_log_sha256": "8852d3b8d37af697fc4522f2e76849615fff15b81e2c71dbebe97a22b7f1c52a",
+    "reviewed": {
+      "0000.png": "Opening 3 WARPS TO NEPTUNE, stage1.",
+      "0002.png": "2 WARPS TO NEPTUNE, stage2.",
+      "0004.png": "Third-wave transition graphic partly obscures caption; exact 1-warp caption is established by native text-call fixtures and the live observer, not this screenshot.",
+      "0001.png/0003.png/0005.png": "Active entry enemies visible in the three opening waves; exact path reflections are verified separately by complete CPU route comparisons.",
+      "0008.png/0009.png/0010.png": "Blue Neptune and travelling player visible, with native planet label and erase.",
+      "0011.png/0012.png": "Plain CHANCE STAGE banner after native approach.",
+      "0017.png": "Static BONUS, 100 X20 2000PTS, scoreboard25350 after immediate award."
+    },
+    "limits": "Visual review of one real-input opening sequence and chance stage. Full-route fixtures and separate gameplay/audio reports verify behavior; no physical-board claim.",
+    "deployment_equivalence": {
+      "passed": true,
+      "tested_candidate": "C:\\code\\GyrussNova\\build\\validation\\three-warp-formations-v1\\gyruss-candidate.7z",
+      "tested_candidate_sha256": "d7a50c45d95393c105544ff029baa59fecf8a93b4d9b9e20722a627b27773d6a",
+      "deployed_archive_sha256": "946a91c8985f1a1cb6ec8131f4614642c7054793711d6d1c14d16bb9f478077f",
+      "all_member_paths_and_bytes_identical": true,
+      "source_and_tools_identical": true,
+      "all_physical_chips_identical": true
+    }
+  },
+  "challenge_helpers": {
+    "passed": true,
+    "runs": {
+      "originals": {
+        "source_sha256": "d86bd217355cf6214dfbde267346f7da234bd54646b06a2a4ae07911edb2316a",
+        "archive_sha256": "778f06a96e394541bb8f8d8f88683c3f57ca177c4e19030d7fecd1604a42a258",
+        "script_sha256": "521ae4ac9978b1f6ba403dd04e1e7d0f4ad2e38787dbbf7bd2410299a412f674",
+        "scenario": {
+          "passed": true,
+          "cases": 994,
+          "entry_checks": 960,
+          "hit_checks": 0,
+          "result_checks": 10,
+          "challenge_shots": 0,
+          "errors": []
+        }
+      },
+      "gyruss-nova": {
+        "source_sha256": "6985d8bd21a7e65b19d655b34c03e2762793bbcb29accd71074598dbdbd6b0f0",
+        "archive_sha256": "d7a50c45d95393c105544ff029baa59fecf8a93b4d9b9e20722a627b27773d6a",
+        "script_sha256": "521ae4ac9978b1f6ba403dd04e1e7d0f4ad2e38787dbbf7bd2410299a412f674",
+        "scenario": {
+          "passed": true,
+          "cases": 1003,
+          "entry_checks": 960,
+          "hit_checks": 0,
+          "result_checks": 10,
+          "challenge_shots": 0,
+          "errors": []
+        }
+      }
+    },
+    "limits": "Actual source-built Z80 with declared mapped-RAM fixtures. All six route sets, both orientations and regular/challenge delay flags; two-player selection, partial/perfect immediate awards, stable result digits and bonus firing veto. Does not establish natural encounter pacing or physical hardware safety.",
+    "deployment_equivalence": {
+      "passed": true,
+      "tested_candidate": "C:\\code\\GyrussNova\\build\\validation\\three-warp-formations-v1\\gyruss-candidate.7z",
+      "tested_candidate_sha256": "d7a50c45d95393c105544ff029baa59fecf8a93b4d9b9e20722a627b27773d6a",
+      "deployed_archive_sha256": "946a91c8985f1a1cb6ec8131f4614642c7054793711d6d1c14d16bb9f478077f",
+      "all_member_paths_and_bytes_identical": true,
+      "source_and_tools_identical": true,
+      "all_physical_chips_identical": true
+    }
+  },
+  "challenge_gameplay": {
+    "passed": true,
+    "runs": [
+      {
+        "passed": true,
+        "mode": "difficulty-5",
+        "source_sha256": "6985d8bd21a7e65b19d655b34c03e2762793bbcb29accd71074598dbdbd6b0f0",
+        "archive_sha256": "d7a50c45d95393c105544ff029baa59fecf8a93b4d9b9e20722a627b27773d6a",
+        "script_sha256": "38d298749aeb3c001c7a116f98eca521acd8e8b7170731a282533c7b4b09a05f",
+        "gameplay_script_sha256": "3a7dae5f9b37ec251c99cc531c269f108d3aacec865fb87527d2e563f230dafa",
+        "scenario": {
+          "passed": true,
+          "difficulty": 5,
+          "frames": 15000,
+          "wave_clears": 4,
+          "stages": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "challenge_seen": true,
+          "round_check_returns": 3,
+          "unexpected_resets": 0,
+          "player_deaths": 5,
+          "shots": 178,
+          "max_active_bullets": 8,
+          "invalid_speeds": 0,
+          "nmi_count": 14862,
+          "max_nmi_us": 16001.953,
+          "nested_nmi_entries": 0,
+          "lives_dip": 255,
+          "aim_lane_counts": [
+            43,
+            105,
+            30
+          ],
+          "invalid_aim_targets": 0,
+          "max_play_nmi_us": 15638.021,
+          "max_dense_nmi_us": 14395.508,
+          "dense_nmi_count": 1012
+        },
+        "challenge": {
+          "passed": true,
+          "valid": true,
+          "mode": "difficulty-5",
+          "shots": 0,
+          "moving_shots": 0,
+          "formations": 4,
+          "targets": 40,
+          "hit_exits": 0,
+          "results": 1,
+          "challenge_clears": 1,
+          "hit_fixture_applied": false,
+          "earned_hits": 17,
+          "native_paid_hits": 17,
+          "intro_frames": 411,
+          "active_frames": 1130,
+          "errors": [],
+          "opening_warp_texts": [
+            0,
+            1,
+            2
+          ],
+          "opening_planet_texts": [
+            294,
+            294,
+            294
+          ],
+          "result_frame": 10446,
+          "clear_frame": 10956,
+          "music_frame": 10448,
+          "result_music_frames": 510,
+          "intro_sounds": [
+            21,
+            41,
+            255,
+            5,
+            53
+          ],
+          "result_sounds": [
+            130,
+            20,
+            42
+          ]
+        },
+        "planet_travel": {
+          "travel_updates": 289,
+          "planet_label": true,
+          "caption_erased": true,
+          "banner_frames": 121,
+          "travel_frames": 290
+        }
+      },
+      {
+        "passed": true,
+        "mode": "difficulty-1",
+        "source_sha256": "6985d8bd21a7e65b19d655b34c03e2762793bbcb29accd71074598dbdbd6b0f0",
+        "archive_sha256": "d7a50c45d95393c105544ff029baa59fecf8a93b4d9b9e20722a627b27773d6a",
+        "script_sha256": "38d298749aeb3c001c7a116f98eca521acd8e8b7170731a282533c7b4b09a05f",
+        "gameplay_script_sha256": "3a7dae5f9b37ec251c99cc531c269f108d3aacec865fb87527d2e563f230dafa",
+        "scenario": {
+          "passed": true,
+          "difficulty": 1,
+          "frames": 15000,
+          "wave_clears": 5,
+          "stages": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "challenge_seen": true,
+          "round_check_returns": 4,
+          "unexpected_resets": 0,
+          "player_deaths": 4,
+          "shots": 83,
+          "max_active_bullets": 8,
+          "invalid_speeds": 0,
+          "nmi_count": 14862,
+          "max_nmi_us": 16001.953,
+          "nested_nmi_entries": 0,
+          "lives_dip": 255,
+          "aim_lane_counts": [
+            16,
+            44,
+            23
+          ],
+          "invalid_aim_targets": 0,
+          "max_play_nmi_us": 15474.284,
+          "max_dense_nmi_us": 14435.872,
+          "dense_nmi_count": 818
+        },
+        "challenge": {
+          "passed": true,
+          "valid": true,
+          "mode": "difficulty-1",
+          "shots": 0,
+          "moving_shots": 0,
+          "formations": 4,
+          "targets": 40,
+          "hit_exits": 0,
+          "results": 1,
+          "challenge_clears": 1,
+          "hit_fixture_applied": false,
+          "earned_hits": 20,
+          "native_paid_hits": 20,
+          "intro_frames": 410,
+          "active_frames": 1099,
+          "errors": [],
+          "opening_warp_texts": [
+            0,
+            1,
+            2
+          ],
+          "opening_planet_texts": [
+            294,
+            294,
+            294
+          ],
+          "result_frame": 10592,
+          "clear_frame": 11102,
+          "music_frame": 10594,
+          "result_music_frames": 510,
+          "intro_sounds": [
+            21,
+            41,
+            255,
+            5,
+            53
+          ],
+          "result_sounds": [
+            130,
+            20,
+            42
+          ]
+        },
+        "planet_travel": {
+          "travel_updates": 288,
+          "planet_label": true,
+          "caption_erased": true,
+          "banner_frames": 121,
+          "travel_frames": 289
+        }
+      },
+      {
+        "passed": true,
+        "mode": "difficulty-8",
+        "source_sha256": "6985d8bd21a7e65b19d655b34c03e2762793bbcb29accd71074598dbdbd6b0f0",
+        "archive_sha256": "d7a50c45d95393c105544ff029baa59fecf8a93b4d9b9e20722a627b27773d6a",
+        "script_sha256": "38d298749aeb3c001c7a116f98eca521acd8e8b7170731a282533c7b4b09a05f",
+        "gameplay_script_sha256": "3a7dae5f9b37ec251c99cc531c269f108d3aacec865fb87527d2e563f230dafa",
+        "scenario": {
+          "passed": true,
+          "difficulty": 8,
+          "frames": 15000,
+          "wave_clears": 6,
+          "stages": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "challenge_seen": true,
+          "round_check_returns": 5,
+          "unexpected_resets": 0,
+          "player_deaths": 2,
+          "shots": 245,
+          "max_active_bullets": 8,
+          "invalid_speeds": 0,
+          "nmi_count": 14862,
+          "max_nmi_us": 16001.953,
+          "nested_nmi_entries": 0,
+          "lives_dip": 255,
+          "aim_lane_counts": [
+            41,
+            156,
+            48
+          ],
+          "invalid_aim_targets": 0,
+          "max_play_nmi_us": 15349.609,
+          "max_dense_nmi_us": 15046.224,
+          "dense_nmi_count": 821
+        },
+        "challenge": {
+          "passed": true,
+          "valid": true,
+          "mode": "difficulty-8",
+          "shots": 0,
+          "moving_shots": 0,
+          "formations": 4,
+          "targets": 40,
+          "hit_exits": 0,
+          "results": 1,
+          "challenge_clears": 1,
+          "hit_fixture_applied": false,
+          "earned_hits": 14,
+          "native_paid_hits": 14,
+          "intro_frames": 411,
+          "active_frames": 1143,
+          "errors": [],
+          "opening_warp_texts": [
+            0,
+            1,
+            2
+          ],
+          "opening_planet_texts": [
+            294,
+            294,
+            294
+          ],
+          "result_frame": 9433,
+          "clear_frame": 9943,
+          "music_frame": 9435,
+          "result_music_frames": 510,
+          "intro_sounds": [
+            130,
+            21,
+            41,
+            255,
+            5,
+            53
+          ],
+          "result_sounds": [
+            130,
+            20,
+            42
+          ]
+        },
+        "planet_travel": {
+          "travel_updates": 289,
+          "planet_label": true,
+          "caption_erased": true,
+          "banner_frames": 121,
+          "travel_frames": 290
+        }
+      }
+    ],
+    "limits": "Observer-only real inputs at difficulties1/5/8. No bonus enemy shots, all four formations/40 targets, native travel, static results, immediate unchanged awards and full music; multi-wave/death/integrity/NMI assertions. Emulator evidence does not establish physical hardware safety.",
+    "deployment_equivalence": {
+      "passed": true,
+      "tested_candidate": "C:\\code\\GyrussNova\\build\\validation\\three-warp-formations-v1\\gyruss-candidate.7z",
+      "tested_candidate_sha256": "d7a50c45d95393c105544ff029baa59fecf8a93b4d9b9e20722a627b27773d6a",
+      "deployed_archive_sha256": "946a91c8985f1a1cb6ec8131f4614642c7054793711d6d1c14d16bb9f478077f",
+      "all_member_paths_and_bytes_identical": true,
+      "source_and_tools_identical": true,
+      "all_physical_chips_identical": true
+    }
+  },
+  "challenge_rules": {
+    "entry_spacing_percent": 125,
+    "movement_speed_percent": 150,
+    "announcement_frames": 120,
+    "planet_travel_restored": true,
+    "score_countdown": false,
+    "result_music_frames": 510,
+    "jingle_tempo": "native; unchanged sound chips",
+    "hit_costs_life": false,
+    "targets_on_no_hit": 40,
+    "enemy_fire": false,
+    "static_bonus_breakdown": true,
+    "sound_rom_chips_changed": false
+  },
+  "guaranteed_orb_helpers": {
+    "passed": true,
+    "runs": {
+      "originals": {
+        "source_sha256": "d86bd217355cf6214dfbde267346f7da234bd54646b06a2a4ae07911edb2316a",
+        "archive_sha256": "778f06a96e394541bb8f8d8f88683c3f57ca177c4e19030d7fecd1604a42a258",
+        "script_sha256": "f58d5fe7e9adff557664e4d8376eaa34a2b50c13b1ab2a048ec28e95d14b9de1",
+        "scenario": {
+          "passed": true,
+          "cases": 3735,
+          "requests": 10,
+          "allocated_groups": 2,
+          "busy_slot_checks": 0,
+          "errors": []
+        }
+      },
+      "gyruss-nova": {
+        "source_sha256": "6985d8bd21a7e65b19d655b34c03e2762793bbcb29accd71074598dbdbd6b0f0",
+        "archive_sha256": "d7a50c45d95393c105544ff029baa59fecf8a93b4d9b9e20722a627b27773d6a",
+        "script_sha256": "f58d5fe7e9adff557664e4d8376eaa34a2b50c13b1ab2a048ec28e95d14b9de1",
+        "scenario": {
+          "passed": true,
+          "cases": 3735,
+          "requests": 2603,
+          "allocated_groups": 31,
+          "busy_slot_checks": 1,
+          "errors": []
+        }
+      }
+    },
+    "limits": "Actual packaged Z80 helpers with test-only mapped-RAM fixtures; population0/1/2/3/17/18/36, every128 frame phase, repeated deaths, entry/group/challenge gates, busy-slot retry, pending clear prevention and completion after group.",
+    "deployment_equivalence": {
+      "passed": true,
+      "tested_candidate": "C:\\code\\GyrussNova\\build\\validation\\three-warp-formations-v1\\gyruss-candidate.7z",
+      "tested_candidate_sha256": "d7a50c45d95393c105544ff029baa59fecf8a93b4d9b9e20722a627b27773d6a",
+      "deployed_archive_sha256": "946a91c8985f1a1cb6ec8131f4614642c7054793711d6d1c14d16bb9f478077f",
+      "all_member_paths_and_bytes_identical": true,
+      "source_and_tools_identical": true,
+      "all_physical_chips_identical": true
+    }
+  },
+  "rapid_clear_gameplay": {
+    "passed": true,
+    "runs": [
+      {
+        "passed": true,
+        "source_sha256": "6985d8bd21a7e65b19d655b34c03e2762793bbcb29accd71074598dbdbd6b0f0",
+        "archive_sha256": "d7a50c45d95393c105544ff029baa59fecf8a93b4d9b9e20722a627b27773d6a",
+        "script_sha256": "64b402b7ec946bac8a65e1a9a09621c8441fcf4b2670f54c9ffe36dd98604f4d",
+        "gameplay_script_sha256": "3a7dae5f9b37ec251c99cc531c269f108d3aacec865fb87527d2e563f230dafa",
+        "scenario": {
+          "passed": true,
+          "difficulty": 1,
+          "frames": 15000,
+          "wave_clears": 6,
+          "stages": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "challenge_seen": true,
+          "round_check_returns": 5,
+          "unexpected_resets": 0,
+          "player_deaths": 2,
+          "shots": 104,
+          "max_active_bullets": 8,
+          "invalid_speeds": 0,
+          "nmi_count": 14862,
+          "max_nmi_us": 16001.953,
+          "nested_nmi_entries": 0,
+          "lives_dip": 255,
+          "aim_lane_counts": [
+            24,
+            64,
+            16
+          ],
+          "invalid_aim_targets": 0,
+          "max_play_nmi_us": 15674.479,
+          "max_dense_nmi_us": 14197.917,
+          "dense_nmi_count": 534
+        },
+        "rapid_clear_observations": {
+          "valid": true,
+          "completed_seeded_waves": 1,
+          "fixtures": [
+            {
+              "wave": 0,
+              "remaining_enemies": 0,
+              "seed_frame": 1931,
+              "orb_groups": 2,
+              "completed": true
+            }
+          ],
+          "errors": []
+        },
+        "limits": "Declared mapped-RAM actor-removal fixtures for0/1/2 remaining enemies in actual native gameplay; separate ordinary-input scenarios verify natural play. No ROM writes or shipping Lua dependency."
+      },
+      {
+        "passed": true,
+        "source_sha256": "6985d8bd21a7e65b19d655b34c03e2762793bbcb29accd71074598dbdbd6b0f0",
+        "archive_sha256": "d7a50c45d95393c105544ff029baa59fecf8a93b4d9b9e20722a627b27773d6a",
+        "script_sha256": "64b402b7ec946bac8a65e1a9a09621c8441fcf4b2670f54c9ffe36dd98604f4d",
+        "gameplay_script_sha256": "3a7dae5f9b37ec251c99cc531c269f108d3aacec865fb87527d2e563f230dafa",
+        "scenario": {
+          "passed": true,
+          "difficulty": 1,
+          "frames": 15000,
+          "wave_clears": 4,
+          "stages": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "challenge_seen": true,
+          "round_check_returns": 3,
+          "unexpected_resets": 0,
+          "player_deaths": 2,
+          "shots": 103,
+          "max_active_bullets": 8,
+          "invalid_speeds": 0,
+          "nmi_count": 14862,
+          "max_nmi_us": 16075.195,
+          "nested_nmi_entries": 0,
+          "lives_dip": 255,
+          "aim_lane_counts": [
+            19,
+            60,
+            24
+          ],
+          "invalid_aim_targets": 0,
+          "max_play_nmi_us": 16075.195,
+          "max_dense_nmi_us": 13880.534,
+          "dense_nmi_count": 434
+        },
+        "rapid_clear_observations": {
+          "valid": true,
+          "completed_seeded_waves": 1,
+          "fixtures": [
+            {
+              "wave": 0,
+              "remaining_enemies": 1,
+              "seed_frame": 1931,
+              "orb_groups": 2,
+              "completed": true
+            }
+          ],
+          "errors": []
+        },
+        "limits": "Declared mapped-RAM actor-removal fixtures for0/1/2 remaining enemies in actual native gameplay; separate ordinary-input scenarios verify natural play. No ROM writes or shipping Lua dependency."
+      },
+      {
+        "passed": true,
+        "source_sha256": "6985d8bd21a7e65b19d655b34c03e2762793bbcb29accd71074598dbdbd6b0f0",
+        "archive_sha256": "d7a50c45d95393c105544ff029baa59fecf8a93b4d9b9e20722a627b27773d6a",
+        "script_sha256": "64b402b7ec946bac8a65e1a9a09621c8441fcf4b2670f54c9ffe36dd98604f4d",
+        "gameplay_script_sha256": "3a7dae5f9b37ec251c99cc531c269f108d3aacec865fb87527d2e563f230dafa",
+        "scenario": {
+          "passed": true,
+          "difficulty": 1,
+          "frames": 15000,
+          "wave_clears": 5,
+          "stages": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "challenge_seen": true,
+          "round_check_returns": 4,
+          "unexpected_resets": 0,
+          "player_deaths": 1,
+          "shots": 104,
+          "max_active_bullets": 8,
+          "invalid_speeds": 0,
+          "nmi_count": 14862,
+          "max_nmi_us": 16001.953,
+          "nested_nmi_entries": 0,
+          "lives_dip": 255,
+          "aim_lane_counts": [
+            13,
+            68,
+            23
+          ],
+          "invalid_aim_targets": 0,
+          "max_play_nmi_us": 15270.508,
+          "max_dense_nmi_us": 13726.888,
+          "dense_nmi_count": 352
+        },
+        "rapid_clear_observations": {
+          "valid": true,
+          "completed_seeded_waves": 1,
+          "fixtures": [
+            {
+              "wave": 0,
+              "remaining_enemies": 2,
+              "seed_frame": 1931,
+              "orb_groups": 2,
+              "completed": true
+            }
+          ],
+          "errors": []
+        },
+        "limits": "Declared mapped-RAM actor-removal fixtures for0/1/2 remaining enemies in actual native gameplay; separate ordinary-input scenarios verify natural play. No ROM writes or shipping Lua dependency."
+      }
+    ],
+    "limits": "Three separate declared actor-removal integration fixtures, plus ordinary-input gameplay in other reports. Challenge stages retain native behavior.",
+    "deployment_equivalence": {
+      "passed": true,
+      "tested_candidate": "C:\\code\\GyrussNova\\build\\validation\\three-warp-formations-v1\\gyruss-candidate.7z",
+      "tested_candidate_sha256": "d7a50c45d95393c105544ff029baa59fecf8a93b4d9b9e20722a627b27773d6a",
+      "deployed_archive_sha256": "946a91c8985f1a1cb6ec8131f4614642c7054793711d6d1c14d16bb9f478077f",
+      "all_member_paths_and_bytes_identical": true,
+      "source_and_tools_identical": true,
+      "all_physical_chips_identical": true
+    }
+  },
+  "opening_groups": 2,
+  "minimum_spinner_gap_units": 64,
+  "spinner_circles": {
+    "passed": true,
+    "runs": {
+      "originals": {
+        "source_sha256": "d86bd217355cf6214dfbde267346f7da234bd54646b06a2a4ae07911edb2316a",
+        "archive_sha256": "778f06a96e394541bb8f8d8f88683c3f57ca177c4e19030d7fecd1604a42a258",
+        "script_sha256": "d54133bc713aebbae0a1996cd765f1b812770d2cf162d02808b6b69494c43d8f",
+        "scenario": {
+          "passed": true,
+          "cases": 96,
+          "circle_samples": 0,
+          "minimum_gap_units": 256,
+          "distinct_layouts": 0,
+          "distinct_first_angles": 0,
+          "maximum_batch_cycles": 122732,
+          "errors": []
+        }
+      },
+      "gyruss-nova": {
+        "source_sha256": "6985d8bd21a7e65b19d655b34c03e2762793bbcb29accd71074598dbdbd6b0f0",
+        "archive_sha256": "d7a50c45d95393c105544ff029baa59fecf8a93b4d9b9e20722a627b27773d6a",
+        "script_sha256": "d54133bc713aebbae0a1996cd765f1b812770d2cf162d02808b6b69494c43d8f",
+        "scenario": {
+          "passed": true,
+          "cases": 96,
+          "circle_samples": 3296,
+          "minimum_gap_units": 68,
+          "distinct_layouts": 32,
+          "distinct_first_angles": 32,
+          "maximum_batch_cycles": 123114,
+          "errors": []
+        }
+      }
+    },
+    "native_renderer_geometry": {
+      "passed": true,
+      "radius_parameters": [
+        33,
+        191
+      ],
+      "minimum_angle_gap": 64,
+      "minimum_axis_separation_pixels": 17,
+      "sprite_bounds_pixels": [
+        16,
+        16
+      ],
+      "pairs_checked": 2645760
+    },
+    "limits": "Source-built packaged code with mapped-RAM fixtures and exhaustive native-table bounding boxes. Real-input transitions and interrupt timing require separate gameplay evidence.",
+    "deployment_equivalence": {
+      "passed": true,
+      "tested_candidate": "C:\\code\\GyrussNova\\build\\validation\\three-warp-formations-v1\\gyruss-candidate.7z",
+      "tested_candidate_sha256": "d7a50c45d95393c105544ff029baa59fecf8a93b4d9b9e20722a627b27773d6a",
+      "deployed_archive_sha256": "946a91c8985f1a1cb6ec8131f4614642c7054793711d6d1c14d16bb9f478077f",
+      "all_member_paths_and_bytes_identical": true,
+      "source_and_tools_identical": true,
+      "all_physical_chips_identical": true
+    }
+  },
+  "spinner_gameplay": {
+    "passed": true,
+    "runs": [
+      {
+        "passed": true,
+        "source_sha256": "6985d8bd21a7e65b19d655b34c03e2762793bbcb29accd71074598dbdbd6b0f0",
+        "archive_sha256": "d7a50c45d95393c105544ff029baa59fecf8a93b4d9b9e20722a627b27773d6a",
+        "script_sha256": "449e73a3bac95d148362f4a57acd9676bbbaf46ff228d6703b83abba106c57c8",
+        "gameplay_script_sha256": "3a7dae5f9b37ec251c99cc531c269f108d3aacec865fb87527d2e563f230dafa",
+        "gameplay": {
+          "passed": true,
+          "difficulty": 1,
+          "frames": 15000,
+          "wave_clears": 5,
+          "stages": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "challenge_seen": true,
+          "round_check_returns": 4,
+          "unexpected_resets": 0,
+          "player_deaths": 4,
+          "shots": 83,
+          "max_active_bullets": 8,
+          "invalid_speeds": 0,
+          "nmi_count": 14862,
+          "max_nmi_us": 16001.953,
+          "nested_nmi_entries": 0,
+          "lives_dip": 255,
+          "aim_lane_counts": [
+            16,
+            44,
+            23
+          ],
+          "invalid_aim_targets": 0,
+          "max_play_nmi_us": 15474.284,
+          "max_dense_nmi_us": 14435.872,
+          "dense_nmi_count": 818
+        },
+        "spinner_observations": {
+          "valid": true,
+          "seed_requested": false,
+          "seed_applied": false,
+          "groups": 6,
+          "opening_groups": 5,
+          "random_groups": 1,
+          "circle_samples": 103,
+          "minimum_gap_units": 68,
+          "deaths": 4,
+          "death_reset_checks": 4,
+          "errors": [],
+          "regular_waves_checked": 4,
+          "waves_missing_orbs": 0
+        },
+        "fixture": "Real inputs and native DIP only; observer never writes game memory"
+      },
+      {
+        "passed": true,
+        "source_sha256": "6985d8bd21a7e65b19d655b34c03e2762793bbcb29accd71074598dbdbd6b0f0",
+        "archive_sha256": "d7a50c45d95393c105544ff029baa59fecf8a93b4d9b9e20722a627b27773d6a",
+        "script_sha256": "449e73a3bac95d148362f4a57acd9676bbbaf46ff228d6703b83abba106c57c8",
+        "gameplay_script_sha256": "3a7dae5f9b37ec251c99cc531c269f108d3aacec865fb87527d2e563f230dafa",
+        "gameplay": {
+          "passed": true,
+          "difficulty": 1,
+          "frames": 15000,
+          "wave_clears": 6,
+          "stages": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "challenge_seen": true,
+          "round_check_returns": 5,
+          "unexpected_resets": 0,
+          "player_deaths": 1,
+          "shots": 90,
+          "max_active_bullets": 8,
+          "invalid_speeds": 0,
+          "nmi_count": 14862,
+          "max_nmi_us": 16001.953,
+          "nested_nmi_entries": 0,
+          "lives_dip": 255,
+          "aim_lane_counts": [
+            17,
+            51,
+            22
+          ],
+          "invalid_aim_targets": 0,
+          "max_play_nmi_us": 15498.372,
+          "max_dense_nmi_us": 14035.482,
+          "dense_nmi_count": 441
+        },
+        "spinner_observations": {
+          "valid": true,
+          "seed_requested": true,
+          "seed_applied": true,
+          "groups": 6,
+          "opening_groups": 2,
+          "random_groups": 4,
+          "circle_samples": 412,
+          "minimum_gap_units": 71,
+          "deaths": 1,
+          "death_reset_checks": 1,
+          "errors": [],
+          "regular_waves_checked": 5,
+          "waves_missing_orbs": 0
+        },
+        "fixture": "One write900F=2 immediately before first real spinner group"
+      }
+    ],
+    "limits": "Ordinary real-input life-reset evidence plus an explicitly seeded later-group integration/timing scenario. Emulator observations are not exhaustive physical-board validation.",
+    "deployment_equivalence": {
+      "passed": true,
+      "tested_candidate": "C:\\code\\GyrussNova\\build\\validation\\three-warp-formations-v1\\gyruss-candidate.7z",
+      "tested_candidate_sha256": "d7a50c45d95393c105544ff029baa59fecf8a93b4d9b9e20722a627b27773d6a",
+      "deployed_archive_sha256": "946a91c8985f1a1cb6ec8131f4614642c7054793711d6d1c14d16bb9f478077f",
+      "all_member_paths_and_bytes_identical": true,
+      "source_and_tools_identical": true,
+      "all_physical_chips_identical": true
+    }
+  },
+  "canonical_reconstruction_preserves_source_built_bytes": true,
+  "phase_lane_offsets": [
+    -21,
+    0,
+    21,
+    0
+  ],
+  "angle_units_per_turn": 256,
+  "unit_tests_passed": 29,
+  "isolated_firing": {
+    "passed": true,
+    "runs": {
+      "originals": {
+        "source_sha256": "d86bd217355cf6214dfbde267346f7da234bd54646b06a2a4ae07911edb2316a",
+        "archive_sha256": "778f06a96e394541bb8f8d8f88683c3f57ca177c4e19030d7fecd1604a42a258",
+        "script_sha256": "9e107f4460fe5d957a6fe8e12cf06374c6708cbe5891e2fe8bbae530dff357d4",
+        "scenario": {
+          "passed": true,
+          "cases": 9011,
+          "nova": false,
+          "max_helper_cycles": 4071,
+          "cycle_measurement_available": true,
+          "distinct_speeds": 5,
+          "launches_per_dip": [
+            64,
+            64,
+            64,
+            64,
+            64,
+            64,
+            64,
+            64
+          ],
+          "errors": [],
+          "spread_lane_cases": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "gyruss-nova": {
+        "source_sha256": "6985d8bd21a7e65b19d655b34c03e2762793bbcb29accd71074598dbdbd6b0f0",
+        "archive_sha256": "d7a50c45d95393c105544ff029baa59fecf8a93b4d9b9e20722a627b27773d6a",
+        "script_sha256": "9e107f4460fe5d957a6fe8e12cf06374c6708cbe5891e2fe8bbae530dff357d4",
+        "scenario": {
+          "passed": true,
+          "cases": 9251,
+          "nova": true,
+          "max_helper_cycles": 5317,
+          "cycle_measurement_available": true,
+          "distinct_speeds": 106,
+          "launches_per_dip": [
+            80,
+            80,
+            80,
+            80,
+            80,
+            80,
+            80,
+            80
+          ],
+          "errors": [],
+          "spread_lane_cases": [
+            60,
+            120,
+            60
+          ]
+        }
+      }
+    },
+    "limits": "Isolated Z80 calls with test-only mapped-RAM fixtures.25percent means eligible opportunities; actual fire is capped by native gates and slots. Full gameplay and NMI timing require separate tests.",
+    "deployment_equivalence": {
+      "passed": true,
+      "tested_candidate": "C:\\code\\GyrussNova\\build\\validation\\three-warp-formations-v1\\gyruss-candidate.7z",
+      "tested_candidate_sha256": "d7a50c45d95393c105544ff029baa59fecf8a93b4d9b9e20722a627b27773d6a",
+      "deployed_archive_sha256": "946a91c8985f1a1cb6ec8131f4614642c7054793711d6d1c14d16bb9f478077f",
+      "all_member_paths_and_bytes_identical": true,
+      "source_and_tools_identical": true,
+      "all_physical_chips_identical": true
+    }
+  },
+  "real_input_gameplay": {
+    "passed": true,
+    "runs": [
+      {
+        "tree": "gyruss-nova",
+        "source_sha256": "6985d8bd21a7e65b19d655b34c03e2762793bbcb29accd71074598dbdbd6b0f0",
+        "archive_sha256": "d7a50c45d95393c105544ff029baa59fecf8a93b4d9b9e20722a627b27773d6a",
+        "script_sha256": "3a7dae5f9b37ec251c99cc531c269f108d3aacec865fb87527d2e563f230dafa",
+        "scenario": {
+          "passed": true,
+          "difficulty": 1,
+          "frames": 15000,
+          "wave_clears": 5,
+          "stages": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "challenge_seen": true,
+          "round_check_returns": 4,
+          "unexpected_resets": 0,
+          "player_deaths": 4,
+          "shots": 83,
+          "max_active_bullets": 8,
+          "invalid_speeds": 0,
+          "nmi_count": 14862,
+          "max_nmi_us": 16001.953,
+          "nested_nmi_entries": 0,
+          "lives_dip": 255,
+          "aim_lane_counts": [
+            16,
+            44,
+            23
+          ],
+          "invalid_aim_targets": 0,
+          "max_play_nmi_us": 15474.284,
+          "max_dense_nmi_us": 14435.872,
+          "dense_nmi_count": 818
+        },
+        "observer_evidence": {
+          "path": "C:\\code\\GyrussNova\\src\\gyruss-nova\\build\\combat-challenge-gameplay.json",
+          "sha256": "739aaf6de39b19d9e77a9a5f883c2ca1550415559e9a15e04e3c5085c37ef04e",
+          "script_sha256": "38d298749aeb3c001c7a116f98eca521acd8e8b7170731a282533c7b4b09a05f",
+          "mode": "difficulty-1",
+          "description": "Same complete base scenario executed by the observer-only bonus harness; no RAM/ROM writes."
+        }
+      },
+      {
+        "tree": "gyruss-nova",
+        "source_sha256": "6985d8bd21a7e65b19d655b34c03e2762793bbcb29accd71074598dbdbd6b0f0",
+        "archive_sha256": "d7a50c45d95393c105544ff029baa59fecf8a93b4d9b9e20722a627b27773d6a",
+        "script_sha256": "3a7dae5f9b37ec251c99cc531c269f108d3aacec865fb87527d2e563f230dafa",
+        "scenario": {
+          "passed": true,
+          "difficulty": 5,
+          "frames": 15000,
+          "wave_clears": 4,
+          "stages": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "challenge_seen": true,
+          "round_check_returns": 3,
+          "unexpected_resets": 0,
+          "player_deaths": 5,
+          "shots": 178,
+          "max_active_bullets": 8,
+          "invalid_speeds": 0,
+          "nmi_count": 14862,
+          "max_nmi_us": 16001.953,
+          "nested_nmi_entries": 0,
+          "lives_dip": 255,
+          "aim_lane_counts": [
+            43,
+            105,
+            30
+          ],
+          "invalid_aim_targets": 0,
+          "max_play_nmi_us": 15638.021,
+          "max_dense_nmi_us": 14395.508,
+          "dense_nmi_count": 1012
+        },
+        "observer_evidence": {
+          "path": "C:\\code\\GyrussNova\\src\\gyruss-nova\\build\\combat-challenge-gameplay.json",
+          "sha256": "739aaf6de39b19d9e77a9a5f883c2ca1550415559e9a15e04e3c5085c37ef04e",
+          "script_sha256": "38d298749aeb3c001c7a116f98eca521acd8e8b7170731a282533c7b4b09a05f",
+          "mode": "difficulty-5",
+          "description": "Same complete base scenario executed by the observer-only bonus harness; no RAM/ROM writes."
+        }
+      },
+      {
+        "tree": "gyruss-nova",
+        "source_sha256": "6985d8bd21a7e65b19d655b34c03e2762793bbcb29accd71074598dbdbd6b0f0",
+        "archive_sha256": "d7a50c45d95393c105544ff029baa59fecf8a93b4d9b9e20722a627b27773d6a",
+        "script_sha256": "3a7dae5f9b37ec251c99cc531c269f108d3aacec865fb87527d2e563f230dafa",
+        "scenario": {
+          "passed": true,
+          "difficulty": 8,
+          "frames": 15000,
+          "wave_clears": 6,
+          "stages": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "challenge_seen": true,
+          "round_check_returns": 5,
+          "unexpected_resets": 0,
+          "player_deaths": 2,
+          "shots": 245,
+          "max_active_bullets": 8,
+          "invalid_speeds": 0,
+          "nmi_count": 14862,
+          "max_nmi_us": 16001.953,
+          "nested_nmi_entries": 0,
+          "lives_dip": 255,
+          "aim_lane_counts": [
+            41,
+            156,
+            48
+          ],
+          "invalid_aim_targets": 0,
+          "max_play_nmi_us": 15349.609,
+          "max_dense_nmi_us": 15046.224,
+          "dense_nmi_count": 821
+        },
+        "observer_evidence": {
+          "path": "C:\\code\\GyrussNova\\src\\gyruss-nova\\build\\combat-challenge-gameplay.json",
+          "sha256": "739aaf6de39b19d9e77a9a5f883c2ca1550415559e9a15e04e3c5085c37ef04e",
+          "script_sha256": "38d298749aeb3c001c7a116f98eca521acd8e8b7170731a282533c7b4b09a05f",
+          "mode": "difficulty-8",
+          "description": "Same complete base scenario executed by the observer-only bonus harness; no RAM/ROM writes."
+        }
+      },
+      {
+        "tree": "originals",
+        "source_sha256": "d86bd217355cf6214dfbde267346f7da234bd54646b06a2a4ae07911edb2316a",
+        "archive_sha256": "778f06a96e394541bb8f8d8f88683c3f57ca177c4e19030d7fecd1604a42a258",
+        "script_sha256": "3a7dae5f9b37ec251c99cc531c269f108d3aacec865fb87527d2e563f230dafa",
+        "scenario": {
+          "passed": true,
+          "difficulty": 1,
+          "frames": 15000,
+          "wave_clears": 4,
+          "stages": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "challenge_seen": true,
+          "round_check_returns": 3,
+          "unexpected_resets": 0,
+          "player_deaths": 6,
+          "shots": 56,
+          "max_active_bullets": 8,
+          "invalid_speeds": 0,
+          "nmi_count": 14862,
+          "max_nmi_us": 16001.953,
+          "nested_nmi_entries": 0,
+          "lives_dip": 255,
+          "aim_lane_counts": [
+            0,
+            0,
+            0
+          ],
+          "invalid_aim_targets": 0,
+          "max_play_nmi_us": 15189.779,
+          "max_dense_nmi_us": 13967.448,
+          "dense_nmi_count": 1076
+        }
+      },
+      {
+        "tree": "originals",
+        "source_sha256": "d86bd217355cf6214dfbde267346f7da234bd54646b06a2a4ae07911edb2316a",
+        "archive_sha256": "778f06a96e394541bb8f8d8f88683c3f57ca177c4e19030d7fecd1604a42a258",
+        "script_sha256": "3a7dae5f9b37ec251c99cc531c269f108d3aacec865fb87527d2e563f230dafa",
+        "scenario": {
+          "passed": true,
+          "difficulty": 5,
+          "frames": 15000,
+          "wave_clears": 4,
+          "stages": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "challenge_seen": true,
+          "round_check_returns": 3,
+          "unexpected_resets": 0,
+          "player_deaths": 9,
+          "shots": 119,
+          "max_active_bullets": 8,
+          "invalid_speeds": 0,
+          "nmi_count": 14862,
+          "max_nmi_us": 16001.953,
+          "nested_nmi_entries": 0,
+          "lives_dip": 255,
+          "aim_lane_counts": [
+            0,
+            0,
+            0
+          ],
+          "invalid_aim_targets": 0,
+          "max_play_nmi_us": 15259.115,
+          "max_dense_nmi_us": 13867.187,
+          "dense_nmi_count": 1583
+        }
+      },
+      {
+        "tree": "originals",
+        "source_sha256": "d86bd217355cf6214dfbde267346f7da234bd54646b06a2a4ae07911edb2316a",
+        "archive_sha256": "778f06a96e394541bb8f8d8f88683c3f57ca177c4e19030d7fecd1604a42a258",
+        "script_sha256": "3a7dae5f9b37ec251c99cc531c269f108d3aacec865fb87527d2e563f230dafa",
+        "scenario": {
+          "passed": true,
+          "difficulty": 8,
+          "frames": 15000,
+          "wave_clears": 4,
+          "stages": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "challenge_seen": true,
+          "round_check_returns": 3,
+          "unexpected_resets": 0,
+          "player_deaths": 7,
+          "shots": 143,
+          "max_active_bullets": 8,
+          "invalid_speeds": 0,
+          "nmi_count": 14862,
+          "max_nmi_us": 16001.953,
+          "nested_nmi_entries": 0,
+          "lives_dip": 255,
+          "aim_lane_counts": [
+            0,
+            0,
+            0
+          ],
+          "invalid_aim_targets": 0,
+          "max_play_nmi_us": 15136.719,
+          "max_dense_nmi_us": 14020.833,
+          "dense_nmi_count": 1486
+        }
+      }
+    ],
+    "limits": "Scripted real joystick/fire inputs with a bounded stationary segment until a real death; native255 lives DIP. Observed NMI maxima are scenario measurements, not an exhaustive hardware timing proof. Gameplay states intentionally differ; scoring code and sound inputs unchanged. Interactive play and physical-board review remain required.",
+    "deployment_equivalence": {
+      "passed": true,
+      "tested_candidate": "C:\\code\\GyrussNova\\build\\validation\\three-warp-formations-v1\\gyruss-candidate.7z",
+      "tested_candidate_sha256": "d7a50c45d95393c105544ff029baa59fecf8a93b4d9b9e20722a627b27773d6a",
+      "deployed_archive_sha256": "946a91c8985f1a1cb6ec8131f4614642c7054793711d6d1c14d16bb9f478077f",
+      "all_member_paths_and_bytes_identical": true,
+      "source_and_tools_identical": true,
+      "all_physical_chips_identical": true
+    }
+  },
+  "actual_bullet_travel": {
+    "passed": true,
+    "runs": {
+      "originals": {
+        "source_sha256": "d86bd217355cf6214dfbde267346f7da234bd54646b06a2a4ae07911edb2316a",
+        "archive_sha256": "778f06a96e394541bb8f8d8f88683c3f57ca177c4e19030d7fecd1604a42a258",
+        "script_sha256": "e42ece9ca5eaf1cf60851d794fde3923afb1869e9870cfff8825fc1e909091f9",
+        "scenario": {
+          "passed": true,
+          "cases": 576,
+          "nova": false,
+          "updates_per_distance_sample": 10,
+          "faster_arrivals": 0,
+          "samples_at_least_130_percent": 0,
+          "min_measured_speed_percent": 100.0,
+          "max_measured_speed_percent": 100.0,
+          "errors": []
+        }
+      },
+      "gyruss-nova": {
+        "source_sha256": "6985d8bd21a7e65b19d655b34c03e2762793bbcb29accd71074598dbdbd6b0f0",
+        "archive_sha256": "d7a50c45d95393c105544ff029baa59fecf8a93b4d9b9e20722a627b27773d6a",
+        "script_sha256": "e42ece9ca5eaf1cf60851d794fde3923afb1869e9870cfff8825fc1e909091f9",
+        "scenario": {
+          "passed": true,
+          "cases": 576,
+          "nova": true,
+          "updates_per_distance_sample": 10,
+          "faster_arrivals": 558,
+          "samples_at_least_130_percent": 91,
+          "min_measured_speed_percent": 100.0,
+          "max_measured_speed_percent": 132.921811,
+          "errors": []
+        }
+      }
+    },
+    "limits": "Mapped-RAM fixtures and a RAM call stub execute unmodified source-built launch/updater code. Confirms ten-update inward displacement and actual ticks to native collision orbit28. Not full gameplay, collision outcome or hardware validation.",
+    "deployment_equivalence": {
+      "passed": true,
+      "tested_candidate": "C:\\code\\GyrussNova\\build\\validation\\three-warp-formations-v1\\gyruss-candidate.7z",
+      "tested_candidate_sha256": "d7a50c45d95393c105544ff029baa59fecf8a93b4d9b9e20722a627b27773d6a",
+      "deployed_archive_sha256": "946a91c8985f1a1cb6ec8131f4614642c7054793711d6d1c14d16bb9f478077f",
+      "all_member_paths_and_bytes_identical": true,
+      "source_and_tools_identical": true,
+      "all_physical_chips_identical": true
+    }
+  },
+  "live_speed_distribution": {
+    "passed": true,
+    "source_sha256": "6985d8bd21a7e65b19d655b34c03e2762793bbcb29accd71074598dbdbd6b0f0",
+    "archive_sha256": "d7a50c45d95393c105544ff029baa59fecf8a93b4d9b9e20722a627b27773d6a",
+    "script_sha256": "1867d8a1d7804b415e564a1b2018ba5fffc96869890386da87b9357c5ca0e761",
+    "gameplay_script_sha256": "3a7dae5f9b37ec251c99cc531c269f108d3aacec865fb87527d2e563f230dafa",
+    "speed": {
+      "passed": true,
+      "frames": 15000,
+      "shots": 178,
+      "minimum_percent": 100.0,
+      "maximum_percent": 132.762836,
+      "shots_at_least_130_percent": 30,
+      "bins_100_110_120_130_133": [
+        49,
+        52,
+        47,
+        30
+      ]
+    },
+    "gameplay": {
+      "passed": true,
+      "difficulty": 5,
+      "frames": 15000,
+      "wave_clears": 4,
+      "stages": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "challenge_seen": true,
+      "round_check_returns": 3,
+      "unexpected_resets": 0,
+      "player_deaths": 5,
+      "shots": 178,
+      "max_active_bullets": 8,
+      "invalid_speeds": 0,
+      "nmi_count": 14862,
+      "max_nmi_us": 16001.953,
+      "nested_nmi_entries": 0,
+      "lives_dip": 255,
+      "aim_lane_counts": [
+        43,
+        105,
+        30
+      ],
+      "invalid_aim_targets": 0,
+      "max_play_nmi_us": 15638.021,
+      "max_dense_nmi_us": 14395.508,
+      "dense_nmi_count": 1012
+    },
+    "limits": "Read-only launch observer layered on real-input difficulty5/255-lives gameplay. Distribution is one deterministic scenario, not a uniform-randomness or exhaustive hardware proof."
+  },
+  "bullet_speed_percent": [
+    100,
+    133
+  ],
+  "title_attract_coin_start": {
+    "passed": true,
+    "source_sha256": "6985d8bd21a7e65b19d655b34c03e2762793bbcb29accd71074598dbdbd6b0f0",
+    "archive_sha256": "d7a50c45d95393c105544ff029baa59fecf8a93b4d9b9e20722a627b27773d6a",
+    "script_sha256": "cc5b679ee02ef57bc23dcbdb5c42728d489b0a72e871a35bad2f7781b3884800",
+    "scenario": {
+      "passed": true,
+      "title_ok": true,
+      "attract_ok": true,
+      "game_started": true,
+      "credits_before": 0,
+      "credits_after": 1,
+      "title_draws": 4,
+      "frames": 9000,
+      "copyright_readers": {
+        "0F17": 1,
+        "392B": 6,
+        "07EC": 4,
+        "5CD7": 20,
+        "0576": 34,
+        "07F0": 56,
+        "0F1A": 2,
+        "3927": 6,
+        "07EE": 4,
+        "01CD": 17,
+        "4FBC": 17,
+        "07EA": 4
+      }
+    }
+  },
+  "deployment_equivalence": {
+    "passed": true,
+    "tested_candidate": "C:\\code\\GyrussNova\\build\\validation\\three-warp-formations-v1\\gyruss-candidate.7z",
+    "tested_candidate_sha256": "d7a50c45d95393c105544ff029baa59fecf8a93b4d9b9e20722a627b27773d6a",
+    "deployed_archive_sha256": "946a91c8985f1a1cb6ec8131f4614642c7054793711d6d1c14d16bb9f478077f",
+    "all_member_paths_and_bytes_identical": true,
+    "source_and_tools_identical": true,
+    "all_physical_chips_identical": true
+  },
+  "installed_smoke": {
+    "passed": true,
+    "frames": 1100,
+    "checks": {
+      "fire_port_asserted": true,
+      "main_cpu_running": true,
+      "sprite_cpu_running": true,
+      "shared_changed": true,
+      "shared_ram_alias": true,
+      "sub_pc_in_rom": true,
+      "ram_changed": true,
+      "start_port_asserted": true,
+      "video_changed": true,
+      "main_pc_in_rom": true,
+      "inputs_released": true,
+      "coin_port_asserted": true,
+      "loaded_gyrussk.1": true,
+      "loaded_gyrussk.2": true,
+      "loaded_gyrussk.3": true,
+      "loaded_gyrussk.9": true,
+      "loaded_gyrussk.4": true,
+      "loaded_gyrussk.6": true,
+      "loaded_gyrussk.5": true,
+      "loaded_gyrussk.8": true,
+      "loaded_gyrussk.7": true,
+      "loaded_gyrussk.pr3": true,
+      "loaded_gyrussk.pr1": true,
+      "loaded_gyrussk.pr2": true
+    },
+    "samples": {
+      "sub_unique_pcs": 2,
+      "attract_shared": 974264159,
+      "final_sub_pc": 61623,
+      "attract_main_pc": 1530,
+      "attract_video": 2105810992,
+      "final_ram": 651836855,
+      "final_video": 943280271,
+      "attract_sub_pc": 61624,
+      "final_main_pc": 1534,
+      "sprite_ram_writes": 148687,
+      "main_unique_pcs": 10,
+      "attract_ram": 149048341,
+      "final_shared": 71715351
+    },
+    "loaded_chips": {
+      "gyrussk.5": 44200623,
+      "gyrussk.2": 1204143425,
+      "gyrussk.1": 1742995589,
+      "gyrussk.pr2": 119447512,
+      "gyrussk.4": 1328771869,
+      "gyrussk.pr1": 1145937980,
+      "gyrussk.pr3": 1070767337,
+      "gyrussk.8": 1073215824,
+      "gyrussk.3": 495921918,
+      "gyrussk.7": 412741715,
+      "gyrussk.9": 281199447,
+      "gyrussk.6": 1002190783
+    },
+    "created_utc": "2026-12-13T23:26:43.324457+00:00",
+    "archive_sha256": "946a91c8985f1a1cb6ec8131f4614642c7054793711d6d1c14d16bb9f478077f",
+    "source_sha256": "6985d8bd21a7e65b19d655b34c03e2762793bbcb29accd71074598dbdbd6b0f0",
+    "tools_sha256": "a7be805aeffa6accbff1849094437f87594d9c7acf21ea6a57f0cf45b1368b3d",
+    "script_sha256": "b4e5f066215932d9b86fa8855148829e0ef587f003af5dc6d092f90bd98508c9",
+    "tested_archive": "C:\\games\\mame\\MAME 0.158 ROMs\\gyruss.7z",
+    "mame": "C:/games/mame/wolfmame256/mame.exe",
+    "limits": "Loaded gameplay/graphics chips, CPU execution, input-port pulses and changing RAM/video only; audio disabled. No complete rules or hardware timing validation."
+  },
+  "developer_controls": {
+    "passed": true,
+    "source_sha256": "6985d8bd21a7e65b19d655b34c03e2762793bbcb29accd71074598dbdbd6b0f0",
+    "archive_sha256": "d7a50c45d95393c105544ff029baa59fecf8a93b4d9b9e20722a627b27773d6a",
+    "controls_sha256": "0278f166a37e705dcd8f36e4df3340e3120c3500eff6aff62c38c1bb505e5beb",
+    "runs": {
+      "developer-stage-reference": {
+        "script_sha256": "7d284c36fba831d637a379a00765454cc9950719b93be267e2789850db8715ab",
+        "scenario": {
+          "passed": true,
+          "stages": 256,
+          "indices": [
+            0,
+            1,
+            2,
+            2,
+            3,
+            4,
+            5,
+            5,
+            6,
+            7,
+            8,
+            8,
+            9,
+            10,
+            11,
+            11,
+            12,
+            13,
+            14,
+            14,
+            15,
+            16,
+            17,
+            17,
+            9,
+            10,
+            11,
+            11,
+            12,
+            13,
+            14,
+            14,
+            15,
+            16,
+            17,
+            17,
+            17,
+            17,
+            17,
+            17,
+            17,
+            17,
+            17,
+            17,
+            17,
+            17,
+            17,
+            17,
+            12,
+            13,
+            14,
+            14,
+            15,
+            16,
+            17,
+            17,
+            17,
+            17,
+            17,
+            17,
+            17,
+            17,
+            17,
+            17,
+            17,
+            17,
+            17,
+            17,
+            17,
+            17,
+            17,
+            17,
+            1,
+            2,
+            3,
+            3,
+            4,
+            5,
+            6,
+            6,
+            7,
+            8,
+            9,
+            9,
+            10,
+            11,
+            12,
+            12,
+            13,
+            14,
+            15,
+            15,
+            16,
+            17,
+            17,
+            17,
+            9,
+            10,
+            11,
+            11,
+            12,
+            13,
+            14,
+            14,
+            15,
+            16,
+            17,
+            17,
+            17,
+            17,
+            17,
+            17,
+            17,
+            17,
+            17,
+            17,
+            17,
+            17,
+            17,
+            17,
+            12,
+            13,
+            14,
+            14,
+            15,
+            16,
+            17,
+            17,
+            17,
+            17,
+            17,
+            17,
+            17,
+            17,
+            17,
+            17,
+            17,
+            17,
+            17,
+            17,
+            17,
+            17,
+            17,
+            17,
+            1,
+            2,
+            3,
+            3,
+            4,
+            5,
+            6,
+            6,
+            7,
+            8,
+            9,
+            9,
+            10,
+            11,
+            12,
+            12,
+            13,
+            14,
+            15,
+            15,
+            16,
+            17,
+            17,
+            17,
+            9,
+            10,
+            11,
+            11,
+            12,
+            13,
+            14,
+            14,
+            15,
+            16,
+            17,
+            17,
+            17,
+            17,
+            17,
+            17,
+            17,
+            17,
+            17,
+            17,
+            17,
+            17,
+            17,
+            17,
+            12,
+            13,
+            14,
+            14,
+            15,
+            16,
+            17,
+            17,
+            17,
+            17,
+            17,
+            17,
+            17,
+            17,
+            17,
+            17,
+            17,
+            17,
+            17,
+            17,
+            17,
+            17,
+            17,
+            17,
+            1,
+            2,
+            3,
+            3,
+            4,
+            5,
+            6,
+            6,
+            7,
+            8,
+            9,
+            9,
+            10,
+            11,
+            12,
+            12,
+            13,
+            14,
+            15,
+            15,
+            16,
+            17,
+            17,
+            17,
+            9,
+            10,
+            11,
+            11,
+            12,
+            13,
+            14,
+            14,
+            15,
+            16,
+            17,
+            17,
+            17,
+            17,
+            17,
+            17
+          ]
+        }
+      },
+      "developer-controls": {
+        "script_sha256": "7ae9c6a6da535f59e05033027bc1087d2f53f3a6797f47cd420b15f9ad73b6b1",
+        "scenario": {
+          "passed": true,
+          "frames": 4480,
+          "jumps": 10,
+          "resets": 0,
+          "nested_nmi": 0,
+          "max_nmi_us": 16001.953,
+          "errors": []
+        }
+      }
+    },
+    "limits": "Mapped-RAM reference fixture executes native0DBA sequentially for all256 boards; integration uses real boot/input and the actual developer control, including regular/chance/loop jumps and preservation assertions. No physical-board keyboard functionality is claimed."
+  },
+  "formation_rules": {
+    "combat_waves_per_planet": 3,
+    "first_neptune_warps": 3,
+    "transforms": [
+      "identity",
+      "left_right",
+      "top_bottom"
+    ],
+    "chance_boards_start_at": 4,
+    "cycle_length": 24,
+    "new_ram_bytes": 0,
+    "rom_expansion": 0
+  },
+  "formation_validation": {
+    "passed": true,
+    "matched_vector_cases": 1536,
+    "mirrored_route_samples": 4332,
+    "complete_routes": 624,
+    "canonical_routes": 208,
+    "caption_cases": 18,
+    "evidence": "C:\\code\\GyrussNova\\build\\validation\\three-warp-formations-v1\\three-warp-formations.json"
+  },
+  "limits": "Emulator and source verification only. Interactive gameplay, exhaustive timing and physical-board validation remain outstanding.",
+  "formation_authoring": {
+    "modes": [
+      "none",
+      "x",
+      "y",
+      "xy"
+    ],
+    "x_direction": "left_right",
+    "y_direction": "top_bottom",
+    "independent_of_emulator_and_rom_inputs": true,
+    "tests_passed": 3,
+    "unit_tests_total": 29,
+    "artifacts_sha256": {
+      "tools/formation_model.py": "c1bddaf6d2ca7b377b0bffa95c9f6b5aefa1d815d018ab1c250e845bf54e126e",
+      "tests/test_formation_model.py": "5cc02d6076a3a3b827cdd76445bf5e69a5e7731768cc110227c344d5d227474c",
+      "docs/THREE_WARP_FORMATIONS.md": "76a2ee73164e06ca2654673683b6e9e405a610ef07a927a7e00d3fe87374cd2f"
+    },
+    "limits": "Authoring transforms produce native entry records. Current runtime selector uses normal/X/Y; runtime XY selection and integration of new routes require an assembly change and validation."
+  }
+}

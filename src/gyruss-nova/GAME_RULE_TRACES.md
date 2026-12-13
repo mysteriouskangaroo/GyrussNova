@@ -149,3 +149,14 @@ base through repeated SUB24 with E=5,8,11,0. Selection reconstructs this
 sequential state rather than only changing the displayed board number.
 The256 native-initialization reference is produced from assembly-built code.
 No keyboard, Lua or external state injection is needed by the physical ROM.
+
+## Three warps and reflected entry formations
+
+See [complete implementation trace](../../docs/THREE_WARP_FORMATIONS.md).
+Raw cycle0/1/2 now means normal/left-right/top-bottom, with chance at3.
+0DF3 NOP aligns9609;4F3F adapts original table/text readers by-1 modulo24.
+5152 rows reuse each planet's first-wave records, and4F16 uses its entry-speed
+table.4F48 mirrors angle;4F65 toggles native routebit7 so26EF reflects every
+heading.4F37's equivalent two4EDB calls supply the48-byte adapter budget.
+Preserve4EC5 diagnostics, native fractional phases, cocktail rotation, pools,
+score, sound and every integrity path. See the full-route/register tests.

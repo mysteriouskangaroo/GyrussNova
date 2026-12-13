@@ -44,6 +44,7 @@ local function setup(c)
  mem:write_u8(0x900f,2);mem:write_u8(0x930e,1)
  mem:write_u8(0x9669,1);mem:write_u8(0x9662,c.player or 0)
  mem:write_u8(0x9600,7);mem:write_u8(0x9400,1)
+ mem:write_u8(0x960b,nova and c.flag~=0 and 3 or 0)
  mem:write_u8(0x942c,17)
  mem:write_u8(0xa7fd,0)
  local entry=0x3581

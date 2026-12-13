@@ -33,9 +33,16 @@ main	0BF8	NOVA_CHALLENGE_UNFINISHED	OR entry9601 and actual population9605. Zero
 main	0C98	NOVA_SCORE_MUSIC_FIRST_HALF	State18 stub enters common510-frame result hold at0CF7. Award is queued once by the first0CF7 refresh; no gun/tally chimes.
 main	0CF7	NOVA_SCORE_MUSIC_SECOND_HALF	Shared510-frame result hold,255frames per state18/19. Call0D14 each frame: only first sees an award; later calls return without points. Count and total remain in video RAM; no tally or gun sounds.
 main	0D14	NOVA_AWARD_CHALLENGE_SCORE	Consume BCD917E with RRD to form thousands count and100..900 remainder. Perfect934E queues ten1000s. At most10 commands versus32slots; both award-state fields cleared once. Native0685 commits unchanged values.
-main	4F11	NOVA_CHALLENGE_VECTOR_HOOK	Challenge-only target of4F16 now jumps0BBC; normal movement branch/table selection remains unchanged.
+main	4F11	NOVA_CHALLENGE_VECTOR_HOOK	Challenge-only target of4F16 now jumps0BBC; regular entry uses the planet base-vector selector at4F16.
 main	0C9B	NOVA_PLANET_CAPTION_ERASE	Erase native planet label0320 when approach timer150 expires; tail return preserves native update cadence.
 main	0C70	NOVA_CHANCE_BANNER	After completed native planet approach, draw original CHANCE STAGE text, restore player, set120-frame timer and enter15. Fits space reclaimed from compact result display; native0CB6 text/flash span untouched.
 main	0CA0	NOVA_CHANCE_BANNER_WAIT	Native background/player refresh during plain120-frame announcement; erase text, play original35 cue and advance16->17. No player gun or animated countdown.
 main	0CB6	NATIVE_CREDIT_FLASH_PRESERVED	Native credit-prompt flash called by1043/105A, own table0CF3.380E borrows background sprite count03 at0CC2. Text record0CDA is referenced by pointer40BE. Entire0CB6..0CF6 span remains native. Raw byte patternsD60C/F00C elsewhere are not proof of readers.
 main	0C23	NOVA_CHALLENGE_KILL_COUNT	Draw original earned BCD917E at8652 through05EA before immediate award clears917E. This replaces the bonus enemy-bullet update, not any shared flash/text data.
+
+main	4F16	NOVA_ENTRY_VECTOR	Regular raw cycle0..23 groups three waves via960B&FC, then original first-wave row minus1 (Neptune0). RST10 compacts pointer lookup.91AE challenge and9478 secondary branches stay native.
+main	4F37	NOVA_DOUBLE_VECTOR_TICK	Two native4EDB increments with saved table HL replace duplicate2x math. Same fixed-point positions; preserves4EC5 diagnostic caller. Reclaimed bytes4F3F..4F6E are executable adapters, not new chip capacity.
+main	4F3F	NOVA_NATIVE_STAGE	Return(960B-1) mod24 for existing tables, text, planet art and music. Raw phase0/1/2 regular and3 chance; all audited load readers now call this adapter, except4F16 base-vector lookup.
+main	4F48	NOVA_FORMATION_ANGLE	Raw phase0 identity;1 left/right128-angle;2 top/bottom-angle;3 chance unchanged. C=phase-1 survives until4F65. Preserve9407 cocktail180 rotation and source HL/DE; both3581 callers save BC.
+main	4F65	NOVA_FORMATION_ROUTE	C=0/1 reflects either regular route via XOR80; C=FF/2 leaves normal/chance selectors unchanged. Native26EF mirrors all headings, preserving route clock, radius and launch waits.
+main	0DF3	NOVA_THREE_REGULAR_WAVES	NOP replaces native INC A so B(total)&3==3 chooses chance after three regular waves from the start. Native advancement, counters, score and all conditional integrity branches retained.

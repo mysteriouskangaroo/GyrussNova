@@ -18,6 +18,10 @@ the sequence. See [random spinner circles](docs/RANDOM_SPINNER_CIRCLES.md).
 Orb groups now appear on every regular combat wave, including when all ordinary
 enemies are cleared quickly. See [guaranteed orbs](docs/GUARANTEED_ORBS.md).
 
+Every planet now starts with3 warps: normal formation, left/right reflection,
+then top/bottom reflection of the original. This includes opening Neptune.
+See [three-warps formations](docs/THREE_WARP_FORMATIONS.md).
+
 Planned work: varied enemy movements/formations, a couple of new enemy types,
 more asteroids and more aggressive enemies. All features must fit the original
 board, populated ROM capacities, physical RAM and measured frame/sprite budgets.

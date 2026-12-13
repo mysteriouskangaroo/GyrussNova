@@ -177,7 +177,16 @@ The original planet travel remains, followed by a plain two-second CHANCE STAGE 
 formations/40 targets remain. Results award the original points immediately
 without a countdown, then let the full native score jingle finish.
 
-Bonus enemies fire the existing spread. A bullet hit ends the challenge
-immediately without costing a life; earned points survive. No-hit play
-continues through all four groups. Sound chips and jingle tempo stay native.
-See [combat chance-stage rules and validation](docs/COMBAT_CHALLENGES.md).
+Bonus enemies never fire. Player shots still hit; four groups/40 targets
+remain. Partial results retain100 x kills and the total, drawn statically;
+points are added immediately. Sound chips and jingle tempo stay native.
+See [chance-stage rules and validation](docs/COMBAT_CHALLENGES.md).
+
+## Nova planet-wave sequence
+
+Every planet now has three regular waves, including the opening Neptune set.
+Wave1 uses the planet's original first-wave formation; wave2 reflects it
+left-to-right, and wave3 reflects wave1 top-to-bottom. Captions count3/2/1,
+then the native planet approach/chance stage follows. The pattern repeats in
+later loops. First chance stage is board4; later chances are8,12,... .
+See [three-warps formations and analysis](docs/THREE_WARP_FORMATIONS.md).

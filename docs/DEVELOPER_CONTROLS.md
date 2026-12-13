@@ -19,7 +19,7 @@ Start a game normally, then:
 | Enter | Queue selected board |
 | Backspace or Shift+F1 | Cancel selector |
 
-Boards are numbered1..256, including chance stages3,7,11,... . A route loop
+Boards are numbered1..256, including chance stages4,8,12,... . A route loop
 contains24 boards, so25 starts loop2 and49 starts loop3. Requests wait until
 the player is live in a regular or chance stage; no interruption of a death,
 planet approach or results payout. The selector does not pause the game.

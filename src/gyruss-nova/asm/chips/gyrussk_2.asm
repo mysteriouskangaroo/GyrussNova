@@ -390,7 +390,9 @@ READ_ENEMY_ROUTE_STEP:
     DB $86,$5D,$3A,$AE,$91,$A7,$20,$30,$16,$04,$21,$5D,$93,$7E,$34,$21 ; $2A85
     DB $A5,$2A,$87,$CF,$DD,$36,$00,$20,$FD,$77,$01,$23,$5E,$C3,$2C,$2B ; $2A95
     DB $2B,$0B,$2C,$0C,$2D,$0D,$2E,$0E,$2F,$0F,$14,$87,$01,$73,$83,$2A ; $2AA5
-    DB $EE,$6D,$FA,$37,$83,$39,$B1,$9E,$3A,$0B,$96,$0F,$0F,$E6,$3F,$87 ; $2AB5
+    DB $EE,$6D,$FA,$37,$83,$39,$B1,$9E ; $2AB5
+    CALL $4F3F ; Native stage index=(960B-1) mod24, preserving original tables/text.
+    DB $0F,$0F,$E6,$3F,$87 ; $2AC0
     DB $21,$D3,$2A,$CF,$FD,$77,$01,$23,$5E,$16,$04,$C3,$2C,$2B,$2B,$0B ; $2AC5
     DB $2C,$0C,$2D,$0D,$2E,$0E,$2F,$0F,$2F,$0F,$B4,$85,$01,$83,$37,$EE ; $2AD5
     DB $39,$F5,$6D,$47,$83,$9E,$FD,$36,$01,$2B,$DD,$36,$00,$3C,$11,$0B ; $2AE5
@@ -703,7 +705,9 @@ NOVA_STRAIGHT_SHOT:
     DB $81,$4F,$FD,$71,$02,$CB,$61,$C8,$04,$FD,$70,$05,$FD,$71,$06,$C9 ; $3145
     DB $FD,$36,$02,$08,$3A,$00,$94,$0F,$0F,$0F,$E6,$01,$4F,$FD,$7E,$00 ; $3155
     DB $07,$07,$E6,$03,$87,$C6,$3E,$81,$FD,$77,$01,$C9,$3A,$0D,$96,$E6 ; $3165
-    DB $01,$CA,$81,$2D,$3A,$0B,$96,$0F,$0F,$E6,$1F,$F7,$0C,$2E,$6C,$2E ; $3175
+    DB $01,$CA,$81,$2D ; $3175
+    CALL $4F3F ; Native stage index=(960B-1) mod24, preserving original tables/text.
+    DB $0F,$0F,$E6,$1F,$F7,$0C,$2E,$6C,$2E ; $317C
     DB $72,$2E,$76,$2E,$80,$2E,$8C,$2E,$B4,$85,$01,$83,$83,$83,$3A,$EE ; $3185
     DB $6D,$37,$83,$9E,$B9,$31,$B9,$31,$B9,$31,$B9,$31,$B9,$31,$C1,$31 ; $3195
     DB $C1,$31,$C9,$31,$C9,$31,$D1,$31,$D1,$31,$D9,$31,$D9,$31,$D9,$31 ; $31A5
@@ -844,7 +848,7 @@ SPINNER_RESET_LIFE:
     LD ($900F),A
     RET
 SPINNER_XOR_BALANCE:
-    DB $19 ; Unreachable padding; preserve native XOR34A3-35A2=ED.
+    DB $9C ; Unreachable padding; preserve native XOR34A3-35A2=ED.
     DEFS $3500-$,$00
     LD A,($9605)
     ADD A,3 ;3504=03 is also borrowed by the player-shot allocator2008.
@@ -857,7 +861,9 @@ SPINNER_XOR_BALANCE:
     DB $FC,$D6,$AD,$C2,$FF,$07,$3A,$1B,$86,$06,$3A,$90,$3C,$32,$2B,$94 ; $351D
     DB $C3,$0B,$08,$21,$2E,$90,$7E,$A7,$C2,$CA,$35,$35,$DD,$21,$10,$90 ; $352D
     DB $FD,$21,$10,$98,$21,$0D,$96,$7E,$47,$FE,$04,$D2,$DF,$35,$FE,$03 ; $353D
-    DB $CC,$F3,$37,$34,$3A,$0B,$96,$E6,$1F,$87,$87,$80,$21,$52,$51,$D7 ; $354D
+    DB $CC,$F3,$37,$34 ; $354D
+    CALL $4F3F ; Native stage index=(960B-1) mod24, preserving original tables/text.
+    DB $E6,$1F,$87,$87,$80,$21,$52,$51,$D7 ; $3554
     DB $EB,$7E,$32,$FE,$91,$47,$23,$11,$08,$00,$C5,$3A,$02,$96,$DD,$77 ; $355D
     DB $09,$3C,$32,$02,$96,$CD,$81,$35,$DD,$19,$DD,$19,$FD,$19,$C1,$10 ; $356D
     DB $E9,$C3,$A6,$5C ; $357D
@@ -865,14 +871,11 @@ SPINNER_XOR_BALANCE:
 ; Same native initializer, with two equivalent zero-store compactions making
 ; room for the bonus-only delay helper. All regular table data stay unchanged.
 NOVA_INITIALIZE_FORMATION_ACTOR:
-    LD A,($9407)
-    RRCA
-    AND $80
-    ADD A,(HL)
+    CALL $4F48 ; Return reflected angle and C=phase-1; caller saves BC.
     LD (IY+3),A
     LD (IY+0),$FF
     INC HL
-    LD A,(HL)
+    CALL $4F65 ; Toggle route direction only for either reflected regular wave.
     LD (IX+5),A
     XOR A
     LD (IX+6),A
@@ -884,6 +887,7 @@ NOVA_INITIALIZE_FORMATION_ACTOR:
     LD (IY+1),A
     LD (IY+2),A
     INC HL
+    DEFS $35AA-$,$00
     EXX ; $35AA
     LD A,(IX+0x9) ; $35AB
     LD HL,0x3760 ; $35AE
@@ -955,8 +959,12 @@ NOVA_INITIALIZE_FORMATION_ACTOR:
     DB $80,$11,$20,$00,$06,$1C,$CD,$B4,$38,$21,$5F,$80,$11,$20,$00,$06 ; $388D
     DB $1C,$CD,$B4,$38,$CD,$2D,$3B,$CD,$0B,$08,$3A,$0C,$96,$A7,$CA,$BA ; $389D
     DB $38,$CD,$C9,$38,$C3,$9A,$08,$CB,$E6,$19,$10,$FB,$C9,$11,$1C,$01 ; $38AD
-    DB $FF,$CD,$AD,$08,$3A,$58,$94,$A7,$C8,$C3,$E9,$36,$3A,$0B,$96,$C6 ; $38BD
-    DB $01,$E6,$03,$C6,$2C,$5F,$16,$01,$FF,$3A,$0B,$96,$FE,$17,$28,$0D ; $38CD
+    DB $FF,$CD,$AD,$08,$3A,$58,$94,$A7,$C8,$C3,$E9,$36 ; $38BD
+    CALL $4F3F ; Native stage index=(960B-1) mod24, preserving original tables/text.
+    DB $C6 ; $38CC
+    DB $01,$E6,$03,$C6,$2C,$5F,$16,$01,$FF ; $38CD
+    CALL $4F3F ; Native stage index=(960B-1) mod24, preserving original tables/text.
+    DB $FE,$17,$28,$0D ; $38D9
     DB $C6,$01,$0F,$0F,$E6,$07,$C6,$26,$5F,$16,$01,$FF,$C9,$11,$26,$01 ; $38DD
     DB $FF,$C9,$3A,$00,$94,$E6,$01,$20,$07,$DD,$21,$38,$A1,$C3,$01,$39 ; $38ED
     DB $DD,$21,$38,$A3,$FD,$21,$38,$99,$3E,$05,$47,$C9,$21,$65,$94,$35 ; $38FD

@@ -296,13 +296,30 @@ def structural(chips, manifest):
             raise ValueError("Bonus enemy fire must be vetoed; regular radius unchanged")
         if main[0x4f11:0x4f16] != bytes.fromhex("c3bc0b0000") or main[0xe69:0xe6f] != bytes.fromhex("cd885ccd9e5d"):
             raise ValueError("Challenge motion hook or native travel music sequence changed")
-        if main[0xb71:0xb9a] != bytes.fromhex("cd0438cd684bcdf23a3a0b960f0fe607c6205f1601ff3e96326594cdce5dcd861b3efb323b94c30b08"):
+        if main[0xb71:0xb9a] != bytes.fromhex("cd0438cd684bcdf23acd3f4f0f0fe607c6205f1601ff3e96326594cdce5dcd861b3efb323b94c30b08"):
             raise ValueError("Native planet-approach initialization changed")
         if main[0xb9a:0xbaf] != bytes.fromhex("cd3138cde01ba7ca700c2165947ea7c835c0c39b0c"):
             raise ValueError("Native travel update or caption countdown changed")
         if main[0xc9b:0xca0] != bytes.fromhex("112003ffc9") or main[0xbb9:0xbbc] != bytes.fromhex("c3a00c") or main[0xbe7:0xbea] != bytes.fromhex("c30b08"):
             raise ValueError("Planet caption or post-travel banner state changed")
         checks.append("Chance stage v4:125percent entry waits,150percent movement ticks; restored native planet travel then120-frame announcement; static100x kill-count breakdown; no bonus enemy fire; immediate native-value score awards; full510-frame score tune; ten actors/eight bullets; no new allocations")
+    formations = manifest.get("features", {}).get("three_warp_formations_v1")
+    if formations is not None:
+        if formations != {"combat_waves_per_planet":3,"first_stage_warps":3,"regular_phase_transforms":["identity","left_right","top_bottom"],"chance_phase":3,"stage_cycle_length":24,"new_ram_bytes":0,"physical_rom_expansion":0}:
+            raise ValueError("Unreviewed three-wave formation configuration")
+        if main[0xdf2:0xdfa] != bytes.fromhex("7800e603fe03286f"):
+            raise ValueError("Chance must follow three regular waves")
+        if main[0x4f37:0x4f48] != bytes.fromhex("e5cddb4ee1c3db4e3a0b96d601d03e17c9"):
+            raise ValueError("Fixed2x vector or shifted native stage adapter changed")
+        for address in (0x089a,0x08ad,0x0b7a,0x2abd,0x3179,0x3551,0x38c9,0x38d6,0x4b68,0x4d27):
+            if main[address:address+3] != bytes.fromhex("cd3f4f"):
+                raise ValueError(f"Unadapted original cycle reader at{address:04X}")
+        for stage in range(24):
+            if stage%4==2:continue
+            base=0 if stage in (23,0,1)else ((stage+1)//4)*4-1
+            if main[0x5152+stage*8:0x515a+stage*8] != main[0x5152+base*8:0x515a+base*8]:
+                raise ValueError("Three regular waves must share their planet's base formation")
+        checks.append("Three warps per planet from opening Neptune; phase0 normal,1 left/right,2 top/bottom,3 chance; original stage adapters, same actor pools and physical capacities")
     # Reset0000 -> 04EA: B=0 iterates 256 bytes, 0F10..100F, then
     # SUB B3 / JP NZ,3785. This is Gyruss's native test, not Pac-Man's sums.
     if main[0x04ea:0x0519] != bytes.fromhex(manifest["native_startup_bytes"]):

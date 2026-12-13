@@ -17,6 +17,8 @@ local instant_checked=false
 local result_cells=nil
 local banner_frame=nil
 local travel_updates=0
+local opening_warps={}
+local opening_planets={}
 local planet_label=false
 local caption_erased=false
 local function bcd_score(a)
@@ -35,6 +37,19 @@ tap(0x2bb3,"combat-shot-gates",function()
  local ix=cpu.state["IX"].value;local iy=cpu.state["IY"].value
  probes[#probes+1]=string.format("frame%d window%d cooldown%d slots%d cone%d radius%d min%d phase%d enemyangle%d player%d",frames,mem:read_u8(0x939e),mem:read_u8(0x90be),mem:read_u8(0x908e),mem:read_u8(0x92ae),mem:read_u8(iy),mem:read_u8(0x911e),mem:read_u8(ix+15),mem:read_u8(iy+3),mem:read_u8(0x9001))
 end)
+tap(0x38,"three-warp-opening-captions",function()
+ if not playing()then return end
+ local stage=mem:read_u8(0x9609)
+ if stage>2 then return end
+ local de=cpu.state["DE"].value
+ if de>=0x12c and de<=0x12f then
+  opening_warps[stage+1]=de-0x12c
+  if de~=0x12c+stage then fail("opening warp count does not descend3/2/1")end
+ elseif de>=0x126 and de<=0x12b then
+  opening_planets[stage+1]=de
+  if de~=0x126 then fail("opening warp destination is not Neptune")end
+ end
+end)
 tap(0xb71,"combat-intro",function()if playing()and not start_frame then start_frame=frames end end)
 tap(0xca0,"chance-banner-start",function()if playing()and not banner_frame then banner_frame=frames end end)
 tap(0x1be0,"native-planet-travel",function()if playing()and start_frame and not banner_frame then travel_updates=travel_updates+1 end end)
@@ -47,7 +62,7 @@ end)
 tap(0xc04,"combat-frame",function()if playing()and not active_frame then active_frame=frames end end)
 tap(0x3530,"combat-entry-group",function()
  if not playing()or mem:read_u8(0x91ae)==0 or mem:read_u8(0x902e)~=0 or mem:read_u8(0x960d)>=4 then return end
- local stage,batch=mem:read_u8(0x960b),mem:read_u8(0x960d)
+ local stage,batch=(mem:read_u8(0x960b)+23)%24,mem:read_u8(0x960d)
  local p=mem:read_u16(0x5152+2*((stage&31)*4+batch))
  groups=groups+1;targets=targets+mem:read_u8(p)
 end)
@@ -83,7 +98,7 @@ taps[#taps+1]=mem:install_write_tap(0xc100,0xc100,"chance-music-sequence",functi
  end
 end)
 taps[#taps+1]=mem:install_write_tap(0x9609,0x9609,"combat-next-wave",function(a,d,_)
- if not before or not playing()or cpu.state["PC"].value~=0xdcb or(d-1)%4~=2 then return end
+ if not before or not playing()or cpu.state["PC"].value~=0xdcb or(d-1)%4~=3 then return end
  clears=clears+1;completed=true;clear_frame=frames
  if mem:read_u8(0x9600)~=before.lives then fail("challenge charged a life")end
  if mem:read_u8(0x900f)~=before.counter or mem:read_u8(0x930e)~=before.power then fail("challenge reset per-life state")end
@@ -118,11 +133,11 @@ emu.register_frame_done(function()
  if frames%60==0 then
   local valid=#errors==0
   local intro_ok=false;for _,v in ipairs(intro_sounds)do if v==0x29 then intro_ok=true end end
-  local satisfied=completed and shots==0 and groups==4 and targets==40 and before and bcd(before.earned)>0 and results>0 and clears>0 and intro_ok and instant_checked and banner_frame and active_frame-banner_frame>=120 and travel_updates>150 and planet_label and caption_erased
+  local satisfied=completed and opening_warps[1]==0 and opening_warps[2]==1 and opening_warps[3]==2 and opening_planets[1]==0x126 and opening_planets[2]==0x126 and opening_planets[3]==0x126 and shots==0 and groups==4 and targets==40 and before and bcd(before.earned)>0 and results>0 and clears>0 and intro_ok and instant_checked and banner_frame and active_frame-banner_frame>=120 and travel_updates>150 and planet_label and caption_erased
   local f=assert(io.open("challenge-observer.json","w"))
   f:write(string.format('{"passed":%s,"valid":%s,"mode":"%s","shots":%d,"moving_shots":%d,"formations":%d,"targets":%d,"hit_exits":%d,"results":%d,"challenge_clears":%d,"hit_fixture_applied":%s,"earned_hits":%d,"native_paid_hits":%d,"intro_frames":%d,"active_frames":%d,"errors":[',tostring(valid and satisfied),tostring(valid),mode,shots,moved,groups,targets,hits,results,clears,tostring(seeded),before and bcd(before.earned)or -1,paid,(active_frame or 0)-(start_frame or 0),(result_frame or 0)-(active_frame or 0)))
   for i,e in ipairs(errors)do if i>1 then f:write(',')end;f:write(string.format('%q',e))end
-  f:write(string.format('],\"result_frame\":%d,\"clear_frame\":%d,\"music_frame\":%d,\"result_music_frames\":%d,\"intro_sounds\":[%s],\"result_sounds\":[%s]}\n',result_frame or -1,clear_frame or -1,music_frame or -1,(clear_frame or 0)-(result_frame or 0),table.concat(intro_sounds,','),table.concat(result_sounds,',')));f:close()
+  f:write(string.format('],\"opening_warp_texts\":[%s],\"opening_planet_texts\":[%s],\"result_frame\":%d,\"clear_frame\":%d,\"music_frame\":%d,\"result_music_frames\":%d,\"intro_sounds\":[%s],\"result_sounds\":[%s]}\n',table.concat(opening_warps,','),table.concat(opening_planets,','),result_frame or -1,clear_frame or -1,music_frame or -1,(clear_frame or 0)-(result_frame or 0),table.concat(intro_sounds,','),table.concat(result_sounds,',')));f:close()
   local t=assert(io.open("planet-travel-observer.json","w"))
   t:write(string.format('{"travel_updates":%d,"planet_label":%s,"caption_erased":%s,"banner_frames":%d,"travel_frames":%d}',travel_updates,tostring(planet_label),tostring(caption_erased),(active_frame or 0)-(banner_frame or 0),(banner_frame or 0)-(start_frame or 0)));t:close()
   local p=assert(io.open("shot-gates.txt","w"));p:write(table.concat(probes,"\n"));p:close()

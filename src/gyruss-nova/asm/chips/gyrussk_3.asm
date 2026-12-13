@@ -262,7 +262,9 @@
     DB $0F,$E6,$18,$4F,$78,$0F,$0F,$0F,$0F,$E6,$07,$81,$21,$48,$4B,$CF ; $4B30
     DB $FD,$77,$01,$C9,$A8,$E8,$68,$28,$0F,$0E,$0D,$0C,$0B,$0C,$0D,$0E ; $4B40
     DB $0A,$09,$08,$07,$06,$07,$08,$09,$05,$04,$04,$04,$03,$04,$04,$04 ; $4B50
-    DB $02,$01,$01,$01,$00,$01,$01,$01,$3A,$0B,$96,$0F,$0F,$E6,$07,$F7 ; $4B60
+    DB $02,$01,$01,$01,$00,$01,$01,$01 ; $4B60
+    CALL $4F3F ; Native stage index=(960B-1) mod24, preserving original tables/text.
+    DB $0F,$0F,$E6,$07,$F7 ; $4B6B
     DB $BD,$4B,$D6,$4B,$9F,$4C,$BA,$4C,$CA,$4C,$EA,$4C,$3A,$69,$96,$A7 ; $4B70
     DB $CA,$4C,$0F,$3A,$00,$94,$47,$E6,$1F,$C0,$3A,$69,$96,$A7,$C8,$3A ; $4B80
     DB $2C,$94,$FE,$04,$D8,$FE,$08,$38,$02,$BF,$D8,$3A,$62,$96,$E6,$01 ; $4B90
@@ -290,7 +292,9 @@
     DB $3A,$0F,$07,$47,$3A,$54,$0F,$4F,$CD,$77,$4E,$11,$18,$98,$21,$69 ; $4CF0
     DB $4D,$3E,$12,$47,$3E,$01,$32,$FC,$A7,$3A,$07,$94,$A7,$20,$13,$7E ; $4D00
     DB $12,$23,$13,$7E,$12,$23,$13,$7E,$12,$23,$13,$7E,$12,$23,$13,$10 ; $4D10
-    DB $EE,$C9,$78,$0F,$E6,$7F,$47,$3A,$0B,$96,$FE,$16,$0E,$88,$20,$02 ; $4D20
+    DB $EE,$C9,$78,$0F,$E6,$7F,$47 ; $4D20
+    CALL $4F3F ; Native stage index=(960B-1) mod24, preserving original tables/text.
+    DB $FE,$16,$0E,$88,$20,$02 ; $4D2A
     DB $0E,$A8,$E5,$FD,$E1,$D5,$DD,$E1,$FD,$7E,$00,$C6,$0F,$2F,$DD,$77 ; $4D30
     DB $00,$FD,$7E,$03,$C6,$0D,$2F,$DD,$77,$03,$DD,$71,$02,$DD,$71,$06 ; $4D40
     DB $FD,$7E,$01,$DD,$77,$05,$FD,$7E,$05,$DD,$77,$01,$EB,$3A,$E0,$1D ; $4D50
@@ -327,12 +331,73 @@
     JP $0BBC
     DEFS 2,$00
 
-    DB $3A,$AE,$91,$A7,$20,$F5,$3A,$78,$94,$A7 ; $4F16
-    DB $20,$05,$3A,$0B,$96,$18,$03,$3A,$77,$94,$87,$21,$B9,$37,$85,$6F ; $4F20
-    DB $30,$01,$24,$5E,$23,$56,$EB,$DD,$7E,$01,$C6,$04,$01,$F0,$FF,$FE ; $4F30
-    DB $40,$30,$03,$01,$30,$00,$0F,$0F,$E6,$3E,$DF,$5E,$23,$56,$09,$46 ; $4F40
-    DB $2B,$4E,$DD,$6E,$02,$FD,$66,$03,$19,$19,$FD,$74,$03,$DD,$75,$02 ; $4F50
-    DB $DD,$6E,$03,$FD,$66,$00,$09,$09,$FD,$74,$00,$DD,$75,$03,$C9,$00 ; $4F60
+; New cycle0/1/2 is three regular waves,3 is chance. Preserve native speeds
+; for each planet's first-wave formation across all three mirrored entries.
+NOVA_ENTRY_VECTOR:
+    LD A,($91AE)
+    AND A
+    JR NZ,$4F11
+    LD A,($9478)
+    AND A
+    JR NZ,NOVA_SECONDARY_VECTOR
+    LD A,($960B)
+    AND $FC
+    SUB 1
+    JR NC,NOVA_BASE_VECTOR_READY
+    XOR A ; Neptune uses the original opening formation/speed.
+NOVA_BASE_VECTOR_READY:
+    JR NOVA_LOOKUP_ENTRY_VECTOR
+NOVA_SECONDARY_VECTOR:
+    LD A,($9477)
+NOVA_LOOKUP_ENTRY_VECTOR:
+    LD HL,$37B9
+    RST $10
+    EX DE,HL
+    DEFS $4F37-$,$00
+    ASSERT $ == $4F37
+NOVA_DOUBLE_VECTOR_TICK:
+    PUSH HL
+    CALL $4EDB
+    POP HL
+    JP $4EDB ; Two identical fixed-point increments preserve the original2x math.
+    ASSERT $ == $4F3F
+NOVA_NATIVE_STAGE:
+    LD A,($960B)
+    SUB 1
+    RET NC
+    LD A,23
+    RET
+    ASSERT $ == $4F48
+NOVA_FORMATION_ANGLE:
+    LD A,($960B)
+    AND 3
+    DEC A
+    CP 2
+    LD C,A ; FF/0/1/2 for normal/X-reflection/Y-reflection/chance.
+    LD A,(HL)
+    JR NC,NOVA_FORMATION_SIDE
+    NEG ; Both reflections reverse angular direction.
+    BIT 0,C
+    JR NZ,NOVA_FORMATION_SIDE
+    XOR $80 ; X-reflection:128-angle; Y-reflection:-angle.
+NOVA_FORMATION_SIDE:
+    LD B,A
+    LD A,($9407)
+    RRCA
+    AND $80
+    ADD A,B ; Preserve the native cocktail rotation.
+    RET
+    ASSERT $ == $4F65
+NOVA_FORMATION_ROUTE:
+    LD A,C
+    CP 2
+    LD A,(HL)
+    RET NC
+    XOR $80 ; Native route-bit7 maps heading to128-heading; radius is unchanged.
+    RET
+    DEFS $4F6F-$,$00
+    ASSERT $ == $4F6F
+    DB $00 ; $4F6F
     DB $01,$FB,$00,$EB,$00,$D4,$00,$B3,$00,$8D,$00,$61,$00,$30,$00,$00 ; $4F70
     DB $00,$D0,$FF,$9F,$FF,$73,$FF,$4D,$FF,$2C,$FF,$15,$FF,$05,$FF,$00 ; $4F80
     DB $FF,$05,$FF,$15,$FF,$2C,$FF,$4D,$FF,$73,$FF,$9F,$FF,$D0,$FF,$00 ; $4F90
@@ -363,19 +428,32 @@
     DB $56,$00,$00,$00,$AA,$FF,$52,$FF,$03,$FF,$BE,$FE,$83,$FE,$59,$FE ; $5120
     DB $3D,$FE,$34,$FE,$3D,$FE,$59,$FE,$83,$FE,$BE,$FE,$03,$FF,$52,$FF ; $5130
     DB $AA,$FF,$00,$00,$56,$00,$AE,$00,$FD,$00,$42,$01,$7D,$01,$A7,$01 ; $5140
-    DB $C3,$01,$12,$52,$BB,$4A,$6D,$16,$36,$11,$12,$52,$BB,$4A,$6D,$16 ; $5150
-    DB $36,$11,$31,$52,$23,$30,$50,$52,$40,$15,$6F,$52,$8B,$52,$46,$33 ; $5160
-    DB $A7,$52,$6F,$52,$8B,$52,$46,$33,$A7,$52,$6F,$52,$8B,$52,$46,$33 ; $5170
-    DB $A7,$52,$CC,$52,$46,$44,$EB,$52,$0A,$53,$29,$53,$45,$53,$61,$53 ; $5180
-    DB $7D,$53,$99,$53,$B5,$53,$D1,$53,$ED,$53,$99,$53,$B5,$53,$D1,$53 ; $5190
-    DB $ED,$53,$D2,$20,$D9,$54,$28,$54,$17,$55,$66,$54,$54,$21,$82,$54 ; $51A0
-    DB $9E,$54,$66,$54,$54,$21,$82,$54,$9E,$54,$66,$54,$54,$21,$82,$54 ; $51B0
-    DB $9E,$54,$BA,$54,$09,$54,$F8,$54,$47,$54,$36,$55,$52,$55,$6E,$55 ; $51C0
-    DB $8A,$55,$36,$55,$52,$55,$6E,$55,$8A,$55,$36,$55,$52,$55,$6E,$55 ; $51D0
-    DB $8A,$55,$A6,$55,$C5,$55,$E4,$55,$03,$56,$22,$56,$3E,$56,$5A,$56 ; $51E0
-    DB $76,$56,$22,$56,$3E,$56,$5A,$56,$76,$56,$22,$56,$3E,$56,$5A,$56 ; $51F0
-    DB $76,$56,$92,$56,$B1,$56,$D0,$56,$EF,$56,$0E,$57,$2D,$57,$4C,$57 ; $5200
-    DB $65,$57,$0A,$D0,$00,$01,$D0,$00,$0F,$D0,$00,$1D,$D0,$00,$2B,$D0 ; $5210
+    DB $C3,$01 ; $5150
+    DB $12,$52,$BB,$4A,$6D,$16,$36,$11 ; $5152
+    DB $12,$52,$BB,$4A,$6D,$16,$36,$11 ; $515A
+    DB $31,$52,$23,$30,$50,$52,$40,$15 ; $5162
+    DB $6F,$52,$8B,$52,$46,$33,$A7,$52 ; $516A
+    DB $6F,$52,$8B,$52,$46,$33,$A7,$52 ; $5172
+    DB $6F,$52,$8B,$52,$46,$33,$A7,$52 ; $517A
+    DB $CC,$52,$46,$44,$EB,$52,$0A,$53 ; $5182
+    DB $29,$53,$45,$53,$61,$53,$7D,$53 ; $518A
+    DB $29,$53,$45,$53,$61,$53,$7D,$53 ; $5192
+    DB $29,$53,$45,$53,$61,$53,$7D,$53 ; $519A
+    DB $D2,$20,$D9,$54,$28,$54,$17,$55 ; $51A2
+    DB $66,$54,$54,$21,$82,$54,$9E,$54 ; $51AA
+    DB $66,$54,$54,$21,$82,$54,$9E,$54 ; $51B2
+    DB $66,$54,$54,$21,$82,$54,$9E,$54 ; $51BA
+    DB $BA,$54,$09,$54,$F8,$54,$47,$54 ; $51C2
+    DB $36,$55,$52,$55,$6E,$55,$8A,$55 ; $51CA
+    DB $36,$55,$52,$55,$6E,$55,$8A,$55 ; $51D2
+    DB $36,$55,$52,$55,$6E,$55,$8A,$55 ; $51DA
+    DB $A6,$55,$C5,$55,$E4,$55,$03,$56 ; $51E2
+    DB $22,$56,$3E,$56,$5A,$56,$76,$56 ; $51EA
+    DB $22,$56,$3E,$56,$5A,$56,$76,$56 ; $51F2
+    DB $22,$56,$3E,$56,$5A,$56,$76,$56 ; $51FA
+    DB $92,$56,$B1,$56,$D0,$56,$EF,$56 ; $5202
+    DB $12,$52,$BB,$4A,$6D,$16,$36,$11 ; $520A
+    DB $0A,$D0,$00,$01,$D0,$00,$0F,$D0,$00,$1D,$D0,$00,$2B,$D0 ; $5212
     DB $00,$39,$B0,$80,$08,$B0,$80,$16,$B0,$80,$24,$B0,$80,$32,$B0,$80 ; $5220
     DB $40,$0A,$70,$08,$01,$70,$08,$0D,$70,$08,$19,$70,$08,$25,$70,$08 ; $5230
     DB $31,$10,$88,$01,$10,$88,$0D,$10,$88,$19,$10,$88,$25,$10,$88,$31 ; $5240
@@ -615,7 +693,7 @@ PLAYER_ORIENTATION_GRAPHICS:
 ; 5FAF unused LD A,(nn), followed immediately by LD A,5A. Read an immutable
 ; low-ROM byte with the same13T instruction; address bytes balance full-ROM sum00.
 ; A and flags have no live use here. Never disable the native integrity checks.
-    DB $45,$96,$3A,$04,$00,$3E,$5A,$32,$65,$94,$CD,$43,$0E,$CD,$F2,$3A ; $5FAD
+    DB $45,$96,$3A,$6F,$00,$3E,$5A,$32,$65,$94,$CD,$43,$0E,$CD,$F2,$3A ; $5FAD
     DB $C3,$0B,$08,$30,$31,$32,$33,$2E,$2F,$2C,$2D,$2A,$2B,$28,$29,$26 ; $5FBD
     DB $27,$24,$25,$22,$23,$20,$21,$26,$27,$24,$25,$2A,$2B,$28,$29,$2E ; $5FCD
     DB $2F,$2C,$2D,$30,$31,$32,$33,$2D,$2C,$2F,$2E,$29,$28,$2B,$2A,$25 ; $5FDD

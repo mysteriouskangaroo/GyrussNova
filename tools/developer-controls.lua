@@ -5,6 +5,7 @@ local function install(options)
  local cpu=m.devices[":maincpu"]
  local mem=cpu.spaces["program"]
  assert(mem:read_u16(0x083e)==0x08b3 and mem:read_u16(0x0852)==0x0c04 and mem:read_u8(0x0df2)==0x78,"Developer controls require the reviewed Gyruss stage layout")
+ local three_waves=mem:read_u8(0x0df3)==0
  local input=m.input
  local pending,redirect,menu=nil,false,false
  local selected=1
@@ -36,7 +37,7 @@ local function install(options)
      e=0
     end
    end
-   if (i+1)%4~=3 then value=math.min(value+1,17)end
+   if (i+(three_waves and 0 or 1))%4~=3 then value=math.min(value+1,17)end
   end
   return value
  end
@@ -73,7 +74,7 @@ local function install(options)
   local pc=cpu.state["PC"].value
   if selected_difficulty~=nil and (pc==0xdf2 or pc==0xdf3)then
    local n=mem:read_u8(0x9609)
-   mem:write_u8(0x960a,((n+1)%4==3)and selected_difficulty or (selected_difficulty-1)%256)
+   mem:write_u8(0x960a,((n+(three_waves and 0 or 1))%4==3)and selected_difficulty or (selected_difficulty-1)%256)
    selected_difficulty=nil
   end
  end)
@@ -100,7 +101,7 @@ local function install(options)
   if pressed.DOWN then selected=math.max(1,selected-24)end
   if pressed.BACKSPACE then menu=false;return end
   if pressed.ENTER then request(selected);menu=false;return end
-  notify(string.format("DEV board %d | loop %d | %s\nLeft/Right: board  Up/Down: 24 boards\nEnter: jump  Backspace: cancel",selected,math.floor((selected-1)/24)+1,(selected%4==3)and "CHANCE"or "regular"))
+  notify(string.format("DEV board %d | loop %d | %s\nLeft/Right: board  Up/Down: 24 boards\nEnter: jump  Backspace: cancel",selected,math.floor((selected-1)/24)+1,((selected+(three_waves and 0 or 1))%4==0)and "CHANCE"or "regular"))
  end
  local function poll()assert(taps);local h,p=keys();frame(h,p)end
  if options.keyboard~=false then emu.register_frame_done(poll)end

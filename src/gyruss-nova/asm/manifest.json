@@ -168,6 +168,19 @@
       "planet_travel_restored": true,
       "enemy_fire": false,
       "static_bonus_breakdown": true
+    },
+    "three_warp_formations_v1": {
+      "combat_waves_per_planet": 3,
+      "first_stage_warps": 3,
+      "regular_phase_transforms": [
+        "identity",
+        "left_right",
+        "top_bottom"
+      ],
+      "chance_phase": 3,
+      "stage_cycle_length": 24,
+      "new_ram_bytes": 0,
+      "physical_rom_expansion": 0
     }
   }
 }

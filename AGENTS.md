@@ -301,3 +301,31 @@ count03 at0CC2. Reusing
 this span caused NMI overruns in a rejected planet-travel candidate. Keep the
 new structural/unit guards and require no overrun/nested interrupt in full
 gameplay; never treat a successful boot or visible travel as sufficient.
+
+## Three-warps formation cycle
+
+See docs/THREE_WARP_FORMATIONS.md. Every planet, including opening Neptune,
+gets three regular waves: original first-wave formation, left/right reflection
+of that wave, then top/bottom reflection of that wave. Do not combine flips.
+Raw960B phases0/1/2 are regular;3 is chance.0DF3 must keep NOP, and original
+cycle readers must use4F3F. Keep the24-row cycle, stage numbering, both-player
+saves, bonuses and planet approach aligned; no new RAM/ROM capacity is used.
+
+Use the planet's original first-wave records/speed for all three entries.
+Mirror both initial angle and every route heading through native bit7; changing
+only the spawn angle does not mirror the full path.3581 callers preserve BC;
+4F48 returns C=phase-1 for4F65. Keep cocktail rotation, delays and native pools.
+Preserve the4EC5 diagnostic2x vector caller after compacting4F37 into two4EDB
+calls. Require1536 vector arithmetic/register comparisons, all initializers,
+624 complete mirrored routes, live opening3/2/1 captions, all256 developer
+stage indices, multi-wave/death/integrity/NMI and earlier feature regressions.
+Bind reports to the tested source/package and verify exact installed bytes.
+
+
+Keep formation definitions separate from their reflection choice. Reuse
+`tools/formation_model.py` for deterministic normal/X/Y/XY record transforms
+(X=left/right,Y=top/bottom); do not duplicate a new formation's logic per flip.
+Its authoring output does not allocate ROM or replace native route validation.
+The current shipping wave selector uses only normal/X/Y. XY is available to
+source authoring; adding a runtime XY choice requires assembly/build/gameplay
+validation. Keep entry transforms separate from later autonomous attack AI.

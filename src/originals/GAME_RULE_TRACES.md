@@ -235,3 +235,20 @@ and overflows the renderer budget, even during earlier regular waves. These
 code/data bytes are not free after removing calls from bonus handlers. The
 variation now preserves the complete0CB6..0CF6 span, with a structural guard
 and a source-built equality test. See Ghidra annotations for further borrowers.
+
+## Planet formation cycle
+
+The canonical program starts total9609 and cycle960B at0. Native0DF2
+classifies `(total+1)&3==3` as chance, while38C9 draws the warp count from
+`(cycle+1)&3`. Thus the initial Neptune waves are phases1/2 (two/one warps),
+then chance phase3. Later sets begin at cycle3/7/11/15/19/23 and run three
+regular waves, then chance. Stage23 explicitly names Neptune.
+
+3530 selects four group pointers per cycle row at5152;3581 consumes count
+and(angle,route,delay) records. Heading interpreter26EF uses routebit7 to
+map heading to128-heading, reversing angular velocity while retaining radial
+velocity.4F16 selects the entry-speed table, and4F37 adds both increments
+twice. Konami1 F273/F2DC uses E000 radii and E400/E600 signed-magnitude trig.
+With the driver's sprite coordinates and ROT90, display X follows cosine and
+Y follows sine: left/right reflection is angle128-angle; top/bottom is-angle.
+Player/cocktail rotation is180degrees, commuting with either reflection.

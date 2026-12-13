@@ -65,7 +65,7 @@ taps[#taps+1]=mem:install_write_tap(0x9609,0x9609,"spinner-required-before-clear
  if not nova or cpu.state["PC"].value~=0x0dcb or mem:read_u8(0x9669)==0 then return end
  -- The challenge result handler clears91AE before its later stage advance. Use the
  -- native stage cycle instead: old wave2,6,... is a challenge, not a failure.
- local wave=(d-1)%256;if wave%4==2 then return end
+ local wave=(d-1)%256;if wave%4==3 then return end
  waves_checked=waves_checked+1
  if(wave_groups[wave]or 0)==0 then missing_groups=missing_groups+1;fail("regular wave cleared without orb group")end
 end)

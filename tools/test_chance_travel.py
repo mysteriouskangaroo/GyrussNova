@@ -22,25 +22,30 @@ def main():
         runs[tree]={'source_sha256':v['source_sha256'],'archive_sha256':v['archive_sha256'],'script_sha256':sha((ROOT/'tests/chance-travel.lua').read_bytes()),'gameplay_script_sha256':sha((ROOT/'tests/firepower-gameplay.lua').read_bytes()),'scenario':r,'snapshots':{str(p.relative_to(ROOT)):sha(p.read_bytes())for p in snapshots.rglob('*.png')}}
         print(tree,{k:v for k,v in r.items()if k!='trace'},flush=True)
     a,b=(runs[t]['scenario']for t in ('originals','gyruss-nova'))
-    assert len(a['trace'])==len(b['trace'])
-    # Native1C32 sets the integer radius36 but retains actor9013's prior
-    # fraction. Earlier intentional gameplay changes can leave a different
-    # fractional seed, causing a one-pixel phase offset every fourth tick.
-    #1C90 advances the full16-bit radius by00C0 on each tick. Prove that
-    # exact native rate and the complete counter/timer/background sequence.
-    assert [[r[0],r[2],r[3]]for r in a['trace']]==[[r[0],r[2],r[3]]for r in b['trace']]
-    growth=[]
-    seeds=[]
-    for scenario in (a,b):
+    #1C90 inherits9013, adds00C0 and ends when the integer radius wraps below2.
+    # A different native fraction can therefore change approach duration by a
+    # frame. Require the exact native sequence and per-seed terminal tick,
+    # rather than assuming an identical inherited seed after different waves.
+    prefix=[];growth=[];seeds=[];counts=[]
+    for scenario in(a,b):
         rows=[r for r in scenario['trace']if r[0]==0xea]
+        before=[r for r in scenario['trace']if r[0]!=0xea]
+        prefix.append([[r[0],r[2],r[3]]for r in before])
         initial=(rows[0][1]<<8)|rows[0][4]
         values=[(((r[1]<<8)|r[4])-initial)&65535 for r in rows]
-        assert values==[192*i for i in range(len(rows))],values
-        growth.append(values);seeds.append(rows[0][4])
-    assert growth[0]==growth[1]
-    assert a['travel_frames']==b['travel_frames']
+        assert values==[192*i for i in range(len(rows))]
+        expected=1
+        while ((initial+(expected-1)*192)&65535)>>8>=2:expected+=1
+        assert len(rows)==expected,(len(rows),expected,initial)
+        assert rows[-1][1]<2 and rows[-2][1]>=2
+        growth.append(values);seeds.append(rows[0][4]);counts.append(len(rows))
+    assert prefix[0]==prefix[1]
+    common=min(len(a['trace']),len(b['trace']))
+    assert [[r[0],r[2],r[3]]for r in a['trace'][:common]]==[[r[0],r[2],r[3]]for r in b['trace'][:common]]
+    assert growth[0][:min(counts)]==growth[1][:min(counts)]
+    assert a['travel_frames']-b['travel_frames']==counts[0]-counts[1]
     assert 120<=b['banner_and_transition_frames']<=122
-    write(target,{'passed':True,'runs':runs,'identical_native_travel_ticks':len(a['trace']),'native_radial_step_fixed8':192,'radial_steps_compared':len(growth[0]),'inherited_initial_fractions':seeds,'limits':'Read-only observer with real joystick/fire and native255-lives DIP. Compares every travel tick: player progression counter, caption timer and background selector; then exact00C0 fixed-point radial increments. Native initial fractions can differ following intentional gameplay changes; they are recorded rather than forced. Captures actual screens; does not establish exhaustive physical-board timing.'})
+    write(target,{'passed':True,'runs':runs,'identical_native_travel_ticks':common,'native_radial_step_fixed8':192,'radial_steps_compared':min(counts),'native_radial_tick_counts':counts,'natural_travel_frames':[a['travel_frames'],b['travel_frames']],'inherited_initial_fractions':seeds,'limits':'Read-only observer with real joystick/fire and native255-lives DIP. Compares the common native travel sequence and exact fraction-dependent terminal tick: player progression counter, caption timer and background selector; then exact00C0 fixed-point radial increments until the unchanged radius<2 exit. Native initial fractions can differ following intentional gameplay changes; they are recorded rather than forced. Captures actual screens; does not establish exhaustive physical-board timing.'})
     print('PASS: planet approach timing/progression matches canonical; shorter plain banner retained.')
 
 if __name__=='__main__':main()

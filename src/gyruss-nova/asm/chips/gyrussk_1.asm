@@ -198,8 +198,11 @@ GAME_SUBSTATE_POINTERS:
     DB $70,$04,$60,$04,$50,$04,$40,$04,$30,$04,$20,$04,$10,$04,$00,$04 ; $0860
     DB $F0,$04,$E0,$04,$D0,$04,$C0,$04,$B0,$04,$A0,$04,$90,$04,$80,$30 ; $0870
     DB $90,$05,$C0,$05,$E0,$05,$00,$3C,$F0,$15,$E0,$0A,$FF,$F4,$86,$01 ; $0880
-    DB $17,$83,$2A,$EE,$6D,$FA,$83,$39,$B1,$9E,$3A,$0B,$96,$A7,$CA,$B6 ; $0890
-    DB $5D,$3C,$E6,$03,$F7,$BC,$5D,$C2,$5D,$C8,$5D,$B6,$5D,$3A,$0B,$96 ; $08A0
+    DB $17,$83,$2A,$EE,$6D,$FA,$83,$39,$B1,$9E ; $0890
+    CALL $4F3F ; Native stage index=(960B-1) mod24, preserving original tables/text.
+    DB $A7,$CA,$B6 ; $089D
+    DB $5D,$3C,$E6,$03,$F7,$BC,$5D,$C2,$5D,$C8,$5D,$B6,$5D ; $08A0
+    CALL $4F3F ; Native stage index=(960B-1) mod24, preserving original tables/text.
     DB $C3,$A1,$08 ; $08B0
 
 ; Calls player1857, firing1F30, attack release324B, projectile/object work2190/22F3 and special object handlers4516/4816.
@@ -282,7 +285,7 @@ NOVA_PLANET_APPROACH_INIT:
     CALL 0x3804 ; $0B71
     CALL 0x4b68 ; $0B74
     CALL 0x3af2 ; $0B77
-    LD A,(0x960b) ; $0B7A
+    CALL $4F3F ; $0B7A | Native planet index for the shifted three-wave cycle.
     RRCA ; $0B7D
     RRCA ; $0B7E
     AND 0x7 ; $0B7F
@@ -520,7 +523,8 @@ NOVA_AWARD_ONES:
     DB $0E,$CD,$D2,$09,$21,$09,$96,$34,$46,$21,$0B,$96,$34,$7E,$FE,$18 ; $0DC3
     DB $38,$1D,$78,$1E,$05,$D6,$18,$38,$10,$1E,$08,$D6,$18,$38,$0A,$1E ; $0DD3
     DB $0B,$D6,$18,$38,$04,$1E,$00,$18,$EC,$36,$00,$7B,$32,$0A,$96,$78 ; $0DE3
-    DB $3C,$E6,$03,$FE,$03,$28,$6F,$CD,$D4,$5D,$21,$0A,$96,$34,$7E,$FE ; $0DF3
+    NOP ; Bonus now follows three combat waves: total9609&3=3 at0DF4.
+    DB $E6,$03,$FE,$03,$28,$6F,$CD,$D4,$5D,$21,$0A,$96,$34,$7E,$FE ; $0DF4
     DB $12,$38,$02,$36,$11,$3E,$24,$32,$01,$96,$32,$05,$96,$AF,$32,$1D ; $0E03
     DB $96,$32,$5E,$91,$32,$03,$96,$32,$0D,$96,$32,$2E,$90,$32,$3E,$91 ; $0E13
     DB $32,$02,$96,$32,$0E,$90,$32,$9E,$91,$32,$10,$96,$16,$05,$FF,$21 ; $0E23

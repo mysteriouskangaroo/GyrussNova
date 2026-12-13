@@ -1,4 +1,5 @@
 """Observe all four no-fire bonus formations and static immediate results at three difficulties."""
+import argparse
 import json
 import os
 from pathlib import Path
@@ -8,6 +9,7 @@ from project import ROOT, config, current_build, sha, write
 
 
 def main():
+    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--jobs',type=int,choices=(1,2,3),default=2);args=parser.parse_args()
     output,v=current_build('gyruss-nova',True)
     archive=Path(v['archive'])
     target=output/'combat-challenge-gameplay.json';target.unlink(missing_ok=True)
@@ -29,7 +31,7 @@ def main():
            'gameplay_script_sha256':sha((ROOT/'tests/firepower-gameplay.lua').read_bytes()),'scenario':base,'challenge':observed,'planet_travel':json.loads((runtime/'planet-travel-observer.json').read_text())}
         if sha(archive.read_bytes())!=v['archive_sha256']:raise ValueError('Archive changed during test')
         print(mode,r,flush=True);return r
-    with ThreadPoolExecutor(max_workers=3)as pool:
+    with ThreadPoolExecutor(max_workers=args.jobs)as pool:
         for f in as_completed([pool.submit(scenario,m)for m in ('difficulty-1','difficulty-5','difficulty-8')]):
             runs.append(f.result());write(target,{'passed':False,'runs':runs})
     passed=all(r['passed']for r in runs)

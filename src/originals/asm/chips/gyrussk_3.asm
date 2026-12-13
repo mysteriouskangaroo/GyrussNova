@@ -326,6 +326,7 @@
 ; Challenge-only movement selection5092.4F16 routes91AE here; ordinary movement uses other table selection. Main vector helper4EDB performs one fixed-point movement tick.
     LD HL,0x5092 ; $4F11
     JR 0x4edb ; $4F14
+; Native4F16 selects the entry vector;4F37 adds both fixed-point increments twice.
     DB $3A,$AE,$91,$A7,$20,$F5,$3A,$78,$94,$A7 ; $4F16
     DB $20,$05,$3A,$0B,$96,$18,$03,$3A,$77,$94,$87,$21,$B9,$37,$85,$6F ; $4F20
     DB $30,$01,$24,$5E,$23,$56,$EB,$DD,$7E,$01,$C6,$04,$01,$F0,$FF,$FE ; $4F30

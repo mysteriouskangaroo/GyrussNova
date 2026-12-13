@@ -35,7 +35,7 @@ local function setup(c)
  mem:write_u8(0x9669,1);mem:write_u8(0x9662,c.player or 0)
  mem:write_u8(0x9000,255);mem:write_u8(0x91ae,51)
  mem:write_u8(0x9010,255);mem:write_u8(0x9605,10)
- mem:write_u8(0x960b,2);mem:write_u8(0x960d,1)
+ mem:write_u8(0x960b,nova and 3 or 2);mem:write_u8(0x960d,1)
  mem:write_u8(0x9e00,0xc3);mem:write_u16(0x9e01,0x9e00)
  current=c
  if c.kind=="motion"then

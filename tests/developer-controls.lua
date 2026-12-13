@@ -41,7 +41,7 @@ emu.register_frame_done(function()
    local n=last-1
    if mem:read_u8(0x9609)~=n or mem:read_u8(0x960b)~=n%24 then fail("wrong total/cycle for board"..last)end
    if mem:read_u8(0x960a)~=reference[last]then fail("wrong difficulty index board"..last..":"..mem:read_u8(0x960a).." expected"..reference[last])end
-   if (mem:read_u8(0x91ae)~=0)~=(last%4==3)then fail("wrong regular/chance mode")end
+   if (mem:read_u8(0x91ae)~=0)~=(last%4==0)then fail("wrong regular/chance mode")end
    for a,v in pairs(last_score)do if mem:read_u8(a)~=v then fail(string.format("skip changed %04X",a))end end
    last=nil;active_at=frames -- Keep F1 held through five more active frames.
   end

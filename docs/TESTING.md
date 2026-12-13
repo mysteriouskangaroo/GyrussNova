@@ -132,3 +132,21 @@ no reset/nested NMI and observed NMI deadline. Sound-queue cursors must be
 reset in isolated initialization fixtures because they do not run the native
 main-loop queue consumer. This reset is never done in shipping gameplay.
 See [controls and launcher options](DEVELOPER_CONTROLS.md).
+
+## Three-warps formations
+
+Run `python tools/test_three_warp_formations.py` for all initializer rows,
+complete reflected entry routes and native2x vector equivalence, then the
+observer-only chance gameplay at difficulties1/5/8. Those runs also require
+opening3/2/1 Neptune captions and the complete base gameplay assertions;
+reuse them with `--reuse-challenge-observers` when collecting the firing report.
+Keep the developer selector aligned with chance boards4,8,12,... and verify
+all256 stage indices. Retain exact-package screenshots/audio and source-bound
+regressions for firing, travel, spinner placement/required appearances and
+round integrity. Source build and emulation do not establish hardware safety.
+
+
+`python -m unittest discover -s tests -p test_formation_model.py` checks the
+isolated authoring model's four modes, all256 polar angles, composition,
+replay and preserved route IDs/waits. It uses no ROMs or emulator. It does not
+replace the native initializer and full-route integration scenarios above.
