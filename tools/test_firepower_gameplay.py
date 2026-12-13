@@ -11,6 +11,7 @@ from project import ROOT, config, current_build, sha, write
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--resume-completed',action='store_true',help='Keep matching source/archive runs already proving four clears; retain their original script digests.')
+    parser.add_argument('--reuse-challenge-observers',action='store_true',help='Reuse source/archive/script-matched observer-only challenge runs that already execute the complete base scenario.')
     parser.add_argument('--jobs',type=int,choices=(1,2,3),default=1,help='Independent emulator scenarios in parallel.')
     args=parser.parse_args()
     runs=[]
@@ -26,6 +27,21 @@ def main():
                             and r['source_sha256']==v['source_sha256']and r['archive_sha256']==v['archive_sha256']
                             and r['scenario']['passed']and r['scenario']['wave_clears']>=4 and r['scenario']['round_check_returns']>=3
                             and r['script_sha256']==sha((ROOT/'tests/firepower-gameplay.lua').read_bytes())),None)
+            if not completed and args.reuse_challenge_observers and tree=='gyruss-nova':
+                observer_path=output/'combat-challenge-gameplay.json'
+                if observer_path.is_file():
+                    evidence=json.loads(observer_path.read_text())
+                    candidate=next((r for r in evidence.get('runs',[])if r.get('mode')==f'difficulty-{difficulty}' and r.get('passed')
+                        and r.get('source_sha256')==v['source_sha256']and r.get('archive_sha256')==v['archive_sha256']
+                        and r.get('script_sha256')==sha((ROOT/'tests/combat-challenge-gameplay.lua').read_bytes())
+                        and r.get('gameplay_script_sha256')==sha((ROOT/'tests/firepower-gameplay.lua').read_bytes())
+                        and r['scenario']['passed']and r['scenario']['wave_clears']>=4 and r['scenario']['round_check_returns']>=3),None)
+                    if evidence.get('passed')and candidate:
+                        completed={'tree':tree,'source_sha256':v['source_sha256'],'archive_sha256':v['archive_sha256'],
+                            'script_sha256':candidate['gameplay_script_sha256'],'scenario':candidate['scenario'],
+                            'observer_evidence':{'path':str(observer_path),'sha256':sha(observer_path.read_bytes()),
+                                'script_sha256':candidate['script_sha256'],'mode':candidate['mode'],
+                                'description':'Same complete base scenario executed by the observer-only bonus harness; no RAM/ROM writes.'}}
             if completed:
                 runs.append(completed);print('Retained four-clear run:',tree,difficulty,flush=True);continue
             tasks.append((tree,difficulty,output,v,archive))

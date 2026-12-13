@@ -1,0 +1,35 @@
+-- Mapped-RAM fixture: execute source-built native0DBA sequentially.
+local m=manager.machine
+local cpu=m.devices[":maincpu"];local mem=cpu.spaces["program"]
+local stage=1;local returned=false;local values={0};local taps={}
+taps[1]=mem:install_read_tap(0x9e00,0x9e00,"native-stage-reference-return",function()returned=true end)
+local changes={}
+taps[2]=mem:install_write_tap(0x9609,0x9609,"reference-counter-writes",function(a,d)if stage>=68 then changes[#changes+1]=string.format("stage%d pc%04X value%d",stage,cpu.state["PC"].value,d)end end)
+local function call()
+ mem:write_u8(0xc180,0)
+ for a=0x9500,0x953f do mem:write_u8(a,255)end
+ mem:write_u8(0x9543,0) -- Fixture does not run the main-loop sound queue consumer.
+ mem:write_u8(0x9432,0);mem:write_u8(0x9669,1)
+ mem:write_u8(0x9e00,0xc3);mem:write_u16(0x9e01,0x9e00)
+ mem:write_u16(0x9df0,0x9e00);cpu.state["SP"].value=0x9df0
+ cpu.state["PC"].value=0xdba;returned=false
+end
+emu.register_frame_done(function()
+ assert(taps)
+ if stage==1 then
+  for a=0x9000,0x97ff do mem:write_u8(a,0)end
+ else
+  assert(returned,"native stage initializer did not return")
+  if mem:read_u8(0x9609)~=stage-1 then
+   local f=assert(io.open("result.json","w"));f:write(string.format('{"passed":false,"expected":%d,"actual":%d,"pc":%d}',stage-1,mem:read_u8(0x9609),cpu.state["PC"].value));
+   local log=assert(io.open("counter-writes.txt","w"));log:write(table.concat(changes,"\n"));log:close();f:close();m:exit();return
+  end
+  assert(mem:read_u8(0x960b)==(stage-1)%24)
+  values[stage]=mem:read_u8(0x960a)
+ end
+ if stage==256 then
+  local f=assert(io.open("stage-reference.lua","w"));f:write("return {"..table.concat(values,",").."}\n");f:close()
+  local j=assert(io.open("result.json","w"));j:write('{"passed":true,"stages":256,"indices":['..table.concat(values,",")..']}');j:close();m:exit();return
+ end
+ stage=stage+1;call()
+end)

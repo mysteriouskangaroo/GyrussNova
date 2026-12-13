@@ -114,19 +114,38 @@ codes/palettes; then measure logical pool use and per-scanline/frame deadlines
 under the densest native scenes. Preserve scoring and sound throughout. No
 new feature may assume unused code/art/RAM or an expanded chip/board target.
 
-## Combat chance stages
+## Chance stages
 
-See [the cross-function trace](../../docs/COMBAT_CHALLENGES.md).0B71/0B9A restore the native planet label, approach and music29.0C70/0CA0
-provide the plain120-frame announcement afterward;0BEA increases bonus-only launch
-waits25%;4F11->0BBC advances movement and entry-route clocks150%.2BB3 permits
-bonus shots from radius76;0C04 updates bullets and intercepts hits before1857;
-0BF8 guards pending formations.0C2A clears objects and displays native awards.
-0D11 queues the exact native point value once through0685;0C98->0CF7 holds the
-full score jingle without tally chimes.0D42 onward stays unchanged. No new RAM
-or chip capacity is used; sound chips and their tempo remain unchanged.
+See [the cross-function trace](../../docs/COMBAT_CHALLENGES.md).0B71/0B9A
+retain native planet label, approach timing/geometry and music29.0C70/0CA0
+provide the plain120-frame announcement;0BEA increases bonus launch waits25%;
+4F11->0BBC advances movement/route clocks150%. The restored91AE veto at2BFC
+forbids bonus enemy shots.0C04 retains590E because its alternate-frame59D7
+branch tests PLAYER shots, while enemy-body collisions remain excluded.
+Do not remove that shared pass: a previous candidate finished with zero kills.
+0BF8 requires both pending9601 and population9605 zero between four batches.
+
+0C2A clears objects and draws unchanged awards.0BAF/0C23 restore the static
+100 x earned-count row before0CF7->0D14 consumes917E on the first refresh.
+That queues all points once through native0685. No countdown or tally/gun
+sounds;0C98/0CF7 hold the complete510-frame tune/fade.0D42 onward is native.
+Scores, capacity and physical sound chips/tempo stay unchanged.
 
 0CB6..0CF6 remains exactly native. Credit handlers1043/105A call its flash;
-380E borrows sprite count03 at0CC2, and pointer40BE addresses its text0CDA.
-The compact result handler reclaims0C70..0C96 for banner initialization and
-0C9B..0CB5 for caption/wait; common result refresh at0CF7 leaves room for
-44-byte award helper0D11. See reproducible annotations for the other borrowers.
+380E borrows sprite count03 at0CC2, and pointer40BE addresses text0CDA.
+Banner initialization fits0C70..0C96; caption/wait uses0C9B..0CB5. Compact
+refresh at0CF7 leaves room for44-byte award helper0D14. Keep all integrity
+checks enabled and update only traced unreachable compensation bytes.
+
+## Emulator development stage jumps
+
+[Developer controls](../../docs/DEVELOPER_CONTROLS.md) redirect a single
+active-state RST10 pointer read to native0DBA. That routine clears actors and
+projectiles via0E43, updates fleet bookkeeping09D2, increments total9609 and
+cycle960B, wraps its24 route sets and initializes regular/chance state.
+960A is a separate difficulty/velocity index, capped17 on regular stages;
+bonus stages do not increment it. At a24-stage wrap,0DD5..0DF2 derives a new
+base through repeated SUB24 with E=5,8,11,0. Selection reconstructs this
+sequential state rather than only changing the displayed board number.
+The256 native-initialization reference is produced from assembly-built code.
+No keyboard, Lua or external state injection is needed by the physical ROM.

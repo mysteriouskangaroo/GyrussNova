@@ -252,46 +252,48 @@ busy-slot retry, completion after the group and no missing groups on ordinary
 waves. Classify challenge clears from their native stage cycle:the result handler clears91AE
 before the later stage-advance event, so that flag is insufficient there.
 
-## Combat chance stages
+## Chance stages
 
-See docs/COMBAT_CHALLENGES.md. Preserve four groups/40 targets, unchanged
-regular entry delays and movement, eight bullet slots, native award values
-and no-life hit exit.0C04 must restore playerFF before1857 animates a hit.
-Both exits clear actors/shots through0E43. Pending9601 and population9605
-must both be zero for natural completion; a zero between batches is normal.
-0DBA initializes the following wave. Preserve900F and930E.
+See docs/COMBAT_CHALLENGES.md. Preserve four groups/40 targets,125% launch
+waits (native+floor(native/4)) and150% movement through0BBC/4F11. Regular
+movement/delays stay unchanged. Bonus enemies must NEVER fire: retain the
+91AE veto at2BFC. Keep590E in0C04: its alternate-frame59D7 branch handles
+PLAYER-shot collisions. A zero-kill run alone cannot validate this feature;
+require observed player kills as well as zero enemy shots. Retain native
+body-collision exclusion and both9601/9605 completion gates between batches.
 
-Bonus waits are native+floor(native/4) through0BEA.4F11->0BBC runs three
-movement ticks per two frames, including entry segment-clock advancement,
-without a second firing/collision/object pass. Require full-route comparisons
-for all 13 routes and both orientations. Preserve the native planet travel:
-the user explicitly enjoys this sequence.0B71/0B9A retain native planet label,
-1B86/1BE0 approach timing/geometry,150-frame caption lifetime and travel music.
-Do not remove or shorten it as part of simplifying the CHANCE STAGE banner.
-0C70/0CA0 provide the plain120-frame banner afterward, with no player gun.
-Keep tests/chance-travel.lua and tools/test_chance_travel.py: compare native
-travel progression and duration with the source-built canonical game and
-review captured planet/banner/result screens before deployment.
+Preserve the original planet approach, planet label, travel music,
+1B86/1BE0 timing/geometry and150-frame caption lifetime. The user enjoys this
+sequence.0C70/0CA0 provide the plain120-frame CHANCE STAGE banner afterward.
+Keep canonical travel comparison and visual planet/banner/result review.
 
-0D11 must queue each earned award exactly once on result entry through native0685, including
-10000 for perfect. Preserve score table413D and cleanup/advance0D42..0E42.
-At most ten commands use the existing32-slot queue. Results hold510 frames
-for the complete native score tune, with no sound13 tally or player-shot
-interruption. The user permits audio timing work but explicitly requires no
-replacement sound chips; keep sound ROMs unchanged. No external tempo command
-was found; do not claim a faster jingle from shortening its playback window.
+Partial results must display native100 x actual kills and total, statically.
+Draw the count through0BAF/0C23 before the first0CF7 refresh calls0D14 to
+consume917E and award all points once. Preserve perfect10000 and score
+values/table413D, both players, extra lives and native cleanup0D42..0E42.
+No countdown, tally sound13 or player gun during results. Hold510 frames for
+the full native jingle/fade. Sound chips remain unchanged; no claim of a25%
+faster tune without an actual tempo change. Preserve900F and930E.
 
-The bonus-only firing floor76 must not change regular911E gates. Preserve
-borrowed sound35 via09C8/5C82, delayed sum0BC0..0CBF=31, XOR34A3..35A2=ED,
-borrowed3504=03 and full-program sum.0C97/34FE compensation is unreachable.
-Run tools/test_combat_challenge.py, tools/test_chance_motion_score.py,
-tools/test_combat_challenge_gameplay.py and tools/test_chance_audio.py plus
-firing/multi-wave/orb regressions before deployment. Require natural firing
-and travel, declared hit/no-hit fixtures, all four no-hit groups, no life debit,
-committed immediate native points for both players, complete music/fade,
-cleanup and subsequent regular play. Transient challenge-hit F0 is not a
-normal death or orb-counter reset. Retain actual screenshots and audio evidence
-bound to the candidate, then prove normal deployment preserves tested bytes.
+Keep borrowed sound35 via09C8/5C82, delayed sum0BC0..0CBF=31, native XORs,
+full-program sum and all failure branches.0C97/34FE compensation remains
+unreachable. Run challenge helper, full-route motion/82 score cases,
+observer-only difficulty1/5/8, audio and prior firing/orb/multi-wave regressions.
+Record source/package identities and prove deployed bytes match the tested
+candidate. Emulator observations do not establish hardware safety.
+
+## Emulator developer controls
+
+F1 rack skip and Shift+F1 selector are development-only MAME Lua, enabled by
+Start-Mame.ps1. Never embed a keyboard/emulator dependency in the physical ROM.
+Redirect exactly one active-state table dispatch to native0DBA; never patch
+PC/SP, interrupt code or ROM integrity reads. Only act during live playerFF
+state7 or17, waiting through transitions/death/results. Stage selection seeds
+total/cycle counters and the proven sequential960A difficulty index, preserving
+DIP difficulty, score, lives, current player and per-life orb/power-up state.
+Test native sequential initialization for all256 boards, jumps across chance
+stages and24-board loop boundaries, keyboard edges, no resets and NMI timing.
+Developer-seeded games cannot stand in for observer-only gameplay validation.
 
 Preserve the complete native0CB6..0CF6 flash/text span byte-for-byte.1043 and
 105A call0CB6; text-pointer40BE references0CDA.380E borrows background sprite

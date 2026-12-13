@@ -13,7 +13,6 @@ end end
 for _,hits in ipairs({0,5,0x17,0x39,0x40})do
  for _,player in ipairs({0,1})do
   cases[#cases+1]={kind="result",hits=hits,player=player}
-  if nova then cases[#cases+1]={kind="hit",hits=hits,player=player}end
  end
 end
 for _,flag in ipairs({0,1})do for phase=0,3 do
@@ -99,10 +98,24 @@ local function check(c)
  elseif c.kind=="gate"then
   local z=(cpu.state["AF"].value&64)~=0
   if z~=(c.entry==0 and c.population==0)then fail("unfinished formation gate")end
+ elseif c.kind=="refresh"then
+  local total,commands=0,0
+  for a=0x9500,0x953f,2 do if mem:read_u8(a)==4 then
+   local n=mem:read_u8(a+1);local v=0
+   for i=2,0,-1 do v=v*100+bcd(mem:read_u8(0x413d+3*n+i))end
+   total=total+v;commands=commands+1
+  end end
+  if total~=(c.hits>=0x40 and 10000 or bcd(c.hits)*100)or commands>10 then fail("one immediate native award")end
+  if mem:read_u8(0x917e)~=0 or mem:read_u8(0x934e)~=0 then fail("award consumed")end
+  for a,v in pairs(c.cells)do if mem:read_u8(a)~=v then fail("result display changed")end end
+  c.refreshes=c.refreshes+1
+  if c.refreshes<12 then
+   mem:write_u16(0x9df0,0x9e00);cpu.state["SP"].value=0x9df0;cpu.state["PC"].value=0xcf7;returned=false
+   return false
+  end
  elseif c.kind=="shot"then
   local count=0;for a=0x9330,0x93a0,16 do if mem:read_u8(a)==255 then count=count+1 end end
-  local minimum=(nova and c.flag~=0)and 76 or 108
-  local expected=((c.flag==0 or nova)and c.radius>=minimum)and 1 or 0
+  local expected=(c.flag==0 and c.radius>=108)and 1 or 0
   if count~=expected then fail("challenge fire gate")end
   if c.flag~=0 then bonus_shots=bonus_shots+count end
  else
@@ -117,25 +130,26 @@ local function check(c)
   if mem:read_u8(0x9000)~=255 or mem:read_u8(0x9600)~=7 then fail("life lost")end
   if mem:read_u8(0x900f)~=2 or mem:read_u8(0x930e)~=1 then fail("per-life state lost")end
   local perfect=c.hits>=0x40
-  local expected=nova and 0 or(perfect and mem:read_u8(0x1208)or c.hits)
+  local expected=nova and c.hits or(perfect and mem:read_u8(0x1208)or c.hits)
   if mem:read_u8(0x917e)~=expected then fail("earned hit award changed")end
-  if mem:read_u8(0x934e)~=(not nova and perfect and mem:read_u8(0x24ea)or 0)then fail("perfect award state")end
+  if mem:read_u8(0x934e)~=(perfect and (nova and 1 or mem:read_u8(0x24ea))or 0)then fail("perfect award state")end
   if mem:read_u8(0x9465)~=(nova and 255 or 100)then fail("result pause")end
   if nova then
-   local total,commands=0,0
-   for a=0x9500,0x953f,2 do if mem:read_u8(a)==4 then
-    local index=mem:read_u8(a+1)
-    local v=0;for i=2,0,-1 do v=v*100+bcd(mem:read_u8(0x413d+3*index+i))end
-    total=total+v;commands=commands+1
-   end end
-   if total~=(perfect and 10000 or bcd(c.hits)*100)or commands>10 then fail("result-entry award queue")end
+   if not perfect then
+    if mem:read_u8(0x8652)~=mem:read_u8(0x3362+(c.hits>>4)) or mem:read_u8(0x8632)~=mem:read_u8(0x3362+(c.hits&15))then fail("static kill count")end
+   end
    if perfect and mem:read_u8(0x85d2)~=0x17 then fail("perfect10000 leading digit")end
+   -- Execute the actual first result refresh; further refreshes must not pay twice.
+   c.kind="refresh";c.refreshes=0;c.cells={}
+   for _,a in ipairs({0x8652,0x8632,0x85b2,0x8592})do c.cells[a]=mem:read_u8(a)end
+   mem:write_u16(0x9df0,0x9e00);cpu.state["SP"].value=0x9df0;cpu.state["PC"].value=0xcf7;returned=false
+   return false
   end
  end
 end
 emu.register_frame_done(function()
  assert(taps)
- if current then check(current)end
+ if current and check(current)==false then return end
  if #errors>0 or index==#cases then
   local f=assert(io.open("result.json","w"))
   f:write(string.format('{"passed":%s,"cases":%d,"entry_checks":%d,"hit_checks":%d,"result_checks":%d,"challenge_shots":%d,"errors":[',tostring(#errors==0),index,entry_checks,hit_checks,result_checks,bonus_shots))

@@ -1,4 +1,4 @@
-"""Observe combat challenges and exercise declared hit/no-hit integration fixtures."""
+"""Observe all four no-fire bonus formations and static immediate results at three difficulties."""
 import json
 import os
 from pathlib import Path
@@ -15,7 +15,7 @@ def main():
     def scenario(mode):
         runtime=output/('combat-challenge-gameplay-'+mode);runtime.mkdir(exist_ok=True)
         for name in ('result.json','challenge-observer.json'):(runtime/name).unlink(missing_ok=True)
-        env=os.environ.copy();env.update(GYRUSS_FIRE_NOVA='1',GYRUSS_DIFFICULTY='1',GYRUSS_CHALLENGE_MODE=mode,
+        env=os.environ.copy();env.update(GYRUSS_FIRE_NOVA='1',GYRUSS_DIFFICULTY=mode.split('-')[1],GYRUSS_CHALLENGE_MODE=mode,
              GYRUSS_GAMEPLAY_SCRIPT=str(ROOT/'tests/firepower-gameplay.lua'))
         cmd=[config()['mame'],'gyruss','-noreadconfig','-rompath',str(archive.parent),'-window','-video','none','-sound','none',
              '-nothrottle','-skip_gameinfo','-seconds_to_run','410','-autoboot_delay','0',
@@ -30,10 +30,10 @@ def main():
         if sha(archive.read_bytes())!=v['archive_sha256']:raise ValueError('Archive changed during test')
         print(mode,r,flush=True);return r
     with ThreadPoolExecutor(max_workers=3)as pool:
-        for f in as_completed([pool.submit(scenario,m)for m in ('observe','hit','complete')]):
+        for f in as_completed([pool.submit(scenario,m)for m in ('difficulty-1','difficulty-5','difficulty-8')]):
             runs.append(f.result());write(target,{'passed':False,'runs':runs})
     passed=all(r['passed']for r in runs)
-    write(target,{'passed':passed,'runs':runs,'limits':'Observe mode uses only real inputs. Hit mode moves one naturally launched enemy shot onto the native collision orbit. Complete mode removes enemy shots at collision entry; it verifies all four formation releases and native result payout without a hit. Fixtures alter mapped RAM only; shipping ROM has no Lua dependency. All runs also require the multi-wave/death/integrity/NMI assertions.'})
+    write(target,{'passed':passed,'runs':runs,'limits':'Observer-only real inputs at difficulties1/5/8. No bonus enemy shots, all four formations/40 targets, native travel, static results, immediate unchanged awards and full music; multi-wave/death/integrity/NMI assertions. Emulator evidence does not establish physical hardware safety.'})
     if not passed:raise ValueError('Challenge integration assertions failed')
 
 

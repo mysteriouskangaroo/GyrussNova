@@ -7,11 +7,10 @@ original bonus stage; launch waits are25% longer (`wait + floor(wait/4)`).
 Combined with the faster movement, this spreads enemies along their routes.
 Regular-stage movement and launch waits are unchanged.
 
-Enemies fire the existing coordinated spread with the same opportunity
-schedule, cooldown, eight-slot pool and 100?133% inward bullet speed. Bonus
-shots use minimum radius76; regular stages retain native911E. A bullet hit
-immediately ends the challenge without costing a life. Enemy-body collision
-stays disabled as in the original.
+Bonus enemies never fire. Native enemy-body collision remains disabled.
+Player shots still hit and score: the shared590E collision pass must remain,
+because its alternate-frame59D7 branch checks player projectiles. Removing
+that call silently produces zero kills even though the stage still finishes.
 
 Results show and apply the earned points immediately, without a countdown or
 tally chimes. The full native score jingle plays before the following stage:
@@ -47,23 +46,25 @@ bullet update. All13 distinct bonus entry routes and both orientations are
 compared through all segments at equal virtual ticks. Actual route motion
 is three native ticks per two Nova frames.
 
-Entry/departure handlers call2BB3, now permitting bonus fire with radius76.
-0C04 runs native bullet updater2190 and checks player9000 after collision590E
-before1857 can animate death.0BAF restores FF and enters results on a hit.
-0BF8 requires both pending entry9601 and actual population9605 to be zero for
-natural completion. Zero population between batches must not truncate play.
+Entry/departure handlers call2BB3; the restored91AE veto at2BFC rejects all
+bonus enemy fire. Regular911E radius gates are unchanged.0C04 retains590E,
+player control/fire, formation motion and accounting, without the unneeded
+enemy-projectile updater2190.0BF8 requires pending entry9601 and actual
+population9605 both zero; gaps between the four batches must not end a stage.
 
-Both exits call native0E43, clearing actors/shots/output shadows before91AE.
+Completion calls native0E43, clearing actors/shots/output shadows before91AE.
 Earned-hit917E, power-up930E and per-life orb counter900F survive. Native0DBA
-initializes the following wave; no fake population is needed.
+initializes the following wave.
 
-Results use the native BONUS label and numeric total, without the hit-count
-multiplier row. Partial totals use the same BCD-hundreds display; perfect
-retains the native leading1 and zeros for10000.0D11 queues the original award
-once while entering results: partial thousands plus100?900 remainder, or ten
-1000-point commands for perfect. BCD917E is consumed with RRD and cleared;
-934E marks a perfect award. Native0685 commits each player's score/display;
-1617 keeps extra-life accounting. No scoring value or threshold changes.
+Partial results restore the original100 x earned-count row and total, drawn
+once by0BAF/0C23 before the award consumes917E. The displayed information
+stays in video RAM throughout the jingle; there is no countdown. Perfect
+results retain the native10000 award rather than displaying an incorrect
+100 x40=10000 calculation.0D14 queues the original award once on the first
+result refresh: partial thousands plus100..900 remainder, or ten1000-point
+commands for perfect. BCD917E is consumed with RRD and cleared;934E marks
+perfect. Native0685 commits both players' scores, and1617 preserves bonus-life
+accounting. No scoring value or threshold changes.
 
 0C98 jumps to the common result refresh at0CF7. State18 and19 each wait255
 frames, for the complete510-frame score tune. There are no tally chimes or
@@ -85,51 +86,20 @@ borrowed player-shot cap3504=03 remain intact.
 
 `tools/test_combat_challenge.py` executes source-built packaged Z80 fixtures:
 all six challenge sets, both orientations, unchanged regular waits, firing
-radius boundaries, between-batch completion, partial/perfect result setup
-and same-frame no-life hit cleanup.
+radius boundaries, between-batch completion, partial/perfect result setup,
+static kill-count/total display and repeated-refresh protection against double payout.
 
 `tools/test_chance_motion_score.py` compares 2434 samples across26 complete
 route/orientation traces, proving150% movement. It executes 82 actual native
-score-handler cases: every0?40-hit outcome for each player, including perfect.
+score-handler cases: every0..40-hit outcome for each player, including perfect.
 
-`tools/test_combat_challenge_gameplay.py` runs three complete games. Observe
-uses real joystick/fire only. Hit moves one naturally launched bullet onto
-the native collision orbit. Complete removes enemy shots at collision entry
-to exercise four-group completion. The latter two are declared RAM fixtures.
-Checks cover firing/travel,40 targets, no life/state debit, committed points
-within five frames, sound commands, cleanup and subsequent regular play.
-`tools/test_chance_audio.py` checks actual mixer recordings for audible music
-and a complete fade before advancement. Screenshots confirm the plain banner
-and static results. These do not establish subjective audio quality.
+`tools/test_combat_challenge_gameplay.py` runs observer-only games at
+difficulties1/5/8, requiring zero bonus enemy shots, four groups/40 targets,
+player kills, native travel, static results, points committed within five
+frames, full music, cleanup and subsequent regular play. No RAM injection
+is used in these scenarios. `tools/test_chance_audio.py` checks captured PCM
+for an audible tune and completed fade before advancement.
 
-Retain firing, actual bullet travel/live speed, orb placement/appearance,
-title/attract and multi-wave difficulty regressions. Reports bind to source,
-scripts and complete archives. `CHANCE_PLANET_TRAVEL_VALIDATION.json` records the restored-travel revision;
-`CHANCE_STAGE_V2_VALIDATION.json` and `COMBAT_CHALLENGE_VALIDATION.json` retain
-the superseded variants. Emulator
-checks cover their stated scenarios; interactive gameplay and physical-board
-timing/chip review remain necessary.
-
-`tools/test_chance_travel.py` adds a canonical-versus-Nova comparison using
-ordinary joystick/fire only. Each native travel update records the player
-progression counter, planet radius, caption countdown and background selector.
-Require identical native counter/timer/background sequences and travel duration, planet
-name/erase commands, tune29 and the shorter post-travel banner. Screenshots
-must show the planet approach as well as the banner and result. The source compacts the bonus result/payout code to make room for caption
-handler0C9B, banner initialization0C70 and wait0CA0. Existing movement, hit,
-spacing and pending-formation helper addresses stay unchanged. The complete
-native0CB6..0CF6 span is live and remains byte-identical: credit-prompt calls,
-a text record and borrowed video constants all depend on it.
-
-A rejected candidate reused0CB6..0CF6 and broke380E's borrowed background
-sprite count0CC2=03, producing measured NMI overruns. The delivered build
-preserves that entire span and its consumers, rather than suppressing timing
-assertions. Other confirmed dependencies include credit calls1043/105A and the text
-pointer at40BE. Both structural guards and source-built
-unit checks now require the entire region unchanged.
-
-The travel observer includes9013, the native fractional radius retained by
-1C32. Earlier gameplay changes can leave a different fraction, so integer
-radius alone can differ by one pixel. Require the same00C0 fixed-point radial
-increment on every tick, including16-bit wrap, from each recorded initial
-fraction. This distinguishes inherited state from a change in travel speed.
+These source/emulator checks do not establish physical-board safety or replace
+interactive gameplay. See the retained versioned validation records for exact
+source/package identities and the scenarios actually exercised.

@@ -273,15 +273,15 @@ def structural(chips, manifest):
         if main[0x09b1:0x09b4] != bytes.fromhex("cd2023") or main[0x3257:0x3263] != bytes.fromhex("3a4e92a7c281343a0596a7c8"):
             raise ValueError("Zero-enemy orb allocation or wave-completion call changed")
         checks.append("Guaranteed orbs: regular waves, <=17 existing enemies including0, pending request blocks completion; native three-slot reservation retained; no new allocations")
-    challenge = manifest.get("features", {}).get("combat_challenge_v3")
+    challenge = manifest.get("features", {}).get("combat_challenge_v4")
     if challenge is not None:
         if challenge != {"entry_spacing_percent": 125, "movement_speed_percent": 150,
                          "announcement_frames": 120, "result_music_frames": 510,
                          "hit_costs_life": False, "native_actor_slots": 10, "native_bullet_slots": 8,
-                         "new_rom_or_ram_bytes": 0, "minimum_firing_radius": 76, "score_countdown": False, "planet_travel_restored": True}:
+                         "new_rom_or_ram_bytes": 0, "score_countdown": False, "planet_travel_restored": True, "enemy_fire": False, "static_bonus_breakdown": True}:
             raise ValueError("Unreviewed chance stage configuration")
-        if main[0xbaf:0xbb7] != bytes.fromhex("3eff320090c32a0c"):
-            raise ValueError("Challenge hit must restore player before native result entry")
+        if main[0xbaf:0xbb9] != bytes.fromhex("111a01ff3a7e91c3230c"):
+            raise ValueError("Static bonus100x breakdown helper changed")
         if main[0xbea:0xbf8] != bytes.fromhex("3aae91a77e280647cb3fcb3f80c9"):
             raise ValueError("Bonus-only125percent launch spacing changed")
         if main[0xc2a:0xc34] != bytes.fromhex("cd430e32ae913d326594"):
@@ -290,10 +290,10 @@ def structural(chips, manifest):
             raise ValueError("Native credit flash/text/borrowed constants must remain intact")
         if main[0x5c82:0x5c88] != bytes.fromhex("3ac809c34a5c") or main[0x9c8] != 0x35:
             raise ValueError("Borrowed sound command35 changed")
-        if main[0xc25:0xc2a] != bytes.fromhex("cdf80bc000") or main[0xbf8:0xc00] != bytes.fromhex("2105963a0196b6c9"):
-            raise ValueError("Challenge must wait for both entry and population")
-        if main[0x2bfc:0x2c0b] != bytes.fromhex("3aae91a73a1e9128023e4c47fd7e00"):
-            raise ValueError("Bonus-only firing radius changed")
+        if main[0xc1c:0xc23] != bytes.fromhex("cdf80bc0c32a0c") or main[0xbf8:0xc00] != bytes.fromhex("2105963a0196b6c9"):
+            raise ValueError("Challenge must finish all pending groups without collision processing")
+        if main[0x2bfc:0x2c08] != bytes.fromhex("3aae91a7c03a1e9147fd7e00"):
+            raise ValueError("Bonus enemy fire must be vetoed; regular radius unchanged")
         if main[0x4f11:0x4f16] != bytes.fromhex("c3bc0b0000") or main[0xe69:0xe6f] != bytes.fromhex("cd885ccd9e5d"):
             raise ValueError("Challenge motion hook or native travel music sequence changed")
         if main[0xb71:0xb9a] != bytes.fromhex("cd0438cd684bcdf23a3a0b960f0fe607c6205f1601ff3e96326594cdce5dcd861b3efb323b94c30b08"):
@@ -302,7 +302,7 @@ def structural(chips, manifest):
             raise ValueError("Native travel update or caption countdown changed")
         if main[0xc9b:0xca0] != bytes.fromhex("112003ffc9") or main[0xbb9:0xbbc] != bytes.fromhex("c3a00c") or main[0xbe7:0xbea] != bytes.fromhex("c30b08"):
             raise ValueError("Planet caption or post-travel banner state changed")
-        checks.append("Chance stage v3:125percent entry waits,150percent movement ticks; restored native planet travel then120-frame announcement; immediate native-value score awards; full510-frame score tune; ten actors/eight bullets; no new allocations")
+        checks.append("Chance stage v4:125percent entry waits,150percent movement ticks; restored native planet travel then120-frame announcement; static100x kill-count breakdown; no bonus enemy fire; immediate native-value score awards; full510-frame score tune; ten actors/eight bullets; no new allocations")
     # Reset0000 -> 04EA: B=0 iterates 256 bytes, 0F10..100F, then
     # SUB B3 / JP NZ,3785. This is Gyruss's native test, not Pac-Man's sums.
     if main[0x04ea:0x0519] != bytes.fromhex(manifest["native_startup_bytes"]):

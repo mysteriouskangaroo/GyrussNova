@@ -53,7 +53,7 @@ local function setup(c)
   c.phase="queue"
   mem:write_u8(0x917e,c.hits==40 and 0x99 or math.floor(c.hits/10)*16+c.hits%10)
   mem:write_u8(0x934e,c.hits==40 and 1 or 0)
-  call(0xd11)
+  call(0xd14)
  end
 end
 local function check(c)

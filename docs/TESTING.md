@@ -93,27 +93,42 @@ coordinate consumer. Every other observed actor/rule/score/output byte must
 match. Preserve both the raw-difference report and this read audit; do not
 silently discard unexplained state differences.
 
-## Combat challenge regression
+## Chance-stage regression
 
-Run `python tools/test_combat_challenge.py` and
-`python tools/test_combat_challenge_gameplay.py` in addition to firing,
-multi-wave and orb regressions. Require all four formations on a no-hit
-completion, actual bonus firing/travel, same-frame hit exit with no life debit,
-native earned-hit payout, cleared enemy shots and a following regular wave.
-See [combat challenge test fixtures and limits](COMBAT_CHALLENGES.md).
+Run `python tools/test_combat_challenge.py`,
+`python tools/test_chance_motion_score.py`,
+`python tools/test_combat_challenge_gameplay.py`,
+`python tools/test_chance_audio.py` and `python tools/test_chance_travel.py`,
+in addition to firing, multi-wave and orb regressions.
 
-For chance-stage v2, also run `python tools/test_chance_motion_score.py` and
-`python tools/test_chance_audio.py` after the three gameplay recordings.
-Require all 26 full-route/orientation traces at150% actual movement,82 native
-score-handler cases,120-frame announcement, committed points within five
-frames,510-frame music hold, no tally/player-shot sounds and a silent final
-100ms before advancement in recorded audio. Preserve screenshots of the
-plain announcement and static result total. An audible waveform and sound
-commands are scenario evidence, not subjective listening or physical-board
-validation. See [current chance-stage details](COMBAT_CHALLENGES.md).
+Require zero bonus enemy shots at difficulties1/5/8, actual player kills,
+four groups/40 targets, intact life/power-up/per-life state, static100 x
+kill-count and total, immediate unchanged awards, cleanup and regular play.
+The shared590E pass must remain: it also handles player-shot collisions.
+Compare26 complete route/orientation traces at150% movement and82 native
+award cases across both players. No countdown or tally/player gun sounds;
+keep510 result frames and the completed native tune/fade in captured PCM.
 
-For restored planet travel, run `python tools/test_chance_travel.py` as well.
-Require canonical/Nova approach tick and duration agreement, native planet
-name and erase commands, tune29, and120-frame plain banner afterward. Keep
-screenshots from each exact source-built package. The combat integration
-observer separately requires a complete approach before its bonus encounter.
+Native planet approach must match the source-built canonical game's timing,
+geometry, planet name/erase and travel music. Review screenshots from the
+exact candidate, including planet, plain120-frame banner and full static
+results. Bind source/archive/script/screenshot/audio identities and prove
+normal deployment preserves the tested member bytes. Use `tools/test_firepower_gameplay.py --resume-completed --reuse-challenge-observers`
+to reuse matching completed base scenarios from the observer-only bonus runs.
+Source, archive and both Lua scripts must match; all multi-wave, death, integrity,
+spread, pool and NMI assertions are still required. The report records provenance.
+These are emulator
+scenario checks, not subjective audio review or physical-board validation.
+See [chance-stage implementation](COMBAT_CHALLENGES.md).
+
+## Developer rack skip / selector
+
+`python tools/test_developer_controls.py` executes256 sequential native0DBA
+initializations in a declared RAM fixture, compares all computed selection
+indices and runs real boot/input with the actual developer helper. Check
+F1 edges, selector confirmation/cancel, skipped chance stages, boards25/49/73/97,
+256 and return to1, preserved score/lives/current player/per-life state,
+no reset/nested NMI and observed NMI deadline. Sound-queue cursors must be
+reset in isolated initialization fixtures because they do not run the native
+main-loop queue consumer. This reset is never done in shipping gameplay.
+See [controls and launcher options](DEVELOPER_CONTROLS.md).

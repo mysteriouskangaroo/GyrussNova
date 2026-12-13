@@ -1,6 +1,4 @@
--- Full real-input game with observers. "hit" moves one naturally launched
--- enemy shot onto the ship's collision orbit; "complete" removes enemy shots
--- at collision entry so all four native formations can finish. No ROM writes.
+-- Observer-only real-input bonus-stage regression; no RAM or ROM writes.
 local machine=manager.machine
 local cpu=machine.devices[":maincpu"]
 local mem=cpu.spaces["program"]
@@ -16,6 +14,7 @@ local errors={}
 local intro_sounds,result_sounds={},{}
 local clear_frame,music_frame=nil,nil
 local instant_checked=false
+local result_cells=nil
 local banner_frame=nil
 local travel_updates=0
 local planet_label=false
@@ -59,18 +58,6 @@ taps[#taps+1]=mem:install_write_tap(0x9330,0x93a0,"combat-native-shot",function(
  local shadow=0x9918+(a-0x9330)/4
  tracked[a]={shadow=shadow,radius=mem:read_u8(shadow),sampled=false}
 end)
-tap(0x590e,"combat-hit-fixture",function()
- if not playing()or mem:read_u8(0x91ae)==0 then return end
- if mode=="complete"then
-  for a=0x9330,0x93a0,16 do mem:write_u8(a,0);mem:write_u8(0x9918+(a-0x9330)/4,0)end
- elseif mode=="hit"and not seeded and moved>0 and mem:read_u8(0x9400)%2==1 then
-  for a,t in pairs(tracked)do if mem:read_u8(a)==255 then
-   mem:write_u8(t.shadow,40);mem:write_u8(t.shadow+3,mem:read_u8(0x9001))
-   seeded=true;break
-  end end
- end
-end)
-tap(0xbaf,"combat-hit-exit",function()if playing()then hits=hits+1 end end)
 tap(0xc2a,"combat-results",function()
  if not playing()then return end
  results=results+1;result_frame=frames
@@ -81,7 +68,7 @@ tap(0x38,"combat-immediate-score",function()
  if not before or not playing()then return end
  local caller=mem:read_u16(cpu.state["SP"].value)
  local de=cpu.state["DE"].value
- if caller<0xd11 or caller>=0xd42 or(de>>8)~=4 then return end
+ if caller<0xd14 or caller>=0xd42 or(de>>8)~=4 then return end
  local q=0x9500+mem:read_u8(0x9432)
  if mem:read_u8(q)<128 then fail("score queue overflow")end
  paid=paid+bcd_score(0x413d+3*(de&255))/100
@@ -112,19 +99,26 @@ emu.register_frame_done(function()
   local expected=before.earned>=0x40 and 10000 or bcd(before.earned)*100
   if(bcd_score(mem:read_u8(0x9662)==0 and 0x9663 or 0x9666)-before.score)%1000000~=expected then fail("score was not awarded immediately")end
   instant_checked=true
+  result_cells={}
+  for _,a in ipairs({0x8652,0x8632,0x85b2,0x8592})do result_cells[a]=mem:read_u8(a)end
+  if before.earned<0x40 then
+   if result_cells[0x8652]~=mem:read_u8(0x3362+(before.earned>>4))or result_cells[0x8632]~=mem:read_u8(0x3362+(before.earned&15))then fail("static earned-count display")end
+  end
  end
  for a,t in pairs(tracked)do
   if not t.sampled and mem:read_u8(a)==255 and mem:read_u8(t.shadow)<t.radius then moved=moved+1;t.sampled=true end
  end
+ if active_frame and not before then
+  for a=0x9330,0x93a0,16 do if mem:read_u8(a)~=0 then fail("enemy shot in bonus stage")end end
+ end
  if before and not completed and mem:read_u8(0x91ae)==0 then
   if mem:read_u8(0x9600)~=before.lives then fail("life debit in results")end
+  if result_cells then for a,v in pairs(result_cells)do if mem:read_u8(a)~=v then fail("result countdown/display changed")end end end
  end
  if frames%60==0 then
   local valid=#errors==0
   local intro_ok=false;for _,v in ipairs(intro_sounds)do if v==0x29 then intro_ok=true end end
-  local satisfied=completed and shots>0 and moved>0 and results>0 and clears>0 and intro_ok and instant_checked and banner_frame and active_frame-banner_frame>=120 and travel_updates>150 and planet_label and caption_erased
-  if mode=="hit"then satisfied=satisfied and seeded and hits>0 end
-  if mode=="complete"then satisfied=satisfied and groups>=4 and targets==groups*10 and hits==0 end
+  local satisfied=completed and shots==0 and groups==4 and targets==40 and before and bcd(before.earned)>0 and results>0 and clears>0 and intro_ok and instant_checked and banner_frame and active_frame-banner_frame>=120 and travel_updates>150 and planet_label and caption_erased
   local f=assert(io.open("challenge-observer.json","w"))
   f:write(string.format('{"passed":%s,"valid":%s,"mode":"%s","shots":%d,"moving_shots":%d,"formations":%d,"targets":%d,"hit_exits":%d,"results":%d,"challenge_clears":%d,"hit_fixture_applied":%s,"earned_hits":%d,"native_paid_hits":%d,"intro_frames":%d,"active_frames":%d,"errors":[',tostring(valid and satisfied),tostring(valid),mode,shots,moved,groups,targets,hits,results,clears,tostring(seeded),before and bcd(before.earned)or -1,paid,(active_frame or 0)-(start_frame or 0),(result_frame or 0)-(active_frame or 0)))
   for i,e in ipairs(errors)do if i>1 then f:write(',')end;f:write(string.format('%q',e))end

@@ -466,13 +466,11 @@ NOVA_TARGET_READY:
     ADD A,B
     CP D
     RET NC
-    ; Regular waves retain911E. Bonus routes need a reachable firing floor,
-    ; outside the player's collision orbit40, with36 radial units of travel.
+    ; Restore the native challenge veto: no bonus-stage enemy projectiles.
     LD A,($91AE)
     AND A
+    RET NZ
     LD A,($911E)
-    JR Z,NOVA_FIRE_RADIUS_READY
-    LD A,76
 NOVA_FIRE_RADIUS_READY:
     LD B,A
     LD A,(IY+0)
@@ -508,6 +506,7 @@ NOVA_SCAN_SLOT:
     ADD HL,DE
     DJNZ NOVA_SCAN_SLOT
     RET
+    DEFS $2C37-$,$00 ; Unreachable after slot-scan RET; native table stays fixed.
     ASSERT $ == $2C37
     DB $0E,$6E,$1E,$1A,$6A,$38,$06,$96,$03,$03,$00,$00,$46,$00,$00
     DB $0E,$6E,$1E,$1A,$6A,$38,$06,$96,$03,$03,$70,$01,$46,$00,$00

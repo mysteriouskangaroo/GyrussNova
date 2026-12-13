@@ -1,4 +1,4 @@
-"""Check actual source-built bonus initializer, firing and result/hit paths."""
+"""Check actual source-built bonus initializer, firing and static result paths."""
 import json
 import os
 from pathlib import Path
@@ -29,7 +29,7 @@ def main():
         if sha(archive.read_bytes())!=v['archive_sha256']:raise ValueError('Archive changed during test')
         write(target,{'passed':False,'runs':runs})
         if not result['passed']:raise ValueError('Challenge fixture assertions failed')
-    write(target,{'passed':True,'runs':runs,'limits':'Actual source-built Z80 with declared mapped-RAM fixtures. All six route sets, both orientations and regular/challenge delay flags; two-player selection, partial/perfect and hit cleanup. Does not establish natural encounter pacing or physical hardware safety.'})
+    write(target,{'passed':True,'runs':runs,'limits':'Actual source-built Z80 with declared mapped-RAM fixtures. All six route sets, both orientations and regular/challenge delay flags; two-player selection, partial/perfect immediate awards, stable result digits and bonus firing veto. Does not establish natural encounter pacing or physical hardware safety.'})
 
 
 if __name__=='__main__':main()

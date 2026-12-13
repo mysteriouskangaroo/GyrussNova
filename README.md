@@ -36,6 +36,8 @@ Run in PowerShell from this directory:
 # Optional original reference or interactive debugger:
 ./tools/Start-Mame.ps1 -Tree originals
 ./tools/Start-Mame.ps1 -Debugger
+# Jump to board49 after starting a game:
+./tools/Start-Mame.ps1 -Stage 49
 ```
 
 A normal variation build assembles all gameplay/graphics sources, verifies
@@ -46,6 +48,9 @@ at `build/deployment-backup/gyruss.pre-build.7z`. The source archive under
 `roms/` is immutable. Packaging retains all **22 files and three folders**, with
 sound and clone contents checked byte for byte. Shared parent changes may also
 affect clones; preserving them does not establish unchanged clone gameplay.
+
+The project launcher enables **F1** to skip a board and **Shift+F1** to select
+a board/loop. See [developer controls](docs/DEVELOPER_CONTROLS.md).
 
 Keys use standard MAME bindings: **5** coin, **1/2** start, arrows move,
 **Ctrl** fire, **Tab** settings, **Esc** exit. Interactive validation is still
