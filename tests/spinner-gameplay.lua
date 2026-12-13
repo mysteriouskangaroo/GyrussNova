@@ -54,7 +54,7 @@ readtap(0x23a0,"spinner-live-circle",function()
  if g<64 then fail("live circle spacing")end
 end)
 taps[#taps+1]=mem:install_write_tap(0x9000,0x9000,"spinner-live-death",function(a,d,m)
- if mem:read_u8(0x9669)~=0 and d==240 and mem:read_u8(a)==255 then deaths=deaths+1;expected_reset=true end
+ if mem:read_u8(0x9669)~=0 and d==240 and mem:read_u8(a)==255 and mem:read_u8(0x91ae)==0 then deaths=deaths+1;expected_reset=true end
 end)
 readtap(0x0914,"spinner-live-reset",function()
  if not nova or not expected_reset then return end
@@ -63,7 +63,7 @@ readtap(0x0914,"spinner-live-reset",function()
 end)
 taps[#taps+1]=mem:install_write_tap(0x9609,0x9609,"spinner-required-before-clear",function(a,d,m)
  if not nova or cpu.state["PC"].value~=0x0dcb or mem:read_u8(0x9669)==0 then return end
- -- Challenge handler0C30 clears91AE before its later stage advance. Use the
+ -- The challenge result handler clears91AE before its later stage advance. Use the
  -- native stage cycle instead: old wave2,6,... is a challenge, not a failure.
  local wave=(d-1)%256;if wave%4==2 then return end
  waves_checked=waves_checked+1

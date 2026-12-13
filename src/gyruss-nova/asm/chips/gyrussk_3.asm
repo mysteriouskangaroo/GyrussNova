@@ -321,7 +321,13 @@
     DB $01,$F0,$FF,$FE,$40,$30,$03,$01,$30,$00,$0F,$0F,$E6,$3E,$DF,$5E ; $4EE0
     DB $23,$56,$09,$46,$2B,$4E,$DD,$6E,$02,$FD,$66,$03,$19,$FD,$74,$03 ; $4EF0
     DB $DD,$75,$02,$DD,$6E,$03,$FD,$66,$00,$09,$FD,$74,$00,$DD,$75,$03 ; $4F00
-    DB $C9,$21,$92,$50,$18,$C5,$3A,$AE,$91,$A7,$20,$F5,$3A,$78,$94,$A7 ; $4F10
+    DB $C9 ; $4F10
+
+; Challenge-only1.5x route/position ticks. No extra bullet updates/fire calls.
+    JP $0BBC
+    DEFS 2,$00
+
+    DB $3A,$AE,$91,$A7,$20,$F5,$3A,$78,$94,$A7 ; $4F16
     DB $20,$05,$3A,$0B,$96,$18,$03,$3A,$77,$94,$87,$21,$B9,$37,$85,$6F ; $4F20
     DB $30,$01,$24,$5E,$23,$56,$EB,$DD,$7E,$01,$C6,$04,$01,$F0,$FF,$FE ; $4F30
     DB $40,$30,$03,$01,$30,$00,$0F,$0F,$E6,$3E,$DF,$5E,$23,$56,$09,$46 ; $4F40
@@ -539,7 +545,13 @@ ENEMY_ROUTE_POINTERS:
     DB $96,$A7,$20,$0B,$3A,$46,$94,$A7,$20,$05,$F1,$E1,$C9,$E5,$F5,$21 ; $5C4E
     DB $43,$95,$34,$7E,$CF,$F1,$77,$E1,$C9,$3A,$2C,$94,$D6,$08,$FE,$03 ; $5C5E
     DB $D0,$C3,$78,$5C,$3A,$69,$96,$A7,$20,$EF,$AF,$CD,$5B,$5C,$3A,$8B ; $5C6E
-    DB $09,$C3,$5B,$5C,$3A,$27,$0C,$C3,$4A,$5C,$3A,$1C,$12,$C3,$5B,$5C ; $5C7E
+    DB $09,$C3,$5B,$5C ; $5C7E
+
+; Preserve original sound command35 despite moving DEC(HL) at0C27.
+    LD A,($09C8)
+    JP $5C4A
+
+    DB $3A,$1C,$12,$C3,$5B,$5C ; $5C88
     DB $3A,$F5,$0D,$C3,$4A,$5C,$3A,$51,$0F,$C3,$4A,$5C,$3A,$F8,$00,$CD ; $5C8E
     DB $5B,$5C,$3A,$D4,$06,$C3,$3F,$5C,$3A,$79,$00,$C3,$4A,$5C,$3A,$36 ; $5C9E
     DB $01,$C3,$4A,$5C,$FD,$7E,$00,$FE,$60,$38,$21,$FE,$B0,$38,$0B,$3A ; $5CAE
@@ -603,7 +615,7 @@ PLAYER_ORIENTATION_GRAPHICS:
 ; 5FAF unused LD A,(nn), followed immediately by LD A,5A. Read an immutable
 ; low-ROM byte with the same13T instruction; address bytes balance full-ROM sum00.
 ; A and flags have no live use here. Never disable the native integrity checks.
-    DB $45,$96,$3A,$CE,$00,$3E,$5A,$32,$65,$94,$CD,$43,$0E,$CD,$F2,$3A ; $5FAD
+    DB $45,$96,$3A,$6F,$00,$3E,$5A,$32,$65,$94,$CD,$43,$0E,$CD,$F2,$3A ; $5FAD
     DB $C3,$0B,$08,$30,$31,$32,$33,$2E,$2F,$2C,$2D,$2A,$2B,$28,$29,$26 ; $5FBD
     DB $27,$24,$25,$22,$23,$20,$21,$26,$27,$24,$25,$2A,$2B,$28,$29,$2E ; $5FCD
     DB $2F,$2C,$2D,$30,$31,$32,$33,$2D,$2C,$2F,$2E,$29,$28,$2B,$2A,$25 ; $5FDD

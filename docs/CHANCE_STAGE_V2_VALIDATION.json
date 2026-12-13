@@ -1,0 +1,1332 @@
+{
+  "created_utc": "2026-12-13T09:31:56.226253+00:00",
+  "status": "passed",
+  "source_sha256": "3eb7413081a2e771ced9d7478e18b8d4f614ccd1ff9fc01c21a04ba13fdfe4f4",
+  "tools_sha256": "67891b7696c3f9cf89d60c5f57f26064ffc10236f8436ce214049dc3ca5f4654",
+  "feature": "combat_challenge_v2",
+  "actual_route_motion": {
+    "passed": true,
+    "traces": 26,
+    "matching_samples": 2434,
+    "speed_percent": 150,
+    "test_sha256": "90e47ec6260c3f355ff87e0635eff687c772ffc01760041740bacc5973ba9f24",
+    "evidence": "C:\\code\\GyrussNova\\build\\validation\\chance-stage-v2\\chance-motion-score.json"
+  },
+  "immediate_score_checks": 82,
+  "recorded_music": {
+    "passed": true,
+    "source_sha256": "3eb7413081a2e771ced9d7478e18b8d4f614ccd1ff9fc01c21a04ba13fdfe4f4",
+    "archive_sha256": "521988ed5d8d0f49634c949942573c664eca38cdc152c7173046aab90002feeb",
+    "script_sha256": "9367d9f41e3a5091a8514375de30ac7983be247e5ada236676dcbfa98f5ac2da",
+    "gameplay_report_sha256": "d23845d8cdca67d7528150f247d8dc4302407a356779f3d583e0f8191567ab11",
+    "runs": [
+      {
+        "mode": "observe",
+        "wave_file": "C:\\code\\GyrussNova\\src\\gyruss-nova\\build\\combat-challenge-gameplay-observe\\chance-audio.wav",
+        "wave_sha256": "4db68b766d9efea55550c1b96a5b11fa50c2ff229dbfe79c6d2eb0c6ed854cd3",
+        "duration_seconds": 247.48,
+        "mid_tune_rms": 2650.1637052422507,
+        "pre_exit_rms": 0.0,
+        "result_frames": 510
+      },
+      {
+        "mode": "complete",
+        "wave_file": "C:\\code\\GyrussNova\\src\\gyruss-nova\\build\\combat-challenge-gameplay-complete\\chance-audio.wav",
+        "wave_sha256": "f41c07e5089be0fc6eb33a4cd652bcd1ad0398438514a21bbb2922bc5aef18bd",
+        "duration_seconds": 247.48,
+        "mid_tune_rms": 2651.0389285146307,
+        "pre_exit_rms": 0.0,
+        "result_frames": 510
+      },
+      {
+        "mode": "hit",
+        "wave_file": "C:\\code\\GyrussNova\\src\\gyruss-nova\\build\\combat-challenge-gameplay-hit\\chance-audio.wav",
+        "wave_sha256": "39c24070a6ac47b5a5d1db2d70cd7b76219391773402d10ae270eeee1c2b8bee",
+        "duration_seconds": 247.48,
+        "mid_tune_rms": 2594.0335221165865,
+        "pre_exit_rms": 0.0,
+        "result_frames": 510
+      }
+    ],
+    "limits": "MAME16-bit PCM recordings. Audible midpoint and silent final100ms before advancement in three scenarios; not subjective listening or physical sound-board validation.",
+    "deployment_equivalence": {
+      "passed": true,
+      "tested_candidate": "C:\\code\\GyrussNova\\build\\validation\\chance-stage-v2\\gyruss-candidate.7z",
+      "tested_candidate_sha256": "521988ed5d8d0f49634c949942573c664eca38cdc152c7173046aab90002feeb",
+      "deployed_archive_sha256": "b1ddf6c7719a833501e861ad2c46c4e54e2ca814497e1a986555ce97816edf08",
+      "all_member_paths_and_bytes_identical": true,
+      "source_and_tools_identical": true,
+      "all_physical_chips_identical": true
+    }
+  },
+  "presentation_review": {
+    "passed": true,
+    "source_sha256": "3eb7413081a2e771ced9d7478e18b8d4f614ccd1ff9fc01c21a04ba13fdfe4f4",
+    "archive_sha256": "521988ed5d8d0f49634c949942573c664eca38cdc152c7173046aab90002feeb",
+    "observer_script_sha256": "4dd30814eb9f37e6d0bf8e679674b2d955fd4973937c6f461d34d870e65c257a",
+    "snapshots": {
+      "build\\chance-presentation-v2\\snap\\gyruss\\0000.png": "7984e31f93454844ae8b9e0b75dfc37b098fbdbe22a8286a41f1d41bdf08612d",
+      "build\\chance-presentation-v2\\snap\\gyruss\\0001.png": "a12d6a6c5c0aab30e3e3e3d134931f9177dff2654b5069706faefd25ab054baa",
+      "build\\chance-presentation-v2\\snap\\gyruss\\0002.png": "f034a0cde008bbd6dc17d7450a74d27b660fc294cfa3650c3b14637f2d9be816",
+      "build\\chance-presentation-v2\\snap\\gyruss\\0003.png": "98183a5210c9e4175f2071bb3be5c6bf4d30d989eb757c35b679e8d70890cc26",
+      "build\\chance-presentation-v2\\snap\\gyruss\\0004.png": "309ea7cb38859ceecdd5846f9d2e11920ab98729f89948b309c4e59ff76d1a92",
+      "build\\chance-presentation-v2\\snap\\gyruss\\0005.png": "fa4a48ace7051e2c437085b2f5bb67fe0d9c7f10d268e0507dbcba11c20295ed",
+      "build\\chance-presentation-v2\\snap\\gyruss\\0006.png": "084c1631da85820c3abda4ae0de53afc98e85cf7ac810c905385112dc9ff24b9",
+      "build\\chance-presentation-v2\\snap\\gyruss\\0007.png": "b4a499085a556b74e03f35e763b2683edb54981e7cde9d4f1a62d5f442ff4f81",
+      "build\\chance-presentation-v2\\snap\\gyruss\\0008.png": "c629fbf3c81cc390b1816e87fed6fa1e75bf30275099ba996c3117375a56e296"
+    },
+    "event_log_sha256": "36c7a79f79c2b9da1dd1d69bb281ee0d93cc6727c96632f33d59042a375b63a5",
+    "reviewed": {
+      "0002.png": "Plain CHANCE STAGE text on starfield, no planet montage.",
+      "0004.png": "Result says100 x17=1700PTS; score11850 before queued awards display.",
+      "0005.png": "Same static1700PTS result, scoreboard13550 after immediate award.",
+      "0006.png": "Result total remains static while tune plays."
+    },
+    "limits": "Visual review of one real-input first chance stage. Motion and scoring separately validated by execution tests; not exhaustive interactive play.",
+    "deployment_equivalence": {
+      "passed": true,
+      "tested_candidate": "C:\\code\\GyrussNova\\build\\validation\\chance-stage-v2\\gyruss-candidate.7z",
+      "tested_candidate_sha256": "521988ed5d8d0f49634c949942573c664eca38cdc152c7173046aab90002feeb",
+      "deployed_archive_sha256": "b1ddf6c7719a833501e861ad2c46c4e54e2ca814497e1a986555ce97816edf08",
+      "all_member_paths_and_bytes_identical": true,
+      "source_and_tools_identical": true,
+      "all_physical_chips_identical": true
+    }
+  },
+  "challenge_helpers": {
+    "passed": true,
+    "runs": {
+      "originals": {
+        "source_sha256": "b7eba1cad84a4364b11bc030721d2e0a50ad4b15eed3e4e1548123f0a10f5a9c",
+        "archive_sha256": "71fafa1c555e05c98ee2315898909d4f57562c32413b5a1d21ed5267eeec12c6",
+        "script_sha256": "20dca3f1ff764582c53af012d06c10848763b7c814f014dd8571966b2d3656c0",
+        "scenario": {
+          "passed": true,
+          "cases": 994,
+          "entry_checks": 960,
+          "hit_checks": 0,
+          "result_checks": 10,
+          "challenge_shots": 0,
+          "errors": []
+        }
+      },
+      "gyruss-nova": {
+        "source_sha256": "3eb7413081a2e771ced9d7478e18b8d4f614ccd1ff9fc01c21a04ba13fdfe4f4",
+        "archive_sha256": "521988ed5d8d0f49634c949942573c664eca38cdc152c7173046aab90002feeb",
+        "script_sha256": "20dca3f1ff764582c53af012d06c10848763b7c814f014dd8571966b2d3656c0",
+        "scenario": {
+          "passed": true,
+          "cases": 1013,
+          "entry_checks": 960,
+          "hit_checks": 10,
+          "result_checks": 10,
+          "challenge_shots": 9,
+          "errors": []
+        }
+      }
+    },
+    "limits": "Actual source-built Z80 with declared mapped-RAM fixtures. All six route sets, both orientations and regular/challenge delay flags; two-player selection, partial/perfect and hit cleanup. Does not establish natural encounter pacing or physical hardware safety.",
+    "deployment_equivalence": {
+      "passed": true,
+      "tested_candidate": "C:\\code\\GyrussNova\\build\\validation\\chance-stage-v2\\gyruss-candidate.7z",
+      "tested_candidate_sha256": "521988ed5d8d0f49634c949942573c664eca38cdc152c7173046aab90002feeb",
+      "deployed_archive_sha256": "b1ddf6c7719a833501e861ad2c46c4e54e2ca814497e1a986555ce97816edf08",
+      "all_member_paths_and_bytes_identical": true,
+      "source_and_tools_identical": true,
+      "all_physical_chips_identical": true
+    }
+  },
+  "challenge_gameplay": {
+    "passed": true,
+    "runs": [
+      {
+        "passed": true,
+        "mode": "observe",
+        "source_sha256": "3eb7413081a2e771ced9d7478e18b8d4f614ccd1ff9fc01c21a04ba13fdfe4f4",
+        "archive_sha256": "521988ed5d8d0f49634c949942573c664eca38cdc152c7173046aab90002feeb",
+        "script_sha256": "afcc9f4f8931fe246115379d9ee8b93003d7b61366abab501eeb5097a8fe6cb6",
+        "gameplay_script_sha256": "3a7dae5f9b37ec251c99cc531c269f108d3aacec865fb87527d2e563f230dafa",
+        "scenario": {
+          "passed": true,
+          "difficulty": 1,
+          "frames": 15000,
+          "wave_clears": 5,
+          "stages": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "challenge_seen": true,
+          "round_check_returns": 4,
+          "unexpected_resets": 0,
+          "player_deaths": 1,
+          "shots": 97,
+          "max_active_bullets": 8,
+          "invalid_speeds": 0,
+          "nmi_count": 14862,
+          "max_nmi_us": 16001.953,
+          "nested_nmi_entries": 0,
+          "lives_dip": 255,
+          "aim_lane_counts": [
+            18,
+            53,
+            26
+          ],
+          "invalid_aim_targets": 0,
+          "max_play_nmi_us": 15585.612,
+          "max_dense_nmi_us": 13985.352,
+          "dense_nmi_count": 352
+        },
+        "challenge": {
+          "passed": true,
+          "valid": true,
+          "mode": "observe",
+          "shots": 4,
+          "moving_shots": 4,
+          "formations": 4,
+          "targets": 40,
+          "hit_exits": 0,
+          "results": 1,
+          "challenge_clears": 1,
+          "hit_fixture_applied": false,
+          "earned_hits": 17,
+          "native_paid_hits": 17,
+          "intro_frames": 121,
+          "active_frames": 1143,
+          "errors": [],
+          "result_frame": 9087,
+          "clear_frame": 9597,
+          "music_frame": 9089,
+          "result_music_frames": 510,
+          "intro_sounds": [
+            5,
+            40
+          ],
+          "result_sounds": [
+            130,
+            20,
+            42
+          ]
+        }
+      },
+      {
+        "passed": true,
+        "mode": "complete",
+        "source_sha256": "3eb7413081a2e771ced9d7478e18b8d4f614ccd1ff9fc01c21a04ba13fdfe4f4",
+        "archive_sha256": "521988ed5d8d0f49634c949942573c664eca38cdc152c7173046aab90002feeb",
+        "script_sha256": "afcc9f4f8931fe246115379d9ee8b93003d7b61366abab501eeb5097a8fe6cb6",
+        "gameplay_script_sha256": "3a7dae5f9b37ec251c99cc531c269f108d3aacec865fb87527d2e563f230dafa",
+        "scenario": {
+          "passed": true,
+          "difficulty": 1,
+          "frames": 15000,
+          "wave_clears": 5,
+          "stages": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "challenge_seen": true,
+          "round_check_returns": 4,
+          "unexpected_resets": 0,
+          "player_deaths": 2,
+          "shots": 95,
+          "max_active_bullets": 8,
+          "invalid_speeds": 0,
+          "nmi_count": 14862,
+          "max_nmi_us": 16001.953,
+          "nested_nmi_entries": 0,
+          "lives_dip": 255,
+          "aim_lane_counts": [
+            17,
+            52,
+            26
+          ],
+          "invalid_aim_targets": 0,
+          "max_play_nmi_us": 15585.612,
+          "max_dense_nmi_us": 13985.352,
+          "dense_nmi_count": 426
+        },
+        "challenge": {
+          "passed": true,
+          "valid": true,
+          "mode": "complete",
+          "shots": 4,
+          "moving_shots": 1,
+          "formations": 4,
+          "targets": 40,
+          "hit_exits": 0,
+          "results": 1,
+          "challenge_clears": 1,
+          "hit_fixture_applied": false,
+          "earned_hits": 17,
+          "native_paid_hits": 17,
+          "intro_frames": 121,
+          "active_frames": 1143,
+          "errors": [],
+          "result_frame": 9087,
+          "clear_frame": 9597,
+          "music_frame": 9089,
+          "result_music_frames": 510,
+          "intro_sounds": [
+            5,
+            40
+          ],
+          "result_sounds": [
+            130,
+            20,
+            42
+          ]
+        }
+      },
+      {
+        "passed": true,
+        "mode": "hit",
+        "source_sha256": "3eb7413081a2e771ced9d7478e18b8d4f614ccd1ff9fc01c21a04ba13fdfe4f4",
+        "archive_sha256": "521988ed5d8d0f49634c949942573c664eca38cdc152c7173046aab90002feeb",
+        "script_sha256": "afcc9f4f8931fe246115379d9ee8b93003d7b61366abab501eeb5097a8fe6cb6",
+        "gameplay_script_sha256": "3a7dae5f9b37ec251c99cc531c269f108d3aacec865fb87527d2e563f230dafa",
+        "scenario": {
+          "passed": true,
+          "difficulty": 1,
+          "frames": 15000,
+          "wave_clears": 4,
+          "stages": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "challenge_seen": true,
+          "round_check_returns": 3,
+          "unexpected_resets": 0,
+          "player_deaths": 2,
+          "shots": 101,
+          "max_active_bullets": 8,
+          "invalid_speeds": 0,
+          "nmi_count": 14862,
+          "max_nmi_us": 16001.953,
+          "nested_nmi_entries": 0,
+          "lives_dip": 255,
+          "aim_lane_counts": [
+            18,
+            55,
+            28
+          ],
+          "invalid_aim_targets": 0,
+          "max_play_nmi_us": 15486.979,
+          "max_dense_nmi_us": 14034.18,
+          "dense_nmi_count": 434
+        },
+        "challenge": {
+          "passed": true,
+          "valid": true,
+          "mode": "hit",
+          "shots": 1,
+          "moving_shots": 1,
+          "formations": 2,
+          "targets": 20,
+          "hit_exits": 1,
+          "results": 1,
+          "challenge_clears": 1,
+          "hit_fixture_applied": true,
+          "earned_hits": 8,
+          "native_paid_hits": 8,
+          "intro_frames": 121,
+          "active_frames": 420,
+          "errors": [],
+          "result_frame": 8364,
+          "clear_frame": 8874,
+          "music_frame": 8366,
+          "result_music_frames": 510,
+          "intro_sounds": [
+            5,
+            40
+          ],
+          "result_sounds": [
+            130,
+            20,
+            42
+          ]
+        }
+      }
+    ],
+    "limits": "Observe mode uses only real inputs. Hit mode moves one naturally launched enemy shot onto the native collision orbit. Complete mode removes enemy shots at collision entry; it verifies all four formation releases and native result payout without a hit. Fixtures alter mapped RAM only; shipping ROM has no Lua dependency. All runs also require the multi-wave/death/integrity/NMI assertions.",
+    "deployment_equivalence": {
+      "passed": true,
+      "tested_candidate": "C:\\code\\GyrussNova\\build\\validation\\chance-stage-v2\\gyruss-candidate.7z",
+      "tested_candidate_sha256": "521988ed5d8d0f49634c949942573c664eca38cdc152c7173046aab90002feeb",
+      "deployed_archive_sha256": "b1ddf6c7719a833501e861ad2c46c4e54e2ca814497e1a986555ce97816edf08",
+      "all_member_paths_and_bytes_identical": true,
+      "source_and_tools_identical": true,
+      "all_physical_chips_identical": true
+    }
+  },
+  "challenge_rules": {
+    "entry_spacing_percent": 125,
+    "movement_speed_percent": 150,
+    "announcement_frames": 120,
+    "score_countdown": false,
+    "result_music_frames": 510,
+    "jingle_tempo": "native; unchanged sound chips",
+    "hit_costs_life": false,
+    "targets_on_no_hit": 40,
+    "minimum_firing_radius": 76,
+    "sound_rom_chips_changed": false
+  },
+  "guaranteed_orb_helpers": {
+    "passed": true,
+    "runs": {
+      "originals": {
+        "source_sha256": "b7eba1cad84a4364b11bc030721d2e0a50ad4b15eed3e4e1548123f0a10f5a9c",
+        "archive_sha256": "71fafa1c555e05c98ee2315898909d4f57562c32413b5a1d21ed5267eeec12c6",
+        "script_sha256": "f58d5fe7e9adff557664e4d8376eaa34a2b50c13b1ab2a048ec28e95d14b9de1",
+        "scenario": {
+          "passed": true,
+          "cases": 3735,
+          "requests": 10,
+          "allocated_groups": 2,
+          "busy_slot_checks": 0,
+          "errors": []
+        }
+      },
+      "gyruss-nova": {
+        "source_sha256": "3eb7413081a2e771ced9d7478e18b8d4f614ccd1ff9fc01c21a04ba13fdfe4f4",
+        "archive_sha256": "521988ed5d8d0f49634c949942573c664eca38cdc152c7173046aab90002feeb",
+        "script_sha256": "f58d5fe7e9adff557664e4d8376eaa34a2b50c13b1ab2a048ec28e95d14b9de1",
+        "scenario": {
+          "passed": true,
+          "cases": 3735,
+          "requests": 2603,
+          "allocated_groups": 31,
+          "busy_slot_checks": 1,
+          "errors": []
+        }
+      }
+    },
+    "limits": "Actual packaged Z80 helpers with test-only mapped-RAM fixtures; population0/1/2/3/17/18/36, every128 frame phase, repeated deaths, entry/group/challenge gates, busy-slot retry, pending clear prevention and completion after group.",
+    "deployment_equivalence": {
+      "passed": true,
+      "tested_candidate": "C:\\code\\GyrussNova\\build\\validation\\chance-stage-v2\\gyruss-candidate.7z",
+      "tested_candidate_sha256": "521988ed5d8d0f49634c949942573c664eca38cdc152c7173046aab90002feeb",
+      "deployed_archive_sha256": "b1ddf6c7719a833501e861ad2c46c4e54e2ca814497e1a986555ce97816edf08",
+      "all_member_paths_and_bytes_identical": true,
+      "source_and_tools_identical": true,
+      "all_physical_chips_identical": true
+    }
+  },
+  "rapid_clear_gameplay": {
+    "passed": true,
+    "runs": [
+      {
+        "passed": true,
+        "source_sha256": "3eb7413081a2e771ced9d7478e18b8d4f614ccd1ff9fc01c21a04ba13fdfe4f4",
+        "archive_sha256": "521988ed5d8d0f49634c949942573c664eca38cdc152c7173046aab90002feeb",
+        "script_sha256": "64b402b7ec946bac8a65e1a9a09621c8441fcf4b2670f54c9ffe36dd98604f4d",
+        "gameplay_script_sha256": "3a7dae5f9b37ec251c99cc531c269f108d3aacec865fb87527d2e563f230dafa",
+        "scenario": {
+          "passed": true,
+          "difficulty": 1,
+          "frames": 15000,
+          "wave_clears": 5,
+          "stages": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "challenge_seen": true,
+          "round_check_returns": 4,
+          "unexpected_resets": 0,
+          "player_deaths": 3,
+          "shots": 85,
+          "max_active_bullets": 8,
+          "invalid_speeds": 0,
+          "nmi_count": 14862,
+          "max_nmi_us": 16001.953,
+          "nested_nmi_entries": 0,
+          "lives_dip": 255,
+          "aim_lane_counts": [
+            11,
+            53,
+            21
+          ],
+          "invalid_aim_targets": 0,
+          "max_play_nmi_us": 15477.539,
+          "max_dense_nmi_us": 14927.083,
+          "dense_nmi_count": 725
+        },
+        "rapid_clear_observations": {
+          "valid": true,
+          "completed_seeded_waves": 1,
+          "fixtures": [
+            {
+              "wave": 0,
+              "remaining_enemies": 0,
+              "seed_frame": 1931,
+              "orb_groups": 2,
+              "completed": true
+            }
+          ],
+          "errors": []
+        },
+        "limits": "Declared mapped-RAM actor-removal fixtures for0/1/2 remaining enemies in actual native gameplay; separate ordinary-input scenarios verify natural play. No ROM writes or shipping Lua dependency."
+      },
+      {
+        "passed": true,
+        "source_sha256": "3eb7413081a2e771ced9d7478e18b8d4f614ccd1ff9fc01c21a04ba13fdfe4f4",
+        "archive_sha256": "521988ed5d8d0f49634c949942573c664eca38cdc152c7173046aab90002feeb",
+        "script_sha256": "64b402b7ec946bac8a65e1a9a09621c8441fcf4b2670f54c9ffe36dd98604f4d",
+        "gameplay_script_sha256": "3a7dae5f9b37ec251c99cc531c269f108d3aacec865fb87527d2e563f230dafa",
+        "scenario": {
+          "passed": true,
+          "difficulty": 1,
+          "frames": 15000,
+          "wave_clears": 5,
+          "stages": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "challenge_seen": true,
+          "round_check_returns": 4,
+          "unexpected_resets": 0,
+          "player_deaths": 1,
+          "shots": 79,
+          "max_active_bullets": 8,
+          "invalid_speeds": 0,
+          "nmi_count": 14862,
+          "max_nmi_us": 16001.953,
+          "nested_nmi_entries": 0,
+          "lives_dip": 255,
+          "aim_lane_counts": [
+            13,
+            50,
+            16
+          ],
+          "invalid_aim_targets": 0,
+          "max_play_nmi_us": 15369.792,
+          "max_dense_nmi_us": 13880.534,
+          "dense_nmi_count": 352
+        },
+        "rapid_clear_observations": {
+          "valid": true,
+          "completed_seeded_waves": 1,
+          "fixtures": [
+            {
+              "wave": 0,
+              "remaining_enemies": 1,
+              "seed_frame": 1931,
+              "orb_groups": 2,
+              "completed": true
+            }
+          ],
+          "errors": []
+        },
+        "limits": "Declared mapped-RAM actor-removal fixtures for0/1/2 remaining enemies in actual native gameplay; separate ordinary-input scenarios verify natural play. No ROM writes or shipping Lua dependency."
+      },
+      {
+        "passed": true,
+        "source_sha256": "3eb7413081a2e771ced9d7478e18b8d4f614ccd1ff9fc01c21a04ba13fdfe4f4",
+        "archive_sha256": "521988ed5d8d0f49634c949942573c664eca38cdc152c7173046aab90002feeb",
+        "script_sha256": "64b402b7ec946bac8a65e1a9a09621c8441fcf4b2670f54c9ffe36dd98604f4d",
+        "gameplay_script_sha256": "3a7dae5f9b37ec251c99cc531c269f108d3aacec865fb87527d2e563f230dafa",
+        "scenario": {
+          "passed": true,
+          "difficulty": 1,
+          "frames": 15000,
+          "wave_clears": 5,
+          "stages": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "challenge_seen": true,
+          "round_check_returns": 4,
+          "unexpected_resets": 0,
+          "player_deaths": 5,
+          "shots": 71,
+          "max_active_bullets": 8,
+          "invalid_speeds": 0,
+          "nmi_count": 14862,
+          "max_nmi_us": 16001.953,
+          "nested_nmi_entries": 0,
+          "lives_dip": 255,
+          "aim_lane_counts": [
+            10,
+            45,
+            16
+          ],
+          "invalid_aim_targets": 0,
+          "max_play_nmi_us": 15576.823,
+          "max_dense_nmi_us": 13950.846,
+          "dense_nmi_count": 956
+        },
+        "rapid_clear_observations": {
+          "valid": true,
+          "completed_seeded_waves": 1,
+          "fixtures": [
+            {
+              "wave": 0,
+              "remaining_enemies": 2,
+              "seed_frame": 1931,
+              "orb_groups": 2,
+              "completed": true
+            }
+          ],
+          "errors": []
+        },
+        "limits": "Declared mapped-RAM actor-removal fixtures for0/1/2 remaining enemies in actual native gameplay; separate ordinary-input scenarios verify natural play. No ROM writes or shipping Lua dependency."
+      }
+    ],
+    "limits": "Three separate declared actor-removal integration fixtures, plus ordinary-input gameplay in other reports. Challenge stages retain native behavior.",
+    "deployment_equivalence": {
+      "passed": true,
+      "tested_candidate": "C:\\code\\GyrussNova\\build\\validation\\chance-stage-v2\\gyruss-candidate.7z",
+      "tested_candidate_sha256": "521988ed5d8d0f49634c949942573c664eca38cdc152c7173046aab90002feeb",
+      "deployed_archive_sha256": "b1ddf6c7719a833501e861ad2c46c4e54e2ca814497e1a986555ce97816edf08",
+      "all_member_paths_and_bytes_identical": true,
+      "source_and_tools_identical": true,
+      "all_physical_chips_identical": true
+    }
+  },
+  "opening_groups": 2,
+  "minimum_spinner_gap_units": 64,
+  "spinner_circles": {
+    "passed": true,
+    "runs": {
+      "originals": {
+        "source_sha256": "b7eba1cad84a4364b11bc030721d2e0a50ad4b15eed3e4e1548123f0a10f5a9c",
+        "archive_sha256": "71fafa1c555e05c98ee2315898909d4f57562c32413b5a1d21ed5267eeec12c6",
+        "script_sha256": "d54133bc713aebbae0a1996cd765f1b812770d2cf162d02808b6b69494c43d8f",
+        "scenario": {
+          "passed": true,
+          "cases": 96,
+          "circle_samples": 0,
+          "minimum_gap_units": 256,
+          "distinct_layouts": 0,
+          "distinct_first_angles": 0,
+          "maximum_batch_cycles": 122732,
+          "errors": []
+        }
+      },
+      "gyruss-nova": {
+        "source_sha256": "3eb7413081a2e771ced9d7478e18b8d4f614ccd1ff9fc01c21a04ba13fdfe4f4",
+        "archive_sha256": "521988ed5d8d0f49634c949942573c664eca38cdc152c7173046aab90002feeb",
+        "script_sha256": "d54133bc713aebbae0a1996cd765f1b812770d2cf162d02808b6b69494c43d8f",
+        "scenario": {
+          "passed": true,
+          "cases": 96,
+          "circle_samples": 3296,
+          "minimum_gap_units": 68,
+          "distinct_layouts": 32,
+          "distinct_first_angles": 32,
+          "maximum_batch_cycles": 123114,
+          "errors": []
+        }
+      }
+    },
+    "native_renderer_geometry": {
+      "passed": true,
+      "radius_parameters": [
+        33,
+        191
+      ],
+      "minimum_angle_gap": 64,
+      "minimum_axis_separation_pixels": 17,
+      "sprite_bounds_pixels": [
+        16,
+        16
+      ],
+      "pairs_checked": 2645760
+    },
+    "limits": "Source-built packaged code with mapped-RAM fixtures and exhaustive native-table bounding boxes. Real-input transitions and interrupt timing require separate gameplay evidence.",
+    "deployment_equivalence": {
+      "passed": true,
+      "tested_candidate": "C:\\code\\GyrussNova\\build\\validation\\chance-stage-v2\\gyruss-candidate.7z",
+      "tested_candidate_sha256": "521988ed5d8d0f49634c949942573c664eca38cdc152c7173046aab90002feeb",
+      "deployed_archive_sha256": "b1ddf6c7719a833501e861ad2c46c4e54e2ca814497e1a986555ce97816edf08",
+      "all_member_paths_and_bytes_identical": true,
+      "source_and_tools_identical": true,
+      "all_physical_chips_identical": true
+    }
+  },
+  "spinner_gameplay": {
+    "passed": true,
+    "runs": [
+      {
+        "passed": true,
+        "source_sha256": "3eb7413081a2e771ced9d7478e18b8d4f614ccd1ff9fc01c21a04ba13fdfe4f4",
+        "archive_sha256": "521988ed5d8d0f49634c949942573c664eca38cdc152c7173046aab90002feeb",
+        "script_sha256": "4275db3eabad51a52d792389dde6a18cefd814d58fd3845f3b3086bf6f119dc7",
+        "gameplay_script_sha256": "3a7dae5f9b37ec251c99cc531c269f108d3aacec865fb87527d2e563f230dafa",
+        "gameplay": {
+          "passed": true,
+          "difficulty": 1,
+          "frames": 15000,
+          "wave_clears": 5,
+          "stages": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "challenge_seen": true,
+          "round_check_returns": 4,
+          "unexpected_resets": 0,
+          "player_deaths": 1,
+          "shots": 97,
+          "max_active_bullets": 8,
+          "invalid_speeds": 0,
+          "nmi_count": 14862,
+          "max_nmi_us": 16001.953,
+          "nested_nmi_entries": 0,
+          "lives_dip": 255,
+          "aim_lane_counts": [
+            18,
+            53,
+            26
+          ],
+          "invalid_aim_targets": 0,
+          "max_play_nmi_us": 15585.612,
+          "max_dense_nmi_us": 13985.352,
+          "dense_nmi_count": 352
+        },
+        "spinner_observations": {
+          "valid": true,
+          "seed_requested": false,
+          "seed_applied": false,
+          "groups": 5,
+          "opening_groups": 3,
+          "random_groups": 2,
+          "circle_samples": 206,
+          "minimum_gap_units": 71,
+          "deaths": 1,
+          "death_reset_checks": 1,
+          "errors": [],
+          "regular_waves_checked": 4,
+          "waves_missing_orbs": 0
+        },
+        "fixture": "Real inputs and native DIP only; observer never writes game memory"
+      },
+      {
+        "passed": true,
+        "source_sha256": "3eb7413081a2e771ced9d7478e18b8d4f614ccd1ff9fc01c21a04ba13fdfe4f4",
+        "archive_sha256": "521988ed5d8d0f49634c949942573c664eca38cdc152c7173046aab90002feeb",
+        "script_sha256": "4275db3eabad51a52d792389dde6a18cefd814d58fd3845f3b3086bf6f119dc7",
+        "gameplay_script_sha256": "3a7dae5f9b37ec251c99cc531c269f108d3aacec865fb87527d2e563f230dafa",
+        "gameplay": {
+          "passed": true,
+          "difficulty": 1,
+          "frames": 15000,
+          "wave_clears": 7,
+          "stages": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "challenge_seen": true,
+          "round_check_returns": 4,
+          "unexpected_resets": 0,
+          "player_deaths": 1,
+          "shots": 93,
+          "max_active_bullets": 8,
+          "invalid_speeds": 0,
+          "nmi_count": 14862,
+          "max_nmi_us": 16001.953,
+          "nested_nmi_entries": 0,
+          "lives_dip": 255,
+          "aim_lane_counts": [
+            18,
+            51,
+            24
+          ],
+          "invalid_aim_targets": 0,
+          "max_play_nmi_us": 15518.88,
+          "max_dense_nmi_us": 14035.482,
+          "dense_nmi_count": 396
+        },
+        "spinner_observations": {
+          "valid": true,
+          "seed_requested": true,
+          "seed_applied": true,
+          "groups": 6,
+          "opening_groups": 2,
+          "random_groups": 4,
+          "circle_samples": 412,
+          "minimum_gap_units": 67,
+          "deaths": 1,
+          "death_reset_checks": 1,
+          "errors": [],
+          "regular_waves_checked": 5,
+          "waves_missing_orbs": 0
+        },
+        "fixture": "One write900F=2 immediately before first real spinner group"
+      }
+    ],
+    "limits": "Ordinary real-input life-reset evidence plus an explicitly seeded later-group integration/timing scenario. Emulator observations are not exhaustive physical-board validation.",
+    "deployment_equivalence": {
+      "passed": true,
+      "tested_candidate": "C:\\code\\GyrussNova\\build\\validation\\chance-stage-v2\\gyruss-candidate.7z",
+      "tested_candidate_sha256": "521988ed5d8d0f49634c949942573c664eca38cdc152c7173046aab90002feeb",
+      "deployed_archive_sha256": "b1ddf6c7719a833501e861ad2c46c4e54e2ca814497e1a986555ce97816edf08",
+      "all_member_paths_and_bytes_identical": true,
+      "source_and_tools_identical": true,
+      "all_physical_chips_identical": true
+    }
+  },
+  "canonical_reconstruction_preserves_source_built_bytes": true,
+  "phase_lane_offsets": [
+    -21,
+    0,
+    21,
+    0
+  ],
+  "angle_units_per_turn": 256,
+  "unit_tests_passed": 26,
+  "isolated_firing": {
+    "passed": true,
+    "runs": {
+      "originals": {
+        "source_sha256": "b7eba1cad84a4364b11bc030721d2e0a50ad4b15eed3e4e1548123f0a10f5a9c",
+        "archive_sha256": "71fafa1c555e05c98ee2315898909d4f57562c32413b5a1d21ed5267eeec12c6",
+        "script_sha256": "9e107f4460fe5d957a6fe8e12cf06374c6708cbe5891e2fe8bbae530dff357d4",
+        "scenario": {
+          "passed": true,
+          "cases": 9011,
+          "nova": false,
+          "max_helper_cycles": 4071,
+          "cycle_measurement_available": true,
+          "distinct_speeds": 5,
+          "launches_per_dip": [
+            64,
+            64,
+            64,
+            64,
+            64,
+            64,
+            64,
+            64
+          ],
+          "errors": [],
+          "spread_lane_cases": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "gyruss-nova": {
+        "source_sha256": "3eb7413081a2e771ced9d7478e18b8d4f614ccd1ff9fc01c21a04ba13fdfe4f4",
+        "archive_sha256": "521988ed5d8d0f49634c949942573c664eca38cdc152c7173046aab90002feeb",
+        "script_sha256": "9e107f4460fe5d957a6fe8e12cf06374c6708cbe5891e2fe8bbae530dff357d4",
+        "scenario": {
+          "passed": true,
+          "cases": 9251,
+          "nova": true,
+          "max_helper_cycles": 5456,
+          "cycle_measurement_available": true,
+          "distinct_speeds": 100,
+          "launches_per_dip": [
+            80,
+            80,
+            80,
+            80,
+            80,
+            80,
+            80,
+            80
+          ],
+          "errors": [],
+          "spread_lane_cases": [
+            60,
+            120,
+            60
+          ]
+        }
+      }
+    },
+    "limits": "Isolated Z80 calls with test-only mapped-RAM fixtures.25percent means eligible opportunities; actual fire is capped by native gates and slots. Full gameplay and NMI timing require separate tests.",
+    "deployment_equivalence": {
+      "passed": true,
+      "tested_candidate": "C:\\code\\GyrussNova\\build\\validation\\chance-stage-v2\\gyruss-candidate.7z",
+      "tested_candidate_sha256": "521988ed5d8d0f49634c949942573c664eca38cdc152c7173046aab90002feeb",
+      "deployed_archive_sha256": "b1ddf6c7719a833501e861ad2c46c4e54e2ca814497e1a986555ce97816edf08",
+      "all_member_paths_and_bytes_identical": true,
+      "source_and_tools_identical": true,
+      "all_physical_chips_identical": true
+    }
+  },
+  "real_input_gameplay": {
+    "passed": true,
+    "runs": [
+      {
+        "tree": "originals",
+        "source_sha256": "b7eba1cad84a4364b11bc030721d2e0a50ad4b15eed3e4e1548123f0a10f5a9c",
+        "archive_sha256": "71fafa1c555e05c98ee2315898909d4f57562c32413b5a1d21ed5267eeec12c6",
+        "script_sha256": "3a7dae5f9b37ec251c99cc531c269f108d3aacec865fb87527d2e563f230dafa",
+        "scenario": {
+          "passed": true,
+          "difficulty": 5,
+          "frames": 15000,
+          "wave_clears": 4,
+          "stages": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "challenge_seen": true,
+          "round_check_returns": 3,
+          "unexpected_resets": 0,
+          "player_deaths": 9,
+          "shots": 119,
+          "max_active_bullets": 8,
+          "invalid_speeds": 0,
+          "nmi_count": 14862,
+          "max_nmi_us": 16001.953,
+          "nested_nmi_entries": 0,
+          "lives_dip": 255,
+          "aim_lane_counts": [
+            0,
+            0,
+            0
+          ],
+          "invalid_aim_targets": 0,
+          "max_play_nmi_us": 15259.115,
+          "max_dense_nmi_us": 13867.187,
+          "dense_nmi_count": 1583
+        }
+      },
+      {
+        "tree": "originals",
+        "source_sha256": "b7eba1cad84a4364b11bc030721d2e0a50ad4b15eed3e4e1548123f0a10f5a9c",
+        "archive_sha256": "71fafa1c555e05c98ee2315898909d4f57562c32413b5a1d21ed5267eeec12c6",
+        "script_sha256": "3a7dae5f9b37ec251c99cc531c269f108d3aacec865fb87527d2e563f230dafa",
+        "scenario": {
+          "passed": true,
+          "difficulty": 1,
+          "frames": 15000,
+          "wave_clears": 4,
+          "stages": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "challenge_seen": true,
+          "round_check_returns": 3,
+          "unexpected_resets": 0,
+          "player_deaths": 6,
+          "shots": 56,
+          "max_active_bullets": 8,
+          "invalid_speeds": 0,
+          "nmi_count": 14862,
+          "max_nmi_us": 16001.953,
+          "nested_nmi_entries": 0,
+          "lives_dip": 255,
+          "aim_lane_counts": [
+            0,
+            0,
+            0
+          ],
+          "invalid_aim_targets": 0,
+          "max_play_nmi_us": 15189.779,
+          "max_dense_nmi_us": 13967.448,
+          "dense_nmi_count": 1076
+        }
+      },
+      {
+        "tree": "originals",
+        "source_sha256": "b7eba1cad84a4364b11bc030721d2e0a50ad4b15eed3e4e1548123f0a10f5a9c",
+        "archive_sha256": "71fafa1c555e05c98ee2315898909d4f57562c32413b5a1d21ed5267eeec12c6",
+        "script_sha256": "3a7dae5f9b37ec251c99cc531c269f108d3aacec865fb87527d2e563f230dafa",
+        "scenario": {
+          "passed": true,
+          "difficulty": 8,
+          "frames": 15000,
+          "wave_clears": 4,
+          "stages": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "challenge_seen": true,
+          "round_check_returns": 3,
+          "unexpected_resets": 0,
+          "player_deaths": 7,
+          "shots": 143,
+          "max_active_bullets": 8,
+          "invalid_speeds": 0,
+          "nmi_count": 14862,
+          "max_nmi_us": 16001.953,
+          "nested_nmi_entries": 0,
+          "lives_dip": 255,
+          "aim_lane_counts": [
+            0,
+            0,
+            0
+          ],
+          "invalid_aim_targets": 0,
+          "max_play_nmi_us": 15136.719,
+          "max_dense_nmi_us": 14020.833,
+          "dense_nmi_count": 1486
+        }
+      },
+      {
+        "tree": "gyruss-nova",
+        "source_sha256": "3eb7413081a2e771ced9d7478e18b8d4f614ccd1ff9fc01c21a04ba13fdfe4f4",
+        "archive_sha256": "521988ed5d8d0f49634c949942573c664eca38cdc152c7173046aab90002feeb",
+        "script_sha256": "3a7dae5f9b37ec251c99cc531c269f108d3aacec865fb87527d2e563f230dafa",
+        "scenario": {
+          "passed": true,
+          "difficulty": 1,
+          "frames": 15000,
+          "wave_clears": 5,
+          "stages": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "challenge_seen": true,
+          "round_check_returns": 4,
+          "unexpected_resets": 0,
+          "player_deaths": 1,
+          "shots": 97,
+          "max_active_bullets": 8,
+          "invalid_speeds": 0,
+          "nmi_count": 14862,
+          "max_nmi_us": 16001.953,
+          "nested_nmi_entries": 0,
+          "lives_dip": 255,
+          "aim_lane_counts": [
+            18,
+            53,
+            26
+          ],
+          "invalid_aim_targets": 0,
+          "max_play_nmi_us": 15585.612,
+          "max_dense_nmi_us": 13985.352,
+          "dense_nmi_count": 352
+        }
+      },
+      {
+        "tree": "gyruss-nova",
+        "source_sha256": "3eb7413081a2e771ced9d7478e18b8d4f614ccd1ff9fc01c21a04ba13fdfe4f4",
+        "archive_sha256": "521988ed5d8d0f49634c949942573c664eca38cdc152c7173046aab90002feeb",
+        "script_sha256": "3a7dae5f9b37ec251c99cc531c269f108d3aacec865fb87527d2e563f230dafa",
+        "scenario": {
+          "passed": true,
+          "difficulty": 5,
+          "frames": 15000,
+          "wave_clears": 5,
+          "stages": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "challenge_seen": true,
+          "round_check_returns": 4,
+          "unexpected_resets": 0,
+          "player_deaths": 3,
+          "shots": 181,
+          "max_active_bullets": 8,
+          "invalid_speeds": 0,
+          "nmi_count": 14862,
+          "max_nmi_us": 16001.953,
+          "nested_nmi_entries": 0,
+          "lives_dip": 255,
+          "aim_lane_counts": [
+            28,
+            99,
+            54
+          ],
+          "invalid_aim_targets": 0,
+          "max_play_nmi_us": 15621.419,
+          "max_dense_nmi_us": 13997.721,
+          "dense_nmi_count": 720
+        }
+      },
+      {
+        "tree": "gyruss-nova",
+        "source_sha256": "3eb7413081a2e771ced9d7478e18b8d4f614ccd1ff9fc01c21a04ba13fdfe4f4",
+        "archive_sha256": "521988ed5d8d0f49634c949942573c664eca38cdc152c7173046aab90002feeb",
+        "script_sha256": "3a7dae5f9b37ec251c99cc531c269f108d3aacec865fb87527d2e563f230dafa",
+        "scenario": {
+          "passed": true,
+          "difficulty": 8,
+          "frames": 15000,
+          "wave_clears": 4,
+          "stages": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "challenge_seen": true,
+          "round_check_returns": 3,
+          "unexpected_resets": 0,
+          "player_deaths": 3,
+          "shots": 243,
+          "max_active_bullets": 8,
+          "invalid_speeds": 0,
+          "nmi_count": 14862,
+          "max_nmi_us": 16001.953,
+          "nested_nmi_entries": 0,
+          "lives_dip": 255,
+          "aim_lane_counts": [
+            54,
+            135,
+            54
+          ],
+          "invalid_aim_targets": 0,
+          "max_play_nmi_us": 15586.263,
+          "max_dense_nmi_us": 14034.18,
+          "dense_nmi_count": 840
+        }
+      }
+    ],
+    "limits": "Scripted real joystick/fire inputs with a bounded stationary segment until a real death; native255 lives DIP. Observed NMI maxima are scenario measurements, not an exhaustive hardware timing proof. Gameplay states intentionally differ; scoring code and sound inputs unchanged. Interactive play and physical-board review remain required.",
+    "deployment_equivalence": {
+      "passed": true,
+      "tested_candidate": "C:\\code\\GyrussNova\\build\\validation\\chance-stage-v2\\gyruss-candidate.7z",
+      "tested_candidate_sha256": "521988ed5d8d0f49634c949942573c664eca38cdc152c7173046aab90002feeb",
+      "deployed_archive_sha256": "b1ddf6c7719a833501e861ad2c46c4e54e2ca814497e1a986555ce97816edf08",
+      "all_member_paths_and_bytes_identical": true,
+      "source_and_tools_identical": true,
+      "all_physical_chips_identical": true
+    }
+  },
+  "actual_bullet_travel": {
+    "passed": true,
+    "runs": {
+      "originals": {
+        "source_sha256": "b7eba1cad84a4364b11bc030721d2e0a50ad4b15eed3e4e1548123f0a10f5a9c",
+        "archive_sha256": "71fafa1c555e05c98ee2315898909d4f57562c32413b5a1d21ed5267eeec12c6",
+        "script_sha256": "e42ece9ca5eaf1cf60851d794fde3923afb1869e9870cfff8825fc1e909091f9",
+        "scenario": {
+          "passed": true,
+          "cases": 576,
+          "nova": false,
+          "updates_per_distance_sample": 10,
+          "faster_arrivals": 0,
+          "samples_at_least_130_percent": 0,
+          "min_measured_speed_percent": 100.0,
+          "max_measured_speed_percent": 100.0,
+          "errors": []
+        }
+      },
+      "gyruss-nova": {
+        "source_sha256": "3eb7413081a2e771ced9d7478e18b8d4f614ccd1ff9fc01c21a04ba13fdfe4f4",
+        "archive_sha256": "521988ed5d8d0f49634c949942573c664eca38cdc152c7173046aab90002feeb",
+        "script_sha256": "e42ece9ca5eaf1cf60851d794fde3923afb1869e9870cfff8825fc1e909091f9",
+        "scenario": {
+          "passed": true,
+          "cases": 576,
+          "nova": true,
+          "updates_per_distance_sample": 10,
+          "faster_arrivals": 559,
+          "samples_at_least_130_percent": 76,
+          "min_measured_speed_percent": 100.0,
+          "max_measured_speed_percent": 132.921811,
+          "errors": []
+        }
+      }
+    },
+    "limits": "Mapped-RAM fixtures and a RAM call stub execute unmodified source-built launch/updater code. Confirms ten-update inward displacement and actual ticks to native collision orbit28. Not full gameplay, collision outcome or hardware validation.",
+    "deployment_equivalence": {
+      "passed": true,
+      "tested_candidate": "C:\\code\\GyrussNova\\build\\validation\\chance-stage-v2\\gyruss-candidate.7z",
+      "tested_candidate_sha256": "521988ed5d8d0f49634c949942573c664eca38cdc152c7173046aab90002feeb",
+      "deployed_archive_sha256": "b1ddf6c7719a833501e861ad2c46c4e54e2ca814497e1a986555ce97816edf08",
+      "all_member_paths_and_bytes_identical": true,
+      "source_and_tools_identical": true,
+      "all_physical_chips_identical": true
+    }
+  },
+  "live_speed_distribution": {
+    "passed": true,
+    "source_sha256": "3eb7413081a2e771ced9d7478e18b8d4f614ccd1ff9fc01c21a04ba13fdfe4f4",
+    "archive_sha256": "521988ed5d8d0f49634c949942573c664eca38cdc152c7173046aab90002feeb",
+    "script_sha256": "1867d8a1d7804b415e564a1b2018ba5fffc96869890386da87b9357c5ca0e761",
+    "gameplay_script_sha256": "3a7dae5f9b37ec251c99cc531c269f108d3aacec865fb87527d2e563f230dafa",
+    "speed": {
+      "passed": true,
+      "frames": 15000,
+      "shots": 181,
+      "minimum_percent": 100.0,
+      "maximum_percent": 132.762836,
+      "shots_at_least_130_percent": 37,
+      "bins_100_110_120_130_133": [
+        51,
+        48,
+        45,
+        37
+      ]
+    },
+    "gameplay": {
+      "passed": true,
+      "difficulty": 5,
+      "frames": 15000,
+      "wave_clears": 5,
+      "stages": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "challenge_seen": true,
+      "round_check_returns": 4,
+      "unexpected_resets": 0,
+      "player_deaths": 3,
+      "shots": 181,
+      "max_active_bullets": 8,
+      "invalid_speeds": 0,
+      "nmi_count": 14862,
+      "max_nmi_us": 16001.953,
+      "nested_nmi_entries": 0,
+      "lives_dip": 255,
+      "aim_lane_counts": [
+        28,
+        99,
+        54
+      ],
+      "invalid_aim_targets": 0,
+      "max_play_nmi_us": 15621.419,
+      "max_dense_nmi_us": 13997.721,
+      "dense_nmi_count": 720
+    },
+    "limits": "Read-only launch observer layered on real-input difficulty5/255-lives gameplay. Distribution is one deterministic scenario, not a uniform-randomness or exhaustive hardware proof."
+  },
+  "bullet_speed_percent": [
+    100,
+    133
+  ],
+  "title_attract_coin_start": {
+    "passed": true,
+    "source_sha256": "3eb7413081a2e771ced9d7478e18b8d4f614ccd1ff9fc01c21a04ba13fdfe4f4",
+    "archive_sha256": "521988ed5d8d0f49634c949942573c664eca38cdc152c7173046aab90002feeb",
+    "script_sha256": "cc5b679ee02ef57bc23dcbdb5c42728d489b0a72e871a35bad2f7781b3884800",
+    "scenario": {
+      "passed": true,
+      "title_ok": true,
+      "attract_ok": true,
+      "game_started": true,
+      "credits_before": 0,
+      "credits_after": 1,
+      "title_draws": 5,
+      "frames": 9000,
+      "copyright_readers": {
+        "07EC": 5,
+        "392B": 8,
+        "4FBC": 17,
+        "0576": 51,
+        "01CD": 17,
+        "5CD7": 31,
+        "07F0": 70,
+        "3927": 8,
+        "0F17": 1,
+        "07EE": 5,
+        "07EA": 5,
+        "0F1A": 2
+      }
+    }
+  },
+  "deployment_equivalence": {
+    "passed": true,
+    "tested_candidate": "C:\\code\\GyrussNova\\build\\validation\\chance-stage-v2\\gyruss-candidate.7z",
+    "tested_candidate_sha256": "521988ed5d8d0f49634c949942573c664eca38cdc152c7173046aab90002feeb",
+    "deployed_archive_sha256": "b1ddf6c7719a833501e861ad2c46c4e54e2ca814497e1a986555ce97816edf08",
+    "all_member_paths_and_bytes_identical": true,
+    "source_and_tools_identical": true,
+    "all_physical_chips_identical": true
+  },
+  "installed_smoke": {
+    "passed": true,
+    "frames": 1100,
+    "checks": {
+      "shared_ram_alias": true,
+      "sprite_cpu_running": true,
+      "inputs_released": true,
+      "sub_pc_in_rom": true,
+      "shared_changed": true,
+      "coin_port_asserted": true,
+      "start_port_asserted": true,
+      "fire_port_asserted": true,
+      "ram_changed": true,
+      "video_changed": true,
+      "main_pc_in_rom": true,
+      "main_cpu_running": true,
+      "loaded_gyrussk.1": true,
+      "loaded_gyrussk.2": true,
+      "loaded_gyrussk.3": true,
+      "loaded_gyrussk.9": true,
+      "loaded_gyrussk.4": true,
+      "loaded_gyrussk.6": true,
+      "loaded_gyrussk.5": true,
+      "loaded_gyrussk.8": true,
+      "loaded_gyrussk.7": true,
+      "loaded_gyrussk.pr3": true,
+      "loaded_gyrussk.pr1": true,
+      "loaded_gyrussk.pr2": true
+    },
+    "samples": {
+      "main_unique_pcs": 10,
+      "attract_sub_pc": 61624,
+      "sprite_ram_writes": 149109,
+      "final_sub_pc": 61624,
+      "attract_ram": 149048341,
+      "sub_unique_pcs": 2,
+      "final_shared": 1815725032,
+      "final_ram": 2141382394,
+      "final_main_pc": 1534,
+      "final_video": 943280271,
+      "attract_shared": 974264159,
+      "attract_video": 2105810992,
+      "attract_main_pc": 1530
+    },
+    "loaded_chips": {
+      "gyrussk.pr1": 1145937980,
+      "gyrussk.9": 281199447,
+      "gyrussk.5": 44200623,
+      "gyrussk.3": 688397080,
+      "gyrussk.8": 1073215824,
+      "gyrussk.6": 1002190783,
+      "gyrussk.pr3": 1070767337,
+      "gyrussk.pr2": 119447512,
+      "gyrussk.7": 412741715,
+      "gyrussk.1": 1747818496,
+      "gyrussk.2": 958201415,
+      "gyrussk.4": 1328771869
+    },
+    "created_utc": "2026-12-13T09:31:56.201210+00:00",
+    "archive_sha256": "b1ddf6c7719a833501e861ad2c46c4e54e2ca814497e1a986555ce97816edf08",
+    "source_sha256": "3eb7413081a2e771ced9d7478e18b8d4f614ccd1ff9fc01c21a04ba13fdfe4f4",
+    "tools_sha256": "67891b7696c3f9cf89d60c5f57f26064ffc10236f8436ce214049dc3ca5f4654",
+    "script_sha256": "b4e5f066215932d9b86fa8855148829e0ef587f003af5dc6d092f90bd98508c9",
+    "tested_archive": "C:\\games\\mame\\MAME 0.158 ROMs\\gyruss.7z",
+    "mame": "C:/games/mame/wolfmame256/mame.exe",
+    "limits": "Loaded gameplay/graphics chips, CPU execution, input-port pulses and changing RAM/video only; audio disabled. No complete rules or hardware timing validation."
+  },
+  "limits": "Emulator and source verification only. Interactive gameplay, exhaustive timing and physical-board validation remain outstanding."
+}

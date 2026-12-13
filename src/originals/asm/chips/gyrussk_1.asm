@@ -152,13 +152,64 @@ NATIVE_STARTUP:
     DB $02,$90,$02,$A0,$02,$B0,$02,$C0,$02,$D0,$02,$E0,$02,$F0,$0C,$00 ; $0649
     DB $0C,$10,$01,$20,$01,$30,$01,$40,$08,$FF,$60,$12,$50,$08,$40,$02 ; $0659
     DB $30,$02,$20,$02,$FE,$21,$65,$94,$36,$06,$01,$00,$00,$10,$FE,$32 ; $0669
-    DB $00,$C0,$0D,$20,$F8,$35,$20,$F2,$AF,$C3,$8B,$00,$4F,$06,$00,$3A ; $0679
-    DB $69,$96,$A7,$CA,$DD,$06,$79,$A7,$CA,$F7,$06,$21,$3D,$41,$09,$09 ; $0689
-    DB $09,$11,$63,$96,$3A,$62,$96,$A7,$28,$03,$11,$66,$96,$1A,$86,$27 ; $0699
-    DB $12,$13,$23,$1A,$8E,$27,$12,$13,$23,$1A,$8E,$27,$12,$21,$0D,$94 ; $06A9
-    DB $01,$03,$00,$1A,$BE,$38,$0F,$20,$07,$1B,$2B,$0D,$20,$F5,$18,$06 ; $06B9
-    DB $EB,$ED,$B8,$CD,$69,$07,$3A,$62,$96,$A7,$20,$05,$CD,$55,$07,$18 ; $06C9
-    DB $03,$CD,$5F,$07,$C9,$CD,$07,$02,$C0,$21,$E0,$11,$06,$00,$AF,$AE ; $06D9
+    DB $00,$C0,$0D,$20,$F8,$35,$20,$F2,$AF,$C3,$8B,$00 ; $0679
+
+; Score command4. Index2=100,3=200,...10=900,11=1000,12=1500,13=2000,14=2500,15=3000. Updates selected player9663/9666 in BCD and native high-score/display paths. It does not implement the bonus countdown.
+    LD C,A ; $0685
+    LD B,0x0 ; $0686
+    LD A,(0x9669) ; $0688
+    AND A ; $068B
+    JP Z,0x06dd ; $068C
+    LD A,C ; $068F
+    AND A ; $0690
+    JP Z,0x06f7 ; $0691
+    LD HL,0x413d ; $0694
+    ADD HL,BC ; $0697
+    ADD HL,BC ; $0698
+    ADD HL,BC ; $0699
+    LD DE,0x9663 ; $069A
+    LD A,(0x9662) ; $069D
+    AND A ; $06A0
+    JR Z,0x06a6 ; $06A1
+    LD DE,0x9666 ; $06A3
+    LD A,(DE) ; $06A6
+    ADD A,(HL) ; $06A7
+    DAA ; $06A8
+    LD (DE),A ; $06A9
+    INC DE ; $06AA
+    INC HL ; $06AB
+    LD A,(DE) ; $06AC
+    ADC A,(HL) ; $06AD
+    DAA ; $06AE
+    LD (DE),A ; $06AF
+    INC DE ; $06B0
+    INC HL ; $06B1
+    LD A,(DE) ; $06B2
+    ADC A,(HL) ; $06B3
+    DAA ; $06B4
+    LD (DE),A ; $06B5
+    LD HL,0x940d ; $06B6
+    LD BC,0x3 ; $06B9
+    LD A,(DE) ; $06BC
+    CP (HL) ; $06BD
+    JR C,0x06cf ; $06BE
+    JR NZ,0x06c9 ; $06C0
+    DEC DE ; $06C2
+    DEC HL ; $06C3
+    DEC C ; $06C4
+    JR NZ,0x06bc ; $06C5
+    JR 0x06cf ; $06C7
+    EX DE,HL ; $06C9
+    LDDR ; $06CA
+    CALL 0x0769 ; $06CC
+    LD A,(0x9662) ; $06CF
+    AND A ; $06D2
+    JR NZ,0x06da ; $06D3
+    CALL 0x0755 ; $06D5
+    JR 0x06dd ; $06D8
+    CALL 0x075f ; $06DA
+    RET ; $06DD
+    DB $CD,$07,$02,$C0,$21,$E0,$11,$06,$00,$AF,$AE ; $06DE
     DB $23,$10,$FC,$D6,$06,$C2,$FE,$42,$16,$07,$FF,$C3,$0B,$08,$3A,$58 ; $06E9
     DB $94,$A7,$20,$1C,$3A,$22,$30,$CD,$E4,$07,$CD,$55,$07,$3A,$6F,$00 ; $06F9
     DB $CD,$1C,$38,$11,$01,$85,$06,$06,$3A,$AC,$37,$12,$E7,$10,$F9,$C9 ; $0709
@@ -264,36 +315,199 @@ ACTIVE_GAME_UPDATE:
     DB $94,$E6,$18,$C8,$C3,$7B,$0F,$E0,$84,$1D,$8F,$45,$F5,$FA,$9E,$CD ; $0B33
     DB $2D,$3B,$CD,$43,$0E,$AF,$32,$69,$96,$32,$62,$96,$AF,$2A,$10,$0A ; $0B43
     DB $ED,$5B,$12,$0A,$ED,$4B,$14,$0A,$19,$09,$85,$84,$D6,$DA,$C2,$64 ; $0B53
-    DB $29,$3A,$68,$00,$32,$2B,$94,$3A,$02,$01,$32,$2C,$94,$C9,$CD,$04 ; $0B63
-    DB $38,$CD,$68,$4B,$CD,$F2,$3A,$3A,$0B,$96,$0F,$0F,$E6,$07,$C6,$20 ; $0B73
-    DB $5F,$16,$01,$FF,$3E,$96,$32,$65,$94,$CD,$CE,$5D,$CD,$86,$1B,$3E ; $0B83
-    DB $FB,$32,$3B,$94,$C3,$0B,$08,$CD,$31,$38,$CD,$E0,$1B,$A7,$CA,$B1 ; $0B93
-    DB $0B,$21,$65,$94,$7E,$A7,$C8,$35,$C0,$11,$20,$03,$FF,$C9,$21,$65 ; $0BA3
-    DB $94,$36,$06,$C3,$0B,$08,$3E,$FC,$32,$3B,$94,$CD,$31,$38,$21,$65 ; $0BB3
-    DB $94,$35,$C0,$36,$F0,$CD,$92,$4E,$11,$14,$01,$FF,$CD,$9A,$5C,$3A ; $0BC3
-    DB $FE,$10,$32,$00,$90,$06,$40,$3A,$07,$94,$0F,$E6,$80,$80,$32,$01 ; $0BD3
-    DB $90,$C3,$0B,$08,$3E,$FD,$32,$3B,$94,$CD,$31,$38,$CD,$57,$18,$CD ; $0BE3
-    DB $B6,$0C,$21,$65,$94,$35,$C0,$11,$14,$03,$FF,$CD,$82,$5C,$C3,$0B ; $0BF3
-    DB $08,$CD,$31,$38,$CD,$86,$16,$CD,$0E,$59,$CD,$57,$18,$CD,$30,$1F ; $0C03
-    DB $CD,$4B,$32,$CD,$F3,$22,$CD,$17,$16,$3A,$05,$96,$A7,$C0,$21,$8E ; $0C13
-    DB $91,$7E,$A7,$28,$02,$35,$C9,$21,$65,$94,$36,$64,$AF,$32,$AE,$91 ; $0C23
-    DB $3A,$7E,$91,$FE,$40,$38,$19,$11,$19,$01,$FF,$1E,$1E,$FF,$3A,$08 ; $0C33
-    DB $12,$32,$7E,$91,$3A,$EA,$24,$32,$4E,$93,$CD,$92,$5D,$C3,$7A,$0C ; $0C43
-    DB $11,$18,$01,$FF,$11,$1A,$01,$FF,$1C,$FF,$11,$52,$86,$3A,$7E,$91 ; $0C53
-    DB $0E,$01,$CD,$EA,$05,$3A,$7E,$91,$11,$B2,$85,$CD,$EA,$05,$CD,$88 ; $0C63
-    DB $5C,$CD,$D4,$5D,$C3,$0B,$08,$3A,$72,$00,$11,$B2,$85,$0E,$01,$CD ; $0C73
-    DB $EA,$05,$11,$1B,$01,$FF,$21,$D2,$85,$36,$17,$CB,$94,$36,$01,$CD ; $0C83
-    DB $88,$5C,$C3,$0B,$08,$3E,$FC,$32,$3B,$94,$CD,$31,$38,$CD,$57,$18 ; $0C93
-    DB $CD,$30,$1F,$CD,$B6,$0C,$21,$65,$94,$35,$C0,$21,$65,$94,$36,$78 ; $0CA3
-    DB $C3,$0B,$08,$3A,$00,$94,$47,$E6,$07,$C0,$78,$0F,$0F,$0F,$E6,$03 ; $0CB3
+    DB $29,$3A,$68,$00,$32,$2B,$94,$3A,$02,$01,$32,$2C,$94,$C9 ; $0B63
+
+; Native special-stage approach: planet label, music29 and1B86/1BE0 warp before CHANCE STAGE banner. Nova now preserves this travel sequence before its shorter plain banner.
+    CALL 0x3804 ; $0B71
+    CALL 0x4b68 ; $0B74
+    CALL 0x3af2 ; $0B77
+    LD A,(0x960b) ; $0B7A
+    RRCA ; $0B7D
+    RRCA ; $0B7E
+    AND 0x7 ; $0B7F
+    ADD A,0x20 ; $0B81
+    LD E,A ; $0B83
+    LD D,0x1 ; $0B84
+    RST 0x0038 ; $0B86
+    LD A,0x96 ; $0B87
+    LD (0x9465),A ; $0B89
+    CALL 0x5dce ; $0B8C
+    CALL 0x1b86 ; $0B8F
+    LD A,0xfb ; $0B92
+    LD (0x943b),A ; $0B94
+    JP 0x080b ; $0B97
+    CALL 0x3831 ; $0B9A
+    CALL 0x1be0 ; $0B9D
+    AND A ; $0BA0
+    JP Z,0x0bb1 ; $0BA1
+    LD HL,0x9465 ; $0BA4
+    LD A,(HL) ; $0BA7
+    AND A ; $0BA8
+    RET Z ; $0BA9
+    DEC (HL) ; $0BAA
+    RET NZ ; $0BAB
+    LD DE,0x320 ; $0BAC
+    RST 0x0038 ; $0BAF
+    RET ; $0BB0
+    LD HL,0x9465 ; $0BB1
+    LD (HL),0x6 ; $0BB4
+    JP 0x080b ; $0BB6
+
+; Challenge intro/active/results: native240-frame wait, no2190 update, collision can write9000=F0. Result0C2A clears91AE, retains917E BCD earned-hit awards; perfect comparison40 is unchanged.
+    LD A,0xfc ; $0BB9
+    LD (0x943b),A ; $0BBB
+    CALL 0x3831 ; $0BBE
+    LD HL,0x9465 ; $0BC1
+    DEC (HL) ; $0BC4
+    RET NZ ; $0BC5
+    LD (HL),0xf0 ; $0BC6
+    CALL 0x4e92 ; $0BC8
+    LD DE,0x114 ; $0BCB
+    RST 0x0038 ; $0BCE
+    CALL 0x5c9a ; $0BCF
+    LD A,(0x10fe) ; $0BD2
+    LD (0x9000),A ; $0BD5
+    LD B,0x40 ; $0BD8
+    LD A,(0x9407) ; $0BDA
+    RRCA ; $0BDD
+    AND 0x80 ; $0BDE
+    ADD A,B ; $0BE0
+    LD (0x9001),A ; $0BE1
+    JP 0x080b ; $0BE4
+    LD A,0xfd ; $0BE7
+    LD (0x943b),A ; $0BE9
+    CALL 0x3831 ; $0BEC
+    CALL 0x1857 ; $0BEF
+    CALL 0x0cb6 ; $0BF2
+    LD HL,0x9465 ; $0BF5
+    DEC (HL) ; $0BF8
+    RET NZ ; $0BF9
+    LD DE,0x314 ; $0BFA
+    RST 0x0038 ; $0BFD
+    CALL 0x5c82 ; $0BFE
+    JP 0x080b ; $0C01
+    CALL 0x3831 ; $0C04
+    CALL 0x1686 ; $0C07
+    CALL 0x590e ; $0C0A
+    CALL 0x1857 ; $0C0D
+    CALL 0x1f30 ; $0C10
+    CALL 0x324b ; $0C13
+    CALL 0x22f3 ; $0C16
+    CALL 0x1617 ; $0C19
+    LD A,(0x9605) ; $0C1C
+    AND A ; $0C1F
+    RET NZ ; $0C20
+    LD HL,0x918e ; $0C21
+    LD A,(HL) ; $0C24
+    AND A ; $0C25
+    JR Z,0x0c2a ; $0C26
+    DEC (HL) ; $0C28
+    RET ; $0C29
+    LD HL,0x9465 ; $0C2A
+    LD (HL),0x64 ; $0C2D
+    XOR A ; $0C2F
+    LD (0x91ae),A ; $0C30
+    LD A,(0x917e) ; $0C33
+    CP 0x40 ; $0C36
+    JR C,0x0c53 ; $0C38
+    LD DE,0x119 ; $0C3A
+    RST 0x0038 ; $0C3D
+    LD E,0x1e ; $0C3E
+    RST 0x0038 ; $0C40
+    LD A,(0x1208) ; $0C41
+    LD (0x917e),A ; $0C44
+    LD A,(0x24ea) ; $0C47
+    LD (0x934e),A ; $0C4A
+    CALL 0x5d92 ; $0C4D
+    JP 0x0c7a ; $0C50
+    LD DE,0x118 ; $0C53
+    RST 0x0038 ; $0C56
+    LD DE,0x11a ; $0C57
+    RST 0x0038 ; $0C5A
+    INC E ; $0C5B
+    RST 0x0038 ; $0C5C
+    LD DE,0x8652 ; $0C5D
+    LD A,(0x917e) ; $0C60
+    LD C,0x1 ; $0C63
+    CALL 0x05ea ; $0C65
+    LD A,(0x917e) ; $0C68
+    LD DE,0x85b2 ; $0C6B
+    CALL 0x05ea ; $0C6E
+    CALL 0x5c88 ; $0C71
+    CALL 0x5dd4 ; $0C74
+    JP 0x080b ; $0C77
+    LD A,(0x0072) ; $0C7A
+    LD DE,0x85b2 ; $0C7D
+    LD C,0x1 ; $0C80
+    CALL 0x05ea ; $0C82
+    LD DE,0x11b ; $0C85
+    RST 0x0038 ; $0C88
+    LD HL,0x85d2 ; $0C89
+    LD (HL),0x17 ; $0C8C
+    RES 0x2,H ; $0C8E
+    LD (HL),0x1 ; $0C90
+    CALL 0x5c88 ; $0C92
+    JP 0x080b ; $0C95
+    LD A,0xfc ; $0C98
+    LD (0x943b),A ; $0C9A
+    CALL 0x3831 ; $0C9D
+    CALL 0x1857 ; $0CA0
+    CALL 0x1f30 ; $0CA3
+    CALL 0x0cb6 ; $0CA6
+    LD HL,0x9465 ; $0CA9
+    DEC (HL) ; $0CAC
+    RET NZ ; $0CAD
+    LD HL,0x9465 ; $0CAE
+    LD (HL),0x78 ; $0CB1
+    JP 0x080b ; $0CB3
+    DB $3A,$00,$94,$47,$E6,$07,$C0,$78,$0F,$0F,$0F,$E6,$03 ; $0CB6
     DB $21,$F3,$0C,$CF,$21,$2E,$83,$11,$DB,$FF,$0E,$14,$06,$05,$77,$2C ; $0CC3
     DB $10,$FC,$19,$0D,$20,$F6,$C9,$2F,$87,$06,$48,$47,$FA,$F5,$39,$83 ; $0CD3
     DB $A7,$B1,$F5,$6D,$83,$48,$47,$48,$39,$48,$EE,$8B,$37,$83,$67,$9E ; $0CE3
-    DB $01,$01,$00,$0F,$3E,$FC,$32,$3B,$94,$CD,$31,$38,$CD,$B6,$0C,$CD ; $0CF3
-    DB $57,$18,$CD,$30,$1F,$CD,$17,$16,$21,$4E,$93,$7E,$A7,$20,$5C,$3A ; $0D03
-    DB $7E,$91,$A7,$28,$25,$3A,$00,$94,$E6,$07,$C0,$21,$7E,$91,$11,$02 ; $0D13
-    DB $04,$7E,$D6,$01,$27,$77,$28,$0E,$1C,$7E,$D6,$01,$27,$77,$28,$06 ; $0D23
-    DB $1C,$7E,$D6,$01,$27,$77,$FF,$CD,$8C,$5D,$21,$65,$94,$35,$C0,$CD ; $0D33
+    DB $01,$01,$00,$0F ; $0CF3
+
+; Native result tally: BCD917E decreases in batches of up to3 every8 frames, queues unchanged score indices2/3/4 and plays sound13. Perfect adds one100 then counts99 more, totaling10000.
+    LD A,0xfc ; $0CF7
+    LD (0x943b),A ; $0CF9
+    CALL 0x3831 ; $0CFC
+    CALL 0x0cb6 ; $0CFF
+    CALL 0x1857 ; $0D02
+    CALL 0x1f30 ; $0D05
+    CALL 0x1617 ; $0D08
+    LD HL,0x934e ; $0D0B
+    LD A,(HL) ; $0D0E
+    AND A ; $0D0F
+    JR NZ,0x0d6e ; $0D10
+    LD A,(0x917e) ; $0D12
+    AND A ; $0D15
+    JR Z,0x0d3d ; $0D16
+    LD A,(0x9400) ; $0D18
+    AND 0x7 ; $0D1B
+    RET NZ ; $0D1D
+    LD HL,0x917e ; $0D1E
+    LD DE,0x402 ; $0D21
+    LD A,(HL) ; $0D24
+    SUB 0x1 ; $0D25
+    DAA ; $0D27
+    LD (HL),A ; $0D28
+    JR Z,0x0d39 ; $0D29
+    INC E ; $0D2B
+    LD A,(HL) ; $0D2C
+    SUB 0x1 ; $0D2D
+    DAA ; $0D2F
+    LD (HL),A ; $0D30
+    JR Z,0x0d39 ; $0D31
+    INC E ; $0D33
+    LD A,(HL) ; $0D34
+    SUB 0x1 ; $0D35
+    DAA ; $0D37
+    LD (HL),A ; $0D38
+    RST 0x0038 ; $0D39
+    CALL 0x5d8c ; $0D3A
+    LD HL,0x9465 ; $0D3D
+    DEC (HL) ; $0D40
+    RET NZ ; $0D41
+    DB $CD ; $0D42
     DB $2D,$3B,$3A,$26,$35,$32,$2C,$94,$11,$19,$03,$FF,$1C,$FF,$1C,$FF ; $0D43
     DB $1E,$1E,$FF,$3A,$34,$41,$32,$52,$86,$32,$32,$86,$32,$B2,$85,$32 ; $0D53
     DB $92,$85,$32,$D2,$85,$32,$72,$86,$C3,$BA,$0D,$36,$00,$11,$02,$04 ; $0D63
@@ -312,7 +526,12 @@ ACTIVE_GAME_UPDATE:
     DB $65,$94,$36,$78,$21,$2C,$94,$36,$14,$CD,$F2,$3A,$C3,$9A,$5C,$C9 ; $0E33
     DB $AF,$21,$10,$90,$11,$10,$00,$06,$3D,$77,$19,$10,$FC,$21,$10,$98 ; $0E43
     DB $11,$04,$00,$06,$38,$77,$19,$10,$FC,$21,$00,$99,$11,$04,$00,$06 ; $0E53
-    DB $0E,$77,$19,$10,$FC,$C9,$CD,$88,$5C,$CD,$9E,$5D,$3E,$33,$32,$01 ; $0E63
+    DB $0E,$77,$19,$10,$FC,$C9 ; $0E63
+
+; Challenge transition queues82 then15. Later0B71 queues29,0BB9 queuesFF/05,0BE7 queues35. Compressing these waits without changing commands cuts the presentation.
+    CALL 0x5c88 ; $0E69
+    CALL 0x5d9e ; $0E6C
+    DB $3E,$33,$32,$01 ; $0E6F
     DB $96,$32,$05,$96,$32,$AE,$91,$AF,$32,$0D,$96,$32,$2E,$90,$32,$3E ; $0E73
     DB $91,$32,$02,$96,$32,$7E,$91,$32,$5E,$91,$16,$05,$FF,$21,$65,$94 ; $0E83
     DB $36,$78,$3E,$0F,$32,$8E,$91,$3A,$42,$35,$32,$2C,$94,$C9,$21,$06 ; $0E93

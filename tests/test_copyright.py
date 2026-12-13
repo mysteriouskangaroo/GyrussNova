@@ -45,8 +45,23 @@ class CopyrightTests(unittest.TestCase):
         allowed.update(range(0x09b1,0x09b4))
         allowed.update(range(0x2305,0x232a))
         allowed.update(range(0x3257,0x3263))
+        # Combat challenge: compact bonus states, conditional initializer hook,
+        # and relocation of the borrowed sound35 constant. Shared route/score
+        # tables and regular stage handlers remain byte-for-byte guarded.
+        allowed.update(range(0x0b71,0x0cf7))
+        allowed.update(range(0x0cf7,0x0d42))
+        allowed.update(range(0x0e69,0x0e6f))
+        allowed.update(range(0x4f11,0x4f16))
+        allowed.update(range(0x3581,0x35ca))
+        allowed.update((0x5c83,0x5c84))
         self.assertEqual(game[0x5fb2:],base[0x5fb2:])
         self.assertEqual(game[0x2c37:0x2c55],base[0x2c37:0x2c55])
+        # Source-built original credit flash/text/borrowers and native stage advancement stay exact.
+        self.assertEqual(game[0xcb6:0xcf7],base[0xcb6:0xcf7])
+        self.assertEqual(game[0x0b71:0x0b9a],base[0x0b71:0x0b9a])
+        self.assertEqual(game[0x0e69:0x0e6f],base[0x0e69:0x0e6f])
+        self.assertEqual(game[0x0d42:0x0e43],base[0x0d42:0x0e43])
+        self.assertEqual(game[0x413d:0x416d],base[0x413d:0x416d])
         self.assertEqual(game[0x5faf],0x3a)
         self.assertEqual(game[0x5fb1:0x5fb4],bytes.fromhex('003e5a'))
         self.assertTrue({i for i,(a,b) in enumerate(zip(base,game))if a!=b}<=allowed)

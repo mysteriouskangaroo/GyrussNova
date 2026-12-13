@@ -92,3 +92,28 @@ fields and separately requires zero native reads by every reconstructed
 coordinate consumer. Every other observed actor/rule/score/output byte must
 match. Preserve both the raw-difference report and this read audit; do not
 silently discard unexplained state differences.
+
+## Combat challenge regression
+
+Run `python tools/test_combat_challenge.py` and
+`python tools/test_combat_challenge_gameplay.py` in addition to firing,
+multi-wave and orb regressions. Require all four formations on a no-hit
+completion, actual bonus firing/travel, same-frame hit exit with no life debit,
+native earned-hit payout, cleared enemy shots and a following regular wave.
+See [combat challenge test fixtures and limits](COMBAT_CHALLENGES.md).
+
+For chance-stage v2, also run `python tools/test_chance_motion_score.py` and
+`python tools/test_chance_audio.py` after the three gameplay recordings.
+Require all 26 full-route/orientation traces at150% actual movement,82 native
+score-handler cases,120-frame announcement, committed points within five
+frames,510-frame music hold, no tally/player-shot sounds and a silent final
+100ms before advancement in recorded audio. Preserve screenshots of the
+plain announcement and static result total. An audible waveform and sound
+commands are scenario evidence, not subjective listening or physical-board
+validation. See [current chance-stage details](COMBAT_CHALLENGES.md).
+
+For restored planet travel, run `python tools/test_chance_travel.py` as well.
+Require canonical/Nova approach tick and duration agreement, native planet
+name and erase commands, tune29, and120-frame plain banner afterward. Keep
+screenshots from each exact source-built package. The combat integration
+observer separately requires a complete approach before its bonus encounter.

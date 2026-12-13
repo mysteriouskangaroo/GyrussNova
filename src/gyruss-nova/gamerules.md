@@ -1,6 +1,6 @@
 # Gyruss Nova: agreed design scope
 
-Scoring and sound are unchanged. Enemy fire now has 25% more eligible phase
+Scoring values and sound chips are unchanged. Enemy fire now has 25% more eligible phase
 opportunities at every difficulty, a 25% wider firing cone rounded down, and
 per-shot radial speeds from 100% to 133% of the native stage value. The eight
 existing bullet slots, firing windows and cooldowns remain in force, so actual
@@ -25,3 +25,11 @@ the current firing changes are documented separately above.
 The title copyright now reads ©COWNAMI 1983. The original record size and year
 are retained, using native font aliases and intact native integrity checks.
 See docs/COPYRIGHT_NAME.md for the source and validation trace.
+
+Bonus enemies move50% faster, with25% longer launch waits. The original planet travel remains, followed by a plain two-second
+CHANCE STAGE banner. Points apply immediately,
+without countdown chimes, followed by the complete native score jingle. A
+bullet hit ends the challenge without a life loss, retaining earned points.
+Four groups/40 targets and award values remain. Sound chips stay unchanged;
+the existing sound program has no externally selectable faster tempo. See
+[combat chance stages](../../docs/COMBAT_CHALLENGES.md).

@@ -786,11 +786,43 @@ ATTACK_GROUP_POINTERS:
     DB $CC,$F3,$37,$34,$3A,$0B,$96,$E6,$1F,$87,$87,$80,$21,$52,$51,$D7 ; $354D
     DB $EB,$7E,$32,$FE,$91,$47,$23,$11,$08,$00,$C5,$3A,$02,$96,$DD,$77 ; $355D
     DB $09,$3C,$32,$02,$96,$CD,$81,$35,$DD,$19,$DD,$19,$FD,$19,$C1,$10 ; $356D
-    DB $E9,$C3,$A6,$5C,$3A,$07,$94,$0F,$E6,$80,$86,$FD,$77,$03,$FD,$36 ; $357D
-    DB $00,$FF,$23,$7E,$DD,$77,$05,$DD,$36,$06,$00,$DD,$36,$07,$00,$23 ; $358D
-    DB $7E,$DD,$77,$08,$FD,$36,$01,$00,$FD,$36,$02,$00,$23,$D9,$DD,$7E ; $359D
-    DB $09,$21,$60,$37,$87,$CF,$DD,$77,$0C,$23,$7E,$DD,$77,$0D,$21,$3E ; $35AD
-    DB $91,$34,$D9,$DD,$36,$0A,$00,$DD,$36,$00,$FF,$C9,$00,$21,$10,$90 ; $35BD
+    DB $E9,$C3,$A6,$5C ; $357D
+
+; Formation actor initializer. Shared tables5152 serve both regular/challenge stages. Record(angle,route,delay): third byte becomes actor+08 initial release wait, decremented26BE. Preserve table values for regular waves.
+    LD A,(0x9407) ; $3581
+    RRCA ; $3584
+    AND 0x80 ; $3585
+    ADD A,(HL) ; $3587
+    LD (IY+0x3),A ; $3588
+    LD (IY+0x0),0xff ; $358B
+    INC HL ; $358F
+    LD A,(HL) ; $3590
+    LD (IX+0x5),A ; $3591
+    LD (IX+0x6),0x0 ; $3594
+    LD (IX+0x7),0x0 ; $3598
+    INC HL ; $359C
+    LD A,(HL) ; $359D
+    LD (IX+0x8),A ; $359E
+    LD (IY+0x1),0x0 ; $35A1
+    LD (IY+0x2),0x0 ; $35A5
+    INC HL ; $35A9
+    EXX ; $35AA
+    LD A,(IX+0x9) ; $35AB
+    LD HL,0x3760 ; $35AE
+    ADD A,A ; $35B1
+    RST 0x0008 ; $35B2
+    LD (IX+0xc),A ; $35B3
+    INC HL ; $35B6
+    LD A,(HL) ; $35B7
+    LD (IX+0xd),A ; $35B8
+    LD HL,0x913e ; $35BB
+    INC (HL) ; $35BE
+    EXX ; $35BF
+    LD (IX+0xa),0x0 ; $35C0
+    LD (IX+0x0),0xff ; $35C4
+    RET ; $35C8
+    DB $00 ; $35C9
+    DB $21,$10,$90 ; $35CA
     DB $11,$10,$00,$00,$3E,$0A,$47,$7E,$A7,$C0,$19,$10,$FA,$AF,$32,$2E ; $35CD
     DB $90,$C9,$3A,$AE,$91,$A7,$20,$36,$AF,$32,$01,$96,$32,$2E,$92,$3A ; $35DD
     DB $1D,$96,$A7,$C2,$0E,$36,$3A,$78,$94,$A7,$C2,$0E,$36,$3A,$5D,$93 ; $35ED

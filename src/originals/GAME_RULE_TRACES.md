@@ -179,3 +179,59 @@ completion state4 at271C/2727 during the challenge, bypassing formation states
 2/6 and their coordinate consumers. Native-read auditing in tests/gameplay.lua
 covers2402/240B,2771-27E9 and330E/3314 for these IDs. Do not infer from these
 unused copies that the formation table or title record is free capacity.
+
+## Challenge entry and exit
+
+Challenge960B indices2,6,10,14,18,22 select four ten-actor lists through5152.
+Each(angle,route,wait) triplet initializes3581;26BE decrements actor+08 before
+entry movement. Some tables also serve regular stages. Entry35CA waits for
+all active slots to clear before the next batch. Population9605 can briefly
+reach zero while entry9601 remains set; native918E=15 masks that interval.
+
+Active0C04 calls1686,590E,1857,1F30,324B,22F3,1617 but not enemy bullet
+update2190. Entry/departure handlers do call2BB3, which vetoes91AE shooting.
+5921 collision writes player9000=F0, while5943 inhibits enemy-body collision
+for91AE. Result0C2A clears91AE, compares earned-hit917E with BCD40, and
+0CF7 pays the original partial/perfect awards before native0DBA advances.
+
+Sound helper5C82 borrows35 from0C27. The active/result handlers overlap
+delayed checksum0BC0..0CBF=31; preserve readers and checks when relocating.
+Local instruction evidence is in the reproducible Ghidra annotations and
+canonical assembly.
+
+## Bonus route clock and score accounting
+
+26CF's entry movement and26EF's segment initializer consume actor+07 duration
+and+05 route pointer. Thirteen distinct bonus routes serve all six challenge
+sets; each ends FF, not FE. Vector movement4F16 branches through4F11 when91AE
+is set. Advancing only velocity without the segment clock changes the route;
+equal-tick comparison must include position fractions, heading and duration.
+
+Native command4 handler0685 selects score9663/9666 by9662, adds BCD values
+from413D (indices2..10=100..900,11=1000), and updates displays/high score.
+Original0CF7 decrements917E up to three times each eight frames, queues100?300
+and plays sound13. Perfect934E first contributes100, then counts99 further
+hundreds for10000.0D42 performs native result cleanup and advancement. The
+canonical reconstructed instructions remain behaviorally unchanged.
+
+## Planet approach before a challenge
+
+0E69 requests native sound15.0B71 selects the planet name from960B, queues
+music29 through5DCE, initializes1B86 and sets background FB.0B9A calls3831 and
+1BE0 each frame; the150-frame timer erases planet text0320 while travel can
+continue.1BE0 first consumes player900C (FF down through EB);1C32 initializes
+planet shadow9810 at36 and1C90 advances its native radius/steering. Completion
+returns zero. The original then has a six-frame transition and240-frame
+CHANCE STAGE banner; Nova preserves the entire approach and shortens only
+the following banner. Detailed local instruction traces remain in canonical
+Ghidra and reassemblable source.
+
+## Live code/data in the bonus text area
+
+0CB6 flashes a100-cell color rectangle and is also called by credit handlers
+1043 and105A.0CDA is a text record referenced at40BE.380E reads0CC2 as sprite
+count03 for background3804. Replacing that operand indirectly expands work
+and overflows the renderer budget, even during earlier regular waves. These
+code/data bytes are not free after removing calls from bonus handlers. The
+variation now preserves the complete0CB6..0CF6 span, with a structural guard
+and a source-built equality test. See Ghidra annotations for further borrowers.

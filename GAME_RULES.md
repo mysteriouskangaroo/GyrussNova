@@ -160,7 +160,7 @@ The later Nova implementation and its separate measured tests are recorded in
 
 Every regular combat wave now includes an orb group, even after clearing all
 ordinary enemies or leaving only one or two. The wave waits for a pending group
-to appear. Challenge stages retain their original behavior. See
+to appear. Challenges remain excluded from required orb appearances. See
 [guaranteed orb appearances](docs/GUARANTEED_ORBS.md).
 
 Keep the first two three-ball appearances of each life in their original
@@ -169,3 +169,15 @@ circle, at least90 degrees apart. Later groups rotate together while circling.
 The sequence continues across waves and resets after death. Scoring, power-up
 eligibility and the three-object limit remain unchanged. See
 [random spinning-ball circles](docs/RANDOM_SPINNER_CIRCLES.md).
+
+## Nova combat challenges
+
+Bonus enemies move50% faster, with launch waits 25% longer than original.
+The original planet travel remains, followed by a plain two-second CHANCE STAGE banner. Four
+formations/40 targets remain. Results award the original points immediately
+without a countdown, then let the full native score jingle finish.
+
+Bonus enemies fire the existing spread. A bullet hit ends the challenge
+immediately without costing a life; earned points survive. No-hit play
+continues through all four groups. Sound chips and jingle tempo stay native.
+See [combat chance-stage rules and validation](docs/COMBAT_CHALLENGES.md).

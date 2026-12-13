@@ -202,7 +202,7 @@ actual selected target at2CB5, not just the firing-cone width. Test all three
 lanes in live gameplay, wraparound and movement-state cases, turn direction,
 and the retained opportunity/speed/capacity assertions. The compact population
 cap depends on all19 parameter rows having slot counts<=8; keep the build
-guard. The discarded compensation read5FAF now addresses00CE after the required-orb change.
+guard. The discarded compensation read5FAF remains confined to low ROM; its generated operand is recorded in each current listing.
 
 The current wide-spread/speed contract is in docs/WIDE_SPREAD_SPEED.md:
 approximately30 degrees either side, inward travel speeds100..133percent.
@@ -249,5 +249,53 @@ must service it before returning for zero9605. Never fake population counts.
 Run tools/test_guaranteed_spinners.py and tools/test_guaranteed_orb_gameplay.py
 as well as placement/gameplay regressions. Require actual group allocation,
 busy-slot retry, completion after the group and no missing groups on ordinary
-waves. Classify challenge clears from their native stage cycle:0C30 clears91AE
+waves. Classify challenge clears from their native stage cycle:the result handler clears91AE
 before the later stage-advance event, so that flag is insufficient there.
+
+## Combat chance stages
+
+See docs/COMBAT_CHALLENGES.md. Preserve four groups/40 targets, unchanged
+regular entry delays and movement, eight bullet slots, native award values
+and no-life hit exit.0C04 must restore playerFF before1857 animates a hit.
+Both exits clear actors/shots through0E43. Pending9601 and population9605
+must both be zero for natural completion; a zero between batches is normal.
+0DBA initializes the following wave. Preserve900F and930E.
+
+Bonus waits are native+floor(native/4) through0BEA.4F11->0BBC runs three
+movement ticks per two frames, including entry segment-clock advancement,
+without a second firing/collision/object pass. Require full-route comparisons
+for all 13 routes and both orientations. Preserve the native planet travel:
+the user explicitly enjoys this sequence.0B71/0B9A retain native planet label,
+1B86/1BE0 approach timing/geometry,150-frame caption lifetime and travel music.
+Do not remove or shorten it as part of simplifying the CHANCE STAGE banner.
+0C70/0CA0 provide the plain120-frame banner afterward, with no player gun.
+Keep tests/chance-travel.lua and tools/test_chance_travel.py: compare native
+travel progression and duration with the source-built canonical game and
+review captured planet/banner/result screens before deployment.
+
+0D11 must queue each earned award exactly once on result entry through native0685, including
+10000 for perfect. Preserve score table413D and cleanup/advance0D42..0E42.
+At most ten commands use the existing32-slot queue. Results hold510 frames
+for the complete native score tune, with no sound13 tally or player-shot
+interruption. The user permits audio timing work but explicitly requires no
+replacement sound chips; keep sound ROMs unchanged. No external tempo command
+was found; do not claim a faster jingle from shortening its playback window.
+
+The bonus-only firing floor76 must not change regular911E gates. Preserve
+borrowed sound35 via09C8/5C82, delayed sum0BC0..0CBF=31, XOR34A3..35A2=ED,
+borrowed3504=03 and full-program sum.0C97/34FE compensation is unreachable.
+Run tools/test_combat_challenge.py, tools/test_chance_motion_score.py,
+tools/test_combat_challenge_gameplay.py and tools/test_chance_audio.py plus
+firing/multi-wave/orb regressions before deployment. Require natural firing
+and travel, declared hit/no-hit fixtures, all four no-hit groups, no life debit,
+committed immediate native points for both players, complete music/fade,
+cleanup and subsequent regular play. Transient challenge-hit F0 is not a
+normal death or orb-counter reset. Retain actual screenshots and audio evidence
+bound to the candidate, then prove normal deployment preserves tested bytes.
+
+Preserve the complete native0CB6..0CF6 flash/text span byte-for-byte.1043 and
+105A call0CB6; text-pointer40BE references0CDA.380E borrows background sprite
+count03 at0CC2. Reusing
+this span caused NMI overruns in a rejected planet-travel candidate. Keep the
+new structural/unit guards and require no overrun/nested interrupt in full
+gameplay; never treat a successful boot or visible travel as sufficient.

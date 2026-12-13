@@ -154,6 +154,19 @@
       "maximum_existing_population": 17,
       "required_groups": 1,
       "new_rom_or_ram_bytes": 0
+    },
+    "combat_challenge_v3": {
+      "entry_spacing_percent": 125,
+      "movement_speed_percent": 150,
+      "announcement_frames": 120,
+      "result_music_frames": 510,
+      "hit_costs_life": false,
+      "native_actor_slots": 10,
+      "native_bullet_slots": 8,
+      "new_rom_or_ram_bytes": 0,
+      "minimum_firing_radius": 76,
+      "score_countdown": false,
+      "planet_travel_restored": true
     }
   }
 }

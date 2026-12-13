@@ -1,0 +1,46 @@
+"""Compare real-input planet travel with the source-built canonical program."""
+import json,os,subprocess
+from pathlib import Path
+from project import ROOT,current_build,config,sha,write
+
+def main():
+    runs={}
+    target=ROOT/'src/gyruss-nova/build/chance-travel.json'
+    target.unlink(missing_ok=True)
+    for tree in ('originals','gyruss-nova'):
+        out,v=current_build(tree,True)
+        run=out/'chance-travel';run.mkdir(exist_ok=True)
+        (run/'travel.json').unlink(missing_ok=True)
+        snapshots=run/'snap'/v['archive_sha256'][:12]
+        env=os.environ.copy();env.update(GYRUSS_FIRE_NOVA=str(int(tree=='gyruss-nova')),GYRUSS_DIFFICULTY='1',GYRUSS_GAMEPLAY_SCRIPT=str(ROOT/'tests/firepower-gameplay.lua'))
+        cmd=[config()['mame'],'gyruss','-noreadconfig','-rompath',str(Path(v['archive']).parent),'-window','-video','none','-sound','none','-nothrottle','-skip_gameinfo','-seconds_to_run','250','-autoboot_delay','0','-autoboot_script',str(ROOT/'tests/chance-travel.lua'),'-snapshot_directory',str(snapshots),'-cfg_directory',str(run/'cfg'),'-nvram_directory',str(run/'nvram')]
+        p=subprocess.run(cmd,cwd=run,env=env,capture_output=True,text=True,timeout=150)
+        write(run/'mame.log',p.stdout+p.stderr)
+        assert p.returncode==0 and(run/'travel.json').exists(),str(run)
+        r=json.loads((run/'travel.json').read_text());assert r['passed'],r
+        assert sha(Path(v['archive']).read_bytes())==v['archive_sha256']
+        runs[tree]={'source_sha256':v['source_sha256'],'archive_sha256':v['archive_sha256'],'script_sha256':sha((ROOT/'tests/chance-travel.lua').read_bytes()),'gameplay_script_sha256':sha((ROOT/'tests/firepower-gameplay.lua').read_bytes()),'scenario':r,'snapshots':{str(p.relative_to(ROOT)):sha(p.read_bytes())for p in snapshots.rglob('*.png')}}
+        print(tree,{k:v for k,v in r.items()if k!='trace'},flush=True)
+    a,b=(runs[t]['scenario']for t in ('originals','gyruss-nova'))
+    assert len(a['trace'])==len(b['trace'])
+    # Native1C32 sets the integer radius36 but retains actor9013's prior
+    # fraction. Earlier intentional gameplay changes can leave a different
+    # fractional seed, causing a one-pixel phase offset every fourth tick.
+    #1C90 advances the full16-bit radius by00C0 on each tick. Prove that
+    # exact native rate and the complete counter/timer/background sequence.
+    assert [[r[0],r[2],r[3]]for r in a['trace']]==[[r[0],r[2],r[3]]for r in b['trace']]
+    growth=[]
+    seeds=[]
+    for scenario in (a,b):
+        rows=[r for r in scenario['trace']if r[0]==0xea]
+        initial=(rows[0][1]<<8)|rows[0][4]
+        values=[(((r[1]<<8)|r[4])-initial)&65535 for r in rows]
+        assert values==[192*i for i in range(len(rows))],values
+        growth.append(values);seeds.append(rows[0][4])
+    assert growth[0]==growth[1]
+    assert a['travel_frames']==b['travel_frames']
+    assert 120<=b['banner_and_transition_frames']<=122
+    write(target,{'passed':True,'runs':runs,'identical_native_travel_ticks':len(a['trace']),'native_radial_step_fixed8':192,'radial_steps_compared':len(growth[0]),'inherited_initial_fractions':seeds,'limits':'Read-only observer with real joystick/fire and native255-lives DIP. Compares every travel tick: player progression counter, caption timer and background selector; then exact00C0 fixed-point radial increments. Native initial fractions can differ following intentional gameplay changes; they are recorded rather than forced. Captures actual screens; does not establish exhaustive physical-board timing.'})
+    print('PASS: planet approach timing/progression matches canonical; shorter plain banner retained.')
+
+if __name__=='__main__':main()

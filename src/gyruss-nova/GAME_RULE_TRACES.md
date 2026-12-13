@@ -113,3 +113,20 @@ trace enemy firing/collision and stage/difficulty settings; catalog sprite
 codes/palettes; then measure logical pool use and per-scanline/frame deadlines
 under the densest native scenes. Preserve scoring and sound throughout. No
 new feature may assume unused code/art/RAM or an expanded chip/board target.
+
+## Combat chance stages
+
+See [the cross-function trace](../../docs/COMBAT_CHALLENGES.md).0B71/0B9A restore the native planet label, approach and music29.0C70/0CA0
+provide the plain120-frame announcement afterward;0BEA increases bonus-only launch
+waits25%;4F11->0BBC advances movement and entry-route clocks150%.2BB3 permits
+bonus shots from radius76;0C04 updates bullets and intercepts hits before1857;
+0BF8 guards pending formations.0C2A clears objects and displays native awards.
+0D11 queues the exact native point value once through0685;0C98->0CF7 holds the
+full score jingle without tally chimes.0D42 onward stays unchanged. No new RAM
+or chip capacity is used; sound chips and their tempo remain unchanged.
+
+0CB6..0CF6 remains exactly native. Credit handlers1043/105A call its flash;
+380E borrows sprite count03 at0CC2, and pointer40BE addresses its text0CDA.
+The compact result handler reclaims0C70..0C96 for banner initialization and
+0C9B..0CB5 for caption/wait; common result refresh at0CF7 leaves room for
+44-byte award helper0D11. See reproducible annotations for the other borrowers.

@@ -321,7 +321,12 @@
     DB $01,$F0,$FF,$FE,$40,$30,$03,$01,$30,$00,$0F,$0F,$E6,$3E,$DF,$5E ; $4EE0
     DB $23,$56,$09,$46,$2B,$4E,$DD,$6E,$02,$FD,$66,$03,$19,$FD,$74,$03 ; $4EF0
     DB $DD,$75,$02,$DD,$6E,$03,$FD,$66,$00,$09,$FD,$74,$00,$DD,$75,$03 ; $4F00
-    DB $C9,$21,$92,$50,$18,$C5,$3A,$AE,$91,$A7,$20,$F5,$3A,$78,$94,$A7 ; $4F10
+    DB $C9 ; $4F10
+
+; Challenge-only movement selection5092.4F16 routes91AE here; ordinary movement uses other table selection. Main vector helper4EDB performs one fixed-point movement tick.
+    LD HL,0x5092 ; $4F11
+    JR 0x4edb ; $4F14
+    DB $3A,$AE,$91,$A7,$20,$F5,$3A,$78,$94,$A7 ; $4F16
     DB $20,$05,$3A,$0B,$96,$18,$03,$3A,$77,$94,$87,$21,$B9,$37,$85,$6F ; $4F20
     DB $30,$01,$24,$5E,$23,$56,$EB,$DD,$7E,$01,$C6,$04,$01,$F0,$FF,$FE ; $4F30
     DB $40,$30,$03,$01,$30,$00,$0F,$0F,$E6,$3E,$DF,$5E,$23,$56,$09,$46 ; $4F40
@@ -484,10 +489,32 @@ ENEMY_ROUTE_POINTERS:
     DB $90,$40,$A0,$15,$B0,$15,$90,$0A,$80,$35,$A0,$2A,$B0,$0A,$FF,$C8 ; $58DE
     DB $1F,$E0,$02,$F0,$02,$00,$14,$F0,$02,$E0,$02,$D0,$02,$C0,$0A,$B0 ; $58EE
     DB $02,$A0,$02,$90,$02,$80,$0A,$70,$02,$60,$02,$50,$02,$40,$0C,$FF ; $58FE
-    DB $3A,$00,$90,$3C,$C0,$3A,$00,$94,$E6,$01,$CA,$D7,$59,$CD,$21,$59 ; $590E
-    DB $CD,$43,$59,$3A,$01,$90,$67,$2E,$28,$16,$04,$1E,$09,$01,$04,$00 ; $591E
-    DB $D9,$11,$10,$00,$06,$08,$21,$30,$93,$FD,$21,$18,$99,$CD,$79,$5B ; $592E
-    DB $C8,$32,$00,$90,$C9,$3A,$AE,$91,$A7,$C0,$DD,$21,$10,$90,$FD,$21 ; $593E
+
+; Player collision parity: enemy shots5921 writes9000=F0 on hit; challenge flag only inhibits enemy-body5943. Challenge must intercept F0 before1857 to avoid a life/death animation.
+    LD A,(0x9000) ; $590E
+    INC A ; $5911
+    RET NZ ; $5912
+    LD A,(0x9400) ; $5913
+    AND 0x1 ; $5916
+    JP Z,0x59d7 ; $5918
+    CALL 0x5921 ; $591B
+    CALL 0x5943 ; $591E
+    LD A,(0x9001) ; $5921
+    LD H,A ; $5924
+    LD L,0x28 ; $5925
+    LD D,0x4 ; $5927
+    LD E,0x9 ; $5929
+    LD BC,0x4 ; $592B
+    EXX ; $592E
+    LD DE,0x10 ; $592F
+    LD B,0x8 ; $5932
+    LD HL,0x9330 ; $5934
+    LD IY,0x9918 ; $5937
+    CALL 0x5b79 ; $593B
+    RET Z ; $593E
+    LD (0x9000),A ; $593F
+    RET ; $5942
+    DB $3A,$AE,$91,$A7,$C0,$DD,$21,$10,$90,$FD,$21 ; $5943
     DB $10,$98,$06,$0A,$3A,$5E,$91,$A7,$28,$02,$06,$09,$D9,$11,$08,$00 ; $594E
     DB $01,$10,$00,$D9,$26,$24,$2E,$0D,$3A,$01,$90,$D6,$05,$57,$DD,$7E ; $595E
     DB $00,$3C,$20,$22,$DD,$7E,$0A,$3D,$28,$1C,$FD,$7E,$00,$94,$BD,$30 ; $596E
@@ -539,7 +566,12 @@ ENEMY_ROUTE_POINTERS:
     DB $96,$A7,$20,$0B,$3A,$46,$94,$A7,$20,$05,$F1,$E1,$C9,$E5,$F5,$21 ; $5C4E
     DB $43,$95,$34,$7E,$CF,$F1,$77,$E1,$C9,$3A,$2C,$94,$D6,$08,$FE,$03 ; $5C5E
     DB $D0,$C3,$78,$5C,$3A,$69,$96,$A7,$20,$EF,$AF,$CD,$5B,$5C,$3A,$8B ; $5C6E
-    DB $09,$C3,$5B,$5C,$3A,$27,$0C,$C3,$4A,$5C,$3A,$1C,$12,$C3,$5B,$5C ; $5C7E
+    DB $09,$C3,$5B,$5C ; $5C7E
+
+; Sound command35 is borrowed from DEC(HL) at0C27; moving the challenge handler requires redirecting this reader to another unchanged35.
+    LD A,(0x0c27) ; $5C82
+    JP 0x5c4a ; $5C85
+    DB $3A,$1C,$12,$C3,$5B,$5C ; $5C88
     DB $3A,$F5,$0D,$C3,$4A,$5C,$3A,$51,$0F,$C3,$4A,$5C,$3A,$F8,$00,$CD ; $5C8E
     DB $5B,$5C,$3A,$D4,$06,$C3,$3F,$5C,$3A,$79,$00,$C3,$4A,$5C,$3A,$36 ; $5C9E
     DB $01,$C3,$4A,$5C,$FD,$7E,$00,$FE,$60,$38,$21,$FE,$B0,$38,$0B,$3A ; $5CAE

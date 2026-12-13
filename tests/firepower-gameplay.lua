@@ -50,7 +50,7 @@ tap("install_read_tap",0x04ea,0x04ea,"reset",function(a,d,m)
  if started and(pc==0x04ea or pc==0x04eb)then resets=resets+1 end
 end)
 tap("install_write_tap",0x9000,0x9000,"death",function(a,d,m)
- if started and d==0xf0 and mem:read_u8(a)==0xff then deaths=deaths+1 end
+ if started and d==0xf0 and mem:read_u8(a)==0xff and mem:read_u8(0x91ae)==0 then deaths=deaths+1 end
 end)
 tap("install_write_tap",0x9330,0x93a0,"bullet-launch",function(a,d,m)
  if a%16~=0 or d~=0xff or not started then return end

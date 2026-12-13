@@ -431,9 +431,6 @@ NOVA_PHASE_MASK_READY:
     LD A,($9000)
     INC A
     RET NZ
-    LD A,($91AE)
-    AND A
-    RET NZ
     LD A,($90BE)
     AND A
     RET NZ
@@ -447,35 +444,39 @@ NOVA_PHASE_MASK_READY:
     INC A
     LD D,A
 NOVA_TARGET_CURRENT:
-    LD A,($9001)
-    LD C,A
     ; Share three aim lanes around the current player position, not movement lead.
     ; Actor phase&3 assigns left/centre/right/centre. One angle unit=360/256deg;
     ; signed offsets -21/0/+21/0 are about29.53deg either side, with half centred.
     LD A,(IX+$0F)
-    AND 3
-    DEC A
-    CP 2
-    JR NZ,NOVA_SPREAD_LANE
+    RRCA
+    JR C,NOVA_CENTRE_SHOT
+    RRCA
+    LD A,21
+    JR C,NOVA_ADD_PLAYER_ANGLE
+    NEG
+    JR NOVA_ADD_PLAYER_ANGLE
+NOVA_CENTRE_SHOT:
     XOR A
-NOVA_SPREAD_LANE:
-    LD E,A
-    ADD A,A
-    ADD A,A
-    ADD A,E
-    ADD A,A
-    ADD A,A
-    ADD A,E
-    ADD A,C
+NOVA_ADD_PLAYER_ANGLE:
+    LD HL,$9001
+    ADD A,(HL)
     LD C,A
 NOVA_TARGET_READY:
     SUB (IY+3)
     ADD A,B
     CP D
     RET NC
-    LD HL,$911E
+    ; Regular waves retain911E. Bonus routes need a reachable firing floor,
+    ; outside the player's collision orbit40, with36 radial units of travel.
+    LD A,($91AE)
+    AND A
+    LD A,($911E)
+    JR Z,NOVA_FIRE_RADIUS_READY
+    LD A,76
+NOVA_FIRE_RADIUS_READY:
+    LD B,A
     LD A,(IY+0)
-    CP (HL)
+    CP B
     RET C
     LD A,($908E)
     AND A
@@ -488,10 +489,9 @@ NOVA_TARGET_READY:
     ADD A,A
     ADD A,76
     CP B
-    JR NC,NOVA_SLOT_LIMIT_READY
-    LD B,A
-NOVA_SLOT_LIMIT_READY:
+    JR C,NOVA_SLOT_LIMIT_READY
     LD A,B
+NOVA_SLOT_LIMIT_READY:
     LD HL,$9330
     LD DE,$0010
     EXX
@@ -845,7 +845,7 @@ SPINNER_RESET_LIFE:
     LD ($900F),A
     RET
 SPINNER_XOR_BALANCE:
-    DB $80 ; Unreachable padding; preserve native XOR34A3-35A2=ED.
+    DB $19 ; Unreachable padding; preserve native XOR34A3-35A2=ED.
     DEFS $3500-$,$00
     LD A,($9605)
     ADD A,3 ;3504=03 is also borrowed by the player-shot allocator2008.
@@ -861,11 +861,49 @@ SPINNER_XOR_BALANCE:
     DB $CC,$F3,$37,$34,$3A,$0B,$96,$E6,$1F,$87,$87,$80,$21,$52,$51,$D7 ; $354D
     DB $EB,$7E,$32,$FE,$91,$47,$23,$11,$08,$00,$C5,$3A,$02,$96,$DD,$77 ; $355D
     DB $09,$3C,$32,$02,$96,$CD,$81,$35,$DD,$19,$DD,$19,$FD,$19,$C1,$10 ; $356D
-    DB $E9,$C3,$A6,$5C,$3A,$07,$94,$0F,$E6,$80,$86,$FD,$77,$03,$FD,$36 ; $357D
-    DB $00,$FF,$23,$7E,$DD,$77,$05,$DD,$36,$06,$00,$DD,$36,$07,$00,$23 ; $358D
-    DB $7E,$DD,$77,$08,$FD,$36,$01,$00,$FD,$36,$02,$00,$23,$D9,$DD,$7E ; $359D
-    DB $09,$21,$60,$37,$87,$CF,$DD,$77,$0C,$23,$7E,$DD,$77,$0D,$21,$3E ; $35AD
-    DB $91,$34,$D9,$DD,$36,$0A,$00,$DD,$36,$00,$FF,$C9,$00,$21,$10,$90 ; $35BD
+    DB $E9,$C3,$A6,$5C ; $357D
+
+; Same native initializer, with two equivalent zero-store compactions making
+; room for the bonus-only delay helper. All regular table data stay unchanged.
+NOVA_INITIALIZE_FORMATION_ACTOR:
+    LD A,($9407)
+    RRCA
+    AND $80
+    ADD A,(HL)
+    LD (IY+3),A
+    LD (IY+0),$FF
+    INC HL
+    LD A,(HL)
+    LD (IX+5),A
+    XOR A
+    LD (IX+6),A
+    LD (IX+7),A
+    INC HL
+    CALL $0BEA
+    LD (IX+8),A
+    XOR A
+    LD (IY+1),A
+    LD (IY+2),A
+    INC HL
+    EXX ; $35AA
+    LD A,(IX+0x9) ; $35AB
+    LD HL,0x3760 ; $35AE
+    ADD A,A ; $35B1
+    RST 0x0008 ; $35B2
+    LD (IX+0xc),A ; $35B3
+    INC HL ; $35B6
+    LD A,(HL) ; $35B7
+    LD (IX+0xd),A ; $35B8
+    LD HL,0x913e ; $35BB
+    INC (HL) ; $35BE
+    EXX ; $35BF
+    LD (IX+0xa),0x0 ; $35C0
+    LD (IX+0x0),0xff ; $35C4
+    RET ; $35C8
+    DB $00 ; $35C9
+    ASSERT $ == $35CA
+
+    DB $21,$10,$90 ; $35CA
     DB $11,$10,$00,$00,$3E,$0A,$47,$7E,$A7,$C0,$19,$10,$FA,$AF,$32,$2E ; $35CD
     DB $90,$C9,$3A,$AE,$91,$A7,$20,$36,$AF,$32,$01,$96,$32,$2E,$92,$3A ; $35DD
     DB $1D,$96,$A7,$C2,$0E,$36,$3A,$78,$94,$A7,$C2,$0E,$36,$3A,$5D,$93 ; $35ED
