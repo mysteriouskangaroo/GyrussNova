@@ -1,5 +1,8 @@
 # Random spinning-ball circles
 
+Orb appearances are now required on regular waves, including rapid clears;
+see [guaranteed orbs](GUARANTEED_ORBS.md). The placement rules below remain.
+
 Keep the first two three-ball appearances of each life in their original
 positions and motion. From the third appearance onward, choose random positions
 around the existing circle with at least90 degrees between any pair. Continue
@@ -56,7 +59,8 @@ source-built CPU bytes; it is never compared with supplied CPU ROMs.
 - Player shooting2008 borrows3504=03 as its slot count.3500..3508 remain exact.
 - Native427A subtracts sum4683..4782 and operand4288 from942B. Recalculated
   operandE9 replaces0E so the combined subtraction stays zero.
-- Discarded read5FAF uses00B5 before unchanged LD A,5A. The operand balances
+- Discarded read5FAF used00B5 in the initial placement build (00CE after the
+  required-appearance change), before unchanged LD A,5A. The operand balances
   the whole-program sum without changing live values or flags.
 
 The source build enforces these dependencies and exact chip sizes. All native

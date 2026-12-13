@@ -202,7 +202,7 @@ actual selected target at2CB5, not just the firing-cone width. Test all three
 lanes in live gameplay, wraparound and movement-state cases, turn direction,
 and the retained opportunity/speed/capacity assertions. The compact population
 cap depends on all19 parameter rows having slot counts<=8; keep the build
-guard. The discarded compensation read5FAF now addresses00B5 after the spinner change.
+guard. The discarded compensation read5FAF now addresses00CE after the required-orb change.
 
 The current wide-spread/speed contract is in docs/WIDE_SPREAD_SPEED.md:
 approximately30 degrees either side, inward travel speeds100..133percent.
@@ -240,3 +240,14 @@ trajectory/power-up/departure checks, minimum-gap and native renderer bounding
 box evidence, random groups in actual play, and verified death resets. Distinguish
 the ordinary observer-only scenario from the declared one-byte counter-seeded
 integration scenario. Neither fixture nor observer is a shipping dependency.
+
+For required appearances, see docs/GUARANTEED_ORBS.md. Every regular wave must
+include its group even with0/1/2 ordinary enemies left. Preserve the explicit
+challenge exclusion, entry gate, upper population17 and native three-slot
+reservation. Pending924E must block wave completion through09B1->2320, and3257
+must service it before returning for zero9605. Never fake population counts.
+Run tools/test_guaranteed_spinners.py and tools/test_guaranteed_orb_gameplay.py
+as well as placement/gameplay regressions. Require actual group allocation,
+busy-slot retry, completion after the group and no missing groups on ordinary
+waves. Classify challenge clears from their native stage cycle:0C30 clears91AE
+before the later stage-advance event, so that flag is insufficient there.

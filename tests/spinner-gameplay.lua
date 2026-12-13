@@ -10,6 +10,8 @@ local groups,opening,randomized,circles,deaths,reset_checks=0,0,0,0,0,0
 local pending,last_group=nil,nil
 local expected_reset=false
 local errors={}
+local wave_groups={}
+local waves_checked,missing_groups=0,0
 local minimum=256
 local taps={}
 local function fail(s)if #errors<12 then errors[#errors+1]=s end end
@@ -28,6 +30,7 @@ end)
 readtap(0x3508,"spinner-live-ready",function()
  if not pending then return end
  groups=groups+1;last_group=pending;pending=nil
+ local wave=mem:read_u8(0x9609);wave_groups[wave]=(wave_groups[wave]or 0)+1
  if nova then
   if mem:read_u8(0x900f)~=math.min(last_group.count+1,2)then fail("life counter increment")end
   if last_group.count<2 then
@@ -58,6 +61,14 @@ readtap(0x0914,"spinner-live-reset",function()
  if mem:read_u8(0x900f)~=0 or mem:read_u8(0x930e)~=0 then fail("death reset lost")end
  reset_checks=reset_checks+1;expected_reset=false;last_group=nil
 end)
+taps[#taps+1]=mem:install_write_tap(0x9609,0x9609,"spinner-required-before-clear",function(a,d,m)
+ if not nova or cpu.state["PC"].value~=0x0dcb or mem:read_u8(0x9669)==0 then return end
+ -- Challenge handler0C30 clears91AE before its later stage advance. Use the
+ -- native stage cycle instead: old wave2,6,... is a challenge, not a failure.
+ local wave=(d-1)%256;if wave%4==2 then return end
+ waves_checked=waves_checked+1
+ if(wave_groups[wave]or 0)==0 then missing_groups=missing_groups+1;fail("regular wave cleared without orb group")end
+end)
 local frames=0
 emu.register_frame_done(function()
  assert(taps);frames=frames+1
@@ -65,7 +76,7 @@ emu.register_frame_done(function()
   local f=assert(io.open("spinner-observer.json","w"))
   f:write(string.format('{"valid":%s,"seed_requested":%s,"seed_applied":%s,"groups":%d,"opening_groups":%d,"random_groups":%d,"circle_samples":%d,"minimum_gap_units":%d,"deaths":%d,"death_reset_checks":%d,"errors":[',tostring(#errors==0),tostring(seed),tostring(seeded),groups,opening,randomized,circles,minimum,deaths,reset_checks))
   for i,e in ipairs(errors)do if i>1 then f:write(',')end;f:write('"'..e..'"')end
-  f:write(']}\n');f:close()
+  f:write(string.format('],"regular_waves_checked":%d,"waves_missing_orbs":%d}\n',waves_checked,missing_groups));f:close()
  end
 end)
 dofile(assert(os.getenv("GYRUSS_GAMEPLAY_SCRIPT")))

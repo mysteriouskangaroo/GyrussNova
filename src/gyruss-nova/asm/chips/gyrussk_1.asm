@@ -221,9 +221,35 @@ ACTIVE_GAME_UPDATE:
     DB $C0,$05,$D0,$05,$D0,$05,$E8,$05,$F8,$15,$E0,$0A,$FF,$CD,$00,$14 ; $0973
     DB $32,$00,$C0,$C3,$C3,$52,$11,$09,$01,$3A,$62,$96,$A7,$28,$01,$1C ; $0983
     DB $FF,$11,$0B,$01,$FF,$3E,$B4,$32,$65,$94,$CD,$F2,$3A,$CD,$43,$0E ; $0993
-    DB $C3,$0B,$08,$3A,$00,$94,$E6,$0F,$C8,$3A,$01,$96,$A7,$C0,$3A,$05 ; $09A3
-    DB $96,$A7,$C0,$3A,$F0,$92,$A7,$C0,$3A,$A0,$90,$A7,$C0,$3A,$BE,$92 ; $09B3
-    DB $A7,$C0,$21,$8E,$91,$35,$C0,$3D,$32,$0C,$96,$C3,$BA,$0D,$C9,$3A ; $09C3
+    DB $C3,$0B,$08 ; $09A3
+
+; Pending orbs count as unfinished wave work; normal active-count/other gates remain.
+    LD A,(0x9400) ; $09A6
+    AND 0xf ; $09A9
+    RET Z ; $09AB
+    LD A,(0x9601) ; $09AC
+    AND A ; $09AF
+    RET NZ ; $09B0
+    CALL $2320 ; $09B1 | actual population OR pending orb request
+    AND A ; $09B4
+    RET NZ ; $09B5
+    LD A,(0x92f0) ; $09B6
+    AND A ; $09B9
+    RET NZ ; $09BA
+    LD A,(0x90a0) ; $09BB
+    AND A ; $09BE
+    RET NZ ; $09BF
+    LD A,(0x92be) ; $09C0
+    AND A ; $09C3
+    RET NZ ; $09C4
+    LD HL,0x918e ; $09C5
+    DEC (HL) ; $09C8
+    RET NZ ; $09C9
+    DEC A ; $09CA
+    LD (0x960c),A ; $09CB
+    JP 0x0dba ; $09CE
+    DB $C9 ; $09D1
+    DB $3A ; $09D2
     DB $62,$96,$E6,$01,$20,$12,$21,$B0,$90,$11,$10,$00,$D9,$21,$B5,$90 ; $09D3
     DB $11,$10,$00,$06,$24,$C3,$FA,$09,$21,$B0,$90,$11,$10,$00,$D9,$21 ; $09E3
     DB $B6,$90,$11,$10,$00,$06,$24,$D9,$7E,$3C,$20,$07,$D9,$36,$FF,$D9 ; $09F3

@@ -41,6 +41,10 @@ class CopyrightTests(unittest.TestCase):
         allowed.update(range(0x3481,0x3509))
         allowed.update((0x4288,0x4647,0x471c))
         for address in (0x464f,0x4670,0x4690):allowed.update(range(address,address+3))
+        # Always show the existing orb group before regular-wave completion.
+        allowed.update(range(0x09b1,0x09b4))
+        allowed.update(range(0x2305,0x232a))
+        allowed.update(range(0x3257,0x3263))
         self.assertEqual(game[0x5fb2:],base[0x5fb2:])
         self.assertEqual(game[0x2c37:0x2c55],base[0x2c37:0x2c55])
         self.assertEqual(game[0x5faf],0x3a)

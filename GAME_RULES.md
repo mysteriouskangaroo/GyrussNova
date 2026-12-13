@@ -158,6 +158,11 @@ The later Nova implementation and its separate measured tests are recorded in
 
 ## Nova spinning-ball placement
 
+Every regular combat wave now includes an orb group, even after clearing all
+ordinary enemies or leaving only one or two. The wave waits for a pending group
+to appear. Challenge stages retain their original behavior. See
+[guaranteed orb appearances](docs/GUARANTEED_ORBS.md).
+
 Keep the first two three-ball appearances of each life in their original
 pattern. From the third appearance onward, positions vary around the full
 circle, at least90 degrees apart. Later groups rotate together while circling.

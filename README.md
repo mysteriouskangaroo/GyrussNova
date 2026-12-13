@@ -15,6 +15,9 @@ Spinning-ball groups keep their first two appearances per life, then appear
 at random positions at least90 degrees apart around their circle. Death resets
 the sequence. See [random spinner circles](docs/RANDOM_SPINNER_CIRCLES.md).
 
+Orb groups now appear on every regular combat wave, including when all ordinary
+enemies are cleared quickly. See [guaranteed orbs](docs/GUARANTEED_ORBS.md).
+
 Planned work: varied enemy movements/formations, a couple of new enemy types,
 more asteroids and more aggressive enemies. All features must fit the original
 board, populated ROM capacities, physical RAM and measured frame/sprite budgets.

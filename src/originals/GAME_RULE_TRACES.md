@@ -2,6 +2,14 @@
 
 ## Three spinning-ball groups
 
+Native request2305..2329 is optional: frame9400&7F=0,9601=0, population9605
+between3 and17,961D<2 and960E=0. Thus rapid clearing can skip the group.961D
+increments after death091D and can be assigned>=4 by35EC..3601 from935D; it
+is not solely a death count.3257 also tests9605 before pending924E, preventing
+allocation at zero population. Completion09B1 checks only9605, so it can end
+a wave before a pending group is serviced. The Nova variation's required-orb
+change is traced in [GUARANTEED_ORBS.md](../../docs/GUARANTEED_ORBS.md).
+
 08B3 ->324B ->3481 reserves actors9070/9080/9090 and shadows9840/9848/9850.
 Capture player9001 in926E, set kinds0/1/2, stateFE, handler7 and countdown4F,
 and add3 to9605.463A dispatches4649's pointers to464F/4668/4686.470A starts

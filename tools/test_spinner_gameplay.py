@@ -15,6 +15,7 @@ def run(seed):
     if p.returncode or not(runtime/'result.json').is_file():raise ValueError('Spinner gameplay failed; see '+str(runtime/'mame.log'))
     game=json.loads((runtime/'result.json').read_text());observed=json.loads((runtime/'spinner-observer.json').read_text())
     passed=game['passed']and observed['valid']and observed['groups']>0 and observed['death_reset_checks']>0
+    passed=passed and observed['regular_waves_checked']>=3 and observed['waves_missing_orbs']==0
     if seed:passed=passed and observed['seed_applied']and observed['random_groups']>0 and observed['circle_samples']>=20
     else:passed=passed and observed['opening_groups']>0
     report={'passed':passed,'source_sha256':v['source_sha256'],'archive_sha256':v['archive_sha256'],'script_sha256':sha(script.read_bytes()),'gameplay_script_sha256':sha((ROOT/'tests/firepower-gameplay.lua').read_bytes()),'gameplay':game,'spinner_observations':observed,'fixture':'One write900F=2 immediately before first real spinner group'if seed else'Real inputs and native DIP only; observer never writes game memory'}

@@ -154,9 +154,30 @@ UPDATE_EIGHT_PROJECTILE_RECORDS:
 ; 2339 updates9010..90A0;23B0 additional group. Counts feed attack release324B; no global enemy capacity inferred yet.
 UPDATE_ENEMY_OBJECT_GROUPS:
     DB $CD,$39,$23,$3A,$2E,$92,$32,$3E,$91,$CD,$B0,$23,$3A,$2E,$92,$32 ; $22F3
-    DB $05,$96,$3A,$00,$94,$E6,$7F,$C0,$3A,$01,$96,$A7,$C0,$3A,$05,$96 ; $2303
-    DB $FE,$12,$D0,$FE,$03,$D8,$3A,$1D,$96,$FE,$02,$D0,$3A,$0E,$96,$A7 ; $2313
-    DB $C0,$3E,$01,$32,$4E,$92,$C9,$0F,$64,$01,$14,$74,$38,$00,$64,$02 ; $2323
+    DB $05,$96 ; $2303
+
+; Native orb request: every128 frames, no entry9601, population3..17, deaths961D<2 and no prior group960E.
+    LD A,(0x9400) ; $2305
+    AND 0x7f ; $2308
+    RET NZ ; $230A
+    LD A,(0x9601) ; $230B
+    AND A ; $230E
+    RET NZ ; $230F
+    LD A,(0x9605) ; $2310
+    CP 0x12 ; $2313
+    RET NC ; $2315
+    CP 0x3 ; $2316
+    RET C ; $2318
+    LD A,(0x961d) ; $2319
+    CP 0x2 ; $231C
+    RET NC ; $231E
+    LD A,(0x960e) ; $231F
+    AND A ; $2322
+    RET NZ ; $2323
+    LD A,0x1 ; $2324
+    LD (0x924e),A ; $2326
+    RET ; $2329
+    DB $0F,$64,$01,$14,$74,$38,$00,$64,$02 ; $232A
     DB $02,$00,$00,$48,$00,$00 ; $2333
 
 ; Explicit2518 calls with IX9010..90A0 and IY9810..9858, logical stride16/output stride8.
@@ -664,8 +685,16 @@ ORIGINAL_FIRE_2D14:
 
 ; Uses9605,924E,91DE/913E,timers921E/90FE/912E and group table336D, then transfers candidate to free active record.
 RELEASE_FORMATION_ATTACK:
-    DB $3A,$00,$90,$3C,$C0,$3A,$01,$96,$A7,$C2,$30,$35,$3A,$05,$96,$A7 ; $324B
-    DB $C8,$3A,$4E,$92,$A7,$C2,$81,$34,$3A,$DE,$91,$47,$3A,$3E,$91,$90 ; $325B
+    DB $3A,$00,$90,$3C,$C0,$3A,$01,$96,$A7,$C2,$30,$35 ; $324B
+
+; Native dispatch tests population before orb request; zero enemies prevents a pending spawn.
+    LD A,(0x9605) ; $3257
+    AND A ; $325A
+    RET Z ; $325B
+    LD A,(0x924e) ; $325C
+    AND A ; $325F
+    JP NZ,0x3481 ; $3260
+    DB $3A,$DE,$91,$47,$3A,$3E,$91,$90 ; $3263
     DB $D0,$3A,$1E,$92,$A7,$20,$0E,$3A,$FE,$90,$A7,$C0,$3A,$2E,$91,$A7 ; $326B
     DB $C8,$32,$1E,$92,$C9,$21,$6E,$91,$7E,$34,$E6,$07,$87,$87,$21,$6D ; $327B
     DB $33,$DF,$5E,$23,$56,$D5,$23,$5E,$23,$56,$EB,$11,$10,$00,$D9,$E1 ; $328B

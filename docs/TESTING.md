@@ -1,5 +1,13 @@
 # Testing and evidence
 
+For guaranteed orb appearances, also run `python tools/test_guaranteed_spinners.py`
+and `python tools/test_guaranteed_orb_gameplay.py`. They cover the original
+zero/low-population skip, pending-wave blocking, busy slots and actual native
+wave completion after orbs. Ordinary spinner observers require a group before
+every regular-wave clear; challenge classification uses the stage cycle, since
+the native challenge flag is cleared before the advance. See
+[required-orb behavior and tests](GUARANTEED_ORBS.md).
+
 For random spinning-ball placement, run `python tools/test_spinner_circles.py`
 and `python tools/test_spinner_gameplay.py`. The first executes actual packaged
 code and checks native-table sprite bounds; the second records ordinary

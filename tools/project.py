@@ -261,6 +261,18 @@ def structural(chips, manifest):
         if main[0x3500:0x3509] != bytes.fromhex("3a0596c603320596c9"):
             raise ValueError("Native spinner population increment/player-shot constant changed")
         checks.append("Random spinner circles: same3 reserved slots; one mapped player-record byte900F; native power-up/death hook retained; exact chip capacities")
+    guaranteed = manifest.get("features", {}).get("guaranteed_spinner_spawn_v1")
+    if guaranteed is not None:
+        if guaranteed != {"regular_waves_only": True, "maximum_existing_population": 17,
+                          "required_groups": 1, "new_rom_or_ram_bytes": 0}:
+            raise ValueError("Unreviewed guaranteed orb configuration")
+        request = bytes.fromhex("3aae91a7c03a0196a7c03a0e96a7c03a0596fe12d03e01324e92c9")
+        pending = bytes.fromhex("2105963a4e92b6c90000")
+        if main[0x2305:0x232a] != request+pending:
+            raise ValueError("Guaranteed orb scheduling/pending-wave guard changed")
+        if main[0x09b1:0x09b4] != bytes.fromhex("cd2023") or main[0x3257:0x3263] != bytes.fromhex("3a4e92a7c281343a0596a7c8"):
+            raise ValueError("Zero-enemy orb allocation or wave-completion call changed")
+        checks.append("Guaranteed orbs: regular waves, <=17 existing enemies including0, pending request blocks completion; native three-slot reservation retained; no new allocations")
     # Reset0000 -> 04EA: B=0 iterates 256 bytes, 0F10..100F, then
     # SUB B3 / JP NZ,3785. This is Gyruss's native test, not Pac-Man's sums.
     if main[0x04ea:0x0519] != bytes.fromhex(manifest["native_startup_bytes"]):

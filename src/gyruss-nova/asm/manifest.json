@@ -148,6 +148,12 @@
         36992,
         37008
       ]
+    },
+    "guaranteed_spinner_spawn_v1": {
+      "regular_waves_only": true,
+      "maximum_existing_population": 17,
+      "required_groups": 1,
+      "new_rom_or_ram_bytes": 0
     }
   }
 }
