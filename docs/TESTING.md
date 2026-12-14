@@ -150,3 +150,22 @@ round integrity. Source build and emulation do not establish hardware safety.
 isolated authoring model's four modes, all256 polar angles, composition,
 replay and preserved route IDs/waits. It uses no ROMs or emulator. It does not
 replace the native initializer and full-route integration scenarios above.
+
+
+## Wave music
+
+`python tools/test_wave_music.py` covers72 start/resume music cases per tree
+(all six planets, both players), then canonical/Nova ordinary-input gameplay
+with read-only selection and C100 delivery observation. Require Neptune's
+opening25, then27 and28, normal26/27/28 elsewhere, resume without intro,
+multiple native clears/integrity returns, death, no reset or nested NMI and
+preserved chance-stage behavior. See [wave music](WAVE_MUSIC.md).
+
+
+## Warp-caption rendering
+
+Run `python tools/test_warp_caption.py` after stage/display changes. It covers
+768 native color cases per tree and observes actual glyphs, color/bank/flip
+attributes and blank cleanup through all three opening Nova announcements.
+Read the source-bound reports and inspect1-WARP plus post-cleanup screenshots.
+A correct12E text enqueue is insufficient. See [caption fix](WARP_CAPTION.md).

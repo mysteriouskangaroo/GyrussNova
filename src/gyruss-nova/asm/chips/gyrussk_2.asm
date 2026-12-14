@@ -276,7 +276,12 @@ ENEMY_BEHAVIOR_POINTERS:
     DB $AC,$25,$3A,$00,$94,$E6,$03,$C8,$21,$65,$94,$35,$C0,$11,$09,$03 ; $2571
     DB $FF,$11,$2C,$03,$FF,$11,$26,$03,$FF,$11,$1C,$03,$FF,$06,$00,$21 ; $2581
     DB $C0,$0B,$78,$86,$23,$10,$FC,$D6,$31,$C4,$00,$00,$AF,$32,$0C,$96 ; $2591
-    DB $3E,$2A,$32,$65,$94,$CD,$82,$5C,$C3,$0B,$08,$3A,$09,$96,$C6,$01 ; $25A1
+; Caption colors have only three4-byte rows at25CF. Raw9609&3 already
+; gives regular phases0/1/2; the old ADD A,1 reached unrelated text at25DB.
+; LD B,C1 leaves A unchanged with the same7T and byte sum as ADD A,1.
+; B is dead: RST18/RST08 do not read it, and25C8 overwrites it with22.
+; This preserves the native24C1..25C0 sum used by1581 without bypassing checks.
+    DB $3E,$2A,$32,$65,$94,$CD,$82,$5C,$C3,$0B,$08,$3A,$09,$96,$06,$C1 ; $25A1
     DB $E6,$03,$87,$87,$21,$CF,$25,$DF,$3A,$00,$94,$0F,$0F,$0F,$E6,$03 ; $25B1
     DB $CF,$21,$34,$83,$11,$E0,$FF,$06,$16,$77,$19,$10,$FC,$C9,$0F,$0F ; $25C1
     DB $0D,$0E,$00,$00,$0F,$0D,$01,$01,$00,$0F,$18,$87,$05,$EE,$47,$01 ; $25D1

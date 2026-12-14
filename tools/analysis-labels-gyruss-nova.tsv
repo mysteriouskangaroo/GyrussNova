@@ -46,3 +46,7 @@ main	4F3F	NOVA_NATIVE_STAGE	Return(960B-1) mod24 for existing tables, text, plan
 main	4F48	NOVA_FORMATION_ANGLE	Raw phase0 identity;1 left/right128-angle;2 top/bottom-angle;3 chance unchanged. C=phase-1 survives until4F65. Preserve9407 cocktail180 rotation and source HL/DE; both3581 callers save BC.
 main	4F65	NOVA_FORMATION_ROUTE	C=0/1 reflects either regular route via XOR80; C=FF/2 leaves normal/chance selectors unchanged. Native26EF mirrors all headings, preserving route clock, radius and launch waits.
 main	0DF3	NOVA_THREE_REGULAR_WAVES	NOP replaces native INC A so B(total)&3==3 chooses chance after three regular waves from the start. Native advancement, counters, score and all conditional integrity branches retained.
+
+main	089A	NOVA_WAVE_START_MUSIC	Raw960B0 selects native intro25 at game start (3 WARPS TO NEPTUNE); otherwise raw960B&3 indexes26/27/28/25.08AD resumes26/27/28 without replaying intro. Shifted4F3F index is intentionally not used for music.
+
+main	25AC	NOVA_WARP_CAPTION_COLOR	Raw9609&3 selects only three valid caption rows25CF..25DA.25AF LD B,C1 replaces ADD A,1 with same7T and sumC7; B overwritten25C8 after helpers that never read B. Preserves24C1..25C0 sum. Old offset entered text25DB and selected bank/flip flags, causing one-warp corruption and uncleared alternate-bank blank tiles.

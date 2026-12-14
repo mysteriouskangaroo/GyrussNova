@@ -19,3 +19,7 @@ main	38C9	DRAW_NATIVE_WARP_DESTINATION	Native phase=(960B+1)&3. Text012C..012F g
 main	4F16	SELECT_NATIVE_ENTRY_VECTOR	Regular vector table37B9 indexed960B or secondary9477;91AE challenges use4F11.4F37 doubles both fixed-point angular/radial increments.4EC5 is the only independent fixed2x caller (diagnostic1249).
 main	4F37	NATIVE_DOUBLE_VECTOR_UPDATE	DE angular and BC radial velocities are each added twice to IY3:IX2 and IY0:IX3. Tables and heading are constant during this step; two4EDB calls reproduce the same positions/register results. No interior external reader found in source-built disassembly.
 main	0DF2	CLASSIFY_NATIVE_NEXT_STAGE	B is newly incremented9609. Native INC A then AND3/CP3 chooses chance after two initial regular waves, then three thereafter.960B cycles0..23 separately;960A increments only for regular stages and resets on24-row wrap.
+
+main	089A	ORIGINAL_WAVE_START_MUSIC	Native960B0 selects intro25; otherwise (960B+1)&3 indexes26/27/28/25.08AD skips the special intro on resume.
+
+main	25AC	ORIGINAL_WARP_CAPTION_COLOR	Selects4-byte row using(total9609+1)&3, then mode bits9400>>3&3; writes22 attributes from8334 stepping-20. Only three valid rows25CF..25DA; regular stages never use phase3.

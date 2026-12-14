@@ -252,3 +252,20 @@ twice. Konami1 F273/F2DC uses E000 radii and E400/E600 signed-magnitude trig.
 With the driver's sprite coordinates and ROT90, display X follows cosine and
 Y follows sine: left/right reflection is angle128-angle; top/bottom is-angle.
 Player/cocktail rotation is180degrees, commuting with either reflection.
+
+
+## Wave music selection
+
+089A selects the special native intro at cycle0;08AD is the resume entry
+that skips the special case. Native RST30 table08A5 points at5DBC/5DC2/5DC8/
+5DB6; their borrowed commands are26/27/28/25. See docs/WAVE_MUSIC.md for
+the reconstructed native indexing and the Nova raw-phase correction.
+
+
+## Warp-caption color row
+
+25AC selects one of three4-byte rows25CF..25DA, indexed by regular stage
+phase and9400 flash-mode bits.25C2 writes22 attributes from8334 stepping-20.
+The native total+1 phase must become raw total for Nova's three-warps cycle;
+phase3 otherwise enters text25DB and changes glyph-bank/flip flags. See
+`docs/WARP_CAPTION.md` and the reproducible25AC Ghidra annotation.

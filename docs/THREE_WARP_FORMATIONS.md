@@ -27,8 +27,9 @@ second position of Neptune's three-wave cycle. Native chance selection at
 `9609&3==3`. Raw960B now means0/1/2 regular,3 chance in each four-stage set.
 Both player templates and native state save/restore remain unchanged.
 
-Adapter4F3F returns `(raw960B-1) mod24` to the ten traced original table/text/
-planet/music readers. Captions therefore begin3/2/1 to Neptune while stage
+Adapter4F3F returns `(raw960B-1) mod24` to the eight traced original table/text/
+planet readers. Music089A/08AD instead uses raw960B directly; see
+[wave music](WAVE_MUSIC.md). Captions therefore begin3/2/1 to Neptune while stage
 numbers still begin1. Four-group pointer rows at5152 reuse the original
 planet's first-wave records for all three regular waves. Neptune uses the
 original opening row0; other planets use3/7/11/15/19. Chance rows2/6/10/14/

@@ -199,11 +199,22 @@ GAME_SUBSTATE_POINTERS:
     DB $F0,$04,$E0,$04,$D0,$04,$C0,$04,$B0,$04,$A0,$04,$90,$04,$80,$30 ; $0870
     DB $90,$05,$C0,$05,$E0,$05,$00,$3C,$F0,$15,$E0,$0A,$FF,$F4,$86,$01 ; $0880
     DB $17,$83,$2A,$EE,$6D,$FA,$83,$39,$B1,$9E ; $0890
-    CALL $4F3F ; Native stage index=(960B-1) mod24, preserving original tables/text.
-    DB $A7,$CA,$B6 ; $089D
-    DB $5D,$3C,$E6,$03,$F7,$BC,$5D,$C2,$5D,$C8,$5D,$B6,$5D ; $08A0
-    CALL $4F3F ; Native stage index=(960B-1) mod24, preserving original tables/text.
-    DB $C3,$A1,$08 ; $08B0
+; Wave music uses raw960B, not the shifted formation/text index.
+; New game raw0 selects native intro25; raw1/raw2 select standard27/28.
+; Respawn08AD bypasses the intro and selects26/27/28 by raw phase.
+; Preserve native handlers and their borrowed sound-command bytes unchanged.
+NOVA_WAVE_START_MUSIC:
+    LD A,($960B) ; $089A
+    AND A
+    JP Z,$5DB6
+NOVA_WAVE_MUSIC_PHASE:
+    NOP ; $08A1 | raw phase already indexes the native four-handler table.
+    AND $03
+    RST $30
+    DW $5DBC,$5DC2,$5DC8,$5DB6
+NOVA_WAVE_RESUME_MUSIC:
+    LD A,($960B) ; $08AD
+    JP NOVA_WAVE_MUSIC_PHASE
 
 ; Calls player1857, firing1F30, attack release324B, projectile/object work2190/22F3 and special object handlers4516/4816.
 ACTIVE_GAME_UPDATE:

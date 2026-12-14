@@ -311,7 +311,11 @@ def structural(chips, manifest):
             raise ValueError("Chance must follow three regular waves")
         if main[0x4f37:0x4f48] != bytes.fromhex("e5cddb4ee1c3db4e3a0b96d601d03e17c9"):
             raise ValueError("Fixed2x vector or shifted native stage adapter changed")
-        for address in (0x089a,0x08ad,0x0b7a,0x2abd,0x3179,0x3551,0x38c9,0x38d6,0x4b68,0x4d27):
+        if main[0x25ac:0x25b9] != bytes.fromhex("3a099606c1e603878721cf25df"):
+            raise ValueError("Caption colors must use raw stage phases0/1/2 within three native rows")
+        if main[0x089a:0x08b3] != bytes.fromhex("3a0b96a7cab65d00e603f7bc5dc25dc85db65d3a0b96c3a108"):
+            raise ValueError("Wave music must use raw phases, with intro25 only on fresh Neptune entry")
+        for address in (0x0b7a,0x2abd,0x3179,0x3551,0x38c9,0x38d6,0x4b68,0x4d27):
             if main[address:address+3] != bytes.fromhex("cd3f4f"):
                 raise ValueError(f"Unadapted original cycle reader at{address:04X}")
         for stage in range(24):

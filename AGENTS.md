@@ -308,7 +308,7 @@ See docs/THREE_WARP_FORMATIONS.md. Every planet, including opening Neptune,
 gets three regular waves: original first-wave formation, left/right reflection
 of that wave, then top/bottom reflection of that wave. Do not combine flips.
 Raw960B phases0/1/2 are regular;3 is chance.0DF3 must keep NOP, and original
-cycle readers must use4F3F. Keep the24-row cycle, stage numbering, both-player
+table/text/planet cycle readers must use4F3F; music089A/08AD uses raw960B. Keep the24-row cycle, stage numbering, both-player
 saves, bonuses and planet approach aligned; no new RAM/ROM capacity is used.
 
 Use the planet's original first-wave records/speed for all three entries.
@@ -329,3 +329,29 @@ Its authoring output does not allocate ROM or replace native route validation.
 The current shipping wave selector uses only normal/X/Y. XY is available to
 source authoring; adding a runtime XY choice requires assembly/build/gameplay
 validation. Keep entry transforms separate from later autonomous attack AI.
+
+
+## Wave music
+
+See docs/WAVE_MUSIC.md. Keep the native intro25 on fresh3-warps Neptune,
+then standard27 at2 warps and28 at1 warp. Other planets use26/27/28.
+089A and08AD read raw960B;08A1 NOP avoids the old extra increment. Resume
+08AD skips the special intro. Preserve borrowed sound bytes2255/24FC/1203/
+08FF and handlers5DB6/5DBC/5DC2/5DC8. Sound ROMs and tempo stay unchanged.
+Run tools/test_wave_music.py for all six planets, both players, fresh/resume
+and observed commands during canonical/Nova real-input multi-wave gameplay.
+
+
+## Warp-caption rendering and cleanup
+
+25AC must use raw9609&3 for regular phases0/1/2 after the three-warps change.
+The color table has only three4-byte rows25CF..25DA. Phase3 reads unrelated
+text at25DB..25DE;87/EE select flip/bank bits and make the bank1 blank code
+visible, causing jumbled1-WARP text and persistent residue.25AF uses LD B,C1
+instead of ADD A,1: same2 bytes/7T/sumC7; B is dead until25C8 overwrites it.
+Preserve the24C1..25C0 sum used by1581 and all native checks/failure paths.
+Run tools/test_warp_caption.py: all256 total-stage values/four flash modes,
+actual glyph/color/bank/flip checks and erasure on all three opening captions,
+plus canonical/Nova ordinary-input multi-wave/death/integrity/NMI/music and
+first-chance behavior. Text enqueue IDs alone do not validate visible output.
+Inspect the1-WARP screenshot and the later cleared row before deployment.
