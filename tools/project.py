@@ -266,11 +266,13 @@ def structural(chips, manifest):
         if guaranteed != {"regular_waves_only": True, "maximum_existing_population": 17,
                           "required_groups": 1, "new_rom_or_ram_bytes": 0}:
             raise ValueError("Unreviewed guaranteed orb configuration")
-        request = bytes.fromhex("3aae91a7c03a0196a7c03a0e96a7c03a0596fe12d03e01324e92c9")
-        pending = bytes.fromhex("2105963a4e92b6c90000")
+        request = bytes.fromhex("2101963aae91b62e0eb6c03a1d9607d83a0596fe12d03e01324e92c9")
+        pending = bytes.fromhex("2105963a4e92b6c900")
+        if main[0x091a:0x0923] != bytes.fromhex("211d9636802e0035f5"):
+            raise ValueError("Orb death marker/life debit must remain saturated and per-player")
         if main[0x2305:0x232a] != request+pending:
             raise ValueError("Guaranteed orb scheduling/pending-wave guard changed")
-        if main[0x09b1:0x09b4] != bytes.fromhex("cd2023") or main[0x3257:0x3263] != bytes.fromhex("3a4e92a7c281343a0596a7c8"):
+        if main[0x09b1:0x09b4] != bytes.fromhex("cd2123") or main[0x3257:0x3263] != bytes.fromhex("3a4e92a7c281343a0596a7c8"):
             raise ValueError("Zero-enemy orb allocation or wave-completion call changed")
         checks.append("Guaranteed orbs: regular waves, <=17 existing enemies including0, pending request blocks completion; native three-slot reservation retained; no new allocations")
     challenge = manifest.get("features", {}).get("combat_challenge_v4")

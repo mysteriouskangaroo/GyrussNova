@@ -169,3 +169,15 @@ Run `python tools/test_warp_caption.py` after stage/display changes. It covers
 attributes and blank cleanup through all three opening Nova announcements.
 Read the source-bound reports and inspect1-WARP plus post-cleanup screenshots.
 A correct12E text enqueue is insufficient. See [caption fix](WARP_CAPTION.md).
+
+
+## Orb suppression after death
+
+Run `python tools/test_orb_stage_death.py`, followed by the guaranteed-orb,
+placement and spinner gameplay runners. The lifecycle fixtures must retain a
+saturated per-player stage marker across respawn, cancel pending requests,
+permit native wave completion and allocate orbs on the next regular stage.
+Live spinner observations require zero groups after a death on the same stage,
+while still requiring groups on death-free stages. The current spinner runner
+layers the caption, music and immediate bonus-score observers onto both runs.
+See [orb death rules](ORBS_AFTER_DEATH.md).

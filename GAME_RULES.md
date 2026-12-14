@@ -158,9 +158,10 @@ The later Nova implementation and its separate measured tests are recorded in
 
 ## Nova spinning-ball placement
 
-Every regular combat wave now includes an orb group, even after clearing all
-ordinary enemies or leaving only one or two. The wave waits for a pending group
-to appear. Challenges remain excluded from required orb appearances. See
+Every death-free regular combat wave includes an orb group, even after clearing
+all ordinary enemies or leaving only one or two. A lost life suppresses further
+groups on the same stage; they return on the next regular stage. Eligible waves
+wait for pending groups. Challenges remain excluded from orb appearances. See
 [guaranteed orb appearances](docs/GUARANTEED_ORBS.md).
 
 Keep the first two three-ball appearances of each life in their original
@@ -190,3 +191,12 @@ left-to-right, and wave3 reflects wave1 top-to-bottom. Captions count3/2/1,
 then the native planet approach/chance stage follows. The pattern repeats in
 later loops. First chance stage is board4; later chances are8,12,... .
 See [three-warps formations and analysis](docs/THREE_WARP_FORMATIONS.md).
+
+
+### Orbs after death
+
+Losing a life suppresses additional spinning-orb groups for the rest of that
+player's current stage. The next regular stage restores them. Death-free stages
+still guarantee a group, including rapid clears. The first two actual appearances
+of the new life keep their original placement/power-up behavior. See
+[implementation and tests](docs/ORBS_AFTER_DEATH.md).

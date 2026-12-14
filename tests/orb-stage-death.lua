@@ -1,0 +1,94 @@
+-- Actual native death/save/restore, per-life setup, completion and next-stage calls.
+local m=manager.machine;local cpu=m.devices[":maincpu"];local mem=cpu.spaces["program"]
+local cases={}
+for player=0,1 do for other=0,1 do for _,lives in ipairs({1,2,255})do for pending=0,1 do for _,stage in ipairs({0,2,22})do
+ cases[#cases+1]={player=player,other=other,lives=lives,pending=pending,stage=stage}
+end end end end end
+local index,c,phase,returned=0,nil,0,false
+local errors={};local completed,turns,resumes,next_groups,chances,gameovers=0,0,0,0,0,0
+local taps={}
+local function fail(s)if #errors<10 then errors[#errors+1]=string.format("case%d phase%d: %s",index,phase,s)end end
+taps[1]=mem:install_read_tap(0x9e00,0x9e00,"orb-death-fixture-return",function()local p=cpu.state["PC"].value;if p==0x9e00 or p==0x9e01 then returned=true end end)
+local function call(pc,p)
+ phase=p;returned=false
+ mem:write_u8(0xc180,0)
+ for a=0x9500,0x953f do mem:write_u8(a,255)end
+ mem:write_u8(0x9432,0);mem:write_u8(0x9543,0)
+ mem:write_u16(0x9df0,0x9e00);cpu.state["SP"].value=0x9df0;cpu.state["PC"].value=pc
+end
+local function setup(v)
+ c=v
+ for a=0x9000,0x97ff do mem:write_u8(a,0)end
+ for a=0x9800,0x993f do mem:write_u8(a,0)end
+ mem:write_u8(0x9e00,0xc3);mem:write_u16(0x9e01,0x9e00)
+ mem:write_u8(0x9669,1);mem:write_u8(0x9662,c.player);mem:write_u8(0x9000,255)
+ mem:write_u8(0x9600,c.lives);mem:write_u8(0x9609,c.stage);mem:write_u8(0x960b,c.stage%24)
+ mem:write_u8(0x961d,({0,4,128,255})[(index-1)%4+1])
+ mem:write_u8(0x900f,2);mem:write_u8(0x930e,1);mem:write_u8(0x924e,c.pending)
+ c.saved=c.player==0 and 0x9620 or 0x9640;c.other_saved=c.player==0 and 0x9640 or 0x9620
+ mem:write_u8(c.other_saved,c.other==1 and 3 or 0)
+ mem:write_u8(c.other_saved+9,4);mem:write_u8(c.other_saved+11,4)
+ mem:write_u8(0x9663,0x34);mem:write_u8(0x9664,0x12);mem:write_u8(0x9666,0x78);mem:write_u8(0x9667,0x56)
+ call(0x0910,1)
+end
+local function restore_dead()mem:write_u8(0x9662,c.player);call(0x1fce,3)end
+local function life_init()mem:write_u8(0x9465,1);call(0x2e10,4)end
+local function request_next()
+ if mem:read_u8(0x961d)~=0 then fail("next regular stage retained death marker")end
+ -- Declare completed ship/formation entry for the focused native allocator call.
+ mem:write_u8(0x9000,255);mem:write_u8(0x9601,0);mem:write_u8(0x9605,0);mem:write_u8(0x91ae,0)
+ call(0x2305,10)
+end
+local function check()
+ if not returned then fail("native call did not return");return true end
+ if phase==1 then
+  if mem:read_u8(0x961d)~=128 or mem:read_u8(c.saved+29)~=128 then fail("death marker not saturated or saved")end
+  if mem:read_u8(0x9600)~=c.lives-1 or mem:read_u8(c.saved)~=c.lives-1 then fail("native life debit changed")end
+  if mem:read_u8(0x900f)~=0 or mem:read_u8(0x930e)~=0 then fail("life counter/power-up reset")end
+  if mem:read_u8(0x9663)~=0x34 or mem:read_u8(0x9664)~=0x12 or mem:read_u8(0x9666)~=0x78 or mem:read_u8(0x9667)~=0x56 then fail("score changed on death")end
+  if mem:read_u8(c.other_saved+29)~=0 then fail("other player stage contaminated")end
+  if c.lives==1 then gameovers=gameovers+1;return true end
+  if c.other==1 then
+   if mem:read_u8(0x9662)~=1-c.player then fail("native player turn did not change")end
+   call(0x1fce,2)
+  else restore_dead()end
+ elseif phase==2 then
+  if mem:read_u8(0x961d)~=0 or mem:read_u8(0x9609)~=4 then fail("other player restored suppressed stage")end
+  turns=turns+1;restore_dead()
+ elseif phase==3 then
+  if mem:read_u8(0x961d)~=128 or mem:read_u8(0x9609)~=c.stage then fail("dead player stage restore lost marker")end
+  life_init()
+ elseif phase==4 then
+  if mem:read_u8(0x961d)~=128 or mem:read_u8(0x924e)~=0 or mem:read_u8(0x960e)~=0 then fail("resume did not cancel pending group or preserve marker")end
+  resumes=resumes+1;call(0x2305,5)
+ elseif phase==5 then
+  if mem:read_u8(0x924e)~=0 then fail("same-stage replacement requested")end
+  mem:write_u8(0x9400,1);mem:write_u8(0x918e,2);call(0x09a6,6)
+ elseif phase==6 then
+  if mem:read_u8(0x918e)~=1 then fail("suppressed wave completion stuck")end
+  call(0x0dba,7)
+ elseif phase==7 then
+  if mem:read_u8(0x91ae)~=0 then chances=chances+1;call(0x2305,8)else request_next()end
+ elseif phase==8 then
+  if mem:read_u8(0x924e)~=0 then fail("orbs requested in intervening bonus")end
+  mem:write_u8(0x91ae,0);call(0x0dba,9)
+ elseif phase==9 then request_next()
+ elseif phase==10 then
+  if mem:read_u8(0x924e)~=1 then fail("next stage did not restore eligibility")end
+  call(0x324b,11)
+ elseif phase==11 then
+  if mem:read_u8(0x960e)~=1 or mem:read_u8(0x9605)~=3 or mem:read_u8(0x924e)~=0 then fail(string.format("next stage group allocation failed: player%02X pop%d group%d pending%d entry%d slots%02X/%02X/%02X",mem:read_u8(0x9000),mem:read_u8(0x9605),mem:read_u8(0x960e),mem:read_u8(0x924e),mem:read_u8(0x9601),mem:read_u8(0x9070),mem:read_u8(0x9080),mem:read_u8(0x9090)))end
+  for i=0,2 do if mem:read_u8(0x9070+i*16)~=254 or mem:read_u8(0x9079+i*16)~=i then fail("opening group identity changed")end end
+  next_groups=next_groups+1;return true
+ end
+ return false
+end
+emu.register_frame_done(function()
+ assert(taps)
+ if c then if not check()then return end;completed=completed+1;c=nil end
+ if #errors>0 or index==#cases then
+  local f=assert(io.open("orb-stage-death.json","w"));f:write(string.format('{"passed":%s,"cases":%d,"resumes":%d,"other_player_restores":%d,"next_stage_groups":%d,"intervening_chance_stages":%d,"last_life_checks":%d,"errors":[',tostring(#errors==0),completed,resumes,turns,next_groups,chances,gameovers))
+  for i,e in ipairs(errors)do if i>1 then f:write(',')end;f:write(string.format('%q',e))end;f:write(']}');f:close();m:exit();return
+ end
+ index=index+1;setup(cases[index])
+end)

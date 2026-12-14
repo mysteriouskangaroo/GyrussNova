@@ -1,5 +1,5 @@
 """Native game/NMI integration for the reported0/1/2-enemies-left regression."""
-import json,os,subprocess
+import argparse,json,os,subprocess
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 from project import ROOT,config,current_build,sha,write
@@ -21,8 +21,9 @@ def run(remaining):
     return report
 
 def main():
+    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--jobs',type=int,choices=(1,2,3),default=2);args=parser.parse_args()
     target=ROOT/'src/gyruss-nova/build/guaranteed-orb-gameplay.json';target.unlink(missing_ok=True)
-    with ThreadPoolExecutor(3)as pool:results=list(pool.map(run,(0,1,2)))
+    with ThreadPoolExecutor(args.jobs)as pool:results=list(pool.map(run,(0,1,2)))
     write(target,{'passed':True,'runs':results,'limits':'Three separate declared actor-removal integration fixtures, plus ordinary-input gameplay in other reports. Challenge stages retain native behavior.'})
 
 if __name__=='__main__':main()

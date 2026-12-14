@@ -226,7 +226,16 @@ ACTIVE_GAME_UPDATE:
     DB $0E,$11,$05,$01,$FF,$3A,$58,$94,$A7,$28,$02,$1C,$FF,$AF ; $0903
 ; Death: clear native power-up and the per-life spinner appearance count.
     CALL $34F7
-    DB $32,$FD,$A7,$32,$9E,$91,$21,$1D,$96,$34,$21,$00,$96,$35,$F5 ; $0914
+    DB $32,$FD,$A7,$32,$9E,$91 ; $0914
+; Native961D is saved per player/stage and reset by next regular stage0E11.
+; Its only original reader35EC tests zero/nonzero. Formation setup can set4,
+; so reserve bit7 for death rather than treating all nonzero states as death.
+; Replace INC(HL)/LD HL,9600 with a saturated marker and LD L,0: same8 bytes.
+    LD HL,$961D ; $091A
+    LD (HL),$80 ; Stop all later orb groups on this player's current stage.
+    LD L,0 ; H is still96: native life counter9600.
+    DEC (HL)
+    PUSH AF ; $0922
     DB $3A,$62,$96,$A7,$11,$20,$96,$28,$03,$11,$40,$96,$21,$00,$96,$01 ; $0923
     DB $20,$00,$ED,$B0,$F1,$28,$4F,$3A,$62,$96,$A7,$21,$40,$96,$28,$03 ; $0933
     DB $21,$20,$96,$7E,$A7,$28,$09,$3A,$62,$96,$3C,$E6,$01,$32,$62,$96 ; $0943
@@ -244,7 +253,7 @@ ACTIVE_GAME_UPDATE:
     LD A,(0x9601) ; $09AC
     AND A ; $09AF
     RET NZ ; $09B0
-    CALL $2320 ; $09B1 | actual population OR pending orb request
+    CALL $2321 ; $09B1 | actual population OR pending orb request
     AND A ; $09B4
     RET NZ ; $09B5
     LD A,(0x92f0) ; $09B6

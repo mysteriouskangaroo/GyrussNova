@@ -50,3 +50,5 @@ main	0DF3	NOVA_THREE_REGULAR_WAVES	NOP replaces native INC A so B(total)&3==3 ch
 main	089A	NOVA_WAVE_START_MUSIC	Raw960B0 selects native intro25 at game start (3 WARPS TO NEPTUNE); otherwise raw960B&3 indexes26/27/28/25.08AD resumes26/27/28 without replaying intro. Shifted4F3F index is intentionally not used for music.
 
 main	25AC	NOVA_WARP_CAPTION_COLOR	Raw9609&3 selects only three valid caption rows25CF..25DA.25AF LD B,C1 replaces ADD A,1 with same7T and sumC7; B overwritten25C8 after helpers that never read B. Preserves24C1..25C0 sum. Old offset entered text25DB and selected bank/flip flags, causing one-warp corruption and uncleared alternate-bank blank tiles.
+
+main	091A	NOVA_STAGE_DEATH_STATE	Sets961D=80 (saturated stage death marker), then decrements native9600 via same H=96/LD L,0. Scheduler2305 rejects bit7. Stage0E11 clears it; player save/restore preserves it. Low formation value4 remains eligible; no new RAM.

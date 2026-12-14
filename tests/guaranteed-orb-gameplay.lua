@@ -14,7 +14,7 @@ local function readtap(addr,name,fn)
 end
 readtap(0x2305,"rapid-clear-fixture",function()
  if #seeds>=1 or mem:read_u8(0x9669)==0 or mem:read_u8(0x9000)~=255 or mem:read_u8(0x91ae)~=0 or mem:read_u8(0x9601)~=0 or mem:read_u8(0x960e)~=0 or mem:read_u8(0x924e)~=0 then return end
- if mem:read_u8(0x915e)~=0 or mem:read_u8(0x92be)~=0 then return end
+ if mem:read_u8(0x915e)~=0 or mem:read_u8(0x92be)~=0 or(mem:read_u8(0x961d)&128)~=0 then return end
  local wave=mem:read_u8(0x9609)
  for _,s in ipairs(seeds)do if s.wave==wave then return end end
  if mem:read_u8(0x9605)<target then return end

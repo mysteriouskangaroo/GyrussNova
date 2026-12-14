@@ -1,0 +1,1430 @@
+{
+  "status": "passed",
+  "created_utc": "2026-12-14T01:01:23.416037+00:00",
+  "source_sha256": "2d2425d6e40aaf4fe70241b0bbcfcbcc89c430fdf06b7ff340dfe4d55b786230",
+  "tools_sha256": "45bd83ccc494331a84da8bafa84edeb82a233f06964c9fd3c9c6d0ed70df1014",
+  "rules": {
+    "same_stage_groups_after_death": 0,
+    "restored_on_next_regular_stage": true,
+    "stage_marker": "961D bit7",
+    "new_ram_bytes": 0,
+    "rom_expansion": 0
+  },
+  "lifecycle": {
+    "source_sha256": "2d2425d6e40aaf4fe70241b0bbcfcbcc89c430fdf06b7ff340dfe4d55b786230",
+    "archive_sha256": "eb009c5bee06a1a8f21bd9949fa325be06cef4a8e2e8d465523a8efc23112602",
+    "script_sha256": "a68d69718a150df698168d5f05a940fa8556e194ba7b92313e4753642a40d150",
+    "scenario": {
+      "passed": true,
+      "cases": 72,
+      "resumes": 48,
+      "other_player_restores": 24,
+      "next_stage_groups": 48,
+      "intervening_chance_stages": 32,
+      "last_life_checks": 24,
+      "errors": []
+    },
+    "passed": true,
+    "limits": "72 mapped-RAM lifecycle fixtures call native death, player save/restore, life setup, wave completion and stage advance/allocation. Both players, turn switching, lives1/2/255, pending requests, saturated marker values, next chance and cycle wrap. Declares completed ship/formation entry for allocator calls. No ROM writes or runtime dependency; ordinary gameplay tested separately."
+  },
+  "scheduler": {
+    "passed": true,
+    "runs": {
+      "originals": {
+        "source_sha256": "d86bd217355cf6214dfbde267346f7da234bd54646b06a2a4ae07911edb2316a",
+        "archive_sha256": "f518836799097d21dda2ae3d968895955beefecd75678a943e4853069eb3b6a4",
+        "script_sha256": "446fbe3f5c1a22dcd78ce9d34336704c38c03ad505a06930cfe90340933fa23e",
+        "scenario": {
+          "passed": true,
+          "cases": 5527,
+          "requests": 10,
+          "allocated_groups": 2,
+          "busy_slot_checks": 0,
+          "errors": []
+        }
+      },
+      "gyruss-nova": {
+        "source_sha256": "2d2425d6e40aaf4fe70241b0bbcfcbcc89c430fdf06b7ff340dfe4d55b786230",
+        "archive_sha256": "eb009c5bee06a1a8f21bd9949fa325be06cef4a8e2e8d465523a8efc23112602",
+        "script_sha256": "446fbe3f5c1a22dcd78ce9d34336704c38c03ad505a06930cfe90340933fa23e",
+        "scenario": {
+          "passed": true,
+          "cases": 5527,
+          "requests": 2603,
+          "allocated_groups": 31,
+          "busy_slot_checks": 1,
+          "errors": []
+        }
+      }
+    },
+    "limits": "Actual packaged Z80 helpers with test-only mapped-RAM fixtures; population0/1/2/3/17/18/36, every128 frame phase, repeated deaths, entry/group/challenge gates, busy-slot retry, pending clear prevention and completion after group."
+  },
+  "placement": {
+    "passed": true,
+    "runs": {
+      "originals": {
+        "source_sha256": "d86bd217355cf6214dfbde267346f7da234bd54646b06a2a4ae07911edb2316a",
+        "archive_sha256": "f518836799097d21dda2ae3d968895955beefecd75678a943e4853069eb3b6a4",
+        "script_sha256": "d54133bc713aebbae0a1996cd765f1b812770d2cf162d02808b6b69494c43d8f",
+        "scenario": {
+          "passed": true,
+          "cases": 96,
+          "circle_samples": 0,
+          "minimum_gap_units": 256,
+          "distinct_layouts": 0,
+          "distinct_first_angles": 0,
+          "maximum_batch_cycles": 122732,
+          "errors": []
+        }
+      },
+      "gyruss-nova": {
+        "source_sha256": "2d2425d6e40aaf4fe70241b0bbcfcbcc89c430fdf06b7ff340dfe4d55b786230",
+        "archive_sha256": "eb009c5bee06a1a8f21bd9949fa325be06cef4a8e2e8d465523a8efc23112602",
+        "script_sha256": "d54133bc713aebbae0a1996cd765f1b812770d2cf162d02808b6b69494c43d8f",
+        "scenario": {
+          "passed": true,
+          "cases": 96,
+          "circle_samples": 3296,
+          "minimum_gap_units": 68,
+          "distinct_layouts": 32,
+          "distinct_first_angles": 32,
+          "maximum_batch_cycles": 123114,
+          "errors": []
+        }
+      }
+    },
+    "native_renderer_geometry": {
+      "passed": true,
+      "radius_parameters": [
+        33,
+        191
+      ],
+      "minimum_angle_gap": 64,
+      "minimum_axis_separation_pixels": 17,
+      "sprite_bounds_pixels": [
+        16,
+        16
+      ],
+      "pairs_checked": 2645760
+    },
+    "limits": "Source-built packaged code with mapped-RAM fixtures and exhaustive native-table bounding boxes. Real-input transitions and interrupt timing require separate gameplay evidence."
+  },
+  "live_gameplay": {
+    "passed": true,
+    "runs": [
+      {
+        "passed": true,
+        "source_sha256": "2d2425d6e40aaf4fe70241b0bbcfcbcc89c430fdf06b7ff340dfe4d55b786230",
+        "archive_sha256": "eb009c5bee06a1a8f21bd9949fa325be06cef4a8e2e8d465523a8efc23112602",
+        "script_sha256": "017cb08884346db92f571bfb0413dd8d3e5d22222205056456ee76de832cb3f4",
+        "gameplay_script_sha256": "3a7dae5f9b37ec251c99cc531c269f108d3aacec865fb87527d2e563f230dafa",
+        "gameplay": {
+          "passed": true,
+          "difficulty": 1,
+          "frames": 15000,
+          "wave_clears": 5,
+          "stages": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "challenge_seen": true,
+          "round_check_returns": 4,
+          "unexpected_resets": 0,
+          "player_deaths": 1,
+          "shots": 94,
+          "max_active_bullets": 8,
+          "invalid_speeds": 0,
+          "nmi_count": 14862,
+          "max_nmi_us": 16001.953,
+          "nested_nmi_entries": 0,
+          "lives_dip": 255,
+          "aim_lane_counts": [
+            12,
+            56,
+            26
+          ],
+          "invalid_aim_targets": 0,
+          "max_play_nmi_us": 15516.927,
+          "max_dense_nmi_us": 13979.818,
+          "dense_nmi_count": 352
+        },
+        "spinner_observations": {
+          "valid": true,
+          "seed_requested": false,
+          "seed_applied": false,
+          "groups": 5,
+          "opening_groups": 3,
+          "random_groups": 2,
+          "circle_samples": 149,
+          "minimum_gap_units": 73,
+          "deaths": 1,
+          "death_reset_checks": 1,
+          "errors": [],
+          "regular_waves_checked": 4,
+          "waves_missing_orbs": 0,
+          "suppressed_wave_clears": 1,
+          "stage_marker_checks": 1,
+          "post_death_groups": 0
+        },
+        "caption": {
+          "passed": true,
+          "palette_writes_checked": 15840,
+          "captions": [
+            {
+              "stage": 1,
+              "text_id": 301,
+              "draw_samples": 118,
+              "erase_samples": 2035
+            },
+            {
+              "stage": 2,
+              "text_id": 302,
+              "draw_samples": 118,
+              "erase_samples": 2096
+            },
+            {
+              "stage": 0,
+              "text_id": 300,
+              "draw_samples": 118,
+              "erase_samples": 2739
+            }
+          ],
+          "errors": []
+        },
+        "music": {
+          "passed": true,
+          "entries": [
+            [
+              0,
+              "start",
+              37
+            ],
+            [
+              0,
+              "resume",
+              38
+            ],
+            [
+              1,
+              "start",
+              39
+            ],
+            [
+              2,
+              "start",
+              40
+            ],
+            [
+              4,
+              "start",
+              38
+            ],
+            [
+              5,
+              "start",
+              39
+            ]
+          ],
+          "delivered": [
+            [
+              0,
+              37
+            ],
+            [
+              0,
+              38
+            ],
+            [
+              1,
+              39
+            ],
+            [
+              2,
+              40
+            ],
+            [
+              4,
+              38
+            ],
+            [
+              5,
+              39
+            ]
+          ],
+          "errors": []
+        },
+        "bonus": {
+          "passed": true,
+          "valid": true,
+          "mode": "difficulty-1",
+          "shots": 0,
+          "moving_shots": 0,
+          "formations": 4,
+          "targets": 40,
+          "hit_exits": 0,
+          "results": 1,
+          "challenge_clears": 1,
+          "hit_fixture_applied": false,
+          "earned_hits": 20,
+          "native_paid_hits": 20,
+          "intro_frames": 411,
+          "active_frames": 1122,
+          "errors": [],
+          "opening_warp_texts": [
+            0,
+            1,
+            2
+          ],
+          "opening_planet_texts": [
+            294,
+            294,
+            294
+          ],
+          "result_frame": 9880,
+          "clear_frame": 10390,
+          "music_frame": 9882,
+          "result_music_frames": 510,
+          "intro_sounds": [
+            21,
+            41,
+            255,
+            5,
+            53
+          ],
+          "result_sounds": [
+            130,
+            20,
+            42
+          ]
+        },
+        "observer_scripts_sha256": {
+          "warp-caption-gameplay.lua": "e5c3a48526b96fe35d27d2926a5eeb78bd00c30b72fa605f3532f15c8681086e",
+          "wave-music-gameplay.lua": "b5d189ec7a0cda7082921a6297bc5beda5af349b61335791e11cb5bb0da20735",
+          "combat-challenge-gameplay.lua": "38d298749aeb3c001c7a116f98eca521acd8e8b7170731a282533c7b4b09a05f"
+        },
+        "fixture": "Real inputs and native DIP only; observer never writes game memory"
+      },
+      {
+        "passed": true,
+        "source_sha256": "2d2425d6e40aaf4fe70241b0bbcfcbcc89c430fdf06b7ff340dfe4d55b786230",
+        "archive_sha256": "eb009c5bee06a1a8f21bd9949fa325be06cef4a8e2e8d465523a8efc23112602",
+        "script_sha256": "017cb08884346db92f571bfb0413dd8d3e5d22222205056456ee76de832cb3f4",
+        "gameplay_script_sha256": "3a7dae5f9b37ec251c99cc531c269f108d3aacec865fb87527d2e563f230dafa",
+        "gameplay": {
+          "passed": true,
+          "difficulty": 1,
+          "frames": 15000,
+          "wave_clears": 5,
+          "stages": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "challenge_seen": true,
+          "round_check_returns": 3,
+          "unexpected_resets": 0,
+          "player_deaths": 2,
+          "shots": 81,
+          "max_active_bullets": 8,
+          "invalid_speeds": 0,
+          "nmi_count": 14862,
+          "max_nmi_us": 16001.953,
+          "nested_nmi_entries": 0,
+          "lives_dip": 255,
+          "aim_lane_counts": [
+            7,
+            55,
+            19
+          ],
+          "invalid_aim_targets": 0,
+          "max_play_nmi_us": 15401.367,
+          "max_dense_nmi_us": 14029.948,
+          "dense_nmi_count": 540
+        },
+        "spinner_observations": {
+          "valid": true,
+          "seed_requested": true,
+          "seed_applied": true,
+          "groups": 4,
+          "opening_groups": 2,
+          "random_groups": 2,
+          "circle_samples": 206,
+          "minimum_gap_units": 79,
+          "deaths": 2,
+          "death_reset_checks": 2,
+          "errors": [],
+          "regular_waves_checked": 4,
+          "waves_missing_orbs": 0,
+          "suppressed_wave_clears": 1,
+          "stage_marker_checks": 2,
+          "post_death_groups": 0
+        },
+        "caption": {
+          "passed": true,
+          "palette_writes_checked": 15796,
+          "captions": [
+            {
+              "stage": 1,
+              "text_id": 301,
+              "draw_samples": 117,
+              "erase_samples": 3351
+            },
+            {
+              "stage": 2,
+              "text_id": 302,
+              "draw_samples": 118,
+              "erase_samples": 1965
+            },
+            {
+              "stage": 0,
+              "text_id": 300,
+              "draw_samples": 118,
+              "erase_samples": 3626
+            }
+          ],
+          "errors": []
+        },
+        "music": {
+          "passed": true,
+          "entries": [
+            [
+              0,
+              "start",
+              37
+            ],
+            [
+              0,
+              "resume",
+              38
+            ],
+            [
+              0,
+              "resume",
+              38
+            ],
+            [
+              1,
+              "start",
+              39
+            ],
+            [
+              2,
+              "start",
+              40
+            ],
+            [
+              4,
+              "start",
+              38
+            ]
+          ],
+          "delivered": [
+            [
+              0,
+              37
+            ],
+            [
+              0,
+              38
+            ],
+            [
+              0,
+              38
+            ],
+            [
+              1,
+              39
+            ],
+            [
+              2,
+              40
+            ],
+            [
+              4,
+              38
+            ]
+          ],
+          "errors": []
+        },
+        "bonus": {
+          "passed": true,
+          "valid": true,
+          "mode": "difficulty-1",
+          "shots": 0,
+          "moving_shots": 0,
+          "formations": 4,
+          "targets": 40,
+          "hit_exits": 0,
+          "results": 1,
+          "challenge_clears": 1,
+          "hit_fixture_applied": false,
+          "earned_hits": 21,
+          "native_paid_hits": 21,
+          "intro_frames": 410,
+          "active_frames": 1048,
+          "errors": [],
+          "opening_warp_texts": [
+            0,
+            1,
+            2
+          ],
+          "opening_planet_texts": [
+            294,
+            294,
+            294
+          ],
+          "result_frame": 11998,
+          "clear_frame": 12508,
+          "music_frame": 12000,
+          "result_music_frames": 510,
+          "intro_sounds": [
+            21,
+            41,
+            255,
+            5,
+            53
+          ],
+          "result_sounds": [
+            130,
+            20,
+            42
+          ]
+        },
+        "observer_scripts_sha256": {
+          "warp-caption-gameplay.lua": "e5c3a48526b96fe35d27d2926a5eeb78bd00c30b72fa605f3532f15c8681086e",
+          "wave-music-gameplay.lua": "b5d189ec7a0cda7082921a6297bc5beda5af349b61335791e11cb5bb0da20735",
+          "combat-challenge-gameplay.lua": "38d298749aeb3c001c7a116f98eca521acd8e8b7170731a282533c7b4b09a05f"
+        },
+        "fixture": "One write900F=2 immediately before first real spinner group"
+      }
+    ],
+    "limits": "Ordinary real-input life-reset evidence plus an explicitly seeded later-group integration/timing scenario. Emulator observations are not exhaustive physical-board validation."
+  },
+  "rapid_clears": {
+    "passed": true,
+    "runs": [
+      {
+        "passed": true,
+        "source_sha256": "2d2425d6e40aaf4fe70241b0bbcfcbcc89c430fdf06b7ff340dfe4d55b786230",
+        "archive_sha256": "eb009c5bee06a1a8f21bd9949fa325be06cef4a8e2e8d465523a8efc23112602",
+        "script_sha256": "45c45b4793480c7d01405503b88473cefc6d2f480e80b245307a57c9ca44fe14",
+        "gameplay_script_sha256": "3a7dae5f9b37ec251c99cc531c269f108d3aacec865fb87527d2e563f230dafa",
+        "scenario": {
+          "passed": true,
+          "difficulty": 1,
+          "frames": 15000,
+          "wave_clears": 5,
+          "stages": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "challenge_seen": true,
+          "round_check_returns": 4,
+          "unexpected_resets": 0,
+          "player_deaths": 4,
+          "shots": 97,
+          "max_active_bullets": 8,
+          "invalid_speeds": 0,
+          "nmi_count": 14862,
+          "max_nmi_us": 16001.953,
+          "nested_nmi_entries": 0,
+          "lives_dip": 255,
+          "aim_lane_counts": [
+            15,
+            58,
+            24
+          ],
+          "invalid_aim_targets": 0,
+          "max_play_nmi_us": 15492.187,
+          "max_dense_nmi_us": 14674.479,
+          "dense_nmi_count": 880
+        },
+        "rapid_clear_observations": {
+          "valid": true,
+          "completed_seeded_waves": 1,
+          "fixtures": [
+            {
+              "wave": 0,
+              "remaining_enemies": 0,
+              "seed_frame": 1931,
+              "orb_groups": 1,
+              "completed": true
+            }
+          ],
+          "errors": []
+        },
+        "limits": "Declared mapped-RAM actor-removal fixtures for0/1/2 remaining enemies in actual native gameplay; separate ordinary-input scenarios verify natural play. No ROM writes or shipping Lua dependency."
+      },
+      {
+        "passed": true,
+        "source_sha256": "2d2425d6e40aaf4fe70241b0bbcfcbcc89c430fdf06b7ff340dfe4d55b786230",
+        "archive_sha256": "eb009c5bee06a1a8f21bd9949fa325be06cef4a8e2e8d465523a8efc23112602",
+        "script_sha256": "45c45b4793480c7d01405503b88473cefc6d2f480e80b245307a57c9ca44fe14",
+        "gameplay_script_sha256": "3a7dae5f9b37ec251c99cc531c269f108d3aacec865fb87527d2e563f230dafa",
+        "scenario": {
+          "passed": true,
+          "difficulty": 1,
+          "frames": 15000,
+          "wave_clears": 5,
+          "stages": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "challenge_seen": true,
+          "round_check_returns": 4,
+          "unexpected_resets": 0,
+          "player_deaths": 3,
+          "shots": 90,
+          "max_active_bullets": 8,
+          "invalid_speeds": 0,
+          "nmi_count": 14862,
+          "max_nmi_us": 16001.953,
+          "nested_nmi_entries": 0,
+          "lives_dip": 255,
+          "aim_lane_counts": [
+            17,
+            49,
+            24
+          ],
+          "invalid_aim_targets": 0,
+          "max_play_nmi_us": 15601.237,
+          "max_dense_nmi_us": 14199.544,
+          "dense_nmi_count": 616
+        },
+        "rapid_clear_observations": {
+          "valid": true,
+          "completed_seeded_waves": 1,
+          "fixtures": [
+            {
+              "wave": 0,
+              "remaining_enemies": 1,
+              "seed_frame": 1931,
+              "orb_groups": 1,
+              "completed": true
+            }
+          ],
+          "errors": []
+        },
+        "limits": "Declared mapped-RAM actor-removal fixtures for0/1/2 remaining enemies in actual native gameplay; separate ordinary-input scenarios verify natural play. No ROM writes or shipping Lua dependency."
+      },
+      {
+        "passed": true,
+        "source_sha256": "2d2425d6e40aaf4fe70241b0bbcfcbcc89c430fdf06b7ff340dfe4d55b786230",
+        "archive_sha256": "eb009c5bee06a1a8f21bd9949fa325be06cef4a8e2e8d465523a8efc23112602",
+        "script_sha256": "45c45b4793480c7d01405503b88473cefc6d2f480e80b245307a57c9ca44fe14",
+        "gameplay_script_sha256": "3a7dae5f9b37ec251c99cc531c269f108d3aacec865fb87527d2e563f230dafa",
+        "scenario": {
+          "passed": true,
+          "difficulty": 1,
+          "frames": 15000,
+          "wave_clears": 5,
+          "stages": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "challenge_seen": true,
+          "round_check_returns": 4,
+          "unexpected_resets": 0,
+          "player_deaths": 2,
+          "shots": 106,
+          "max_active_bullets": 8,
+          "invalid_speeds": 0,
+          "nmi_count": 14862,
+          "max_nmi_us": 16001.953,
+          "nested_nmi_entries": 0,
+          "lives_dip": 255,
+          "aim_lane_counts": [
+            17,
+            59,
+            30
+          ],
+          "invalid_aim_targets": 0,
+          "max_play_nmi_us": 15549.805,
+          "max_dense_nmi_us": 13738.281,
+          "dense_nmi_count": 484
+        },
+        "rapid_clear_observations": {
+          "valid": true,
+          "completed_seeded_waves": 1,
+          "fixtures": [
+            {
+              "wave": 0,
+              "remaining_enemies": 2,
+              "seed_frame": 1931,
+              "orb_groups": 1,
+              "completed": true
+            }
+          ],
+          "errors": []
+        },
+        "limits": "Declared mapped-RAM actor-removal fixtures for0/1/2 remaining enemies in actual native gameplay; separate ordinary-input scenarios verify natural play. No ROM writes or shipping Lua dependency."
+      }
+    ],
+    "limits": "Three separate declared actor-removal integration fixtures, plus ordinary-input gameplay in other reports. Challenge stages retain native behavior."
+  },
+  "canonical_comparison": {
+    "passed": true,
+    "tree": "originals",
+    "run": {
+      "source_sha256": "d86bd217355cf6214dfbde267346f7da234bd54646b06a2a4ae07911edb2316a",
+      "archive_sha256": "f518836799097d21dda2ae3d968895955beefecd75678a943e4853069eb3b6a4",
+      "script_sha256": "ee97171f3bd605d8e1fe20404e31a22b86a50f1b8f2d7aaaaf8e42f07e316dce",
+      "fixtures": {
+        "passed": true,
+        "cases": 72,
+        "errors": [],
+        "observations": [
+          [
+            0,
+            "start",
+            0,
+            37
+          ],
+          [
+            0,
+            "start",
+            1,
+            37
+          ],
+          [
+            0,
+            "resume",
+            0,
+            39
+          ],
+          [
+            0,
+            "resume",
+            1,
+            39
+          ],
+          [
+            1,
+            "start",
+            0,
+            40
+          ],
+          [
+            1,
+            "start",
+            1,
+            40
+          ],
+          [
+            1,
+            "resume",
+            0,
+            40
+          ],
+          [
+            1,
+            "resume",
+            1,
+            40
+          ],
+          [
+            3,
+            "start",
+            0,
+            38
+          ],
+          [
+            3,
+            "start",
+            1,
+            38
+          ],
+          [
+            3,
+            "resume",
+            0,
+            38
+          ],
+          [
+            3,
+            "resume",
+            1,
+            38
+          ],
+          [
+            4,
+            "start",
+            0,
+            39
+          ],
+          [
+            4,
+            "start",
+            1,
+            39
+          ],
+          [
+            4,
+            "resume",
+            0,
+            39
+          ],
+          [
+            4,
+            "resume",
+            1,
+            39
+          ],
+          [
+            5,
+            "start",
+            0,
+            40
+          ],
+          [
+            5,
+            "start",
+            1,
+            40
+          ],
+          [
+            5,
+            "resume",
+            0,
+            40
+          ],
+          [
+            5,
+            "resume",
+            1,
+            40
+          ],
+          [
+            7,
+            "start",
+            0,
+            38
+          ],
+          [
+            7,
+            "start",
+            1,
+            38
+          ],
+          [
+            7,
+            "resume",
+            0,
+            38
+          ],
+          [
+            7,
+            "resume",
+            1,
+            38
+          ],
+          [
+            8,
+            "start",
+            0,
+            39
+          ],
+          [
+            8,
+            "start",
+            1,
+            39
+          ],
+          [
+            8,
+            "resume",
+            0,
+            39
+          ],
+          [
+            8,
+            "resume",
+            1,
+            39
+          ],
+          [
+            9,
+            "start",
+            0,
+            40
+          ],
+          [
+            9,
+            "start",
+            1,
+            40
+          ],
+          [
+            9,
+            "resume",
+            0,
+            40
+          ],
+          [
+            9,
+            "resume",
+            1,
+            40
+          ],
+          [
+            11,
+            "start",
+            0,
+            38
+          ],
+          [
+            11,
+            "start",
+            1,
+            38
+          ],
+          [
+            11,
+            "resume",
+            0,
+            38
+          ],
+          [
+            11,
+            "resume",
+            1,
+            38
+          ],
+          [
+            12,
+            "start",
+            0,
+            39
+          ],
+          [
+            12,
+            "start",
+            1,
+            39
+          ],
+          [
+            12,
+            "resume",
+            0,
+            39
+          ],
+          [
+            12,
+            "resume",
+            1,
+            39
+          ],
+          [
+            13,
+            "start",
+            0,
+            40
+          ],
+          [
+            13,
+            "start",
+            1,
+            40
+          ],
+          [
+            13,
+            "resume",
+            0,
+            40
+          ],
+          [
+            13,
+            "resume",
+            1,
+            40
+          ],
+          [
+            15,
+            "start",
+            0,
+            38
+          ],
+          [
+            15,
+            "start",
+            1,
+            38
+          ],
+          [
+            15,
+            "resume",
+            0,
+            38
+          ],
+          [
+            15,
+            "resume",
+            1,
+            38
+          ],
+          [
+            16,
+            "start",
+            0,
+            39
+          ],
+          [
+            16,
+            "start",
+            1,
+            39
+          ],
+          [
+            16,
+            "resume",
+            0,
+            39
+          ],
+          [
+            16,
+            "resume",
+            1,
+            39
+          ],
+          [
+            17,
+            "start",
+            0,
+            40
+          ],
+          [
+            17,
+            "start",
+            1,
+            40
+          ],
+          [
+            17,
+            "resume",
+            0,
+            40
+          ],
+          [
+            17,
+            "resume",
+            1,
+            40
+          ],
+          [
+            19,
+            "start",
+            0,
+            38
+          ],
+          [
+            19,
+            "start",
+            1,
+            38
+          ],
+          [
+            19,
+            "resume",
+            0,
+            38
+          ],
+          [
+            19,
+            "resume",
+            1,
+            38
+          ],
+          [
+            20,
+            "start",
+            0,
+            39
+          ],
+          [
+            20,
+            "start",
+            1,
+            39
+          ],
+          [
+            20,
+            "resume",
+            0,
+            39
+          ],
+          [
+            20,
+            "resume",
+            1,
+            39
+          ],
+          [
+            21,
+            "start",
+            0,
+            40
+          ],
+          [
+            21,
+            "start",
+            1,
+            40
+          ],
+          [
+            21,
+            "resume",
+            0,
+            40
+          ],
+          [
+            21,
+            "resume",
+            1,
+            40
+          ],
+          [
+            23,
+            "start",
+            0,
+            38
+          ],
+          [
+            23,
+            "start",
+            1,
+            38
+          ],
+          [
+            23,
+            "resume",
+            0,
+            38
+          ],
+          [
+            23,
+            "resume",
+            1,
+            38
+          ]
+        ]
+      },
+      "live_binding": {
+        "source_sha256": "d86bd217355cf6214dfbde267346f7da234bd54646b06a2a4ae07911edb2316a",
+        "archive_sha256": "f518836799097d21dda2ae3d968895955beefecd75678a943e4853069eb3b6a4",
+        "script_sha256": "b5d189ec7a0cda7082921a6297bc5beda5af349b61335791e11cb5bb0da20735"
+      },
+      "gameplay_script_sha256": "3a7dae5f9b37ec251c99cc531c269f108d3aacec865fb87527d2e563f230dafa",
+      "challenge_script_sha256": "38d298749aeb3c001c7a116f98eca521acd8e8b7170731a282533c7b4b09a05f",
+      "scenario": {
+        "passed": true,
+        "difficulty": 5,
+        "frames": 15000,
+        "wave_clears": 4,
+        "stages": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "challenge_seen": true,
+        "round_check_returns": 3,
+        "unexpected_resets": 0,
+        "player_deaths": 9,
+        "shots": 119,
+        "max_active_bullets": 8,
+        "invalid_speeds": 0,
+        "nmi_count": 14862,
+        "max_nmi_us": 16001.953,
+        "nested_nmi_entries": 0,
+        "lives_dip": 255,
+        "aim_lane_counts": [
+          0,
+          0,
+          0
+        ],
+        "invalid_aim_targets": 0,
+        "max_play_nmi_us": 15259.115,
+        "max_dense_nmi_us": 13867.187,
+        "dense_nmi_count": 1583
+      },
+      "music": {
+        "passed": true,
+        "entries": [
+          [
+            0,
+            "start",
+            37
+          ],
+          [
+            0,
+            "resume",
+            39
+          ],
+          [
+            1,
+            "start",
+            40
+          ],
+          [
+            1,
+            "resume",
+            40
+          ],
+          [
+            3,
+            "start",
+            38
+          ],
+          [
+            3,
+            "resume",
+            38
+          ],
+          [
+            3,
+            "resume",
+            38
+          ],
+          [
+            3,
+            "resume",
+            38
+          ],
+          [
+            3,
+            "resume",
+            38
+          ],
+          [
+            3,
+            "resume",
+            38
+          ],
+          [
+            4,
+            "start",
+            39
+          ],
+          [
+            4,
+            "resume",
+            39
+          ]
+        ],
+        "delivered": [
+          [
+            0,
+            37
+          ],
+          [
+            0,
+            39
+          ],
+          [
+            1,
+            40
+          ],
+          [
+            1,
+            40
+          ],
+          [
+            3,
+            38
+          ],
+          [
+            3,
+            38
+          ],
+          [
+            3,
+            38
+          ],
+          [
+            3,
+            38
+          ],
+          [
+            3,
+            38
+          ],
+          [
+            3,
+            38
+          ],
+          [
+            4,
+            39
+          ],
+          [
+            4,
+            39
+          ]
+        ],
+        "errors": []
+      }
+    }
+  },
+  "scope": {
+    "passed": true,
+    "source_sha256": "2d2425d6e40aaf4fe70241b0bbcfcbcc89c430fdf06b7ff340dfe4d55b786230",
+    "archive_sha256": "eb009c5bee06a1a8f21bd9949fa325be06cef4a8e2e8d465523a8efc23112602",
+    "changed_addresses": [
+      "091D",
+      "091E",
+      "091F",
+      "0920",
+      "09B2",
+      "2305",
+      "2306",
+      "2307",
+      "2308",
+      "2309",
+      "230A",
+      "230B",
+      "230C",
+      "230D",
+      "230E",
+      "230F",
+      "2310",
+      "2311",
+      "2312",
+      "2313",
+      "2314",
+      "2315",
+      "2316",
+      "2317",
+      "2318",
+      "2319",
+      "231A",
+      "231B",
+      "231C",
+      "231D",
+      "231E",
+      "231F",
+      "2320",
+      "2321",
+      "2322",
+      "2323",
+      "2324",
+      "2325",
+      "2326",
+      "2327",
+      "2328",
+      "5FB0"
+    ],
+    "changed_physical_chips": [
+      "gyrussk.1",
+      "gyrussk.2",
+      "gyrussk.3"
+    ],
+    "canonical_unchanged": true,
+    "other_gameplay_graphics_prom_chips_unchanged": true,
+    "new_ram_bytes": 0,
+    "new_rom_capacity": 0
+  },
+  "visual": {
+    "passed": true,
+    "source_sha256": "2d2425d6e40aaf4fe70241b0bbcfcbcc89c430fdf06b7ff340dfe4d55b786230",
+    "archive_sha256": "eb009c5bee06a1a8f21bd9949fa325be06cef4a8e2e8d465523a8efc23112602",
+    "snapshots": {
+      "src\\gyruss-nova\\build\\spinner-gameplay\\snap\\gyruss\\0004.png": "02bc62ae24d152822d3a9663c769ad28762d45e884f4c55cefb4319105a98996",
+      "src\\gyruss-nova\\build\\spinner-gameplay\\snap\\gyruss\\0005.png": "e8a72ac355562c51afb0aea01785a690039822e4704482476fd9c7229e261a9b"
+    },
+    "reviewed": {
+      "0004.png": "1 WARP TO NEPTUNE is legible in the current ordinary-input orb scenario.",
+      "0005.png": "Caption row is fully blank after cleanup; no red box or alternate-bank residue."
+    },
+    "limits": "Visual check of current ordinary-input run; separate observers verify actual orb allocations, suppression, scores and native timing."
+  },
+  "source_unit_tests_passed": 29,
+  "deployment_equivalence": {
+    "passed": true,
+    "all_member_paths_and_bytes_identical": true,
+    "tested_archive_sha256": "eb009c5bee06a1a8f21bd9949fa325be06cef4a8e2e8d465523a8efc23112602",
+    "final_archive_sha256": "770902df26900da00e9311b79f74b69fd88d80dde67586f6d35e75d2326588ee"
+  },
+  "installed_smoke": {
+    "passed": true,
+    "frames": 1100,
+    "checks": {
+      "sub_pc_in_rom": true,
+      "main_pc_in_rom": true,
+      "coin_port_asserted": true,
+      "sprite_cpu_running": true,
+      "start_port_asserted": true,
+      "ram_changed": true,
+      "shared_ram_alias": true,
+      "main_cpu_running": true,
+      "shared_changed": true,
+      "video_changed": true,
+      "inputs_released": true,
+      "fire_port_asserted": true,
+      "loaded_gyrussk.1": true,
+      "loaded_gyrussk.2": true,
+      "loaded_gyrussk.3": true,
+      "loaded_gyrussk.9": true,
+      "loaded_gyrussk.4": true,
+      "loaded_gyrussk.6": true,
+      "loaded_gyrussk.5": true,
+      "loaded_gyrussk.8": true,
+      "loaded_gyrussk.7": true,
+      "loaded_gyrussk.pr3": true,
+      "loaded_gyrussk.pr1": true,
+      "loaded_gyrussk.pr2": true
+    },
+    "samples": {
+      "attract_ram": 149048341,
+      "sprite_ram_writes": 149156,
+      "sub_unique_pcs": 2,
+      "main_unique_pcs": 10,
+      "final_shared": 433119702,
+      "final_sub_pc": 61623,
+      "attract_sub_pc": 61624,
+      "final_video": 1096252272,
+      "final_ram": 569041136,
+      "attract_video": 2105810992,
+      "attract_shared": 974264159,
+      "final_main_pc": 1527,
+      "attract_main_pc": 1530
+    },
+    "loaded_chips": {
+      "gyrussk.pr3": 1070767337,
+      "gyrussk.5": 44200623,
+      "gyrussk.pr2": 119447512,
+      "gyrussk.8": 1073215824,
+      "gyrussk.6": 1002190783,
+      "gyrussk.7": 412741715,
+      "gyrussk.3": 1073965347,
+      "gyrussk.pr1": 1145937980,
+      "gyrussk.9": 281199447,
+      "gyrussk.2": 1689628890,
+      "gyrussk.1": 500430142,
+      "gyrussk.4": 1328771869
+    },
+    "created_utc": "2026-12-14T01:01:23.404681+00:00",
+    "archive_sha256": "770902df26900da00e9311b79f74b69fd88d80dde67586f6d35e75d2326588ee",
+    "source_sha256": "2d2425d6e40aaf4fe70241b0bbcfcbcc89c430fdf06b7ff340dfe4d55b786230",
+    "tools_sha256": "45bd83ccc494331a84da8bafa84edeb82a233f06964c9fd3c9c6d0ed70df1014",
+    "script_sha256": "b4e5f066215932d9b86fa8855148829e0ef587f003af5dc6d092f90bd98508c9",
+    "tested_archive": "C:\\games\\mame\\MAME 0.158 ROMs\\gyruss.7z",
+    "mame": "C:/games/mame/wolfmame256/mame.exe",
+    "limits": "Loaded gameplay/graphics chips, CPU execution, input-port pulses and changing RAM/video only; audio disabled. No complete rules or hardware timing validation."
+  },
+  "retained_evidence": "C:\\code\\GyrussNova\\build\\validation\\orbs-after-death-v1",
+  "limits": "Source and emulator scenario evidence. No interactive or physical-board timing/safety validation claim."
+}

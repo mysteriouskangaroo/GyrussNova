@@ -61,6 +61,7 @@ class CopyrightTests(unittest.TestCase):
         for address in (0x089a,0x08ad,0x2abd,0x3179,0x3551,0x38c9,0x38d6,0x4b68,0x4d27):allowed.update(range(address,address+3))
         allowed.add(0x08a1) # Music uses raw phase; opening intro moves to3-warps Neptune.
         allowed.update((0x25af,0x25b0)) # Raw caption-color phase; same timing and protected sum.
+        allowed.update(range(0x091a,0x0922)) # Saturated stage-death marker, same native life decrement.
         self.assertEqual(game[0x5fb2:],base[0x5fb2:])
         self.assertEqual(game[0x2c37:0x2c55],base[0x2c37:0x2c55])
         # Source-built original credit flash/text/borrowers and native stage advancement stay exact.

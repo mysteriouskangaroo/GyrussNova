@@ -241,10 +241,12 @@ box evidence, random groups in actual play, and verified death resets. Distingui
 the ordinary observer-only scenario from the declared one-byte counter-seeded
 integration scenario. Neither fixture nor observer is a shipping dependency.
 
-For required appearances, see docs/GUARANTEED_ORBS.md. Every regular wave must
-include its group even with0/1/2 ordinary enemies left. Preserve the explicit
+For required appearances, see docs/GUARANTEED_ORBS.md. Every death-free regular wave must
+include its group even with0/1/2 ordinary enemies left. After a life is lost,
+no further group may appear on that player's same stage; eligibility returns
+on their next regular stage. Preserve the explicit
 challenge exclusion, entry gate, upper population17 and native three-slot
-reservation. Pending924E must block wave completion through09B1->2320, and3257
+reservation. Pending924E must block wave completion through09B1->2321, and3257
 must service it before returning for zero9605. Never fake population counts.
 Run tools/test_guaranteed_spinners.py and tools/test_guaranteed_orb_gameplay.py
 as well as placement/gameplay regressions. Require actual group allocation,
@@ -355,3 +357,25 @@ actual glyph/color/bank/flip checks and erasure on all three opening captions,
 plus canonical/Nova ordinary-input multi-wave/death/integrity/NMI/music and
 first-chance behavior. Text enqueue IDs alone do not validate visible output.
 Inspect the1-WARP screenshot and the later cleared row before deployment.
+
+
+## Orbs after losing a life
+
+961D bit7 is the stage-scoped death marker;091A writes80, saturating across
+repeated deaths while preserving native9600 life debit and per-player saves.
+Native35EC only tests zero/nonzero, and its alternate formation write is4,
+so bit7 distinguishes death without misclassifying ordinary formation clears.
+Native0E11 clears961D on the next regular stage.1FCE restores it from each
+player's32-byte stage save; the other player's eligibility must remain separate.
+Keep900F/930E per-life reset,960E per-life group reset, and924E cancellation
+at2E3E. Scheduler2305 rejects bit7 before creating a request. Do not leave a
+suppressed pending request blocking stage completion.2321 replaces2320 as
+09B1's existing pending/population helper; keep its native population meaning.
+
+Run tools/test_orb_stage_death.py, tools/test_guaranteed_spinners.py,
+tools/test_spinner_circles.py, tools/test_spinner_gameplay.py and
+tools/test_guaranteed_orb_gameplay.py. Require no post-death same-stage groups,
+next-regular-stage restoration, death-free wave guarantees, both players,
+last life, repeated/saturated state, pending cancellation, native completion,
+bonus exclusion, and live death/respawn plus original integrity/NMI checks.
+The spinner live runner also observes captions, music and actual bonus awards.

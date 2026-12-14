@@ -177,3 +177,13 @@ phase and9400 flash-mode bits.25C2 writes22 attributes from8334 stepping-20.
 The native total+1 phase must become raw total for Nova's three-warps cycle;
 phase3 otherwise enters text25DB and changes glyph-bank/flip flags. See
 `docs/WARP_CAPTION.md` and the reproducible25AC Ghidra annotation.
+
+
+## Stage-scoped orb suppression after death
+
+091A saturates native961D to80 while preserving native9600 life debit.
+2305 rejects bit7;0E11 clears it on the next regular stage. Per-player copies
+at092F/1FE5 preserve stage ownership across alternating turns. Native35EC's
+nonzero test retains its meaning; formation-generated value4 is not death.
+Life setup2E3E cancels pending924E while the marker survives. See
+`docs/ORBS_AFTER_DEATH.md` for scope, storage proof and regression evidence.

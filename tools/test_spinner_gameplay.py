@@ -9,16 +9,22 @@ def run(seed):
     runtime=output/('spinner-gameplay-seeded'if seed else'spinner-gameplay');runtime.mkdir(exist_ok=True)
     for name in ('result.json','spinner-observer.json'):(runtime/name).unlink(missing_ok=True)
     env=os.environ.copy();env.update(GYRUSS_FIRE_NOVA='1',GYRUSS_DIFFICULTY='1',GYRUSS_SPINNER_SEED='1'if seed else'0',GYRUSS_GAMEPLAY_SCRIPT=str(ROOT/'tests/firepower-gameplay.lua'))
+    env.update(GYRUSS_SPINNER_GAMEPLAY_SCRIPT=str(ROOT/'tests/warp-caption-gameplay.lua'),GYRUSS_MUSIC_GAMEPLAY_SCRIPT=str(ROOT/'tests/wave-music-gameplay.lua'),GYRUSS_CHALLENGE_SCRIPT=str(ROOT/'tests/combat-challenge-gameplay.lua'),GYRUSS_CHALLENGE_MODE='difficulty-1')
     script=ROOT/'tests/spinner-gameplay.lua'
     p=subprocess.run([config()['mame'],'gyruss','-noreadconfig','-rompath',str(archive.parent),'-window','-video','none','-sound','none','-nothrottle','-skip_gameinfo','-seconds_to_run','410','-autoboot_delay','0','-autoboot_script',str(script),'-cfg_directory',str(runtime/'cfg'),'-nvram_directory',str(runtime/'nvram')],cwd=runtime,env=env,capture_output=True,text=True,timeout=300)
     write(runtime/'mame.log',p.stdout+p.stderr)
     if p.returncode or not(runtime/'result.json').is_file():raise ValueError('Spinner gameplay failed; see '+str(runtime/'mame.log'))
     game=json.loads((runtime/'result.json').read_text());observed=json.loads((runtime/'spinner-observer.json').read_text())
     passed=game['passed']and observed['valid']and observed['groups']>0 and observed['death_reset_checks']>0
-    passed=passed and observed['regular_waves_checked']>=3 and observed['waves_missing_orbs']==0
+    passed=passed and observed['regular_waves_checked']>=3 and observed['waves_missing_orbs']==0 and observed['post_death_groups']==0 and observed['stage_marker_checks']>0 and observed['suppressed_wave_clears']>0
     if seed:passed=passed and observed['seed_applied']and observed['random_groups']>0 and observed['circle_samples']>=20
     else:passed=passed and observed['opening_groups']>0
-    report={'passed':passed,'source_sha256':v['source_sha256'],'archive_sha256':v['archive_sha256'],'script_sha256':sha(script.read_bytes()),'gameplay_script_sha256':sha((ROOT/'tests/firepower-gameplay.lua').read_bytes()),'gameplay':game,'spinner_observations':observed,'fixture':'One write900F=2 immediately before first real spinner group'if seed else'Real inputs and native DIP only; observer never writes game memory'}
+    caption=json.loads((runtime/'warp-caption-observer.json').read_text())
+    music=json.loads((runtime/'wave-music-observer.json').read_text())
+    bonus=json.loads((runtime/'challenge-observer.json').read_text())
+    passed=passed and caption['passed'] and music['passed'] and bonus['passed']
+    observers={name:sha((ROOT/'tests'/name).read_bytes())for name in ('warp-caption-gameplay.lua','wave-music-gameplay.lua','combat-challenge-gameplay.lua')}
+    report={'passed':passed,'source_sha256':v['source_sha256'],'archive_sha256':v['archive_sha256'],'script_sha256':sha(script.read_bytes()),'gameplay_script_sha256':sha((ROOT/'tests/firepower-gameplay.lua').read_bytes()),'gameplay':game,'spinner_observations':observed,'caption':caption,'music':music,'bonus':bonus,'observer_scripts_sha256':observers,'fixture':'One write900F=2 immediately before first real spinner group'if seed else'Real inputs and native DIP only; observer never writes game memory'}
     write(runtime/'evidence.json',report);print('seeded'if seed else'ordinary',report,flush=True)
     if sha(archive.read_bytes())!=v['archive_sha256']or not passed:raise ValueError('Spinner gameplay assertions failed')
     return report

@@ -151,26 +151,27 @@ UPDATE_ENEMY_OBJECT_GROUPS:
     DB $CD,$39,$23,$3A,$2E,$92,$32,$3E,$91,$CD,$B0,$23,$3A,$2E,$92,$32 ; $22F3
     DB $05,$96 ; $2303
 
-; Guarantee one orb group before each regular wave can finish, including
-; zero/one/two remaining enemies and repeated deaths. Entry9601 and upper
-; population limit17 remain. Do not request groups in challenge91AE.
+; Require orbs on regular waves until this player dies on that stage.
+; 961D bit7 persists through per-life setup and native two-player saves;
+; next regular0E11 clears it. Native formation suppression value4 is not death.
+; HL is scratch in22F3's existing object-update contract.9601/960E share H=96.
 NOVA_REQUEST_REQUIRED_ORBS:
+    LD HL,$9601
     LD A,($91AE)
-    AND A
+    OR (HL)
+    LD L,$0E
+    OR (HL)
     RET NZ
-    LD A,($9601)
-    AND A
-    RET NZ
-    LD A,($960E)
-    AND A
-    RET NZ
+    LD A,($961D)
+    RLCA
+    RET C ; Death marker: no replacement group on this stage.
     LD A,($9605)
     CP $12
     RET NC
     LD A,1
     LD ($924E),A
     RET
-    ASSERT $ == $2320
+    ASSERT $ == $2321
 NOVA_UNFINISHED_WAVE_OBJECTS:
     LD HL,$9605
     LD A,($924E)
