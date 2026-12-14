@@ -1,19 +1,21 @@
 ; Owned $565A-$5675; source-defined warning implementation.
-ENTRY_WAIT_GATE:
-    LD A,($9B0E)
-    AND A
+ENTRY_QUEUE_MODE:
+    LD A,($942B)
+    CP 3
     RET NZ
-    LD A,($9000)
-    JP $26C1
-
+    JP $5552
     DEFS $5666-$,$00
-ENTRY_COPY_PHASE:
-    LD A,(HL)
-    LD (IX+2),A
-    INC HL
-    LD A,(HL)
-    LD (IX+3),A
-    POP HL ; Paired with027B; tail-called by the phase selector.
-    RET
-    ASSERT $ <= $5676
+ENTRY_BIN_NIBBLE:
+    JR Z,ENTRY_BIN_SCALE
+    RRCA
+    RRCA
+    RRCA
+    RRCA
+ENTRY_BIN_SCALE:
+    AND $0F
+    RLCA
+    RLCA
+    RLCA
+    LD B,A
+    JP $54AC
     DEFS $5676-$,$00

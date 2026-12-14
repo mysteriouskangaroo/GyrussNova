@@ -16,7 +16,7 @@ def profile(formation):
 
 def flags(formation):
     return (int(formation['inner']) | (int(formation['paired']) << 1)
-            | (int(formation['low_route_clockwise']) << 2)
+            | formation.get('entry_bin_bias', 0)
             | (int(formation.get('storage_reverse', False)) << 3)
             | formation.get('storage_rotation', 0))
 

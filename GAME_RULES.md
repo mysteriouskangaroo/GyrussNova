@@ -203,30 +203,23 @@ of the new life keep their original placement/power-up behavior. See
 
 ## Random formation entrances and advance warnings
 
-Each incoming group on regular and chance stages chooses a random starting
-angle around its own circle and either direction of angular travel. Center
-arrivals stay center arrivals; outside arrivals stay outside arrivals. The
-whole group shares its transform, preserving paired entrances, fans, relative
-spacing, launch order and radial speed. Regular waves still use their normal,
-left/right or top/bottom base transform before this additional randomization.
+Each incoming group on regular and chance stages chooses one of four starting
+rotations and either angular direction. Center arrivals stay inside; outside
+arrivals stay outside. Whole groups share their transform, preserving paired
+streams, fans, spacing and native launch order. Regular waves retain their
+normal, left/right or top/bottom reflection before randomization.
 
-A small amber formation miniature and an outgoing direction arrow
-mark the actual entrance for about one second. Outer warnings follow the
-off-screen route to its first visible source, rather than marking its later
-orbit. Curved arrows show the initial fan-out and first turn; the head has16 possible
-bearings, calibrated separately for each formation. Their heads point along the early path from that source,
-rather than indicating rotation around the whole screen. Paired streams get
-separate arrows; nearly coincident sources use two rows so neither is hidden.
-Cues sit behind gameplay sprites and restore the
-background as enemies enter. There is a common
-90-frame lead before each group's existing launch schedule. Chance formations
-retain their faster movement,125% intra-group launch waits and no enemy fire.
-Scores, enemy counts and bullet limits remain unchanged. See
-[implementation, hardware allocations and tests](docs/RANDOM_FORMATION_ENTRANCES.md).
+Small amber formation silhouettes and curved outgoing arrows mark the actual
+outer entrance or outward24px center crossing. The next group is previewed
+while the current entry is running, or during the stage caption. Markers stay
+until native release or cancellation and sit behind gameplay sprites. Arrows
+describe the first turn and16 movement frames from the crossing; paired sources
+get separate arrows. Enemies pass through the marked source.
 
-Center-entry warnings mark the actual outward24px path crossing, rather than
-the8px spawn or a fixed center badge. Each stream passes through its marker.
-Warning lifetime and common launch lead are90 frames (about1.5 seconds).
-
-Each warning is deterministic once its formation, rotation and direction are
-selected. Compute it once from the same native path and hold the cue fixed.
+Warnings add no launch delay. Native all-free/kill conditions release the next
+group, and appearance sound remains on that release. Very quick clears can
+shorten the preview. Regular waits stay native; chance stages keep150% movement,
+125% launch spacing and no enemy fire. Live actor fractional positions and the
+native chance movement clock remain unchanged. Discrete positions keep the
+markers reliable across their rounding differences. Scores, counts and bullet
+limits remain unchanged. See [implementation and tests](docs/RANDOM_FORMATION_ENTRANCES.md).

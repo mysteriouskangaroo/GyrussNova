@@ -13,9 +13,19 @@ RESET:
 ; POP HL; index inline little-endian pointer via RST10; EX DE,HL; JP(HL). Caller tables are data.
 INLINE_WORD_TABLE_DISPATCH:
     DB $E1,$D7,$EB,$E9,$FF,$FF,$FF,$FF,$E5,$26,$95,$3A,$32,$94,$6F,$CB ; $0030
-    DB $7E,$28,$0A,$72,$2C,$73,$2C,$7D,$E6,$3F,$32,$32,$94,$E1,$C9,$FF ; $0040
-    DB $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF ; $0050
-    DB $FF,$FF,$FF,$FF,$FF,$FF ; $0060
+    DB $7E,$28,$0A,$72,$2C,$73,$2C,$7D,$E6,$3F,$32,$32,$94,$E1,$C9 ; $0040
+;004F-005F is unreachable vector padding. Native05C9's XOR starts0060;
+; no original absolute reader/table pointer targets this padding. Full sum remains.
+ENTRY_TRY_QUEUE:
+    LD A,($9B03)
+    LD HL,$9B0E
+    OR (HL)
+    RET NZ
+    CALL ENTRY_VALID_STATE
+    RET NC
+    JP $565A
+    DEFS $0060-$,$FF
+    DB $FF,$FF,$FF,$FF,$FF,$FF ; Preserve native05C9 XOR input0060-0065.
 
 ; JP0103. Per-frame register save, sprite-buffer handshake, input capture and mode dispatch.
 VBLANK_NMI:
@@ -68,16 +78,10 @@ MAIN_MODE_POINTERS:
 ; Source9800 goes to A000/A200 selected by A700. Main9000 objects are separate from9800 output bytes.
 COPY_SPRITE_OUTPUT_SHADOW:
     DB $3A,$00,$A7,$A7,$21,$00,$98,$11,$00,$A0,$28,$03,$11,$00,$A2 ; $0244
-; Same240 LDI transfers and BC delta;252 extra T-states in the copy handshake.
+; Same240 LDI transfers and BC delta;405 extra T-states in the copy handshake.
 ; A/flags are dead at caller0125. All addresses/order and buffer selection remain.
-    LD A,15
+    LD A,24
 ENTRY_COPY_BLOCK:
-    LDI
-    LDI
-    LDI
-    LDI
-    LDI
-    LDI
     LDI
     LDI
     LDI
@@ -91,10 +95,16 @@ ENTRY_COPY_BLOCK:
     DEC A
     JR NZ,ENTRY_COPY_BLOCK
     JP $0433
+    DEFS $026F-$,$00
+ENTRY_QUEUE_BATCH:
+    LD A,($960D)
+    CP 4
+    RET NC
+    JP ENTRY_QUEUE_LOOKUP
     DEFS $027B-$,$00
-ENTRY_COPY_LAUNCH_PHASE:
-    PUSH HL
-    JP $54AC
+ENTRY_BIN_FINISH:
+    LD ($9B00),A
+    JR ENTRY_PRECOMPUTE_TRANSFORM
     DEFS $0280-$,$00
     ASSERT $ == $0280
 ; NMI tail hook: no sprite allocation or collision objects. Preserve native sound drain.
@@ -109,22 +119,20 @@ ENTRY_WARNING_TICK:
     LD A,($9000)
     INC A
     JR NZ,ENTRY_WARNING_CANCEL
-    LD A,($942C)
-    CP 7
-    JR Z,ENTRY_WARNING_LIVE
-    CP 17
-    JR NZ,ENTRY_WARNING_CANCEL
+    CALL ENTRY_VALID_STATE
+    JR NC,ENTRY_WARNING_CANCEL
 ENTRY_WARNING_LIVE:
-    LD HL,$9B02
-    DEC (HL)
+    LD A,($9B02) ; Queued cues persist until native release, never delay it.
+    AND A
     JR Z,ENTRY_WARNING_CANCEL
-    LD A,(HL)
+    LD A,($9400)
     AND 8
     LD C,$21
     JR NZ,ENTRY_WARNING_CELLS
     LD C,$2F
     JR ENTRY_WARNING_CELLS
 ENTRY_WARNING_CANCEL:
+    CALL $048F
     LD C,0
 ENTRY_WARNING_CELLS:
     LD IX,$9B10
@@ -177,35 +185,42 @@ ENTRY_PRECOMPUTE_TRANSFORM:
     LD A,($9B01)
     XOR D
     LD ($9B07),A
-    LD A,($9B01)
-    AND A
-    LD A,E
-    JR Z,ENTRY_COMPOSE_FORWARD
-    NEG
 ENTRY_COMPOSE_FORWARD:
-    LD B,A
     LD A,($9B00)
-    ADD A,B
+    ADD A,E ; Native zero plus cocktail/reflection is0 or128: negation is identical.
     LD ($9B06),A
     RET
     ASSERT $ <= $0320
-    DEFS $0320-$,$00
+    DEFS $0312-$,$00
+ENTRY_VALID_STATE:
+    LD A,($942C)
+    CP 15
+    JR C,ENTRY_STATE_LOW
+    SUB 10
+ENTRY_STATE_LOW:
+    SUB 5
+    CP 3 ; Carry means regular caption/count-in/play or chance banner/count-in/play.
+    RET
+    ASSERT $ == $0320
 ENTRY_SETUP_BATCH:
     LD A,(HL)
     LD ($91FE),A
-    PUSH BC
-    PUSH DE
-    PUSH IX
+    LD A,($9B02)
+    AND A
+    JP NZ,ENTRY_USE_QUEUED
+ENTRY_PREPARE_BATCH:
+    LD A,(HL)
+    LD ($9B2F),A ; Own actor count: preparing the next batch never changes91FE.
     PUSH HL
     CALL $1381
     LD ($9B00),A
+    LD C,A ; Random selector survives the metadata lookups; no actor fractions change.
     LD E,A
     LD A,R
     XOR E
     RRCA
     AND $80
     LD ($9B01),A
-    CALL $02F4
     LD A,($960B)
     AND $FC
     LD E,A
@@ -220,6 +235,10 @@ ENTRY_SETUP_BATCH:
     ADD A,24
 ENTRY_CATALOG_INDEX:
     LD E,A
+    SRL A
+    RES 0,A
+    ADC A,0 ; Compress duplicate profile pairs: original IDs i and i^2 match.
+    LD D,A ; The same pair shares its four proven entrance bins.
     LD HL,$03F8
     RST $08
     LD ($9B04),A
@@ -227,20 +246,18 @@ ENTRY_CATALOG_INDEX:
     LD HL,$574E
     RST $08
     LD ($9B05),A
+    LD A,D
+    CALL $5318 ; Select a proven discrete entrance before composing wave/side/storage.
+    CALL $02F4
     CALL ENTRY_COMPOSE_ALIAS
-    XOR A
-    LD ($9B03),A
     POP HL
-    PUSH HL
     INC HL
     LD ($9B0C),HL
+    DEC HL
     LD A,1
     LD ($9B0E),A
-    POP HL
-    POP IX
-    POP DE
-    POP BC
-    LD A,($91FE)
+    LD A,(HL)
+ENTRY_PREPARE_DONE:
     RET
 ENTRY_COMPOSE_ALIAS:
     LD A,($9B05)
@@ -252,20 +269,18 @@ ENTRY_COMPOSE_ALIAS:
     JR Z,ENTRY_ALIAS_OFFSET
     NEG
 ENTRY_ALIAS_OFFSET:
-    LD B,A
-    LD A,($9B06)
-    ADD A,B
-    LD ($9B06),A
+    LD HL,$9B06
+    ADD A,(HL)
+    LD (HL),A
     LD A,($9B05)
     AND 8
     RLCA
     RLCA
     RLCA
     RLCA
-    LD B,A
-    LD A,($9B07)
-    XOR B
-    LD ($9B07),A
+    INC L
+    XOR (HL)
+    LD (HL),A
     RET
     DEFS $03A5-$,$00
 ENTRY_OVERLAPPING_ORIGINS:
@@ -290,8 +305,6 @@ ENTRY_RENDER_READY:
     ADD A,2
     LD B,A
     LD ($9B03),A
-    LD A,90
-    LD ($9B02),A
     LD A,($9B04)
     AND 7
     LD HL,$552D
@@ -305,8 +318,9 @@ ENTRY_RENDER_STREAM:
     LD A,C
     CALL $53D9
     POP HL
-    LD DE,$FFE0
-    ADD HL,DE
+    EX DE,HL
+    RST $20
+    EX DE,HL
     LD A,(IX+4)
     CALL $53D9
     POP BC
@@ -316,13 +330,33 @@ ENTRY_RENDER_STREAM:
     LD ($9B0E),A
     JP $4ABB
     ASSERT $ <= $03F8
-    DEFS $03F8-$,$00
+    DEFS $03F2-$,$00
+ENTRY_USE_QUEUED:
+    XOR A
+    LD ($9B02),A ; Release has happened; erase the cue at this NMI tail.
+    LD A,(HL) ; Original actor count, as required by3562.
+    RET
 ; Packed measured bearing offsets and emanation families (generated from source).
 ENTRY_WARNING_GLYPH_MAP:
-    DB $30,$30,$30,$30,$A1,$A1,$A1,$A1,$9B,$63,$9B,$63,$CA,$42,$CA,$42
-    DB $44,$44,$44,$44,$95,$9D,$95,$9D,$65,$A3,$65,$A3,$A5,$A2,$A5,$A2
-    DB $C0,$9D,$C0,$9D,$7D,$65,$7D,$65,$A5,$A5,$A5,$A5,$9D,$9D,$9D,$9D
-    DEFS $0428-$,$00
+    DB $30,$30,$A1,$A1,$9B,$63,$CA,$42,$44,$44,$95,$9D,$65,$A3,$A5,$A2
+    DB $C0,$9D,$7D,$65,$A5,$A5,$9D,$9D
+    ASSERT $ == $0410
+ENTRY_QUEUE_POINTER:
+    CALL $4F3F
+    AND $1F
+    ADD A,A
+    ADD A,A
+    ADD A,B
+    LD HL,$5152
+    RST $10
+    EX DE,HL
+    CALL ENTRY_PREPARE_BATCH
+    POP HL ; Paired with ENTRY_QUEUE_LOOKUP in the NMI-only dispatcher.
+    DEC (HL) ; Restore960D before any native consumer can run.
+    LD A,$80
+    LD ($9B02),A
+    RET
+    ASSERT $ == $0428
 ENTRY_SECONDARY_WAVE:
     LD ($9B06),A
     LD A,C
@@ -365,7 +399,7 @@ ENTRY_ANGLE_FORWARD:
     RET
     DEFS $0471-$,$00
 ENTRY_WARNING_COLD:
-    JP $5552
+    JP $048F
     DEFS $0474-$,$00
 ENTRY_REVERSE_ROUTE:
     LD B,(HL)
@@ -388,16 +422,15 @@ ENTRY_SECONDARY_FLAGS:
     RET
     DEFS $048C-$,$00
 ENTRY_WARNING_DELAY:
-    LD A,(HL)
-    DEC C
-    JP M,ENTRY_WARNING_ADD_LEAD
-    JP NZ,$0BEA ; Native secondary wait; no new lead or scaling.
-    LD B,A
-    SRL A
-    SRL A
-    ADD A,B
-ENTRY_WARNING_ADD_LEAD:
-    ADD A,90
+    JP $0BEA ; Native regular waits; retain the existing125% chance spacing.
+ENTRY_WARNING_COLD_STATE:
+    PUSH AF
+    XOR A
+    LD ($9B02),A
+    LD ($9B03),A
+    LD ($9B0E),A
+    POP AF
+    LD ($C000),A
     RET
     DEFS $04A0-$,$00
 ENTRY_SECONDARY_WAVE_END:
@@ -645,7 +678,7 @@ NOVA_CHALLENGE_BREAKDOWN:
 NOVA_CHALLENGE_MOTION:
     LD HL,$5092
     CALL $4EDB
-    LD A,($9400)
+    LD A,($9400) ; Keep the native global1x/2x movement clock unchanged.
     AND 1
     RET Z
     LD A,(IX+10)
@@ -976,9 +1009,20 @@ NOVA_AWARD_ONES:
     DB $8B,$E9,$8C,$F9,$8E,$F9,$90,$F9,$9C,$79,$9A,$79,$98,$79,$96,$79 ; $1503
     DB $94,$F9,$96,$F9,$98,$F9,$9A,$F9,$A6,$79,$A4,$79,$A2,$79,$A0,$79 ; $1513
     DB $9E,$F9,$A0,$F9,$A2,$F9,$A4,$F9,$0F,$87,$0E,$FA,$F5,$37,$7F,$83 ; $1523
-    DB $37,$39,$EE,$6D,$39,$83,$B5,$F5,$39,$39,$B1,$47,$9E,$0A,$20,$89 ; $1533
-    DB $01,$20,$89,$0B,$20,$89,$15,$20,$89,$1F,$20,$89,$29,$20,$89,$33 ; $1543
-    DB $20,$89,$3D,$20,$89,$47,$20,$89,$51,$20,$89,$5B,$11,$00,$01,$FF ; $1553
+    DB $37,$39,$EE,$6D,$39,$83,$B5,$F5,$39,$39,$B1,$47,$9E ; $1533
+; Equivalent chance27 records now use3023 with rotation160/reversal. Only
+;1540-154B/1550-155E are reclaimed; keep borrowed154C=1F/154F=29 and both sums.
+ENTRY_BIN_TABLE_LOW:
+    DB $80,$80,$80,$80,$B4,$C6,$80,$80,$80,$80,$80,$B3
+    ASSERT $ == $154C
+    DB $1F,$20,$89,$29 ; $154C | Native borrowed1F/29 remain exact.
+ENTRY_BIN_TABLE_HIGH:
+    DB $80,$D2,$B3,$B5,$80,$91,$E6,$B4,$C4,$B3,$91,$91
+ENTRY_RESUME_STATE_BALANCE:
+    DB $BB ; Unreachable; preserve1FF3's sum1556..15D5=6C and native state.
+    DEFS $155F-$,$00
+    ASSERT $ == $155F
+    DB $11,$00,$01,$FF ; $155F
     DB $1C,$FF,$16,$01,$1E,$0F,$3A,$43,$94,$A7,$28,$02,$1C,$1C,$FF,$1C ; $1563
     DB $FF,$1E,$15,$FF,$3A,$06,$94,$FE,$02,$30,$18,$1E,$16,$FF,$21,$C1 ; $1573
     DB $24,$0E,$00,$3A,$2C,$94,$96,$23,$0D,$20,$FB,$EE,$1E,$32,$2C,$94 ; $1583

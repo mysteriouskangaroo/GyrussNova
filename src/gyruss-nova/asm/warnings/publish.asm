@@ -1,18 +1,16 @@
-; Owned $1136-$114E; source-defined warning implementation.
+; Owned $1136-$114E. NMI-only queue preparation cannot race the native dispatcher.
 ENTRY_NMI_DISPATCH:
+    CALL $004F
     LD A,($9B0E)
     CP 3
     JR NZ,ENTRY_DISPATCH_TICK
-    LD A,($91AE)
-    AND A
-    JR Z,ENTRY_PUBLISH
-    LD A,($9400)
-    RRCA
-    JR C,ENTRY_DISPATCH_TICK
-ENTRY_PUBLISH:
     CALL $03B8
 ENTRY_DISPATCH_TICK:
     JP $0280
-
-    ASSERT $ <= $114F
-    DEFS $114F-$,$00
+ENTRY_QUEUE_LOOKUP:
+    LD B,A
+    LD HL,$960D
+    INC (HL)
+    PUSH HL
+    JP $0410
+    ASSERT $ == $114F

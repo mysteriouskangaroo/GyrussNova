@@ -1,19 +1,19 @@
 ; Owned $549E-$54B9; source-defined warning implementation.
-; Wait/parity setup and retained actor fractions, both foreground-only.
+; Fixed virtual reference phase; real chance movement keeps native9400.
 ENTRY_FORECAST_PHASE:
-    INC HL
-    CALL $0BEA
-    INC A
+    LD A,1 ; Native entry wait reaches0; state1 starts2x, then1x.
     LD ($9B0A),A
     LD A,64
     LD ($9B0F),A
-    RET
-    ASSERT $ == $54AC
-ENTRY_SELECT_PHASE_SOURCE:
-    LD A,($9B0E)
-    RRCA
-    LD HL,$9012
-    JP C,$5666
-    JP ENTRY_SECOND_PHASE_SOURCE
-    ASSERT $ <= $54BA
+    JP ENTRY_FORECAST_TICK
+    DEFS $54AC-$,$00
+ENTRY_BIN_BIAS:
+    LD A,($9B05)
+    AND 4
+    OR B
+    LD B,A
+    LD A,C
+    AND $80
+    OR B
+    JP $027B
     DEFS $54BA-$,$00

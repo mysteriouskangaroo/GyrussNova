@@ -81,7 +81,7 @@ local function check(c)
    local a=0x9010+(i-1)*16;local s=0x9810+(i-1)*8
    if mem:read_u8(s+3)~=angle(r[1],c.phase,c.side)then fail("initial angle")end
    if mem:read_u8(a+5)~=route(r[2],c.phase)then fail("route direction")end
-   local wait=r[3]+(nova and c.bonus and math.floor(r[3]/4)or 0)+(nova and(config.warning_frames or 90)or 0)
+   local wait=r[3]+(nova and c.bonus and math.floor(r[3]/4)or 0)
    if mem:read_u8(a+8)~=wait then fail("launch spacing changed")end
    if mem:read_u8(a)~=255 or mem:read_u8(s)~=255 or mem:read_u8(a+10)~=0 then fail("actor setup")end
   end

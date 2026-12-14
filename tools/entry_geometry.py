@@ -70,7 +70,7 @@ def is_entry(sub, formation, entry):
     The projected gate uses24px; crossing overshoot is at most1px, checked
     against actual sprite footprints. Outer entries still use first visibility.
     """
-    return entry['box'] is not None and (not formation['inner'] or entry['radius'] <= 168)
+    return entry['box'] is not None and (entry['radius'] <=168 if formation['inner'] else entry['radius'] <45)
 
 
 def marker_box(sub, formation, entry):

@@ -1,0 +1,29 @@
+"""Exhaustive retained-fraction/clock proof for source-defined entrance bins."""
+import itertools,json,subprocess
+from project import ROOT,current_build,sha,write
+from entry_geometry import trajectory
+
+def main():
+ out,v=current_build('gyruss-nova',True)
+ original,reference=current_build('originals')
+ main=(original/'cpu-main.bin').read_bytes();sub=original/'cpu-sub-physical.bin'
+ catalog=ROOT/'src/gyruss-nova/asm/formation-catalog.json'
+ formations=json.loads(catalog.read_text())['formations'];cases=[]
+ for f in formations:
+  for reverse in(0,1):
+   for stream,i in enumerate((0,(len(f['records'])+1)//2)if f['paired']else(0,)):
+    a,r,_=f['records'][i];a=(-a if reverse else a)&255;r^=reverse*128
+    for phase in((0,1)if f['chance']else(0,)):
+     path=list(itertools.islice(trajectory(main,sub.read_bytes(),f,a,r,phase),128))
+     cases.append(dict(id=f['id'],reverse=reverse,phase=phase,stream=stream,offset=f['arrow_offset']*(-1 if r&128 else 1),inner=f['inner'],angles=[e['angle_fixed']for e in path],radii=[e['radius_fixed']for e in path]))
+ run=out/'entry-bin-proof';run.mkdir(exist_ok=True)
+ fixture=run/'fixture.json';write(fixture,dict(cases=cases,formations=[dict(id=f['id'],bins=f['entry_rotation_bins'])for f in formations]))
+ result=run/'proof.json';result.unlink(missing_ok=True)
+ proc=subprocess.run(['powershell','-NoProfile','-ExecutionPolicy','Bypass','-File',str(ROOT/'tools/Test-EntryBins.ps1'),'-Fixture',str(fixture),'-SubImage',str(sub),'-Output',str(result)],capture_output=True,text=True,timeout=300)
+ write(run/'proof.log',proc.stdout+proc.stderr);assert proc.returncode==0,str(run/'proof.log')
+ evidence=json.loads(result.read_text(encoding='utf-8-sig'));assert evidence['passed']
+ report=dict(evidence,source_sha256=v['source_sha256'],archive_sha256=v['archive_sha256'],reference_source_sha256=reference['source_sha256'],catalog_sha256=sha(catalog.read_bytes()),fixture_sha256=sha(fixture.read_bytes()),validator_sha256=sha((ROOT/'tools/entry_bin_validation.cs').read_bytes()),limits='Independent source-built native vector/projection model. Every65536 retained fractional combination, both native chance clock phases, both route signs, four bins and both sprite centering modes; emitted cue overlaps the actual first gate footprint and arrow error <=30 degrees. Native execution and live timing are tested separately.')
+ write(out/'entry-bin-proof.json',report)
+ print({k:v for k,v in report.items()if k!='formations'},flush=True)
+
+if __name__=='__main__':main()

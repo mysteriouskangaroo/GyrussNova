@@ -96,7 +96,7 @@ local function check(c)
  if c.kind=="entry"then
   entry_checks=entry_checks+1
   local native=mem:read_u8(c.p+2)
-  local expected=((nova and c.flag~=0)and native+math.floor(native/4)or native)+(nova and 90 or 0)
+  local expected=((nova and c.flag~=0)and native+math.floor(native/4)or native)
   if mem:read_u8(0x9018)~=expected then fail("initial wait")end
   if mem:read_u8(0x9015)~=mem:read_u8(c.p+1)then fail("route changed")end
   if mem:read_u8(0x9813)~=(mem:read_u8(c.p)+c.side*128)%256 then fail("angle changed")end

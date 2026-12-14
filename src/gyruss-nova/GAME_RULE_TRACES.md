@@ -188,71 +188,63 @@ nonzero test retains its meaning; formation-generated value4 is not death.
 Life setup2E3E cancels pending924E while the marker survives. See
 `docs/ORBS_AFTER_DEATH.md` for scope, storage proof and regression evidence.
 
-## Shared random entrances and background cues
+## Shared entrances and queued advance warnings
 
-355E->0320 chooses a single rotation/reversal per primary regular/chance batch;
-02F4 composes it with native wave/cocktail transforms.0454 caches delay kind
-in C and applies9B06/07;0474 transforms the route;048C retains original/125%
-waits plus60 warning frames. Secondary367A->53F5 preserves native geometry
-through its storage-alias adapter and tags C80 for native delays. Both callers
-preserve BC.
+355E->0320 reuses one queued formation choice. NMI5C1F->1136 tries004F's
+eligibility helpers during the current group's entry or initial stage caption.
+1146/0410 computes the next pointer with a temporary960D increment restored
+before returning;91FE/913E/populations and live actors stay untouched.9B2F is
+the independent next-group count. Native3530/35CA still controls allocation.
+At release0320 clears9B02 and applies the queued transform without rerolling;
+357D->5CA6 emits native appearance command6 on that frame.26BE is native9000,
+and048C->0BEA returns native waits (chance+floor(wait/4)), without warning delay.
 
-35A8 retains3760+2*ID coordinate fields without a general indexed helper:
-IDs0..39 cannot carry past page37. This saves33 T-states per initialized actor.
-Counted output copies retain all312 bytes in native order, with376 extra
-T-states in the unchanged shared-buffer handshake. Group composition and
-cached delay kinds keep observed upper-board work within the frame budget.
+53A1 foreground computes one bounded cue through26EF/4EDB and native radius/
+trig projection. Inner gates cross parameter<=168 (24..25px), projected at24px;
+outer gates use the first visible footprint after radiusFF wraps outside.
+The center placeholder before that wrap is not an outer entrance. NMI publication
+captures all cells before drawing and keeps the cue until release/cancellation.
+Cleanup restores matching code/color21/2F only, preserving later native writes.
 
-5C1F->1136 publishes prepared cues, then0280 updates/cancels them before native
-sound5C22. State9B00-9B2F and56 explicitly assigned non-logo bank1 glyphs fit
-physical RAM/art capacity. All cue colors have priority bit4 clear, so gameplay
-sprites remain above them. See `docs/RANDOM_FORMATION_ENTRANCES.md` and its
-validation record for ownership, route, timing and exact-package evidence.
+Live3581 retains actor+02/+03;0BBC still reads the global9400 movement phase.
+The forecast instead zeros virtual fractions and uses one alternating reference
+phase. Each type's four discrete bins are proved against every actual256x256
+fraction pair, both native chance phases/signs/centering modes and paired-source
+staggering. No live fractional reset or movement-clock change is needed. The
+exhaustive independent model checks actual sprite overlap and <=30-degree heads;
+native fixtures/live gate observations separately verify the physical code.
 
+5318/5666/54AC decode24 packed bin bytes at1540..154B/1550..155B; IDs i/i^2 share
+bins. Each nibble is an8-unit angle, metadata bit2 adds4, random bits6/7 choose
+angle/opposite.02F4 composes wave/cocktail and the storage adapter follows.
+The20th storage alias is chance27->25, rotation160/reversal. Native borrowed
+154C=1F and154F=29 remain exact;1550's sum expected operand2E37 is recalculated
+with the original loop and reset branch retained.004F..005F uses unreachable
+vector padding while0060..0065 retain05C9's native XOR input.
 
-## Actual-origin warnings (December2026 correction)
+1FF3 independently adds the128-byte1556..15D5 sum to mode+94, writes942C and
+advances080B. Preserve sum6C with unreachable155C; changing only2E37's expected
+sum otherwise sends resume to an invalid state.405C XORs256 bytes2DED..2EEC
+and adds4067, jumping0192 on failure. That range includes2E37, so expected4067
+changes to27 while the loop/failure path stay exact. Failing it from foreground
+unwinds the NMI stack and resets; this was caught before deployment. The builder
+guards both overlapping ranges and all instructions/failure destinations.
 
-The old5399/570E fixed-circle preview tables did not describe native entry.
-They rounded the launch angle before the route's off-screen turn. The current
-foreground53A1 forecast follows26EF/4EDB with actual retained actor fractions
-and native source-built projection data. NMI1136 publishes the small type and
-outgoing arrows at the outer first-visible footprint or inner outward24px crossing; chance frame
-phase is deterministic. Coincident/adjacent sources use separate rows and
-background capture precedes all writes. See docs/RANDOM_FORMATION_ENTRANCES.md
-for the state/code allocation, proved launch-storage aliases, preserved native
-secondary geometry, integrity dependencies and required regression evidence.
+54F8 uses measured signed direction offsets, negated by routebit7, plus the
+forecast gate angle.03F8 packs48 profiles into24 bytes;551D holds16 base arrow
+codes (base+1 opposite curve),552D six emanations. Opening Neptune remains
+curved in all three reflections.56 owned bank1 codes,48 mapped state bytes
+9B00..9B2F and all populated chip/object limits are unchanged. Secondary36BA
+entries retain their original native transforms/waits/fractions without cues.
+35A8's bounded3760+2*ID lookup remains;312 output-copy bytes/order now cost529
+extra T-states. Native integrity checks and failure branches remain enforced.
 
-54F8 reads each formation's measured direction profile from9B04. Signed bits7-3
-hold the low-route offset, negated by the actual routebit7; adding the current
-forecast angle gives the outgoing head. The16 base codes551D and base+1 give
-both curve senses. Opening Neptune cues are curved, including phases1/2.
-03F8 holds48 profiles,552D the six unchanged emanation codes. NMI publication
-decodes the family once; timer03C8 and common lead049B both contain60.
-The forecast clears only scratch segment/clock, then initializes fractions,
-route,state and shadow.549E initializes virtual phase/bound;54AC selects real
-leader phases and tail-calls5666, restoring the launch pointer. Second forecast
-and bounded route loop share55E4-5621; secondary setup returns through5460.
-All route prediction and arrow work remains in foreground. Exact312-byte
-shadow copies, native pools, chip sizes and integrity algorithms remain.
+4F37 calls4EDB once and jumps4EF6 to apply the unchanged DE/BC increment again.
+Retain1536 arithmetic/register/flag comparisons,4EC5 diagnostic behavior,
+complete native paths and dense gate/full-fire tours below16.5000165ms.
 
-Inner entry forecast now follows native clocks until radius parameter<=168,
-then projects a24px gate (actual24..25px).5561 tests this crossing;5318 selects
-the second stream fractional state at ceil(91FE/2), covering8-actor pairs.
-The fixed860F/8610 center badge is retired. Arrows are fitted from that gate.
-Common primary lead and warning lifetime are90 frames; chance parity remains
-(W+1)&1 because the extra30 frames is even. Native routes are unchanged.
-
-4F37 now calls4EDB once, then jumps4EF6 to apply the unchanged DE angular and
-BC radial increments a second time. Neither native apply mutates DE/BC. This
-removes a redundant lookup while retaining the same16-bit angle/radius sum,
-final AF/BC/DE/HL and diagnostic4EC5 behavior. Rejected double-lookup candidates
-measured16.769/16.844ms dense NMIs after the90-frame launch lead altered scene
-timing. Validate the optimization with1536 source-built native vector cases
-and separate full-fire / surviving-stream gate tours; do not waive the deadline.
-
-Result sound boundary:5C5D appends to the9543-count FIFO;5C22 drains one entry
-per NMI through5C38/C100. A queued active-play03 can be delivered after0C2A
-begins results but before the queued score theme. Observer tests now retain
-that exact pre-entry prefix and reject any new results gun/tally enqueue or
-any gun command after theme start. This is a test classification correction,
-not a sound-code or scoring change.
+Result sound boundary:5C5D appends to the9543 FIFO;5C22 drains one per NMI.
+A proved active-play03 may drain after0C2A but before the jingle. Observers
+retain that exact prefix and reject new result gun/tally enqueues or any gun
+after jingle start. Warning work changes no sound ROM, score or game sound.
+See docs/RANDOM_FORMATION_ENTRANCES.md and its bound validation record.

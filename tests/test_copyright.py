@@ -29,6 +29,8 @@ class CopyrightTests(unittest.TestCase):
         self.assertEqual(game[0x0ffe],base[0x0808])
         self.assertEqual(game[0x0ffe],0)
         self.assertEqual(sum(game[0x24c1:0x25c1])&255,sum(base[0x24c1:0x25c1])&255)
+        self.assertEqual(game[0x1ff3:0x2008],base[0x1ff3:0x2008])
+        self.assertEqual(sum(game[0x1556:0x15d6])&255,0x6c)
         self.assertEqual(game[0x0500:0x05f4],base[0x0500:0x05f4])
         self.assertEqual(game[0x05f4:0x05f7],bytes.fromhex('c3a153'))
         self.assertEqual(game[0x05f7:0x0700],base[0x05f7:0x0700])
@@ -74,6 +76,10 @@ class CopyrightTests(unittest.TestCase):
         # The new feature's structural and executable tests guard these spans.
         allowed.update(range(0x0253,0x0433))
         allowed.update(range(0x0439,0x04ab))
+        allowed.update(range(0x1540,0x154c))
+        allowed.update(range(0x1550,0x155f))
+        allowed.update((0x2e37,0x4067)) # Expected sum and its overlapping XOR, original loops/failure paths.
+        allowed.update(range(0x004f,0x0060)) # NMI-only queue helper;0060-based native XOR is untouched.
         allowed.update(range(0x355e,0x3562))
         allowed.update(range(0x367a,0x367d))
         allowed.update(range(0x3658,0x365c))

@@ -66,6 +66,11 @@ class ValidationTests(unittest.TestCase):
             chips[guard["chip"]][guard["offset"]:guard["offset"]+len(data)] = data
         chips["gyrussk.1"][0x4ea:0x519] = bytes.fromhex(m["native_startup_bytes"])
         chips["gyrussk.1"][0xf10] = 0xb3
+        resume=bytes.fromhex('2156150e803a2b9486230d20fbc694322c94c30b08')
+        chips["gyrussk.1"][0x1ff3:]=resume[:13]
+        chips["gyrussk.2"][:8]=resume[13:]
+        chips["gyrussk.1"][0x1556]=0x6c
+        chips['gyrussk.3'][0x5c:0x6b]=bytes.fromhex('060021ed2d97ae2310fcc640c29201')
         for site, template in project.COPYRIGHT_SUM_ROUTINES.values():
             chips["gyrussk.1"][site:site+len(template)] = template
         site = 0x4fb5-0x4000
@@ -87,6 +92,9 @@ class ValidationTests(unittest.TestCase):
             address = origin+size-1
             chip = chips[("gyrussk.1","gyrussk.2","gyrussk.3")[address//8192]]
             chip[address%8192] = (chip[address%8192]+expected-sum(get(a) for a in range(origin,origin+size))) & 255
+        xor=0
+        for value in chips['gyrussk.2'][0xded:0xeed]:xor^=value
+        chips['gyrussk.3'][0x67]=(-xor)&255
         xor = 0
         for value in chips["gyrussk.1"][0x0500:0x0700]: xor ^= value
         chips["gyrussk.1"][0x06ff] ^= xor ^ 0x2d
@@ -115,6 +123,13 @@ class ValidationTests(unittest.TestCase):
             chips["gyrussk.3"][-1]=(chips["gyrussk.3"][-1]-total)&255
             with self.subTest(offset=offset),self.assertRaisesRegex(ValueError,message):
                 project.structural(chips,m)
+
+    def test_resume_state_sum_cannot_change_with_balanced_larger_checksum(self):
+        chips,m=self.synthetic_chips()
+        chips['gyrussk.1'][0x1556]+=1
+        chips['gyrussk.1'][0x1550]=255
+        with self.assertRaisesRegex(ValueError,'resume sum1556-15D5'):
+            project.structural(chips,m)
 
     def test_full_program_sum_and_failure_branch_enforced(self):
         chips, m = self.synthetic_chips()

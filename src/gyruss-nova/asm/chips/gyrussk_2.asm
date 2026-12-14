@@ -300,7 +300,7 @@ ENEMY_BEHAVIOR_POINTERS:
     DB $A5,$26,$A5,$26,$A5,$26,$B9,$26,$A5,$26,$A5,$26,$60,$87,$1D,$17 ; $2691
     DB $45,$F5,$FA,$9E,$3A,$1E,$93,$FE,$02,$D2,$6F,$29,$3A,$EE,$91,$A7 ; $26A1
     DB $C2,$6F,$29,$DD,$36,$0A,$02,$C9,$DD,$36,$0A,$03,$C9 ; $26B1
-    JP $565A ; Hold entry clocks while foreground predicts the visible origin.
+    LD A,($9000) ; Native entry clocks run independently of warning preparation.
     DB $3C,$20,$04,$DD,$35,$08,$C0,$DD,$36,$0A,$01,$C3,$EF,$26,$3A,$00 ; $26C1
     DB $90,$3C,$20,$47,$DD,$7E,$07,$A7,$CC,$EF,$26,$DD,$35,$07,$CD,$16 ; $26D1
     DB $4F,$CD,$B3,$2B,$3A,$AE,$91,$A7,$CA,$81,$2D,$C3,$71,$31 ; $26E1
@@ -660,7 +660,7 @@ NOVA_STRAIGHT_SHOT:
     DB $FD,$77,$02,$FD,$77,$06,$C9,$CD,$D9,$2F,$C9,$CD,$0E,$59,$CD,$04 ; $2E05
     DB $38,$CD,$57,$18,$CD,$30,$1F,$CD,$F3,$22,$21,$65,$94,$35,$C0,$21 ; $2E15
     DB $8E,$91,$36,$02,$CD,$5D,$2E,$21,$50,$15,$06,$00,$AF,$86,$23,$10 ; $2E25
-    DB $FC,$D6,$8C,$C2,$00,$00,$AF,$32,$AD,$93,$32,$4E,$92,$32,$BE,$92 ; $2E35
+    DB $FC,$D6,$95,$C2,$00,$00,$AF,$32,$AD,$93,$32,$4E,$92,$32,$BE,$92 ; $2E35
     DB $32,$1E,$93,$32,$5E,$93,$32,$EE,$91,$32,$5D,$93,$32,$0E,$96,$32 ; $2E45
     DB $3E,$90,$32,$78,$94,$C3,$0B,$08,$21,$0E,$90,$36,$00,$3A,$01,$96 ; $2E55
     DB $A7,$20,$01,$34,$C3,$71,$41,$0E,$00,$CD,$60,$30,$C9,$CD,$06,$2F ; $2E65
@@ -872,7 +872,7 @@ SPINNER_XOR_BALANCE:
     CALL $4F3F ; Native stage index=(960B-1) mod24, preserving original tables/text.
     DB $E6,$1F,$87,$87,$80,$21,$52,$51,$D7 ; $3554
     DB $EB ; $355D
-    CALL $0320 ; One shared rotation/reversal, previews and90-frame lead for this complete batch.
+    CALL $0320 ; Reuse the queued entrance; fallback prepares without holding native release.
     NOP
     DB $47,$23,$11,$08,$00,$C5,$3A,$02,$96,$DD,$77 ; $3562
     DB $09,$3C,$32,$02,$96,$CD,$81,$35,$DD,$19,$DD,$19,$FD,$19,$C1,$10 ; $356D
@@ -881,7 +881,7 @@ SPINNER_XOR_BALANCE:
 ; Same native initializer, with two equivalent zero-store compactions making
 ; room for the bonus-only delay helper. All regular table data stay unchanged.
 NOVA_INITIALIZE_FORMATION_ACTOR:
-    CALL $0454 ; Shared group rotation/reversal after native wave reflection.
+    CALL $0454 ; Native retained actor fractions are untouched by entrance selection.
     LD (IY+3),A
     LD (IY+0),$FF
     INC HL
@@ -891,7 +891,7 @@ NOVA_INITIALIZE_FORMATION_ACTOR:
     LD (IX+6),A
     LD (IX+7),A
     INC HL
-    CALL $048C ; Preserve native spacing after the common90-frame warning lead.
+    CALL $048C ; Native launch waits: warnings never add time to the sequence.
     LD (IX+8),A
     XOR A
     LD (IY+1),A

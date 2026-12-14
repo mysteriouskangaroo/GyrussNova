@@ -1,12 +1,12 @@
-; Cold state initialization, preserving displaced watchdog store and AF.
-ENTRY_WARNING_COLD_STATE:
-    PUSH AF
-    XOR A
-    LD ($9B03),A
-    LD ($9B0E),A
-    POP AF
-    LD ($C000),A
-    RET
+; Owned $5552-$556D. Queue eligibility and native central gate.
+ENTRY_QUEUE_PLAYER:
+    LD A,($9000)
+    INC A
+    RET NZ
+    LD A,($9601)
+    AND A
+    RET Z
+    JP $026F
     DEFS $5561-$,$00
     ASSERT $ == $5561
 ENTRY_CENTRAL_GATE:

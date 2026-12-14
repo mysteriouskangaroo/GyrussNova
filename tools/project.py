@@ -188,8 +188,9 @@ def check_layout(manifest):
             raise ValueError("Overlapping or out-of-range region")
         occupied.update(addresses)
     guards = manifest.get("startup_guards", [])
-    if len(guards) != 2 or [(x["chip"], x["offset"], len(bytes.fromhex(x["bytes"]))) for x in guards] != [
-        ("gyrussk.1", 0, 0x100), ("gyrussk.9", 0x1ff0, 16)]:
+    expected_guards = ([("gyrussk.1",0,0x4f),("gyrussk.1",0x60,0xa0),("gyrussk.9",0x1ff0,16)]
+        if "queued_formation_warning_v1" in manifest.get("features",{}) else [("gyrussk.1",0,0x100),("gyrussk.9",0x1ff0,16)])
+    if [(x["chip"],x["offset"],len(bytes.fromhex(x["bytes"])))for x in guards] != expected_guards:
         raise ValueError("Missing native startup/vector guards")
     if len(bytes.fromhex(manifest.get("native_startup_bytes", ""))) != 0x2f:
         raise ValueError("Missing native startup routine guard")
@@ -341,7 +342,7 @@ def structural(chips, manifest):
         for address, expected in ((0x355e,"cd200300"),(0x3581,"cd5404"),
                                   (0x358c,"cd7404"),(0x359a,"cd8c04"),
                                   (0x5c1f,"c33611"),(0x57e9,"cd7104"),(0x367a,"cdf553"),
-                                  (0x5f4,"c3a153"),(0x26be,"c35a56"),(0x3658,"cd995300")):
+                                  (0x5f4,"c3a153"),(0x26be,"3a0090"),(0x3658,"cd995300")):
             if main[address:address+len(bytes.fromhex(expected))] != bytes.fromhex(expected):
                 raise ValueError(f"Entrance hook changed at{address:04X}")
         if main[0x35a8:0x35b3] != bytes.fromhex("d9dd7e0987c6606f26377e"):
@@ -357,7 +358,7 @@ def structural(chips, manifest):
         # before the unchanged strided15-byte suffix. A/flags are dead at0125.
         if main[0x244:0x253] != bytes.fromhex("3a00a7a72100981100a028031100a2"):
             raise ValueError("Native output buffer selection changed")
-        if main[0x253:0x27b] != bytes.fromhex("3e0f"+"eda0"*16+"3d20ddc33304"):
+        if main[0x253:0x26f] != bytes.fromhex("3e18"+"eda0"*10+"3d20e9c33304"):
             raise ValueError("Native240-byte shadow copy changed")
         if main[0x433:0x439] != bytes.fromhex("141e00210099"):
             raise ValueError("Native second shadow range changed")
@@ -382,6 +383,17 @@ def structural(chips, manifest):
             raise ValueError('Paired forecast phase-source mapping requires second stream actor5')
         if main[0x574e:0x577e]!=bytes(flags(f)for f in catalog):
             raise ValueError("Warning type/direction metadata differs from formation catalog")
+        bins=main[0x1540:0x154c]+main[0x1550:0x155c]
+        for f in catalog:
+            index=((f['id']>>1)&~1)+(f['id']&1)
+            packed=bins[index];bias=f['entry_bin_bias']
+            a=(packed&15)*8+bias;b=(packed>>4)*8+bias
+            if bias not in(0,4)or f['entry_rotation_bins']!=[a,b,a+128,b+128]or a==b:
+                raise ValueError('Discrete entrance bin encoding differs from catalog')
+        if catalog_document.get('entry_bins_per_formation')!=4 or main[0x154c]!=0x1f or main[0x154f]!=0x29:
+            raise ValueError('Entrance bins must preserve borrowed native constants')
+        if main[0xbbc:0xbc8]!=bytes.fromhex('219250cddb4e3a0094e601c8'):
+            raise ValueError('Live chance movement must retain its native global frame clock')
         from formation_model import transform
         for f in catalog:
             if f['storage_rotation']&15 or not isinstance(f['storage_reverse'],bool):
@@ -433,18 +445,22 @@ def structural(chips, manifest):
             raise ValueError("Measured16-bearing curve layout changed")
         if sorted(set(main[0x3398:0x345c])|{0x83})!=catalog_document['title_codes'] or set(codes)&set(catalog_document['title_codes']):
             raise ValueError("Warning allocation overlaps native title/blank glyphs")
-        if entrances['tile_codes']!=[256+c for c in owned] or main[0x3f8:0x428]!=bytes(profile(f)for f in catalog) or main[0x551d:0x552d]!=bytes(bases):
+        if entrances['tile_codes']!=[256+c for c in owned] or any(main[0x3f8+((f["id"]>>1)&~1)+(f["id"]&1)]!=profile(f)for f in catalog) or main[0x551d:0x552d]!=bytes(bases):
             raise ValueError("Runtime glyph map differs from reviewed allocation")
         if main[0x552d:0x5533]!=bytes(next(f['glyph_code']for f in catalog if f['icon_family']==family)for family in FAMILIES):
             raise ValueError('Emanation family lookup changed')
         if any(f['arrow_offset']%8 or not 0<abs(f['arrow_offset'])<128 or (not f['inner'] and (f['arrow_offset']>0)!=f['low_route_clockwise']) or f['arrow_window_frames']!=16 or f['arrow_max_error_degrees']>30 for f in catalog):
             raise ValueError('Unvalidated per-formation outgoing path profile')
-        if catalog_document['warning_frames']!=90 or main[0x3c8]!=90 or main[0x49b]!=90:
-            raise ValueError('Warning publication must retain90 frames')
+        if catalog_document['warning_frames']!=90 or main[0x48c:0x48f]!=bytes.fromhex('c3ea0b'):
+            raise ValueError('Warnings must preserve the nominal preview target and add no launch wait')
+        if manifest['features'].get('queued_formation_warning_v1')!={'lookahead_groups':1,'additional_launch_wait_frames':0,'reserved_count_address':0x9b2f,'queue_flag_address':0x9b02,'vector_padding_code':[0x4f,0x60]}:
+            raise ValueError('Unreviewed queued warning allocation')
+        if main[0x4f:0x5e]!=bytes.fromhex('3a039b210e9bb6c0cd1203d0c35a56'):
+            raise ValueError('Queue must require idle warning storage and a valid native sequence state')
         for code,pixels in zip(codes,[f['glyph']for f in catalog]+arrows()):
             if chips['gyrussk.4'][(code+256)*16:(code+257)*16]!=encode_glyph(pixels):
                 raise ValueError("Warning artwork differs from source formation catalog")
-        checks.append("Random entrances: shared256-angle group transform; bounded native-route outer-origin/inner-gate forecast in foreground; atomic90-frame warning; unchanged emanations and calibrated16-bearing curved arrows;48 mapped RAM bytes; same actors/projectiles/chips")
+        checks.append("Random entrances: shared256-angle group transform; bounded native-route outer-origin/inner-gate forecast in foreground; one-ahead warning without launch delays; unchanged emanations and calibrated16-bearing curved arrows;48 mapped RAM bytes; same actors/projectiles/chips")
     # Reset0000 -> 04EA: B=0 iterates 256 bytes, 0F10..100F, then
     # SUB B3 / JP NZ,3785. This is Gyruss's native test, not Pac-Man's sums.
     if main[0x04ea:0x0519] != bytes.fromhex(manifest["native_startup_bytes"]):
@@ -459,6 +475,12 @@ def structural(chips, manifest):
             guarded[11] = expected
             if main[site:site+len(guarded)] != guarded:
                 raise ValueError(f"Native copyright checksum routine/failure branch changed at {caller}")
+        if caller == "2E2C" and "queued_formation_warning_v1" in manifest.get("features",{}):
+            expected = main[0x2e37]
+            protected=bytearray.fromhex("2150150600af862310fcd68cc20000")
+            protected[11]=expected
+            if main[0x2e2c:0x2e3b]!=protected:
+                raise ValueError("Native1550-region additive loop/failure branch changed")
         if caller == "1B77":
             guarded = bytearray(ATTRACT_SUM_ROUTINE)
             guarded[10] = main[0x1b81]
@@ -472,6 +494,20 @@ def structural(chips, manifest):
         raise ValueError("Native round-end checksum routine/failure branch changed")
     if sum(main[0x0500:0x0580]) & 255 != 0xc9:
         raise ValueError("Native round-end checksum0500-057F must equalC9")
+    if main[0x1ff3:0x2008]!=bytes.fromhex('2156150e803a2b9486230d20fbc694322c94c30b08'):
+        raise ValueError('Native resume sum-derived state routine changed')
+    if sum(main[0x1556:0x15d6])&255!=0x6c:
+        raise ValueError('Native resume sum1556-15D5 must equal6C before state advance')
+    checks.append('Native1FF3 sum1556-15D5=6C; state=(mode+sum+94)&FF then native080B; routine unchanged')
+    guarded=bytearray.fromhex('060021ed2d97ae2310fcc640c29201')
+    guarded[11]=main[0x4067]
+    if main[0x405c:0x406b]!=guarded:
+        raise ValueError('Native2DED-region XOR loop/failure path changed')
+    xor=0
+    for value in main[0x2ded:0x2eed]:xor^=value
+    if (xor+main[0x4067])&255:
+        raise ValueError('Native XOR2DED-2EEC plus4067 must equal00')
+    checks.append(f'Native405C XOR2DED-2EEC={xor:02X} plus expected4067={main[0x4067]:02X}; loop and JP NZ0192 retained')
     if main[0x24cd:0x24cd+len(TITLE_BLOCK_XOR_ROUTINE)] != TITLE_BLOCK_XOR_ROUTINE:
         raise ValueError("Native title-block XOR routine/failure branch changed")
     xor = 0
@@ -799,12 +835,13 @@ def build(args):
                     [f['source_address'],f['source_address']+1+3*len(f['records'])]
                     for f in json.loads((asm/'formation-catalog.json').read_text())['formations']
                     if f['storage_id']!=f['id']],
-                "origin_geometry": "Outer first-visible footprint; inner actual outward24px route crossing; retained fractional phases; native radius/trig",
+                "origin_geometry": "Four proved bins/type; outer first-visible footprint; inner outward24px crossing; native radius/trig; all actual retained fractions preserved",
                 "forecast_execution": "Bounded main foreground work; mapped scratch actor9B24-9B2E; no extra actors",
-                "chance_frame_phase": "Alternate private1x/2x motion; publish on even real frames; first parity(W+1)&1",
+                "chance_frame_phase": "Fixed virtual alternating reference; live native9400 clock unchanged; both actual parities and every retained fraction pair proved at selected bins",
+                "warning_release": "One queued entrance; cue held until native allocation; no added waits or countdown gate; native appearance sound retained",
                 "background_ownership": "Capture all cells before any write; stagger overlapping sources into separate rows so both outgoing arrows remain visible",
                 "secondary_storage_aliases": "All32 selectors retain native geometry/waits;256 phase/cocktail fixtures",
-                "native_output_copy_bytes": 312, "additional_copy_t_states": 376,
+                "native_output_copy_bytes": 312, "additional_copy_t_states": 529,
                 "additional_actors": 0, "additional_projectiles": 0,
                 "evidence": "docs/RANDOM_FORMATION_ENTRANCES.md; focused static/live allocation tests; physical timing review remains required"}
         write(output/"structural-verification.json", report)

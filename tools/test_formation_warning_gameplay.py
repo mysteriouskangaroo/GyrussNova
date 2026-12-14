@@ -1,5 +1,5 @@
 """Observe native warnings in real-input play and an explicitly selected24-stage tour."""
-import argparse,json,os,subprocess
+import argparse,json,os,subprocess,re
 from pathlib import Path
 from project import ROOT,current_build,config,sha,write
 from test_three_warp_formations import lua
@@ -11,6 +11,8 @@ def main():
  run=out/('formation-warning-full-fire-walk'if args.full_fire else'formation-warning-stage-walk'if args.walk else'formation-warning-gameplay')/(v['source_sha256'][:8]+'-'+script_digest[:8]);run.mkdir(parents=True,exist_ok=True)
  for name in ('warning-observer.json','result.json'):(run/name).unlink(missing_ok=True)
  catalog=json.loads((ROOT/'src/gyruss-nova/asm/formation-catalog.json').read_text())
+ symbols=(out/'gyrussk.1.sym').read_text()
+ catalog['prepare_done_address']=int(re.search(r'ENTRY_PREPARE_DONE: EQU 0x([0-9A-Fa-f]+)',symbols)[1],16)
  fixture=run/'config.lua';fixture.write_text('return '+lua(catalog)+'\n')
  script=ROOT/'tests/formation-warning-gameplay.lua'
  env=dict(os.environ,GYRUSS_WARNING_CONFIG=str(fixture),GYRUSS_WARNING_WALK=str(int(args.walk)),GYRUSS_WARNING_FULL_FIRE=str(int(args.full_fire)),GYRUSS_DEV_CONTROLS=str(ROOT/'tools/developer-controls.lua'),GYRUSS_FIRE_NOVA='1',GYRUSS_DIFFICULTY='1',GYRUSS_GAMEPLAY_SCRIPT=str(ROOT/'tests/firepower-gameplay.lua'))

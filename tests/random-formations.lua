@@ -40,7 +40,7 @@ local function setup(c)
   mem:write_u8(0x960b,c.stage);mem:write_u8(0x960d,c.batch);mem:write_u8(0x9407,c.side)
   mem:write_u8(0x91ae,c.bonus and 51 or 0);mem:write_u8(0x942b,3);mem:write_u8(0x942c,c.bonus and 17 or 7)
   mem:write_u8(0x9400,(index*19)%256)
-  call(0x3530)
+  c.phase="queued";call(0x004f)
  elseif c.kind=="transform"then
   mem:write_u8(0x960b,c.stage);mem:write_u8(0x9407,c.side);mem:write_u8(0x9478,c.secondary and 1 or 0)
   mem:write_u8(0x9b00,c.secondary and 0 or c.rotation);mem:write_u8(0x9b01,c.secondary and 0 or c.reverse)
@@ -57,7 +57,7 @@ local function setup(c)
 end
 local function finish(c)
  if not returned then
-  if c.phase=="forecast"or c.phase=="warning"then c.forecast_frames=(c.forecast_frames or 0)+1;if c.forecast_frames<8 then return false end end
+  if c.phase=="forecast"or c.phase=="warning"or c.phase=="held"then c.forecast_frames=(c.forecast_frames or 0)+1;if c.forecast_frames<8 then return false end end
   fail("fixture failed to return");return
  end
  if c.kind=="copy"then
@@ -73,21 +73,17 @@ local function finish(c)
  elseif c.kind=="transform"then
   local a,r=transformed(c.angle,c.route,c,c.secondary and 0 or c.rotation,c.secondary and 0 or c.reverse)
   if mem:read_u8(0x9813)~=a or mem:read_u8(0x9015)~=r then fail("full-angle transform")end
-  if mem:read_u8(0x9018)~=(c.secondary and 17 or 17+cfg.warning_frames)then fail("secondary entry delay")end
+  if mem:read_u8(0x9018)~=17 then fail("secondary entry delay")end
  else
-  if c.phase=="init"then
+  if c.phase=="queued"then
+   if mem:read_u8(0x960d)~=c.batch or mem:read_u8(0x913e)~=0 or mem:read_u8(0x9010)~=0 or mem:read_u8(0x91fe)~=0 then fail("preview altered native scheduling or allocated actors")end
+   if mem:read_u8(0x9b02)~=128 or mem:read_u8(0x9b2f)~=#c.records then fail("queued count/flag")end
    c.rotation=mem:read_u8(0x9b00);c.reverse=mem:read_u8(0x9b01)
    rotations[c.rotation]=true;reversals[c.reverse]=true
-   for i,r in ipairs(c.records)do
-    local a,route=transformed(r[1],r[2],c,c.rotation,c.reverse)
-    local ptr=0x9010+(i-1)*16;local shadow=0x9810+(i-1)*8
-    if mem:read_u8(shadow+3)~=a or mem:read_u8(ptr+5)~=route then fail("group spacing/angle/direction")end
-    if mem:read_u8(ptr+8)~=r[3]+(c.bonus and math.floor(r[3]/4)or 0)+cfg.warning_frames then fail("launch order/lead time")end
-   end
    c.phase="forecast";call(0x53a1);return false
   elseif c.phase=="forecast"then
    if mem:read_u8(0x9b0e)~=3 then fail("foreground prediction did not publish")end
-   mem:write_u8(0x9400,0)
+   mem:write_u8(0x9400,8)
    c.phase="published";call(0x1136);return false
   elseif c.phase=="published"then
    c.cells={};local n=mem:read_u8(0x9b03)
@@ -109,16 +105,29 @@ local function finish(c)
    for addr,code in pairs(final_codes)do
     if mem:read_u8(addr)~=code or mem:read_u8(addr-1024)~=0x21 then fail("warning artwork/background priority")end
    end
-   c.phase="warning";c.ticks=0
-   if c.cancel then mem:write_u8(0x9000,240)end
    if c.overwrite then
     local slot=c.cells[1];mem:write_u8(slot.addr,0x55);mem:write_u8(slot.addr-1024,0x06)
    end
-   -- Execute every physical timer tick in a declared RAM call batch. Holding
-   -- the CPU in a return loop for90 separate video frames adds no coverage.
-   local ticks=c.cancel and 1 or cfg.warning_frames
-   for i,v in ipairs({0x06,ticks,0xc5,0xcd,0x80,0x02,0xc1,0x10,0xf9,0xc9})do mem:write_u8(0x9c60+i-1,v)end
+   -- A queued warning must not expire or move the native batch counter.
+   c.phase="held"
+   for i,v in ipairs({0x06,cfg.warning_frames,0xc5,0xcd,0x80,0x02,0xc1,0x10,0xf9,0xc9})do mem:write_u8(0x9c60+i-1,v)end
    call(0x9c60);return false
+  elseif c.phase=="held"then
+   if mem:read_u8(0x9b03)==0 or mem:read_u8(0x960d)~=c.batch then fail("queue expired or advanced native scheduling")end
+   if c.cancel then
+    mem:write_u8(0x9000,240);c.phase="warning";call(0x0280);return false
+   end
+   c.phase="released";call(0x3530);return false
+  elseif c.phase=="released"then
+   if mem:read_u8(0x9b00)~=c.rotation or mem:read_u8(0x9b01)~=c.reverse then fail("entrance rerolled at release")end
+   if mem:read_u8(0x9b02)~=0 or mem:read_u8(0x960d)~=c.batch+1 then fail("native release/queue flag")end
+   for i,r in ipairs(c.records)do
+    local a,route=transformed(r[1],r[2],c,c.rotation,c.reverse)
+    local ptr=0x9010+(i-1)*16;local shadow=0x9810+(i-1)*8
+    if mem:read_u8(shadow+3)~=a or mem:read_u8(ptr+5)~=route then fail("queued/actual angle/direction")end
+    if mem:read_u8(ptr+8)~=r[3]+(c.bonus and math.floor(r[3]/4)or 0)then fail("warning added launch delay")end
+   end
+   c.phase="warning";call(0x0280);return false
   end
   if mem:read_u8(0x9b03)~=0 then fail("warning ownership not released")end
   for i,slot in ipairs(c.cells)do

@@ -31,6 +31,7 @@ emu.register_frame_done(function()
   wait=wait+1
   if not returned and wait<8 then return end
   local got=cpu.state["HL"].value
+  if mem:read_u8(0x9012)~=current.af or mem:read_u8(0x9013)~=current.rf then errors[#errors+1]="forecast changed live fractions"end
   if not returned or got~=current.expected or mem:read_u8(0x9c90)~=current.arrow then
    errors[#errors+1]=string.format("case%d id%d angle%d route%d: got%04X expected%04X arrow%02X expected%02X returned%s",index,current.id,current.angle,current.route,got,current.expected,mem:read_u8(0x9c90),current.arrow,tostring(returned))
   end

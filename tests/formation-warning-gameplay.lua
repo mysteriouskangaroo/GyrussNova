@@ -30,18 +30,35 @@ local function transformed(a,r,e)
  return(a+e.rotation+e.side*128)%256,r
 end
 local function stack()min_sp=math.min(min_sp,cpu.state["SP"].value)end
-readtap(0x3581,"warning-batch-preview",function()
- if rb(0x9669)==0 or rb(0x9478)~=0 or cpu.state["IX"].value~=0x9010 then return end
+local queue_previews,release_sounds=0,0;local min_lead,max_lead=nil,0
+readtap(config.prepare_done_address,"warning-queued-preview",function()
+ if rb(0x9669)==0 or rb(0x942b)~=3 then return end
  local stage,batch=rb(0x960b),rb(0x960d)-1
  if batch<0 or batch>3 then fail("invalid batch at preview");return end
  local id=math.floor(stage/4)*4+batch+(stage%4==3 and 24 or 0)
  local f=config.formations[id+1]
- if episode then fail("new group before previous warning expired")end
+ if episode then fail("new preview before previous warning cleared")end
  episode={stage=stage,batch=batch,id=id,formation=f,rotation=rb(0x9b00),reverse=rb(0x9b01),side=rb(0x9407),cells={},frame=frames,entered={}}
- recent=episode;groups=groups+1;angles[episode.rotation]=true;directions[episode.reverse]=true;types[id]=true
- per_stage[stage]=per_stage[stage]or {};per_stage[stage][batch]=true
+ local bin_found=false;for _,bin in ipairs(f.entry_rotation_bins)do if bin==episode.rotation then bin_found=true end end
+ if not bin_found then fail("queued entrance outside the formation bins")end
+ queue_previews=queue_previews+1
  if rb(0x9b03)~=0 or rb(0x9b0e)~=1 then fail("forecast was not deferred to foreground")end
  stack()
+end)
+readtap(0x3581,"warning-native-group-release",function()
+ if rb(0x9669)==0 or rb(0x9478)~=0 or cpu.state["IX"].value~=0x9010 then return end
+ local stage,batch=rb(0x960b),rb(0x960d)-1
+ if not episode or episode.stage~=stage or episode.batch~=batch then fail("released group had no queued entrance");return end
+ recent=episode;recent.release_frame=frames
+ local lead=frames-recent.frame;min_lead=math.min(min_lead or lead,lead);max_lead=math.max(max_lead,lead)
+ if rb(0x9b02)~=0 then fail("release kept warning hold flag")end
+ groups=groups+1;angles[recent.rotation]=true;directions[recent.reverse]=true;types[recent.id]=true
+ per_stage[stage]=per_stage[stage]or {};per_stage[stage][batch]=true
+end)
+readtap(0x5ca6,"warning-native-appearance-sound",function()
+ if rb(0x9669)==0 or not recent or rb(0x9478)~=0 then return end
+ if recent.release_frame~=frames then fail("appearance sound moved away from native group release")end
+ release_sounds=release_sounds+1
 end)
 readtap(0x280,"warning-published-cells",function()
  if not episode or #episode.cells>0 or rb(0x9b03)==0 then return end
@@ -59,13 +76,13 @@ readtap(0x280,"warning-published-cells",function()
  stack()
 end)
 readtap(0x0bdf,"warning-shared-source-badge",function()
- if recent then recent.shared_badge=true end
+ if episode then episode.shared_badge=true end
 end)
 readtap(0x35c8,"warning-native-actor-ready",function()
- if not episode or rb(0x9478)~=0 then return end
+ if not recent or rb(0x9478)~=0 then return end
  local index=math.floor((cpu.state["IX"].value-0x9010)/16)+1
- local r=episode.formation.records[index];if not r then fail("unexpected actor index");return end
- local a,route=transformed(r[1],r[2],episode)
+ local r=recent.formation.records[index];if not r then fail("unexpected actor index");return end
+ local a,route=transformed(r[1],r[2],recent)
  local p=cpu.state["IX"].value;local s=cpu.state["IY"].value
  if rb(s+3)~=a or rb(p+5)~=route then fail("live preview/actor transform mismatch")end
  actors=actors+1
@@ -73,7 +90,7 @@ end)
 readtap(0x26be,"warning-first-native-arrival",function()
  if recent and rb(0x9000)==255 and rb(cpu.state["IX"].value+8)==1 then
   arrivals=arrivals+1
-  if rb(0x9b03)~=0 then fail("warning remained at enemy arrival")end
+  if episode==recent and recent.release_frame<frames and rb(0x9b03)~=0 then fail("current warning remained after native release")end
  end
 end)
 local function component(angle,radius,base)
@@ -113,7 +130,7 @@ readtap(0x2bb3,"warning-rendered-origin",function()
  local stream=stream_for_actor(actor)
  if not stream or recent.entered[stream]or rb(actor+10)~=1 then return end
  local shadow=cpu.state["IY"].value;local radius=sub:read_u8(0xe000+rb(shadow));local angle=rb(shadow+3)
- if f.inner and rb(shadow)>168 then return end
+ if f.inner and rb(shadow)>168 or not f.inner and rb(shadow)>=45 then return end
  local x=component(angle,radius,0xe400);local y=component(angle,radius,0xe600)
  if not x or not y then return end
  local raw_y=(120+x)%256;local raw_x=(((rb(shadow+2)&16)~=0 and 120 or 124)+y)%256
@@ -185,7 +202,7 @@ readtap(0x5c22,"warning-after-nmi-update",function()
   end
   return
  end
- if frames-episode.frame<config.warning_frames-2 then cancelled=cancelled+1;episode.cancelled=true else expired=expired+1 end
+ if episode.release_frame then expired=expired+1 else cancelled=cancelled+1;episode.cancelled=true end
  for _,cell in ipairs(episode.cells)do
   if rb(cell.address)==cell.old and rb(cell.address-1024)==cell.color then restored=restored+1
   elseif rb(cell.address)==cell.code and(rb(cell.address-1024)==0x21 or rb(cell.address-1024)==0x2f)then fail("warning residue after expiry")end
@@ -196,7 +213,7 @@ for _,kind in ipairs({"install_read_tap","install_write_tap"})do
  taps[#taps+1]=mem[kind](mem,0x9b00,0x9b2f,"warning-state-ownership-"..kind,function()
   if audit_depth>0 then return end
   local pc=cpu.state["PC"].value
-  if not(pc>=0x27b and pc<0x4ab or pc>=0x1136 and pc<0x114f or pc>=0x3346 and pc<0x3362 or pc>=0x4abb and pc<0x4ada or pc>=0x53d9 and pc<0x5409 or pc>=0x5250 and pc<0x526f or pc>=0x52a7 and pc<0x52c3 or pc>=0x52eb and pc<0x5329 or pc>=0x5399 and pc<0x53d9 or pc>=0x549e and pc<0x54ba or pc>=0x54f8 and pc<0x5536 or pc>=0x5552 and pc<0x556e or pc>=0x558a and pc<0x55a6 or pc>=0x55e4 and pc<0x5622 or pc>=0x565a and pc<0x5676 or pc>=0x56fd and pc<0x570e or pc==0x301d and groups==0 or pc>=0x26ef and pc<0x2735 or pc>=0x4edb and pc<0x4f11 or pc>=0xbbc and pc<0xbe7)then
+  if not(pc>=0x1540 and pc<0x154c or pc>=0x4f and pc<0x60 or pc>=0x26f and pc<0x27b or pc>=0x27b and pc<0x4ab or pc>=0x1136 and pc<0x114f or pc>=0x3346 and pc<0x3362 or pc>=0x4abb and pc<0x4ada or pc>=0x53d9 and pc<0x5409 or pc>=0x5250 and pc<0x526f or pc>=0x52a7 and pc<0x52c3 or pc>=0x52eb and pc<0x5329 or pc>=0x5399 and pc<0x53d9 or pc>=0x549e and pc<0x54ba or pc>=0x54f8 and pc<0x5536 or pc>=0x5552 and pc<0x556e or pc>=0x558a and pc<0x55a6 or pc>=0x55e4 and pc<0x5622 or pc>=0x565a and pc<0x5676 or pc>=0x56fd and pc<0x570e or pc==0x301d and groups==0 or pc>=0x26ef and pc<0x2735 or pc>=0x4edb and pc<0x4f11 or pc>=0xbbc and pc<0xbe7)then
    native_ram_accesses=native_ram_accesses+1;fail(string.format("unowned RAM access PC%04X",pc))
   end
  end)
@@ -207,7 +224,26 @@ taps[#taps+1]=mem:install_write_tap(0x8000,0x87ff,"warning-art-bank-audit",funct
 end)
 readtap(0x103,"warning-nmi-start",function()if nmi then nested=nested+1 end;nmi=emu.time();nmi_context={frames,rb(0x960b),rb(0x942c),rb(0x9b03),groups,rb(0x960d)}end)
 readtap(0x1a8,"warning-nmi-finish",function()if nmi then local dt=emu.time()-nmi;if dt>max_nmi then nmi_context[7]=groups;nmi_context[8]=rb(0x960d);nmi_context[9]=rb(0x9b03);slowest=nmi_context end;max_nmi=math.max(max_nmi,dt);nmi=nil end end)
-readtap(0x4ea,"warning-reset",function()if groups>0 then resets=resets+1 end end)
+local last_integrity="none"
+local trace,trace_index={},0
+local entry_sp,entry_return,return_sp,return_pc
+readtap(0x103,"warning-interrupt-stack-entry",function()entry_sp=cpu.state['SP'].value;entry_return=rw(entry_sp)end)
+readtap(0x1a8,"warning-interrupt-stack-return",function()return_sp=cpu.state['SP'].value;return_pc=rw(return_sp)end)
+if os.getenv("GYRUSS_WARNING_TRACE")=="1"then
+ taps[#taps+1]=mem:install_read_tap(0,0x5fff,"warning-debug-execution",function(a)
+  local pc=cpu.state["PC"].value
+  if not nmi and(a==pc or a==pc-1)then trace_index=trace_index%160+1;trace[trace_index]=string.format("%04X",pc)end
+ end)
+end
+for _,a in ipairs({0x0da8,0x0db9,0x46d4,0x46e0,0x2e2c,0x2e38,0x24cd,0x4fb5})do
+ readtap(a,"warning-integrity-trace-"..a,function()last_integrity=string.format("%04X AF%04X frame%d",a,cpu.state["AF"].value,frames)end)
+end
+readtap(0x4ea,"warning-reset",function()if groups>0 then
+ resets=resets+1;local sp=cpu.state["SP"].value
+ fail(string.format("reset after %s stack%04X:%04X/%04X/%04X",last_integrity,sp,rw(sp),rw(sp+2),rw(sp+4)))
+ fail(string.format("interrupt stack %04X:%04X -> %04X:%04X",entry_sp,entry_return,return_sp,return_pc))
+ if #trace>0 then local t={};for i=1,160 do t[#t+1]=trace[(trace_index+i-1)%160+1]end;print("RESET TRACE "..table.concat(t," "))end
+end end)
 if walk then
  local install=dofile(assert(os.getenv("GYRUSS_DEV_CONTROLS")))
  dev=install({keyboard=false});m.ioport.ports[":DSW2"].fields["Lives"].user_value=0
@@ -218,7 +254,7 @@ local function report()
  local f=assert(io.open("warning-observer.json","w"))
  f:write(string.format('{"passed":%s,"frames":%d,"groups":%d,"actors":%d,"expired":%d,"cancelled":%d,"restored_cells":%d,"arrivals":%d,"rotation_values":%d,"direction_values":%d,"catalog_types":%d,"palette_values":%d,"snapshots":%d,"min_observed_sp":%d,"unowned_ram_accesses":%d,"resets":%d,"nested_nmi":%d,"max_nmi_us":%.3f,"stage_walk_completed":%s,"errors":[',tostring(valid),frames,groups,actors,expired,cancelled,restored,arrivals,count(angles),count(directions),count(types),count(palettes),snapshot_count,min_sp,native_ram_accesses,resets,nested,max_nmi*1000000,tostring(walk and wanted>24)))
  for i,e in ipairs(errors)do if i>1 then f:write(',')end;f:write(string.format('%q',e))end
- f:write(string.format('],"origin_checks":%d,"origin_catalog_types":%d,"max_origin_dx":%.3f,"max_origin_dy":%.3f,"direction_checks":%d,"direction_catalog_types":%d,"opening_direction_stages":%d,"max_direction_error_degrees":%.3f,"slowest_context":[',origin_checks,count(origin_types),max_origin_dx,max_origin_dy,direction_checks,count(direction_types),count(opening_directions),max_direction_error)..table.concat(slowest,',')..']}');f:close()
+ f:write(string.format('],"queue_previews":%d,"release_sounds":%d,"min_warning_lead_frames":%d,"max_warning_lead_frames":%d,"origin_checks":%d,"origin_catalog_types":%d,"max_origin_dx":%.3f,"max_origin_dy":%.3f,"direction_checks":%d,"direction_catalog_types":%d,"opening_direction_stages":%d,"max_direction_error_degrees":%.3f,"slowest_context":[',queue_previews,release_sounds,min_lead or 0,max_lead,origin_checks,count(origin_types),max_origin_dx,max_origin_dy,direction_checks,count(direction_types),count(opening_directions),max_direction_error)..table.concat(slowest,',')..']}');f:close()
 end
 emu.register_frame_done(function()
  assert(taps);frames=frames+1

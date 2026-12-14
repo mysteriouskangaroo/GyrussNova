@@ -1,230 +1,162 @@
 # Random formation entrances and warnings
 
-Regular and chance formations choose one shared256-angle rotation and angular
-reversal. The normal/X/Y wave transforms, native stream spacing, launch order,
-actors, radial routes, scoring and bullet limits remain. Secondary3623 entries
-retain their existing geometry and waits and do not get this warning.
+Regular and chance groups choose one of four discrete rotations and either
+angular direction. The source catalog defines the choices for all48 formation
+types. A whole group shares its transform: paired streams, spacing, launch
+order, radial routes, counts and normal/X/Y wave reflections remain intact.
+Secondary3623 entries keep native geometry and do not get random warnings.
 
 ## What the player sees
 
-A small amber formation miniature appears at each entry source, with a clear
-outgoing arrow. The miniature uses clear enemy dots rather
-than the previous tiny route scribble. The layout families are a column, curved
-sweep, fan, zigzag, pincer and central crossing. Rotated/repeated instances share
-a visual meaning;48 catalog entries do not imply48 unrelated symbols.
+A small amber emanation silhouette and curved outgoing arrow mark each entry
+source. Six layout families distinguish column, sweep, fan, zigzag, pincer and
+central crossing. Arrows have16 bearings and describe the first16 movement
+frames after the marked crossing, including the first turn. They do not promise
+the direction of every later loop. Paired entrances have separate arrows;
+coincident/adjacent sources stagger into two rows of the same compact badge.
 
-Outer markers sit on the first visible entry footprint at the screen edge.
-Center markers sit on each actual route at its first outward24px crossing,
-farther out than the8px spawn. Enemies pass through these separate yellow gates.
-Their positions and arrows follow the route, not the initial angle or a fixed
-central badge. Coincident or adjacent
-markers stagger into separate rows in the same compact source badge, so
-one arrow cannot hide its partner. Earth still shows its separate entry sources.
-A compact fan gets one cluster cue, rather than an icon for every enemy.
+Outer markers overlap the first visible footprint after the off-screen turn.
+Inner markers overlap the outward24px crossing, farther out than the8px spawn.
+Enemies pass through the indicated source. Native outer actors briefly start
+with radiusFF at the center before wrapping outside; that setup placeholder
+is not their outer entrance. The native radius/trig tables, culling, centering
+and independently wrapping sprite halves determine the actual footprint.
 
-Each stream normally uses16x8 pixels in two background cells. The board's8px
-tile grid limits placement precision. The live test requires intersection with
-the **native sprite footprint at the outer entrance or inner gate**, including its centering attribute and
-independently wrapping halves. It does not compare the warning to an arbitrary
-orbit or to its own position table. Priority bit4 remains clear: enemies,
-player ships and bullets render over warnings. No full path or filled panel is
-painted through gameplay.
+Each stream normally occupies two8px background cells. Priority bit4 stays
+clear, so gameplay sprites render above cues. Capture all original cells before
+any drawing; restore only cells still containing the cue's code and21/2F color.
+A later native background write wins. Death and mode/state cancellation remove
+owned cues without restoring stale background over new content.
 
-## Outgoing arrows
+## Earlier previews, unchanged releases
 
-Each formation has a measured outgoing-direction profile. The generic
-heading approximation has been removed. In particular, the Neptune fan used
-on stages1-3 curves outward: its cue now has a curved stem, including the
-left/right and top/bottom reflections. A straight cue hid that behavior.
+The next group is chosen during the current group's entry, or the native stage
+caption for the first group. The foreground computes its cue while gameplay
+continues. The NMI publishes it as soon as ready and keeps it visible until
+native release. There is no fixed countdown or minimum preview hold.
 
-The heads now have16 upright bearings, at22.5-degree steps. The same emanation
-symbols remain. An open curved stem shows the first turn's clockwise or
-counterclockwise sense. These8x8 arrows describe16 movement frames after the displayed crossing,
-about a quarter second, rather than every later loop or reversal in the route.
-Some inner routes reverse before the gate; their curve sense is calibrated
-at that crossing rather than inherited from the initial heading.
-The full path remains available in the development replay viewer.
+Native3530 still waits for the primary entry slots to become free, including
+early kills. Actual allocation reuses the queued choice, without rerolling.
+Regular launch waits are native; chance waits remain native+floor(native/4).
+The former additional90-frame warning delay and pending-forecast wait gate
+are removed. Native357D->5CA6 emits appearance command6 on the allocation
+frame, never when the warning first appears. Very fast clears can reduce the
+available preview time; enemies are never delayed to guarantee a minimum.
 
-`tools/analyze_formation_paths.py --calibrate` replays source-built native route
-and projection data for15360 configurations: every stream,64 fine angles,
-both route signs,both chance frame costs and retained fractional phases. It
-fits one signed offset per formation in11.25-degree units. The shipped head
-must stay within30 degrees of the actual16-frame Cartesian displacement;
-the current fitted maximum is24.641 degrees. This replaces the former45-degree
-bound against an8-frame, sometimes very short, displacement.
+NMI tail5C1F->1136 tries to queue one group, publishes ready results, updates
+ownership, then retains native sound draining5C22. Eligibility requires live
+playerFF, gameplay mode3, pending native groups and caption/count-in/play
+states5..7 or15..17. The next batch pointer is computed using a temporary960D
+increment restored within the same exclusive NMI. Preview creation does not
+allocate actors, change91FE/913E/populations, or enqueue sound. Own next-group
+count9B2F keeps paired prediction separate from the currently running batch.
 
-Foreground54F8 reads the packed profile at9B04. Bits7-3 hold the measured
-low-route offset; bits2-0 hold one of six emanation families. Routebit7 negates
-the offset and the curve sense together. Adding the offset to the forecast's
-actual outer-entry or inner-gate angle composes it with random rotation, wave reflections
-and cocktail orientation. The code no longer guesses from the first heading.
+## Why discrete positions make the forecast reliable
 
-The48 packed bytes are at03F8;16 base arrow codes are at551D. Base+1 selects
-the counterclockwise version. The six unchanged emanation codes are at552D.
-NMI publication decodes the family once before capturing the background cells.
-All32 arrow glyphs and six shared emanations fit within the same56 owned codes,
-896 allocated tile bytes, existing chips and48 mapped RAM bytes.
+3581 deliberately retains live actor+02/+03 fractional positions. Those values
+can change before a queued formation is released. Chance entry also uses the
+native global9400 alternate1x/2x clock, whose future phase depends on release.
+The fix preserves both. It does not rewrite live fractions or change movement
+timing to make a forecast match.
 
-`tools/analyze_formation_paths.py --replay` executes complete native26CF paths
-for all456 actor records plus72 reflected opening actors. Every movement frame
-is compared with the independent fixed-point model, through entry termination.
-The resulting `src/gyruss-nova/build/formation-path-review/index.html` plays all
-48 formations and exposes their later turns. It is a local development artifact;
-the physical ROM has no viewer, Lua or emulator dependency. The live gameplay
-observer independently compares displayed arrow heads to16 actual movement
-updates, including all three opening stages.
+Instead the foreground uses zero virtual fractions and one fixed alternating
+reference clock. Each allowed rotation has been proved to keep that cue on the
+actual sprite footprint for every256x256 retained fractional combination,
+both chance phases, both signs and both centering modes. Four positions per
+formation allow randomization without the wrap/rounding ambiguities of arbitrary
+angles. Most choices are evenly spaced; shapes needing stricter positions have
+their own bins. Regular wave reflections and cocktail orientation compose with
+the same choices. Paired-source staggering is included in the proof.
 
-Warnings last90 frames, about1.5 seconds, with the same90 frames added to
-primary entry waits. Native
-intra-group waits, actor counts, radial motion and later route logic remain.
+tools/test_entry_bins.py generates vector trajectories from canonical source
+builds and runs the exhaustive C# projection/footprint validator. The current
+62914560 phase cases all pass, with maximum arrow error18.435 degrees against
+actual16-frame displacement (required bound30). Physical-Z80 prediction tests
+and observed live crossings remain separate requirements.
 
-## The placement error this replaces
+Two base angles in0..127 plus their opposites encode each set of four. IDs
+i/i^2 share bin data. Each byte holds two4-bit angles in8-unit increments;
+metadata bit2 optionally adds4 units. Random bit6 picks an angle, bit7 its
+opposite.24 bin bytes occupy1540..154B and1550..155B, leaving borrowed154C=1F
+and154F=29 exact. The catalog's entry_rotation_bins and entry_bin_bias are the
+authoring source; tools/generate_warning_art.py reproduces both packed banks.
 
-The old code rounded the **initial launch angle** to32 sectors and placed an
-outer marker96px from the center. Native actors change angle while off-screen,
-so this marked a later orbit location rather than their entrance. The old
-initializer test compared that same wrong table to itself.
+## Forecast and outgoing profiles
 
-The source follows outer routes until first visibility and inner routes until
-the first outward parameter<=168 crossing. That crossing has native radius
-24..25px; projecting the gate at24px differs by at most1px, within the native
-sprite footprint. The64-movement forecast bound remains enforced.
-`3581` starts radiusFF; Konami1's E000 table maps that to8 screen pixels.
-Positive radial movement wraps it through00, which maps to180px outside the
-screen. `26EF` selects heading/duration pairs; `4EDB` adds independent fixed-point
-angle and radius increments. Regular entry uses native2x movement; chance entry
-uses the retained alternating1x/2x updates and route clocks. The native E400/E600
-signed-magnitude trig and renderer F2DC determine visible coordinates, including
-culling and the two sprite pieces.
+Foreground05F4->53A1 runs the bounded forecast through native26EF/4EDB helpers
+outside the NMI. It follows each outer path until radius<45 and native visible
+projection, or each inner path until parameter<=168 (radius24..25px), projecting
+the latter gate at24px. The bound is64 movement frames. Only the scratch actor
+is initialized with zero fractions. A private alternating phase models chance
+reference motion; native0BBC still reads9400 and0BC8 retains route-clock rules.
 
-An important native detail:3581 **retains actor+02/+03 fractional phases**.
-The forecast copies the real leader's fractions instead of assuming zero or
-changing the actor. The second leader is selected at ceil(actor_count/2): actor5 for9/10 actors,
-actor4 for8 actors, counting from zero. Inner pairs also require their actual
-fractions because their new gates occur later along the native route.
+Per-formation profiles were fitted by tools/analyze_formation_paths.py
+--calibrate. Signed8-unit offsets describe actual16-frame outgoing displacement.
+Routebit7 reflects the bearing offset and curve sense; inner routes can turn
+before the gate.24 packed profile bytes at03F8 encode48 entries,551D holds16
+base arrow codes (base+1 for the other curve),552D the six emanations.
+The same56 owned bank1 codes occupy896 bytes in gyrussk.4. All145 native
+logo/blank codes, unrelated graphics, sprite chips, Konami1 and PROMs remain.
 
-## Scheduling and deterministic chance timing
+tools/analyze_formation_paths.py --replay executes all456 actors plus72
+reflected opening actors through native26CF, comparing every movement frame
+through path termination with an independent fixed-point model. Its local
+viewer is development evidence, not a shipping ROM dependency.
 
-`355E ->0320` chooses rotation/reversal once and composes wave/cocktail/storage
-transforms into9B06/07. The initializer applies those same values. Primary waits
-retain native spacing, with125percent chance spacing, plus the common90-frame
-lead. Secondary waits retain their original interpretation.
+## Hardware ownership and integrity
 
-The old foreground idle jump05F4 now visits53A1. A bounded forecast runs there,
-**outside the frame-critical NMI**, using a scratch actor and native26EF/4EDB
-helpers. While it is pending,26BE->565A holds primary entry countdowns. No enemy
-route or player update is frozen after publication.
+Transient state stays within the existing48 mapped bytes9B00..9B2F:
 
-Chance motion must not be predicted by repeatedly sampling the real9400 during
-this fast foreground work. A private simulated frame phase alternates instead.
-The NMI dispatcher1136 publishes chance warnings on an even real frame. For a
-scaled native waitW, first movement occursW+91 frames after publication, so the
-forecast begins at parity`(W+1)&1`. Native extra-step entry0BC8 retains the actual
-route-clock rules. This prevents a one-step error from selecting the opposite
-edge when a sprite wraps.
+- 00/01: selected rotation/reversal;02: queued flag;03: owned-cell count.
+- 04/05: profile and packed origin/layout/storage/bin-bias flags.
+- 06/07: composed transform;08..0B: projection/reference-frame state.
+- 0C..0F: record pointer, pending state, forecast bound.
+- 10..23: four five-byte saved background records.
+- 24..2E: virtual actor;2F: own next-group actor count.
 
-NMI publication captures **every original background cell before any warning
-write**, then draws all cells. This matters when two streams use the same or
-adjacent cells. Cleanup restores only a cell that still contains that warning's
-code and color21/2F. Native later writes win. Death/mode/stage cancellation and
-expiry must leave no residue. No extra sprite, collision actor or bullet exists.
+Cold301B clears9800..9FFF;0471->048F clears ownership/pending on initialization.
+No extra actor, projectile, sound chip, sprite record, RAM bank or populated
+EPROM is introduced. Three8KiB main chips and the encoded8KiB Konami1 remain.
+The312-byte output copy retains all addresses/order and529 extra T-states in
+its counted loops; dense-frame NMI measurements must stay below16.5000165ms.
 
-## Ownership and storage
+Twenty catalog records use proved rotation/reflection storage aliases. Primary
+and secondary pointer tables are guarded, and all256 secondary phase/side
+combinations retain original geometry, delays and fractions. Retired records
+include1136..114E,3346..3361,4ABB..4AD9 and formation27's1540 record. Preserve
+nearby art4AB3..4ABA and borrowed154C/154F. Vector padding004F..005F is audited
+code storage;0060..0065 remain native05C9 XOR inputs. No NMI vector changes.
 
-All transient state stays in the same mapped48 bytes,9B00-9B2F:
+All integrity algorithms and conditional failure paths remain.1550..164F now
+uses a recalculated expected operand at2E37; its loop/source/count are guarded.
+The overlapping1556..15D5 sum stays6C through unreachable155C:1FF3 uses it to
+derive the resume state.2E37 also lies in405C's XOR2DED..2EEC; its expected ADD
+operand4067 is recalculated, retaining JP NZ0192. Both are checked at build time.
+The first failed candidate selected an invalid resume state; a second hit that
+XOR's failure path after the first stage. Neither was deployed.
+05F4's target XOR/title check,1B81 attract compensation, unreachable0C97 chance
+sum and34FE spinner XOR compensation, and discarded low-ROM read5FB0 preserve
+the existing overlapping checks. No protection branch is disabled.
 
-- 00/01: group rotation/reversal;02/03: timer/owned-cell count.
-- 04/05: measured direction/family profile and packed layout/storage flags;06/07: composed offset/sign.
-- 08-0B: forecast radius, projection temporary, virtual frame, angle.
-- 0C-0F: source-record pointer, pending state and bounded iteration count.
-- 10-23: four five-byte saved-cell records.
-- 24-2E: scratch actor, populated from the actual leader's retained phases.
+## Validation and limits
 
-Cold301B clears9800-9FFF;0471->5552 initializes ownership/pending before use.
-No native data consumer was found in the static/live audits. Stack samples
-remain above this state. Every consumed field is initialized before a group;
-this state is transient, not a new per-player save area.
+Require source unit tests and exact-package smoke, exhaustive bin proof,
+physical-Z80 origins/arrows, queued initializers/native waits/cleanup, complete
+route replay, secondary aliases and assigned-art checks. Ordinary real-input
+play and separate24-stage gate/full-fire tours must cover all48 types, both
+directions, all three opening waves, actual sprite overlap, displayed arrow
+direction, native release/sound coincidence, no resets/RAM conflicts and the
+NMI deadline. A destroyed actor does not count as a successful crossing.
 
-The catalog records each original formation and a proved storage equivalent.
-Nineteen complete launch records are reused through an exact rotation/reflection
-of another record. Build validation reconstructs every original record from its
-alias and checks every primary table pointer. The secondary selector also reads
-these pointers, so5399/047A/53FD/0428/04A0 compose its storage transform too.
-All32 native secondary selections are tested in four wave phases and both
-cocktail orientations, including original waits and retained fractions.
+Retain firing/orb/chance movement and immediate-score regressions.4F37 reuses
+the vector from one4EDB call and jumps4EF6 for its identical second increment;
+require1536 vector/register/flag cases and native4EC5 diagnostics. Bonus sound
+observers track the exact pre-result FIFO prefix, rejecting new result gun/tally
+enqueues and gun delivery after the jingle starts. Warning work changes no sound
+ROM or scoring behavior.
 
-The retired records include previously embedded data1136-114E,3346-3361 and
-4ABB-4AD9. Native execution ends before them or begins after them; the nearby
-4AB3-4ABA appearance table is preserved. No code falls through those records.
-All pointer readers are redirected, including secondary36BA roots. Additional
-source-built direct-borrower and live ownership audits guard these allocations.
-
-The56 assigned physical bank1 tile codes remain unchanged as an allocation.
-They exclude all145 native logo/blank codes read from3398-345B and blank83.
-Only their896 bytes in gyrussk.4 may change; unrelated tiles, sprite chips,
-Konami1 chip and PROMs remain source-built canonical bytes. Diagnostics that
-show every character naturally show the new assigned artwork.
-
-The native shared-buffer copy remains240 sequential bytes,57 sequential bytes,
-then15 strided bytes:312 total, same addresses/order/register results. Its counted
-loops still add376 T-states. No extra populated chip, RAM, bank, CPU clock,
-emulator driver modification or shipping Lua dependency is introduced.
-
-## Integrity and regression requirements
-
-The05F4 idle jump changes from05F7 to53A1. Its target-byte XOR remainsF2,
-preserving the native0500-06FF title-block check. The affected0560-065F additive
-check keeps its algorithm/failure branch and updates its1B81 compensation.
-Unreachable0C97 balances the retained delayed chance sum. The established
-5FB0 discarded low-ROM read balances the full-program sum. Native zero4F6F,
-spinner XOR34FE, round-end checks and all conditional failure paths remain.
-
-Run source-only unit tests, exact-package smoke, then:
-
-- tools/test_entry_warning_origins.py: independent native route/projection
-  replay against the physical Z80 forecast and outgoing-arrow helper, both
-  directions/fine angles,both chance frame costs,nonzero retained fractions
-  and poisoned unused scratch fields. Check arrow bearing against actual motion.
-- tools/test_random_formations.py: all stage/batch/cocktail initializers,
-  full-angle transforms, deferred publication, separated paired arrows, original
-  background capture, overwritten cells, expiry/death and exact312-byte copy.
-- tools/test_random_formation_routes.py and tools/test_three_warp_formations.py:
-  complete paths, reflected/rotated motion and native vector results.
-- tools/test_secondary_formation_aliases.py: all256 secondary setup combinations.
-- tools/test_formation_assets.py: exact assigned art, preserved title and every
-  unrelated chip, plus borrowed-byte checks.
-- tools/test_formation_warning_gameplay.py, with and without--walk, plus--walk --full-fire: real input
-  and the declared24-stage developer tour; actual outer-entry and inner-gate footprints,
-  cleanup, all48 types/both directions, RAM/art ownership, integrity and NMI.
-
-Retain the relevant firing, orb and no-fire/immediate-score chance regressions.
-A native check failure, residue, wrong origin or missed NMI deadline blocks
-deployment. The companion validation record binds tests to source/package
-identities and the deployed member bytes. Emulator observations are not an
-exhaustive physical-board timing or burn/install validation.
-
-## Deterministic gates and dense-frame budget
-
-The random choice supplies only the formation transform. Each warning is then
-calculated once from that exact native route, retained fractional phase and
-chance clock phase. Its location and arrow stay fixed for the preview. There
-is no independent random marker position. For inner streams the emanation cell
-is shifted into the actual24px crossing sprite footprint, so passing through
-the adjacent arrow alone does not count.
-
-The90-frame schedule exposed dense combat frames above16.5ms in two rejected
-candidates.4F37 formerly called the complete4EDB lookup twice. It now calls it
-once and jumps to4EF6 to apply the unchanged DE/BC increments a second time.
-The native apply tail preserves those vector registers. This removes redundant
-work while retaining angle, radius, final registers and documented flags.
-All1536 vector cases, complete native paths and both upper-board tours must pass
-before deployment. The gate tour follows the first surviving actor on the exact
-stream route; a destroyed leader is never counted as a successful crossing.
-The separate full-fire tour retains continuous shooting for timing coverage.
-
-A difficulty8 bonus regression initially classified sound03 delivered at the
-result boundary as a new results shot. The strengthened observer captures the
-9543 FIFO at0C2A and watches actual enqueue stores as well as C100 delivery.
-It proves that03 was queued during active play and drains before the jingle;
-all three difficulties produce zero new result gun/tally commands. No shipping
-sound code or sound ROM was changed to accommodate this observer correction.
+docs/RANDOM_FORMATION_ENTRANCES_VALIDATION.json binds evidence to source,
+tested archive and deployed member bytes. Final deployment uses the normal
+builder, preserves the pre-build backup and checks the exact installed archive.
+These emulator observations do not establish physical-board timing or that an
+image is ready to burn/install. Interactive play remains the next UX check.

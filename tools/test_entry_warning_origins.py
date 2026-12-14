@@ -19,7 +19,7 @@ def main():
       route=f['records'][i][1]^reverse
       af=(angle*7+route*3)&255;rf=(angle*11+f['id']*17)&255
       wait=f['records'][i][2]+parity
-      path=trajectory(main,sub,f,angle,route,(wait+wait//4)&1,angle_fraction=af,radius_fraction=rf)
+      path=trajectory(main,sub,f,angle,route,0)
       e=next(point for point in path if is_entry(sub,f,point))
       from entry_geometry import tile_address
       e['address']=tile_address(marker_box(sub,f,e))-(32 if f['inner'] else 0)

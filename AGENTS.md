@@ -382,102 +382,97 @@ The spinner live runner also observes captions, music and actual bonus awards.
 
 ## Random formation entrances and background warnings
 
-See docs/RANDOM_FORMATION_ENTRANCES.md and the source-defined48-entry catalog
-at src/gyruss-nova/asm/formation-catalog.json. Preserve the regular normal/X/Y
-transform, shared256-angle group rotation/reversal, radial motion, native actor
-counts, stream spacing and launch order on regular AND chance stages.
+See docs/RANDOM_FORMATION_ENTRANCES.md and the48-entry source catalog in
+src/gyruss-nova/asm/formation-catalog.json. Regular AND chance stages choose
+one of four proved discrete rotations per formation and random angular reversal.
+Keep the regular normal/X/Y transform, native counts, stream spacing, radial
+routes, real actor fractions and global chance movement clock unchanged.
 
-Warnings identify layout family and the actual outgoing path at the
-**outer first-visible origin or inner outward24px crossing**. Never use arbitrary96px outer/32px inner circles or the former fixed central badge,
-the initial angle alone, or a self-referential preview-table comparison. Outer
-routes turn while off-screen. Native3581 retains fractional actor+02/+03 state:
-copy it into the forecast; do not zero the live actor. Use source-built native
-radius/trig tables and first-entry sprite footprints, including centering and
-wrapping halves. Keep markers small, on8px tile cells, behind gameplay sprites.
+Warnings must appear EARLIER without delaying enemies. NMI1136 queues ONE next
+group during the current group's entry or the native stage caption; foreground
+53A1 forecasts it, then NMI publishes. Native3530's all-free/kill condition still
+releases the batch.0320 reuses the queued transform and clears9B02 at allocation;
+26BE reads native player9000 with no forecast gate.048C->0BEA returns native
+regular waits and native+floor(native/4) chance spacing, with ZERO warning lead
+added. Native357D->5CA6 emits appearance sound at release, never at preview.
+Rapid clears can shorten the preview; never introduce a minimum hold to hide it.
+The cue persists until release or cancellation, not a fixed90-frame timer.
 
-Foreground53A1 performs the bounded route forecast.26BE->565A holds only pending
-primary entry countdowns. NMI1136 publishes the prepared result atomically.
-Chance predictions alternate private frame phase, use native0BC8 extra-step
-clock rules and publish on even real frames; scaled waitW gives first-motion
-parity(W+1)&1 (90-frame lead; actual movementW+91 frames after publication). Repeatedly sampling9400 inside the fast forecast is wrong.
+Markers identify the actual outer first-visible entrance (after radiusFF wraps
+outside), or inner outward24px crossing (parameter<=168). Never use the final
+orbit, initial angle, fixed central badge, or arbitrary96px/32px circles. Outer
+radiusFF may briefly render at the center before the native outward wrap; it
+is not the outer entrance. Keep small emanation and curved outgoing arrows on
+8px background cells behind sprites. Capture ALL original cells before ANY
+draw; stagger coincident/adjacent paired sources into separate rows. Cleanup
+restores only matching warning codes and21/2F colors; native later writes win.
 
-Keep the same mapped transient48 bytes9B00-9B2F and existing pools/chip sizes.
-00/01 hold random state,02/03 timer/ownership,04/05 measured profile/packed storage metadata,
-06/07 composed transform,08-0B projection/frame state,0C-0F source pointer,
-pending state and bound,10-23 four saved cells,24-2E a scratch actor. Cold301B
-clears9800-9FFF;0471->5552 initializes ownership/pending. Preserve9500 queues,
-9800 output shadows and per-player saves. Copy the second leader at ceil(actor_count/2), including8-actor inner pairs.
-Inner routes must be simulated to parameter<=168 (native radius24..25px);
-project their gate at24px and require actual sprite overlap there.
+The forecast uses zero VIRTUAL fractions and a fixed alternating chance
+reference phase. Do not zero/copy new phases into live actors or modify9400's
+native1x/2x clock. Four bins per formation are source-defined, packed into24
+bytes at1540..154B/1550..155B. IDs i/i^2 share bins; metadata bit2 adds4 units
+to both packed8-unit angles. Random bits6/7 choose angle/opposite. Prove each
+chosen bin against EVERY256x256 retained fractional pair, both chance phases,
+both signs, both centering modes and paired-source staggering. Enforce actual
+sprite-footprint overlap and <=30-degree error against16 native motion frames.
+tools/test_entry_bins.py supplies that independent exhaustive model evidence;
+physical Z80 fixtures and live rendered crossings are separate required checks.
 
-Capture ALL original background cells before drawing ANY cue. Streams can
-share or overlap cells. Stagger coincident/adjacent sources into separate rows
-within the same compact source badge so both arrows remain visible. Keep the
-emanation silhouettes. Use per-formation measured16-frame direction profiles,
-16 upright bearings and curved stems, including all three Neptune opening
-waves. The generic heading approximation and straight Neptune cues were
-misleading. Calibrate with tools/analyze_formation_paths.py --calibrate against
-source-built data; require a30-degree displacement bound, both route signs,
-all fine angles, chance frame costs and retained phases. --replay must play all
-456 complete actor paths plus72 reflected opening actors through actual native
-26CF calls and compare every movement frame to the independent model. Observe
-the displayed head against actual16-frame movement from the displayed gate in live play too. A matching
-lookup alone is insufficient. Warning lifetime and common primary lead are
-both90 frames, about1.5 seconds; keep native inter-actor waits unchanged.
-Expiry/cancellation restores only matching warning code and
-color21/2F; a later native write wins. Priority bit4 stays clear. Do not claim
-a warning is correct merely because its initializer angle matches its icon.
+Keep the same mapped48 bytes9B00-9B2F, pools and physical chip sizes:
+00/01 random rotation/reversal;02 queued flag;03 owned-cell count;04/05 packed
+profile/layout/storage/bin bias;06/07 composed transform;08-0B forecast state;
+0C-0F source pointer/pending/bound;10-23 four saved cells;24-2E scratch actor;
+2F own next-group count. Preparing a cue must not alter91FE,960D on return,
+913E,9601,9605, live actors, sound FIFO or player saves. Cold301B clears9800-9FFF;
+0471->048F initializes ownership/pending. No new state outside this allocation.
+Copy the second stream record at ceil(actor_count/2), including8-actor pairs.
 
-The catalog proves19 storage aliases with the pure tools/formation_model.py
-transform. Reconstruct each original record and guard every primary pointer.
-Secondary36BA selectors also read those tables: preserve their original native
-wave transform, geometry, delays and fractions through the secondary storage
-adapter, without adding random orientation/warnings. Test all32 selections,
-four phases and both cocktail sides. Reclaimed data includes1136-114E,
-3346-3361,4ABB-4AD9 and the documented high-ROM aliases; preserve neighboring
-4AB3-4ABA art data and all other readers. Code is in asm/warnings/ includes;
-build validation permits only those scoped source includes, never binary input.
+The catalog proves20 storage aliases using tools/formation_model.py. Rebuild
+every original record and guard every primary/secondary pointer. Secondary36BA
+selectors keep their original native wave transform, geometry, delays and
+fractions, without random warnings. Test all32 selections/four phases/both sides.
+Formation27 now aliases25 with rotation160/reversal: preserve borrowed154C=1F
+and154F=29. The1550..164F sum changes its expected operand at2E37 only; retain
+the native loop, iteration count, source and conditional reset branch.
+Also preserve the OVERLAPPING1556..15D5 sum6C:
+1FF3 adds it to the mode and94 to choose the resume state. Unreachable155C
+balances that range.2E37 itself participates in405C's XOR2DED..2EEC; recalculate
+expected ADD operand4067 while keeping the loop and JP NZ0192 failure path.
+Both overlaps are build-enforced; checking only1550's additive sum missed them.
+004F..005F
+uses audited unreachable vector padding; keep0060..0065 exact for05C9's XOR.
+Do not borrow new space without tracing other readers and overlapping checks.
 
-Keep the same56 assigned bank1 tile codes, excluding native145 logo/blank codes
-and blank83. Only those896 bytes in gyrussk.4 change. Preserve unrelated tiles,
-sprites, Konami1 and PROMs.
-Share identical family tiles to fit32 curved directional glyphs inside that
-allocation. The48 packed profiles at03F8 contain a signed8-unit offset and
-three-bit family;16 base codes551D plus1 select opposite curve senses, and
-six unchanged emanation codes552D restore the original silhouettes. Profile
-sign must reflect with actual routebit7; inner routes may reverse before their
-gate, so calibrate curve sense there instead of enforcing the initial heading. Do not restore the heading64 shortcut.
-Native RST08 starts at0008 and preserves BC; do not confuse preceding0007
-with its entry. Scratch initialization must cover every consumed field; the
-poisoned-field fixtures guard the segment/clock-only clear at52EB.
-Keep the exact312-byte output copy and its376 extra
-T-states, native zero4F6F and all original integrity algorithms/failure branches.
-05F4->53A1 preserves the target-byte XOR and title check;1B81 compensates the
-affected attract sum, unreachable0C97 the delayed chance sum, and discarded
-low-ROM read5FB0 the full-program sum. Never bypass checks to fit new code.
+Keep56 allocated bank1 codes (896 bytes in gyrussk.4), excluding145 native
+title/blank codes and83. Preserve unrelated art, sprites, Konami1 and PROMs.
+24 packed profiles at03F8 encode all48 IDs;551D has16 base arrow codes (base+1
+opposite curve),552D six emanations. Keep calibrated profiles and16 bearings;
+inner routes can reverse before the gate. Do not restore generic heading64.
+tools/analyze_formation_paths.py --replay executes all456 actor paths plus72
+reflected opening actors through actual26CF and compares every movement frame.
 
-Run tools/test_random_formations.py, tools/test_random_formation_routes.py,
+Keep exactly312 output-copy bytes/order and529 extra T-states in its counted
+loops. Preserve native zero4F6F,05F4 target XOR/title checks,1B81 attract
+compensation, unreachable0C97/34FE balances and discarded low-ROM read5FB0.
+No integrity algorithm or conditional failure path may be bypassed.
+4F37 must reuse DE/BC from one4EDB lookup and jump4EF6 for the second identical
+increment; retain1536 vector/register/flag comparisons and4EC5 diagnostics.
+
+Run source units, normal source/package smoke, tools/test_entry_bins.py,
+tools/test_random_formations.py, tools/test_random_formation_routes.py,
 tools/test_three_warp_formations.py, tools/test_entry_warning_origins.py,
 tools/test_secondary_formation_aliases.py, tools/test_formation_assets.py and
-tools/test_formation_warning_gameplay.py with and without--walk. Retain relevant
-firing/orb/chance regressions. Require all48 catalog entries, both directions,
-outer first-visible and inner outward-crossing native footprints, overlap/expiry/death restoration, no live RAM
-or art conflicts, native checksum returns/no resets, and NMI service below the
-frame deadline on upper boards. Source builds and an opening-wave test alone
-are insufficient. Bind reports to the tested source/exact package; finish with
-a normal build/deployment and member-equivalence/installed-archive verification.
+tools/test_formation_warning_gameplay.py in ordinary,--walk,and--walk --full-fire
+modes. Retain firing/orb/no-fire/immediate-score chance regressions. Require
+all48 types, both directions, all three opening waves, real gate crossings,
+release/sound coincidence, no reroll at release, native waits, cleanup/death,
+no RAM/art conflicts, checksum returns/no resets and NMI below16.5000165ms.
+Never count a destroyed actor as an observed crossing or waive the deadline.
+Bind reports to source/exact package; finish with normal build/deployment and
+member equivalence plus installed-archive smoke. Emulator tests do not prove
+physical board timing or readiness to burn/install.
 
-Dense entry timing:4F37 must reuse the DE/BC vector left by4EDB and jump4EF6
-for the second identical increment. Repeating the entire lookup twice caused
-measured16.77/16.84ms combat frames after the90-frame lead changed scene timing.
-Require all1536 vector/register/flag comparisons, complete native routes and
-both gate-observation and continuous-fire24-stage tours below16.500ms. Never
-relax that deadline or count a destroyed actor as an observed gate crossing.
-
-Bonus sound observers must distinguish enqueue time from FIFO delivery. Native
-5C22 drains one command per NMI. Capture9543/count and its queued prefix at
-0C2A: a shot already queued during active play may drain before the result
-jingle starts. Require exact FIFO agreement and no new gun/tally enqueue from
-result code, and reject any gun sound after jingle start. Do not classify a
-proved pre-result command as an interruption or silently waive an untraced
-sound. Keep sound ROMs and game sound behavior unchanged for warning work.
+Bonus sound observers distinguish enqueue time from FIFO delivery.5C22 drains
+one command per NMI. Capture9543/count and its exact prefix at0C2A: a proved
+active-play shot can drain before the result jingle. Reject new result gun/tally
+enqueue and any gun after jingle start. Keep sound ROMs/game sound unchanged.

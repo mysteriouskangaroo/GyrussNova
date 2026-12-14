@@ -8,7 +8,9 @@
     DB $40,$63,$5A,$CD,$73,$40,$79,$21,$9E,$40,$DF,$78,$0F,$0F,$E6,$1F ; $4030
     DB $CB,$6E,$28,$05,$47,$3A,$4C,$15,$90,$86,$DD,$77,$04,$C9,$CD,$04 ; $4040
     DB $38,$CD,$F2,$3A,$3E,$5A,$32,$65,$94,$CD,$86,$1B,$06,$00,$21,$ED ; $4050
-    DB $2D,$97,$AE,$23,$10,$FC,$C6,$40,$C2,$92,$01,$3E,$FB,$32,$3B,$94 ; $4060
+;2E37's recalculated sum operand also participates in this native XOR.
+;Keep the loop and JP NZ0192 failure path; expected D9+27 wraps to zero.
+    DB $2D,$97,$AE,$23,$10,$FC,$C6,$27,$C2,$92,$01,$3E,$FB,$32,$3B,$94 ; $4060
     DB $C3,$0B,$08,$3A,$61,$06,$47,$AF,$ED,$6A,$7C,$38,$03,$BB,$38,$03 ; $4070
     DB $93,$67,$AF,$3F,$10,$F2,$45,$C9,$63,$39,$00,$AA,$00,$2A,$10,$15 ; $4080
     DB $F0,$15,$E0,$0A,$FF,$21,$6D,$41,$79,$CF,$DD,$77,$04,$C9,$20,$40 ; $4090
@@ -442,7 +444,7 @@ NOVA_FORMATION_ROUTE:
     DB $31,$52 ; $5162
     DB $23,$30 ; $5164
     DB $31,$52 ; $5166
-    DB $40,$15 ; $5168
+    DB $23,$30 ; $5168 | source-proven chance alias27->25,160 units and reversal.
     DB $6F,$52 ; $516A
     DB $8B,$52 ; $516C
     DB $6F,$52 ; $516E
@@ -780,7 +782,7 @@ PLAYER_ORIENTATION_GRAPHICS:
 ; 5FAF unused LD A,(nn), followed immediately by LD A,5A. Read an immutable
 ; low-ROM byte with the same13T instruction; address bytes balance full-ROM sum00.
 ; A and flags have no live use here. Never disable the native integrity checks.
-    DB $45,$96,$3A,$12,$00,$3E,$5A,$32,$65,$94,$CD,$43,$0E,$CD,$F2,$3A ; $5FAD
+    DB $45,$96,$3A,$EE,$00,$3E,$5A,$32,$65,$94,$CD,$43,$0E,$CD,$F2,$3A ; $5FAD
     DB $C3,$0B,$08,$30,$31,$32,$33,$2E,$2F,$2C,$2D,$2A,$2B,$28,$29,$26 ; $5FBD
     DB $27,$24,$25,$22,$23,$20,$21,$26,$27,$24,$25,$2A,$2B,$28,$29,$2E ; $5FCD
     DB $2F,$2C,$2D,$30,$31,$32,$33,$2D,$2C,$2F,$2E,$29,$28,$2B,$2A,$25 ; $5FDD

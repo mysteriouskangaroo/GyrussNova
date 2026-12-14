@@ -16,16 +16,21 @@ def main():
  for name in ('gyrussk.9','gyrussk.5','gyrussk.6','gyrussk.7','gyrussk.8','gyrussk.pr1','gyrussk.pr2','gyrussk.pr3'):
   assert(canonical/'chips'/name).read_bytes()==(out/'chips'/name).read_bytes();unchanged.append(name)
  # This is a source-built reference audit, not a scan of supplied CPU ROMs.
- borrowers=[]
+ borrowers=[];preserved_borrowers=[];nova=(out/'cpu-main.bin').read_bytes()
  for line in(canonical/'ghidra-main.txt').read_text().splitlines():
   m=re.search(r'LD A,\(0x([0-9a-f]+)\)',line)
   if m:
    address=int(m[1],16)
    retired=[(0x253,0x4ab),(0x5399,0x5409),(0x570e,0x577e)]
    retired += [(f['source_address'],f['source_address']+1+3*len(f['records']))for f in doc['formations']if f['storage_id']!=f['id']]
-   if any(a<=address<z for a,z in retired):borrowers.append(line)
+   if any(a<=address<z for a,z in retired):
+    if address in(0x154c,0x154f):
+     pc={0x154c:0x4045,0x154f:0x5dce}[address]
+     assert nova[address]==main[address]and nova[pc:pc+3]==main[pc:pc+3]
+     preserved_borrowers.append(line)
+    else:borrowers.append(line)
  assert not borrowers,borrowers
  assert main[0x4ab3:0x4abb]==(out/'cpu-main.bin').read_bytes()[0x4ab3:0x4abb]
- report=dict(passed=True,source_sha256=v['source_sha256'],archive_sha256=v['archive_sha256'],canonical_source_sha256=cv['source_sha256'],allocated_bank1_codes=codes,changed_tile_bytes=sum(x!=y for x,y in zip(a,b)),owned_tile_bytes=len(owned),preserved_title_codes=len(logo),other_chips_identical=unchanged,known_direct_borrowers=borrowers,limits='Static source-built native logo/text use and direct borrowed-byte audit, plus unchanged bytes outside the56 allocated tile glyphs. Live24-stage/attract/boot audit separately checks other art and RAM use. Native diagnostics may intentionally display every graphic; newly assigned codes show their new art there.')
+ report=dict(passed=True,source_sha256=v['source_sha256'],archive_sha256=v['archive_sha256'],canonical_source_sha256=cv['source_sha256'],allocated_bank1_codes=codes,changed_tile_bytes=sum(x!=y for x,y in zip(a,b)),owned_tile_bytes=len(owned),preserved_title_codes=len(logo),other_chips_identical=unchanged,known_direct_borrowers=borrowers,preserved_borrowers=preserved_borrowers,limits='Static source-built native logo/text use and direct borrowed-byte audit, plus unchanged bytes outside the56 allocated tile glyphs. Borrowed154C/154F and both readers remain exact. Live24-stage/attract/boot audit separately checks other art and RAM use. Native diagnostics may intentionally display every graphic; newly assigned codes show their new art there.')
  write(out/'formation-assets.json',report);print(report,flush=True)
 if __name__=='__main__':main()

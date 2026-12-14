@@ -105,8 +105,14 @@
     {
       "chip": "gyrussk.1",
       "offset": 0,
-      "bytes": "c3ea04ffffff044b856f3001247ec94f87df5e235623c94e856fd024c9ffff417bd6205fd015c94d7bc6205fd014c949e1d7ebe9ffffffffe526953a32946fcb7e280a722c732c7de63f323294e1c9ffffffffffffffffffffffffffffffffffffffffffffffc303013100a02180c1060836002310fb3200c00600210000af862310fcd600c38800c3dc57cd385c3a91093280c13200c0c3f7052120840e0e112000190610cdb000232310f90d20f0c9e536af23364f111f00193605233686e1c9524a400a184a0006e035d015c005a031b00affd020e00cf0080010200c0010f002e002d002c006b002a00290028008700260025002400cff213b867ed6eec0",
-      "reason": "Initial reset/NMI/startup preservation; checksum algorithm not yet traced"
+      "bytes": "c3ea04ffffff044b856f3001247ec94f87df5e235623c94e856fd024c9ffff417bd6205fd015c94d7bc6205fd014c949e1d7ebe9ffffffffe526953a32946fcb7e280a722c732c7de63f323294e1c9",
+      "reason": "Original reset/RST vectors and queue-writer boundary004E retained"
+    },
+    {
+      "chip": "gyrussk.1",
+      "offset": 96,
+      "bytes": "ffffffffffffc303013100a02180c1060836002310fb3200c00600210000af862310fcd600c38800c3dc57cd385c3a91093280c13200c0c3f7052120840e0e112000190610cdb000232310f90d20f0c9e536af23364f111f00193605233686e1c9524a400a184a0006e035d015c005a031b00affd020e00cf0080010200c0010f002e002d002c006b002a00290028008700260025002400cff213b867ed6eec0",
+      "reason": "Original NMI vector, startup and0060-based XOR inputs retained"
     },
     {
       "chip": "gyrussk.9",
@@ -251,6 +257,16 @@
       ],
       "additional_actors": 0,
       "physical_rom_expansion": 0
+    },
+    "queued_formation_warning_v1": {
+      "lookahead_groups": 1,
+      "additional_launch_wait_frames": 0,
+      "reserved_count_address": 39727,
+      "queue_flag_address": 39682,
+      "vector_padding_code": [
+        79,
+        96
+      ]
     }
   }
 }

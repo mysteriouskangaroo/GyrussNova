@@ -16,7 +16,7 @@ ENTRY_FOREGROUND:
     LD A,($9B05)
     AND 2
     JP Z,ENTRY_FORECAST_READY
-    LD A,($91FE)
+    LD A,($9B2F)
     INC A
     SRL A
     LD E,A
