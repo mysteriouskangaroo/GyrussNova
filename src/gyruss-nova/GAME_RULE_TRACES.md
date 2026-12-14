@@ -187,3 +187,72 @@ at092F/1FE5 preserve stage ownership across alternating turns. Native35EC's
 nonzero test retains its meaning; formation-generated value4 is not death.
 Life setup2E3E cancels pending924E while the marker survives. See
 `docs/ORBS_AFTER_DEATH.md` for scope, storage proof and regression evidence.
+
+## Shared random entrances and background cues
+
+355E->0320 chooses a single rotation/reversal per primary regular/chance batch;
+02F4 composes it with native wave/cocktail transforms.0454 caches delay kind
+in C and applies9B06/07;0474 transforms the route;048C retains original/125%
+waits plus60 warning frames. Secondary367A->53F5 preserves native geometry
+through its storage-alias adapter and tags C80 for native delays. Both callers
+preserve BC.
+
+35A8 retains3760+2*ID coordinate fields without a general indexed helper:
+IDs0..39 cannot carry past page37. This saves33 T-states per initialized actor.
+Counted output copies retain all312 bytes in native order, with376 extra
+T-states in the unchanged shared-buffer handshake. Group composition and
+cached delay kinds keep observed upper-board work within the frame budget.
+
+5C1F->1136 publishes prepared cues, then0280 updates/cancels them before native
+sound5C22. State9B00-9B2F and56 explicitly assigned non-logo bank1 glyphs fit
+physical RAM/art capacity. All cue colors have priority bit4 clear, so gameplay
+sprites remain above them. See `docs/RANDOM_FORMATION_ENTRANCES.md` and its
+validation record for ownership, route, timing and exact-package evidence.
+
+
+## Actual-origin warnings (December2026 correction)
+
+The old5399/570E fixed-circle preview tables did not describe native entry.
+They rounded the launch angle before the route's off-screen turn. The current
+foreground53A1 forecast follows26EF/4EDB with actual retained actor fractions
+and native source-built projection data. NMI1136 publishes the small type and
+outgoing arrows at the outer first-visible footprint or inner outward24px crossing; chance frame
+phase is deterministic. Coincident/adjacent sources use separate rows and
+background capture precedes all writes. See docs/RANDOM_FORMATION_ENTRANCES.md
+for the state/code allocation, proved launch-storage aliases, preserved native
+secondary geometry, integrity dependencies and required regression evidence.
+
+54F8 reads each formation's measured direction profile from9B04. Signed bits7-3
+hold the low-route offset, negated by the actual routebit7; adding the current
+forecast angle gives the outgoing head. The16 base codes551D and base+1 give
+both curve senses. Opening Neptune cues are curved, including phases1/2.
+03F8 holds48 profiles,552D the six unchanged emanation codes. NMI publication
+decodes the family once; timer03C8 and common lead049B both contain60.
+The forecast clears only scratch segment/clock, then initializes fractions,
+route,state and shadow.549E initializes virtual phase/bound;54AC selects real
+leader phases and tail-calls5666, restoring the launch pointer. Second forecast
+and bounded route loop share55E4-5621; secondary setup returns through5460.
+All route prediction and arrow work remains in foreground. Exact312-byte
+shadow copies, native pools, chip sizes and integrity algorithms remain.
+
+Inner entry forecast now follows native clocks until radius parameter<=168,
+then projects a24px gate (actual24..25px).5561 tests this crossing;5318 selects
+the second stream fractional state at ceil(91FE/2), covering8-actor pairs.
+The fixed860F/8610 center badge is retired. Arrows are fitted from that gate.
+Common primary lead and warning lifetime are90 frames; chance parity remains
+(W+1)&1 because the extra30 frames is even. Native routes are unchanged.
+
+4F37 now calls4EDB once, then jumps4EF6 to apply the unchanged DE angular and
+BC radial increments a second time. Neither native apply mutates DE/BC. This
+removes a redundant lookup while retaining the same16-bit angle/radius sum,
+final AF/BC/DE/HL and diagnostic4EC5 behavior. Rejected double-lookup candidates
+measured16.769/16.844ms dense NMIs after the90-frame launch lead altered scene
+timing. Validate the optimization with1536 source-built native vector cases
+and separate full-fire / surviving-stream gate tours; do not waive the deadline.
+
+Result sound boundary:5C5D appends to the9543-count FIFO;5C22 drains one entry
+per NMI through5C38/C100. A queued active-play03 can be delivered after0C2A
+begins results but before the queued score theme. Observer tests now retain
+that exact pre-entry prefix and reject any new results gun/tally enqueue or
+any gun command after theme start. This is a test classification correction,
+not a sound-code or scoring change.

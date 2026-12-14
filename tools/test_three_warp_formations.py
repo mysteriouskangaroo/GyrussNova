@@ -44,7 +44,7 @@ def main():
                     route+=2
                 for side in (0,1):
                     for phase in(range(3)if nova else(0,)):
-                        cases.append(dict(kind='route',p=p,side=side,stage=planet*4+phase if nova else base,reflection=phase,key=f'{planet}/{a}/{r}/{side}'))
+                        cases.append(dict(kind='route',p=p,record=list(program[p:p+3]),side=side,stage=planet*4+phase if nova else base,reflection=phase,key=f'{planet}/{a}/{r}/{side}'))
         fixture=run/'config.lua';fixture.write_text('return '+lua(dict(nova=nova,cases=cases))+'\n')
         (run/'result.json').unlink(missing_ok=True)
         env=dict(os.environ,GYRUSS_FORMATION_CONFIG=str(fixture))

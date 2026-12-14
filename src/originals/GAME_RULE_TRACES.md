@@ -269,3 +269,30 @@ phase and9400 flash-mode bits.25C2 writes22 attributes from8334 stepping-20.
 The native total+1 phase must become raw total for Nova's three-warps cycle;
 phase3 otherwise enters text25DB and changes glyph-bank/flip flags. See
 `docs/WARP_CAPTION.md` and the reproducible25AC Ghidra annotation.
+
+## Inner/outer entry and whole-formation orientation
+
+3530 selects four batch pointers from5152.3581 assigns initial angle, radiusFF,
+route selector+05 and wait+08.26BE waits without movement/fire/collision, then
+enters route state1.26EF consumes(heading,duration) pairs;26CF advances their
+clock and calls4F16.4EDB independently adds angular into IY3:IX2 and radial
+into IY0:IX3. Adding one shared initial angle rotates a complete batch; route
+bit7 maps heading to128-heading, negating angular velocity only. A whole-path
+reversal also negates the initial angle. Relative angles and waits belong to
+the batch, including paired streams and compact fans.
+
+The native renderer'sE000 radius table mapsFF to8 screen pixels and00 to180.
+An initially negative radial increment moves outward from the center; an
+initially positive one wraps to the outside edge and approaches inward.
+Neptune/Jupiter/Mars original first-wave batches are center arrivals;
+Uranus/Saturn/Earth begin outside. Saturn chance groups1/3 start inside and
+2/4 outside; other chance sets begin outside. Earth pairs share first launch
+waits and opposite route bits. Neptune pairs are staggered; Uranus distributes
+angles across a compact fan, rather than nine unrelated entrances.
+
+Main301B cold-clears9800-9FFF. No other native9B00-9B2F data consumer was found
+in the static/live audit for the variation's transient cue state; stack samples
+stayed9FE0 or higher. Native05A1 draws bank1 title data from3398..345B and05BD
+uses bank1 blank83: bank1 is shared artwork, not general free capacity.
+Detailed variation allocations and tests are in
+`docs/RANDOM_FORMATION_ENTRANCES.md`; canonical program behavior is unchanged.

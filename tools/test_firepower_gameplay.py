@@ -13,13 +13,15 @@ def main():
     parser.add_argument('--resume-completed',action='store_true',help='Keep matching source/archive runs already proving four clears; retain their original script digests.')
     parser.add_argument('--reuse-challenge-observers',action='store_true',help='Reuse source/archive/script-matched observer-only challenge runs that already execute the complete base scenario.')
     parser.add_argument('--jobs',type=int,choices=(1,2,3),default=1,help='Independent emulator scenarios in parallel.')
+    parser.add_argument('--tree',choices=('both','originals','gyruss-nova'),default='both',help='Select source-built scenarios; default compares both trees.')
     args=parser.parse_args()
     runs=[]
     target=ROOT/'src/gyruss-nova/build/firepower-gameplay.json'
     previous=json.loads(target.read_text())['runs']if args.resume_completed and target.exists()else[]
     target.unlink(missing_ok=True)
     tasks=[]
-    for tree in ('originals','gyruss-nova'):
+    trees=('originals','gyruss-nova')if args.tree=='both'else(args.tree,)
+    for tree in trees:
         output,v=current_build(tree,require_package=True)
         archive=Path(v['archive'])
         for difficulty in (1,5,8):
@@ -66,7 +68,7 @@ def main():
             runs.append(future.result())
             write(target,{'passed':False,'runs':runs})
     passed=all(r['scenario']['passed']for r in runs)
-    write(target,{'passed':passed,'runs':runs,'limits':'Scripted real joystick/fire inputs with a bounded stationary segment until a real death; native255 lives DIP. Observed NMI maxima are scenario measurements, not an exhaustive hardware timing proof. Gameplay states intentionally differ; scoring code and sound inputs unchanged. Interactive play and physical-board review remain required.'})
+    write(target,{'passed':passed,'trees':list(trees),'runs':runs,'limits':'Scripted real joystick/fire inputs with a bounded stationary segment until a real death; native255 lives DIP. Observed NMI maxima are scenario measurements, not an exhaustive hardware timing proof. Gameplay states intentionally differ; scoring code and sound inputs unchanged. Interactive play and physical-board review remain required.'})
     if not passed:raise ValueError('Gameplay assertions failed; see '+str(target))
 
 

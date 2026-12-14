@@ -1,0 +1,87 @@
+import json,math,sys,unittest
+from pathlib import Path
+ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT/'tools'))
+from formation_model import transform
+from entry_formations import arrows,encode_glyph,preview
+from entry_geometry import tile_address
+from export_graphics import tile
+
+class EntryFormationsTests(unittest.TestCase):
+ def test_complete_rotation_and_direction_geometry(self):
+  records=[(a,a,255-a)for a in range(256)]
+  for reverse in (False,True):
+   for rotation in range(256):
+    got=transform(records,rotation=rotation,reverse=reverse)
+    for (a,r,d),(b,s,e)in zip(records,got):
+     self.assertEqual(b,((-a if reverse else a)+rotation)&255)
+     self.assertEqual(s,r^(128 if reverse else 0));self.assertEqual(d,e)
+ def test_preview_footprints_and_glyph_encoding(self):
+  catalog=json.loads((ROOT/'src/gyruss-nova/asm/formation-catalog.json').read_text())['formations']
+  for f in catalog:
+   self.assertEqual(len(encode_glyph(f['glyph'])),16)
+   base=catalog[f['storage_id']]
+   self.assertEqual(transform(base['records'],rotation=f['storage_rotation'],reverse=f['storage_reverse']),[tuple(r)for r in f['records']])
+   self.assertIn(f['icon_family'],('pincer','fan','column','sweep','zigzag','cross'))
+  for x in range(-15,224):
+   for y in range(256):
+    a=tile_address((x,y,x+15,min(255,y+15)))
+    self.assertTrue(0x8400<=a-32<a<0x8800)
+    self.assertTrue(3<=(a-0x8400)//32<=29)
+  self.assertEqual(len(arrows()),32)
+  self.assertEqual(len({bytes(encode_glyph(a))for a in arrows()}),32)
+ def test_preview_keeps_paired_arrows_in_separate_cells(self):
+  doc=json.loads((ROOT/'src/gyruss-nova/asm/formation-catalog.json').read_text())
+  main=(ROOT/'src/gyruss-nova/build/cpu-main.bin').read_bytes()
+  sub=(ROOT/'src/gyruss-nova/build/cpu-sub-physical.bin').read_bytes()
+  shared=0
+  for f in doc['formations']:
+   for rotation in (0,63,127,255):
+    for reverse in (False,True):
+     items=preview(f,main=main,sub=sub,rotation=rotation,reverse=reverse,arrow_codes=doc['arrow_codes'])
+     cells=[a for item in items for a in (item['address'],item['arrow_address'])]
+     self.assertEqual(len(cells),len(set(cells)))
+     self.assertTrue(all(0x8400<=a<0x8800 for a in cells))
+     self.assertTrue(all(item['glyph']==f['glyph_code'] and item['arrow']in doc['arrow_codes']for item in items))
+     shared+=int(items[0].get('shared_badge',False))
+  self.assertGreater(shared,0)
+ def test_inner_route_variants_cross_the_yellow_cell(self):
+  # The whole stream must pass through its cue, including non-leader routes.
+  from entry_geometry import trajectory
+  doc=json.loads((ROOT/'src/gyruss-nova/asm/formation-catalog.json').read_text())
+  main=(ROOT/'src/gyruss-nova/build/cpu-main.bin').read_bytes()
+  sub=(ROOT/'src/gyruss-nova/build/cpu-sub-physical.bin').read_bytes()
+  checks=0
+  for f in doc['formations']:
+   if not f['inner']:continue
+   second=(len(f['records'])+1)//2
+   for rotation in range(0,256,32):
+    for reverse in (False,True):
+     cues=preview(f,main=main,sub=sub,rotation=rotation,reverse=reverse)
+     for j,(angle,route,wait)in enumerate(transform(f['records'],rotation=rotation,reverse=reverse)):
+      cue=cues[int(f['paired']and j>=second)]
+      wx=232-((cue['address']-0x8400)//32)*8;wy=cue['address']%32*8
+      parity=(wait+wait//4)&1 if f['chance']else 0
+      crossed=False
+      for point in trajectory(main,sub,f,angle,route,parity):
+       # Only the first small outward approach counts, never a later loop.
+       if sub[point['radius']]>32:break
+       if point['box']is None:continue
+       left,top,right,bottom=point['box']
+       if all(max(wx-right,left-(wx+7),wy-(bottom-shift),(top-shift)-(wy+7),0)==0 for shift in (0,4)):
+        crossed=True;break
+      self.assertTrue(crossed,(f['id'],j,rotation,reverse))
+      checks+=1
+  self.assertEqual(checks,2048)
+ def test_glyph_layout_round_trip_matches_rot90_display(self):
+  catalog=json.loads((ROOT/'src/gyruss-nova/asm/formation-catalog.json').read_text())['formations']
+  for pixels in [f['glyph']for f in catalog]+arrows():
+   raw=encode_glyph(pixels)+bytes(8192-16)
+   decoded=tile(raw,0)
+   displayed=[[decoded[7-x][y]for x in range(8)]for y in range(8)]
+   self.assertEqual(displayed,pixels)
+ def test_invalid_rotation_controls(self):
+  for r in (-1,256,True):
+   with self.assertRaises(ValueError):transform([],rotation=r)
+  with self.assertRaises(ValueError):transform([],reverse=1)
+
+if __name__=='__main__':unittest.main()

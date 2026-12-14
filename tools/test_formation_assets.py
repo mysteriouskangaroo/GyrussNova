@@ -1,0 +1,31 @@
+"""Source-built allocation proof: preserve title art and every unrelated chip byte."""
+import json,re
+from project import ROOT,current_build,sha,write
+
+def main():
+ canonical,cv=current_build('originals',True);out,v=current_build('gyruss-nova',True)
+ doc=json.loads((ROOT/'src/gyruss-nova/asm/formation-catalog.json').read_text())
+ codes=doc['owned_codes']
+ a=(canonical/'chips/gyrussk.4').read_bytes();b=(out/'chips/gyrussk.4').read_bytes()
+ owned={i for code in codes for i in range((code+256)*16,(code+257)*16)}
+ assert all(x==y for i,(x,y)in enumerate(zip(a,b))if i not in owned)
+ main=(canonical/'cpu-main.bin').read_bytes();logo=set(main[0x3398:0x345c])|{0x83}
+ assert not logo.intersection(codes)
+ assert all(a[(c+256)*16:(c+257)*16]==b[(c+256)*16:(c+257)*16]for c in logo)
+ unchanged=[]
+ for name in ('gyrussk.9','gyrussk.5','gyrussk.6','gyrussk.7','gyrussk.8','gyrussk.pr1','gyrussk.pr2','gyrussk.pr3'):
+  assert(canonical/'chips'/name).read_bytes()==(out/'chips'/name).read_bytes();unchanged.append(name)
+ # This is a source-built reference audit, not a scan of supplied CPU ROMs.
+ borrowers=[]
+ for line in(canonical/'ghidra-main.txt').read_text().splitlines():
+  m=re.search(r'LD A,\(0x([0-9a-f]+)\)',line)
+  if m:
+   address=int(m[1],16)
+   retired=[(0x253,0x4ab),(0x5399,0x5409),(0x570e,0x577e)]
+   retired += [(f['source_address'],f['source_address']+1+3*len(f['records']))for f in doc['formations']if f['storage_id']!=f['id']]
+   if any(a<=address<z for a,z in retired):borrowers.append(line)
+ assert not borrowers,borrowers
+ assert main[0x4ab3:0x4abb]==(out/'cpu-main.bin').read_bytes()[0x4ab3:0x4abb]
+ report=dict(passed=True,source_sha256=v['source_sha256'],archive_sha256=v['archive_sha256'],canonical_source_sha256=cv['source_sha256'],allocated_bank1_codes=codes,changed_tile_bytes=sum(x!=y for x,y in zip(a,b)),owned_tile_bytes=len(owned),preserved_title_codes=len(logo),other_chips_identical=unchanged,known_direct_borrowers=borrowers,limits='Static source-built native logo/text use and direct borrowed-byte audit, plus unchanged bytes outside the56 allocated tile glyphs. Live24-stage/attract/boot audit separately checks other art and RAM use. Native diagnostics may intentionally display every graphic; newly assigned codes show their new art there.')
+ write(out/'formation-assets.json',report);print(report,flush=True)
+if __name__=='__main__':main()

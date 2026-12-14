@@ -29,7 +29,14 @@ class CopyrightTests(unittest.TestCase):
         self.assertEqual(game[0x0ffe],base[0x0808])
         self.assertEqual(game[0x0ffe],0)
         self.assertEqual(sum(game[0x24c1:0x25c1])&255,sum(base[0x24c1:0x25c1])&255)
-        self.assertEqual(game[0x0500:0x0700],base[0x0500:0x0700])
+        self.assertEqual(game[0x0500:0x05f4],base[0x0500:0x05f4])
+        self.assertEqual(game[0x05f4:0x05f7],bytes.fromhex('c3a153'))
+        self.assertEqual(game[0x05f7:0x0700],base[0x05f7:0x0700])
+        # Foreground prediction redirects only the idle jump; its address-byte
+        # XOR is unchanged. Preserve the native title algorithm/failure branch.
+        self.assertEqual(game[0x05f5]^game[0x05f6],base[0x05f5]^base[0x05f6])
+        self.assertEqual((sum(game[0x560:0x660])+game[0x1b81])&255,0)
+        allowed.update((0x05f5,0x05f6,0x1b81))
         # Nova fire v1 changes only the reconstructed firing span plus the
         # address of a discarded load used to retain the full native sum.
         allowed.update(range(0x2bb3,0x2d1a))
@@ -62,6 +69,29 @@ class CopyrightTests(unittest.TestCase):
         allowed.add(0x08a1) # Music uses raw phase; opening intro moves to3-warps Neptune.
         allowed.update((0x25af,0x25b0)) # Raw caption-color phase; same timing and protected sum.
         allowed.update(range(0x091a,0x0922)) # Saturated stage-death marker, same native life decrement.
+        # Random entry/warnings: two equivalent counted shadow-copy blocks,
+        # batch initialization/NMI-tail hooks, and unreachable old launch data.
+        # The new feature's structural and executable tests guard these spans.
+        allowed.update(range(0x0253,0x0433))
+        allowed.update(range(0x0439,0x04ab))
+        allowed.update(range(0x355e,0x3562))
+        allowed.update(range(0x367a,0x367d))
+        allowed.update(range(0x3658,0x365c))
+        allowed.update(range(0x5399,0x5409))
+        allowed.update(range(0x570e,0x577e))
+        allowed.update(range(0x57e9,0x57ec))
+        allowed.update(range(0x5c1f,0x5c22))
+        allowed.update(range(0x26be,0x26c1))
+        allowed.update(range(0x1136,0x114f))
+        allowed.update(range(0x3346,0x3362))
+        allowed.update(range(0x4abb,0x4ada))
+        # Whole launch records proved equivalent by the source catalog's pure
+        # rotation/reflection transform; native route bytes remain unchanged.
+        for a,z in ((0x5250,0x526f),(0x52a7,0x52c3),(0x52eb,0x5329),
+                    (0x5428,0x5466),(0x549e,0x54ba),(0x54f8,0x5536),
+                    (0x5552,0x556e),(0x558a,0x55a6),(0x55e4,0x5622),
+                    (0x565a,0x5676),(0x56d0,0x570e)):
+            allowed.update(range(a,z))
         self.assertEqual(game[0x5fb2:],base[0x5fb2:])
         self.assertEqual(game[0x2c37:0x2c55],base[0x2c37:0x2c55])
         # Source-built original credit flash/text/borrowers and native stage advancement stay exact.

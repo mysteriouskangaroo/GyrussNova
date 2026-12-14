@@ -1,0 +1,18 @@
+; Owned $1136-$114E; source-defined warning implementation.
+ENTRY_NMI_DISPATCH:
+    LD A,($9B0E)
+    CP 3
+    JR NZ,ENTRY_DISPATCH_TICK
+    LD A,($91AE)
+    AND A
+    JR Z,ENTRY_PUBLISH
+    LD A,($9400)
+    RRCA
+    JR C,ENTRY_DISPATCH_TICK
+ENTRY_PUBLISH:
+    CALL $03B8
+ENTRY_DISPATCH_TICK:
+    JP $0280
+
+    ASSERT $ <= $114F
+    DEFS $114F-$,$00

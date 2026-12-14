@@ -1,0 +1,31 @@
+; Owned $55E4-$5621. Second gate and bounded native route forecast.
+ENTRY_FOREGROUND_SECOND:
+    LD A,2
+    LD ($9B0E),A
+    CALL ENTRY_FORECAST
+ENTRY_SECOND_LOCATION:
+    LD ($9B1A),HL
+    CALL $03A5
+    CALL Z,$0BDF
+    CALL ENTRY_ARROW_CODE
+    LD ($9B23),A
+ENTRY_FORECAST_READY:
+    LD A,3
+    LD ($9B0E),A
+    JP $05F7
+    DEFS $5607-$,$00 ; Preserve the bounded-loop entry.
+ENTRY_FORECAST_TICK:
+    LD A,(IX+7)
+    AND A
+    CALL Z,$26EF
+    DEC (IX+7)
+    CALL $3346
+    CALL ENTRY_PROJECT
+    JP NC,ENTRY_INNER_CELL
+    LD HL,$9B0F
+    DEC (HL)
+    JP NZ,ENTRY_FORECAST_TICK
+    ; Exhaustion is forbidden by exhaustive source-built entry tests.
+    RET
+    ASSERT $ <= $5622
+    DEFS $5622-$,$00

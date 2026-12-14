@@ -12,6 +12,10 @@ local function fail(s)if #errors<8 then errors[#errors+1]=string.format("case%d/
 local function tap(a,name,fn)taps[#taps+1]=mem:install_read_tap(a,a,name,function()local p=cpu.state["PC"].value;if p==a or p==a+1 then fn()end end)end
 tap(0x9e00,"formation-fixture-return",function()returned=true end)
 tap(0x26cf,"formation-route-tick",function()ticks=ticks+1 end)
+tap(0x2bb3,"formation-dense-position",function()
+ if not config.dense or not current or current.kind~="route"or current.phase~="route"then return end
+ current.dense_samples[#current.dense_samples+1]={ticks,mem:read_u8(0x9810)*256+mem:read_u8(0x9013),mem:read_u8(0x9813)*256+mem:read_u8(0x9012),mem:read_u8(0x9011),mem:read_u8(0x9016),mem:read_u8(0x9017),mem:read_u8(0x901a)}
+end)
 tap(0x38,"warp-caption-commands",function()if current and current.kind=="caption"then current_captions[#current_captions+1]=cpu.state["DE"].value end end)
 local function call(a)
  mem:write_u16(0x9df0,0x9e00);cpu.state["SP"].value=0x9df0;cpu.state["PC"].value=a;returned=false
@@ -21,14 +25,23 @@ local function setup(c)
  mem:write_u8(0xc180,0)
  for a=0x9000,0x97ff do mem:write_u8(a,0)end
  for a=0x9800,0x9937 do mem:write_u8(a,0)end
+ for a=0x9b00,0x9b2f do mem:write_u8(a,0)end
+ mem:write_u8(0x9b00,c.rotation or 0);mem:write_u8(0x9b01,c.reverse or 0)
  for a=0x9500,0x953f do mem:write_u8(a,255)end
  mem:write_u8(0x9669,1);mem:write_u8(0x9000,255)
  mem:write_u8(0x9407,c.side or 0);mem:write_u8(0x960b,c.stage or 0)
  mem:write_u8(0x91ae,c.bonus and 51 or 0);mem:write_u8(0x9601,36);mem:write_u8(0x9605,36)
+ if config.dense and c.bonus then mem:write_u8(0x9400,(c.record[3]+math.floor(c.record[3]/4))%2)end
  mem:write_u8(0x9e00,0xc3);mem:write_u16(0x9e01,0x9e00)
  --16 actual26CF calls, stopping immediately when the route terminator changes+0A.
  local code={0x06,16,0xc5,0xcd,0xcf,0x26,0xc1,0xdd,0x7e,10,0xfe,1,0x20,2,0x10,0xf2,0xc3,0,0x9e}
+ if config.dense then
+  -- One virtual video frame per real native update, including alternating
+  -- chance1x/2x movement. MAME batching is only a fixture acceleration.
+  code={0x06,16,0xc5,0x21,0,0x94,0x34,0xcd,0xcf,0x26,0xc1,0xdd,0x7e,10,0xfe,1,0x20,2,0x10,0xee,0xc3,0,0x9e}
+ end
  for i,v in ipairs(code)do mem:write_u8(0x9c00+i-1,v)end
+ for i,v in ipairs({0xe5,0xd5,0xcd,0xf4,0x02,0xd1,0xe1,0xc3,0x81,0x35})do mem:write_u8(0x9c40+i-1,v)end
  cpu.state["IX"].value=0x9010;cpu.state["IY"].value=0x9810
  if c.kind=="caption"then call(0x38c9)
  elseif c.kind=="init"then
@@ -38,26 +51,37 @@ local function setup(c)
   mem:write_u8(0x9810,0x91);mem:write_u8(0x9813,0x6b)
   cpu.state["HL"].value=c.table;call(0x4f37)
  else
-  cpu.state["HL"].value=c.p;cpu.state["DE"].value=8;c.phase="init";c.samples={};call(0x3581)
+  if c.record then
+   for i,v in ipairs(c.record)do mem:write_u8(0x9c80+i-1,v)end
+   c.p=0x9c80
+  end
+  cpu.state["HL"].value=c.p;cpu.state["DE"].value=8;c.phase="init";c.samples={};c.dense_samples={};call(nova and 0x9c40 or 0x3581)
  end
 end
 local function angle(a,phase,side)
  if nova and phase==1 then a=128-a elseif nova and phase==2 then a=-a end
+ if nova and current.reverse and current.reverse~=0 then a=-a end
+ if nova then a=a+(current.rotation or 0)end
  return(a+side*128)%256
 end
-local function route(r,phase)return nova and(phase==1 or phase==2)and(r~128)or r end
+local function route(r,phase)
+ if nova and(phase==1 or phase==2)then r=r~128 end
+ if nova and current.reverse and current.reverse~=0 then r=r~128 end
+ return r
+end
 local function check(c)
  if not returned then fail("CPU fixture did not return");return end
  if c.kind=="caption"then
   if #current_captions~=2 or current_captions[1]~=c.warp or current_captions[2]~=c.planet then fail("warp/destination caption")end
   captions[#captions+1]=current_captions
  elseif c.kind=="init"then
+  if nova then c.rotation=mem:read_u8(0x9b00);c.reverse=mem:read_u8(0x9b01)end
   init_checks=init_checks+#c.records
   for i,r in ipairs(c.records)do
    local a=0x9010+(i-1)*16;local s=0x9810+(i-1)*8
    if mem:read_u8(s+3)~=angle(r[1],c.phase,c.side)then fail("initial angle")end
    if mem:read_u8(a+5)~=route(r[2],c.phase)then fail("route direction")end
-   local wait=r[3]+(nova and c.bonus and math.floor(r[3]/4)or 0)
+   local wait=r[3]+(nova and c.bonus and math.floor(r[3]/4)or 0)+(nova and(config.warning_frames or 90)or 0)
    if mem:read_u8(a+8)~=wait then fail("launch spacing changed")end
    if mem:read_u8(a)~=255 or mem:read_u8(s)~=255 or mem:read_u8(a+10)~=0 then fail("actor setup")end
   end
@@ -70,7 +94,7 @@ local function check(c)
   end
   c.samples[#c.samples+1]={ticks,mem:read_u8(0x9810)*256+mem:read_u8(0x9013),mem:read_u8(0x9813)*256+mem:read_u8(0x9012),mem:read_u8(0x9011),mem:read_u8(0x9016),mem:read_u8(0x9017),mem:read_u8(0x901a)}
   if mem:read_u8(0x901a)~=1 then
-   traces[#traces+1]={key=c.key,phase=c.reflection,samples=c.samples};return
+   traces[#traces+1]={key=c.key,phase=c.reflection,samples=config.dense and c.dense_samples or c.samples};return
   end
   if ticks>2000 then fail("route did not finish");return end
   call(0x9c00);return false

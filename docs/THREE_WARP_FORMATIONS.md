@@ -10,6 +10,11 @@ Neptune visit. The sequence is:
 | 3 | 1 warp | Wave1 reflected top-to-bottom |
 | Chance | Planet approach | Existing four bonus groups |
 
+The current [random entrance feature](RANDOM_FORMATION_ENTRANCES.md) applies
+one shared rotation/reversal after this base selection, on regular and chance
+batches. The normal/X/Y sequence remains the reusable underlying formation
+transform; absolute entrance positions now vary and get matching warnings.
+
 The screen directions above use the user's flip convention. Wave3 is an
 independent reflection of wave1; the two reflections are not combined.
 Each planet keeps its own original first-wave formation, and the sequence

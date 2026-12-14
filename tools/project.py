@@ -105,7 +105,7 @@ def tool_digest():
              ROOT/"tools/analysis-labels.tsv", ROOT/"tools/Project.ps1"]
     paths += sorted((ROOT/"tools/ghidra_scripts").glob("*.java"))
     paths += sorted((ROOT/"tools").glob("analysis-labels-*.tsv"))
-    paths.append(ROOT/"tools/Initialize-Ghidra.ps1")
+    paths += [ROOT/"tools/Initialize-Ghidra.ps1", ROOT/"tools/entry_formations.py", ROOT/"tools/entry_geometry.py", ROOT/"tools/analyze_formation_paths.py", ROOT/"tools/generate_warning_art.py"]
     for path in paths:
         if path.is_file():
             digest.update(path.relative_to(ROOT).as_posix().encode()+b"\0"+path.read_bytes()+b"\0")
@@ -202,10 +202,15 @@ def check_source_layout(path, origin):
         match = re.fullmatch(r"ORG\s+\$([0-9a-f]+)", code, re.I)
         if match:
             origins.append(int(match[1], 16))
+        elif re.fullmatch(r'INCLUDE "\.\./warnings/[a-z-]+\.asm"', code):
+            include=(path.parent/code.split('"')[1]).resolve()
+            if include.parent != (path.parent.parent/'warnings').resolve():
+                raise ValueError('Warning source include escaped its assembly directory')
+            check_source_layout(include, None)
         elif re.search(r"\b(ORG|DISP|ENT|PHASE|DEPHASE|DEVICE|INCBIN|OUTPUT|SAVEBIN|INCLUDE|INCLUA|LUA|ENDLUA|SHELL|MACRO|ENDM|REPT|DUP|IF|IFDEF|IFNDEF|ELSE|ENDIF|END)\b", code, re.I):
             raise ValueError(f"Unreviewed layout or external-input directive in {path.name}: {code}")
-    if origins != [origin]:
-        raise ValueError(f"Expected one ORG at {origin:04X}: {path.name}")
+    if origins != ([] if origin is None else [origin]):
+        raise ValueError(f"Unreviewed ORG layout in {path.name}: {origins}")
 
 
 def check_enemy_fire(main, feature):
@@ -311,7 +316,7 @@ def structural(chips, manifest):
             raise ValueError("Unreviewed three-wave formation configuration")
         if main[0xdf2:0xdfa] != bytes.fromhex("7800e603fe03286f"):
             raise ValueError("Chance must follow three regular waves")
-        if main[0x4f37:0x4f48] != bytes.fromhex("e5cddb4ee1c3db4e3a0b96d601d03e17c9"):
+        if main[0x4f37:0x4f48] != bytes.fromhex("cddb4ec3f64e00003a0b96d601d03e17c9"):
             raise ValueError("Fixed2x vector or shifted native stage adapter changed")
         if main[0x25ac:0x25b9] != bytes.fromhex("3a099606c1e603878721cf25df"):
             raise ValueError("Caption colors must use raw stage phases0/1/2 within three native rows")
@@ -326,6 +331,120 @@ def structural(chips, manifest):
             if main[0x5152+stage*8:0x515a+stage*8] != main[0x5152+base*8:0x515a+base*8]:
                 raise ValueError("Three regular waves must share their planet's base formation")
         checks.append("Three warps per planet from opening Neptune; phase0 normal,1 left/right,2 top/bottom,3 chance; original stage adapters, same actor pools and physical capacities")
+    entrances = manifest.get("features", {}).get("random_formation_entrances_v1")
+    if entrances is not None:
+        if entrances != {"regular_and_chance": True, "rotation_units": 256,
+                         "random_angular_reversal": True, "warning_frames": 90,
+                         "state_range": [0x9b00,0x9b30], "tile_codes": entrances["tile_codes"],
+                         "additional_actors": 0, "physical_rom_expansion": 0}:
+            raise ValueError("Unreviewed entrance/warning allocation")
+        for address, expected in ((0x355e,"cd200300"),(0x3581,"cd5404"),
+                                  (0x358c,"cd7404"),(0x359a,"cd8c04"),
+                                  (0x5c1f,"c33611"),(0x57e9,"cd7104"),(0x367a,"cdf553"),
+                                  (0x5f4,"c3a153"),(0x26be,"c35a56"),(0x3658,"cd995300")):
+            if main[address:address+len(bytes.fromhex(expected))] != bytes.fromhex(expected):
+                raise ValueError(f"Entrance hook changed at{address:04X}")
+        if main[0x35a8:0x35b3] != bytes.fromhex("d9dd7e0987c6606f26377e"):
+            raise ValueError("Native coordinate lookup page-bound assumption changed")
+        for row in range(24):
+            counts=[main[int.from_bytes(main[0x5152+row*8+i*2:0x5154+row*8+i*2],'little')] for i in range(4)]
+            if any(n>10 for n in counts) or sum(counts)!=(40 if row%4==2 else 36):
+                raise ValueError("Native IDs/ten-slot formation capacity exceeded")
+        if main[0x4f6f] != 0:
+            raise ValueError("Native zero borrowed for group transform changed")
+        # The original NMI byte range, buffer selection/handshake and retained
+        # suffix stay intact. Both counted loops still transfer exactly297 bytes
+        # before the unchanged strided15-byte suffix. A/flags are dead at0125.
+        if main[0x244:0x253] != bytes.fromhex("3a00a7a72100981100a028031100a2"):
+            raise ValueError("Native output buffer selection changed")
+        if main[0x253:0x27b] != bytes.fromhex("3e0f"+"eda0"*16+"3d20ddc33304"):
+            raise ValueError("Native240-byte shadow copy changed")
+        if main[0x433:0x439] != bytes.fromhex("141e00210099"):
+            raise ValueError("Native second shadow range changed")
+        if main[0x439:0x453] != bytes.fromhex("3e07"+"eda0"*8+"3d20ededa0c3ab04"):
+            raise ValueError("Native57-byte shadow copy changed")
+        suffix = bytes.fromhex(("2c2c1c1ceda0eda0"*7)+"2c2c1c1ceda0c9")
+        if main[0x4ab:0x4ea] != suffix:
+            raise ValueError("Native strided shadow suffix changed")
+        from entry_formations import flags
+        sub=chips['gyrussk.9']
+        if main[0x53d0:0x53d9] != bytes.fromhex('3a059b1fd0ebe7ebc9'):
+            raise ValueError('Inner emanation cell must be shifted into the actual crossing sprite')
+        if main[0x5561:0x556a] != bytes.fromhex('fd7e00fea93fd81e18') or any(not 24<=sub[r]<=25 for r in range(165,169)):
+            raise ValueError('Center gate must follow the native outward24px crossing with at most1px radial overshoot')
+        if main[0x56d0:0x56fd]!=sub[:45] or main[0x570e:0x574e]!=bytes(sub[0x601+2*i]for i in range(64)):
+            raise ValueError('Warning projection must use the native source-built radius/trig data')
+        catalog_document=json.loads((ROOT/'src/gyruss-nova/asm/formation-catalog.json').read_text())
+        catalog=catalog_document['formations']
+        if len(catalog)!=48 or [f['id']for f in catalog]!=list(range(48)):
+            raise ValueError("Expected48 regular/chance formation definitions")
+        if any(f['paired']and not f['inner']and (len(f['records'])+1)//2!=5 for f in catalog):
+            raise ValueError('Paired forecast phase-source mapping requires second stream actor5')
+        if main[0x574e:0x577e]!=bytes(flags(f)for f in catalog):
+            raise ValueError("Warning type/direction metadata differs from formation catalog")
+        from formation_model import transform
+        for f in catalog:
+            if f['storage_rotation']&15 or not isinstance(f['storage_reverse'],bool):
+                raise ValueError('Packed storage transforms require16-unit rotations and boolean reversal')
+            p=f['storage_address'];n=main[p]
+            records=[tuple(main[p+1+3*i:p+4+3*i])for i in range(n)]
+            if transform(records,rotation=f['storage_rotation'],reverse=f['storage_reverse'])!=[tuple(r)for r in f['records']]:
+                raise ValueError(f"Formation storage alias changed geometry: {f['id']}")
+            row=((f['id']%24//4)*4+(2 if f['chance']else 23))%24
+            for phase in ([row]if f['chance']else [row,(row+1)%24,(row+2)%24]):
+                slot=0x5152+phase*8+(f['batch']-1)*2
+                if int.from_bytes(main[slot:slot+2],'little')!=p:
+                    raise ValueError('Formation pointer does not reference its proved storage alias')
+            planet=f['id']%24//4;speed_row=max(0,planet*4-1)
+            base=0x5092 if f['chance'] else int.from_bytes(main[0x37b9+2*speed_row:0x37bb+2*speed_row],'little')
+            r=f['records'][0][1]&127
+            route=int.from_bytes(main[0x577e+2*r:0x5780+2*r],'little')
+            first_radial=first_angular=None
+            for segment in range(256):
+                heading=main[route+2*segment]
+                if heading>=254:break
+                q=(heading+4)&255;offset=(q>>2)&0x3e
+                angular=int.from_bytes(main[base+offset:base+offset+2],'little',signed=True)
+                radial_address=base+offset+(48 if q<64 else -16)
+                radial=int.from_bytes(main[radial_address:radial_address+2],'little',signed=True)
+                if first_radial is None:first_radial=radial
+                if angular:first_angular=angular;break
+            if first_radial is None or first_angular is None or f['inner']!=(first_radial<0) or f['low_route_clockwise']!=(first_angular>0):
+                raise ValueError('Warning origin/direction metadata disagrees with native route vectors')
+        for selection in range(8):
+            slot=0x36ba+selection*3
+            table=int.from_bytes(main[slot:slot+2],'little');row=main[slot+2]
+            if row not in (1,3,7,12,15):raise ValueError('Unreviewed native secondary vector selector')
+            for batch in range(4):
+                f=catalog[((row+1)&0xfc)+batch]
+                if int.from_bytes(main[table+batch*2:table+batch*2+2],'little')!=f['storage_address']:
+                    raise ValueError('Secondary selector bypasses its proved storage alias')
+        if main[0x3345]!=0xc9 or main[0x4ab2]!=0xc9 or main[0x4ab3:0x4abb]!=bytes.fromhex('6465656666676767'):
+            raise ValueError('Native boundaries/appearance data beside retired launch records changed')
+        if main[0x2ff9:0x2fff]!=bytes.fromhex('e60ecfc3252f'):
+            raise ValueError('Native1116/1126 appearance lookup must remain bounded to16 bytes')
+        from entry_formations import arrows, encode_glyph, profile, FAMILIES
+        owned=catalog_document['owned_codes']
+        codes=[f['glyph_code']for f in catalog]+catalog_document['arrow_codes']
+        bases=catalog_document['arrow_codes'][:16]
+        if len(owned)!=len(set(owned)) or len(owned)!=56 or not set(codes)<=set(owned) or any(not 0<=c<256 for c in owned):
+            raise ValueError("Warning glyph codes exceed the reviewed56-code allocation")
+        if catalog_document['arrow_codes']!=bases+[c+1 for c in bases] or len(set(catalog_document['arrow_codes']))!=32 or catalog_document['arrow_directions']!=16:
+            raise ValueError("Measured16-bearing curve layout changed")
+        if sorted(set(main[0x3398:0x345c])|{0x83})!=catalog_document['title_codes'] or set(codes)&set(catalog_document['title_codes']):
+            raise ValueError("Warning allocation overlaps native title/blank glyphs")
+        if entrances['tile_codes']!=[256+c for c in owned] or main[0x3f8:0x428]!=bytes(profile(f)for f in catalog) or main[0x551d:0x552d]!=bytes(bases):
+            raise ValueError("Runtime glyph map differs from reviewed allocation")
+        if main[0x552d:0x5533]!=bytes(next(f['glyph_code']for f in catalog if f['icon_family']==family)for family in FAMILIES):
+            raise ValueError('Emanation family lookup changed')
+        if any(f['arrow_offset']%8 or not 0<abs(f['arrow_offset'])<128 or (not f['inner'] and (f['arrow_offset']>0)!=f['low_route_clockwise']) or f['arrow_window_frames']!=16 or f['arrow_max_error_degrees']>30 for f in catalog):
+            raise ValueError('Unvalidated per-formation outgoing path profile')
+        if catalog_document['warning_frames']!=90 or main[0x3c8]!=90 or main[0x49b]!=90:
+            raise ValueError('Warning publication must retain90 frames')
+        for code,pixels in zip(codes,[f['glyph']for f in catalog]+arrows()):
+            if chips['gyrussk.4'][(code+256)*16:(code+257)*16]!=encode_glyph(pixels):
+                raise ValueError("Warning artwork differs from source formation catalog")
+        checks.append("Random entrances: shared256-angle group transform; bounded native-route outer-origin/inner-gate forecast in foreground; atomic90-frame warning; unchanged emanations and calibrated16-bearing curved arrows;48 mapped RAM bytes; same actors/projectiles/chips")
     # Reset0000 -> 04EA: B=0 iterates 256 bytes, 0F10..100F, then
     # SUB B3 / JP NZ,3785. This is Gyruss's native test, not Pac-Man's sums.
     if main[0x04ea:0x0519] != bytes.fromhex(manifest["native_startup_bytes"]):
@@ -670,6 +789,24 @@ def build(args):
         report["physical_capacity"] = {"main_cpu_bytes": 24576, "konami1_bytes": 8192,
             "graphics_bytes": 40960, "prom_bytes": 544, "extra_chips": 0,
             "allocation_status": "All populated chip capacities covered; no spare ROM/RAM/art allocation established"}
+        if "random_formation_entrances_v1" in manifest.get("features", {}):
+            report["physical_capacity"]["allocation_status"] = "Reviewed entrance-warning allocations; exact chip sizes and native actor/projectile pools retained"
+            report["entrance_warning_allocations"] = {
+                "main_private_ram": {"start": 0x9b00, "end_exclusive": 0x9b30, "bytes": 48},
+                "tile_codes": manifest["features"]["random_formation_entrances_v1"]["tile_codes"],
+                "tile_bytes": 896, "preserved_title_and_blank_codes": 145,
+                "dead_launch_data_spans": [[0x5399,0x5409],[0x570e,0x577e]]+[
+                    [f['source_address'],f['source_address']+1+3*len(f['records'])]
+                    for f in json.loads((asm/'formation-catalog.json').read_text())['formations']
+                    if f['storage_id']!=f['id']],
+                "origin_geometry": "Outer first-visible footprint; inner actual outward24px route crossing; retained fractional phases; native radius/trig",
+                "forecast_execution": "Bounded main foreground work; mapped scratch actor9B24-9B2E; no extra actors",
+                "chance_frame_phase": "Alternate private1x/2x motion; publish on even real frames; first parity(W+1)&1",
+                "background_ownership": "Capture all cells before any write; stagger overlapping sources into separate rows so both outgoing arrows remain visible",
+                "secondary_storage_aliases": "All32 selectors retain native geometry/waits;256 phase/cocktail fixtures",
+                "native_output_copy_bytes": 312, "additional_copy_t_states": 376,
+                "additional_actors": 0, "additional_projectiles": 0,
+                "evidence": "docs/RANDOM_FORMATION_ENTRANCES.md; focused static/live allocation tests; physical timing review remains required"}
         write(output/"structural-verification.json", report)
         write(report_path, report)
         if not args.skip_packaging:

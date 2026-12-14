@@ -40,6 +40,8 @@ local function setup(c)
  mem:write_u8(0x9432,0)
  for a=0x9000,0x93ef do mem:write_u8(a,0)end
  for a=0x9800,0x9937 do mem:write_u8(a,0)end
+ for a=0x9b00,0x9b2f do mem:write_u8(a,0)end
+ mem:write_u8(0x9478,0)
  mem:write_u8(0x9000,255);mem:write_u8(0x9001,64)
  mem:write_u8(0x900f,2);mem:write_u8(0x930e,1)
  mem:write_u8(0x9669,1);mem:write_u8(0x9662,c.player or 0)
@@ -52,6 +54,10 @@ local function setup(c)
   mem:write_u8(0x91ae,c.flag);mem:write_u8(0x9407,c.side)
   mem:write_u8(0x9019,c.id)
   cpu.state["HL"].value=c.p;cpu.state["DE"].value=8
+  if nova then
+   for i,v in ipairs({0xe5,0xd5,0xcd,0xf4,0x02,0xd1,0xe1,0xc3,0x81,0x35})do mem:write_u8(0x9c40+i-1,v)end
+   entry=0x9c40
+  end
  elseif c.kind=="gate"then
   entry=0xbf8
   mem:write_u8(0x9601,c.entry);mem:write_u8(0x9605,c.population)
@@ -90,7 +96,7 @@ local function check(c)
  if c.kind=="entry"then
   entry_checks=entry_checks+1
   local native=mem:read_u8(c.p+2)
-  local expected=(nova and c.flag~=0)and native+math.floor(native/4)or native
+  local expected=((nova and c.flag~=0)and native+math.floor(native/4)or native)+(nova and 90 or 0)
   if mem:read_u8(0x9018)~=expected then fail("initial wait")end
   if mem:read_u8(0x9015)~=mem:read_u8(c.p+1)then fail("route changed")end
   if mem:read_u8(0x9813)~=(mem:read_u8(c.p)+c.side*128)%256 then fail("angle changed")end

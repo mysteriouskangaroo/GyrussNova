@@ -1,0 +1,100 @@
+"""Pure metadata/graphics interface for hardware entrance previews.
+
+No ROM reads, allocation, random state or emulator calls. Coordinates are in
+the upright224x256 playfield; the returned address uses the board's ROT90 map.
+"""
+
+WARNING_FRAMES = 90
+STATE_START, STATE_END = 0x9b00, 0x9b30
+FAMILIES = ('cross','fan','column','sweep','zigzag','pincer')
+
+
+def profile(formation):
+    """One byte: measured low-route bearing offset (units8), family (3 bits)."""
+    return (formation['arrow_offset'] & 0xf8) | FAMILIES.index(formation['icon_family'])
+
+
+def flags(formation):
+    return (int(formation['inner']) | (int(formation['paired']) << 1)
+            | (int(formation['low_route_clockwise']) << 2)
+            | (int(formation.get('storage_reverse', False)) << 3)
+            | formation.get('storage_rotation', 0))
+
+
+def arrows():
+    """Sixteen bearings for clockwise and counterclockwise open sweep arrows.
+
+    A long open stem and a two-sided arrowhead replace the closed orbit symbol.
+    Bearing0 points right; the upright screen's positive angle is clockwise.
+    """
+    import math
+    result=[]
+    for bend in (1,-1):
+        for direction in range(16):
+            pixels=[[0]*8 for _ in range(8)]
+            theta=direction*math.pi/8
+            def rotate(p):
+                x,y=p
+                return round(3.5+x*math.cos(theta)-y*math.sin(theta)),round(3.5+x*math.sin(theta)+y*math.cos(theta))
+            def line(a,b):
+                x,y=rotate(a);xx,yy=rotate(b)
+                n=max(abs(xx-x),abs(yy-y),1)
+                for i in range(n+1):
+                    u,v=round(x+(xx-x)*i/n),round(y+(yy-y)*i/n)
+                    if 0<=u<8 and 0<=v<8:pixels[v][u]=3
+            tip=(2.5,-0.5*bend)
+            if bend:
+                tail=(-2.5,2.5*bend);control=(-2.5,-0.5*bend)
+                previous=tail
+                for i in range(1,17):
+                    t=i/16
+                    p=tuple((1-t)**2*tail[k]+2*t*(1-t)*control[k]+t*t*tip[k]for k in (0,1))
+                    line(previous,p);previous=p
+            else:line((-2.5,0),tip)
+            for y in (-2,2):line((tip[0]-2,tip[1]+y),tip)
+            result.append(pixels)
+    return result
+
+
+def arrow_index(formation, angle, route):
+    """Use the formation's measured first16-frame path, transformed like actors."""
+    offset=formation['arrow_offset']*(-1 if route&128 else 1)
+    return ((angle+offset+8)&255)//16+(16 if offset<0 else 0)
+
+
+def encode_glyph(pixels):
+    if len(pixels) != 8 or any(len(row) != 8 or any(v not in (0, 1, 2, 3) for v in row) for row in pixels):
+        raise ValueError('Expected an8x8 two-bit glyph')
+    result = bytearray(16)
+    for y in range(8):
+        for x in range(8):
+            pen = pixels[x][7-y]
+            for plane, offset in ((1, 4), (0, 0)):
+                if pen & (1 << plane):
+                    bit = y * 8 + (x if x < 4 else x + 60) + offset
+                    result[bit//8] |= 1 << (7-bit%8)
+    return bytes(result)
+
+
+def preview(formation, *, main, sub, flip='none', rotation=0, reverse=False, side=0, arrow_codes=None):
+    """Return the glyph, arrow and native tile address for each entry stream."""
+    from formation_model import transform
+    from entry_geometry import first_entry
+    records = transform(formation['records'], flip, rotation=rotation, reverse=reverse)
+    indices = (0, (len(records)+1)//2) if formation['paired'] else (0,)
+    result = []
+    for index in indices:
+        angle, route, _ = records[index]
+        angle = (angle + side * 128) & 255
+        clockwise = formation['low_route_clockwise'] != bool(route & 128)
+        entry = first_entry(main, sub, formation, angle, route)
+        address = entry['address']
+        arrow = arrow_index(formation, entry['angle'],route)
+        result.append(dict(angle=angle, clockwise=clockwise,
+                           glyph=formation['glyph_code'], arrow=arrow_codes[arrow] if arrow_codes else arrow,
+                           address=address, arrow_address=address-32, entry=entry))
+    if len(result)==2 and abs(result[0]['address']-result[1]['address']) in (0,32):
+        result[1]['address']^=1
+        result[1]['arrow_address']=result[1]['address']-32
+        for item in result:item['shared_badge']=True
+    return result

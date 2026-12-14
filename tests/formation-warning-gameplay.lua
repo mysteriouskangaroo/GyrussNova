@@ -1,0 +1,258 @@
+-- Observer-only in ordinary mode. Stage-walk mode uses the existing declared
+-- developer selector; neither mode changes the physical ROM or warning state.
+local m=manager.machine;local cpu=m.devices[":maincpu"];local mem=cpu.spaces["program"]
+local config=dofile(assert(os.getenv("GYRUSS_WARNING_CONFIG")))
+local walk=os.getenv("GYRUSS_WARNING_WALK")=="1"
+local full_fire=os.getenv("GYRUSS_WARNING_FULL_FIRE")=="1"
+local audit_depth=0
+local function rb(a)audit_depth=audit_depth+1;local v=mem:read_u8(a);audit_depth=audit_depth-1;return v end
+local function rw(a)audit_depth=audit_depth+1;local v=mem:read_u16(a);audit_depth=audit_depth-1;return v end
+local allocated={}
+for _,f in ipairs(config.formations)do allocated[f.glyph_code]=true end
+for _,c in ipairs(config.arrow_codes)do allocated[c]=true end
+local frames,groups,actors,expired,cancelled,restored,arrivals=0,0,0,0,0,0,0
+local errors,taps,angles,directions,types,palettes={},{},{},{},{},{}
+local episode,recent=nil,nil;local snapshots={};local snapshot_count=0;local pending_snapshot=nil
+local min_sp=65535;local native_ram_accesses=0;local candidate_cells={}
+local sub=m.devices[":sub"].spaces["program"]
+local origin_checks,max_origin_dx,max_origin_dy=0,0,0;local origin_types={}
+local direction_checks,max_direction_error=0,0;local direction_types,opening_directions={},{}
+local nmi,max_nmi,nested=nil,0,0;local resets=0;local nmi_context={};local slowest={0,0,0,0}
+local per_stage={};local dev=nil;local wanted=1;local stage_started=0
+local function fail(s)if #errors<12 then errors[#errors+1]=s end end
+local function readtap(a,n,fn)taps[#taps+1]=mem:install_read_tap(a,a,n,function()
+ local pc=cpu.state["PC"].value;if pc==a or pc==a+1 then fn()end
+end)end
+local function transformed(a,r,e)
+ local phase=e.stage%4
+ if phase==1 then a=128-a;r=r~128 elseif phase==2 then a=-a;r=r~128 end
+ if e.reverse~=0 then a=-a;r=r~128 end
+ return(a+e.rotation+e.side*128)%256,r
+end
+local function stack()min_sp=math.min(min_sp,cpu.state["SP"].value)end
+readtap(0x3581,"warning-batch-preview",function()
+ if rb(0x9669)==0 or rb(0x9478)~=0 or cpu.state["IX"].value~=0x9010 then return end
+ local stage,batch=rb(0x960b),rb(0x960d)-1
+ if batch<0 or batch>3 then fail("invalid batch at preview");return end
+ local id=math.floor(stage/4)*4+batch+(stage%4==3 and 24 or 0)
+ local f=config.formations[id+1]
+ if episode then fail("new group before previous warning expired")end
+ episode={stage=stage,batch=batch,id=id,formation=f,rotation=rb(0x9b00),reverse=rb(0x9b01),side=rb(0x9407),cells={},frame=frames,entered={}}
+ recent=episode;groups=groups+1;angles[episode.rotation]=true;directions[episode.reverse]=true;types[id]=true
+ per_stage[stage]=per_stage[stage]or {};per_stage[stage][batch]=true
+ if rb(0x9b03)~=0 or rb(0x9b0e)~=1 then fail("forecast was not deferred to foreground")end
+ stack()
+end)
+readtap(0x280,"warning-published-cells",function()
+ if not episode or #episode.cells>0 or rb(0x9b03)==0 then return end
+ local f=episode.formation;local n=rb(0x9b03);local final_codes={}
+ if n~=(f.paired and 4 or 2)then fail("live entry stream count")end
+ for i=0,n-1 do
+  local a=0x9b10+i*5;local address=rw(a)
+  episode.cells[#episode.cells+1]={address=address,code=rb(a+4),old=rb(a+2),color=rb(a+3)}
+  final_codes[address]=rb(a+4)
+ end
+ for address,code in pairs(final_codes)do
+  if rb(address)~=code or rb(address-1024)~=0x21 then fail("live preview/background priority")end
+ end
+ episode.frame=frames
+ stack()
+end)
+readtap(0x0bdf,"warning-shared-source-badge",function()
+ if recent then recent.shared_badge=true end
+end)
+readtap(0x35c8,"warning-native-actor-ready",function()
+ if not episode or rb(0x9478)~=0 then return end
+ local index=math.floor((cpu.state["IX"].value-0x9010)/16)+1
+ local r=episode.formation.records[index];if not r then fail("unexpected actor index");return end
+ local a,route=transformed(r[1],r[2],episode)
+ local p=cpu.state["IX"].value;local s=cpu.state["IY"].value
+ if rb(s+3)~=a or rb(p+5)~=route then fail("live preview/actor transform mismatch")end
+ actors=actors+1
+end)
+readtap(0x26be,"warning-first-native-arrival",function()
+ if recent and rb(0x9000)==255 and rb(cpu.state["IX"].value+8)==1 then
+  arrivals=arrivals+1
+  if rb(0x9b03)~=0 then fail("warning remained at enemy arrival")end
+ end
+end)
+local function component(angle,radius,base)
+ local p=base+angle*2;local mag=math.floor(radius*sub:read_u8(p+1)/256)
+ if sub:read_u8(p)>=128 then if mag>128 then return nil end;return -mag end
+ if mag>=128 then return nil end;return mag
+end
+local function position(a)
+ return 232-math.floor((a-0x8400)/32)*8,(a%32)*8
+end
+local function stream_for_actor(actor)
+ if not recent or recent.stage~=rb(0x960b)or rb(0x9478)~=0 then return nil end
+ local index=math.floor((actor-0x9010)/16)+1;local f=recent.formation
+ if not f.inner then return index==1 and 1 or(f.paired and index==math.floor((#f.records+1)/2)+1 and 2 or nil)end
+ -- Use the first surviving actor on each exact stream route. A player bullet
+ -- can destroy the nominal leader before its later outward crossing.
+ local r=f.records[index];if not r then return nil end
+ for stream,i in ipairs(f.paired and {1,math.floor((#f.records+1)/2)+1}or {1})do
+  local leader=f.records[i]
+  if r[1]==leader[1]and r[2]==leader[2]then return stream end
+ end
+ return nil
+end
+local function native_point(shadow)
+ local r=sub:read_u8(0xe000+rb(shadow));local a=rb(shadow+3)
+ local function axis(base)
+  local p=base+a*2;local n=math.floor(r*sub:read_u8(p+1)/256)
+  return sub:read_u8(p)>=128 and -n or n
+ end
+ return axis(0xe400),axis(0xe600)
+end
+readtap(0x2bb3,"warning-rendered-origin",function()
+ if not recent or #recent.cells==0 or recent.stage~=rb(0x960b)then return end
+ local actor=cpu.state["IX"].value
+ local index=math.floor((actor-0x9010)/16)+1
+ local f=recent.formation
+ local stream=stream_for_actor(actor)
+ if not stream or recent.entered[stream]or rb(actor+10)~=1 then return end
+ local shadow=cpu.state["IY"].value;local radius=sub:read_u8(0xe000+rb(shadow));local angle=rb(shadow+3)
+ if f.inner and rb(shadow)>168 then return end
+ local x=component(angle,radius,0xe400);local y=component(angle,radius,0xe600)
+ if not x or not y then return end
+ local raw_y=(120+x)%256;local raw_x=(((rb(shadow+2)&16)~=0 and 120 or 124)+y)%256
+ if raw_y<2 or raw_y>240 then return end
+ recent.entered[stream]=true
+ recent.last_entry_frame=frames
+ local address=recent.cells[(stream-1)*2+1].address
+ local wx,wy=position(address)
+ local height=8
+ -- The native sprite comprises two16x8 upright pieces. Its centering flag
+ -- shifts by4px and its second piece can wrap independently across the edge.
+ -- Require overlap with the actual first-entry footprint, not its centroid.
+ local left,right=math.max(0,raw_y-17),math.min(223,raw_y-2)
+ local dx=math.max(wx-right,left-(wx+(f.inner and 7 or 15)),0)
+ local function gap(y)return math.max(wy-math.min(255,y+7),y-(wy+height-1),0)end
+ local dy=math.min(gap(raw_x),gap((raw_x+8)%256))
+ if recent.shared_badge then
+  -- Two nearly coincident sources share a compact staggered badge; both
+  -- outgoing arrows remain visible in separate rows at that same footprint.
+  local best=math.max(dx,dy)
+  for _,i in ipairs({1,3})do
+   local bx,by=position(recent.cells[i].address)
+   local gx=math.max(bx-right,left-(bx+15),0)
+   local function gy(y)return math.max(by-math.min(255,y+7),y-(by+7),0)end
+   local gap_y=math.min(gy(raw_x),gy((raw_x+8)%256))
+   if math.max(gx,gap_y)<best then dx,dy,best=gx,gap_y,math.max(gx,gap_y)end
+  end
+ end
+ max_origin_dx=math.max(max_origin_dx,dx);max_origin_dy=math.max(max_origin_dy,dy)
+ origin_checks=origin_checks+1;origin_types[f.id]=true
+ if dx>0 or dy>0 then fail(string.format("warning missed rendered origin id%d dx%.1f dy%.1f",f.id,dx,dy))end
+end)
+readtap(0x2bb3,"warning-live-outgoing-direction",function()
+ local actor=cpu.state["IX"].value;local stream=stream_for_actor(actor)
+ if not stream or not recent.entered[stream]or recent.cancelled or rb(actor+10)~=1 then return end
+ recent.probes=recent.probes or {};local probe=recent.probes[stream]
+ local x,y=native_point(cpu.state["IY"].value)
+ if not probe then recent.probes[stream]={x=x,y=y,count=0,actor=actor};return end
+ if probe.actor~=actor then return end
+ if probe.count>=16 then return end
+ probe.count=probe.count+1
+ if probe.count==16 then
+  local code=recent.cells[(stream-1)*2+2].code;local index=nil
+  for i,c in ipairs(config.arrow_codes)do if c==code then index=i-1;break end end
+  if not index then fail("unrecognized outgoing arrow");return end
+  local actual=math.atan(y-probe.y,x-probe.x)*180/math.pi
+  local head=(index%16)*22.5;local error=math.abs((head-actual+180)%360-180)
+  direction_checks=direction_checks+1;direction_types[recent.id]=true
+  if recent.stage<3 then opening_directions[recent.stage]=true end
+  max_direction_error=math.max(max_direction_error,error)
+  if error>30 then fail(string.format("wrong live arrow stage%d id%d stream%d error%.2f",recent.stage,recent.id,stream,error))end
+ end
+end)
+readtap(0x5c22,"warning-after-nmi-update",function()
+ if not episode then return end
+ stack()
+ local count=rb(0x9b03)
+ if #episode.cells==0 then return end
+ if count~=0 then
+  for _,cell in ipairs(episode.cells)do
+   if rb(cell.address)==cell.code then
+    local attr=rb(cell.address-1024)
+    palettes[attr]=true;if attr~=0x21 and attr~=0x2f then fail("foreground or unrecognized warning attribute")end
+   end
+  end
+  local key=(episode.stage%4==3 and "chance-"or "combat-")..episode.formation.planet
+  if not snapshots[key]then
+   snapshot_count=snapshot_count+1;snapshots[key]=snapshot_count;pending_snapshot=frames
+  end
+  return
+ end
+ if frames-episode.frame<config.warning_frames-2 then cancelled=cancelled+1;episode.cancelled=true else expired=expired+1 end
+ for _,cell in ipairs(episode.cells)do
+  if rb(cell.address)==cell.old and rb(cell.address-1024)==cell.color then restored=restored+1
+  elseif rb(cell.address)==cell.code and(rb(cell.address-1024)==0x21 or rb(cell.address-1024)==0x2f)then fail("warning residue after expiry")end
+ end
+ episode=nil
+end)
+for _,kind in ipairs({"install_read_tap","install_write_tap"})do
+ taps[#taps+1]=mem[kind](mem,0x9b00,0x9b2f,"warning-state-ownership-"..kind,function()
+  if audit_depth>0 then return end
+  local pc=cpu.state["PC"].value
+  if not(pc>=0x27b and pc<0x4ab or pc>=0x1136 and pc<0x114f or pc>=0x3346 and pc<0x3362 or pc>=0x4abb and pc<0x4ada or pc>=0x53d9 and pc<0x5409 or pc>=0x5250 and pc<0x526f or pc>=0x52a7 and pc<0x52c3 or pc>=0x52eb and pc<0x5329 or pc>=0x5399 and pc<0x53d9 or pc>=0x549e and pc<0x54ba or pc>=0x54f8 and pc<0x5536 or pc>=0x5552 and pc<0x556e or pc>=0x558a and pc<0x55a6 or pc>=0x55e4 and pc<0x5622 or pc>=0x565a and pc<0x5676 or pc>=0x56fd and pc<0x570e or pc==0x301d and groups==0 or pc>=0x26ef and pc<0x2735 or pc>=0x4edb and pc<0x4f11 or pc>=0xbbc and pc<0xbe7)then
+   native_ram_accesses=native_ram_accesses+1;fail(string.format("unowned RAM access PC%04X",pc))
+  end
+ end)
+end
+taps[#taps+1]=mem:install_write_tap(0x8000,0x87ff,"warning-art-bank-audit",function(a,d)
+ local tile=a>=0x8400 and a or a+1024
+ if a>=0x8400 and allocated[d] or a<0x8400 and(d&32)~=0 then candidate_cells[tile]=true end
+end)
+readtap(0x103,"warning-nmi-start",function()if nmi then nested=nested+1 end;nmi=emu.time();nmi_context={frames,rb(0x960b),rb(0x942c),rb(0x9b03),groups,rb(0x960d)}end)
+readtap(0x1a8,"warning-nmi-finish",function()if nmi then local dt=emu.time()-nmi;if dt>max_nmi then nmi_context[7]=groups;nmi_context[8]=rb(0x960d);nmi_context[9]=rb(0x9b03);slowest=nmi_context end;max_nmi=math.max(max_nmi,dt);nmi=nil end end)
+readtap(0x4ea,"warning-reset",function()if groups>0 then resets=resets+1 end end)
+if walk then
+ local install=dofile(assert(os.getenv("GYRUSS_DEV_CONTROLS")))
+ dev=install({keyboard=false});m.ioport.ports[":DSW2"].fields["Lives"].user_value=0
+end
+local function count(t)local n=0;for _ in pairs(t)do n=n+1 end;return n end
+local function report()
+ local valid=#errors==0 and resets==0 and nested==0 and max_nmi<1/60.606 and native_ram_accesses==0
+ local f=assert(io.open("warning-observer.json","w"))
+ f:write(string.format('{"passed":%s,"frames":%d,"groups":%d,"actors":%d,"expired":%d,"cancelled":%d,"restored_cells":%d,"arrivals":%d,"rotation_values":%d,"direction_values":%d,"catalog_types":%d,"palette_values":%d,"snapshots":%d,"min_observed_sp":%d,"unowned_ram_accesses":%d,"resets":%d,"nested_nmi":%d,"max_nmi_us":%.3f,"stage_walk_completed":%s,"errors":[',tostring(valid),frames,groups,actors,expired,cancelled,restored,arrivals,count(angles),count(directions),count(types),count(palettes),snapshot_count,min_sp,native_ram_accesses,resets,nested,max_nmi*1000000,tostring(walk and wanted>24)))
+ for i,e in ipairs(errors)do if i>1 then f:write(',')end;f:write(string.format('%q',e))end
+ f:write(string.format('],"origin_checks":%d,"origin_catalog_types":%d,"max_origin_dx":%.3f,"max_origin_dy":%.3f,"direction_checks":%d,"direction_catalog_types":%d,"opening_direction_stages":%d,"max_direction_error_degrees":%.3f,"slowest_context":[',origin_checks,count(origin_types),max_origin_dx,max_origin_dy,direction_checks,count(direction_types),count(opening_directions),max_direction_error)..table.concat(slowest,',')..']}');f:close()
+end
+emu.register_frame_done(function()
+ assert(taps);frames=frames+1
+ if pending_snapshot and frames>=pending_snapshot+3 then m.video:snapshot();pending_snapshot=nil end
+ for address in pairs(candidate_cells)do
+  local code=rb(address);local attr=rb(address-1024)
+  if allocated[code]and(attr&32)~=0 then
+   local owned=false
+   for i=0,rb(0x9b03)-1 do if rw(0x9b10+i*5)==address then owned=true end end
+   if not owned then fail(string.format("native use of allocated warning art at%04X",address))end
+  else candidate_cells[address]=nil end
+ end
+ if walk then
+  assert(dev.taps)
+  local sys=m.ioport.ports[":SYSTEM"].fields;local p=m.ioport.ports[":P1"].fields
+  if frames==600 then sys["Coin 1"]:set_value(1)elseif frames==606 then sys["Coin 1"]:set_value(0)
+  elseif frames==640 then sys["1 Player Start"]:set_value(1)elseif frames==646 then sys["1 Player Start"]:set_value(0)end
+  p["P1 Left"]:set_value(frames%160<80 and 1 or 0);p["P1 Right"]:set_value(frames%160>=80 and 1 or 0)
+  -- Observe inner leaders at their later gate before firing at them.
+  local waiting_inner=not full_fire and recent and recent.formation.inner and not recent.cancelled and(not recent.entered[1]or recent.formation.paired and not recent.entered[2])
+  p["P1 Button 1"]:set_value(not waiting_inner and frames%6<3 and 1 or 0)
+  local stage=rb(0x960b)
+  local entered=recent and(recent.cancelled or recent.entered[1]and(not recent.formation.paired or recent.entered[2])and recent.last_entry_frame and frames-recent.last_entry_frame>=20)
+  -- A separate full-fire timing tour may destroy a center leader before its
+  -- gate. Do not invent a crossing check for that actor; proceed after500frames.
+  if full_fire and recent and recent.formation.inner and frames-recent.frame>500 then entered=true end
+  if rb(0x942b)==3 and stage==wanted-1 and count(per_stage[stage]or {})==4 and not episode and recent and recent.batch==3 and entered and not dev.pending()then
+   wanted=wanted+1;stage_started=frames
+   if wanted<=24 then dev.request(wanted)end
+  end
+  if wanted>24 or frames>60000 or frames-stage_started>6000 and wanted>1 or #errors>0 then
+   report();m:exit();return
+  end
+ end
+ if frames%60==0 then report()end
+end)
+if not walk then dofile(assert(os.getenv("GYRUSS_GAMEPLAY_SCRIPT")))end

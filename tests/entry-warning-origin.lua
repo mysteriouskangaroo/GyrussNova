@@ -1,0 +1,45 @@
+-- Declared mapped-RAM fixtures; execute the shipped foreground predictor.
+local m=manager.machine;local cpu=m.devices[":maincpu"];local mem=cpu.spaces["program"]
+local cfg=dofile(assert(os.getenv("GYRUSS_ORIGIN_CONFIG")))
+local index,wait,current,returned=0,0,nil,false
+local errors={};local taps={};local checks=0
+taps[1]=mem:install_read_tap(0x9e00,0x9e00,"origin-return",function()
+ if cpu.state["PC"].value==0x9e00 or cpu.state["PC"].value==0x9e01 then returned=true end
+end)
+local function setup(c)
+ current=c;returned=false;wait=0
+ mem:write_u8(0xc180,0)
+ for a=0x9b00,0x9b2f do mem:write_u8(a,0)end
+ for a=0x9b24,0x9b2e do mem:write_u8(a,0xa5)end -- Poison unconsumed scratch fields.
+ mem:write_u8(0x9000,255);mem:write_u8(0x9478,0)
+ mem:write_u8(0x960b,c.stage);mem:write_u8(0x91ae,c.chance and 51 or 0)
+ mem:write_u8(0x9400,c.parity);mem:write_u8(0x9b05,c.inner and 1 or 0)
+ mem:write_u8(0x9b04,c.profile)
+ mem:write_u8(0x9b0e,1)
+ mem:write_u8(0x9012,c.af);mem:write_u8(0x9013,c.rf)
+ mem:write_u8(0x9c80,c.angle);mem:write_u8(0x9c81,c.route)
+ mem:write_u8(0x9c82,c.wait)
+ mem:write_u8(0x9e00,0xc3);mem:write_u16(0x9e01,0x9e00)
+ mem:write_u16(0x9df0,0x9e00);cpu.state["SP"].value=0x9df0
+ -- Preserve predicted address while executing the actual shipped arrow helper.
+ for i,v in ipairs({0xcd,0xeb,0x52,0xe5,0xcd,0xf8,0x54,0x32,0x90,0x9c,0xe1,0xc9})do mem:write_u8(0x9c40+i-1,v)end
+ cpu.state["HL"].value=0x9c80;cpu.state["PC"].value=0x9c40
+end
+emu.register_frame_done(function()
+ assert(taps)
+ if current then
+  wait=wait+1
+  if not returned and wait<8 then return end
+  local got=cpu.state["HL"].value
+  if not returned or got~=current.expected or mem:read_u8(0x9c90)~=current.arrow then
+   errors[#errors+1]=string.format("case%d id%d angle%d route%d: got%04X expected%04X arrow%02X expected%02X returned%s",index,current.id,current.angle,current.route,got,current.expected,mem:read_u8(0x9c90),current.arrow,tostring(returned))
+  end
+  checks=checks+1
+ end
+ if #errors>0 or index==#cfg.cases then
+  local f=assert(io.open("origin-result.json","w"));f:write(string.format('{"passed":%s,"checks":%d,"errors":[',tostring(#errors==0),checks))
+  for i,e in ipairs(errors)do if i>1 then f:write(',')end;f:write(string.format('%q',e))end
+  f:write(']}');f:close();m:exit();return
+ end
+ index=index+1;setup(cfg.cases[index])
+end)

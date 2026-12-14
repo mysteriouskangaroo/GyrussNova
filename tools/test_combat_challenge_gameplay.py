@@ -28,7 +28,7 @@ def main():
         base=json.loads((runtime/'result.json').read_text());observed=json.loads((runtime/'challenge-observer.json').read_text())
         r={'passed':base['passed']and observed['passed'],'mode':mode,'source_sha256':v['source_sha256'],'archive_sha256':v['archive_sha256'],
            'script_sha256':sha((ROOT/'tests/combat-challenge-gameplay.lua').read_bytes()),
-           'gameplay_script_sha256':sha((ROOT/'tests/firepower-gameplay.lua').read_bytes()),'scenario':base,'challenge':observed,'planet_travel':json.loads((runtime/'planet-travel-observer.json').read_text())}
+           'gameplay_script_sha256':sha((ROOT/'tests/firepower-gameplay.lua').read_bytes()),'scenario':base,'challenge':observed,'planet_travel':json.loads((runtime/'planet-travel-observer.json').read_text()),'result_sound_queue':json.loads((runtime/'result-sound-queue.json').read_text())}
         if sha(archive.read_bytes())!=v['archive_sha256']:raise ValueError('Archive changed during test')
         print(mode,r,flush=True);return r
     with ThreadPoolExecutor(max_workers=args.jobs)as pool:

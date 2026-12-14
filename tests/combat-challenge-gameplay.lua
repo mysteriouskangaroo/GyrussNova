@@ -13,6 +13,8 @@ local probes={}
 local errors={}
 local intro_sounds,result_sounds={},{}
 local clear_frame,music_frame=nil,nil
+local pre_result_sounds,pre_result_pending={},{}
+local prior_shot_drains,new_result_shots=0,0
 local instant_checked=false
 local result_cells=nil
 local banner_frame=nil
@@ -76,6 +78,14 @@ end)
 tap(0xc2a,"combat-results",function()
  if not playing()then return end
  results=results+1;result_frame=frames
+ -- Native5C22 drains one FIFO command per NMI. Capture the exact pending
+ -- prefix before result code queues its music, rather than mistaking a prior
+ -- active-frame gunshot for a new call during the score jingle.
+ for i=1,mem:read_u8(0x9543)do
+  local command=mem:read_u8(0x9543+i)
+  pre_result_sounds[#pre_result_sounds+1]=command
+  pre_result_pending[#pre_result_pending+1]=command
+ end
  before={lives=mem:read_u8(0x9600),counter=mem:read_u8(0x900f),power=mem:read_u8(0x930e),earned=mem:read_u8(0x917e),score=bcd_score(mem:read_u8(0x9662)==0 and 0x9663 or 0x9666)}
  if mem:read_u8(0x9000)~=255 then fail("player not restored before results")end
 end)
@@ -92,11 +102,28 @@ taps[#taps+1]=mem:install_write_tap(0xc100,0xc100,"chance-music-sequence",functi
  if not playing()then return end
  if start_frame and not active_frame then intro_sounds[#intro_sounds+1]=d end
  if before and not completed then
+  local pending_before=false
+  if #pre_result_pending>0 then
+   local expected=table.remove(pre_result_pending,1)
+   if d~=expected then fail("pre-result sound FIFO changed")else pending_before=true end
+  end
   result_sounds[#result_sounds+1]=d
   if d==0x2a then music_frame=frames end
-  if d==0x13 or d==3 then fail("tally/player-shot sound interrupted score music")end
+  if d==0x13 then fail("tally sound during score results")end
+  if d==3 then
+   if not pending_before or music_frame then fail("player-shot sound interrupted score music")else prior_shot_drains=prior_shot_drains+1 end
+  end
  end
 end)
+-- Observe the actual enqueue store (not FIFO compaction at5C35). Any new
+-- gun/tally command produced by result code is a failure even before delivery.
+taps[#taps+1]=mem:install_write_tap(0x9544,0x95ff,"result-new-sound-command",function(a,d,_)
+ local pc=cpu.state["PC"].value
+ if before and not completed and playing()and pc>=0x5c5d and pc<=0x5c67 and(d==3 or d==0x13)then
+  new_result_shots=new_result_shots+1;fail("new gun/tally command enqueued during results")
+ end
+end)
+
 taps[#taps+1]=mem:install_write_tap(0x9609,0x9609,"combat-next-wave",function(a,d,_)
  if not before or not playing()or cpu.state["PC"].value~=0xdcb or(d-1)%4~=3 then return end
  clears=clears+1;completed=true;clear_frame=frames
@@ -138,6 +165,8 @@ emu.register_frame_done(function()
   f:write(string.format('{"passed":%s,"valid":%s,"mode":"%s","shots":%d,"moving_shots":%d,"formations":%d,"targets":%d,"hit_exits":%d,"results":%d,"challenge_clears":%d,"hit_fixture_applied":%s,"earned_hits":%d,"native_paid_hits":%d,"intro_frames":%d,"active_frames":%d,"errors":[',tostring(valid and satisfied),tostring(valid),mode,shots,moved,groups,targets,hits,results,clears,tostring(seeded),before and bcd(before.earned)or -1,paid,(active_frame or 0)-(start_frame or 0),(result_frame or 0)-(active_frame or 0)))
   for i,e in ipairs(errors)do if i>1 then f:write(',')end;f:write(string.format('%q',e))end
   f:write(string.format('],\"opening_warp_texts\":[%s],\"opening_planet_texts\":[%s],\"result_frame\":%d,\"clear_frame\":%d,\"music_frame\":%d,\"result_music_frames\":%d,\"intro_sounds\":[%s],\"result_sounds\":[%s]}\n',table.concat(opening_warps,','),table.concat(opening_planets,','),result_frame or -1,clear_frame or -1,music_frame or -1,(clear_frame or 0)-(result_frame or 0),table.concat(intro_sounds,','),table.concat(result_sounds,',')));f:close()
+  local q=assert(io.open("result-sound-queue.json","w"))
+  q:write(string.format('{"pre_result_commands":[%s],"prior_shot_drains":%d,"new_results_gun_or_tally_commands":%d}',table.concat(pre_result_sounds,','),prior_shot_drains,new_result_shots));q:close()
   local t=assert(io.open("planet-travel-observer.json","w"))
   t:write(string.format('{"travel_updates":%d,"planet_label":%s,"caption_erased":%s,"banner_frames":%d,"travel_frames":%d}',travel_updates,tostring(planet_label),tostring(caption_erased),(active_frame or 0)-(banner_frame or 0),(banner_frame or 0)-(start_frame or 0)));t:close()
   local p=assert(io.open("shot-gates.txt","w"));p:write(table.concat(probes,"\n"));p:close()

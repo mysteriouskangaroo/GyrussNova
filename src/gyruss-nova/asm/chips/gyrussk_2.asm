@@ -299,7 +299,8 @@ ENEMY_BEHAVIOR_POINTERS:
     DB $81,$2D,$DD,$7E,$09,$0F,$0F,$E6,$0F,$F7,$A5,$26,$A5,$26,$A5,$26 ; $2681
     DB $A5,$26,$A5,$26,$A5,$26,$B9,$26,$A5,$26,$A5,$26,$60,$87,$1D,$17 ; $2691
     DB $45,$F5,$FA,$9E,$3A,$1E,$93,$FE,$02,$D2,$6F,$29,$3A,$EE,$91,$A7 ; $26A1
-    DB $C2,$6F,$29,$DD,$36,$0A,$02,$C9,$DD,$36,$0A,$03,$C9,$3A,$00,$90 ; $26B1
+    DB $C2,$6F,$29,$DD,$36,$0A,$02,$C9,$DD,$36,$0A,$03,$C9 ; $26B1
+    JP $565A ; Hold entry clocks while foreground predicts the visible origin.
     DB $3C,$20,$04,$DD,$35,$08,$C0,$DD,$36,$0A,$01,$C3,$EF,$26,$3A,$00 ; $26C1
     DB $90,$3C,$20,$47,$DD,$7E,$07,$A7,$CC,$EF,$26,$DD,$35,$07,$CD,$16 ; $26D1
     DB $4F,$CD,$B3,$2B,$3A,$AE,$91,$A7,$CA,$81,$2D,$C3,$71,$31 ; $26E1
@@ -757,9 +758,9 @@ RELEASE_FORMATION_ATTACK:
     DB $FD,$77,$09,$DD,$7E,$0C,$FD,$77,$0C,$DD,$7E,$0D,$FD,$77,$0D,$DD ; $330B
     DB $36,$00,$00,$D9,$EB,$2A,$6D,$94,$7E,$12,$36,$00,$2C,$1C,$ED,$A0 ; $331B
     DB $ED,$A0,$ED,$A0,$3A,$05,$96,$FE,$03,$30,$04,$21,$1E,$93,$34,$21 ; $332B
-    DB $1E,$92,$35,$C0,$3A,$7E,$90,$32,$FE,$90,$C9,$09,$B0,$15,$01,$B2 ; $333B
-    DB $14,$08,$B4,$15,$0F,$B6,$14,$16,$B8,$14,$1D,$AE,$14,$08,$AC,$15 ; $334B
-    DB $0F,$AA,$14,$16,$A8,$14,$1D,$6E,$17,$8F,$73,$C0,$76,$41,$92,$E0 ; $335B
+    DB $1E,$92,$35,$C0,$3A,$7E,$90,$32,$FE,$90,$C9 ; $333B
+    INCLUDE "../warnings/chance-step.asm"
+    DB $6E,$17,$8F,$73,$C0,$76,$41,$92,$E0 ; $3362
     DB $1A,$83 ; $336B
 
 ; Eight4-byte group descriptors selected by916E&7. Candidate logical and output pointers move together; audit full ownership.
@@ -854,7 +855,7 @@ SPINNER_RESET_LIFE:
     LD ($900F),A
     RET
 SPINNER_XOR_BALANCE:
-    DB $9C ; Unreachable padding; preserve native XOR34A3-35A2=ED.
+    DB $35 ; Unreachable padding; preserve native XOR34A3-35A2=ED.
     DEFS $3500-$,$00
     LD A,($9605)
     ADD A,3 ;3504=03 is also borrowed by the player-shot allocator2008.
@@ -870,35 +871,39 @@ SPINNER_XOR_BALANCE:
     DB $CC,$F3,$37,$34 ; $354D
     CALL $4F3F ; Native stage index=(960B-1) mod24, preserving original tables/text.
     DB $E6,$1F,$87,$87,$80,$21,$52,$51,$D7 ; $3554
-    DB $EB,$7E,$32,$FE,$91,$47,$23,$11,$08,$00,$C5,$3A,$02,$96,$DD,$77 ; $355D
+    DB $EB ; $355D
+    CALL $0320 ; One shared rotation/reversal, previews and90-frame lead for this complete batch.
+    NOP
+    DB $47,$23,$11,$08,$00,$C5,$3A,$02,$96,$DD,$77 ; $3562
     DB $09,$3C,$32,$02,$96,$CD,$81,$35,$DD,$19,$DD,$19,$FD,$19,$C1,$10 ; $356D
     DB $E9,$C3,$A6,$5C ; $357D
 
 ; Same native initializer, with two equivalent zero-store compactions making
 ; room for the bonus-only delay helper. All regular table data stay unchanged.
 NOVA_INITIALIZE_FORMATION_ACTOR:
-    CALL $4F48 ; Return reflected angle and C=phase-1; caller saves BC.
+    CALL $0454 ; Shared group rotation/reversal after native wave reflection.
     LD (IY+3),A
     LD (IY+0),$FF
     INC HL
-    CALL $4F65 ; Toggle route direction only for either reflected regular wave.
+    CALL $0474 ; Native wave reflection plus shared angular reversal.
     LD (IX+5),A
     XOR A
     LD (IX+6),A
     LD (IX+7),A
     INC HL
-    CALL $0BEA
+    CALL $048C ; Preserve native spacing after the common90-frame warning lead.
     LD (IX+8),A
     XOR A
     LD (IY+1),A
     LD (IY+2),A
     INC HL
-    DEFS $35AA-$,$00
-    EXX ; $35AA
-    LD A,(IX+0x9) ; $35AB
-    LD HL,0x3760 ; $35AE
-    ADD A,A ; $35B1
-    RST 0x0008 ; $35B2
+    EXX
+    LD A,(IX+9)
+    ADD A,A
+    ADD A,$60 ; All native primary/chance IDs0..39 and secondary IDs0..35 fit.
+    LD L,A
+    LD H,$37 ; No page carry is possible; same3760+2*ID fields,33 fewer T-states.
+    LD A,(HL)
     LD (IX+0xc),A ; $35B3
     INC HL ; $35B6
     LD A,(HL) ; $35B7
@@ -921,9 +926,12 @@ NOVA_INITIALIZE_FORMATION_ACTOR:
     DB $05,$96,$32,$01,$96,$C9,$3E,$01,$32,$01,$96,$21,$B0,$90,$22,$79 ; $361D
     DB $94,$00,$3E,$00,$32,$7B,$94,$CD,$81,$13,$47,$E6,$07,$4F,$87,$81 ; $362D
     DB $21,$BA,$36,$85,$6F,$30,$01,$24,$5E,$23,$56,$23,$7E,$32,$77,$94 ; $363D
-    DB $32,$78,$94,$EB,$78,$0F,$0F,$E6,$03,$D7,$EB,$DD,$21,$10,$90,$FD ; $364D
+    DB $32,$78,$94,$EB,$78,$0F,$0F,$E6,$03,$D7,$EB ; $364D
+    CALL $5399 ; Compose secondary storage alias; replay LD IX,9010.
+    NOP
+    DB $FD ; $365C
     DB $21,$10,$98,$46,$78,$32,$FE,$91,$32,$3E,$90,$3A,$05,$96,$80,$32 ; $365D
-    DB $05,$96,$23,$11,$08,$00,$C5,$CD,$89,$36,$DD,$77,$09,$CD,$81,$35 ; $366D
+    DB $05,$96,$23,$11,$08,$00,$C5,$CD,$89,$36,$DD,$77,$09,$CD,$F5,$53 ; $366D
     DB $DD,$19,$DD,$19,$FD,$19,$C1,$10,$ED,$C3,$A6,$5C,$D9,$3A,$7B,$94 ; $367D
     DB $47,$2A,$79,$94,$11,$10,$00,$7E,$A7,$28,$04,$04,$19,$18,$F8,$3A ; $368D
     DB $11,$96,$95,$28,$F6,$3A,$15,$96,$95,$28,$F0,$3A,$19,$96,$95,$28 ; $369D

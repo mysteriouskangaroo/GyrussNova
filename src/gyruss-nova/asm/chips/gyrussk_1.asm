@@ -67,45 +67,345 @@ MAIN_MODE_POINTERS:
 
 ; Source9800 goes to A000/A200 selected by A700. Main9000 objects are separate from9800 output bytes.
 COPY_SPRITE_OUTPUT_SHADOW:
-    DB $3A,$00,$A7,$A7,$21,$00,$98,$11,$00,$A0,$28,$03,$11,$00,$A2,$ED ; $0244
-    DB $A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED ; $0254
-    DB $A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED ; $0264
-    DB $A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED ; $0274
-    DB $A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED ; $0284
-    DB $A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED ; $0294
-    DB $A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED ; $02A4
-    DB $A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED ; $02B4
-    DB $A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED ; $02C4
-    DB $A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED ; $02D4
-    DB $A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED ; $02E4
-    DB $A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED ; $02F4
-    DB $A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED ; $0304
-    DB $A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED ; $0314
-    DB $A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED ; $0324
-    DB $A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED ; $0334
-    DB $A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED ; $0344
-    DB $A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED ; $0354
-    DB $A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED ; $0364
-    DB $A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED ; $0374
-    DB $A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED ; $0384
-    DB $A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED ; $0394
-    DB $A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED ; $03A4
-    DB $A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED ; $03B4
-    DB $A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED ; $03C4
-    DB $A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED ; $03D4
-    DB $A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED ; $03E4
-    DB $A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED ; $03F4
-    DB $A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED ; $0404
-    DB $A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED ; $0414
-    DB $A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$14 ; $0424
-    DB $1E,$00,$21,$00,$99,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED ; $0434
-    DB $A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED ; $0444
-    DB $A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED ; $0454
-    DB $A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED ; $0464
-    DB $A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED ; $0474
-    DB $A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED ; $0484
-    DB $A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$ED ; $0494
-    DB $A0,$ED,$A0,$ED,$A0,$ED,$A0,$2C,$2C,$1C,$1C,$ED,$A0,$ED,$A0,$2C ; $04A4
+    DB $3A,$00,$A7,$A7,$21,$00,$98,$11,$00,$A0,$28,$03,$11,$00,$A2 ; $0244
+; Same240 LDI transfers and BC delta;252 extra T-states in the copy handshake.
+; A/flags are dead at caller0125. All addresses/order and buffer selection remain.
+    LD A,15
+ENTRY_COPY_BLOCK:
+    LDI
+    LDI
+    LDI
+    LDI
+    LDI
+    LDI
+    LDI
+    LDI
+    LDI
+    LDI
+    LDI
+    LDI
+    LDI
+    LDI
+    LDI
+    LDI
+    DEC A
+    JR NZ,ENTRY_COPY_BLOCK
+    JP $0433
+    DEFS $027B-$,$00
+ENTRY_COPY_LAUNCH_PHASE:
+    PUSH HL
+    JP $54AC
+    DEFS $0280-$,$00
+    ASSERT $ == $0280
+; NMI tail hook: no sprite allocation or collision objects. Preserve native sound drain.
+ENTRY_WARNING_TICK:
+    LD A,($9B03)
+    AND A
+    JP Z,ENTRY_WARNING_DONE
+    LD B,A
+    LD A,($942B)
+    CP 3
+    JR NZ,ENTRY_WARNING_CANCEL
+    LD A,($9000)
+    INC A
+    JR NZ,ENTRY_WARNING_CANCEL
+    LD A,($942C)
+    CP 7
+    JR Z,ENTRY_WARNING_LIVE
+    CP 17
+    JR NZ,ENTRY_WARNING_CANCEL
+ENTRY_WARNING_LIVE:
+    LD HL,$9B02
+    DEC (HL)
+    JR Z,ENTRY_WARNING_CANCEL
+    LD A,(HL)
+    AND 8
+    LD C,$21
+    JR NZ,ENTRY_WARNING_CELLS
+    LD C,$2F
+    JR ENTRY_WARNING_CELLS
+ENTRY_WARNING_CANCEL:
+    LD C,0
+ENTRY_WARNING_CELLS:
+    LD IX,$9B10
+ENTRY_WARNING_CELL:
+    LD L,(IX+0)
+    LD H,(IX+1)
+    LD A,(HL)
+    CP (IX+4)
+    JR NZ,ENTRY_WARNING_NEXT
+    RES 2,H
+    LD A,(HL)
+    CP $21
+    JR Z,ENTRY_WARNING_OWNED
+    CP $2F
+    JR NZ,ENTRY_WARNING_NEXT
+ENTRY_WARNING_OWNED:
+    LD A,C
+    AND A
+    JR Z,ENTRY_WARNING_RESTORE
+    LD (HL),A
+    JR ENTRY_WARNING_NEXT
+ENTRY_WARNING_RESTORE:
+    LD A,(IX+3)
+    LD (HL),A
+    SET 2,H
+    LD A,(IX+2)
+    LD (HL),A
+ENTRY_WARNING_NEXT:
+    LD DE,5
+    ADD IX,DE
+    DJNZ ENTRY_WARNING_CELL
+    LD A,C
+    AND A
+    JR NZ,ENTRY_WARNING_DONE
+    LD ($9B03),A
+ENTRY_WARNING_DONE:
+    LD HL,$9543
+    JP $5C22
+    DEFS $02F4-$,$00
+; Compose wave reflection, cocktail side and random group orientation once.
+ENTRY_PRECOMPUTE_TRANSFORM:
+    LD HL,$4F6F ; Guarded native zero, used only as an angle input.
+    CALL $4F48
+    LD E,A
+    LD A,C
+    CP 2
+    SBC A,A
+    AND $80
+    LD D,A
+    LD A,($9B01)
+    XOR D
+    LD ($9B07),A
+    LD A,($9B01)
+    AND A
+    LD A,E
+    JR Z,ENTRY_COMPOSE_FORWARD
+    NEG
+ENTRY_COMPOSE_FORWARD:
+    LD B,A
+    LD A,($9B00)
+    ADD A,B
+    LD ($9B06),A
+    RET
+    ASSERT $ <= $0320
+    DEFS $0320-$,$00
+ENTRY_SETUP_BATCH:
+    LD A,(HL)
+    LD ($91FE),A
+    PUSH BC
+    PUSH DE
+    PUSH IX
+    PUSH HL
+    CALL $1381
+    LD ($9B00),A
+    LD E,A
+    LD A,R
+    XOR E
+    RRCA
+    AND $80
+    LD ($9B01),A
+    CALL $02F4
+    LD A,($960B)
+    AND $FC
+    LD E,A
+    LD A,($960D)
+    DEC A
+    ADD A,E
+    LD E,A
+    LD A,($91AE)
+    AND A
+    LD A,E
+    JR Z,ENTRY_CATALOG_INDEX
+    ADD A,24
+ENTRY_CATALOG_INDEX:
+    LD E,A
+    LD HL,$03F8
+    RST $08
+    LD ($9B04),A
+    LD A,E
+    LD HL,$574E
+    RST $08
+    LD ($9B05),A
+    CALL ENTRY_COMPOSE_ALIAS
+    XOR A
+    LD ($9B03),A
+    POP HL
+    PUSH HL
+    INC HL
+    LD ($9B0C),HL
+    LD A,1
+    LD ($9B0E),A
+    POP HL
+    POP IX
+    POP DE
+    POP BC
+    LD A,($91FE)
+    RET
+ENTRY_COMPOSE_ALIAS:
+    LD A,($9B05)
+    AND $F0
+    LD B,A
+    LD A,($9B07)
+    AND A
+    LD A,B
+    JR Z,ENTRY_ALIAS_OFFSET
+    NEG
+ENTRY_ALIAS_OFFSET:
+    LD B,A
+    LD A,($9B06)
+    ADD A,B
+    LD ($9B06),A
+    LD A,($9B05)
+    AND 8
+    RLCA
+    RLCA
+    RLCA
+    RLCA
+    LD B,A
+    LD A,($9B07)
+    XOR B
+    LD ($9B07),A
+    RET
+    DEFS $03A5-$,$00
+ENTRY_OVERLAPPING_ORIGINS:
+    LD DE,($9B10)
+    OR A
+    SBC HL,DE
+    RET Z
+    LD DE,32
+    ADD HL,DE
+    LD A,H
+    OR A
+    RET NZ
+    LD A,L
+    AND $BF
+    RET
+    ASSERT $ <= $03B8
+    DEFS $03B8-$,$00
+ENTRY_RENDER_READY:
+    LD IX,$9B10
+    LD A,($9B05)
+    AND 2
+    ADD A,2
+    LD B,A
+    LD ($9B03),A
+    LD A,90
+    LD ($9B02),A
+    LD A,($9B04)
+    AND 7
+    LD HL,$552D
+    RST $08
+    LD C,A
+ENTRY_RENDER_STREAM:
+    LD L,(IX+0)
+    LD H,(IX+1)
+    PUSH BC
+    PUSH HL
+    LD A,C
+    CALL $53D9
+    POP HL
+    LD DE,$FFE0
+    ADD HL,DE
+    LD A,(IX+4)
+    CALL $53D9
+    POP BC
+    DEC B
+    DJNZ ENTRY_RENDER_STREAM
+    XOR A
+    LD ($9B0E),A
+    JP $4ABB
+    ASSERT $ <= $03F8
+    DEFS $03F8-$,$00
+; Packed measured bearing offsets and emanation families (generated from source).
+ENTRY_WARNING_GLYPH_MAP:
+    DB $30,$30,$30,$30,$A1,$A1,$A1,$A1,$9B,$63,$9B,$63,$CA,$42,$CA,$42
+    DB $44,$44,$44,$44,$95,$9D,$95,$9D,$65,$A3,$65,$A3,$A5,$A2,$A5,$A2
+    DB $C0,$9D,$C0,$9D,$7D,$65,$7D,$65,$A5,$A5,$A5,$A5,$9D,$9D,$9D,$9D
+    DEFS $0428-$,$00
+ENTRY_SECONDARY_WAVE:
+    LD ($9B06),A
+    LD A,C
+    CP 2
+    SBC A,A
+    AND $80
+    JR ENTRY_SECONDARY_WAVE_END
+    DEFS $0433-$,$00
+    DB $14 ; $0433
+    DB $1E,$00,$21,$00,$99 ; $0434
+; Same57 LDI transfers; second shadow range9900-9938, selected buffer+0100.
+    LD A,7
+ENTRY_COPY_SHOTS:
+    LDI
+    LDI
+    LDI
+    LDI
+    LDI
+    LDI
+    LDI
+    LDI
+    DEC A
+    JR NZ,ENTRY_COPY_SHOTS
+    LDI
+    JP $04AB
+    DEFS $0454-$,$00
+ENTRY_ROTATE_ANGLE:
+    LD A,($91AE)
+    AND 1
+    LD C,A ; Cached delay kind:0 regular,1 chance; secondary skips this entry.
+    LD A,($9B07)
+    AND A
+    LD A,(HL)
+    JR Z,ENTRY_ANGLE_FORWARD
+    NEG
+ENTRY_ANGLE_FORWARD:
+    LD B,A
+    LD A,($9B06)
+    ADD A,B
+    RET
+    DEFS $0471-$,$00
+ENTRY_WARNING_COLD:
+    JP $5552
+    DEFS $0474-$,$00
+ENTRY_REVERSE_ROUTE:
+    LD B,(HL)
+    LD A,($9B07)
+    XOR B
+    RET
+    ASSERT $ == $047A
+ENTRY_SECONDARY_FLAGS:
+    LD A,($9477)
+    INC A
+    AND $FC
+    LD E,A
+    LD A,B
+    RRCA
+    RRCA
+    AND 3
+    ADD A,E
+    LD HL,$574E
+    RST $08
+    RET
+    DEFS $048C-$,$00
+ENTRY_WARNING_DELAY:
+    LD A,(HL)
+    DEC C
+    JP M,ENTRY_WARNING_ADD_LEAD
+    JP NZ,$0BEA ; Native secondary wait; no new lead or scaling.
+    LD B,A
+    SRL A
+    SRL A
+    ADD A,B
+ENTRY_WARNING_ADD_LEAD:
+    ADD A,90
+    RET
+    DEFS $04A0-$,$00
+ENTRY_SECONDARY_WAVE_END:
+    LD ($9B07),A
+    CALL ENTRY_COMPOSE_ALIAS
+    JP $5460
+    DEFS $04AB-$,$00
+    DB $2C,$2C,$1C,$1C,$ED,$A0,$ED,$A0,$2C ; $04AB
     DB $2C,$1C,$1C,$ED,$A0,$ED,$A0,$2C,$2C,$1C,$1C,$ED,$A0,$ED,$A0,$2C ; $04B4
     DB $2C,$1C,$1C,$ED,$A0,$ED,$A0,$2C,$2C,$1C,$1C,$ED,$A0,$ED,$A0,$2C ; $04C4
     DB $2C,$1C,$1C,$ED,$A0,$ED,$A0,$2C,$2C,$1C,$1C,$ED,$A0,$ED,$A0,$2C ; $04D4
@@ -141,7 +441,8 @@ NATIVE_STARTUP:
     DB $D0,$0D,$FF,$CD,$07,$02,$C0,$3A,$43,$39,$32,$2C,$94,$3A,$AD,$09 ; $0559
     DB $32,$2B,$94,$32,$FF,$A7,$06,$80,$21,$78,$37,$97,$AE,$23,$10,$FC ; $0569
 ; Original attract check056F: XOR3778..37F7=F0 plus057A=10 returns00.
-; Keep0500..06FF unchanged: round-end sum0DA8 and title-block XOR24CD also cover it.
+; Preserve native round-end sum and title-block XOR. Idle05F4 alone redirects
+; to53A1 (same target-byte XOR);1B81 compensates its affected attract sum.
     DB $C6,$10,$C2,$45,$18,$C9,$21,$A0,$40,$06,$00,$3E,$00,$86,$23,$10 ; $0579
     DB $FC,$C6,$E5,$C2,$76,$48,$11,$98,$33,$21,$44,$84,$0E,$1C,$06,$07 ; $0589
     DB $1A,$77,$CB,$94,$36,$25,$CB,$D4,$2C,$13,$10,$F4,$D5,$11,$19,$00 ; $0599
@@ -149,7 +450,7 @@ NATIVE_STARTUP:
     DB $36,$83,$CB,$94,$36,$20,$CB,$D4,$2C,$10,$F5,$19,$20,$F0,$06,$00 ; $05B9
     DB $21,$60,$00,$AF,$AE,$23,$10,$FC,$D6,$00,$00,$00,$00,$C9,$21,$00 ; $05C9
     DB $A0,$11,$01,$A0,$01,$FF,$07,$36,$00,$ED,$B0,$32,$00,$C0,$C3,$04 ; $05D9
-    DB $4A,$47,$0F,$0F,$0F,$0F,$E6,$0F,$C3,$08,$17,$C3,$F7,$05,$3A,$65 ; $05E9
+    DB $4A,$47,$0F,$0F,$0F,$0F,$E6,$0F,$C3,$08,$17,$C3,$A1,$53,$3A,$65 ; $05E9
     DB $58,$67,$3A,$33,$94,$6F,$7E,$07,$DA,$F4,$05,$4E,$36,$FF,$23,$46 ; $05F9
     DB $36,$FF,$23,$7D,$E6,$3F,$32,$33,$94,$79,$E6,$0F,$21,$20,$06,$D7 ; $0609
     DB $78,$21,$F4,$05,$E5,$EB,$E9,$AF,$1F,$E4,$07,$7B,$24,$1C,$38,$85 ; $0619
@@ -358,7 +659,15 @@ NOVA_CHALLENGE_EXTRA_MOTION:
     LD HL,$5092
     JP $4EDB
     ASSERT $ <= $0BE7
+    DEFS $0BDF-$,$00
+ENTRY_SEPARATE_ORIGINS:
+    LD HL,$9B1A
+    LD A,(HL)
+    XOR 1 ; Adjacent row within the same32-row column; no edge wrap.
+    LD (HL),A
+    RET
     DEFS $0BE7-$,$00
+    ASSERT $ == $0BE7
     JP $080B ; State16: advance to active17 after the banner.
     ASSERT $ == $0BEA
 NOVA_ENTRY_SPACING:
@@ -452,7 +761,7 @@ NOVA_CHANCE_BANNER:
     JP $080B
     ASSERT $ == $0C97
 NOVA_CHALLENGE_SUM_BALANCE:
-    DB $A8 ; Unreachable after JP080B; preserve native sum0BC0..0CBF=31.
+    DB $25 ; Unreachable after JP080B; preserve native sum0BC0..0CBF=31.
     ASSERT $ == $0C98
 NOVA_SCORE_MUSIC_FIRST_HALF:
     JP NOVA_SCORE_MUSIC_WAIT
@@ -602,8 +911,9 @@ NOVA_AWARD_ONES:
     DB $83,$83,$83,$83,$83,$83,$83,$83,$83,$83,$83,$83,$83,$83,$83,$83 ; $1103
     DB $83,$83,$9E,$4E,$5E,$4C,$5E,$4A,$5E,$48,$5E,$46,$DE,$48,$DE,$4A ; $1113
     DB $DE,$4C,$DE,$4E,$DE,$54,$5E,$52,$5E,$50,$5E,$46,$5E,$50,$DE,$52 ; $1123
-    DB $DE,$54,$DE,$08,$30,$80,$01,$30,$80,$0F,$30,$80,$1D,$30,$80,$2B ; $1133
-    DB $50,$00,$08,$50,$00,$16,$50,$00,$24,$50,$00,$32,$3A,$2E,$94,$0F ; $1143
+    DB $DE,$54,$DE ; $1133
+    INCLUDE "../warnings/publish.asm"
+    DB $3A,$2E,$94,$0F ; $114F
     DB $0F,$0F,$21,$03,$94,$CB,$16,$7E,$E6,$07,$FE,$01,$C0,$CD,$72,$5C ; $1153
     DB $0E,$01,$C3,$F6,$11,$74,$F0,$48,$72,$7C,$F1,$48,$72,$84,$F4,$48 ; $1163
     DB $72,$8C,$00,$00,$72,$74,$F2,$48,$82,$7C,$F3,$48,$82,$84,$F5,$48 ; $1173
@@ -791,7 +1101,9 @@ PLACE_PLAYER_SPRITE_PIECES:
     DB $FD,$36,$07,$00,$FD,$36,$0B,$00,$FD,$36,$0F,$00,$32,$00,$93,$32 ; $1B55
     DB $10,$93,$32,$20,$93,$21,$00,$99,$11,$01,$99,$01,$38,$00,$36,$00 ; $1B65
 ; Native check1B77 sums0560..065F. Original sum9E plus operand1B81=62 returns00.
-    DB $ED,$B0,$21,$60,$05,$AF,$47,$86,$23,$10,$FC,$C6,$62,$C2,$00,$00 ; $1B75
+    DB $ED,$B0,$21,$60,$05,$AF,$47,$86,$23,$10,$FC,$C6 ; $1B75
+    DB $6A ; Native attract checksum compensation for foreground hook.
+    DB $C2,$00,$00 ; $1B82
     DB $C9,$DD,$21,$00,$90,$FD,$21,$00,$98,$21,$00,$80,$DD,$56,$02,$1E ; $1B85
     DB $00,$A7,$ED,$52,$CD,$C3,$1B,$DD,$74,$06,$DD,$75,$07,$21,$00,$80 ; $1B95
     DB $DD,$56,$03,$1E,$00,$A7,$ED,$52,$CD,$C3,$1B,$DD,$74,$08,$DD,$75 ; $1BA5

@@ -294,7 +294,9 @@ ENEMY_BEHAVIOR_POINTERS:
     DB $90,$3C,$20,$47,$DD,$7E,$07,$A7,$CC,$EF,$26,$DD,$35,$07,$CD,$16 ; $26D1
     DB $4F,$CD,$B3,$2B,$3A,$AE,$91,$A7,$CA,$81,$2D,$C3,$71,$31 ; $26E1
 
-; +05&7F indexes pointer table577E;2*+06 reads angle/value pair. Selectorbit7 mirrors angle. FF/FE are state transitions.
+; +05&7F indexes577E;2*+06 reads(heading,duration). Bit7 maps heading
+; to128-heading: negate angular increment, preserve radial increment. A whole
+; reflected route also negates the initial angle; rotation only adds an angle.
 READ_ENEMY_ROUTE_STEP:
     LD A,(IX+0x5) ; $26EF | DD7E05
     LD C,A ; $26F2 | 4F

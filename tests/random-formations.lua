@@ -1,0 +1,142 @@
+-- Declared mapped-RAM fixtures executing source-built physical Z80 code.
+local machine=manager.machine
+local cpu=machine.devices[":maincpu"];local mem=cpu.spaces["program"]
+local cfg=dofile(assert(os.getenv("GYRUSS_RANDOM_FORMATIONS_CONFIG")))
+local cases=cfg.cases;local current=nil;local index=0;local returned=false
+local errors={};local checks=0;local rotations={};local reversals={};local taps={}
+local predicted_arrows={}
+local function fail(s)if #errors<12 then errors[#errors+1]=string.format("case%d/%s: %s",index,current.kind,s)end end
+local function tap(a,n,fn)taps[#taps+1]=mem:install_read_tap(a,a,n,function()
+ local p=cpu.state["PC"].value;if p==a or p==a+1 then fn()end
+end)end
+tap(0x9e00,"random-formation-return",function()returned=true end)
+tap(0x05f7,"random-forecast-idle",function()if current and current.phase=="forecast"then returned=true end end)
+tap(0x54f8,"random-outgoing-arrow",function()
+ local route=mem:read_u8(0x9b29);local offset=mem:read_u8(0x9b04)&0xf8
+ if offset>=128 then offset=offset-256 end
+ if(route&128)~=0 then offset=-offset end
+ local bearing=math.floor((mem:read_u8(0x9b0b)+offset+8)%256/16)
+ predicted_arrows[#predicted_arrows+1]=cfg.arrow_codes[bearing+(offset<0 and 16 or 0)+1]
+end)
+local function call(a)
+ mem:write_u16(0x9df0,0x9e00);cpu.state["SP"].value=0x9df0;cpu.state["PC"].value=a;returned=false
+end
+local function transformed(a,r,c,rotation,reverse)
+ local phase=c.stage%4
+ if phase==1 then a=128-a;r=r~128 elseif phase==2 then a=-a;r=r~128 end
+ if reverse~=0 then a=-a;r=r~128 end
+ return(a+rotation+c.side*128)%256,r
+end
+local function setup(c)
+ current=c;c.phase="init";predicted_arrows={}
+ mem:write_u8(0xc180,0)
+ for a=0x9000,0x9b3f do mem:write_u8(a,0)end
+ for a=0x8000,0x83ff do mem:write_u8(a,((a*13+index)%16))end
+ for a=0x8400,0x87ff do mem:write_u8(a,(a*7+index)%192)end
+ for a=0x9500,0x953f do mem:write_u8(a,255)end
+ mem:write_u8(0x9e00,0xc3);mem:write_u16(0x9e01,0x9e00)
+ if c.kind=="init"then
+  mem:write_u8(0x9669,1);mem:write_u8(0x9000,255);mem:write_u8(0x9601,36);mem:write_u8(0x9605,36)
+  mem:write_u8(0x960b,c.stage);mem:write_u8(0x960d,c.batch);mem:write_u8(0x9407,c.side)
+  mem:write_u8(0x91ae,c.bonus and 51 or 0);mem:write_u8(0x942b,3);mem:write_u8(0x942c,c.bonus and 17 or 7)
+  mem:write_u8(0x9400,(index*19)%256)
+  call(0x3530)
+ elseif c.kind=="transform"then
+  mem:write_u8(0x960b,c.stage);mem:write_u8(0x9407,c.side);mem:write_u8(0x9478,c.secondary and 1 or 0)
+  mem:write_u8(0x9b00,c.secondary and 0 or c.rotation);mem:write_u8(0x9b01,c.secondary and 0 or c.reverse)
+  mem:write_u8(0x9c80,c.angle);mem:write_u8(0x9c81,c.route);mem:write_u8(0x9c82,17)
+  cpu.state["HL"].value=0x9c80;cpu.state["IX"].value=0x9010;cpu.state["IY"].value=0x9810
+  for i,v in ipairs({0xe5,0xd5,0xcd,0xf4,0x02,0xd1,0xe1,0xc3,c.secondary and 0xf5 or 0x81,c.secondary and 0x53 or 0x35})do mem:write_u8(0x9c40+i-1,v)end
+  call(0x9c40)
+ else
+  -- Compare every byte of the native copy, both buffer parities and arbitraryBC.
+  for a=0x9800,0x995f do mem:write_u8(a,(a*13+index*7)%256)end
+  for a=0xa000,0xa3ff do mem:write_u8(a,0xa5)end
+  mem:write_u8(0xa700,c.side);cpu.state["BC"].value=0x1234;call(0x244)
+ end
+end
+local function finish(c)
+ if not returned then
+  if c.phase=="forecast"or c.phase=="warning"then c.forecast_frames=(c.forecast_frames or 0)+1;if c.forecast_frames<8 then return false end end
+  fail("fixture failed to return");return
+ end
+ if c.kind=="copy"then
+  local base=0xa000+c.side*512
+  for i=0,1023 do
+   local expected=0xa5;local offset=base-0xa000
+   if i>=offset and i<offset+240 then expected=mem:read_u8(0x9800+i-offset)
+   elseif i>=offset+256 and i<offset+313 then expected=mem:read_u8(0x9900+i-offset-256)
+   elseif i>=offset+315 and i<offset+344 and(i-offset-315)%4<2 then expected=mem:read_u8(0x993b+i-offset-315)end
+   if mem:read_u8(0xa000+i)~=expected then fail(string.format("copy destination%04X",0xa000+i));break end
+  end
+  if cpu.state["BC"].value~=(0x1234-312)%65536 or cpu.state["HL"].value~=0x9958 then fail("copy registers")end
+ elseif c.kind=="transform"then
+  local a,r=transformed(c.angle,c.route,c,c.secondary and 0 or c.rotation,c.secondary and 0 or c.reverse)
+  if mem:read_u8(0x9813)~=a or mem:read_u8(0x9015)~=r then fail("full-angle transform")end
+  if mem:read_u8(0x9018)~=(c.secondary and 17 or 17+cfg.warning_frames)then fail("secondary entry delay")end
+ else
+  if c.phase=="init"then
+   c.rotation=mem:read_u8(0x9b00);c.reverse=mem:read_u8(0x9b01)
+   rotations[c.rotation]=true;reversals[c.reverse]=true
+   for i,r in ipairs(c.records)do
+    local a,route=transformed(r[1],r[2],c,c.rotation,c.reverse)
+    local ptr=0x9010+(i-1)*16;local shadow=0x9810+(i-1)*8
+    if mem:read_u8(shadow+3)~=a or mem:read_u8(ptr+5)~=route then fail("group spacing/angle/direction")end
+    if mem:read_u8(ptr+8)~=r[3]+(c.bonus and math.floor(r[3]/4)or 0)+cfg.warning_frames then fail("launch order/lead time")end
+   end
+   c.phase="forecast";call(0x53a1);return false
+  elseif c.phase=="forecast"then
+   if mem:read_u8(0x9b0e)~=3 then fail("foreground prediction did not publish")end
+   mem:write_u8(0x9400,0)
+   c.phase="published";call(0x1136);return false
+  elseif c.phase=="published"then
+   c.cells={};local n=mem:read_u8(0x9b03)
+   if n~=(c.paired and 4 or 2)then fail("entry stream count")end
+   local seen={};local final_codes={};local starts=c.paired and {1,math.floor((#c.records+1)/2)+1}or {1}
+   for stream,i in ipairs(starts)do
+    local a,route=transformed(c.records[i][1],c.records[i][2],c,c.rotation,c.reverse)
+    local address=mem:read_u16(0x9b10+(stream-1)*10)
+    local arrow=predicted_arrows[stream]
+    for j,expected in ipairs({{address,c.glyph_code},{address-32,arrow}})do
+     local slot=0x9b10+((stream-1)*2+j-1)*5;local addr=mem:read_u16(slot)
+     if addr~=expected[1]or mem:read_u8(slot+4)~=expected[2]then fail("preview/actual entrance agreement")end
+     if seen[addr]then fail("paired arrows overlap")end
+     seen[addr]=true
+     final_codes[addr]=expected[2]
+     c.cells[#c.cells+1]={addr=addr,old=mem:read_u8(slot+2),color=mem:read_u8(slot+3)}
+    end
+   end
+   for addr,code in pairs(final_codes)do
+    if mem:read_u8(addr)~=code or mem:read_u8(addr-1024)~=0x21 then fail("warning artwork/background priority")end
+   end
+   c.phase="warning";c.ticks=0
+   if c.cancel then mem:write_u8(0x9000,240)end
+   if c.overwrite then
+    local slot=c.cells[1];mem:write_u8(slot.addr,0x55);mem:write_u8(slot.addr-1024,0x06)
+   end
+   -- Execute every physical timer tick in a declared RAM call batch. Holding
+   -- the CPU in a return loop for90 separate video frames adds no coverage.
+   local ticks=c.cancel and 1 or cfg.warning_frames
+   for i,v in ipairs({0x06,ticks,0xc5,0xcd,0x80,0x02,0xc1,0x10,0xf9,0xc9})do mem:write_u8(0x9c60+i-1,v)end
+   call(0x9c60);return false
+  end
+  if mem:read_u8(0x9b03)~=0 then fail("warning ownership not released")end
+  for i,slot in ipairs(c.cells)do
+   local code,color=slot.old,slot.color
+   if c.overwrite and i==1 then code,color=0x55,6 end
+   if mem:read_u8(slot.addr)~=code or mem:read_u8(slot.addr-1024)~=color then fail("background restoration/native overwrite")end
+  end
+ end
+ checks=checks+1
+end
+emu.register_frame_done(function()
+ assert(taps)
+ if current and finish(current)==false then return end
+ if #errors>0 or index==#cases then
+  local nr,nv=0,0;for _ in pairs(rotations)do nr=nr+1 end;for _ in pairs(reversals)do nv=nv+1 end
+  local f=assert(io.open("result.json","w"));f:write(string.format('{"passed":%s,"checks":%d,"rotation_values":%d,"reversal_values":%d,"errors":[',tostring(#errors==0),checks,nr,nv))
+  for i,e in ipairs(errors)do if i>1 then f:write(',')end;f:write(string.format('%q',e))end
+  f:write(']}');f:close();machine:exit();return
+ end
+ index=index+1;setup(cases[index])
+end)

@@ -200,3 +200,33 @@ player's current stage. The next regular stage restores them. Death-free stages
 still guarantee a group, including rapid clears. The first two actual appearances
 of the new life keep their original placement/power-up behavior. See
 [implementation and tests](docs/ORBS_AFTER_DEATH.md).
+
+## Random formation entrances and advance warnings
+
+Each incoming group on regular and chance stages chooses a random starting
+angle around its own circle and either direction of angular travel. Center
+arrivals stay center arrivals; outside arrivals stay outside arrivals. The
+whole group shares its transform, preserving paired entrances, fans, relative
+spacing, launch order and radial speed. Regular waves still use their normal,
+left/right or top/bottom base transform before this additional randomization.
+
+A small amber formation miniature and an outgoing direction arrow
+mark the actual entrance for about one second. Outer warnings follow the
+off-screen route to its first visible source, rather than marking its later
+orbit. Curved arrows show the initial fan-out and first turn; the head has16 possible
+bearings, calibrated separately for each formation. Their heads point along the early path from that source,
+rather than indicating rotation around the whole screen. Paired streams get
+separate arrows; nearly coincident sources use two rows so neither is hidden.
+Cues sit behind gameplay sprites and restore the
+background as enemies enter. There is a common
+90-frame lead before each group's existing launch schedule. Chance formations
+retain their faster movement,125% intra-group launch waits and no enemy fire.
+Scores, enemy counts and bullet limits remain unchanged. See
+[implementation, hardware allocations and tests](docs/RANDOM_FORMATION_ENTRANCES.md).
+
+Center-entry warnings mark the actual outward24px path crossing, rather than
+the8px spawn or a fixed center badge. Each stream passes through its marker.
+Warning lifetime and common launch lead are90 frames (about1.5 seconds).
+
+Each warning is deterministic once its formation, rotation and direction are
+selected. Compute it once from the same native path and hold the cue fixed.
