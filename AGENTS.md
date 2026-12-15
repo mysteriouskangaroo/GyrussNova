@@ -17,7 +17,7 @@ The intended variation adds more varied enemy movements and formations, a
 couple of new enemy types, more asteroids to navigate around, and more
 aggressive enemies. These are future design goals, not permission to choose
 unrequested rule details now. Except for the explicitly requested progressive
-regular-formation clear bonus below, preserve scoring, score tables, award amounts,
+regular-formation clear bonus and spread-orb awards below, preserve scoring, score tables, award amounts,
 bonus-life thresholds and existing score accounting. Preserve original sound.
 Prioritize analysis of sprite definitions, enemy route/formation data and
 dispatch, asteroid spawning, player bullets/fire control, enemy attack/fire
@@ -256,10 +256,33 @@ Use existing9060/9838 only for the fourth orb; never expand the actor/sprite
 pools. Wait for all required records to be free before sound/allocation.
 32D2 reserves four slots by limiting pending ordinary attacks to five. Keep
 exact population3/4, one power-up identity1, native awards and chip capacities.
-2B03 clamps the orb award index to the third hit before adding normalized
+2B04 clamps the opening orb award index to the third hit before adding normalized
 930E*2; never read beyond native table2B22..2B2B. Preserve first3 awards and
 all five table pairs.22C9 and4AD2 establish the0/1 flag invariant. Run
-tools/test_orb_score_chain.py for all256 counter values/powers/orientations.
+tools/test_orb_score_chain.py for all256 spread-group counters/powers/players/orientations.
+
+Spread-out orb groups now award1500/2000/2500, and3000 for the fourth kill.
+Each group restarts at1500; destruction order chooses the value, including
+the power-up orb, whose pickup behavior stays native.900F>=3 identifies both
+random-three and random-four after allocation. Preserve original first-two
+group packets/glyphs and all five pairs2B22..2B2B; their bounded handler is now
+2B04. Power-up opening awards remain native500 via2AF1.2AEB shares its popup
+tail after removing a dead3C store immediately overwritten by native2B2C's20.
+Spread awards use2ACA's existing500-point packets without advancing961E/935D.
+
+Both0410 forecast and3551 release must call51D2's folded row selector before
+reading5152. All regular phases now select rows23/3/7/11/15/19, chance rows
+stay2/6/10/14/18/22. This retires duplicate rows4/5/8/9/16/17 (48 bytes) for
+the scoring helpers. Preserve the secondary515A/516A/518A/51B2/51CA tables
+and vector selectors. Guard every catalog pointer and exercise all24 stages,
+both sides and all256 secondary cases. Omitting the forecast hook fed opcode
+bytes to the predictor and produced invalid9Bxx warning addresses; never
+retire only one consumer's table rows. The changed3551 operand is covered by
+34A3..35A2's native XOR: unreachable34FE balances it toED, preserving46D4.
+Run spread-orb score fixtures, simultaneous native hit/NMI integration, native
+power-up/last-enemy award checks, spinner/death gameplay, both48-type tours
+and the gold-bar READY regression before deployment. Keep exact packaged and
+installed payload equivalence. No graphics, sound, pools or RAM are added.
 
 Preserve native XOR34A3..35A2=ED at46D4 and its reset branch, borrowed player-shot
 count3504=03, and state427A's sum4683..4782 + operand4288 =00. The padding34FE

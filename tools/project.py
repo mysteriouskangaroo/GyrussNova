@@ -291,11 +291,25 @@ def structural(chips, manifest):
             raise ValueError("Spinner life reset must preserve native power-up clear")
         if main[0x3500:0x3509] != bytes.fromhex("3a05968103320596c9") or main[0x32d2:0x32d7] != bytes.fromhex('0605c3e232'):
             raise ValueError("Native spinner population increment/player-shot constant changed")
-        if main[0x2b03:0x2b22] != bytes.fromhex('218e927e34fe0338023e02473a0e9387808721222bcffd7701235e1604180a'):
+        if main[0x2b04:0x2b22] != bytes.fromhex('218e927e34fe0338023e02210e9386868721222bcffd7701235e1604180a'):
             raise ValueError('Four-orb awards must clamp to native hit3 before the unchanged five-row table')
         if main[0x22c9:0x22d2] != bytes.fromhex('af32f0923c320e93c9'):
             raise ValueError('Orb award index requires the native normalized0/1 power-up setter')
         checks.append("Spinner progression: original3/original3/random3/random4; existing9060..9090 reserved; five ordinary pending attack slots; reset900F/930E on death; borrowed3504=03 retained")
+    orb_spread=manifest.get('features',{}).get('spread_orb_awards_v1')
+    if orb_spread is not None:
+        if orb_spread != {'opening_groups_unchanged':2,'minimum':1500,'step':500,'maximum':3000,
+                          'power_independent':True,'counter_address':0x928e,
+                          'retired_pointer_rows':[4,5,8,9,16,17]}:
+            raise ValueError('Unreviewed spread-orb award allocation')
+        for address,expected in ((0x0410,'cdd251'),(0x2a61,'caf12a'),(0x2a66,'ca9251'),(0x3551,'cdd251'),
+             (0x2aeb,'1e0b3e2b180c3a0f90fe03d29a511e063e2afd770116041828'),
+             (0x51d2,'3a0b964fe603fe03792802e6fcc3424f'),
+             (0x5172,'fe0438023e033cc3ca2a000000000000'),
+             (0x5192,'3a0f90fe03da042b218e927e34c37251')):
+            if main[address:address+len(bytes.fromhex(expected))]!=bytes.fromhex(expected):
+                raise ValueError(f'Spread-orb award/formation-row guard changed at{address:04X}')
+        checks.append('Spread orbs:1500/2000/2500/3000 per-group kill order, both powers; native opening awards; six redundant formation pointer rows retired, all live pointers preserved')
     guaranteed = manifest.get("features", {}).get("guaranteed_spinner_spawn_v1")
     if guaranteed is not None:
         if guaranteed != {"regular_waves_only": True, "maximum_existing_population": 17,
@@ -352,10 +366,12 @@ def structural(chips, manifest):
             raise ValueError("Caption colors must use raw stage phases0/1/2 within three native rows")
         if main[0x089a:0x08b3] != bytes.fromhex("3a0b96a7cab65d00e603f7bc5dc25dc85db65d3a0b96c3a108"):
             raise ValueError("Wave music must use raw phases, with intro25 only on fresh Neptune entry")
-        for address in (0x0b7a,0x2abd,0x3179,0x3551,0x38c9,0x38d6,0x4b68,0x4d27):
+        for address in (0x0b7a,0x2abd,0x3179,0x38c9,0x38d6,0x4b68,0x4d27):
             if main[address:address+3] != bytes.fromhex("cd3f4f"):
                 raise ValueError(f"Unadapted original cycle reader at{address:04X}")
-        for stage in range(24):
+        if not orb_spread and main[0x3551:0x3554]!=bytes.fromhex('cd3f4f'):
+            raise ValueError('Unadapted native formation row selector')
+        for stage in ([] if orb_spread else range(24)):
             if stage%4==2:continue
             base=0 if stage in (23,0,1)else ((stage+1)//4)*4-1
             if main[0x5152+stage*8:0x515a+stage*8] != main[0x5152+base*8:0x515a+base*8]:
@@ -376,7 +392,7 @@ def structural(chips, manifest):
                 raise ValueError(f"Entrance hook changed at{address:04X}")
         if main[0x35a8:0x35b3] != bytes.fromhex("d9dd7e0987c6606f26377e"):
             raise ValueError("Native coordinate lookup page-bound assumption changed")
-        for row in range(24):
+        for row in ([2,3,6,7,10,11,14,15,18,19,22,23] if orb_spread else range(24)):
             counts=[main[int.from_bytes(main[0x5152+row*8+i*2:0x5154+row*8+i*2],'little')] for i in range(4)]
             if any(n>10 for n in counts) or sum(counts)!=(40 if row%4==2 else 36):
                 raise ValueError("Native IDs/ten-slot formation capacity exceeded")
@@ -432,7 +448,7 @@ def structural(chips, manifest):
             if transform(records,rotation=f['storage_rotation'],reverse=f['storage_reverse'])!=[tuple(r)for r in f['records']]:
                 raise ValueError(f"Formation storage alias changed geometry: {f['id']}")
             row=((f['id']%24//4)*4+(2 if f['chance']else 23))%24
-            for phase in ([row]if f['chance']else [row,(row+1)%24,(row+2)%24]):
+            for phase in ([row]if f['chance'] or orb_spread else [row,(row+1)%24,(row+2)%24]):
                 slot=0x5152+phase*8+(f['batch']-1)*2
                 if int.from_bytes(main[slot:slot+2],'little')!=p:
                     raise ValueError('Formation pointer does not reference its proved storage alias')

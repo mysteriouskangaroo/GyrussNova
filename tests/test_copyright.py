@@ -80,7 +80,10 @@ class CopyrightTests(unittest.TestCase):
         allowed.update(range(0x2305,0x232a))
         allowed.update(range(0x3257,0x3263))
         allowed.add(0x32d3) # Pending groups reserve four existing actor slots.
-        allowed.update(range(0x2b03,0x2b22)) # Fourth orb repeats native third-hit award; table stays exact.
+        allowed.update(range(0x2b03,0x2b22)) # Bounded native opening awards; table stays exact.
+        allowed.update(range(0x2aeb,0x2b22))
+        allowed.update((0x2a62,0x2a63))
+        allowed.update((0x2a67,0x2a68)) # Spread-orb selector; original opening handler/table preserved.
         # Combat challenge: compact bonus states, conditional initializer hook,
         # and relocation of the borrowed sound35 constant. Shared route/score
         # tables and regular stage handlers remain byte-for-byte guarded.

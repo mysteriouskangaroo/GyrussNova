@@ -288,3 +288,41 @@ all vector values while recovering NMI margin: the earlier stock-bonus
 candidate exceeded16500.0165us in dense regular-stage combat. Keep the
 negative source-built package, all-preset arithmetic fixtures, and both live
 tours when reviewing subsequent timing changes.
+
+## Spread-out orb awards
+
+After3481 increments900F, values1/2 identify the original groups and3 identifies
+both the random-three group and all later random-four groups.928E is cleared
+by allocation and increments per destroyed orb.2A4B now dispatches ordinary
+orb kind2C through5192; power-up kind28 enters2AF1. Both routes use the same
+spread counter when900F>=3.5172 clamps the old count to0..3, adds1 and enters
+2ACA: glyphs2C/2D/2E/2F and3/4/5/6 native500-point packets yield the requested
+1500/2000/2500/3000. Neither961E nor935D advances. Native popup state20,
+orientation48/88, lifetime, score commits and power-up collision setter22C9
+are preserved.
+
+The native opening-orb handler moved from2B03 to2B04. Two ADD(HL) operations
+withHL930E replace its old B-based count+2*power computation; the normalized
+flag, clamp and all five2B22..2B2B table pairs stay exact.2AEB's last-enemy
+award and the opening power-up award share a tail. The removed state3C write
+was immediately overwritten by2B2C's unconditional20 with no intervening call
+or shared-memory consumer. Both native awards retain their packets/glyphs.
+
+51D2 folds regular phases onto identical first-wave pointer rows23/3/7/11/15/19;
+chance rows2/6/10/14/18/22 stay unchanged. Both0410 (preview) and3551 (release)
+call it, preserving B's batch index. C is scratch before actor transforms.
+Unselected duplicate rows4/5/8/9/16/17 supply exactly48 bytes for the helper
+and the two orb selectors. Secondary515A/516A/518A/51B2/51CA references remain
+data and retain their original vector rows. All48 catalog pointers and256
+secondary cases are checked.3551 lies in34A3..35A2, so unreachable34FE now
+balances its operand change to the native XOR ED. All integrity loops and
+failure branches remain intact; the full-program compensation is rebuilt.
+
+The scoring fixture verifies2224 calls and12528 actual native BCD commits,
+including all256 spread ordinals, both players/orientations/power states and
+power-up orb kinds. Separate edge calls preserve the native last-enemy award.
+Declared live fixtures seed a later group, hold ship hits until the group is
+scored and set its departed actors to nativeF0 together after9601 clears.
+They enqueue6000/9000 with actual popup checks and complete-NMI timing; they
+do not patch score, ROM, PC or clocks. Ordinary spinner play, canonical control,
+both48-type tours and READY cleanup provide independent regression coverage.

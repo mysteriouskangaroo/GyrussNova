@@ -10,15 +10,22 @@
 The four positions are a, a+64, a+128 and a+192 in the game's256-unit circle.
 All four share the same radial approach and rotation, so the spacing remains
 exact throughout entrance and circling. Their individual spinning graphics,
-departure route, lifetime, sound and existing score values remain native.
+departure route, lifetime and sound remain native. Scoring follows the table below.
 Separation does not constrain their later departure paths.
 
-The fourth orb repeats the third orb's existing award for the current power-up
-state. The original table has five rows, covering three unpowered and three
-powered awards with an overlap. Its old fourth-powered lookup ran past the
-table into code.2B03 now clamps the hit index to2 before adding930E*2. The
-first three awards, table bytes, native hit counter and score-command queue
-remain exact.930E is0/1:22C9's native setter stores1, death/init clear0.
+| Group | Points in destruction order | Complete-group total |
+| --- | --- | --- |
+| First and second | Original awards | Original |
+| Three spread-out orbs | 1,500 / 2,000 / 2,500 | 6,000 |
+| Four spread-out orbs | 1,500 / 2,000 / 2,500 / 3,000 | 9,000 |
+
+Each spread-out group starts at1,500 regardless of power-up status. The
+power-up orb joins this sequence and retains its native pickup behavior.
+This is independent of the progressive formation-clear bonus.928E resets at
+allocation and counts destroyed orbs;900F>=3 selects spread-group awards
+after allocation. The original opening groups retain the five native table
+pairs2B22..2B2B and their score packets, with the bounded handler now at2B04.
+22C9's power-up setter and life resets remain exact.
 
 Death clears both the per-life progression and power-up state. No group
 reappears on the same stage after death; the next regular stage starts again
@@ -77,7 +84,18 @@ The now-unused autonomous-vector trampoline4AD2..4AD9 had no remaining
 references after4ECB's direct selector optimization. Its already-owned bytes
 now hold the seven-byte life-reset helper;0911 calls4AD2. The draw loop ends
 at4AD2, and both its per-frame work and the direct4ECB selector remain exact.
-No additional ROM, RAM, graphics code, sprite record or chip is allocated.
+No additional ROM capacity, RAM, graphics code, sprite record or chip is allocated.
+
+The spread award helpers reuse48 bytes from six redundant pointer rows of
+5152.51D2 folds the regular phases onto their identical first-wave row, and
+both the0410 preview and3551 release use it. Chance and secondary selections
+retain their original pointers, geometry and waits. The retired rows are
+4/5/8/9/16/17; primary regular rows23/3/7/11/15/19 and chance rows2/6/10/14/18/22
+remain data.5192 selects native opening or spread scoring;5172 clamps the
+spread ordinal and uses existing1500..3000 glyphs and500-point queue packets.
+2AF1 sends spread power-up orbs through the same counter, while preserving
+the opening power-up award.2AEB's redundant3C actor-state write was removed:
+the following2B2C unconditionally writes20 before using that state.
 
 ## Integrity and verification
 

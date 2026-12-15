@@ -394,8 +394,8 @@ READ_ENEMY_ROUTE_STEP:
     DB $7E,$04,$DD,$77,$0B,$C9,$DD,$7E,$00,$FE,$F0,$CA,$4A,$2B,$FE,$01 ; $2A25
     DB $CA,$4B,$2A,$3D,$DD,$77,$00,$FD,$7E,$02,$FE,$48,$C8,$FE,$88,$C8 ; $2A35
     DB $CD,$1B,$31,$C3,$41,$2B,$FD,$7E,$02,$FE,$48,$28,$1D,$FE,$88,$28 ; $2A45
-    DB $19,$3A,$01,$96,$A7,$20,$22,$DD,$7E,$09,$FE,$28,$CA,$F9,$2A,$FE ; $2A55
-    DB $2C,$CA,$03,$2B,$3A,$05,$96,$3D,$28,$7C,$AF,$DD,$77,$00,$FD,$77 ; $2A65
+    DB $19,$3A,$01,$96,$A7,$20,$22,$DD,$7E,$09,$FE,$28,$CA,$F1,$2A,$FE ; $2A55
+    DB $2C,$CA,$92,$51,$3A,$05,$96,$3D,$28,$7C,$AF,$DD,$77,$00,$FD,$77 ; $2A65 | Orb award selector; native first-two handler stays2B03.
     DB $00,$FD,$77,$04,$21,$05,$96,$35,$C9,$21,$FE,$91,$35,$20,$EB,$CD ; $2A75
     DB $FE,$55,$3A,$AE,$91,$A7,$20,$30 ; $2A85
     INCLUDE "../scoring/formation-bonus.asm"
@@ -403,33 +403,8 @@ READ_ENEMY_ROUTE_STEP:
     DB $EE,$6D,$FA,$37,$83,$39,$B1,$9E ; $2AB5
     INCLUDE "../scoring/formation-queue.asm"
     DB $B4,$85,$01,$83,$37,$EE ; $2ADF
-    DB $39,$F5,$6D,$47,$83,$9E,$FD,$36,$01,$2B,$DD,$36,$00,$3C,$11,$0B ; $2AE5
-    DB $04,$C3,$2C,$2B,$FD,$36,$01,$2A,$11,$06,$04,$C3,$2C,$2B ; $2AF5
-    ASSERT $ == $2B03
-; Native orb award chain has three hits per power state. Keep the hit counter
-; and first3 awards exact; fourth+ repeats hit3 instead of indexing code2B2C.
-;930E is normalized0/1:22C9 sets1, death0910/4AD2 and bulk init clear0.
-NOVA_ORB_AWARD:
-    LD HL,$928E
-    LD A,(HL)
-    INC (HL)
-    CP 3
-    JR C,NOVA_ORB_AWARD_INDEX
-    LD A,2
-NOVA_ORB_AWARD_INDEX:
-    LD B,A
-    LD A,($930E)
-    ADD A,A
-    ADD A,B
-    ADD A,A
-    LD HL,$2B22
-    RST $08
-    LD (IY+1),A
-    INC HL
-    LD E,(HL)
-    LD D,4
-    JR $2B2C
-    ASSERT $ == $2B22
+    DB $39,$F5,$6D,$47,$83,$9E ; $2AE5
+    INCLUDE "../scoring/native-orb-awards.asm"
     DB $2B,$0A,$2C ; $2B22 | Unchanged native glyph/award table.
     DB $0B,$2B,$0A,$2C,$0B,$2D,$0D,$DD,$36,$00,$20,$FF,$3A,$07,$94,$A7 ; $2B25
     DB $20,$05,$FD,$36,$02,$48,$C9,$FD,$36,$02,$88,$C9,$3A,$00,$94,$E6 ; $2B35
@@ -889,7 +864,7 @@ SPINNER_NEXT:
     ASSERT $ <= $34FE
     DEFS $34FE-$,$00
 SPINNER_XOR_BALANCE:
-    DB $5A ; Unreachable padding; preserve native XOR34A3-35A2=ED.
+    DB $A9 ; Unreachable padding; preserve native XOR34A3-35A2=ED after3551 row folding.
     DEFS $3500-$,$00
     LD A,($9605)
     ADD A,C ; C is the actual initialized group size,3 or4.
@@ -904,7 +879,7 @@ SPINNER_XOR_BALANCE:
     DB $C3,$0B,$08,$21,$2E,$90,$7E,$A7,$C2,$CA,$35,$35,$DD,$21,$10,$90 ; $352D
     DB $FD,$21,$10,$98,$21,$0D,$96,$7E,$47,$FE,$04,$D2,$DF,$35,$FE,$03 ; $353D
     DB $CC,$F3,$37,$34 ; $354D
-    CALL $4F3F ; Native stage index=(960B-1) mod24, preserving original tables/text.
+    CALL $51D2 ; Fold regular waves onto their identical first-wave pointer row.
     DB $E6,$1F,$87,$87,$80,$21,$52,$51,$D7 ; $3554
     DB $EB ; $355D
     CALL $0320 ; Reuse the queued entrance; fallback prepares without holding native release.

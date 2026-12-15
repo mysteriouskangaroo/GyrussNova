@@ -170,6 +170,11 @@ The later Nova implementation and its separate measured tests are recorded in
 
 ## Nova spinning-ball placement
 
+Spread-out groups score in destruction order:1,500,2,000,2,500 points for
+three orbs, plus3,000 for the fourth in four-orb groups. Every group restarts
+at1,500. These awards apply to the power-up orb too, without changing its
+pickup effect. The first two original groups retain their existing awards.
+
 Every death-free regular combat wave includes an orb group, even after clearing
 all ordinary enemies or leaving only one or two. A lost life suppresses further
 groups on the same stage; they return on the next regular stage. Eligible waves

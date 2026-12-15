@@ -284,6 +284,15 @@
       "additional_cells": 0,
       "graphics_chip": "gyrussk.4"
     },
+    "spread_orb_awards_v1": {
+      "opening_groups_unchanged": 2,
+      "minimum": 1500,
+      "step": 500,
+      "maximum": 3000,
+      "power_independent": true,
+      "counter_address": 37518,
+      "retired_pointer_rows": [4, 5, 8, 9, 16, 17]
+    },
     "progressive_formation_bonus_v1": {
       "minimum": 1000,
       "step": 500,

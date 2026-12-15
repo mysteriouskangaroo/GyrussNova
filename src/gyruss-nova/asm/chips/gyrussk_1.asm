@@ -352,7 +352,7 @@ ENTRY_WARNING_GLYPH_MAP:
     DB $C0,$9D,$8D,$5D,$A5,$A5,$9D,$9D
     ASSERT $ == $0410
 ENTRY_QUEUE_POINTER:
-    CALL $4F3F
+    CALL $51D2 ; Forecast and actual release select the same folded pointer row.
     AND $1F
     ADD A,A
     ADD A,A

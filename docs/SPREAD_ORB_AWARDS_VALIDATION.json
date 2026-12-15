@@ -1,0 +1,52 @@
+{
+  "passed": true,
+  "status": "validated and deployed",
+  "source_sha256": "c816469044da59a4723d759a3dc1c913b6d316d8216f5c4060bd77ce642889a0",
+  "tested_archive_sha256": "531ea5c8c1d563e413be18c9c15a0634dd5e3e1db193a513a7c5813bd9c201da",
+  "tools_sha256": "01a5d3d5cd34c451c8aa73b7ac43bfae4896742eb1e7e18b23b2ea3e205d0e7c",
+  "reports_sha256": {
+    "structural-verification": "88ad3a8b6e840ae388220aeea30f912297ba2e12e0d76b9cfea852e28d1b2391",
+    "mame-smoke": "5eec5d39f9b45a15d1b18937ddfe2b1ae2c573466d0631a86ccb8c86210b2cb4",
+    "orb-score-chain": "8772b79b5e2aec6c7796c8d7114665f083a71b2f1ece770fe59a654c8ccb1d69",
+    "orb-score-edge": "2e693813f52311e34f962f33f3b4f3ba895eaf7a346cb907b6239c206274542a",
+    "formation-bonus": "995af7781b2396dfecd33709e5ca3cba6def7e0b677195cb05d65b8d4621b3ef",
+    "secondary-formation-aliases": "9298a4e21f19e2f79cb63771469836489db151324d9cca8544cba04644ee5e69",
+    "random-formations-test": "3e86b19e9c2325b24d438a34b7e3389d544d67dc5939e795d0eefb3f7857901d",
+    "spinner-circles-test": "820ec0c8d7cb09f67d71a98f35aa0421efc1340f231a76bd1d0c20f1f9b64b89",
+    "orb-stage-death": "386aceda530dd7a4d72c8b82a249930a7084365a6f84746988c8c06c51cb1a67",
+    "spinner-gameplay": "eef309500752e16520b2be44b69835f52aecde298f1ee20749deed49ec42f4f1",
+    "spread-orb-gameplay": "21360340b2dab805807bf25090cca6d63fe7943eb287d4969e0d40414333a496",
+    "formation-warning-stage-walk": "f9b012c251180a54588d0304fd5e07cb15df947bed72153b4c81ae82d9268558",
+    "formation-warning-full-fire-walk": "43bd69d75713c3502ddde4b2ddeb4b7add5c10b2c8afdb70e5c048a2717d761e",
+    "formation-warning-gameplay": "c306d590443286331e675924b3521810fe4ecdd7d4f6a02636a9bde0eee18798",
+    "warning-ready-overwrite": "9a68512aca007b5bd375e3e24c4747551b19ac5b98aac7ec733f19abcf3a2f35",
+    "formation-assets": "52ee6b39654ceff0c165743712ede7065dcc444ac520e0c2660fddb1e5129445",
+    "orb-award-canonical-gameplay": "bc8826a0281ada4bb483b4eb2ee6dd71a9ea669b89424db39c9286d7064ac988"
+  },
+  "source_units": 46,
+  "max_observed_nmi_us": 16349.284,
+  "nmi_deadline_us": 16500.0165000165,
+  "reviewed_images_sha256": {
+    "3-orbs-reviewed.png": "91f9115ab47e8f203aee28b3cfec14aa5b3a7480d2b12daec27005752f7710ff",
+    "4-orbs-reviewed.png": "1765f35eaefee33bea0b63c702bbd3259339e1db0ea399dede15f87fc7238d21"
+  },
+  "awards": [
+    1500,
+    2000,
+    2500,
+    3000
+  ],
+  "opening_groups_unchanged": 2,
+  "changed_chips": [
+    "gyrussk.1",
+    "gyrussk.2",
+    "gyrussk.3"
+  ],
+  "scoring_cases": 2224,
+  "native_bcd_commits": 12528,
+  "native_last_enemy_edge_cases_per_tree": 8,
+  "limits": "Source assembly, scripted canonical/Nova emulation, explicit native hit fixtures and measured NMI timing. No exhaustive physical-board timing or hardware-installation validation.",
+  "installed_archive_sha256": "2c813b5a5c6fa53a602a13021b25db885458122367e5c9d2d8c080b0b53642f2",
+  "identical_payloads": 22,
+  "identical_built_chips": 12
+}

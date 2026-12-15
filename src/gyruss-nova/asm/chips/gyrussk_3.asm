@@ -439,14 +439,7 @@ NOVA_FORMATION_ROUTE:
     DB $3D,$FE,$34,$FE,$3D,$FE,$59,$FE,$83,$FE,$BE,$FE,$03,$FF,$52,$FF ; $5130
     DB $AA,$FF,$00,$00,$56,$00,$AE,$00,$FD,$00,$42,$01,$7D,$01,$A7,$01 ; $5140
     DB $C3,$01 ; $5150
-    DB $12,$52 ; $5152
-    DB $12,$52 ; $5154
-    DB $6D,$16 ; $5156
-    DB $6D,$16 ; $5158
-    DB $12,$52 ; $515A
-    DB $12,$52 ; $515C
-    DB $6D,$16 ; $515E
-    DB $6D,$16 ; $5160
+    DB $12,$52,$12,$52,$6D,$16,$6D,$16,$12,$52,$12,$52,$6D,$16,$6D,$16 ; $5152 | Retained secondary-table alias515A.
     DB $31,$52 ; $5162
     DB $23,$30 ; $5164
     DB $31,$52 ; $5166
@@ -455,14 +448,7 @@ NOVA_FORMATION_ROUTE:
     DB $8B,$52 ; $516C
     DB $6F,$52 ; $516E
     DB $8B,$52 ; $5170
-    DB $6F,$52 ; $5172
-    DB $8B,$52 ; $5174
-    DB $6F,$52 ; $5176
-    DB $8B,$52 ; $5178
-    DB $6F,$52 ; $517A
-    DB $8B,$52 ; $517C
-    DB $6F,$52 ; $517E
-    DB $8B,$52 ; $5180
+    INCLUDE "../scoring/orb-spread.asm"
     DB $CC,$52 ; $5182
     DB $46,$44 ; $5184
     DB $CC,$52 ; $5186
@@ -471,14 +457,7 @@ NOVA_FORMATION_ROUTE:
     DB $45,$53 ; $518C
     DB $61,$53 ; $518E
     DB $7D,$53 ; $5190
-    DB $29,$53 ; $5192
-    DB $45,$53 ; $5194
-    DB $61,$53 ; $5196
-    DB $7D,$53 ; $5198
-    DB $29,$53 ; $519A
-    DB $45,$53 ; $519C
-    DB $61,$53 ; $519E
-    DB $7D,$53 ; $51A0
+    INCLUDE "../scoring/orb-select.asm"
     DB $D2,$20 ; $51A2
     DB $D9,$54 ; $51A4
     DB $D2,$20 ; $51A6
@@ -503,14 +482,7 @@ NOVA_FORMATION_ROUTE:
     DB $36,$55 ; $51CC
     DB $6E,$55 ; $51CE
     DB $6E,$55 ; $51D0
-    DB $36,$55 ; $51D2
-    DB $36,$55 ; $51D4
-    DB $6E,$55 ; $51D6
-    DB $6E,$55 ; $51D8
-    DB $36,$55 ; $51DA
-    DB $36,$55 ; $51DC
-    DB $6E,$55 ; $51DE
-    DB $6E,$55 ; $51E0
+    INCLUDE "../scoring/formation-row.asm"
     DB $A6,$55 ; $51E2
     DB $C5,$55 ; $51E4
     DB $A6,$55 ; $51E6
@@ -788,7 +760,7 @@ PLAYER_ORIENTATION_GRAPHICS:
 ; 5FAF unused LD A,(nn), followed immediately by LD A,5A. Read an immutable
 ; low-ROM byte with the same13T instruction; address bytes balance full-ROM sum00.
 ; A and flags have no live use here. Never disable the native integrity checks.
-    DB $45,$96,$3A,$81,$00,$3E,$5A,$32,$65,$94,$CD,$43,$0E,$CD,$F2,$3A ; $5FAD
+    DB $45,$96,$3A,$B0,$00,$3E,$5A,$32,$65,$94,$CD,$43,$0E,$CD,$F2,$3A ; $5FAD
     DB $C3,$0B,$08,$30,$31,$32,$33,$2E,$2F,$2C,$2D,$2A,$2B,$28,$29,$26 ; $5FBD
     DB $27,$24,$25,$22,$23,$20,$21,$26,$27,$24,$25,$2A,$2B,$28,$29,$2E ; $5FCD
     DB $2F,$2C,$2D,$30,$31,$32,$33,$2D,$2C,$2F,$2E,$29,$28,$2B,$2A,$25 ; $5FDD
