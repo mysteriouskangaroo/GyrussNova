@@ -318,12 +318,16 @@
     DB $6F,$4F,$C3,$DB,$4E,$21,$6F,$4F,$C3,$37,$4F ; $4EC0
 
 ; Native autonomous movement; select an optional loop-specific vector preset.
+    LD A,($9B2D)
+    AND $0C ; Already the native44A2 index4/8/12 for160/170/180.
+    JR NZ,NOVA_ENEMY_VECTOR_READY
     LD A,($960A)
+NOVA_ENEMY_VECTOR_READY:
     LD HL,$44A2
     RST $10
     EX DE,HL
-    CALL $4AD2
-    JR $4EDB
+    ; Fall straight into the native arithmetic. Avoid the per-actor CALL,
+    ; profile rotations, second lookup and return through4AD2/41D3.
     DEFS $4EDB-$,$00
     DB $DD,$7E,$01,$C6,$04 ; $4EDB
     DB $01,$F0,$FF,$FE,$40,$30,$03,$01,$30,$00,$0F,$0F,$E6,$3E,$DF,$5E ; $4EE0
@@ -784,7 +788,7 @@ PLAYER_ORIENTATION_GRAPHICS:
 ; 5FAF unused LD A,(nn), followed immediately by LD A,5A. Read an immutable
 ; low-ROM byte with the same13T instruction; address bytes balance full-ROM sum00.
 ; A and flags have no live use here. Never disable the native integrity checks.
-    DB $45,$96,$3A,$AE,$00,$3E,$5A,$32,$65,$94,$CD,$43,$0E,$CD,$F2,$3A ; $5FAD
+    DB $45,$96,$3A,$4D,$00,$3E,$5A,$32,$65,$94,$CD,$43,$0E,$CD,$F2,$3A ; $5FAD
     DB $C3,$0B,$08,$30,$31,$32,$33,$2E,$2F,$2C,$2D,$2A,$2B,$28,$29,$26 ; $5FBD
     DB $27,$24,$25,$22,$23,$20,$21,$26,$27,$24,$25,$2A,$2B,$28,$29,$2E ; $5FCD
     DB $2F,$2C,$2D,$30,$31,$32,$33,$2D,$2C,$2F,$2E,$29,$28,$2B,$2A,$25 ; $5FDD

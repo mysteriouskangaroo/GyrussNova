@@ -20,16 +20,16 @@ def main():
         runs[tree]={'source_sha256':v['source_sha256'],'archive_sha256':v['archive_sha256'],'script_sha256':sha((ROOT/'tests/chance-motion-score.lua').read_bytes()),'scenario':r}
         print(tree,{'cases':r['cases'],'score_checks':r['score_checks'],'route_traces':len(r['traces'])},flush=True)
     a=runs['originals']['scenario']['traces'];b=runs['gyruss-nova']['scenario']['traces']
-    assert len(a)==len(b)==26
-    for old,new in zip(a,b):
-        assert(old['route'],old['side'])==(new['route'],new['side'])
-        assert old['actual_frame_calls']==old['native_movement_ticks']
-        assert new['actual_frame_calls']*3==old['actual_frame_calls']*2
-        assert old['samples']==new['samples'],(old['route'],old['side'],old['samples'],new['samples'])
+    assert len(a)==26 and len(b)==52
+    for old in a:
+        for new in (n for n in b if (n['route'],n['side'])==(old['route'],old['side'])):
+            assert old['actual_frame_calls']==old['native_movement_ticks']
+            assert new['actual_frame_calls']*(150 if new['speed']==50 else 100)==old['actual_frame_calls']*100
+            assert old['samples']==new['samples'],(old['route'],old['side'],new['speed'])
     assert runs['gyruss-nova']['scenario']['score_checks']==82
-    write(target,{'passed':True,'runs':runs,'movement_speed_percent':150,'equal_tick_position_and_route_samples':sum(len(t['samples'])for t in a),'native_partial_and_perfect_score_cases':82,
-      'limits':'Mapped-RAM fixtures execute actual source-built Z80. Positions/fractions/headings/route clock compared every3 native ticks versus2 Nova frames throughout all13 entry routes and both orientations, ending at the last three-tick sample before the route terminator. Both player score handlers execute every0..40-hit award; physical timing and presentation require separate gameplay/audio tests.'})
-    print('PASS: actual150percent route motion and native-value immediate scoring.')
+    write(target,{'passed':True,'runs':runs,'movement_speed_percent':[100,150],'equal_tick_position_and_route_samples':sum(len(t['samples'])for t in a),'native_partial_and_perfect_score_cases':82,
+      'limits':'Mapped-RAM fixtures execute actual source-built Z80. Positions/fractions/headings/route clock compared every3 native ticks versus3 stock or2 accelerated Nova frames throughout all13 entry routes and both orientations, ending at the last three-tick sample before the route terminator. Both player score handlers execute every0..40-hit award; physical timing and presentation require separate gameplay/audio tests.'})
+    print('PASS: actual100/150percent route motion and native-value immediate scoring.')
 
 
 if __name__=='__main__':main()

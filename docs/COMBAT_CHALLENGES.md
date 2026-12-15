@@ -2,9 +2,11 @@
 
 Chance stages retain the original planet approach, planet name and travel
 music, followed by a plain two-second **CHANCE STAGE** announcement.
-Four formations/40 targets remain. Enemy movement is50% faster than the
-original bonus stage; launch waits are25% longer (`wait + floor(wait/4)`).
-Combined with the faster movement, this spreads enemies along their routes.
+Four formations/40 targets remain. Loop 1 now uses the original bonus movement speed (0% increase) and exact
+stock launch waits. Loops 2-11 retain50% faster movement and25% longer waits
+(`wait + floor(wait/4)`). Both controls live in
+[progression.json](../src/gyruss-nova/asm/progression.json), independently per loop;
+see [progression tuning](PROGRESSION_TUNING.md).
 Regular-stage movement and launch waits are unchanged.
 
 Bonus enemies never fire. Native enemy-body collision remains disabled.
@@ -34,22 +36,29 @@ The old four-second banner and its text animation are not restored.
 
 3581 reads `(angle, route, initial wait)` triplets through four pointers per
 stage at5152. Challenge960B indices2,6,10,14,18,22 each have four ten-target
-groups. Shared formation tables stay unchanged: helper0BEA returns native
-waits for regular stages and125% rounded down for bonuses. Its scratch B is
+groups. Shared formation tables stay unchanged: helper0BE9 returns native
+waits for regular stages and stock or125% rounded-down waits for bonuses,
+selected by cached profile9B2D bit7. Its scratch B is
 safe because both callers preserve BC around initialization.
 
 4F11 redirects only the challenge branch of vector movement to0BBC. One
-movement tick always runs; alternate frames run a second. For entry actors,
+movement tick always runs; profile9B2D bit6 allows a second on alternate frames.
+Loop 1 leaves it disabled. For entry actors,
 that second tick also advances the segment clock and calls native26EF at a
 boundary. It does not run another object pass, firing attempt, collision or
 bullet update. All13 distinct bonus entry routes and both orientations are
 compared through all segments at equal virtual ticks. Actual route motion
-is three native ticks per two Nova frames.
+is one tick per frame on loop1, or three ticks per two frames on later loops.
+Live and forecast movement share the same extra-tick gate at0BC4 and vector
+tick at0BDC. The small helpers were rearranged within their existing owned ROM:
+0BFC checks unfinished batches,53D0 separates overlapping markers, and525A
+centers a marker. State16 reuses the existing JP080B at0B97 through a short jump.
+No extra RAM or chip capacity is used.
 
 Entry/departure handlers call2BB3; the restored91AE veto at2BFC rejects all
 bonus enemy fire. Regular911E radius gates are unchanged.0C04 retains590E,
 player control/fire, formation motion and accounting, without the unneeded
-enemy-projectile updater2190.0BF8 requires pending entry9601 and actual
+enemy-projectile updater2190.0BFC requires pending entry9601 and actual
 population9605 both zero; gaps between the four batches must not end a stage.
 
 Completion calls native0E43, clearing actors/shots/output shadows before91AE.
@@ -90,7 +99,7 @@ radius boundaries, between-batch completion, partial/perfect result setup,
 static kill-count/total display and repeated-refresh protection against double payout.
 
 `tools/test_chance_motion_score.py` compares 2434 samples across26 complete
-route/orientation traces, proving150% movement. It executes 82 actual native
+route/orientation traces, proving both100% and150% movement. It executes 82 actual native
 score-handler cases: every0..40-hit outcome for each player, including perfect.
 
 `tools/test_combat_challenge_gameplay.py` runs observer-only games at

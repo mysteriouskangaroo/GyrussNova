@@ -8,7 +8,7 @@ taps[#taps+1]=mem:install_read_tap(0x9e00,0x9e00,'progression-return',function()
 taps[#taps+1]=mem:install_read_tap(0x4edb,0x4edb,'progression-vector-debug',function()if current then current.observed_hl=cpu.state['HL'].value end end)
 -- A test-only table substitution makes wrong quotient/index calculations visible.
 taps[#taps+1]=mem:install_read_tap(0x4122,0x412c,'progression-fixture-table',function(a,d)
- if current and current.kind=='parameters'then return (a-0x4122)*5 end
+ if current and current.kind=='parameters'then return (a-0x4122)*21 end
 end)
 local function setup(c)
  current=c;returned=false
@@ -37,7 +37,7 @@ local function check()
  if current.kind=='parameters'then
   for i,a in ipairs(cfg.destinations)do if mem:read_u8(a)~=current.expected[i]then fail('native parameter mismatch '..a)end end
   if mem:read_u8(0x900e)~=(current.phase+1)%256 then fail('phase advancement')end
-  if mem:read_u8(0x9b2d)~=math.floor(current.stage/24)*5 then fail(string.format('loop selection got %d expected %d rawstage %d',mem:read_u8(0x9b2d),math.floor(current.stage/24)*5,mem:read_u8(0x9609)))end
+  if mem:read_u8(0x9b2d)~=math.floor(current.stage/24)*21 then fail(string.format('loop selection got %d expected %d rawstage %d',mem:read_u8(0x9b2d),math.floor(current.stage/24)*21,mem:read_u8(0x9609)))end
  elseif current.kind=='fire'then
   if(cpu.state['AF'].value>>8)~=current.expected then fail('fire quarter mask')end
  else

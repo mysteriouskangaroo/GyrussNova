@@ -98,7 +98,7 @@ def encode_glyph(pixels):
     return bytes(result)
 
 
-def preview(formation, *, main, sub, flip='none', rotation=0, reverse=False, side=0, arrow_codes=None, direction=None):
+def preview(formation, *, main, sub, flip='none', rotation=0, reverse=False, side=0, arrow_codes=None, direction=None, bonus_speed_percent=0):
     """Return the glyph, arrow and native tile address for each entry stream."""
     from formation_model import transform
     from entry_geometry import first_entry
@@ -111,7 +111,7 @@ def preview(formation, *, main, sub, flip='none', rotation=0, reverse=False, sid
         angle, route, _ = records[index]
         angle = (angle + side * 128) & 255
         clockwise = (formation['arrow_offset'] > 0) != bool(route & 128)
-        entry = first_entry(main, sub, formation, angle, route)
+        entry = first_entry(main, sub, formation, angle, route, bonus_speed_percent=bonus_speed_percent)
         address = entry['address']
         arrow = arrow_index(formation, entry['angle'],route)
         result.append(dict(angle=angle, clockwise=clockwise,

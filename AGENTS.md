@@ -256,8 +256,11 @@ before the later stage-advance event, so that flag is insufficient there.
 
 ## Chance stages
 
-See docs/COMBAT_CHALLENGES.md. Preserve four groups/40 targets,125% launch
-waits (native+floor(native/4)) and150% movement through0BBC/4F11. Regular
+See docs/COMBAT_CHALLENGES.md. Preserve four groups/40 targets and independently configured bonus timing in
+progression.json: loop1 uses0% extra movement and100% stock launch waits;
+loops2-11 retain+50% movement and125% waits (native+floor(native/4)).
+9B2D bit6 enables the alternate extra tick at0BC4; bit7 enables longer waits
+at0BE9. Both live and forecast use0BDC/0BC4, never different speed rules. Regular
 movement/delays stay unchanged. Bonus enemies must NEVER fire: retain the
 91AE veto at2BFC. Keep590E in0C04: its alternate-frame59D7 branch handles
 PLAYER-shot collisions. A zero-kill run alone cannot validate this feature;
@@ -283,6 +286,22 @@ unreachable. Run challenge helper, full-route motion/82 score cases,
 observer-only difficulty1/5/8, audio and prior firing/orb/multi-wave regressions.
 Record source/package identities and prove deployed bytes match the tested
 candidate. Emulator observations do not establish hardware safety.
+
+Bonus timing regressions must compare all13 routes/both directions to the
+source-built canonical program at stock speed, retain the +50% preset proof,
+check stock/125% launch waits independently at all six sets, and validate both
+clock profiles against retained fractions/entrance bins. The predictor runs
+up to64 movement steps inclusively: the geometry model must include step64.
+Keep the30-degree arrow and individual-emanation overlap requirements. Inspect
+actual bonus play, awards, native integrity returns and dense NMI timing before
+deployment. Preserve the tested candidate and compare installed member bytes.
+
+Autonomous vector selection at4ECB must keep the direct profile mask0C ->
+native table44A2 index4/8/12, or960A for a zero preset, then fall into4EDB.
+The old CALL4AD2 path exceeded the unchanged NMI deadline in the stock-bonus
+full-fire tour (regular stage6,16627.930us). Preserve the rejected source-built
+candidate as negative evidence and retain both tours. Test all native indices,
+all vector presets and the native arithmetic before changing this selection.
 
 ## Emulator developer controls
 
@@ -390,7 +409,7 @@ remain random. See docs/FORMATION_DIRECTION.md. Preserve paired choreography
 and use each stream's actual arrow. Do not equate a reversal bit with a
 screen direction: native paths, wave flips and storage aliases all contribute.
 Keep the regular normal/X/Y transform, native counts, stream spacing, radial
-routes, real actor fractions and global chance movement clock unchanged.
+routes, real actor fractions and global frame clock unchanged; use the selected bonus movement multiplier.
 
 Warnings must appear EARLIER without delaying enemies. NMI1136 queues ONE next
 group during the current group's entry or the native stage caption; foreground
@@ -405,8 +424,8 @@ before the fixed clock without taking the last-enemy bonus path. Keep this
 fallback; missing it left a naturally released group with no visible cue.
 Native3530's all-free/kill condition still
 releases the batch.0320 reuses the queued transform and clears9B02 at allocation;
-26BE reads native player9000 with no forecast gate.048C->0BEA returns native
-regular waits and native+floor(native/4) chance spacing, with ZERO warning lead
+26BE reads native player9000 with no forecast gate.048C->0BE9 returns native
+regular waits and profile-selected stock/125% chance spacing, with ZERO warning lead
 added. Native357D->5CA6 emits appearance sound at release, never at preview.
 Rapid clears can shorten the preview; never introduce a minimum hold to hide it.
 The cue persists until release or cancellation, not a fixed90-frame timer.

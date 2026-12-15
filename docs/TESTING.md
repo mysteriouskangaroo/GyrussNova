@@ -105,7 +105,8 @@ Require zero bonus enemy shots at difficulties1/5/8, actual player kills,
 four groups/40 targets, intact life/power-up/per-life state, static100 x
 kill-count and total, immediate unchanged awards, cleanup and regular play.
 The shared590E pass must remain: it also handles player-shot collisions.
-Compare26 complete route/orientation traces at150% movement and82 native
+Compare26 canonical route/orientation traces against both stock and150%
+movement (52 Nova traces) and82 native
 award cases across both players. No countdown or tally/player gun sounds;
 keep510 result frames and the completed native tune/fade in captured PCM.
 
@@ -234,3 +235,19 @@ For the combined title, also run `python tools/test_title_gameplay_art.py
 --baseline <preserved-pre-logo-candidate>` after both tours. Its96 matched
 screenshots and tour observations must remain identical. See
 [logo authoring and allocation](GYRUSS_NOVA_LOGO.md).
+
+Bonus timing is now per loop: loop1 is stock movement/spacing, later loops retain
+150% movement/125% spacing. `test_combat_challenge.py` covers all four independent
+clock/spacing flag combinations. `test_entry_bins.py` proves both clocks using
+the unchanged30-degree arrow limit and individual emanation overlap, including
+step64 of the native forecast. Fine-angle predictor fixtures retain both clocks;
+stock bonus arrow accuracy is required at every shipping discrete bin. Unselected
+fine stock angles are still checked for exact predictor output, but are not
+claimed as shipped entrance choices.
+
+The gated warning tour may replay a stage up to three times if every eligible
+actor for a missing stream has died or left entry before its crossing can be
+observed. It records `missing_leader_stage_retries`, clears that stage's batch
+completion bookkeeping and uses the existing developer selector. Retries never
+create origin/direction observations or relax overlap/angle checks. Shots from
+an earlier batch can still hit a tracked leader while new fire is withheld.

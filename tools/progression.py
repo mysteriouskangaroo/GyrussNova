@@ -9,6 +9,8 @@ CONFIG = ROOT/'src/gyruss-nova/asm/progression.json'
 TABLE = ROOT/'src/gyruss-nova/asm/progression/table.asm'
 VECTOR_CODES = {'native': 0, '160': 1, '170': 2, '180': 3}
 FIRE_CODES = {100: 0, 120: 1, 160: 3}
+BONUS_SPEED_CODES = {0: 0, 50: 1}
+BONUS_SPACING_CODES = {100: 0, 125: 1}
 DESTINATIONS = (0x905e,0x90ae,0x90de,0x92ae,0x911e,0x909e,0x908e,
                 0x907e,0x912e,0x91de,0x901e,0x914e,0x920e,0x92de,0x92ee)
 
@@ -21,14 +23,17 @@ def encode(document):
         raise ValueError('Exactly11 loop rows cover native boards1..256')
     values = []
     for i, row in enumerate(rows, 1):
-        if set(row) != {'loop','formation_vector','enemy_vector','enemy_fire_percent'} or row['loop'] != i:
+        if set(row) != {'loop','formation_vector','enemy_vector','enemy_fire_percent',
+                        'bonus_speed_percent','bonus_launch_spacing_percent'} or row['loop'] != i:
             raise ValueError('Progression loop rows must be consecutive1..11')
         try:
             values.append(VECTOR_CODES[row['formation_vector']] |
                           VECTOR_CODES[row['enemy_vector']] << 2 |
-                          FIRE_CODES[row['enemy_fire_percent']] << 4)
+                          FIRE_CODES[row['enemy_fire_percent']] << 4 |
+                          BONUS_SPEED_CODES[row['bonus_speed_percent']] << 6 |
+                          BONUS_SPACING_CODES[row['bonus_launch_spacing_percent']] << 7)
         except (KeyError, TypeError) as error:
-            raise ValueError('Unreviewed vector or firepower preset') from error
+            raise ValueError('Unreviewed vector, firepower or bonus timing preset') from error
     return bytes(values)
 
 def generate():
@@ -105,8 +110,11 @@ def validate_image(main):
     for address, expected in ((0x41d0,'3a2d9be603c8878721a244d7ebc9'),
                               (0x26e2,'3aae91a7c27131cdb32bc3812d'),
                               (0x4ad2,'3a2d9b0f0fc3d341'),
+                              (0x4ecb,'3a2d9be60c20033a0a9621a244d7eb00'),
                               (0x335a,'3a2d9b2fa0e630c9'),
-                              (0xbd7,'219250cdd041'), (0xc00,'c3db4e')):
+                              (0xbdc,'219250cdd041c3db4e'),
+                              (0xbc4,'3a2d9b87f0'),
+                              (0xbe9,'3aae91a77ec8473a2d9b0778d0cb3fcb3f80c9')):
         if main[address:address+len(bytes.fromhex(expected))] != bytes.fromhex(expected):
             raise ValueError(f'Progression runtime hook changed at{address:04X}')
     return ['Loop progression:11 source-configured profiles; shared live/forecast vector selector; native bullet slots and chance fire veto retained']

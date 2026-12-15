@@ -155,7 +155,7 @@ local function finish(c)
     local a,route=transformed(r[1],r[2],c,c.rotation,c.reverse)
     local ptr=0x9010+(i-1)*16;local shadow=0x9810+(i-1)*8
     if mem:read_u8(shadow+3)~=a or mem:read_u8(ptr+5)~=route then fail("queued/actual angle/direction")end
-    if mem:read_u8(ptr+8)~=r[3]+(c.bonus and math.floor(r[3]/4)or 0)then fail("warning added launch delay")end
+    if mem:read_u8(ptr+8)~=r[3]+(c.bonus and (mem:read_u8(0x9b2d)&128)~=0 and math.floor(r[3]/4)or 0)then fail("warning added launch delay")end
    end
    c.phase="warning";call(0x0280);return false
   end

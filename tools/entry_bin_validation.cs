@@ -22,7 +22,8 @@ public static class EntryBinValidator {
   return r*256+(a&255);
  }
  static int Gate(Route c,int rotation,int af,int rf) {
-  for(int k=0;k<c.a.Length-16&&k<64;k++) { int ix=Index(c,rotation,af,rf,k),r=ix>>8;
+  // Live forecast tests the crossing after each of its64 steps, including64.
+  for(int k=0;k<c.a.Length-16&&k<(c.inner?65:64);k++) { int ix=Index(c,rotation,af,rf,k),r=ix>>8;
    if((c.inner?r<=168:r>=40&&r<45)&&points[ix].valid)return k;
   } return -1;
  }

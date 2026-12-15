@@ -28,11 +28,11 @@ ENTRY_FOREGROUND:
 
     ASSERT $ <= $53D0
     DEFS $53D0-$,$00
-ENTRY_INNER_CELL:
-    ; Center the emanation inside the actual sprite footprint at either gate.
-    EX DE,HL
-    RST $20
-    EX DE,HL
+ENTRY_SEPARATE_ORIGINS:
+    LD HL,$9B1A
+    LD A,(HL)
+    XOR 1 ; Adjacent row within the same32-row column; no edge wrap.
+    LD (HL),A
     RET
     DEFS $53D9-$,$00
     ASSERT $ == $53D9

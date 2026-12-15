@@ -37,9 +37,17 @@ def main():
                     ticks=1 if kind=='enemy'else 2 if kind=='formation'else 1+stage
                     angular=signed(base+offset)*ticks
                     radial=signed(base+offset+(48 if q<64 else -16))*ticks
-                    cases.append(dict(kind=kind,stage=stage,heading=heading,profile=code*(4 if kind=='enemy'else 1),
+                    cases.append(dict(kind=kind,stage=stage,heading=heading,profile=code*(4 if kind=='enemy'else 1)+(0x40 if kind=='chance' else 0),
                                       angle=(0x6b79+angular)&65535,radius=(0x91b3+radial)&65535))
-    for profile in (0,0x10,0x30):
+    for c in list(cases):
+        if c['kind']=='chance':
+            base=0x5092 if not c['profile']&3 else word(main,0x44a2+8*(c['profile']&3))
+            q=(c['heading']+4)&255;offset=(q>>2)&62
+            angular=int.from_bytes(main[base+offset:base+offset+2],'little',signed=True)
+            p=base+offset+(48 if q<64 else -16)
+            radial=int.from_bytes(main[p:p+2],'little',signed=True)
+            cases.append(dict(c,profile=c['profile']&~0x40,angle=(0x6b79+angular)&65535,radius=(0x91b3+radial)&65535))
+    for profile in (0,0x10,0x30,0xc0,0xf0):
         for frame in range(64):
             cases.append(dict(kind='fire',profile=profile,frame=frame,expected=frame & ~profile & 0x30))
     run=out/'progression-test';run.mkdir(exist_ok=True)

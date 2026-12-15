@@ -118,12 +118,14 @@ new feature may assume unused code/art/RAM or an expanded chip/board target.
 
 See [the cross-function trace](../../docs/COMBAT_CHALLENGES.md).0B71/0B9A
 retain native planet label, approach timing/geometry and music29.0C70/0CA0
-provide the plain120-frame announcement;0BEA increases bonus launch waits25%;
-4F11->0BBC advances movement/route clocks150%. The restored91AE veto at2BFC
+provide the plain120-frame announcement.0BE9 selects stock/125% launch waits
+from9B2D bit7;4F11->0BBC selects stock/150% movement through bit6 at0BC4.
+Loop1 uses stock for both; later loops retain the accelerated settings in
+progression.json. Live and forecast share0BDC/0BC4. The restored91AE veto at2BFC
 forbids bonus enemy shots.0C04 retains590E because its alternate-frame59D7
 branch tests PLAYER shots, while enemy-body collisions remain excluded.
 Do not remove that shared pass: a previous candidate finished with zero kills.
-0BF8 requires both pending9601 and population9605 zero between four batches.
+0BFC requires both pending9601 and population9605 zero between four batches.
 
 0C2A clears objects and draws unchanged awards.0BAF/0C23 restore the static
 100 x earned-count row before0CF7->0D14 consumes917E on the first refresh.
@@ -197,11 +199,13 @@ before returning;91FE/913E/populations and live actors stay untouched.9B2F is
 the independent next-group count. Native3530/35CA still controls allocation.
 At release0320 clears9B02 and applies the queued transform without rerolling;
 357D->5CA6 emits native appearance command6 on that frame.26BE is native9000,
-and048C->0BEA returns native waits (chance+floor(wait/4)), without warning delay.
+and048C->0BE9 returns native waits (chance stock/125% by profile), without warning delay.
 
 53A1 foreground computes one bounded cue through26EF/4EDB and native radius/
 trig projection. Inner gates cross parameter<=168 (24..25px), projected at24px;
-outer gates use the first visible footprint after radiusFF wraps outside.
+outer gates follow the actual inward111px ship-orbit crossing (parameters40..44),
+excluding the radiusFF placeholder.525A centers the cue inside its crossing
+sprite;53D0 separates overlapping paired cues.
 The center placeholder before that wrap is not an outer entrance. NMI publication
 captures all cells before drawing and keeps the cue until release/cancellation.
 Cleanup restores matching code/color21/2F only, preserving later native writes.
@@ -248,3 +252,11 @@ A proved active-play03 may drain after0C2A but before the jingle. Observers
 retain that exact prefix and reject new result gun/tally enqueues or any gun
 after jingle start. Warning work changes no sound ROM, score or game sound.
 See docs/RANDOM_FORMATION_ENTRANCES.md and its bound validation record.
+
+Autonomous movement4ECB masks9B2D bits2-3 directly into44A2 indices4/8/12,
+or reads the native960A index for zero. One lookup falls into4EDB; the old
+4AD2 helper remains intact but is not called by this hot path. This preserves
+all vector values while recovering NMI margin: the earlier stock-bonus
+candidate exceeded16500.0165us in dense regular-stage combat. Keep the
+negative source-built package, all-preset arithmetic fixtures, and both live
+tours when reviewing subsequent timing changes.

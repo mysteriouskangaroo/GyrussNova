@@ -432,7 +432,7 @@ ENTRY_SECONDARY_FLAGS:
     RET
     DEFS $048C-$,$00
 ENTRY_WARNING_DELAY:
-    JP $0BEA ; Native regular waits; retain the existing125% chance spacing.
+    JP $0BE9 ; Native regular waits; loop-selected chance spacing.
 ENTRY_WARNING_COLD_STATE:
     ; Cold57DC calls this before301B clears9Bxx. Do not read uninitialized tiles.
     PUSH AF
@@ -692,6 +692,9 @@ NOVA_CHALLENGE_MOTION:
     RRCA
     RET NC ; Native alternating1x/2x clock, bit0 only.
 NOVA_CHALLENGE_EXTRA_TICK:
+    LD A,($9B2D)
+    ADD A,A ; Profile bit6 selects the extra movement tick (sign after doubling).
+    RET P ; 0%: exactly one native movement/route tick per frame.
     LD A,(IX+10)
     DEC A
     JR NZ,NOVA_CHALLENGE_EXTRA_MOTION
@@ -701,42 +704,36 @@ NOVA_CHALLENGE_EXTRA_TICK:
     DEC (IX+7)
 NOVA_CHALLENGE_EXTRA_MOTION:
     JP NOVA_CHANCE_VECTOR_TICK
-    ASSERT $ == $0BD7
+    ASSERT $ == $0BDC
 NOVA_CHANCE_VECTOR_TICK:
     LD HL,$5092
     CALL $41D0
-    JR NOVA_PROGRESS_VECTOR_TAIL
-    ASSERT $ == $0BDF
-ENTRY_SEPARATE_ORIGINS:
-    LD HL,$9B1A
-    LD A,(HL)
-    XOR 1 ; Adjacent row within the same32-row column; no edge wrap.
-    LD (HL),A
-    RET
+    JP $4EDB
     DEFS $0BE7-$,$00
     ASSERT $ == $0BE7
-    JP $080B ; State16: advance to active17 after the banner.
-    ASSERT $ == $0BEA
+    JR $0B97 ; Reuse the existing JP080B: state16 advances after the banner.
+    ASSERT $ == $0BE9
 NOVA_ENTRY_SPACING:
     LD A,($91AE)
     AND A
     LD A,(HL)
-    JR Z,NOVA_ENTRY_SPACING_READY
+    RET Z
     LD B,A ; Both3581 callers save BC around initialization.
+    LD A,($9B2D)
+    RLCA ; Profile bit7 selects125% spacing; otherwise retain stock waits.
+    LD A,B
+    RET NC
     SRL A
     SRL A
     ADD A,B ; floor(5*delay/4), native challenge delays1..91.
 NOVA_ENTRY_SPACING_READY:
     RET
-    ASSERT $ == $0BF8
+    ASSERT $ == $0BFC
 NOVA_CHALLENGE_UNFINISHED:
     LD HL,$9605
     LD A,($9601)
     OR (HL)
     RET
-    DEFS $0C00-$,$00
-NOVA_PROGRESS_VECTOR_TAIL:
-    JP $4EDB
     DEFS $0C04-$,$00
     ASSERT $ == $0C04
 NOVA_CHALLENGE_FRAME:
@@ -811,7 +808,7 @@ NOVA_CHANCE_BANNER:
     JP $080B
     ASSERT $ == $0C97
 NOVA_CHALLENGE_SUM_BALANCE:
-    DB $5E ; Unreachable after JP080B; preserve native sum0BC0..0CBF=31.
+    DB $BD ; Unreachable after JP080B; preserve native sum0BC0..0CBF=31.
     ASSERT $ == $0C98
 NOVA_SCORE_MUSIC_FIRST_HALF:
     JP NOVA_SCORE_MUSIC_WAIT

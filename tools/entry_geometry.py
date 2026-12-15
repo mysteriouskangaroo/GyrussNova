@@ -30,7 +30,7 @@ def tile_address(box):
     return 0x8400+((239-x)//8)*32+y//8
 
 
-def trajectory(main,sub,formation,angle,route,parity=0,static_parity=False, angle_fraction=0, radius_fraction=0):
+def trajectory(main,sub,formation,angle,route,parity=0,static_parity=False, angle_fraction=0, radius_fraction=0, bonus_speed_percent=0):
     """Yield the native polar state, including the visible central launch frame."""
     planet=formation['id']%24//4
     i=max(0,planet*4-1)
@@ -49,7 +49,7 @@ def trajectory(main,sub,formation,angle,route,parity=0,static_parity=False, angl
         radial=int.from_bytes(main[p:p+2],'little',signed=True)
         return (r+radial)&65535,(a+angular)&65535
     for tick in range(1,2049):
-        times=(1+((parity if static_parity else tick+parity)&1)) if formation['chance'] else 1
+        times=(1+((parity if static_parity else tick+parity)&1)) if formation['chance'] and bonus_speed_percent==50 else 1
         for _ in range(times):
             if clock==0:
                 heading,clock=main[ptr+2*segment:ptr+2*segment+2]
@@ -81,9 +81,9 @@ def marker_box(sub, formation, entry):
     return project(bytes([radius])*256+sub[256:],0,entry['angle'])
 
 
-def first_entry(main,sub,formation,angle,route,parity=0,static_parity=False, angle_fraction=0, radius_fraction=0):
+def first_entry(main,sub,formation,angle,route,parity=0,static_parity=False, angle_fraction=0, radius_fraction=0, bonus_speed_percent=0):
     """Replay native clocks; return the inward orbit or outward inner crossing."""
-    for entry in trajectory(main,sub,formation,angle,route,parity,static_parity,angle_fraction,radius_fraction):
+    for entry in trajectory(main,sub,formation,angle,route,parity,static_parity,angle_fraction,radius_fraction,bonus_speed_percent):
         if is_entry(sub,formation,entry):
             return dict(entry,address=tile_address(marker_box(sub,formation,entry))-32)
     raise ValueError('Entry prediction exceeded its bound')

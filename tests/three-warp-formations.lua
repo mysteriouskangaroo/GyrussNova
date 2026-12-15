@@ -31,7 +31,7 @@ local function setup(c)
  mem:write_u8(0x9669,1);mem:write_u8(0x9000,255)
  mem:write_u8(0x9407,c.side or 0);mem:write_u8(0x960b,c.stage or 0)
  mem:write_u8(0x91ae,c.bonus and 51 or 0);mem:write_u8(0x9601,36);mem:write_u8(0x9605,36)
- if config.dense and c.bonus then mem:write_u8(0x9400,(c.record[3]+math.floor(c.record[3]/4))%2)end
+ if config.dense and c.bonus then mem:write_u8(0x9400,c.record[3]%2)end
  mem:write_u8(0x9e00,0xc3);mem:write_u16(0x9e01,0x9e00)
  --16 actual26CF calls, stopping immediately when the route terminator changes+0A.
  local code={0x06,16,0xc5,0xcd,0xcf,0x26,0xc1,0xdd,0x7e,10,0xfe,1,0x20,2,0x10,0xf2,0xc3,0,0x9e}
@@ -81,7 +81,7 @@ local function check(c)
    local a=0x9010+(i-1)*16;local s=0x9810+(i-1)*8
    if mem:read_u8(s+3)~=angle(r[1],c.phase,c.side)then fail("initial angle")end
    if mem:read_u8(a+5)~=route(r[2],c.phase)then fail("route direction")end
-   local wait=r[3]+(nova and c.bonus and math.floor(r[3]/4)or 0)
+   local wait=r[3]+(nova and c.bonus and (mem:read_u8(0x9b2d)&128)~=0 and math.floor(r[3]/4)or 0)
    if mem:read_u8(a+8)~=wait then fail("launch spacing changed")end
    if mem:read_u8(a)~=255 or mem:read_u8(s)~=255 or mem:read_u8(a+10)~=0 then fail("actor setup")end
   end

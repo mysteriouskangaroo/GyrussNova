@@ -1,33 +1,34 @@
 # Progression tuning
 
 The editable source is [progression.json](../src/gyruss-nova/asm/progression.json).
-The normal build validates it and generates the small assembly table. All rows
-initially inherit the current game: this change supplies the controls without
-choosing a new difficulty ramp.
+The normal build validates it and generates the small assembly table. Loop 1
+uses stock bonus movement and launch spacing; later loops retain the
+previous accelerated bonus settings. Regular movement and firepower still inherit
+current Nova behavior.
 
 A loop is all six planets: Neptune, Uranus, Saturn, Jupiter, Mars and Earth.
 Each planet has three regular boards and one chance stage, giving 24 boards.
 The table uses the overall board number, independently of the DIP difficulty.
 
-| Loop | Overall boards | Formation vector | Enemy vector | Enemy fire opportunities |
-| --- | --- | --- | --- | --- |
-| 1 | 1–24 | native | native | 100% of current Nova |
-| 2 | 25–48 | native | native | 100% |
-| 3 | 49–72 | native | native | 100% |
-| 4 | 73–96 | native | native | 100% |
-| 5 | 97–120 | native | native | 100% |
-| 6 | 121–144 | native | native | 100% |
-| 7 | 145–168 | native | native | 100% |
-| 8 | 169–192 | native | native | 100% |
-| 9 | 193–216 | native | native | 100% |
-| 10 | 217–240 | native | native | 100% |
-| 11 | 241–256 | native | native | 100% |
+| Loop | Overall boards | Formation vector | Enemy vector | Enemy fire opportunities | Bonus speed increase | Bonus launch spacing |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | 1–24 | native | native | 100% of current Nova | 0% (stock) | 100% (stock) |
+| 2 | 25–48 | native | native | 100% | +50% | 125% |
+| 3 | 49–72 | native | native | 100% | +50% | 125% |
+| 4 | 73–96 | native | native | 100% | +50% | 125% |
+| 5 | 97–120 | native | native | 100% | +50% | 125% |
+| 6 | 121–144 | native | native | 100% | +50% | 125% |
+| 7 | 145–168 | native | native | 100% | +50% | 125% |
+| 8 | 169–192 | native | native | 100% | +50% | 125% |
+| 9 | 193–216 | native | native | 100% | +50% | 125% |
+| 10 | 217–240 | native | native | 100% | +50% | 125% |
+| 11 | 241–256 | native | native | 100% | +50% | 125% |
 
 This is the initial reference table; `progression.json` is authoritative when
 tuning changes. Example row syntax:
 
 ```json
-{"loop": 2, "formation_vector": "170", "enemy_vector": "180", "enemy_fire_percent": 120}
+{"loop": 2, "formation_vector": "170", "enemy_vector": "180", "enemy_fire_percent": 120, "bonus_speed_percent": 50, "bonus_launch_spacing_percent": 125}
 ```
 
 That is an authoring example, not a proposed or validated gameplay setting.
@@ -87,10 +88,23 @@ proposed setting. Do not assume existing arrow validation covers a new speed.
 The current exhaustive geometry fixtures explicitly test `native`; add
 profile-specific geometry fixtures and bin proofs before shipping an override.
 
-Chance stages retain their alternating 1x/2x movement clock, averaging 1.5
-updates per frame, and their existing 125% launch waits. `native` therefore
-preserves today's accelerated chance-stage movement. Bullet travel speed,
-player speed, scores, launch counts and sound timing are separate and unchanged.
+## Bonus-stage timing
+
+`bonus_speed_percent` is the **increase above stock**: `0` runs one native
+movement/route tick per frame; `50` retains alternating one/two ticks (1.5x).
+`bonus_launch_spacing_percent` is **relative to the stock wait**: `100` uses
+it exactly; `125` adds `floor(wait/4)`. These are independent per-loop settings.
+Only these measured presets are supported; other values fail the build.
+
+Loop 1 (boards 1-24, all six bonus stages) uses **0% extra speed and stock
+launch waits**. Loops 2-11 keep +50% movement and 125% waits. Random entrances,
+directions and warnings remain enabled. Bonus enemies still never shoot.
+
+The bonus clock multiplies the selected formation vector, so leave
+`formation_vector` at `native` for stock bonus displacement. Warning forecasts
+use the same bonus-clock flag as live movement. The existing four entrance bins
+are verified at both clocks, including the native predictor's 64th allowed step.
+Bullet/player speed, scores, launch counts and sound timing are separate.
 
 ## Firepower settings
 
@@ -114,7 +128,7 @@ speed. They do not add multi-bullet allocations to one firing call.
 
 ## Editing and verification
 
-Edit the three settings in `progression.json`, then run the normal Nova build.
+Edit the five settings in `progression.json`, then run the normal Nova build.
 It regenerates `progression/table.asm` and assembles. When compensation changes,
 it balances the audited native checks in source and reassembles before
 validation and packaging. Do not edit the
@@ -137,7 +151,7 @@ counter requires another audited state allocation and player-save design.
 ## ROM and RAM implementation
 
 Each loop is one byte: formation bits 0–1, autonomous movement bits 2–3,
-firing bits 4–5. Bits 6–7 remain zero. The eleven bytes live at `4122..412C`.
+firing bits 4-5, bonus +50% movement bit 6, and bonus 125% waits bit 7. The eleven bytes live at `4122..412C`.
 The former 15-byte parameter record at `4122` exactly duplicated `42CD`;
 its only native parameter-pointer references now occupy `41E3/41E5` and use `42CD`.
 The original canonical source remains the evidence for the identical record.
@@ -159,17 +173,22 @@ Normal chance stages inherit the same loop's preceding regular-board cache.
 The development-only selector additionally seeds it when jumping directly
 to a different loop's chance board; the shipping ROM needs no Lua support.
 
-`41D0/41D3` select vectors; `4AD2` extracts the autonomous preset. The warning
+`41D0/41D3` select formation vectors. Autonomous movement at `4ECB`
+masks profile bits2-3 directly: they already equal native44A2 indices4/8/12.
+A zero preset reads the same960A index as stock; both paths share one lookup
+and fall into4EDB. The previous4AD2 helper stays intact but is no longer called
+from this hot path. Removing that per-actor detour recovers interrupt margin
+in dense combat after the bonus timing changes. The warning
 cell draw loop was shortened equivalently to recover that space, after all
 background captures. `335A` masks eligible firing quarters; its space comes
-from sharing the real and virtual chance movement tick at `0BD7`.
+from sharing the real and virtual chance movement tick at `0BDC`.
 The fifteen encoded parameter destinations remain inside `4194..41DE`.
 No chips, actor records, bullet slots or graphics codes are added.
 
 Chance entry actors branch around the entire shooting attempt at `26E2`,
 before entering the same native renderer. The general `2BFC` chance veto
 remains for other callers. This removes unnecessary eligibility/window work
-without enabling fire or changing the movement clock; a prior candidate
+without enabling fire; a prior candidate
 exceeded the late-chance NMI deadline and was rejected.
 
 The build's two assembly passes may update only the audited dead `0C97` byte,
@@ -185,3 +204,7 @@ timing is not a complete physical-board safety claim.
 
 The initial native-profile integration and installed-package comparison are
 recorded in [PROGRESSION_VALIDATION.json](PROGRESSION_VALIDATION.json).
+
+The stock loop-1 bonus settings, dense-combat timing optimization, both-clock
+geometry checks and exact installed-package comparison are recorded in
+[BONUS_TIMING_VALIDATION.json](BONUS_TIMING_VALIDATION.json).

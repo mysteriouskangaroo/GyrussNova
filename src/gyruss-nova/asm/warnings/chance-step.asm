@@ -3,7 +3,7 @@ ENTRY_FORECAST_MOTION:
     LD A,($91AE)
     AND A
     JP Z,$4F16
-    CALL $0BD7
+    CALL $0BDC
     LD HL,$9B0A
     INC (HL)
     BIT 0,(HL)

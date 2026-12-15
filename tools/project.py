@@ -290,22 +290,22 @@ def structural(chips, manifest):
         checks.append("Guaranteed orbs: regular waves, <=17 existing enemies including0, pending request blocks completion; native three-slot reservation retained; no new allocations")
     challenge = manifest.get("features", {}).get("combat_challenge_v4")
     if challenge is not None:
-        if challenge != {"entry_spacing_percent": 125, "movement_speed_percent": 150,
+        if challenge != {"entry_spacing_percent": "loop_profile", "movement_speed_percent": "loop_profile",
                          "announcement_frames": 120, "result_music_frames": 510,
                          "hit_costs_life": False, "native_actor_slots": 10, "native_bullet_slots": 8,
                          "new_rom_or_ram_bytes": 0, "score_countdown": False, "planet_travel_restored": True, "enemy_fire": False, "static_bonus_breakdown": True}:
             raise ValueError("Unreviewed chance stage configuration")
         if main[0xbaf:0xbb9] != bytes.fromhex("111a01ff3a7e91c3230c"):
             raise ValueError("Static bonus100x breakdown helper changed")
-        if main[0xbea:0xbf8] != bytes.fromhex("3aae91a77e280647cb3fcb3f80c9"):
-            raise ValueError("Bonus-only125percent launch spacing changed")
+        if main[0xbe9:0xbfc] != bytes.fromhex("3aae91a77ec8473a2d9b0778d0cb3fcb3f80c9"):
+            raise ValueError("Loop-selected bonus launch spacing changed")
         if main[0xc2a:0xc34] != bytes.fromhex("cd430e32ae913d326594"):
             raise ValueError("Challenge must clean up and retain native result hold")
         if main[0xcb6:0xcf7] != bytes.fromhex("3a009447e607c0780f0f0fe60321f30ccf212e8311dbff0e140605772c10fc190d20f6c92f87064847faf53983a7b1f56d834847483948ee8b3783679e0101000f"):
             raise ValueError("Native credit flash/text/borrowed constants must remain intact")
         if main[0x5c82:0x5c88] != bytes.fromhex("3ac809c34a5c") or main[0x9c8] != 0x35:
             raise ValueError("Borrowed sound command35 changed")
-        if main[0xc1c:0xc23] != bytes.fromhex("cdf80bc0c32a0c") or main[0xbf8:0xc00] != bytes.fromhex("2105963a0196b6c9"):
+        if main[0xc1c:0xc23] != bytes.fromhex("cdfc0bc0c32a0c") or main[0xbfc:0xc04] != bytes.fromhex("2105963a0196b6c9"):
             raise ValueError("Challenge must finish all pending groups without collision processing")
         if main[0x2bfc:0x2c08] != bytes.fromhex("3aae91a7c03a1e9147fd7e00"):
             raise ValueError("Bonus enemy fire must be vetoed; regular radius unchanged")
@@ -315,9 +315,9 @@ def structural(chips, manifest):
             raise ValueError("Native planet-approach initialization changed")
         if main[0xb9a:0xbaf] != bytes.fromhex("cd3138cde01ba7ca700c2165947ea7c835c0c39b0c"):
             raise ValueError("Native travel update or caption countdown changed")
-        if main[0xc9b:0xca0] != bytes.fromhex("112003ffc9") or main[0xbb9:0xbbc] != bytes.fromhex("c3a00c") or main[0xbe7:0xbea] != bytes.fromhex("c30b08"):
+        if main[0xc9b:0xca0] != bytes.fromhex("112003ffc9") or main[0xbb9:0xbbc] != bytes.fromhex("c3a00c") or main[0xbe7:0xbe9] != bytes.fromhex("18ae"):
             raise ValueError("Planet caption or post-travel banner state changed")
-        checks.append("Chance stage v4:125percent entry waits,150percent movement ticks; restored native planet travel then120-frame announcement; static100x kill-count breakdown; no bonus enemy fire; immediate native-value score awards; full510-frame score tune; ten actors/eight bullets; no new allocations")
+        checks.append("Chance stage v4:loop-selected100/125percent entry waits and100/150percent movement ticks; restored native planet travel then120-frame announcement; static100x kill-count breakdown; no bonus enemy fire; immediate native-value score awards; full510-frame score tune; ten actors/eight bullets; no new allocations")
     formations = manifest.get("features", {}).get("three_warp_formations_v1")
     if formations is not None:
         if formations != {"combat_waves_per_planet":3,"first_stage_warps":3,"regular_phase_transforms":["identity","left_right","top_bottom"],"chance_phase":3,"stage_cycle_length":24,"new_ram_bytes":0,"physical_rom_expansion":0}:
@@ -376,7 +376,7 @@ def structural(chips, manifest):
             raise ValueError("Native strided shadow suffix changed")
         from entry_formations import flags
         sub=chips['gyrussk.9']
-        if main[0x53d0:0x53d9] != bytes.fromhex('ebe7ebc90000000000'):
+        if main[0x525a:0x525f] != bytes.fromhex('ebe7ebc900') or main[0x53d0:0x53d9] != bytes.fromhex('211a9b7eee0177c900'):
             raise ValueError('Both emanation cells must lie inside the actual crossing sprite')
         if main[0x5561:0x556a] != bytes.fromhex('fd7e00fea93fd81e18') or any(not 24<=sub[r]<=25 for r in range(165,169)):
             raise ValueError('Center gate must follow the native outward24px crossing with at most1px radial overshoot')
@@ -399,7 +399,7 @@ def structural(chips, manifest):
                 raise ValueError('Discrete entrance bin encoding differs from catalog')
         if catalog_document.get('entry_bins_per_formation')!=4 or main[0x154c]!=0x1f or main[0x154f]!=0x29:
             raise ValueError('Entrance bins must preserve borrowed native constants')
-        if main[0xbbc:0xbc4]!=bytes.fromhex('cdd70b3a00940fd0'):
+        if main[0xbbc:0xbc4]!=bytes.fromhex('cddc0b3a00940fd0'):
             raise ValueError('Live chance movement must retain its native global frame clock')
         from formation_model import transform
         for f in catalog:
@@ -465,7 +465,7 @@ def structural(chips, manifest):
             raise ValueError('Emanation family lookup changed')
         if any(f['arrow_offset']%8 or not 0<abs(f['arrow_offset'])<128 or f['arrow_window_frames']!=16 or f['arrow_max_error_degrees']>30 for f in catalog):
             raise ValueError('Unvalidated per-formation outgoing path profile')
-        if catalog_document['warning_frames']!=90 or main[0x48c:0x48f]!=bytes.fromhex('c3ea0b'):
+        if catalog_document['warning_frames']!=90 or main[0x48c:0x48f]!=bytes.fromhex('c3e90b'):
             raise ValueError('Warnings must preserve the nominal preview target and add no launch wait')
         if manifest['features'].get('queued_formation_warning_v1')!={'lookahead_groups':1,'additional_launch_wait_frames':0,'reserved_count_address':0x9b2f,'queue_flag_address':0x9b02,'vector_padding_code':[0x4f,0x60]}:
             raise ValueError('Unreviewed queued warning allocation')

@@ -20,6 +20,7 @@ local direction_checks,max_direction_error=0,0;local direction_types,opening_dir
 local overruns={}
 local nmi,max_nmi,nested=nil,0,0;local resets=0;local nmi_context={};local slowest={0,0,0,0}
 local per_stage={};local dev=nil;local wanted=1;local stage_started=0
+local leader_retries={};local leader_retry_count=0
 local function fail(s)if #errors<12 then errors[#errors+1]=s end end
 local function readtap(a,n,fn)taps[#taps+1]=mem:install_read_tap(a,a,n,function()
  local pc=cpu.state["PC"].value;if pc==a or pc==a+1 then fn()end
@@ -90,7 +91,7 @@ readtap(0x280,"warning-published-cells",function()
  episode.frame=frames
  stack()
 end)
-readtap(0x0bdf,"warning-shared-source-badge",function()
+readtap(0x53d0,"warning-shared-source-badge",function()
  if episode then episode.shared_badge=true end
 end)
 readtap(0x35c8,"warning-native-actor-ready",function()
@@ -128,6 +129,22 @@ local function stream_for_actor(actor)
   if r[1]==leader[1]and r[2]==leader[2]then return stream end
  end
  return nil
+end
+local function missing_leader_gone(e)
+ local f=e.formation
+ for stream,i in ipairs(f.paired and {1,math.floor((#f.records+1)/2)+1}or {1})do
+  if not e.entered[stream]then
+   local leader=f.records[i]
+   for j,r in ipairs(f.records)do
+    if (f.inner and r[1]==leader[1]and r[2]==leader[2])or(not f.inner and j==i)then
+     local actor=0x9010+(j-1)*16
+     local _,route=transformed(r[1],r[2],e)
+     if rb(actor)==255 and rb(actor+10)==1 and rb(actor+5)==route then return false end
+    end
+   end
+  end
+ end
+ return true
 end
 local function native_point(shadow)
  local r=sub:read_u8(0xe000+rb(shadow));local a=rb(shadow+3)
@@ -228,7 +245,7 @@ for _,kind in ipairs({"install_read_tap","install_write_tap"})do
   if audit_depth>0 then return end
   local pc=cpu.state["PC"].value
   if walk and a==0x9b2d and pc==0x0df2 then return end -- Declared developer-selector cache seed.
-  if not(pc>=0x4194 and pc<0x41df or pc>=0x422b and pc<0x4251 or pc>=0x1540 and pc<0x154c or pc>=0x4f and pc<0x60 or pc>=0x26f and pc<0x27b or pc>=0x27b and pc<0x4ab or pc>=0x1136 and pc<0x114f or pc>=0x3346 and pc<0x3362 or pc>=0x4abb and pc<0x4ada or pc>=0x53d9 and pc<0x5409 or pc>=0x5250 and pc<0x526f or pc>=0x52a7 and pc<0x52c3 or pc>=0x52eb and pc<0x5329 or pc>=0x5399 and pc<0x53d9 or pc>=0x549e and pc<0x54ba or pc>=0x54f8 and pc<0x5536 or pc>=0x5552 and pc<0x556e or pc>=0x558a and pc<0x55a6 or pc>=0x55e4 and pc<0x5622 or pc>=0x565a and pc<0x5676 or pc>=0x56d0 and pc<0x570e or pc==0x301d and groups==0 or pc>=0x26ef and pc<0x2735 or pc>=0x4edb and pc<0x4f11 or pc>=0xbbc and pc<0xbe7)then
+  if not(pc>=0x4194 and pc<0x41df or pc>=0x422b and pc<0x4251 or pc>=0x1540 and pc<0x154c or pc>=0x4f and pc<0x60 or pc>=0x26f and pc<0x27b or pc>=0x27b and pc<0x4ab or pc>=0x1136 and pc<0x114f or pc>=0x3346 and pc<0x3362 or pc>=0x4abb and pc<0x4ada or pc>=0x53d9 and pc<0x5409 or pc>=0x5250 and pc<0x526f or pc>=0x52a7 and pc<0x52c3 or pc>=0x52eb and pc<0x5329 or pc>=0x5399 and pc<0x53d9 or pc>=0x549e and pc<0x54ba or pc>=0x54f8 and pc<0x5536 or pc>=0x5552 and pc<0x556e or pc>=0x558a and pc<0x55a6 or pc>=0x55e4 and pc<0x5622 or pc>=0x565a and pc<0x5676 or pc>=0x56d0 and pc<0x570e or pc==0x301d and groups==0 or pc>=0x26ef and pc<0x2735 or pc>=0x4ecb and pc<0x4f11 or pc>=0xbbc and pc<0xbe7 or pc>=0xbe9 and pc<0xbfc)then
    native_ram_accesses=native_ram_accesses+1;fail(string.format("unowned RAM access PC%04X",pc))
   end
  end)
@@ -272,7 +289,7 @@ local function report()
  local f=assert(io.open("warning-observer.json","w"))
  f:write(string.format('{"passed":%s,"frames":%d,"groups":%d,"actors":%d,"expired":%d,"cancelled":%d,"restored_cells":%d,"arrivals":%d,"rotation_values":%d,"direction_values":%d,"catalog_types":%d,"palette_values":%d,"snapshots":%d,"min_observed_sp":%d,"unowned_ram_accesses":%d,"resets":%d,"nested_nmi":%d,"max_nmi_us":%.3f,"stage_walk_completed":%s,"errors":[',tostring(valid),frames,groups,actors,expired,cancelled,restored,arrivals,count(angles),count(directions),count(types),count(palettes),snapshot_count,min_sp,native_ram_accesses,resets,nested,max_nmi*1000000,tostring(walk and wanted>24)))
  for i,e in ipairs(errors)do if i>1 then f:write(',')end;f:write(string.format('%q',e))end
- f:write(string.format(' ],"forward_clock_starts":%d,"clear_clock_overrides":%d,"queue_previews":%d,"release_sounds":%d,"min_warning_lead_frames":%d,"max_warning_lead_frames":%d,"origin_checks":%d,"origin_catalog_types":%d,"max_origin_dx":%.3f,"max_origin_dy":%.3f,"direction_checks":%d,"direction_catalog_types":%d,"opening_direction_stages":%d,"max_direction_error_degrees":%.3f,"slowest_context":[',clock_starts,clear_overrides,queue_previews,release_sounds,min_lead or 0,max_lead,origin_checks,count(origin_types),max_origin_dx,max_origin_dy,direction_checks,count(direction_types),count(opening_directions),max_direction_error)..table.concat(slowest,',')..'],"overruns":['..table.concat(overruns,',')..']}');f:close()
+ f:write(string.format(' ],"missing_leader_stage_retries":%d,"forward_clock_starts":%d,"clear_clock_overrides":%d,"queue_previews":%d,"release_sounds":%d,"min_warning_lead_frames":%d,"max_warning_lead_frames":%d,"origin_checks":%d,"origin_catalog_types":%d,"max_origin_dx":%.3f,"max_origin_dy":%.3f,"direction_checks":%d,"direction_catalog_types":%d,"opening_direction_stages":%d,"max_direction_error_degrees":%.3f,"slowest_context":[',leader_retry_count,clock_starts,clear_overrides,queue_previews,release_sounds,min_lead or 0,max_lead,origin_checks,count(origin_types),max_origin_dx,max_origin_dy,direction_checks,count(direction_types),count(opening_directions),max_direction_error)..table.concat(slowest,',')..'],"overruns":['..table.concat(overruns,',')..']}');f:close()
 end
 emu.register_frame_done(function()
  assert(taps);frames=frames+1
@@ -299,6 +316,17 @@ emu.register_frame_done(function()
   -- A separate full-fire timing tour may destroy a leader before its selected
   -- crossing. Do not invent a crossing check for that actor; proceed after500frames.
   if full_fire and recent and frames-recent.frame>500 then entered=true end
+  -- A shot already in flight can kill the last batch's tracked leader even
+  -- while this tour withholds new fire. Replay the same native stage, with a
+  -- bounded retry count; no arrival/direction observation is synthesized.
+  if not full_fire and recent and recent.batch==3 and not entered and not recent.retry_requested and frames-recent.frame>500 and missing_leader_gone(recent)and not dev.pending()then
+   leader_retries[stage]=(leader_retries[stage]or 0)+1
+   if leader_retries[stage]>3 then fail("tracked leaders unavailable after three stage retries")
+   else
+    leader_retry_count=leader_retry_count+1;recent.retry_requested=true
+    per_stage[stage]={};stage_started=frames;dev.request(wanted)
+   end
+  end
   if rb(0x942b)==3 and stage==wanted-1 and count(per_stage[stage]or {})==4 and not episode and recent and recent.batch==3 and entered and not dev.pending()then
    wanted=wanted+1;stage_started=frames
    if wanted<=24 then dev.request(wanted)end

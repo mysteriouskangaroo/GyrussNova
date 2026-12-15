@@ -81,14 +81,14 @@ def replay():
     for case in cases:
         fid,j,phase=map(int,case['key'].split('/'));f=doc['formations'][fid]
         angle,route,wait=transform([case['record']],('none','x','y')[phase])[0]
-        parity=(wait+wait//4)&1 if f['chance']else 0
+        parity=wait&1 if f['chance']else 0
         expected=[e for e in trajectory(main,sub,f,angle,route,parity)if e['tick']>0]
         actual=[e for e in traces[case['key']]if e[6]==1]
         assert len(actual)==len(expected),(case['key'],len(actual),len(expected))
         for a,e in zip(actual,expected):
             assert a[0]==e['tick']and a[1]==e['radius_fixed']and a[2]==e['angle_fixed']and a[3]==e['heading'],(case['key'],a,e)
             updates+=1
-    report=dict(passed=True,source_sha256=v['source_sha256'],archive_sha256=v['archive_sha256'],script_sha256=sha(script.read_bytes()),fixture_sha256=sha(fixture.read_bytes()),full_actor_paths=len(cases),catalog_types=48,opening_wave_phases=[0,1,2],native_movement_updates=updates,limits='Declared native26CF route calls, every movement frame through route termination. Chance parity follows actual scaled per-actor waits. Whole-path agreement with independent fixed-point model; real-input live validation remains separate.')
+    report=dict(passed=True,source_sha256=v['source_sha256'],archive_sha256=v['archive_sha256'],script_sha256=sha(script.read_bytes()),fixture_sha256=sha(fixture.read_bytes()),full_actor_paths=len(cases),catalog_types=48,opening_wave_phases=[0,1,2],native_movement_updates=updates,limits='Declared native26CF route calls, every movement frame through route termination. Chance parity follows actual stock per-actor waits. Whole-path agreement with independent fixed-point model; real-input live validation remains separate.')
     write(out/'formation-path-review.json',report)
     review_page(run,doc,traces,main,sub)
     print(report,flush=True)

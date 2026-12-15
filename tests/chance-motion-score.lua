@@ -8,8 +8,8 @@ for _,stage in ipairs({2,6,10,14,18,22})do for batch=0,3 do
  local p=mem:read_u16(0x5152+2*(stage*4+batch))
  for i=0,mem:read_u8(p)-1 do selectors[mem:read_u8(p+2+3*i)&127]=true end
 end end
-for route in pairs(selectors)do for side=0,1 do cases[#cases+1]={kind="motion",route=route,side=side}end end
-table.sort(cases,function(a,b)return a.route*2+a.side<b.route*2+b.side end)
+for route in pairs(selectors)do for side=0,1 do for _,speed in ipairs(nova and {0,50} or {0})do cases[#cases+1]={kind="motion",route=route,side=side,speed=speed}end end end
+table.sort(cases,function(a,b)return a.route*200+a.side*100+a.speed<b.route*200+b.side*100+b.speed end)
 if nova then for player=0,1 do for hits=0,40 do cases[#cases+1]={kind="award",player=player,hits=hits}end end end
 local current,index,returned=nil,0,false
 local errors,traces={},{}
@@ -38,6 +38,7 @@ local function setup(c)
  mem:write_u8(0x960b,nova and 3 or 2);mem:write_u8(0x960d,1)
  mem:write_u8(0x9e00,0xc3);mem:write_u16(0x9e01,0x9e00)
  current=c
+ mem:write_u8(0x9b2d,c.speed==50 and 64 or 0)
  if c.kind=="motion"then
   c.phase="route";c.step=0;c.samples={}
   local p=mem:read_u16(0x577e+c.route*2);local ticks=0
@@ -61,11 +62,11 @@ local function check(c)
  if c.kind=="motion"then
   if c.phase=="route"then c.phase="walk"
   else
-   local period=nova and 2 or 3
+   local period=c.speed==50 and 2 or 3
    if c.step%period==0 then
     c.samples[#c.samples+1]={mem:read_u8(0x9810),mem:read_u8(0x9013),mem:read_u8(0x9813),mem:read_u8(0x9012),mem:read_u8(0x9011),mem:read_u8(0x9016),mem:read_u8(0x9017),mem:read_u8(0x901a)}
    end
-   if #c.samples==c.samples_needed then traces[#traces+1]={route=c.route,side=c.side,actual_frame_calls=c.step,native_movement_ticks=c.native_ticks,samples=c.samples};return true end
+   if #c.samples==c.samples_needed then traces[#traces+1]={route=c.route,side=c.side,speed=c.speed,actual_frame_calls=c.step,native_movement_ticks=c.native_ticks,samples=c.samples};return true end
   end
   c.step=c.step+1;mem:write_u8(0x9400,c.step%256);call(0x26cf);return false
  end
@@ -95,7 +96,7 @@ emu.register_frame_done(function()
   f:write(string.format('{"passed":%s,"cases":%d,"score_checks":%d,"traces":[',tostring(#errors==0),index,score_checks))
   for i,t in ipairs(traces)do
    if i>1 then f:write(',')end
-   f:write(string.format('{"route":%d,"side":%d,"actual_frame_calls":%d,"native_movement_ticks":%d,"samples":[',t.route,t.side,t.actual_frame_calls,t.native_movement_ticks))
+   f:write(string.format('{"route":%d,"side":%d,"speed":%d,"actual_frame_calls":%d,"native_movement_ticks":%d,"samples":[',t.route,t.side,t.speed,t.actual_frame_calls,t.native_movement_ticks))
    for n,s in ipairs(t.samples)do if n>1 then f:write(',')end;f:write('['..table.concat(s,',')..']')end
    f:write(']}')
   end

@@ -16,7 +16,7 @@ def main():
  fixture=run/'config.lua';fixture.write_text('return '+lua(catalog)+'\n')
  script=ROOT/'tests/formation-warning-gameplay.lua'
  env=dict(os.environ,GYRUSS_WARNING_CONFIG=str(fixture),GYRUSS_WARNING_WALK=str(int(args.walk)),GYRUSS_WARNING_FULL_FIRE=str(int(args.full_fire)),GYRUSS_DEV_CONTROLS=str(ROOT/'tools/developer-controls.lua'),GYRUSS_FIRE_NOVA='1',GYRUSS_DIFFICULTY='1',GYRUSS_GAMEPLAY_SCRIPT=str(ROOT/'tests/firepower-gameplay.lua'))
- proc=subprocess.run([config()['mame'],'gyruss','-noreadconfig','-rompath',str(archive.parent),'-window','-video','none','-sound','none','-nothrottle','-skip_gameinfo','-seconds_to_run','1000'if args.walk else'410','-autoboot_delay','0','-autoboot_script',str(script),'-snapshot_directory',str(run/'snap'),'-cfg_directory',str(run/'cfg'),'-nvram_directory',str(run/'nvram')],cwd=run,env=env,capture_output=True,text=True,timeout=500 if args.walk else 300)
+ proc=subprocess.run([config()['mame'],'gyruss','-noreadconfig','-rompath',str(archive.parent),'-window','-video','none','-sound','none','-nothrottle','-skip_gameinfo','-seconds_to_run','1000'if args.walk else'410','-autoboot_delay','0','-autoboot_script',str(script),'-snapshot_directory',str(run/'snap'),'-cfg_directory',str(run/'cfg'),'-nvram_directory',str(run/'nvram')],cwd=run,env=env,capture_output=True,text=True,timeout=1000 if args.walk else 500)
  write(run/'mame.log',proc.stdout+proc.stderr)
  assert proc.returncode==0 and(run/'warning-observer.json').exists(),str(run/'mame.log')
  observed=json.loads((run/'warning-observer.json').read_text());assert observed['passed'],observed

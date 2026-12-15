@@ -6,9 +6,9 @@ local nova=os.getenv("GYRUSS_FIRE_NOVA")=="1"
 local cases={}
 for _,stage in ipairs({2,6,10,14,18,22})do for batch=0,3 do
  local p=mem:read_u16(0x5152+2*(stage*4+batch))
- for i=0,mem:read_u8(p)-1 do for flag=0,1 do for side=0,1 do
-  cases[#cases+1]={kind="entry",p=p+1+3*i,flag=flag,side=side,id=i}
- end end end
+ for i=0,mem:read_u8(p)-1 do for flag=0,1 do for side=0,1 do for _,profile in ipairs(nova and {0,64,128,192} or {0})do
+  cases[#cases+1]={kind="entry",p=p+1+3*i,flag=flag,side=side,id=i,profile=profile}
+ end end end end
 end end
 for _,hits in ipairs({0,5,0x17,0x39,0x40})do
  for _,player in ipairs({0,1})do
@@ -41,6 +41,7 @@ local function setup(c)
  for a=0x9000,0x93ef do mem:write_u8(a,0)end
  for a=0x9800,0x9937 do mem:write_u8(a,0)end
  for a=0x9b00,0x9b2f do mem:write_u8(a,0)end
+ mem:write_u8(0x9b2d,c.profile or 0)
  mem:write_u8(0x9478,0)
  mem:write_u8(0x9000,255);mem:write_u8(0x9001,64)
  mem:write_u8(0x900f,2);mem:write_u8(0x930e,1)
@@ -59,7 +60,7 @@ local function setup(c)
    entry=0x9c40
   end
  elseif c.kind=="gate"then
-  entry=0xbf8
+  entry=0xbfc
   mem:write_u8(0x9601,c.entry);mem:write_u8(0x9605,c.population)
  elseif c.kind=="shot"then
   entry=0x2bb3
@@ -96,7 +97,7 @@ local function check(c)
  if c.kind=="entry"then
   entry_checks=entry_checks+1
   local native=mem:read_u8(c.p+2)
-  local expected=((nova and c.flag~=0)and native+math.floor(native/4)or native)
+  local expected=((nova and c.flag~=0 and (c.profile or 0)&128~=0)and native+math.floor(native/4)or native)
   if mem:read_u8(0x9018)~=expected then fail("initial wait")end
   if mem:read_u8(0x9015)~=mem:read_u8(c.p+1)then fail("route changed")end
   if mem:read_u8(0x9813)~=(mem:read_u8(c.p)+c.side*128)%256 then fail("angle changed")end
