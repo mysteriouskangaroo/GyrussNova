@@ -1,0 +1,31 @@
+{
+  "passed": true,
+  "status": "validated and deployed",
+  "source_sha256": "95a273290041c253eb99a5d7423da6ac82608f992487d5c149c5267260c5cc48",
+  "tested_archive_sha256": "2635428b7ab33a1242e7eb6467776550d1c001bbe685e68641ccd720615b69a8",
+  "tools_sha256": "2a5a912e20067217d6357597aa08ba7f386227b9320d4b802861656e652a4b4b",
+  "reports_sha256": {
+    "structural-verification": "d9f4a0cd252876ada53bbbe030a9e1ac0a26a39dd196f8a5d219b56f3cc86dbb",
+    "mame-smoke": "7f1ef5cc1c9b804c9525d9f8f18e76b406667a9f4da6105c7e59505fadd70b40",
+    "warning-cleanup": "08072aef9a8968153e81fbb6b49413a22d20c441e73aa6439ce9f55d79fcd403",
+    "warning-death-gameplay": "a310507a6d5d79da63de8afc06c9e93c092bc82ad9b05ff283bb22b9c103551e",
+    "warning-ready-overwrite": "ed7533578e31b00256e693ad3d0c307525b94b594d20e372c517618513e6e435",
+    "formation-warning-stage-walk": "aa5b3dbbf4009b4b684ec5fb0cc86c60485e4c54ead5c63af3503e702587e2c6",
+    "formation-warning-full-fire-walk": "13ca74806a9de28f042fd173d948ed8289247ef8a9d642a94ce62c409dcbb2e8",
+    "formation-warning-gameplay": "f89f96b9a1b9269fdf1cc36afe973d37c3114605f03f9c54477ca3bdc53d1a66",
+    "shot-arithmetic": "ba7f4ce6aa63390aff1e603e630c20f7b3c683c9fb3ce27b84571af7a74eda44",
+    "enemy-fire-test": "a6c5a18e2de5df80c27ab668464f35745e6f4dcdaafd6297584c49f1c9d8b2ca",
+    "bullet-travel-test": "4f329ed60ee6bdb372b07168374d0d05fcc5b43e8260c0e63626ec3c06b738a4",
+    "firepower-gameplay": "dd8f27ec7eeb607dc157fd9fe1f86a97b510d9d86cc825855518e6f5af285a7a",
+    "formation-bonus": "fcf2da9889cf544c6f7db77bbf2815d4537413c2753f902bda1820356578ef0c",
+    "formation-assets": "822cf6bdb843e43a51a41e02b7eef7f7f8fbbe84ec36f0d6d320ff0bb63705f3"
+  },
+  "source_units": 46,
+  "max_observed_nmi_us": 16243.49,
+  "nmi_deadline_us": 16500.0165000165,
+  "explanation": "READY tile-only erase overwrote a warning while leaving its bank/color. Release owned color independently of glyph. Equivalent predecrement speed-limit loop recovers frame budget.",
+  "limits": "Scripted emulation and explicit fixtures; no physical-board validation or exhaustive timing proof.",
+  "installed_archive_sha256": "ef521e97a08883846f875c5a9291fce6d11ceea0f0fd024ac1485ae66fad1e2c",
+  "identical_payloads": 22,
+  "identical_built_chips": 12
+}

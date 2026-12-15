@@ -19,9 +19,11 @@ ENTRY_DRAW_CELL:
     DJNZ ENTRY_DRAW_CELL
     RET
     ASSERT $ == $4AD2
-NOVA_LOOP_ENEMY_VECTOR:
-    LD A,($9B2D)
-    RRCA
-    RRCA
-    JP $41D3
+; The old autonomous-vector trampoline has no remaining references:4ECB now
+; selects its vector directly. Reuse these owned bytes for the life reset.
+SPINNER_RESET_LIFE:
+    LD ($930E),A ; A=0 from0910; preserve the native power-up clear and flags.
+    LD ($900F),A
+    RET
+    DEFS $4ADA-$,$00
     ASSERT $ == $4ADA

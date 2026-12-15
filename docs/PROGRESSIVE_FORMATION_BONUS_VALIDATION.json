@@ -1,0 +1,81 @@
+{
+  "passed": true,
+  "status": "validated and deployed",
+  "source_sha256": "33905a2b4bcc37e57c901fdc0bf8d2a63bf76adde840368586d140d278c37536",
+  "tools_sha256": "2a5a912e20067217d6357597aa08ba7f386227b9320d4b802861656e652a4b4b",
+  "tested_archive_sha256": "a19fd6bbd732078efe036c5ab3bf71e78ebf369a820743280203eb3e9fd7e0f6",
+  "source_unit_tests": 46,
+  "max_observed_nmi_us": 16243.49,
+  "nmi_deadline_us": 16500.0165000165,
+  "reports": {
+    "structural-verification": {
+      "sha256": "baa6988d11b207ac226ba608d72eec2e7ba3181c0d00ea5adcb73af5b98ba465",
+      "path": "C:\\code\\GyrussNova\\src\\gyruss-nova\\build\\progressive-bonus-validation\\33905a2b4bcc\\structural-verification.json"
+    },
+    "mame-smoke": {
+      "sha256": "12da2944d29fde0b1ecae1804f7727bed44ae6d77ee9dc5049e8f73aff8726e1",
+      "path": "C:\\code\\GyrussNova\\src\\gyruss-nova\\build\\progressive-bonus-validation\\33905a2b4bcc\\mame-smoke.json"
+    },
+    "formation-bonus": {
+      "sha256": "38f1119dc2a8aba6daeb78c624358eb5c120a0c3c4a8a49d575e4ee4e3b2b62a",
+      "path": "C:\\code\\GyrussNova\\src\\gyruss-nova\\build\\progressive-bonus-validation\\33905a2b4bcc\\formation-bonus.json"
+    },
+    "orb-stage-death": {
+      "sha256": "926f76afe26d7f1ad75f4ca5dd2abee742c29d6db3e080901661c23dc8d04950",
+      "path": "C:\\code\\GyrussNova\\src\\gyruss-nova\\build\\progressive-bonus-validation\\33905a2b4bcc\\orb-stage-death.json"
+    },
+    "formation-assets": {
+      "sha256": "babaa1fac08de93876219e7704ec3a096d49a6dfded366fa763c632ade53b71b",
+      "path": "C:\\code\\GyrussNova\\src\\gyruss-nova\\build\\progressive-bonus-validation\\33905a2b4bcc\\formation-assets.json"
+    },
+    "orb-score-chain": {
+      "sha256": "fcb7531cae290146fbad858bbee467374787e7abc3cf17c7729596b92a3b6202",
+      "path": "C:\\code\\GyrussNova\\src\\gyruss-nova\\build\\progressive-bonus-validation\\33905a2b4bcc\\orb-score-chain.json"
+    },
+    "enemy-fire-test": {
+      "sha256": "bb982dabe7a89a16cf34dfc08f8e532e35b5e3be170f7a44ed32b82cf76b0265",
+      "path": "C:\\code\\GyrussNova\\src\\gyruss-nova\\build\\progressive-bonus-validation\\33905a2b4bcc\\enemy-fire-test.json"
+    },
+    "formation-warning-stage-walk": {
+      "sha256": "ec935d21f37668321bd0234adb6c99fa0d29f27badbd28fc1be21f1b4a80c341",
+      "path": "C:\\code\\GyrussNova\\src\\gyruss-nova\\build\\progressive-bonus-validation\\33905a2b4bcc\\formation-warning-stage-walk.json"
+    },
+    "formation-warning-full-fire-walk": {
+      "sha256": "cf44e76bdf2264b69c5882e78a864668a2345384e0b7f5ea4a88416701457d4a",
+      "path": "C:\\code\\GyrussNova\\src\\gyruss-nova\\build\\progressive-bonus-validation\\33905a2b4bcc\\formation-warning-full-fire-walk.json"
+    },
+    "formation-bonus-gameplay": {
+      "sha256": "4d226c0aab77faa99e22d1c6326bd8b3d2c8489bd7ac719509215cd0ee333af4",
+      "path": "C:\\code\\GyrussNova\\src\\gyruss-nova\\build\\progressive-bonus-validation\\33905a2b4bcc\\formation-bonus-gameplay.json"
+    },
+    "formation-bonus-graphics": {
+      "sha256": "c79e967680e47c4a880c3181978137457f9073b45081ea6d692823afa750e24c",
+      "path": "C:\\code\\GyrussNova\\src\\gyruss-nova\\build\\progressive-bonus-validation\\33905a2b4bcc\\formation-bonus-graphics.json"
+    },
+    "combat-challenge-gameplay": {
+      "sha256": "522b17cd2c7fb5499a09a5497199c6544a1afee43c006ed650e5a583b6b90911",
+      "path": "C:\\code\\GyrussNova\\src\\gyruss-nova\\build\\progressive-bonus-validation\\33905a2b4bcc\\combat-challenge-gameplay.json"
+    },
+    "firepower-gameplay": {
+      "sha256": "0dd6dae8bf8983c44dc7e32f6af8898942fcd766eb1adc4a2109653b596ccb99",
+      "path": "C:\\code\\GyrussNova\\src\\gyruss-nova\\build\\progressive-bonus-validation\\33905a2b4bcc\\firepower-gameplay.json"
+    }
+  },
+  "scripts_sha256": {
+    "tests\\formation-bonus.lua": "587f6509dfc0990ed577d8195e6f2c0528252bba0092cf1b3965951ee0e5d209",
+    "tests\\formation-bonus-gameplay.lua": "3b8b95ad38bc8dc6e5b075cbf14d8f9276ecf8895dc0d61f6f032fab211e22f1",
+    "tests\\formation-bonus-perfect-fixture.lua": "315d21621893e4165b557c3764c509908ab55afbd6833082d30cd0a08d27314c",
+    "tests\\formation-bonus-graphics.lua": "b3dbd58b39078ce3820355cd9d74b90c1687b2a8a00ba1ee42a09a009ca47245",
+    "tests\\orb-stage-death.lua": "01931a33d14839240f8dabcd73c2a9c31eff914fd3586d8c21574e31ef44edaa",
+    "tests\\firepower-gameplay.lua": "c3a1216fbe17c5f6ff20dd378ff0186ad97f9cf82f525b64e5bbcec5dfada079",
+    "tests\\test_progressive_bonus.py": "8bb73a8d3ae2741b8ed56641612cafbac5f7fdf44d3874aba4260ac1bb979e12",
+    "tools\\test_formation_bonus.py": "d8f09142f4346b142e5c8a357945815f6031ef0cca411a1731bc47f1721ca1d6",
+    "tools\\test_formation_bonus_gameplay.py": "fe0f5ef78dd341c7e873f769367c423bdddfde7645e18703365613be099ceb8b",
+    "tools\\progressive_bonus.py": "bb7560817b2d4dca860b70925849731fbc2f8b6d2e70bda191540fe8c4064dba"
+  },
+  "reviewed_native_graphics_snapshot": "C:\\code\\GyrussNova\\src\\gyruss-nova\\build\\progressive-bonus-validation\\33905a2b4bcc\\nine-popups-reviewed.png",
+  "limits": "Native60 award/320 score commits,72 lifecycle fixtures, ordinary play and declared perfect-entry/hit-protected cap scenario, two48-type tours, canonical/Nova difficulty1/5/8 comparison, native diagnostics popup rendering. No physical-board validation.",
+  "installed_archive_sha256": "01f72c5fa87f6a07569f52c6eadde9ede3fb857a5e09070e199c9c65e13400bd",
+  "payloads_identical": 22,
+  "source_built_chips_identical": 12
+}

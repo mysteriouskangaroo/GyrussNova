@@ -9,6 +9,16 @@ starting rules document, not a complete gameplay specification or a measured
 comparison of all eight settings. Addresses and byte constants are hexadecimal;
 level numbers, table counts and durations below are decimal.
 
+## Nova formation-clear bonus
+
+Regular formation-clear bonuses now progress through 1,000, 1,500, 2,000,
+2,500, 3,000, 3,500, 4,000, 4,500 and 5,000, then remain at 5,000. The
+progression carries across waves and resets to 1,000 when that player loses
+a life. Each player has their own progression. Chance-stage awards retain
+their established amounts and do not advance this counter. See
+[progressive formation scoring](docs/PROGRESSIVE_FORMATION_BONUS.md) for
+implementation and verification.
+
 ## What difficulty changes
 
 Difficulty does more than increase bullet count. It changes the firing-window

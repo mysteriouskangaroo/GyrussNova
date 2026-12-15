@@ -132,27 +132,33 @@ ENTRY_WARNING_CELL:
     LD L,(IX+0)
     LD H,(IX+1)
     LD A,(HL)
-    CP (IX+4)
-    JR NZ,ENTRY_WARNING_NEXT
+    XOR (IX+4)
+    LD E,A ; Zero only while our warning glyph still occupies this cell.
     RES 2,H
     LD A,(HL)
     CP $21
     JR Z,ENTRY_WARNING_OWNED
     CP $2F
-    JR Z,ENTRY_WARNING_OWNED
-    LD A,C
-    AND A
-    JR NZ,ENTRY_WARNING_NEXT
-    JR ENTRY_WARNING_RESTORE_TILE ; Cancel: keep a later native color, erase our glyph.
+    JR NZ,ENTRY_WARNING_MAY_ERASE
 ENTRY_WARNING_OWNED:
-    LD A,C
+    ; READY382C erases glyphs without writing colors. Release our bank/color
+    ; on a changed native glyph too: bank1's83 is visible gold artwork.
+    ; A newer native color always wins, independently of the glyph's owner.
+    LD A,E
     AND A
-    JR Z,ENTRY_WARNING_RESTORE
-    LD (HL),A
-    JR ENTRY_WARNING_NEXT
-ENTRY_WARNING_RESTORE:
+    LD A,C
+    JR Z,ENTRY_WARNING_COLOR_CHOICE
+    XOR A ; Changed glyph: restore the captured color instead of blinking it.
+ENTRY_WARNING_COLOR_CHOICE:
+    AND A
+    JR NZ,ENTRY_WARNING_WRITE_COLOR
     LD A,(IX+3)
+ENTRY_WARNING_WRITE_COLOR:
     LD (HL),A
+ENTRY_WARNING_MAY_ERASE:
+    LD A,E
+    OR C ; Erase only our unchanged glyph, and only during cancellation.
+    JR NZ,ENTRY_WARNING_NEXT
 ENTRY_WARNING_RESTORE_TILE:
     SET 2,H
     LD A,(IX+2)
@@ -570,8 +576,9 @@ ACTIVE_GAME_UPDATE:
     DB $A7,$C0,$19,$10,$F3,$CD,$D2,$09,$3A,$58,$94,$A7,$28,$03,$CD,$43 ; $08F3
     DB $0E,$11,$05,$01,$FF,$3A,$58,$94,$A7,$28,$02,$1C,$FF,$AF ; $0903
 ; Death: clear native power-up and the per-life spinner appearance count.
-    CALL $34F7
-    DB $32,$FD,$A7,$32,$9E,$91 ; $0914
+    CALL $4AD2
+    DB $32,$FD,$A7 ; $0914
+    CALL $2AA6 ; Clear native919E and this player's progressive bonus961E before turn save.
 ; Native961D is saved per player/stage and reset by next regular stage0E11.
 ; Its only original reader35EC tests zero/nonzero. Formation setup can set4,
 ; so reserve bit7 for death rather than treating all nonzero states as death.

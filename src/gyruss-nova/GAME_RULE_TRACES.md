@@ -1,9 +1,27 @@
-# Initial gameplay analysis
+# Gyruss Nova gameplay traces
 
-Target: unmodified Konami 1983 parent. Findings below are from source-built
-Ghidra listings and the pinned MAME hardware driver. This is the initial
-analysis, not a complete game disassembly or evidence of spare capacity.
-No scoring, sound, graphics or behavior change has been implemented.
+Target: variation of the Konami 1983 parent. Canonical anchors below derive
+from source-built Ghidra listings and the pinned MAME hardware driver; they
+are an initial analysis, not a complete disassembly or proof of spare space.
+Current feature-specific traces and validation are maintained in `docs/`.
+
+## Progressive regular formation-clear score
+
+Native `2A7E` decrements the current entry group's remaining-kill count at
+`91FE`. Only its zero transition reaches `2A84` and the existing clear cue.
+`91AE` then separates regular and chance awards. Nova `2A8D` retains the
+per-wave increment of `935D`, which `35FA` also reads for scheduling, and
+uses independent per-player `961E` for the new 1,000..5,000 bonus by 500.
+The 32-byte stage save restores this index across turns; `0917 -> 2AA6`
+clears it on death before the save. Native `2E96` initializes it on new game.
+
+`2ACA` selects a native-sized score popup and queues bounded native 500-point
+commands through `RST38`; `2B2C` retains popup state, orientation and the last
+packet. Foreground `05F7 -> 0685` commits the real BCD score. The original
+award table is unchanged. Chance `2ABD` retains its native planet-based
+award and does not advance the life counter. See
+[PROGRESSIVE_FORMATION_BONUS.md](../../docs/PROGRESSIVE_FORMATION_BONUS.md)
+for source/graphics allocation, integrity dependencies and test limits.
 
 ## Per-frame caller and sprite handoff
 
@@ -252,6 +270,16 @@ A proved active-play03 may drain after0C2A but before the jingle. Observers
 retain that exact prefix and reject new result gun/tally enqueues or any gun
 after jingle start. Warning work changes no sound ROM, score or game sound.
 See docs/RANDOM_FORMATION_ENTRANCES.md and its bound validation record.
+
+READY erase381C selects the native caption through40A6, then382C writes83
+to each glyph without a color write. After respawn, a queued warning can cover
+those cells. The former02A4 loop skipped a changed glyph, leaving21/2F behind;
+bank1 code83 renders the reported gold bar.02AB now retains the glyph XOR in E.
+The loop releases its own color on a changed glyph even during live blinking,
+while the E|C test restores the saved glyph only when E=0 and cancellation C=0.
+A later native color and changed native glyph each survive independently.
+The124 physical cleanup cases and observer-only native READY negative/control
+scenario exercise both ownership dimensions, including the post-READY screen.
 
 Autonomous movement4ECB masks9B2D bits2-3 directly into44A2 indices4/8/12,
 or reads the native960A index for zero. One lookup falls into4EDB; the old

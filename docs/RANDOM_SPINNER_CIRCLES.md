@@ -5,6 +5,12 @@ see [guaranteed orbs](GUARANTEED_ORBS.md). After losing a life, wait until
 the next regular stage for another group; see [death suppression](ORBS_AFTER_DEATH.md).
 The placement rules below remain.
 
+The fourth appearance onward now uses four orbs, exactly90degrees apart,
+with a random group orientation. The first two groups remain original and
+the third retains the three-orb random layout. Losing a life resets this
+progression. See [current progression and allocation](FOUR_ORB_PROGRESSION.md).
+The three-orb implementation details and evidence below describe the earlier build.
+
 Keep the first two three-ball appearances of each life in their original
 positions and motion. From the third appearance onward, choose random positions
 around the existing circle with at least90 degrees between any pair. Continue

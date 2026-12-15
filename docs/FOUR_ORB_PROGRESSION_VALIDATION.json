@@ -1,0 +1,693 @@
+{
+  "passed": true,
+  "created_utc": "2026-12-15T15:02:34.567652+00:00",
+  "source_sha256": "50340e59d71b53ba0031ed9f5cb8bd658a83f38b8e3be00770e938c3cf6e9bda",
+  "tools_sha256": "2a5756f97ce1b1794f8653887b1312cd62cc8bd71f949a1f4dea6d63829bd8d6",
+  "tested_archive_sha256": "a2bcd9c59bd7a36fe207fdd937df105521f5e95bb706a55d0194639d9f7b9316",
+  "source_unit_tests": 43,
+  "change": "Per life: original3, original3, random3, then random4 at exact90degree gaps with random orientation; death restores original group eligibility on next regular stage.",
+  "changed_chips_since_d50318f2": [
+    "gyrussk.1",
+    "gyrussk.2",
+    "gyrussk.3"
+  ],
+  "allocation": {
+    "existing_fourth_actor": "9060",
+    "existing_fourth_shadow": "9838",
+    "primary_record_pool_unchanged": 10,
+    "pending_ordinary_attack_slots": 5,
+    "new_RAM_bytes": 0,
+    "new_graphics_codes": 0,
+    "new_chips": 0,
+    "native_output_copy_bytes": 312,
+    "retained_extra_copy_T_states": 529
+  },
+  "geometry": {
+    "passed": true,
+    "radius_parameters": [
+      33,
+      191
+    ],
+    "minimum_angle_gap": 64,
+    "minimum_axis_separation_pixels": 17,
+    "sprite_bounds_pixels": [
+      16,
+      16
+    ],
+    "pairs_checked": 2645760
+  },
+  "orb_score_fixtures": {
+    "passed": true,
+    "runs": {
+      "originals": {
+        "source_sha256": "21bdc6468d0bf281068fc07ea069745a347bc02fc6b6b434b7451c973c49a8c3",
+        "archive_sha256": "98b8c6c4ee20503f23ae5864e82a3b38dd4c8959cf2771f0ba279748006557b8",
+        "script_sha256": "fca8960faa1aca27922335012cb8228f8411353d75f2da0c7667a0aa1b0558fd",
+        "fixture_sha256": "6bf599cd9cba8b97d8f423e0a008356c97fae3fb3844f60f5cea80668ff8880c",
+        "observations": {
+          "passed": true,
+          "cases": 12,
+          "score_commits": 12,
+          "out_of_table_reads": 0,
+          "last_selected_row": 11046,
+          "errors": []
+        }
+      },
+      "gyruss-nova": {
+        "source_sha256": "50340e59d71b53ba0031ed9f5cb8bd658a83f38b8e3be00770e938c3cf6e9bda",
+        "archive_sha256": "a2bcd9c59bd7a36fe207fdd937df105521f5e95bb706a55d0194639d9f7b9316",
+        "script_sha256": "fca8960faa1aca27922335012cb8228f8411353d75f2da0c7667a0aa1b0558fd",
+        "fixture_sha256": "bf30e444785fc27a486fbe9e68cef5af989d4ce6a60129563c9fbf092f2832aa",
+        "observations": {
+          "passed": true,
+          "cases": 1024,
+          "score_commits": 1024,
+          "out_of_table_reads": 0,
+          "last_selected_row": 11046,
+          "errors": []
+        }
+      }
+    },
+    "limits": "Packaged CPU calls to2B03 through native2B2C queue/animation/return, then native05F7 dequeue and score commit through its05F4 return. Canonical first3 hits; Nova all256 prior hit counters, both powers/players/orientations. Exact native table/glyph/award packet and BCD score retained; other player unchanged. Test-only mapped RAM and stop points; live gameplay tested separately."
+  },
+  "rejected_pre_score_fix_candidate": {
+    "source_sha256": "19095dd0e53f7f201d7bc41944c70b3ae3f01bc21dc27d5fc71ab23e5439da02",
+    "deployed": false,
+    "negative_evidence": "src\\gyruss-nova\\build\\four-orb-validation-candidate\\19095dd0\\replayed-score-chain-negative.json",
+    "reason": "Fourth-powered orb selected code2B2C beyond native award table; fixed by clamping to native hit3."
+  },
+  "score_fix_only_runtime_delta": [
+    "2B08",
+    "2B09",
+    "2B0A",
+    "2B0B",
+    "2B0C",
+    "2B0D",
+    "2B0E",
+    "2B10",
+    "2B11",
+    "2B12",
+    "2B13",
+    "2B14",
+    "2B15",
+    "2B16",
+    "2B17",
+    "2B18",
+    "2B19",
+    "2B1A",
+    "2B1B",
+    "2B1C",
+    "2B1D",
+    "2B1E",
+    "2B1F",
+    "2B20",
+    "2B21",
+    "5FB0"
+  ],
+  "spinner_fixtures": {
+    "passed": true,
+    "cases": 128,
+    "circle_samples": 6592,
+    "minimum_gap_units": 64,
+    "distinct_layouts": 64,
+    "distinct_first_angles": 64,
+    "maximum_batch_cycles": 159464,
+    "errors": []
+  },
+  "scheduling_fixtures": {
+    "passed": true,
+    "cases": 5534,
+    "requests": 2610,
+    "allocated_groups": 38,
+    "busy_slot_checks": 3,
+    "errors": []
+  },
+  "death_lifecycle": {
+    "passed": true,
+    "cases": 72,
+    "resumes": 48,
+    "other_player_restores": 24,
+    "next_stage_groups": 48,
+    "intervening_chance_stages": 32,
+    "last_life_checks": 24,
+    "errors": []
+  },
+  "native_integrity": {
+    "spinner_XOR": "34A3..35A2=ED",
+    "unreachable_compensation": "34FE=5A",
+    "borrowed_player_shot_count": "3504=03",
+    "life_reset_helper": "4AD2",
+    "retained_full_program_sum": true
+  },
+  "reviewed_live_four_orb_snapshot": {
+    "path": "src\\gyruss-nova\\build\\four-orb-validation-candidate\\50340e59\\spinner-gameplay-seeded\\snap\\gyruss\\0128.png",
+    "sha256": "9b17121ef5dd20482f2c229837f9bb3cee5bd2aedb7e41e532d8f63e14171db7"
+  },
+  "live_three_to_four_run": {
+    "passed": true,
+    "source_sha256": "50340e59d71b53ba0031ed9f5cb8bd658a83f38b8e3be00770e938c3cf6e9bda",
+    "archive_sha256": "a2bcd9c59bd7a36fe207fdd937df105521f5e95bb706a55d0194639d9f7b9316",
+    "script_sha256": "a982324029d51860ef9dd0290e05ab761d9d42a430cfdf4fe19b25f81a6862cb",
+    "gameplay_script_sha256": "3a7dae5f9b37ec251c99cc531c269f108d3aacec865fb87527d2e563f230dafa",
+    "gameplay": {
+      "passed": true,
+      "difficulty": 1,
+      "frames": 15000,
+      "wave_clears": 5,
+      "stages": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "challenge_seen": true,
+      "round_check_returns": 4,
+      "unexpected_resets": 0,
+      "player_deaths": 1,
+      "shots": 96,
+      "max_active_bullets": 8,
+      "invalid_speeds": 0,
+      "nmi_count": 14862,
+      "max_nmi_us": 16243.49,
+      "nested_nmi_entries": 0,
+      "lives_dip": 255,
+      "aim_lane_counts": [
+        17,
+        51,
+        28
+      ],
+      "invalid_aim_targets": 0,
+      "max_play_nmi_us": 15656.901,
+      "max_dense_nmi_us": 13801.432,
+      "dense_nmi_count": 379
+    },
+    "spinner_observations": {
+      "opening_groups_after_death": 0,
+      "four_orb_samples": 228,
+      "four_orb_snapshot": true,
+      "forced_death_applied": false,
+      "valid": true,
+      "seed_requested": true,
+      "seed_applied": true,
+      "groups": 4,
+      "opening_groups": 0,
+      "random_groups": 4,
+      "circle_samples": 331,
+      "minimum_gap_units": 64,
+      "deaths": 1,
+      "death_reset_checks": 1,
+      "four_orb_groups": 3,
+      "errors": [],
+      "regular_waves_checked": 4,
+      "waves_missing_orbs": 0,
+      "suppressed_wave_clears": 1,
+      "stage_marker_checks": 1,
+      "post_death_groups": 0
+    },
+    "caption": {
+      "passed": true,
+      "palette_writes_checked": 15774,
+      "captions": [
+        {
+          "stage": 1,
+          "text_id": 301,
+          "draw_samples": 117,
+          "erase_samples": 2275
+        },
+        {
+          "stage": 2,
+          "text_id": 302,
+          "draw_samples": 118,
+          "erase_samples": 1795
+        },
+        {
+          "stage": 0,
+          "text_id": 300,
+          "draw_samples": 118,
+          "erase_samples": 2777
+        }
+      ],
+      "errors": []
+    },
+    "music": {
+      "passed": true,
+      "entries": [
+        [
+          0,
+          "start",
+          37
+        ],
+        [
+          0,
+          "resume",
+          38
+        ],
+        [
+          1,
+          "start",
+          39
+        ],
+        [
+          2,
+          "start",
+          40
+        ],
+        [
+          4,
+          "start",
+          38
+        ],
+        [
+          5,
+          "start",
+          39
+        ]
+      ],
+      "delivered": [
+        [
+          0,
+          37
+        ],
+        [
+          0,
+          38
+        ],
+        [
+          1,
+          39
+        ],
+        [
+          2,
+          40
+        ],
+        [
+          4,
+          38
+        ],
+        [
+          5,
+          39
+        ]
+      ],
+      "errors": []
+    },
+    "bonus": {
+      "passed": true,
+      "valid": true,
+      "mode": "difficulty-1",
+      "shots": 0,
+      "moving_shots": 0,
+      "formations": 4,
+      "targets": 40,
+      "hit_exits": 0,
+      "results": 1,
+      "challenge_clears": 1,
+      "hit_fixture_applied": false,
+      "earned_hits": 19,
+      "native_paid_hits": 19,
+      "intro_frames": 411,
+      "active_frames": 1486,
+      "errors": [],
+      "opening_warp_texts": [
+        0,
+        1,
+        2
+      ],
+      "opening_planet_texts": [
+        294,
+        294,
+        294
+      ],
+      "result_frame": 10219,
+      "clear_frame": 10729,
+      "music_frame": 10221,
+      "result_music_frames": 510,
+      "intro_sounds": [
+        21,
+        41,
+        255,
+        5,
+        53
+      ],
+      "result_sounds": [
+        130,
+        20,
+        42
+      ]
+    },
+    "observer_scripts_sha256": {
+      "warp-caption-gameplay.lua": "e5c3a48526b96fe35d27d2926a5eeb78bd00c30b72fa605f3532f15c8681086e",
+      "wave-music-gameplay.lua": "b5d189ec7a0cda7082921a6297bc5beda5af349b61335791e11cb5bb0da20735",
+      "combat-challenge-gameplay.lua": "a4e8730ac26709a06f0ad4d2fbf3d00897baa9b803c12bd89151dacb782b73f5"
+    },
+    "fixture": "One write900F=2 immediately before first real spinner group"
+  },
+  "live_four_orb_run": {
+    "passed": true,
+    "source_sha256": "50340e59d71b53ba0031ed9f5cb8bd658a83f38b8e3be00770e938c3cf6e9bda",
+    "archive_sha256": "a2bcd9c59bd7a36fe207fdd937df105521f5e95bb706a55d0194639d9f7b9316",
+    "script_sha256": "a982324029d51860ef9dd0290e05ab761d9d42a430cfdf4fe19b25f81a6862cb",
+    "gameplay_script_sha256": "3a7dae5f9b37ec251c99cc531c269f108d3aacec865fb87527d2e563f230dafa",
+    "gameplay": {
+      "passed": true,
+      "difficulty": 1,
+      "frames": 15000,
+      "wave_clears": 5,
+      "stages": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "challenge_seen": true,
+      "round_check_returns": 4,
+      "unexpected_resets": 0,
+      "player_deaths": 2,
+      "shots": 99,
+      "max_active_bullets": 8,
+      "invalid_speeds": 0,
+      "nmi_count": 14862,
+      "max_nmi_us": 16243.49,
+      "nested_nmi_entries": 0,
+      "lives_dip": 255,
+      "aim_lane_counts": [
+        13,
+        53,
+        33
+      ],
+      "invalid_aim_targets": 0,
+      "max_play_nmi_us": 15414.714,
+      "max_dense_nmi_us": 13801.432,
+      "dense_nmi_count": 579
+    },
+    "spinner_observations": {
+      "opening_groups_after_death": 2,
+      "four_orb_samples": 103,
+      "four_orb_snapshot": true,
+      "forced_death_applied": true,
+      "valid": true,
+      "seed_requested": true,
+      "seed_applied": true,
+      "groups": 3,
+      "opening_groups": 2,
+      "random_groups": 1,
+      "circle_samples": 103,
+      "minimum_gap_units": 64,
+      "deaths": 2,
+      "death_reset_checks": 2,
+      "four_orb_groups": 1,
+      "errors": [],
+      "regular_waves_checked": 4,
+      "waves_missing_orbs": 0,
+      "suppressed_wave_clears": 2,
+      "stage_marker_checks": 2,
+      "post_death_groups": 0
+    },
+    "caption": {
+      "passed": true,
+      "palette_writes_checked": 18414,
+      "captions": [
+        {
+          "stage": 1,
+          "text_id": 301,
+          "draw_samples": 117,
+          "erase_samples": 3089
+        },
+        {
+          "stage": 2,
+          "text_id": 302,
+          "draw_samples": 118,
+          "erase_samples": 2165
+        },
+        {
+          "stage": 0,
+          "text_id": 300,
+          "draw_samples": 118,
+          "erase_samples": 2777
+        }
+      ],
+      "errors": []
+    },
+    "music": {
+      "passed": true,
+      "entries": [
+        [
+          0,
+          "start",
+          37
+        ],
+        [
+          0,
+          "resume",
+          38
+        ],
+        [
+          1,
+          "start",
+          39
+        ],
+        [
+          1,
+          "resume",
+          39
+        ],
+        [
+          2,
+          "start",
+          40
+        ],
+        [
+          4,
+          "start",
+          38
+        ],
+        [
+          5,
+          "start",
+          39
+        ]
+      ],
+      "delivered": [
+        [
+          0,
+          37
+        ],
+        [
+          0,
+          38
+        ],
+        [
+          1,
+          39
+        ],
+        [
+          1,
+          39
+        ],
+        [
+          2,
+          40
+        ],
+        [
+          4,
+          38
+        ],
+        [
+          5,
+          39
+        ]
+      ],
+      "errors": []
+    },
+    "bonus": {
+      "passed": true,
+      "valid": true,
+      "mode": "difficulty-1",
+      "shots": 0,
+      "moving_shots": 0,
+      "formations": 4,
+      "targets": 40,
+      "hit_exits": 0,
+      "results": 1,
+      "challenge_clears": 1,
+      "hit_fixture_applied": false,
+      "earned_hits": 24,
+      "native_paid_hits": 24,
+      "intro_frames": 410,
+      "active_frames": 1453,
+      "errors": [],
+      "opening_warp_texts": [
+        0,
+        1,
+        2
+      ],
+      "opening_planet_texts": [
+        294,
+        294,
+        294
+      ],
+      "result_frame": 11491,
+      "clear_frame": 12001,
+      "music_frame": 11493,
+      "result_music_frames": 510,
+      "intro_sounds": [
+        21,
+        41,
+        255,
+        5,
+        53
+      ],
+      "result_sounds": [
+        130,
+        20,
+        42
+      ]
+    },
+    "observer_scripts_sha256": {
+      "warp-caption-gameplay.lua": "e5c3a48526b96fe35d27d2926a5eeb78bd00c30b72fa605f3532f15c8681086e",
+      "wave-music-gameplay.lua": "b5d189ec7a0cda7082921a6297bc5beda5af349b61335791e11cb5bb0da20735",
+      "combat-challenge-gameplay.lua": "a4e8730ac26709a06f0ad4d2fbf3d00897baa9b803c12bd89151dacb782b73f5"
+    },
+    "fixture": "One write900F=3 immediately before first real spinner group; one write9000=F0 after30 observed live four-orb samples, then native death/reset/next-stage play."
+  },
+  "max_observed_nmi_us": 16243.49,
+  "nmi_deadline_us": 16500.0165000165,
+  "reports": {
+    "progression-test": {
+      "path": "src\\gyruss-nova\\build\\four-orb-validation-candidate\\50340e59\\progression-test.json",
+      "sha256": "5875ccf183e1772ff2480e164f722d598e5558d51914ca95ed46bf4099ad6eb8"
+    },
+    "entry-bin-proof": {
+      "path": "src\\gyruss-nova\\build\\four-orb-validation-candidate\\50340e59\\entry-bin-proof.json",
+      "sha256": "8b7b9e5dc49994a726baf25d432becd82982ae2c3b7a94612ab061ee871f49c6"
+    },
+    "entry-warning-origins": {
+      "path": "src\\gyruss-nova\\build\\four-orb-validation-candidate\\50340e59\\entry-warning-origins.json",
+      "sha256": "349ecc0009000780944cd056d3ffc90fb3fe30573e06679a231d317edf1383fa"
+    },
+    "random-formations-test": {
+      "path": "src\\gyruss-nova\\build\\four-orb-validation-candidate\\50340e59\\random-formations-test.json",
+      "sha256": "edbf06171027f2c7516d985eca9a811ca53e19f4893fc273fb63fe65cd333291"
+    },
+    "random-formation-routes": {
+      "path": "src\\gyruss-nova\\build\\four-orb-validation-candidate\\50340e59\\random-formation-routes.json",
+      "sha256": "4962f03d478fd539d852ab23c4ca9e4d75cf06a358a3bd5ae5779f334045c635"
+    },
+    "secondary-formation-aliases": {
+      "path": "src\\gyruss-nova\\build\\four-orb-validation-candidate\\50340e59\\secondary-formation-aliases.json",
+      "sha256": "b93be8afe195c308a51d01939d5a50eb9aa9246b8245a86f73281c88880ebc84"
+    },
+    "formation-assets": {
+      "path": "src\\gyruss-nova\\build\\four-orb-validation-candidate\\50340e59\\formation-assets.json",
+      "sha256": "3e0419c062ec257be21d77d0ced067d95441198cb6a1c26a71f5ee308e95f1e9"
+    },
+    "formation-path-review": {
+      "path": "src\\gyruss-nova\\build\\four-orb-validation-candidate\\50340e59\\formation-path-review.json",
+      "sha256": "21e6adecc14b888c095202da53c26374eb3f8de14282f5ae2b8780d406b0e21f"
+    },
+    "three-warp-formations": {
+      "path": "src\\gyruss-nova\\build\\four-orb-validation-candidate\\50340e59\\three-warp-formations.json",
+      "sha256": "7889a6a7b3da6e9b51d63b57bdb45bfb77227566440f82ca4e13813d90c25bbb"
+    },
+    "chance-motion-score": {
+      "path": "src\\gyruss-nova\\build\\four-orb-validation-candidate\\50340e59\\chance-motion-score.json",
+      "sha256": "98dfb9210b6ae518b3030815534719a02783296982bd68572f07a90692f3c1e1"
+    },
+    "combat-challenge-test": {
+      "path": "src\\gyruss-nova\\build\\four-orb-validation-candidate\\50340e59\\combat-challenge-test.json",
+      "sha256": "1d2e44240cfef0d5fb0f6779060985002bd4f8ca28da5c7f04fd8236c516e515"
+    },
+    "combat-challenge-gameplay": {
+      "path": "src\\gyruss-nova\\build\\four-orb-validation-candidate\\50340e59\\combat-challenge-gameplay.json",
+      "sha256": "d55de1eaf3b7f4b37d8573e2df77e714e98a7efdbc970d8ccadea75d9778817f"
+    },
+    "chance-audio-test": {
+      "path": "src\\gyruss-nova\\build\\four-orb-validation-candidate\\50340e59\\chance-audio-test.json",
+      "sha256": "1562632a05b63659d6fdb0599fc0756d93375d03d9f3597d0b77ad3ea886b0a8"
+    },
+    "chance-travel": {
+      "path": "src\\gyruss-nova\\build\\four-orb-validation-candidate\\50340e59\\chance-travel.json",
+      "sha256": "9fccd03fe89aae4ec6c3d458d8588ebd3a7ed9ea5b8d8a1f1f4a4a9f8ea4385b"
+    },
+    "formation-warning-gameplay": {
+      "path": "src\\gyruss-nova\\build\\four-orb-validation-candidate\\50340e59\\formation-warning-gameplay.json",
+      "sha256": "4c97a4b0d1fafaab0315818b4790cc8ea7ab4c1f1cf5ca9874b0436d2fdd8c6e"
+    },
+    "formation-warning-stage-walk": {
+      "path": "src\\gyruss-nova\\build\\four-orb-validation-candidate\\50340e59\\formation-warning-stage-walk.json",
+      "sha256": "d7b64e17154a262d780c3f1ea0b294d511a407355052c9c368e758294a045b68"
+    },
+    "formation-warning-full-fire-walk": {
+      "path": "src\\gyruss-nova\\build\\four-orb-validation-candidate\\50340e59\\formation-warning-full-fire-walk.json",
+      "sha256": "014e7e80924501f622bdb147579d264b7120f017016eba1e2f9e3193832d74df"
+    },
+    "warning-cleanup": {
+      "path": "src\\gyruss-nova\\build\\four-orb-validation-candidate\\50340e59\\warning-cleanup.json",
+      "sha256": "8cc1af422f10fc98fdcfe66a80ef8614370a7a3e809e2d43a280cbba937d677d"
+    },
+    "warning-death-gameplay": {
+      "path": "src\\gyruss-nova\\build\\four-orb-validation-candidate\\50340e59\\warning-death-gameplay.json",
+      "sha256": "daaefdf8a83a0fc3679dccc5639179f6fdfbd3b7a9fa51f996eea4894a2dfd93"
+    },
+    "title-logo": {
+      "path": "src\\gyruss-nova\\build\\four-orb-validation-candidate\\50340e59\\title-logo.json",
+      "sha256": "a75bef723bc8aaea7e5a5953f9d3cf357bfafed1a3a48554d4aa3c3ce537c5b3"
+    },
+    "spinner-circles-test": {
+      "path": "src\\gyruss-nova\\build\\four-orb-validation-candidate\\50340e59\\spinner-circles-test.json",
+      "sha256": "1802dca0ef55b96649f57728f93d73268648c4a9b912c96fd457f600ba45780f"
+    },
+    "guaranteed-spinners-test": {
+      "path": "src\\gyruss-nova\\build\\four-orb-validation-candidate\\50340e59\\guaranteed-spinners-test.json",
+      "sha256": "611aba04b9bf1a3ded33572a62c0bab844ad50923a03bbaec7c986a84429c38b"
+    },
+    "orb-stage-death": {
+      "path": "src\\gyruss-nova\\build\\four-orb-validation-candidate\\50340e59\\orb-stage-death.json",
+      "sha256": "604dab9bc2586f68231d6ab84dc99b17dc119eb40d4dc39b700ad56ebcb734c4"
+    },
+    "spinner-gameplay": {
+      "path": "src\\gyruss-nova\\build\\four-orb-validation-candidate\\50340e59\\spinner-gameplay.json",
+      "sha256": "a574a2237bdd85e4418bb10604de361b74cb6c08fa5cf47506dfd9a6f9418768"
+    },
+    "guaranteed-orb-gameplay": {
+      "path": "src\\gyruss-nova\\build\\four-orb-validation-candidate\\50340e59\\guaranteed-orb-gameplay.json",
+      "sha256": "d0cb702d11c33e2a249f4c825e998c10e94b3ff11506195d04ba447690b2ab59"
+    },
+    "enemy-fire-test": {
+      "path": "src\\gyruss-nova\\build\\four-orb-validation-candidate\\50340e59\\enemy-fire-test.json",
+      "sha256": "c6517e59e75c95f10e66f6c2bd9dbd5a3e6d5fd9a67755b4e094952715cbc364"
+    },
+    "bullet-travel-test": {
+      "path": "src\\gyruss-nova\\build\\four-orb-validation-candidate\\50340e59\\bullet-travel-test.json",
+      "sha256": "1c8d228dd0bc740a1de07cf87972ab95f1f395fe328476378e913c71efedcb5e"
+    },
+    "developer-controls": {
+      "path": "src\\gyruss-nova\\build\\four-orb-validation-candidate\\50340e59\\developer-controls.json",
+      "sha256": "af6ee126a4b7a10aa5c868a34f31cc3d7c3f0fd7ee9a840d240dccc768d70b65"
+    },
+    "firepower-gameplay": {
+      "path": "src\\gyruss-nova\\build\\four-orb-validation-candidate\\50340e59\\firepower-gameplay.json",
+      "sha256": "53a7d677c98562b53966568fe23e1456a4c3d1163dcf7b9f16e0245df331ce7c"
+    },
+    "orb-score-chain": {
+      "path": "src\\gyruss-nova\\build\\four-orb-validation-candidate\\50340e59\\orb-score-chain.json",
+      "sha256": "635dd8dcd5df089f08fa31ffb85dd903750bc224e655406a19786cc908f32e6c"
+    }
+  },
+  "limits": [
+    "Ordinary gameplay is observer-only; counter2 and counter3 scenarios are declared mapped-RAM integration fixtures. Counter3 also seeds one death after30 live four-orb samples to require the subsequent original group.",
+    "48-type developer-selector tours cover formation geometry and general timing. Their zero four-orb-group count is not presented as four-orb timing evidence; that evidence is in the seeded live run.",
+    "Emulator observations do not establish exhaustive physical-board timing or burn/install safety."
+  ],
+  "installed_archive_sha256": "70aaf62284ee9cdb92af098a601bb7649e847f4afb9d9772b4e44cf6f56855c3",
+  "installed_archive": "C:\\games\\mame\\MAME 0.158 ROMs\\gyruss.7z",
+  "backup": "C:\\code\\GyrussNova\\build\\deployment-backup\\gyruss.pre-build.7z",
+  "package_equivalence": {
+    "passed": true,
+    "all12_built_chips_identical": true,
+    "all25_archive_members_identical": true,
+    "installed_smoke_passed": true
+  }
+}

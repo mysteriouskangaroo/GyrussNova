@@ -16,7 +16,9 @@ def main():
  assert set(new_logo)<=logo-{0x83}
  assert all(a[(c+256)*16:(c+257)*16]==b[(c+256)*16:(c+257)*16]for c in logo-set(new_logo))
  unchanged=[]
- for name in ('gyrussk.9','gyrussk.5','gyrussk.6','gyrussk.7','gyrussk.8','gyrussk.pr1','gyrussk.pr2','gyrussk.pr3'):
+ from progressive_bonus import validate as validate_bonus_art
+ validate_bonus_art({n:(out/'chips'/n).read_bytes()for n in ('gyrussk.6','gyrussk.5','gyrussk.8','gyrussk.7')})
+ for name in ('gyrussk.9','gyrussk.5','gyrussk.7','gyrussk.pr1','gyrussk.pr2','gyrussk.pr3'):
   assert(canonical/'chips'/name).read_bytes()==(out/'chips'/name).read_bytes();unchanged.append(name)
  # This is a source-built reference audit, not a scan of supplied CPU ROMs.
  borrowers=[];preserved_borrowers=[];nova=(out/'cpu-main.bin').read_bytes()
@@ -34,6 +36,6 @@ def main():
     else:borrowers.append(line)
  assert not borrowers,borrowers
  assert main[0x4ab3:0x4abb]==(out/'cpu-main.bin').read_bytes()[0x4ab3:0x4abb]
- report=dict(passed=True,source_sha256=v['source_sha256'],archive_sha256=v['archive_sha256'],canonical_source_sha256=cv['source_sha256'],allocated_warning_codes=codes,allocated_title_codes=sorted(new_logo),changed_tile_bytes=sum(x!=y for x,y in zip(a,b)),owned_tile_bytes=len(owned),preserved_title_codes=len(logo-set(new_logo)),other_chips_identical=unchanged,known_direct_borrowers=borrowers,preserved_borrowers=preserved_borrowers,limits='Only the56 warning codes and explicitly redesigned135 title codes may change. Blank83, all unassigned title codes, other character bytes, sprite/PROM/Konami chips and borrowed154C/154F remain exact. Live tours/title/boot audit separately checks rendering and RAM use; diagnostics may intentionally display every graphic.')
+ report=dict(passed=True,source_sha256=v['source_sha256'],archive_sha256=v['archive_sha256'],canonical_source_sha256=cv['source_sha256'],allocated_warning_codes=codes,allocated_title_codes=sorted(new_logo),changed_tile_bytes=sum(x!=y for x,y in zip(a,b)),owned_tile_bytes=len(owned),preserved_title_codes=len(logo-set(new_logo)),other_chips_identical=unchanged,progressive_popup_views=[0x56,0x57,0x81,0x95],known_direct_borrowers=borrowers,preserved_borrowers=preserved_borrowers,limits='Only the56 warning codes,135 title codes and four explicitly reserved progressive-score sprite views may change. All unrelated character/sprite bits, PROM/Konami chips and borrowed154C/154F remain exact. Live tours/title/boot audit separately checks rendering and RAM use; diagnostics may intentionally display every graphic.')
  write(out/'formation-assets.json',report);print(report,flush=True)
 if __name__=='__main__':main()

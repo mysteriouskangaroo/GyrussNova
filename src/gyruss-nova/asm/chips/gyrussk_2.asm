@@ -397,18 +397,40 @@ READ_ENEMY_ROUTE_STEP:
     DB $19,$3A,$01,$96,$A7,$20,$22,$DD,$7E,$09,$FE,$28,$CA,$F9,$2A,$FE ; $2A55
     DB $2C,$CA,$03,$2B,$3A,$05,$96,$3D,$28,$7C,$AF,$DD,$77,$00,$FD,$77 ; $2A65
     DB $00,$FD,$77,$04,$21,$05,$96,$35,$C9,$21,$FE,$91,$35,$20,$EB,$CD ; $2A75
-    DB $FE,$55,$3A,$AE,$91,$A7,$20,$30,$16,$04,$21,$5D,$93,$7E,$34,$21 ; $2A85
-    DB $A5,$2A,$87,$CF,$DD,$36,$00,$20,$FD,$77,$01,$23,$5E,$C3,$2C,$2B ; $2A95
-    DB $2B,$0B,$2C,$0C,$2D,$0D,$2E,$0E,$2F,$0F,$14,$87,$01,$73,$83,$2A ; $2AA5
+    DB $FE,$55,$3A,$AE,$91,$A7,$20,$30 ; $2A85
+    INCLUDE "../scoring/formation-bonus.asm"
+    DB $14,$87,$01,$73,$83,$2A ; $2AAF
     DB $EE,$6D,$FA,$37,$83,$39,$B1,$9E ; $2AB5
-    CALL $4F3F ; Native stage index=(960B-1) mod24, preserving original tables/text.
-    DB $0F,$0F,$E6,$3F,$87 ; $2AC0
-    DB $21,$D3,$2A,$CF,$FD,$77,$01,$23,$5E,$16,$04,$C3,$2C,$2B,$2B,$0B ; $2AC5
-    DB $2C,$0C,$2D,$0D,$2E,$0E,$2F,$0F,$2F,$0F,$B4,$85,$01,$83,$37,$EE ; $2AD5
+    INCLUDE "../scoring/formation-queue.asm"
+    DB $B4,$85,$01,$83,$37,$EE ; $2ADF
     DB $39,$F5,$6D,$47,$83,$9E,$FD,$36,$01,$2B,$DD,$36,$00,$3C,$11,$0B ; $2AE5
-    DB $04,$C3,$2C,$2B,$FD,$36,$01,$2A,$11,$06,$04,$C3,$2C,$2B,$21,$8E ; $2AF5
-    DB $92,$7E,$34,$47,$3A,$0E,$93,$A7,$28,$03,$3A,$24,$01,$80,$87,$21 ; $2B05
-    DB $22,$2B,$CF,$FD,$77,$01,$23,$5E,$16,$04,$C3,$2C,$2B,$2B,$0A,$2C ; $2B15
+    DB $04,$C3,$2C,$2B,$FD,$36,$01,$2A,$11,$06,$04,$C3,$2C,$2B ; $2AF5
+    ASSERT $ == $2B03
+; Native orb award chain has three hits per power state. Keep the hit counter
+; and first3 awards exact; fourth+ repeats hit3 instead of indexing code2B2C.
+;930E is normalized0/1:22C9 sets1, death0910/4AD2 and bulk init clear0.
+NOVA_ORB_AWARD:
+    LD HL,$928E
+    LD A,(HL)
+    INC (HL)
+    CP 3
+    JR C,NOVA_ORB_AWARD_INDEX
+    LD A,2
+NOVA_ORB_AWARD_INDEX:
+    LD B,A
+    LD A,($930E)
+    ADD A,A
+    ADD A,B
+    ADD A,A
+    LD HL,$2B22
+    RST $08
+    LD (IY+1),A
+    INC HL
+    LD E,(HL)
+    LD D,4
+    JR $2B2C
+    ASSERT $ == $2B22
+    DB $2B,$0A,$2C ; $2B22 | Unchanged native glyph/award table.
     DB $0B,$2B,$0A,$2C,$0B,$2D,$0D,$DD,$36,$00,$20,$FF,$3A,$07,$94,$A7 ; $2B25
     DB $20,$05,$FD,$36,$02,$48,$C9,$FD,$36,$02,$88,$C9,$3A,$00,$94,$E6 ; $2B35
     DB $01,$C8,$C3,$CB,$4E,$CD,$96,$2B,$DD,$36,$00,$1F,$3A,$10,$96,$FE ; $2B45
@@ -552,12 +574,13 @@ NOVA_INIT_SHOT:
     ; Mix the enemy angle (B) to avoid refresh-only speed correlations.
     ; At most35 limit-loop iterations,12 samples. No new state or table.
     LD A,E
-    LD C,169
+    LD C,170 ; Predecrement includes the final failed subtraction.
 NOVA_SPEED_LIMIT:
-    SUB 3
-    JR C,NOVA_SPEED_LIMIT_READY
     DEC C
-    JR NOVA_SPEED_LIMIT
+    SUB 3
+    JR NC,NOVA_SPEED_LIMIT ; Same169-floor(E/3), seven T-states less per success.
+    NOP
+    NOP ; Keep2C86 sampler/2CB5 target observer and all later addresses fixed.
 NOVA_SPEED_LIMIT_READY:
 NOVA_SPEED_SAMPLE:
     LD A,R
@@ -743,8 +766,8 @@ RELEASE_FORMATION_ATTACK:
     DB $3A,$00,$90,$3C,$C0,$3A,$01,$96,$A7,$C2,$30,$35 ; $324B
 
 ; Service a requested orb group even when no ordinary enemy remains.
-;3481 checks all three slots. Its busy fallback3280 uses only six ordinary
-; attack slots while924E is set, allowing9070/9080/9090 to become free.
+;3481 checks three slots, plus9060 for fourth-and-later groups. Its busy
+; fallback3280 uses five ordinary slots while924E is set, freeing9060..9090.
     LD A,($924E)
     AND A
     JP NZ,$3481
@@ -760,7 +783,7 @@ RELEASE_FORMATION_ATTACK:
     DB $11,$04,$00,$06,$05,$D9,$7E,$3C,$CA,$AC,$32,$19,$D9,$19,$10,$F5 ; $329B
     DB $C9,$22,$6B,$94,$D9,$22,$6D,$94,$21,$10,$90,$11,$10,$00,$D9,$21 ; $32AB
     DB $10,$98,$11,$08,$00,$3A,$4E,$92,$A7,$20,$0C,$3A,$05,$96,$FE,$16 ; $32BB
-    DB $30,$0A,$06,$0A,$C3,$E2,$32,$06,$06,$C3,$E2,$32,$4F,$3A,$E7,$09 ; $32CB
+    DB $30,$0A,$06,$0A,$C3,$E2,$32,$06,$05,$C3,$E2,$32,$4F,$3A,$E7,$09 ; $32CB
     DB $91,$0F,$E6,$0F,$C6,$03,$47,$D9,$7E,$A7,$CA,$EE,$32,$19,$D9,$19 ; $32DB
     DB $10,$F5,$C9,$E5,$FD,$E1,$DD,$2A,$6B,$94,$FD,$35,$00,$FD,$36,$01 ; $32EB
     DB $C0,$FD,$36,$06,$00,$FD,$36,$07,$00,$FD,$36,$0A,$03,$DD,$7E,$09 ; $32FB
@@ -793,62 +816,68 @@ ATTACK_GROUP_POINTERS:
     DB $07,$E0,$07,$00,$1D,$20,$03,$50,$15,$F0,$07,$E0,$0E,$D0,$07,$20 ; $346D
     DB $03,$30,$07,$FF ; $347D
 
-; Random spinner circles, third and later appearances in the current life.
-;900F: saturated appearance count0/1/2, player record byte unused by native
-; consumers. Cold/new-game clears cover it; death0911 calls34F7. Wave clears
-; preserve it. Native per-wave960E, actor kinds/scores/power-ups remain intact.
-;+06 stores each angle until474F resets it; +07 holds entry/turn kind until
-;475B overwrites it. No extra object slots, ROM chips or graphics allocations.
+; Per-life progression: original3, original3, random3, then random4 forever.
+;900F saturates at3; death0911->4AD2 clears it and the original power-up.
+;9060/9838 already belong to the ten primary actor/output pairs at2374/2378.
+; Pending ordinary release32D2 now reserves the last four slots (B=5).
+; No extra actor record, sprite record, ROM chip, RAM or artwork is allocated.
+; Former926E/927E writes are dead: all three angle readers now use actor+06;
+; no direct, word-spanning or indexed+0E consumer remains in this source.
 SPINNER_SPAWN:
-    LD A,($9070)
-    LD HL,$9080
+    LD HL,$9070
+    LD A,(HL)
+    LD L,$80
     OR (HL)
-    LD HL,$9090
+    LD L,$90
     OR (HL)
     JP NZ,$3280
-    CALL $5D3F
-    LD IX,$9070
     LD HL,$900F
     LD A,(HL)
-    CP 2
-    JR NC,SPINNER_COUNT_READY
-    INC (HL) ; INC preserves the carry from CP2.
-SPINNER_COUNT_READY:
-    LD H,A ; Original count survives native RNG1381's EXX convention.
-    LD A,($9001)
-    JR C,SPINNER_ANCHOR
-    CALL $1381
-SPINNER_ANCHOR:
-    LD ($926E),A
-    LD L,A
-    LD A,($00F0)
-    LD ($927E),A
-    LD BC,$0300
+    CP 3
+    LD IX,$9060
+    LD BC,$0400
     LD DE,$0010
+    JR NC,SPINNER_FOURTH_SLOT
+    INC (HL)
+    ADD IX,DE
+    DEC B
+    LD H,A ; Old count survives native RNG1381's EXX convention.
+    JR SPINNER_CHOOSE_ANCHOR
+SPINNER_FOURTH_SLOT:
+    LD A,(IX+0)
+    AND A
+    JP NZ,$3280 ; Do not consume the count or touch a busy fourth record.
+    LD H,3
+SPINNER_CHOOSE_ANCHOR:
+    CALL $5D3F ; Sound only after every required record is free; preserves BC/DE/HL.
+    BIT 1,H
+    LD A,($9001)
+    CALL NZ,$1381
+    LD L,A
 SPINNER_INIT:
     LD A,L
     LD (IX+6),A
     LD (IX+8),$4F
     LD (IX+0),$FE
-    LD (IX+9),C ; Native ordinal/scoring/power-up identity0/1/2.
+    LD (IX+9),C ;0/2/3 use ordinary orb handling; only1 can yield power-up.
     LD (IX+10),7
-    LD A,H
-    CP 2
+    BIT 1,H
     LD A,C
-    JR C,SPINNER_ENTRY_SHAPE
-    XOR A ; Same approach and rotation preserves random groups' gaps.
+    JR Z,SPINNER_ENTRY_SHAPE
+    LD A,0 ; Preserve BIT's Z flag for the gap test below.
 SPINNER_ENTRY_SHAPE:
     LD (IX+7),A
-    INC C
+    JR Z,SPINNER_NEXT
     LD A,H
-    CP 2
-    JR C,SPINNER_NEXT
-    CALL $1381
+    AND 1
+    CALL Z,$1381 ; Third group random gaps; fourth+ return A=1 here.
+    DEC A
     AND $1F
-    ADD A,64 ; Two forward gaps64..95; wrap gap66..128. All >=90deg.
+    ADD A,64 ; Three:64..95; four:exactly64 angular units (90degrees).
     ADD A,L
     LD L,A
 SPINNER_NEXT:
+    INC C
     ADD IX,DE
     DJNZ SPINNER_INIT
     XOR A
@@ -857,17 +886,14 @@ SPINNER_NEXT:
     LD HL,$960E
     INC (HL)
     JP $3500
-    ASSERT $ <= $34F7
-    DEFS $34F7-$,$00
-SPINNER_RESET_LIFE:
-    LD ($930E),A ; A=0 from0910, preserve original power-up clear and flags.
-    LD ($900F),A
-    RET
+    ASSERT $ <= $34FE
+    DEFS $34FE-$,$00
 SPINNER_XOR_BALANCE:
-    DB $35 ; Unreachable padding; preserve native XOR34A3-35A2=ED.
+    DB $5A ; Unreachable padding; preserve native XOR34A3-35A2=ED.
     DEFS $3500-$,$00
     LD A,($9605)
-    ADD A,3 ;3504=03 is also borrowed by the player-shot allocator2008.
+    ADD A,C ; C is the actual initialized group size,3 or4.
+    INC BC ;3504=03 remains the player-shot count; BC is dead after this call.
     LD ($9605),A
     RET
     ASSERT $ == $3509

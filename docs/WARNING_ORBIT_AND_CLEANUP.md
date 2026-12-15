@@ -63,7 +63,28 @@ No sound, graphics, PROM or Konami-1 images change.
 
 ## Validation
 
-The focused cleanup test executes116 physical-Z80 cases: two/four-cell cues,
+The later gold-bar report exposed a third case: native READY eraser381C..3830
+changes only tile bytes. It can overwrite a live warning with83 while leaving
+the warning's21/2F graphics bank/color. Bank1's83 contains visible gold artwork.
+The old cleanup skipped that cell because its glyph had changed, permanently
+leaving the bar after READY disappeared. The updated loop releases its own
+color independently of glyph ownership, on live ticks as well as cancellation.
+It preserves changed native glyphs and later native colors.
+
+`tools/test_warning_ready_overwrite.py` reproduces the bar on the prior
+source-built installed package, then requires clean NMI tails on the candidate
+through real-input boot and native deaths/READY. No RAM or ROM injection is
+used. The cleanup suite now includes124 physical-Z80 fixtures, including eight
+live-overwrite cases. Native launch timing and the48-byte allocation stay exact.
+
+One initial fixed candidate exceeded the NMI deadline during a dense firing
+tour and was rejected. The equivalent speed-limit loop now predecrements170
+before subtracting3: it yields the same169-floor(low/3) threshold, with less
+loop work and unchanged sampler/target addresses. It does not alter bullet
+speed limits, native velocity data, firing rules or chip capacities. See the
+source-bound `GOLD_BAR_FIX_VALIDATION.json` for the final observed results.
+
+The focused cleanup test executes124 physical-Z80 cases: two/four-cell cues,
 invalid player/mode states, a ready-but-cancelled forecast, changed native
 colors and glyphs, raw cold initialization and exact sound-drain counts.
 Two gameplay scenarios seed9000=F0 only while a cue is visible; one additionally

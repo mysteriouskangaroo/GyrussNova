@@ -109,7 +109,6 @@ def validate_image(main):
         raise ValueError('Native parameter destination order changed')
     for address, expected in ((0x41d0,'3a2d9be603c8878721a244d7ebc9'),
                               (0x26e2,'3aae91a7c27131cdb32bc3812d'),
-                              (0x4ad2,'3a2d9b0f0fc3d341'),
                               (0x4ecb,'3a2d9be60c20033a0a9621a244d7eb00'),
                               (0x335a,'3a2d9b2fa0e630c9'),
                               (0xbdc,'219250cdd041c3db4e'),

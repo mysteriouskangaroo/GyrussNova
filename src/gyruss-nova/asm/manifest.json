@@ -146,10 +146,12 @@
     },
     "random_spinner_circles_v1": {
       "opening_groups": 2,
+      "four_orbs_from_appearance": 4,
       "angle_units_per_turn": 256,
       "minimum_gap_units": 64,
       "life_counter": 36879,
       "actor_slots": [
+        36960,
         36976,
         36992,
         37008
@@ -281,6 +283,22 @@
       "native_cells": 196,
       "additional_cells": 0,
       "graphics_chip": "gyrussk.4"
+    },
+    "progressive_formation_bonus_v1": {
+      "minimum": 1000,
+      "step": 500,
+      "maximum": 5000,
+      "state_address": 38430,
+      "per_player": true,
+      "reset_on_death": true,
+      "carry_across_waves": true,
+      "chance_awards_unchanged": true,
+      "sprite_code_bytes": [
+        86,
+        87,
+        129,
+        149
+      ]
     }
   }
 }

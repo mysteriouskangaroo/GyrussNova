@@ -1,9 +1,11 @@
 -- Observer-only in ordinary mode. Stage-walk mode uses the existing declared
 -- developer selector; neither mode changes the physical ROM or warning state.
+if os.getenv("GYRUSS_BONUS_OBSERVER")then dofile(os.getenv("GYRUSS_BONUS_OBSERVER"))end
 local m=manager.machine;local cpu=m.devices[":maincpu"];local mem=cpu.spaces["program"]
 local config=dofile(assert(os.getenv("GYRUSS_WARNING_CONFIG")))
 local walk=os.getenv("GYRUSS_WARNING_WALK")=="1"
 local full_fire=os.getenv("GYRUSS_WARNING_FULL_FIRE")=="1"
+local four_orb_groups=0
 local audit_depth=0
 local function rb(a)audit_depth=audit_depth+1;local v=mem:read_u8(a);audit_depth=audit_depth-1;return v end
 local function rw(a)audit_depth=audit_depth+1;local v=mem:read_u16(a);audit_depth=audit_depth-1;return v end
@@ -25,6 +27,10 @@ local function fail(s)if #errors<12 then errors[#errors+1]=s end end
 local function readtap(a,n,fn)taps[#taps+1]=mem:install_read_tap(a,a,n,function()
  local pc=cpu.state["PC"].value;if pc==a or pc==a+1 then fn()end
 end)end
+readtap(0x3508,"four-orb-stress-allocation",function()
+ for p=0x9060,0x9090,16 do if rb(p)~=254 or rb(p+10)~=7 or rb(p+8)~=79 then return end end
+ four_orb_groups=four_orb_groups+1
+end)
 local function transformed(a,r,e)
  local phase=e.stage%4
  if phase==1 then a=128-a;r=r~128 elseif phase==2 then a=-a;r=r~128 end
@@ -288,7 +294,8 @@ local function count(t)local n=0;for _ in pairs(t)do n=n+1 end;return n end
 local function report()
  local valid=#errors==0 and resets==0 and nested==0 and max_nmi<1/60.606 and native_ram_accesses==0
  local f=assert(io.open("warning-observer.json","w"))
- f:write(string.format('{"passed":%s,"frames":%d,"groups":%d,"actors":%d,"expired":%d,"cancelled":%d,"restored_cells":%d,"arrivals":%d,"rotation_values":%d,"direction_values":%d,"catalog_types":%d,"palette_values":%d,"snapshots":%d,"min_observed_sp":%d,"unowned_ram_accesses":%d,"resets":%d,"nested_nmi":%d,"max_nmi_us":%.3f,"stage_walk_completed":%s,"errors":[',tostring(valid),frames,groups,actors,expired,cancelled,restored,arrivals,count(angles),count(directions),count(types),count(palettes),snapshot_count,min_sp,native_ram_accesses,resets,nested,max_nmi*1000000,tostring(walk and wanted>24)))
+ f:write(string.format('{"four_orb_groups":%d,',four_orb_groups))
+ f:write(string.format('"passed":%s,"frames":%d,"groups":%d,"actors":%d,"expired":%d,"cancelled":%d,"restored_cells":%d,"arrivals":%d,"rotation_values":%d,"direction_values":%d,"catalog_types":%d,"palette_values":%d,"snapshots":%d,"min_observed_sp":%d,"unowned_ram_accesses":%d,"resets":%d,"nested_nmi":%d,"max_nmi_us":%.3f,"stage_walk_completed":%s,"errors":[',tostring(valid),frames,groups,actors,expired,cancelled,restored,arrivals,count(angles),count(directions),count(types),count(palettes),snapshot_count,min_sp,native_ram_accesses,resets,nested,max_nmi*1000000,tostring(walk and wanted>24)))
  for i,e in ipairs(errors)do if i>1 then f:write(',')end;f:write(string.format('%q',e))end
  f:write(string.format(' ],"missing_leader_stage_retries":%d,"forward_clock_starts":%d,"clear_clock_overrides":%d,"queue_previews":%d,"release_sounds":%d,"min_warning_lead_frames":%d,"max_warning_lead_frames":%d,"origin_checks":%d,"origin_catalog_types":%d,"max_origin_dx":%.3f,"max_origin_dy":%.3f,"direction_checks":%d,"direction_catalog_types":%d,"opening_direction_stages":%d,"max_direction_error_degrees":%.3f,"slowest_context":[',leader_retry_count,clock_starts,clear_overrides,queue_previews,release_sounds,min_lead or 0,max_lead,origin_checks,count(origin_types),max_origin_dx,max_origin_dy,direction_checks,count(direction_types),count(opening_directions),max_direction_error)..table.concat(slowest,',')..'],"overruns":['..table.concat(overruns,',')..']}');f:close()
 end
@@ -309,8 +316,11 @@ emu.register_frame_done(function()
   if frames==600 then sys["Coin 1"]:set_value(1)elseif frames==606 then sys["Coin 1"]:set_value(0)
   elseif frames==640 then sys["1 Player Start"]:set_value(1)elseif frames==646 then sys["1 Player Start"]:set_value(0)end
   p["P1 Left"]:set_value(frames%160<80 and 1 or 0);p["P1 Right"]:set_value(frames%160>=80 and 1 or 0)
-  -- Gate tour withholds player fire until both leaders cross; full-fire tour is separate.
-  local waiting_inner=not full_fire and(episode~=nil and episode~=recent or recent and not recent.cancelled and(not recent.entered[1]or recent.formation.paired and not recent.entered[2]))
+  -- Observe the complete16-update outgoing vector before allowing new shots.
+  -- Releasing fire at the gate alone could kill the probe after its crossing.
+  local direction_complete=recent and recent.probes and recent.probes[1]and recent.probes[1].count>=16
+    and(not recent.formation.paired or recent.probes[2]and recent.probes[2].count>=16)
+  local waiting_inner=not full_fire and(episode~=nil and episode~=recent or recent and not recent.cancelled and not direction_complete)
   p["P1 Button 1"]:set_value(not waiting_inner and frames%6<3 and 1 or 0)
   local stage=rb(0x960b)
   local entered=recent and(recent.cancelled or recent.entered[1]and(not recent.formation.paired or recent.entered[2])and recent.last_entry_frame and frames-recent.last_entry_frame>=20)

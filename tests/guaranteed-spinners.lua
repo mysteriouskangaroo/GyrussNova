@@ -15,6 +15,14 @@ for _,n in ipairs({0,1,2,3,17})do for _,frame in ipairs({0,1,127})do for _,death
  cases[#cases+1]={kind="pipeline",n=n,frame=frame,deaths=deaths,entry=0,group=0,challenge=0}
 end end end
 cases[#cases+1]={kind="busy",n=1,frame=1,deaths=4,entry=0,group=0,challenge=0}
+if nova then
+ for _,n in ipairs({0,1,2,3,17})do
+  cases[#cases+1]={kind="pipeline",n=n,frame=1,deaths=0,entry=0,group=0,challenge=0,count=3}
+ end
+ for _,slot in ipairs({0x9060,0x9070})do
+  cases[#cases+1]={kind="busy",n=1,frame=1,deaths=0,entry=0,group=0,challenge=0,count=3,busy_slot=slot,reserve_test=slot==0x9070}
+ end
+end
 local index,phase,active,returned,frames,waiting=0,0,nil,false,0,0
 local errors={};local requested,spawned,blocked=0,0,0
 local function fail(s)if #errors<12 then errors[#errors+1]=string.format("case%d %s phase%d: %s",index,active.kind,phase,s)end end
@@ -29,11 +37,16 @@ local function setup(c)
  for a=0x9600,0x961f do mem:write_u8(a,0)end
  for a=0x9800,0x993f do mem:write_u8(a,0)end
  mem:write_u8(0x9000,255);mem:write_u8(0x9001,64)
+ mem:write_u8(0x900f,c.count or 0)
  mem:write_u8(0x9601,c.entry);mem:write_u8(0x9605,c.n);mem:write_u8(0x961d,c.deaths)
  mem:write_u8(0x960e,c.group);mem:write_u8(0x91ae,c.challenge);mem:write_u8(0x9400,c.frame)
  mem:write_u8(0x918e,2)
  if c.kind=="pipeline"then for i=0,c.n-1 do mem:write_u8(0x90b0+i*16,255)end end
- if c.kind=="busy"then mem:write_u8(0x9070,255)end
+ if c.kind=="busy"then mem:write_u8(c.busy_slot or 0x9070,255)end
+ if c.reserve_test then
+  for p=0x9010,0x9050,16 do mem:write_u8(p,254)end
+  mem:write_u8(0x90b0,255);mem:write_u8(0x9860,128)
+ end
  mem:write_u8(0x9e00,0xc3);mem:write_u16(0x9e01,0x9e00)
  active=c;phase=1;call(0x2305)
 end
@@ -57,15 +70,21 @@ emu.register_frame_done(function()
    phase=3;call(0x324b);return
   elseif phase==3 then
    if active.kind=="busy"and nova then
-    if mem:read_u8(0x9070)~=255 or mem:read_u8(0x9080)~=0 or mem:read_u8(0x9090)~=0 or mem:read_u8(0x924e)~=1 then fail("occupied slots were overwritten or request lost")end
-    blocked=blocked+1;mem:write_u8(0x9070,0);mem:write_u8(0x9605,0);active.n=0;phase=4;call(0x324b);return
+    if mem:read_u8(active.busy_slot or 0x9070)~=255 or mem:read_u8(0x9080)~=0 or mem:read_u8(0x9090)~=0 or mem:read_u8(0x924e)~=1 then fail("occupied slots were overwritten or request lost")end
+    if mem:read_u8(0x900f)~=(active.count or 0)then fail("busy allocation consumed progression")end
+    if mem:read_u8(0x9543)~=0 then fail("busy allocation played orb appearance sound")end
+    if active.reserve_test and(mem:read_u8(0x9060)~=0 or mem:read_u8(0x90b0)~=255)then fail("ordinary release consumed reserved fourth slot")end
+    blocked=blocked+1
+    for p=0x9010,0x90b0,16 do mem:write_u8(p,0)end
+    mem:write_u8(0x9605,0);active.n=0;phase=4;call(0x324b);return
    end
    phase=4
   end
   if phase==4 then
    if active.expected then
-    for _,p in ipairs({0x9070,0x9080,0x9090})do if mem:read_u8(p)~=254 or mem:read_u8(p+10)~=7 then fail("requested group not allocated")end end
-    if mem:read_u8(0x9605)~=active.n+3 or mem:read_u8(0x960e)~=1 or mem:read_u8(0x924e)~=0 then fail("group count/population")end
+    local slots=(active.count or 0)>=3 and{0x9060,0x9070,0x9080,0x9090}or{0x9070,0x9080,0x9090}
+    for _,p in ipairs(slots)do if mem:read_u8(p)~=254 or mem:read_u8(p+10)~=7 then fail("requested group not allocated")end end
+    if mem:read_u8(0x9605)~=active.n+#slots or mem:read_u8(0x960e)~=1 or mem:read_u8(0x924e)~=0 then fail("group count/population")end
     spawned=spawned+1
    elseif mem:read_u8(0x960e)~=0 then fail("unexpected canonical spawn")end
    -- Once the actual group finishes, normal clearing must resume, with no

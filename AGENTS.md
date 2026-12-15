@@ -16,7 +16,8 @@ audio unless the user later requests it.
 The intended variation adds more varied enemy movements and formations, a
 couple of new enemy types, more asteroids to navigate around, and more
 aggressive enemies. These are future design goals, not permission to choose
-unrequested rule details now. Preserve scoring, score tables, award amounts,
+unrequested rule details now. Except for the explicitly requested progressive
+regular-formation clear bonus below, preserve scoring, score tables, award amounts,
 bonus-life thresholds and existing score accounting. Preserve original sound.
 Prioritize analysis of sprite definitions, enemy route/formation data and
 dispatch, asteroid spawning, player bullets/fire control, enemy attack/fire
@@ -170,6 +171,29 @@ shipping ROMs independent of test Lua. Document test DIP settings and limits.
 A native integrity failure, unexpected reset or unexplained gameplay-state
 divergence blocks deployment; investigate it instead of relaxing assertions.
 
+## Progressive formation-clear scoring
+
+The user explicitly requested the regular formation bonus to start at1000,
+rise by500 through5000, carry wave-to-wave and reset on that player's death.
+See docs/PROGRESSIVE_FORMATION_BONUS.md. Preserve all other established awards,
+native score table413D..416C, extra-life thresholds and chance results.
+961E is the next-award index0..8 in the native per-player32-byte stage block;
+save aliases963E/965E must stay independent. Death0917->2AA6 clears it before
+native player save, while replaying919E's original clear. Keep935D PER WAVE:
+35FA reads it for enemy/orb scheduling. Chance bonuses retain their original
+planet-based awards and do not advance the regular index.
+
+2ACA queues2..10 native500-point packets (0406) and uses original2B2C for the
+last packet/popup. Test actual05F7/0685 BCD commits, queue capacity and NMI
+timing. Preserve the borrowed blank2AB9 and adjoining text. Four reserved low
+sprite views56/57/81/95 hold3500..5000; prove their bounded producer exclusion,
+high-bit identity and all unrelated sprite bits through progressive_bonus.py
+and the live observers. Only gfx6/8 change; no extra sprite records/chips.
+Run the formation-bonus fixtures/live scenario, per-player death/carryover
+fixtures and both48-type tours before deployment. The perfect-entry fixture
+declares cohort hit writes and temporary hit suppression; it is not an
+observer-only run or a shipping dependency.
+
 ## Enemy firepower regression
 
 The Nova firing change is documented in docs/ENEMY_FIREPOWER.md. Preserve the
@@ -221,17 +245,29 @@ identities before using them to approve deployment.
 
 ## Spinning-ball circles
 
-See docs/RANDOM_SPINNER_CIRCLES.md. Preserve the first two appearances per life,
-then randomize the same three actors with >=64 angular units between balls.
-900F is the allocated saturated per-life counter; cold/new-game clears and
-death0911->34F7 reset it, ordinary wave clears do not. Native960E is per wave
+See docs/FOUR_ORB_PROGRESSION.md and docs/RANDOM_SPINNER_CIRCLES.md. Keep the
+first two groups original, the third randomly spaced with >=64 angular units,
+and the fourth onward four orbs at exactly64-unit gaps with a random anchor.
+900F saturates at3; cold/new-game clears and death0911->4AD2 reset it and930E.
+Ordinary wave clears do not reset progression. Native960E is per wave
 and must retain its existing meaning. Actor+06/+07 hold temporary angle/shape
 only until native departure474F overwrites them. Keep+09 power-up/score kinds.
-Do not change scoring, add actors, or expand any physical chip for placement.
+Use existing9060/9838 only for the fourth orb; never expand the actor/sprite
+pools. Wait for all required records to be free before sound/allocation.
+32D2 reserves four slots by limiting pending ordinary attacks to five. Keep
+exact population3/4, one power-up identity1, native awards and chip capacities.
+2B03 clamps the orb award index to the third hit before adding normalized
+930E*2; never read beyond native table2B22..2B2B. Preserve first3 awards and
+all five table pairs.22C9 and4AD2 establish the0/1 flag invariant. Run
+tools/test_orb_score_chain.py for all256 counter values/powers/orientations.
 
 Preserve native XOR34A3..35A2=ED at46D4 and its reset branch, borrowed player-shot
 count3504=03, and state427A's sum4683..4782 + operand4288 =00. The padding34FE
-is unreachable; helper34F7 returns34FD and initialization jumps3500. Re-audit
+is unreachable; reset4AD2 returns4AD8 and initialization jumps3500.3503 adds
+the actual countC;3504 is still03 (INC BC, with BC dead) for player shooting.
+926E/927E no longer have consumers after per-actor angle reconstruction;
+do not restore the removed dead writes without reviewing that ownership.
+Re-audit
 all overlapping and borrowed-byte dependencies before rearranging this span.
 
 Run tools/test_spinner_circles.py and tools/test_spinner_gameplay.py for changes
@@ -245,7 +281,7 @@ For required appearances, see docs/GUARANTEED_ORBS.md. Every death-free regular 
 include its group even with0/1/2 ordinary enemies left. After a life is lost,
 no further group may appear on that player's same stage; eligibility returns
 on their next regular stage. Preserve the explicit
-challenge exclusion, entry gate, upper population17 and native three-slot
+challenge exclusion, entry gate, upper population17 and existing four-slot
 reservation. Pending924E must block wave completion through09B1->2321, and3257
 must service it before returning for zero9605. Never fake population counts.
 Run tools/test_guaranteed_spinners.py and tools/test_guaranteed_orb_gameplay.py
@@ -524,6 +560,23 @@ A fixed post-appearance countdown is an approximation to a1.5s release lead;
 native settling, kills and special route holds vary. Never add a launch delay
 to make the displayed duration exact.
 
+Native READY erase381C..3830 writes83 to tile RAM without changing color.
+A warning can overlap that text after respawn: if the native glyph changes,
+release our21/2F color/bank even while the queued cue is still live. Preserve
+the changed native glyph; a newer native color also wins. Bank1 code83 is
+visible gold artwork, so skipping a changed glyph leaves a gold bar. Run
+tools/test_warning_ready_overwrite.py through actual native death/READY and
+keep its prior-source negative control. Cleanup fixtures include live native
+overwrites in both blink phases, as well as cancellation and later recolors.
+Observe the scene AFTER READY disappears, not just during READY.
+
+The shot-speed limit loop2C7F predecrements C from170 before SUB3/JR NC.
+It still returns169-floor(E/3), preserving all18 native velocities and the
+100..133percent speed limits. The bounded loop saves seven T-states per
+successful subtraction (minus seven on the terminal iteration); two NOPs
+retain2C86/2CB5 and later code addresses. Keep shot arithmetic, enemy-fire,
+actual travel and dense full-fire NMI checks when modifying it.
+
 ## Loop progression tuning
 
 Use `src/gyruss-nova/asm/progression.json` and
@@ -596,7 +649,7 @@ joining56E1. Direct reset calls do not drain the sound FIFO. The first wrapper
 version added enough overhead for one busy Uranus frame to nest just before
 RET01A8; preserve the direct normal path and keep the unchanged deadline.
 
-Run tools/test_warning_cleanup.py (116 physical-Z80 fixtures) and
+Run tools/test_warning_cleanup.py (124 physical-Z80 fixtures) and
 tools/test_warning_death_gameplay.py (two declared visible-warning death
 seeds, one with a color-only takeover), in addition to ordinary gameplay and
 all prior warning regressions. Check the actual READY snapshot. Detect
@@ -612,6 +665,11 @@ its later orbit crossing: its500-frame tail fallback applies to outer as well
 as inner entries. Never count that destroyed actor as a crossing; the gated
 tour supplies complete geometry coverage and the full-fire tour supplies the
 unrestricted shooting/timing stress. Keep both tests and no-nested-NMI checks.
+The gated controller must withhold new shots until both leaders'16-update
+direction probes finish, rather than releasing fire immediately at the gate.
+Crossing coverage alone can pass while a newly fired shot kills a direction
+probe. Preserve the separate unrestricted full-fire tour and its source-bound
+observer version when changing only gated input scheduling.
 
 Shot initialization at2C55 uses stack exchanges and reuses the actor angle
 retained in B. Preserve the2CB5 target observer. Its two slope divisions have

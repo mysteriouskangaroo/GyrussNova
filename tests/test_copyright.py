@@ -79,6 +79,8 @@ class CopyrightTests(unittest.TestCase):
         allowed.update(range(0x09b1,0x09b4))
         allowed.update(range(0x2305,0x232a))
         allowed.update(range(0x3257,0x3263))
+        allowed.add(0x32d3) # Pending groups reserve four existing actor slots.
+        allowed.update(range(0x2b03,0x2b22)) # Fourth orb repeats native third-hit award; table stays exact.
         # Combat challenge: compact bonus states, conditional initializer hook,
         # and relocation of the borrowed sound35 constant. Shared route/score
         # tables and regular stage handlers remain byte-for-byte guarded.
@@ -138,6 +140,10 @@ class CopyrightTests(unittest.TestCase):
         self.assertEqual(game[0x413d:0x416d],base[0x413d:0x416d])
         self.assertEqual(game[0x5faf],0x3a)
         self.assertEqual(game[0x5fb1:0x5fb4],bytes.fromhex('003e5a'))
+        # Requested formation bonus: independent961E, death reset and bounded queue.
+        allowed.update(range(0x0917,0x091a))
+        allowed.update(range(0x2a8d,0x2aaf))
+        allowed.update(range(0x2abd,0x2adf))
         self.assertTrue({i for i,(a,b) in enumerate(zip(base,game))if a!=b}<=allowed)
         self.assertEqual((game[0]+sum(game))&255,0)
         xor=0

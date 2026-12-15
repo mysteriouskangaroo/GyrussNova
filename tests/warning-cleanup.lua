@@ -36,7 +36,9 @@ local function check(c)
    end
   end
  end
- if mem:read_u8(0x9b03)~=0 or mem:read_u8(0x9b02)~=0 or mem:read_u8(0x9b0e)~=0 then fail("ownership or pending forecast survived cancellation")end
+ if c.live then
+  if mem:read_u8(0x9b03)~=c.count or mem:read_u8(0x9b02)~=128 then fail("live overwrite cancelled the queued formation")end
+ elseif mem:read_u8(0x9b03)~=0 or mem:read_u8(0x9b02)~=0 or mem:read_u8(0x9b0e)~=0 then fail("ownership or pending forecast survived cancellation")end
  if mem:read_u8(0x9b2d)~=0x3c then fail("cleanup changed progression cache")end
  if drains~=c.drains or mem:read_u8(0x9543)~=2-c.drains then fail("missing or duplicate sound FIFO drain")end
  if c.preserve_af and cpu.state.AF.value~=0xa585 then fail("reset clobbered AF")end

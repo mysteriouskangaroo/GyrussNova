@@ -1,12 +1,16 @@
 # Required orb appearance on regular waves
 
-Every death-free regular combat wave includes its three-orb group, even if the player
+Every death-free regular combat wave includes its orb group, even if the player
 destroys every ordinary enemy or leaves only one or two. Once the opening
 formations finish and at most17 ordinary enemies remain, the game requests the
 orbs. The wave cannot end while that request is pending. A lost life cancels it
 and suppresses further groups on the same stage; the next regular stage restores
 eligibility. See [orbs after death](ORBS_AFTER_DEATH.md). It waits for the same
-three native actor slots to become free, then creates the group normally.
+required existing actor slots to become free, then creates the group normally.
+Groups are three orbs for the first three appearances of a life, then four;
+see [four-orb progression](FOUR_ORB_PROGRESSION.md). The historical trace below
+describes the earlier three-slot implementation; current pending release uses
+five ordinary slots so9060 is reserved as well.
 
 Challenge waves retain their bonus-stage behavior. The existing placement rule
 also remains: the first two appearances of a life have original movement;

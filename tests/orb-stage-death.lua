@@ -24,10 +24,12 @@ local function setup(v)
  mem:write_u8(0x9669,1);mem:write_u8(0x9662,c.player);mem:write_u8(0x9000,255)
  mem:write_u8(0x9600,c.lives);mem:write_u8(0x9609,c.stage);mem:write_u8(0x960b,c.stage%24)
  mem:write_u8(0x961d,({0,4,128,255})[(index-1)%4+1])
- mem:write_u8(0x900f,2);mem:write_u8(0x930e,1);mem:write_u8(0x924e,c.pending)
+ mem:write_u8(0x900f,3);mem:write_u8(0x930e,1);mem:write_u8(0x924e,c.pending)
+ mem:write_u8(0x961e,8)
  c.saved=c.player==0 and 0x9620 or 0x9640;c.other_saved=c.player==0 and 0x9640 or 0x9620
  mem:write_u8(c.other_saved,c.other==1 and 3 or 0)
  mem:write_u8(c.other_saved+9,4);mem:write_u8(c.other_saved+11,4)
+ mem:write_u8(c.other_saved+30,5)
  mem:write_u8(0x9663,0x34);mem:write_u8(0x9664,0x12);mem:write_u8(0x9666,0x78);mem:write_u8(0x9667,0x56)
  call(0x0910,1)
 end
@@ -45,6 +47,7 @@ local function check()
   if mem:read_u8(0x961d)~=128 or mem:read_u8(c.saved+29)~=128 then fail("death marker not saturated or saved")end
   if mem:read_u8(0x9600)~=c.lives-1 or mem:read_u8(c.saved)~=c.lives-1 then fail("native life debit changed")end
   if mem:read_u8(0x900f)~=0 or mem:read_u8(0x930e)~=0 then fail("life counter/power-up reset")end
+  if mem:read_u8(0x961e)~=0 or mem:read_u8(c.saved+30)~=0 or mem:read_u8(c.other_saved+30)~=5 then fail("progressive bonus death/save/player isolation")end
   if mem:read_u8(0x9663)~=0x34 or mem:read_u8(0x9664)~=0x12 or mem:read_u8(0x9666)~=0x78 or mem:read_u8(0x9667)~=0x56 then fail("score changed on death")end
   if mem:read_u8(c.other_saved+29)~=0 then fail("other player stage contaminated")end
   if c.lives==1 then gameovers=gameovers+1;return true end
@@ -54,32 +57,42 @@ local function check()
   else restore_dead()end
  elseif phase==2 then
   if mem:read_u8(0x961d)~=0 or mem:read_u8(0x9609)~=4 then fail("other player restored suppressed stage")end
+  if mem:read_u8(0x961e)~=5 then fail("other player's progressive bonus was not restored")end
   turns=turns+1;restore_dead()
  elseif phase==3 then
   if mem:read_u8(0x961d)~=128 or mem:read_u8(0x9609)~=c.stage then fail("dead player stage restore lost marker")end
+  if mem:read_u8(0x961e)~=0 then fail("dead player's progressive bonus was not reset")end
   life_init()
  elseif phase==4 then
   if mem:read_u8(0x961d)~=128 or mem:read_u8(0x924e)~=0 or mem:read_u8(0x960e)~=0 then fail("resume did not cancel pending group or preserve marker")end
+  if mem:read_u8(0x961e)~=0 then fail("resume changed the reset formation bonus")end
   resumes=resumes+1;call(0x2305,5)
  elseif phase==5 then
   if mem:read_u8(0x924e)~=0 then fail("same-stage replacement requested")end
   mem:write_u8(0x9400,1);mem:write_u8(0x918e,2);call(0x09a6,6)
  elseif phase==6 then
   if mem:read_u8(0x918e)~=1 then fail("suppressed wave completion stuck")end
-  call(0x0dba,7)
+  mem:write_u8(0x961e,5);call(0x0dba,7)
  elseif phase==7 then
+  if mem:read_u8(0x961e)~=5 then fail("wave advance reset the formation bonus")end
   if mem:read_u8(0x91ae)~=0 then chances=chances+1;call(0x2305,8)else request_next()end
  elseif phase==8 then
   if mem:read_u8(0x924e)~=0 then fail("orbs requested in intervening bonus")end
   mem:write_u8(0x91ae,0);call(0x0dba,9)
- elseif phase==9 then request_next()
+ elseif phase==9 then
+  if mem:read_u8(0x961e)~=5 then fail("chance travel reset the formation bonus")end
+  request_next()
  elseif phase==10 then
   if mem:read_u8(0x924e)~=1 then fail("next stage did not restore eligibility")end
   call(0x324b,11)
  elseif phase==11 then
   if mem:read_u8(0x960e)~=1 or mem:read_u8(0x9605)~=3 or mem:read_u8(0x924e)~=0 then fail(string.format("next stage group allocation failed: player%02X pop%d group%d pending%d entry%d slots%02X/%02X/%02X",mem:read_u8(0x9000),mem:read_u8(0x9605),mem:read_u8(0x960e),mem:read_u8(0x924e),mem:read_u8(0x9601),mem:read_u8(0x9070),mem:read_u8(0x9080),mem:read_u8(0x9090)))end
   for i=0,2 do if mem:read_u8(0x9070+i*16)~=254 or mem:read_u8(0x9079+i*16)~=i then fail("opening group identity changed")end end
-  next_groups=next_groups+1;return true
+  if mem:read_u8(0x961e)~=5 then fail("next stage group changed the formation bonus")end
+  next_groups=next_groups+1;mem:write_u8(0x961e,8);call(0x2e96,12)
+ elseif phase==12 then
+  if mem:read_u8(0x961e)~=0 then fail("new-game initialization retained previous bonus")end
+  return true
  end
  return false
 end

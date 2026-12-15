@@ -103,7 +103,7 @@ emu.register_frame_done(function()
   -- Current-position shots can all miss a continuously circling player on
   -- easy. Hold still until one real death so respawn is exercised reliably.
   -- The bounded input segment never injects a death or changes game memory.
-  local death_probe=started and frames>=1800 and frames<=6000 and deaths==0
+  local death_probe=os.getenv("GYRUSS_BONUS_PERFECT_FIXTURE")~="1"and started and frames>=1800 and frames<=6000 and deaths==0
   local pattern=death_probe and {0,0,0,0}or patterns[(math.floor((frames-700)/20)%8)+1]
   for i,field in ipairs(dirs)do field:set_value(pattern[i])end
   p1["P1 Button 1"]:set_value(not death_probe and frames%6<3 and 1 or 0)

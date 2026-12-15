@@ -107,7 +107,7 @@ def tool_digest():
              ROOT/"tools/analysis-labels.tsv", ROOT/"tools/Project.ps1"]
     paths += sorted((ROOT/"tools/ghidra_scripts").glob("*.java"))
     paths += sorted((ROOT/"tools").glob("analysis-labels-*.tsv"))
-    paths += [ROOT/"tools/Initialize-Ghidra.ps1", ROOT/"tools/entry_formations.py", ROOT/"tools/entry_geometry.py", ROOT/"tools/analyze_formation_paths.py", ROOT/"tools/generate_warning_art.py", ROOT/"tools/progression.py", ROOT/"tools/title_logo.py"]
+    paths += [ROOT/"tools/Initialize-Ghidra.ps1", ROOT/"tools/entry_formations.py", ROOT/"tools/entry_geometry.py", ROOT/"tools/analyze_formation_paths.py", ROOT/"tools/generate_warning_art.py", ROOT/"tools/progression.py", ROOT/"tools/title_logo.py", ROOT/"tools/progressive_bonus.py"]
     for path in paths:
         if path.is_file():
             digest.update(path.relative_to(ROOT).as_posix().encode()+b"\0"+path.read_bytes()+b"\0")
@@ -205,9 +205,9 @@ def check_source_layout(path, origin):
         match = re.fullmatch(r"ORG\s+\$([0-9a-f]+)", code, re.I)
         if match:
             origins.append(int(match[1], 16))
-        elif re.fullmatch(r'INCLUDE "\.\./(?:warnings|progression)/[a-z-]+\.asm"', code):
+        elif re.fullmatch(r'INCLUDE "\.\./(?:warnings|progression|scoring)/[a-z-]+\.asm"', code):
             include=(path.parent/code.split('"')[1]).resolve()
-            if include.parent not in [(path.parent.parent/d).resolve() for d in ('warnings','progression')]:
+            if include.parent not in [(path.parent.parent/d).resolve() for d in ('warnings','progression','scoring')]:
                 raise ValueError('Warning source include escaped its assembly directory')
             check_source_layout(include, None)
         elif re.search(r"\b(ORG|DISP|ENT|PHASE|DEPHASE|DEVICE|INCBIN|OUTPUT|SAVEBIN|INCLUDE|INCLUA|LUA|ENDLUA|SHELL|MACRO|ENDM|REPT|DUP|IF|IFDEF|IFNDEF|ELSE|ENDIF|END)\b", code, re.I):
@@ -252,6 +252,23 @@ def structural(chips, manifest):
         if chips[guard["chip"]][guard["offset"]:guard["offset"]+len(expected)] != expected:
             raise ValueError("Native startup/vector guard changed: "+guard["reason"])
     main = b"".join(chips[name] for name in ("gyrussk.1", "gyrussk.2", "gyrussk.3"))
+    bonus = manifest.get('features', {}).get('progressive_formation_bonus_v1')
+    if bonus is not None:
+        if bonus != {'minimum':1000,'step':500,'maximum':5000,'state_address':0x961e,
+                     'per_player':True,'reset_on_death':True,'carry_across_waves':True,
+                     'chance_awards_unchanged':True,'sprite_code_bytes':[0x56,0x57,0x81,0x95]}:
+            raise ValueError('Unreviewed progressive formation bonus allocation')
+        if main[0x0917:0x091a] != bytes.fromhex('cda62a'):
+            raise ValueError('Formation bonus death reset must precede native player save')
+        if main[0x2a8d:0x2aaf] != bytes.fromhex('215d9334211e967efe08300134c3ca2a2b2c2d2e2f56578195329e91321e96c90000'):
+            raise ValueError('Per-player formation bonus progression/reset changed')
+        if main[0x2abd:0x2adf] != bytes.fromhex('cd3f4f0f0fe63ffe0538023e0447219d2acffd7701783c47110604ff10fdc32c2b00'):
+            raise ValueError('Formation bonus queue or unchanged chance award mapping changed')
+        if main[0x413d:0x416d] != bytes.fromhex('000000500000000100000200000300000400000500000600000700000800000900001000001500002000002500003000'):
+            raise ValueError('Native BCD award table must remain unchanged')
+        from progressive_bonus import validate as validate_bonus_art
+        checks += validate_bonus_art(chips)
+        checks.append('Formation bonus:1000..5000 by500, independent saved961E; death reset; native935D and BCD awards retained')
     if "enemy_firepower_v1" in manifest.get("features", {}):
         checks += check_enemy_fire(main, manifest["features"]["enemy_firepower_v1"])
     if "loop_progression_v1" in manifest.get("features", {}):
@@ -266,14 +283,19 @@ def structural(chips, manifest):
         checks.append("Enemy spread v3: current player anchor; phase lanes -21/0/+21/0 angular units;100..133percent inward speed; no additional allocations")
     spinner = manifest.get("features", {}).get("random_spinner_circles_v1")
     if spinner is not None:
-        if spinner != {"opening_groups": 2, "angle_units_per_turn": 256, "minimum_gap_units": 64,
-                       "life_counter": 0x900f, "actor_slots": [0x9070,0x9080,0x9090]}:
+        if spinner != {"opening_groups": 2, "four_orbs_from_appearance": 4,
+                       "angle_units_per_turn": 256, "minimum_gap_units": 64,
+                       "life_counter": 0x900f, "actor_slots": [0x9060,0x9070,0x9080,0x9090]}:
             raise ValueError("Unreviewed random spinner configuration")
-        if main[0x0910:0x0917] != bytes.fromhex("afcdf73432fda7") or main[0x34f7:0x34fe] != bytes.fromhex("320e93320f90c9"):
+        if main[0x0910:0x0917] != bytes.fromhex("afcdd24a32fda7") or main[0x4ad2:0x4ada] != bytes.fromhex("320e93320f90c900"):
             raise ValueError("Spinner life reset must preserve native power-up clear")
-        if main[0x3500:0x3509] != bytes.fromhex("3a0596c603320596c9"):
+        if main[0x3500:0x3509] != bytes.fromhex("3a05968103320596c9") or main[0x32d2:0x32d7] != bytes.fromhex('0605c3e232'):
             raise ValueError("Native spinner population increment/player-shot constant changed")
-        checks.append("Random spinner circles: same3 reserved slots; one mapped player-record byte900F; native power-up/death hook retained; exact chip capacities")
+        if main[0x2b03:0x2b22] != bytes.fromhex('218e927e34fe0338023e02473a0e9387808721222bcffd7701235e1604180a'):
+            raise ValueError('Four-orb awards must clamp to native hit3 before the unchanged five-row table')
+        if main[0x22c9:0x22d2] != bytes.fromhex('af32f0923c320e93c9'):
+            raise ValueError('Orb award index requires the native normalized0/1 power-up setter')
+        checks.append("Spinner progression: original3/original3/random3/random4; existing9060..9090 reserved; five ordinary pending attack slots; reset900F/930E on death; borrowed3504=03 retained")
     guaranteed = manifest.get("features", {}).get("guaranteed_spinner_spawn_v1")
     if guaranteed is not None:
         if guaranteed != {"regular_waves_only": True, "maximum_existing_population": 17,
@@ -287,7 +309,7 @@ def structural(chips, manifest):
             raise ValueError("Guaranteed orb scheduling/pending-wave guard changed")
         if main[0x09b1:0x09b4] != bytes.fromhex("cd2123") or main[0x3257:0x3263] != bytes.fromhex("3a4e92a7c281343a0596a7c8"):
             raise ValueError("Zero-enemy orb allocation or wave-completion call changed")
-        checks.append("Guaranteed orbs: regular waves, <=17 existing enemies including0, pending request blocks completion; native three-slot reservation retained; no new allocations")
+        checks.append("Guaranteed orbs: regular waves, <=17 existing enemies including0, pending request blocks completion; three/four existing actors; no new records")
     challenge = manifest.get("features", {}).get("combat_challenge_v4")
     if challenge is not None:
         if challenge != {"entry_spacing_percent": "loop_profile", "movement_speed_percent": "loop_profile",
