@@ -1,0 +1,270 @@
+{
+  "passed": true,
+  "created_utc": "2026-12-15T06:22:08.382377+00:00",
+  "source_sha256": "107c60fe1be34f17705ae2ba46b01f43e6da8b32489f69bdc4b90cf5a2448245",
+  "tools_sha256": "94160da32267b64b5ab791cc6731529ff9566b11cd392e717455f9698ffbb943",
+  "tested_archive_sha256": "e9f482eb359051979ef69b9a7d601cce7d127302ec779f6f61832b1de0043c45",
+  "unit_tests": {
+    "passed": true,
+    "count": 42
+  },
+  "warning_behavior": {
+    "outer_radius_pixels": 111,
+    "native_ship_orbit_parameter": 40,
+    "inner_radius_pixels": 24,
+    "death_erasure": "first NMI; erase before dropping ownership",
+    "color_takeover": "preserve new native color while removing warning glyph",
+    "direction_policy": "retained initial-entrance reference; enemy paths unchanged"
+  },
+  "runtime_presets": {
+    "formation_vector": [
+      "native",
+      160,
+      170,
+      180
+    ],
+    "enemy_vector": [
+      "native",
+      160,
+      170,
+      180
+    ],
+    "fire_opportunities_percent_of_current_nova": [
+      100,
+      120,
+      160
+    ]
+  },
+  "limits": [
+    "Absolute existing vector presets, not arbitrary speed percentages or above-native-maximum speeds.",
+    "Native8-bit stage counter covers1..256 boards then wraps.",
+    "Non-native movement presets need profile-specific geometry fixtures and bin proofs; current gameplay/geometry validation describes native settings.",
+    "Emulator observations do not establish exhaustive physical-board timing or readiness to burn/install."
+  ],
+  "hardware": {
+    "main_chip_bytes": 8192,
+    "extra_chips": 0,
+    "state_range": [
+      "9B00",
+      "9B2F"
+    ],
+    "cache_address": "9B2D",
+    "extra_state_bytes": 0,
+    "bullet_slots": 8,
+    "max_observed_nmi_us": 16243.49,
+    "nmi_deadline_us": 16500.0165000165
+  },
+  "reports": {
+    "progression-test": {
+      "path": "src\\gyruss-nova\\build\\warning-visibility-validation-candidate\\107c60fe\\progression-test.json",
+      "sha256": "c26205e51606dec226869f7b8cd40eef6766ff0d3a1714d88ae9c38fe7b2219e"
+    },
+    "entry-bin-proof": {
+      "path": "src\\gyruss-nova\\build\\warning-visibility-validation-candidate\\107c60fe\\entry-bin-proof.json",
+      "sha256": "d38dca88e2f91fb0c9704f600bb8e318d3c6e8c0e587026dab5c8ae6aa220aa5"
+    },
+    "entry-warning-origins": {
+      "path": "src\\gyruss-nova\\build\\warning-visibility-validation-candidate\\107c60fe\\entry-warning-origins.json",
+      "sha256": "d5cee5e7cedf464f586356b5d4e53e153cebbf7f8ecfd9a5bca3766b659b15d5"
+    },
+    "random-formations-test": {
+      "path": "src\\gyruss-nova\\build\\warning-visibility-validation-candidate\\107c60fe\\random-formations-test.json",
+      "sha256": "e8ce31a0d9b91ecbf17122b0fbf1d2d3ba5e341e1b40798d49b573daa574d21f"
+    },
+    "random-formation-routes": {
+      "path": "src\\gyruss-nova\\build\\warning-visibility-validation-candidate\\107c60fe\\random-formation-routes.json",
+      "sha256": "73d35fc35b4a5c523863fc92678755dcbde7aedbded965dc8cb707674e4a85a8"
+    },
+    "secondary-formation-aliases": {
+      "path": "src\\gyruss-nova\\build\\warning-visibility-validation-candidate\\107c60fe\\secondary-formation-aliases.json",
+      "sha256": "1a8a59a36afdaafb43316f961192d95a36eb988a7e24828597d383af3fd8a2db"
+    },
+    "formation-assets": {
+      "path": "src\\gyruss-nova\\build\\warning-visibility-validation-candidate\\107c60fe\\formation-assets.json",
+      "sha256": "7d9e7556a935315bb1f0272cac3d2ffb2efe79d8ee8c7f9a0491ea0ca63cd21f"
+    },
+    "formation-path-review": {
+      "path": "src\\gyruss-nova\\build\\warning-visibility-validation-candidate\\107c60fe\\formation-path-review.json",
+      "sha256": "c7cff2c6109db3e4c53aae92911e968efd8b84c7f61b0d2cf89b92b5c62768d3"
+    },
+    "formation-warning-gameplay": {
+      "path": "src\\gyruss-nova\\build\\warning-visibility-validation-candidate\\107c60fe\\formation-warning-gameplay.json",
+      "sha256": "29d98d3511f8e508af992bca8214d3d5e7390a81ced178149b5e61b7ff0b8734"
+    },
+    "formation-warning-stage-walk": {
+      "path": "src\\gyruss-nova\\build\\warning-visibility-validation-candidate\\107c60fe\\formation-warning-stage-walk.json",
+      "sha256": "b910327a88942a05966b75a04fae5318275f41b152183dc50f19e15e086615a0"
+    },
+    "formation-warning-full-fire-walk": {
+      "path": "src\\gyruss-nova\\build\\warning-visibility-validation-candidate\\107c60fe\\formation-warning-full-fire-walk.json",
+      "sha256": "0921b7e6bf7bb38cf304e78e144c863cbd91d04790ce578f46c8b658f2de1931"
+    },
+    "three-warp-formations": {
+      "path": "src\\gyruss-nova\\build\\warning-visibility-validation-candidate\\107c60fe\\three-warp-formations.json",
+      "sha256": "dc67d4975fe06dec35bcc3c6861a0fe88ef68c58e7cf7dea13b8e2e28e4c4729"
+    },
+    "chance-motion-score": {
+      "path": "src\\gyruss-nova\\build\\warning-visibility-validation-candidate\\107c60fe\\chance-motion-score.json",
+      "sha256": "1c0b2d67043d3d7fc7eb8c501324f7bedf398f10cd1cbc1b83e63fa2c7ce1515"
+    },
+    "combat-challenge-test": {
+      "path": "src\\gyruss-nova\\build\\warning-visibility-validation-candidate\\107c60fe\\combat-challenge-test.json",
+      "sha256": "7d2ab083ec95ac4942b461c2f4850fb781ca2ff64b9b5191861fca1405860837"
+    },
+    "combat-challenge-gameplay": {
+      "path": "src\\gyruss-nova\\build\\warning-visibility-validation-candidate\\107c60fe\\combat-challenge-gameplay.json",
+      "sha256": "a07926d068acbb46e8c0779cc7e2fd1ec846f199020ac71704fbd7939ed119ce"
+    },
+    "chance-audio-test": {
+      "path": "src\\gyruss-nova\\build\\warning-visibility-validation-candidate\\107c60fe\\chance-audio-test.json",
+      "sha256": "f178b05b1aa65636513897f65fd1ead778329199e99a5b00c52c0deb979d3cfd"
+    },
+    "spinner-circles-test": {
+      "path": "src\\gyruss-nova\\build\\warning-visibility-validation-candidate\\107c60fe\\spinner-circles-test.json",
+      "sha256": "d3c25759d8944cf136c3f278279b57b54922d1904c3bf7bf0455d00b72e5789a"
+    },
+    "spinner-gameplay": {
+      "path": "src\\gyruss-nova\\build\\warning-visibility-validation-candidate\\107c60fe\\spinner-gameplay.json",
+      "sha256": "e8ac3930c3133bbe69ca99b24e9ee14744d91c54c386bb58d30a0217ed353391"
+    },
+    "guaranteed-spinners-test": {
+      "path": "src\\gyruss-nova\\build\\warning-visibility-validation-candidate\\107c60fe\\guaranteed-spinners-test.json",
+      "sha256": "341c719f7a894cd382d5eeac08946c979daadf977f5dbbbf86bb933cc0490dd1"
+    },
+    "guaranteed-orb-gameplay": {
+      "path": "src\\gyruss-nova\\build\\warning-visibility-validation-candidate\\107c60fe\\guaranteed-orb-gameplay.json",
+      "sha256": "57ec974234336a2ea2c6d1ac8fd5bcb7a62d8938de5a7a7d18475f0e25eb48c7"
+    },
+    "orb-stage-death": {
+      "path": "src\\gyruss-nova\\build\\warning-visibility-validation-candidate\\107c60fe\\orb-stage-death.json",
+      "sha256": "3e4d3f1f4cc18ced0d4e2b95fc10fed66f0b8a6826e3d23c7973cd123de4ae4a"
+    },
+    "firepower-gameplay": {
+      "path": "src\\gyruss-nova\\build\\warning-visibility-validation-candidate\\107c60fe\\firepower-gameplay.json",
+      "sha256": "f9aabadbe56a0d795def2f4ea9ca23252d9fc8e8493c61ec85b0c70fe1ae46b2"
+    },
+    "enemy-fire-test": {
+      "path": "src\\gyruss-nova\\build\\warning-visibility-validation-candidate\\107c60fe\\enemy-fire-test.json",
+      "sha256": "e51585d3e8c9abc3d561423438730f777c37d75705e993f373214cabc2c4463b"
+    },
+    "bullet-travel-test": {
+      "path": "src\\gyruss-nova\\build\\warning-visibility-validation-candidate\\107c60fe\\bullet-travel-test.json",
+      "sha256": "529476eba51d45ad35d673eb83d096841e99c78c0db7dfaf6315dd1c5622d893"
+    },
+    "developer-controls": {
+      "path": "src\\gyruss-nova\\build\\warning-visibility-validation-candidate\\107c60fe\\developer-controls.json",
+      "sha256": "dad9f65e965f0bc8ae2d0f14e7f30d1af72e2cb2e92c64a6339786f27021a5cf"
+    },
+    "warning-cleanup": {
+      "path": "src\\gyruss-nova\\build\\warning-visibility-validation-candidate\\107c60fe\\warning-cleanup.json",
+      "sha256": "ea185448511061d225eb44555cf3b5c04a84bcc75b95976712e63b831fd12443"
+    },
+    "warning-death-gameplay": {
+      "path": "src\\gyruss-nova\\build\\warning-visibility-validation-candidate\\107c60fe\\warning-death-gameplay.json",
+      "sha256": "034c24e043994dd1ced3d9de27d9b489a442144f0cd1b6ea0b46825fcfaba7b6"
+    },
+    "live-bullet-speed": {
+      "path": "src\\gyruss-nova\\build\\warning-visibility-validation-candidate\\107c60fe\\live-bullet-speed.json",
+      "sha256": "07e50a07034a605d418873cb04d86bd0bc0b9bc569dd59690eae0b49670032cf"
+    },
+    "title-logo": {
+      "path": "src\\gyruss-nova\\build\\warning-visibility-validation-candidate\\107c60fe\\title-logo.json",
+      "sha256": "18d71315c0525340f51fa48819ec9fea5fd53e94f71d8ebc6cf536189de69899"
+    },
+    "title-gameplay-art": {
+      "path": "src\\gyruss-nova\\build\\warning-visibility-validation-candidate\\107c60fe\\title-gameplay-art.json",
+      "sha256": "5c402ce050e98e7bd5ceb2f4b502d6fee4bdfbc067aa01d5c100367f8974839a"
+    }
+  },
+  "negative_regression": {
+    "passed": true,
+    "expected_failure": {
+      "passed": false,
+      "frames": 600,
+      "logo_cells": 196,
+      "checksum_entries": 2,
+      "draw_entries": 0,
+      "failure_entries": 2,
+      "errors": [
+        "logo cell8444 got83/00 expected62/25",
+        "logo cell8445 got83/00 expectedEB/25",
+        "logo cell8446 got83/00 expected11/25",
+        "logo cell8447 got83/00 expectedE9/25",
+        "logo cell8448 got83/00 expected61/25",
+        "logo cell8449 got83/00 expected93/25",
+        "logo cell844A got83/00 expectedA6/25",
+        "logo cell8464 got83/00 expected82/25"
+      ]
+    },
+    "source_sha256": "367da1750a4744e142a4d6f5fa59b491af256e1dc5c42a3403d307e28a653933",
+    "archive_sha256": "393c6afe39d8833b01865f112f2b06350cf2524d7c310761e2a4b75760b058f1",
+    "script_sha256": "68262339867fb7caeba8e722e8d6300253c48cfe3653cbcd9fbc0de5eff9de6b"
+  },
+  "title_checksum": {
+    "range": "40A0..419F",
+    "sum": "1B",
+    "fixed_add_operand": "E5",
+    "failure_branch": "JP NZ4876",
+    "compensation": "412D; unused profile tail"
+  },
+  "logo": {
+    "source": "src/gyruss-nova/asm/title-logo.json",
+    "source_sha256": "cdc5f7357505584cd67b717eadb2715283631d5d56aad65bbf3ecb9fec97f661",
+    "width": 224,
+    "height": 56,
+    "native_cells": 196,
+    "custom_tile_codes": 135,
+    "assignable_reserved_codes": 143,
+    "graphics_chip": "gyrussk.4",
+    "additional_drawing_instructions": 0,
+    "preserved_native_codes": [
+      "2F",
+      "83"
+    ],
+    "rendered_snapshot": {
+      "path": "src\\gyruss-nova\\build\\warning-visibility-validation-candidate\\107c60fe\\title-logo\\snap\\gyruss\\0002.png",
+      "sha256": "0c6018fb77142575c1f01a0a6a4a5e964d488ead83762ec7163cea4619a13fc9"
+    }
+  },
+  "visibility": {
+    "screen_pixels": [
+      224,
+      256
+    ],
+    "visible_tile_columns": [
+      2,
+      29
+    ],
+    "pre_centering_clamp_pixels": 200,
+    "extra_instructions": 0
+  },
+  "changed_chips_since_prior": [
+    "gyrussk.2",
+    "gyrussk.3",
+    "gyrussk.4"
+  ],
+  "validation_summary": {
+    "fractional_geometry_cases": 62914560,
+    "max_arrow_error_degrees": 14.215853473673633,
+    "cleanup_cases": 116,
+    "seeded_death_ready_cases": 2,
+    "full_fire_frames": 33802,
+    "gated_origin_types": 48,
+    "gated_direction_types": 48
+  },
+  "installed_tools_sha256": "930876d20c16062661050d376459ecd647a0d5c58c54fc33eaba9e9fc549acbe",
+  "tool_metadata_only_change": {
+    "description": "Renamed the report field preserved_title_and_blank_codes to reserved_title_and_blank_codes; title code ownership is retained while135 glyphs were explicitly redesigned. Project file otherwise identical. All12 built images independently proved identical.",
+    "tested_project_sha256": "08d41556b9c030af8db336327fd05dcfc3c2bfec7a0c75c4a3a8f73cdc1d9566",
+    "installed_project_sha256": "6c166014b5fca1c300f824db3d7e6ce31f99708126a20a0df217ce429e89f9b8"
+  },
+  "installed_archive_sha256": "d2fd17b2a62aa9985baa9d6cd37079a31950ff99ec9b5219e801590d7bac909b",
+  "installed_archive": "C:\\games\\mame\\MAME 0.158 ROMs\\gyruss.7z",
+  "backup": "C:\\code\\GyrussNova\\build\\deployment-backup\\gyruss.pre-build.7z",
+  "package_equivalence": {
+    "passed": true,
+    "all12_built_chips_identical": true,
+    "all25_archive_members_identical": true,
+    "installed_smoke_passed": true
+  }
+}

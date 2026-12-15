@@ -181,3 +181,56 @@ Live spinner observations require zero groups after a death on the same stage,
 while still requiring groups on death-free stages. The current spinner runner
 layers the caption, music and immediate bonus-score observers onto both runs.
 See [orb death rules](ORBS_AFTER_DEATH.md).
+
+
+## Formation direction by wave
+
+Run `python tools/test_random_formations.py` for2,638 physical-Z80 fixtures,
+including240 forced counterclockwise2-warp groups and240 random1-warp groups.
+Each of the24 regular types must retain all four entrance bins and both
+random directions on1-warp;2-warp direction must be independent of that bit.
+Both cocktail sides, paired streams, queued/released transforms, native launch
+waits, warning timing/ownership and unchanged copy layout remain covered.
+`python tools/test_progression.py` separately proves the compacted parameter
+pointer table against the source-built canonical loader's records in1,456
+parameter cases. Keep all firing slot/cone guards and earlier regressions.
+Run the ordinary warning gameplay observer and both24-stage tours for actual
+rendered origins/arrows, all48 types, native checks and interrupt timing.
+See [direction rules](FORMATION_DIRECTION.md).
+
+
+## Warning orbit and READY residue
+
+Run `python tools/test_warning_cleanup.py` and
+`python tools/test_warning_death_gameplay.py`, then the full warning geometry
+and ordinary/gated/full-fire tours. Inspect the READY screenshot. Require
+first-NMI erasure, no leftover glyph under a changed palette/bank, preserved
+native glyph/color takeovers, no cold reads before RAM initialization, and
+exactly one sound drain per NMI. Both emanations must independently intersect
+their actual crossing sprites; outer markers now use the native111px ship orbit.
+See [placement and cleanup](WARNING_ORBIT_AND_CLEANUP.md).
+
+The accompanying firing optimization also requires
+`python tools/test_shot_arithmetic.py`:4,096 full physical initializer calls
+per source-built prior/current package against independent field arithmetic.
+Keep the firing/travel regressions and unrestricted dense tour; arithmetic
+equivalence alone does not prove timing or gameplay.
+
+## Visible warnings and GYRUSS title
+
+`python tools/test_title_logo.py` requires the real cold-boot logo in canonical
+and Nova packages:196 glyph/color cells, successful title-check/draw entries,
+zero failure entries, snapshots and video comparison outside the explicit
+combined GYRUSS NOVA/Cownami redesign. Structural checks
+also reject the wrong40A0..419F sum or an altered057F loop/failure branch.
+The unit mutation test corrupts412D and requires that rejection.
+
+The warning observer now checks visible columns2..29 for every glyph AND
+arrow, rather than only8400..87FF. Its tours capture every chance batch on
+all six planets. Keep the exhaustive individual-emanation overlap proof after
+changing the200px clamp; complete visibility cannot replace crossing accuracy.
+
+For the combined title, also run `python tools/test_title_gameplay_art.py
+--baseline <preserved-pre-logo-candidate>` after both tours. Its96 matched
+screenshots and tour observations must remain identical. See
+[logo authoring and allocation](GYRUSS_NOVA_LOGO.md).

@@ -1,7 +1,7 @@
 ; Owned $565A-$5675; source-defined warning implementation.
 ENTRY_CLOCK_GATE:
     CALL $02E5 ; Shared mode/player/state eligibility.
-    JP NC,$048F ; Cancel pending state before any respawn or stage changes.
+    JP NC,$56E7 ; Cancel pending state before any respawn or stage changes.
     JP $5552
     DEFS $5666-$,$00
 ENTRY_BIN_NIBBLE:

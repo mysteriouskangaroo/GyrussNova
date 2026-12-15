@@ -296,3 +296,13 @@ stayed9FE0 or higher. Native05A1 draws bank1 title data from3398..345B and05BD
 uses bank1 blank83: bank1 is shared artwork, not general free capacity.
 Detailed variation allocations and tests are in
 `docs/RANDOM_FORMATION_ENTRANCES.md`; canonical program behavior is unchanged.
+
+The title drawer has another integrity dependency before it reaches its copy
+loop.057F adds256 bytes40A0..419F, then058A adds E5 and058C jumps to4876
+unless the result is zero. The protected range includes the4171 stage-parameter
+loader. Its native sum is1B. Passing reaches058F and draws28 columns by7 rows
+from3398..345B, using bank1 color25. This is separate from the24CD title-block
+XOR and from preservation of the glyph bytes themselves. The Nova loader
+refactor exposed this dependency: an incorrect sum can suppress the entire
+logo without a startup reset. Keep both the fixed arithmetic/failure branch
+and an actual cold-boot196-cell logo observation in regression checks.

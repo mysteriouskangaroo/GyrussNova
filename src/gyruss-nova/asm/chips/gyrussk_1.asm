@@ -109,26 +109,24 @@ ENTRY_BIN_FINISH:
     ASSERT $ == $0280
 ; NMI tail hook: no sprite allocation or collision objects. Preserve native sound drain.
 ENTRY_WARNING_TICK:
+ENTRY_WARNING_UPDATE:
     LD A,($9B03)
     AND A
-    JP Z,ENTRY_WARNING_DONE
+    JP Z,$56E1 ; Idle frames use the native-cost direct sound tail.
     LD B,A
     CALL ENTRY_WARNING_VALID
-    JR NC,ENTRY_WARNING_CANCEL
+    JP NC,$56DE
 ENTRY_WARNING_LIVE:
     LD A,($9B02) ; Queued cues persist until native release, never delay it.
     AND A
-    JR Z,ENTRY_WARNING_CANCEL
+    JP Z,$56DE
     LD A,($9400)
     AND 8
     LD C,$21
     JR NZ,ENTRY_WARNING_CELLS
     LD C,$2F
-    JR ENTRY_WARNING_CELLS
-ENTRY_WARNING_CANCEL:
-    CALL $048F
-    LD C,0
 ENTRY_WARNING_CELLS:
+    ASSERT $ == $02A0
     LD IX,$9B10
 ENTRY_WARNING_CELL:
     LD L,(IX+0)
@@ -141,7 +139,11 @@ ENTRY_WARNING_CELL:
     CP $21
     JR Z,ENTRY_WARNING_OWNED
     CP $2F
+    JR Z,ENTRY_WARNING_OWNED
+    LD A,C
+    AND A
     JR NZ,ENTRY_WARNING_NEXT
+    JR ENTRY_WARNING_RESTORE_TILE ; Cancel: keep a later native color, erase our glyph.
 ENTRY_WARNING_OWNED:
     LD A,C
     AND A
@@ -151,6 +153,7 @@ ENTRY_WARNING_OWNED:
 ENTRY_WARNING_RESTORE:
     LD A,(IX+3)
     LD (HL),A
+ENTRY_WARNING_RESTORE_TILE:
     SET 2,H
     LD A,(IX+2)
     LD (HL),A
@@ -160,11 +163,11 @@ ENTRY_WARNING_NEXT:
     DJNZ ENTRY_WARNING_CELL
     LD A,C
     AND A
-    JR NZ,ENTRY_WARNING_DONE
+    JP NZ,$56E1
     LD ($9B03),A
 ENTRY_WARNING_DONE:
-    LD HL,$9543
-    JP $5C22
+    RET
+    DEFS $02E5-$,$00
 ; Shared eligibility also cancels an unpublished cue on death/mode changes.
 ENTRY_WARNING_VALID:
     LD A,($942B)
@@ -216,10 +219,7 @@ ENTRY_PREPARE_BATCH:
     LD ($9B2F),A ; Own actor count: preparing the next batch never changes91FE.
     PUSH HL
     CALL $1381
-    LD ($9B00),A
-    LD C,A ; Random selector survives the metadata lookups; no actor fractions change.
-    LD E,A
-    LD A,E
+    LD C,A ; Bin bits6/7 and random direction bit0; no actor fractions change.
     RRCA ; Random bit0 selects reversal; bin selection uses bits6/7.
     AND $80
     LD ($9B01),A
@@ -248,6 +248,7 @@ ENTRY_CATALOG_INDEX:
     LD HL,$574E
     RST $08
     LD ($9B05),A
+    CALL $422B ; Wave2 fixes the primary outgoing sweep to counterclockwise.
     LD A,D
     CALL $5318 ; Select a proven discrete entrance before composing wave/side/storage.
     LD A,$FF
@@ -341,8 +342,8 @@ ENTRY_USE_QUEUED:
     RET
 ; Packed measured bearing offsets and emanation families (generated from source).
 ENTRY_WARNING_GLYPH_MAP:
-    DB $30,$30,$A1,$A1,$9B,$63,$CA,$42,$44,$44,$95,$9D,$65,$A3,$A5,$A2
-    DB $C0,$9D,$7D,$65,$A5,$A5,$9D,$9D
+    DB $30,$30,$A1,$A1,$9B,$63,$CA,$42,$44,$44,$7D,$9D,$65,$A3,$A5,$A2
+    DB $C0,$9D,$8D,$5D,$A5,$A5,$9D,$9D
     ASSERT $ == $0410
 ENTRY_QUEUE_POINTER:
     CALL $4F3F
@@ -433,6 +434,7 @@ ENTRY_SECONDARY_FLAGS:
 ENTRY_WARNING_DELAY:
     JP $0BEA ; Native regular waits; retain the existing125% chance spacing.
 ENTRY_WARNING_COLD_STATE:
+    ; Cold57DC calls this before301B clears9Bxx. Do not read uninitialized tiles.
     PUSH AF
     XOR A
     LD ($9B02),A
@@ -685,23 +687,26 @@ NOVA_CHALLENGE_BREAKDOWN:
     JP NOVA_CHANCE_BANNER_WAIT ; State15: plain120-frame banner after native approach.
     ASSERT $ == $0BBC
 NOVA_CHALLENGE_MOTION:
-    LD HL,$5092
-    CALL $4EDB
-    LD A,($9400) ; Keep the native global1x/2x movement clock unchanged.
-    AND 1
-    RET Z
+    CALL NOVA_CHANCE_VECTOR_TICK
+    LD A,($9400)
+    RRCA
+    RET NC ; Native alternating1x/2x clock, bit0 only.
+NOVA_CHALLENGE_EXTRA_TICK:
     LD A,(IX+10)
-    CP 1
+    DEC A
     JR NZ,NOVA_CHALLENGE_EXTRA_MOTION
     LD A,(IX+7)
     AND A
     CALL Z,$26EF
-    DEC (IX+7) ; Advance the route clock with the extra movement tick.
+    DEC (IX+7)
 NOVA_CHALLENGE_EXTRA_MOTION:
+    JP NOVA_CHANCE_VECTOR_TICK
+    ASSERT $ == $0BD7
+NOVA_CHANCE_VECTOR_TICK:
     LD HL,$5092
-    JP $4EDB
-    ASSERT $ <= $0BE7
-    DEFS $0BDF-$,$00
+    CALL $41D0
+    JR NOVA_PROGRESS_VECTOR_TAIL
+    ASSERT $ == $0BDF
 ENTRY_SEPARATE_ORIGINS:
     LD HL,$9B1A
     LD A,(HL)
@@ -729,6 +734,9 @@ NOVA_CHALLENGE_UNFINISHED:
     LD A,($9601)
     OR (HL)
     RET
+    DEFS $0C00-$,$00
+NOVA_PROGRESS_VECTOR_TAIL:
+    JP $4EDB
     DEFS $0C04-$,$00
     ASSERT $ == $0C04
 NOVA_CHALLENGE_FRAME:
@@ -803,7 +811,7 @@ NOVA_CHANCE_BANNER:
     JP $080B
     ASSERT $ == $0C97
 NOVA_CHALLENGE_SUM_BALANCE:
-    DB $25 ; Unreachable after JP080B; preserve native sum0BC0..0CBF=31.
+    DB $5E ; Unreachable after JP080B; preserve native sum0BC0..0CBF=31.
     ASSERT $ == $0C98
 NOVA_SCORE_MUSIC_FIRST_HALF:
     JP NOVA_SCORE_MUSIC_WAIT
@@ -1022,7 +1030,7 @@ NOVA_AWARD_ONES:
 ; Equivalent chance27 records now use3023 with rotation160/reversal. Only
 ;1540-154B/1550-155E are reclaimed; keep borrowed154C=1F/154F=29 and both sums.
 ENTRY_BIN_TABLE_LOW:
-    DB $80,$80,$80,$80,$B4,$C6,$80,$80,$80,$80,$80,$B3
+    DB $80,$80,$80,$80,$B4,$C6,$80,$80,$80,$80,$80,$80
     ASSERT $ == $154C
     DB $1F,$20,$89,$29 ; $154C | Native borrowed1F/29 remain exact.
 ENTRY_BIN_TABLE_HIGH:

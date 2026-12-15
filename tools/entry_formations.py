@@ -21,6 +21,28 @@ def flags(formation):
             | formation.get('storage_rotation', 0))
 
 
+DIRECTIONS = ('clockwise', 'counterclockwise', 'random')
+
+
+def direction_reversal(formation, direction, *, flip='none', random_reverse=False):
+    """Select a whole-formation reflection from its first stream's outgoing sweep.
+
+    Use the retained initial-entrance sweep reference, including inner paths which
+    turn before emerging. Moving a warning farther along a path must not change
+    this formation direction policy. Paired streams retain their choreography.
+    Rotation of the entrance does not change this handedness.
+    """
+    from formation_model import FLIPS
+    if direction not in DIRECTIONS or flip not in FLIPS or type(random_reverse) is not bool:
+        raise ValueError('Expected clockwise/counterclockwise/random, a valid flip and a boolean sample')
+    if direction == 'random':
+        return random_reverse
+    x, y = FLIPS[flip]
+    clockwise = formation.get('direction_reference_clockwise', formation['arrow_offset'] > 0) != bool(formation['records'][0][1] & 128)
+    clockwise ^= x != y
+    return clockwise != (direction == 'clockwise')
+
+
 def arrows():
     """Sixteen bearings for clockwise and counterclockwise open sweep arrows.
 
@@ -76,17 +98,19 @@ def encode_glyph(pixels):
     return bytes(result)
 
 
-def preview(formation, *, main, sub, flip='none', rotation=0, reverse=False, side=0, arrow_codes=None):
+def preview(formation, *, main, sub, flip='none', rotation=0, reverse=False, side=0, arrow_codes=None, direction=None):
     """Return the glyph, arrow and native tile address for each entry stream."""
     from formation_model import transform
     from entry_geometry import first_entry
+    if direction is not None:
+        reverse = direction_reversal(formation, direction, flip=flip, random_reverse=reverse)
     records = transform(formation['records'], flip, rotation=rotation, reverse=reverse)
     indices = (0, (len(records)+1)//2) if formation['paired'] else (0,)
     result = []
     for index in indices:
         angle, route, _ = records[index]
         angle = (angle + side * 128) & 255
-        clockwise = formation['low_route_clockwise'] != bool(route & 128)
+        clockwise = (formation['arrow_offset'] > 0) != bool(route & 128)
         entry = first_entry(main, sub, formation, angle, route)
         address = entry['address']
         arrow = arrow_index(formation, entry['angle'],route)

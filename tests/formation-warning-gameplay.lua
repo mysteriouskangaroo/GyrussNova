@@ -17,6 +17,7 @@ local min_sp=65535;local native_ram_accesses=0;local candidate_cells={}
 local sub=m.devices[":sub"].spaces["program"]
 local origin_checks,max_origin_dx,max_origin_dy=0,0,0;local origin_types={}
 local direction_checks,max_direction_error=0,0;local direction_types,opening_directions={},{}
+local overruns={}
 local nmi,max_nmi,nested=nil,0,0;local resets=0;local nmi_context={};local slowest={0,0,0,0}
 local per_stage={};local dev=nil;local wanted=1;local stage_started=0
 local function fail(s)if #errors<12 then errors[#errors+1]=s end end
@@ -78,6 +79,8 @@ readtap(0x280,"warning-published-cells",function()
  if n~=(f.paired and 4 or 2)then fail("live entry stream count")end
  for i=0,n-1 do
   local a=0x9b10+i*5;local address=rw(a)
+  local column=math.floor((address-0x8400)/32)
+  if column<2 or column>29 then fail(string.format("clipped warning cell stage%d id%d address%04X",episode.stage,episode.id,address))end
   episode.cells[#episode.cells+1]={address=address,code=rb(a+4),old=rb(a+2),color=rb(a+3)}
   final_codes[address]=rb(a+4)
  end
@@ -134,7 +137,8 @@ local function native_point(shadow)
  end
  return axis(0xe400),axis(0xe600)
 end
-readtap(0x2bb3,"warning-rendered-origin",function()
+-- Common post-movement entry point: chance entries now skip the firing call.
+readtap(0x26e2,"warning-rendered-origin",function()
  if not recent or #recent.cells==0 or recent.stage~=rb(0x960b)then return end
  local actor=cpu.state["IX"].value
  local index=math.floor((actor-0x9010)/16)+1
@@ -142,7 +146,7 @@ readtap(0x2bb3,"warning-rendered-origin",function()
  local stream=stream_for_actor(actor)
  if not stream or recent.entered[stream]or rb(actor+10)~=1 then return end
  local shadow=cpu.state["IY"].value;local radius=sub:read_u8(0xe000+rb(shadow));local angle=rb(shadow+3)
- if f.inner and rb(shadow)>168 or not f.inner and rb(shadow)>=45 then return end
+ if f.inner and rb(shadow)>168 or not f.inner and(rb(shadow)<40 or rb(shadow)>=45) then return end
  local x=component(angle,radius,0xe400);local y=component(angle,radius,0xe600)
  if not x or not y then return end
  local raw_y=(120+x)%256;local raw_x=(((rb(shadow+2)&16)~=0 and 120 or 124)+y)%256
@@ -156,26 +160,15 @@ readtap(0x2bb3,"warning-rendered-origin",function()
  -- shifts by4px and its second piece can wrap independently across the edge.
  -- Require overlap with the actual first-entry footprint, not its centroid.
  local left,right=math.max(0,raw_y-17),math.min(223,raw_y-2)
- local dx=math.max(wx-right,left-(wx+(f.inner and 7 or 15)),0)
+ local dx=math.max(wx-right,left-(wx+7),0)
  local function gap(y)return math.max(wy-math.min(255,y+7),y-(wy+height-1),0)end
  local dy=math.min(gap(raw_x),gap((raw_x+8)%256))
- if recent.shared_badge then
-  -- Two nearly coincident sources share a compact staggered badge; both
-  -- outgoing arrows remain visible in separate rows at that same footprint.
-  local best=math.max(dx,dy)
-  for _,i in ipairs({1,3})do
-   local bx,by=position(recent.cells[i].address)
-   local gx=math.max(bx-right,left-(bx+15),0)
-   local function gy(y)return math.max(by-math.min(255,y+7),y-(by+7),0)end
-   local gap_y=math.min(gy(raw_x),gy((raw_x+8)%256))
-   if math.max(gx,gap_y)<best then dx,dy,best=gx,gap_y,math.max(gx,gap_y)end
-  end
- end
+
  max_origin_dx=math.max(max_origin_dx,dx);max_origin_dy=math.max(max_origin_dy,dy)
  origin_checks=origin_checks+1;origin_types[f.id]=true
  if dx>0 or dy>0 then fail(string.format("warning missed rendered origin id%d dx%.1f dy%.1f",f.id,dx,dy))end
 end)
-readtap(0x2bb3,"warning-live-outgoing-direction",function()
+readtap(0x26e2,"warning-live-outgoing-direction",function()
  local actor=cpu.state["IX"].value;local stream=stream_for_actor(actor)
  if not stream or not recent.entered[stream]or recent.cancelled or rb(actor+10)~=1 then return end
  recent.probes=recent.probes or {};local probe=recent.probes[stream]
@@ -217,7 +210,7 @@ readtap(0x5c22,"warning-after-nmi-update",function()
     palettes[attr]=true;if attr~=0x21 and attr~=0x2f then fail("foreground or unrecognized warning attribute")end
    end
   end
-  local key=(episode.stage%4==3 and "chance-"or "combat-")..episode.formation.planet
+  local key=(episode.stage%4==3 and "chance-"or "combat-")..episode.formation.planet.."-"..episode.batch
   if not snapshots[key]then
    snapshot_count=snapshot_count+1;snapshots[key]=snapshot_count;pending_snapshot=frames
   end
@@ -231,10 +224,11 @@ readtap(0x5c22,"warning-after-nmi-update",function()
  episode=nil
 end)
 for _,kind in ipairs({"install_read_tap","install_write_tap"})do
- taps[#taps+1]=mem[kind](mem,0x9b00,0x9b2f,"warning-state-ownership-"..kind,function()
+ taps[#taps+1]=mem[kind](mem,0x9b00,0x9b2f,"warning-state-ownership-"..kind,function(a)
   if audit_depth>0 then return end
   local pc=cpu.state["PC"].value
-  if not(pc>=0x1540 and pc<0x154c or pc>=0x4f and pc<0x60 or pc>=0x26f and pc<0x27b or pc>=0x27b and pc<0x4ab or pc>=0x1136 and pc<0x114f or pc>=0x3346 and pc<0x3362 or pc>=0x4abb and pc<0x4ada or pc>=0x53d9 and pc<0x5409 or pc>=0x5250 and pc<0x526f or pc>=0x52a7 and pc<0x52c3 or pc>=0x52eb and pc<0x5329 or pc>=0x5399 and pc<0x53d9 or pc>=0x549e and pc<0x54ba or pc>=0x54f8 and pc<0x5536 or pc>=0x5552 and pc<0x556e or pc>=0x558a and pc<0x55a6 or pc>=0x55e4 and pc<0x5622 or pc>=0x565a and pc<0x5676 or pc>=0x56fd and pc<0x570e or pc==0x301d and groups==0 or pc>=0x26ef and pc<0x2735 or pc>=0x4edb and pc<0x4f11 or pc>=0xbbc and pc<0xbe7)then
+  if walk and a==0x9b2d and pc==0x0df2 then return end -- Declared developer-selector cache seed.
+  if not(pc>=0x4194 and pc<0x41df or pc>=0x422b and pc<0x4251 or pc>=0x1540 and pc<0x154c or pc>=0x4f and pc<0x60 or pc>=0x26f and pc<0x27b or pc>=0x27b and pc<0x4ab or pc>=0x1136 and pc<0x114f or pc>=0x3346 and pc<0x3362 or pc>=0x4abb and pc<0x4ada or pc>=0x53d9 and pc<0x5409 or pc>=0x5250 and pc<0x526f or pc>=0x52a7 and pc<0x52c3 or pc>=0x52eb and pc<0x5329 or pc>=0x5399 and pc<0x53d9 or pc>=0x549e and pc<0x54ba or pc>=0x54f8 and pc<0x5536 or pc>=0x5552 and pc<0x556e or pc>=0x558a and pc<0x55a6 or pc>=0x55e4 and pc<0x5622 or pc>=0x565a and pc<0x5676 or pc>=0x56d0 and pc<0x570e or pc==0x301d and groups==0 or pc>=0x26ef and pc<0x2735 or pc>=0x4edb and pc<0x4f11 or pc>=0xbbc and pc<0xbe7)then
    native_ram_accesses=native_ram_accesses+1;fail(string.format("unowned RAM access PC%04X",pc))
   end
  end)
@@ -243,7 +237,10 @@ taps[#taps+1]=mem:install_write_tap(0x8000,0x87ff,"warning-art-bank-audit",funct
  local tile=a>=0x8400 and a or a+1024
  if a>=0x8400 and allocated[d] or a<0x8400 and(d&32)~=0 then candidate_cells[tile]=true end
 end)
-readtap(0x103,"warning-nmi-start",function()if nmi then nested=nested+1 end;nmi=emu.time();nmi_context={frames,rb(0x960b),rb(0x942c),rb(0x9b03),groups,rb(0x960d)}end)
+readtap(0x103,"warning-nmi-start",function()if nmi then
+ nested=nested+1
+ overruns[#overruns+1]=string.format('{"elapsed_us":%.3f,"frame":%d,"stage":%d,"state":%d,"owned":%d,"sp":%d,"interrupted_pc":%d}',(emu.time()-nmi)*1000000,frames,rb(0x960b),rb(0x942c),rb(0x9b03),cpu.state.SP.value,rw(cpu.state.SP.value))
+ end;nmi=emu.time();nmi_context={frames,rb(0x960b),rb(0x942c),rb(0x9b03),groups,rb(0x960d)}end)
 readtap(0x1a8,"warning-nmi-finish",function()if nmi then local dt=emu.time()-nmi;if dt>max_nmi then nmi_context[7]=groups;nmi_context[8]=rb(0x960d);nmi_context[9]=rb(0x9b03);slowest=nmi_context end;max_nmi=math.max(max_nmi,dt);nmi=nil end end)
 local last_integrity="none"
 local trace,trace_index={},0
@@ -275,7 +272,7 @@ local function report()
  local f=assert(io.open("warning-observer.json","w"))
  f:write(string.format('{"passed":%s,"frames":%d,"groups":%d,"actors":%d,"expired":%d,"cancelled":%d,"restored_cells":%d,"arrivals":%d,"rotation_values":%d,"direction_values":%d,"catalog_types":%d,"palette_values":%d,"snapshots":%d,"min_observed_sp":%d,"unowned_ram_accesses":%d,"resets":%d,"nested_nmi":%d,"max_nmi_us":%.3f,"stage_walk_completed":%s,"errors":[',tostring(valid),frames,groups,actors,expired,cancelled,restored,arrivals,count(angles),count(directions),count(types),count(palettes),snapshot_count,min_sp,native_ram_accesses,resets,nested,max_nmi*1000000,tostring(walk and wanted>24)))
  for i,e in ipairs(errors)do if i>1 then f:write(',')end;f:write(string.format('%q',e))end
- f:write(string.format(' ],"forward_clock_starts":%d,"clear_clock_overrides":%d,"queue_previews":%d,"release_sounds":%d,"min_warning_lead_frames":%d,"max_warning_lead_frames":%d,"origin_checks":%d,"origin_catalog_types":%d,"max_origin_dx":%.3f,"max_origin_dy":%.3f,"direction_checks":%d,"direction_catalog_types":%d,"opening_direction_stages":%d,"max_direction_error_degrees":%.3f,"slowest_context":[',clock_starts,clear_overrides,queue_previews,release_sounds,min_lead or 0,max_lead,origin_checks,count(origin_types),max_origin_dx,max_origin_dy,direction_checks,count(direction_types),count(opening_directions),max_direction_error)..table.concat(slowest,',')..']}');f:close()
+ f:write(string.format(' ],"forward_clock_starts":%d,"clear_clock_overrides":%d,"queue_previews":%d,"release_sounds":%d,"min_warning_lead_frames":%d,"max_warning_lead_frames":%d,"origin_checks":%d,"origin_catalog_types":%d,"max_origin_dx":%.3f,"max_origin_dy":%.3f,"direction_checks":%d,"direction_catalog_types":%d,"opening_direction_stages":%d,"max_direction_error_degrees":%.3f,"slowest_context":[',clock_starts,clear_overrides,queue_previews,release_sounds,min_lead or 0,max_lead,origin_checks,count(origin_types),max_origin_dx,max_origin_dy,direction_checks,count(direction_types),count(opening_directions),max_direction_error)..table.concat(slowest,',')..'],"overruns":['..table.concat(overruns,',')..']}');f:close()
 end
 emu.register_frame_done(function()
  assert(taps);frames=frames+1
@@ -299,9 +296,9 @@ emu.register_frame_done(function()
   p["P1 Button 1"]:set_value(not waiting_inner and frames%6<3 and 1 or 0)
   local stage=rb(0x960b)
   local entered=recent and(recent.cancelled or recent.entered[1]and(not recent.formation.paired or recent.entered[2])and recent.last_entry_frame and frames-recent.last_entry_frame>=20)
-  -- A separate full-fire timing tour may destroy a center leader before its
-  -- gate. Do not invent a crossing check for that actor; proceed after500frames.
-  if full_fire and recent and recent.formation.inner and frames-recent.frame>500 then entered=true end
+  -- A separate full-fire timing tour may destroy a leader before its selected
+  -- crossing. Do not invent a crossing check for that actor; proceed after500frames.
+  if full_fire and recent and frames-recent.frame>500 then entered=true end
   if rb(0x942b)==3 and stage==wanted-1 and count(per_stage[stage]or {})==4 and not episode and recent and recent.batch==3 and entered and not dev.pending()then
    wanted=wanted+1;stage_started=frames
    if wanted<=24 then dev.request(wanted)end

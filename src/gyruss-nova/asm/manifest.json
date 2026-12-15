@@ -267,6 +267,20 @@
         79,
         96
       ]
+    },
+    "loop_progression_v1": {
+      "config": "progression.json",
+      "boards_per_loop": 24,
+      "stage_counter_bits": 8,
+      "cache_address": 39725
+    },
+    "combined_title_logo_v1": {
+      "source": "title-logo.json",
+      "width": 224,
+      "height": 56,
+      "native_cells": 196,
+      "additional_cells": 0,
+      "graphics_chip": "gyrussk.4"
     }
   }
 }

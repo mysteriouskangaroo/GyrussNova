@@ -21,7 +21,10 @@ def main():
  assert proc.returncode==0 and(run/'warning-observer.json').exists(),str(run/'mame.log')
  observed=json.loads((run/'warning-observer.json').read_text());assert observed['passed'],observed
  assert observed['direction_values']==2 and observed['palette_values']==2 and observed['rotation_values']>5,observed
- if args.walk:assert observed['stage_walk_completed']and observed['catalog_types']==48 and observed['opening_direction_stages']==3,observed
+ if args.walk:
+  assert observed['stage_walk_completed']and observed['catalog_types']==48 and observed['opening_direction_stages']==3,observed
+  assert observed['snapshots']==48,'Require each combat/chance batch on all six planets'
+  if not args.full_fire:assert observed['origin_catalog_types']==48 and observed['direction_catalog_types']==48,observed
  else:
   game=json.loads((run/'result.json').read_text());assert game['passed'],game
  assert observed['arrivals']>0 and observed['restored_cells']>0

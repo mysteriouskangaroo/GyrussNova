@@ -1,7 +1,31 @@
-; Owned $56D0-$56FC; source-defined warning implementation.
-    DB $B4,$B2,$B0,$AE,$AC,$A9,$A7,$A5,$A3,$A1,$A0,$9E,$9C,$9A,$98,$96
-    DB $94,$93,$91,$8F,$8D,$8C,$8A,$88,$87,$85,$84,$82,$80,$7F,$7D,$7C
-    DB $7A,$79,$77,$76,$75,$73,$72,$70,$6F,$6E,$6C,$6B,$6A
-
+; Owned56D0..56FC, formerly the copied45-byte radius lookup. Native source
+; E000 remains authoritative; no main-CPU consumer needs that whole copy now.
+ENTRY_OUTER_GATE:
+    LD A,(IY+0)
+    SUB $28 ; Native player collision orbit5921: radius111px.
+    CP 5 ; Accept parameters40..44; reject both earlier approach and radiusFF.
+    CCF
+    RET C
+    LD E,111
+    JP ENTRY_PROJECT_RADIUS
+    ASSERT $ == $56DE
+ENTRY_WARNING_CANCEL:
+    CALL ENTRY_WARNING_RESET ; Only cancelled cues need the extra call.
+ENTRY_WARNING_DRAIN:
+    LD HL,$9543
+    JP $5C22 ; Exactly one native FIFO drain at the original NMI tail.
+    ASSERT $ == $56E7
+ENTRY_WARNING_RESET:
+    PUSH AF
+    CALL ENTRY_WARNING_ERASE
+    POP AF
+    JP $048F ; Raw clear after erasure; cold0471 still skips unsafe pre-init reads.
+ENTRY_WARNING_ERASE:
+    LD A,($9B03)
+    AND A
+    RET Z
+    LD B,A
+    LD C,0
+    JP $02A0 ; Shared tile loop; cancels regardless of current gameplay state.
     ASSERT $ <= $56FD
     DEFS $56FD-$,$00

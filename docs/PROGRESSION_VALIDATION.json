@@ -1,0 +1,180 @@
+{
+  "passed": true,
+  "created_utc": "2026-12-15T03:47:04.563062+00:00",
+  "source_sha256": "ea1575f828d468a0c2a4626d2cb11bc0351166902a9fa0ef3b90120993b9adb8",
+  "tools_sha256": "b7caaf9efd13dee7e37603c423d007596d268aeb124a722f46fed251e091b3bf",
+  "tested_archive_sha256": "699c7d2a1e11d93f8507c23c14a7a7f8fb8af25ef5ca64716ce58c71e1af65a2",
+  "unit_tests": {
+    "passed": true,
+    "count": 39
+  },
+  "initial_settings": "All11 rows inherit existing movement and100percent of current Nova firing opportunities. No new ramp selected.",
+  "runtime_presets": {
+    "formation_vector": [
+      "native",
+      160,
+      170,
+      180
+    ],
+    "enemy_vector": [
+      "native",
+      160,
+      170,
+      180
+    ],
+    "fire_opportunities_percent_of_current_nova": [
+      100,
+      120,
+      160
+    ]
+  },
+  "limits": [
+    "Absolute existing vector presets, not arbitrary speed percentages or above-native-maximum speeds.",
+    "Native8-bit stage counter covers1..256 boards then wraps.",
+    "Non-native movement presets need profile-specific geometry fixtures and bin proofs; current gameplay/geometry validation describes native settings.",
+    "Emulator observations do not establish exhaustive physical-board timing or readiness to burn/install."
+  ],
+  "hardware": {
+    "main_chip_bytes": 8192,
+    "extra_chips": 0,
+    "state_range": [
+      "9B00",
+      "9B2F"
+    ],
+    "cache_address": "9B2D",
+    "extra_state_bytes": 0,
+    "bullet_slots": 8,
+    "max_observed_nmi_us": 16368.815,
+    "nmi_deadline_us": 16500.0165000165
+  },
+  "rejected_candidate": {
+    "source_sha256": "976957e2ca37fb1fd496e496e949b4f982e376b41dd1bc1adfd8565895fe03f1",
+    "full_fire_tour_nmi_us": 16757.487,
+    "deployed": false,
+    "resolution": "26E2 skips the entire forbidden chance-entry shooting attempt before the original renderer; general2BFC veto remains."
+  },
+  "reports": {
+    "progression-test": {
+      "path": "src\\gyruss-nova\\build\\progression-validation-candidate\\ea1575f8\\progression-test.json",
+      "sha256": "a21b8ede2954947a03dfaae87ec0303b8bd52e332f027612124749e017d73568"
+    },
+    "entry-bin-proof": {
+      "path": "src\\gyruss-nova\\build\\progression-validation-candidate\\ea1575f8\\entry-bin-proof.json",
+      "sha256": "a9cc49acea028b33f574726eac41fd242a8fd0910e6b97619a648f15699b170f"
+    },
+    "entry-warning-origins": {
+      "path": "src\\gyruss-nova\\build\\progression-validation-candidate\\ea1575f8\\entry-warning-origins.json",
+      "sha256": "d4bd517ac51f7d53cf4f256d22093d77815a637a1e177866edf8cfb0365dbc34"
+    },
+    "random-formations-test": {
+      "path": "src\\gyruss-nova\\build\\progression-validation-candidate\\ea1575f8\\random-formations-test.json",
+      "sha256": "85c3a4db08541954c9918a196bb6f7dc0a4ae89562f99ab191332b735bf9f479"
+    },
+    "random-formation-routes": {
+      "path": "src\\gyruss-nova\\build\\progression-validation-candidate\\ea1575f8\\random-formation-routes.json",
+      "sha256": "d667c527c671a0de45475df5ac0afe8aa1776897458020faab2b012979d6a0f3"
+    },
+    "secondary-formation-aliases": {
+      "path": "src\\gyruss-nova\\build\\progression-validation-candidate\\ea1575f8\\secondary-formation-aliases.json",
+      "sha256": "76928fb093e1853a70035ffe99b04ccaa928aacb2fdb518d6f9427662ee40707"
+    },
+    "formation-assets": {
+      "path": "src\\gyruss-nova\\build\\progression-validation-candidate\\ea1575f8\\formation-assets.json",
+      "sha256": "5be7d38e0e10627cce11df59d6f1ee640d482b55f4c15fd032f1bc177010024b"
+    },
+    "formation-path-review": {
+      "path": "src\\gyruss-nova\\build\\progression-validation-candidate\\ea1575f8\\formation-path-review.json",
+      "sha256": "eef35844cce5cd7bbc9bcc0240caa68481f5c28cabaf469080a88ff1308b1a02"
+    },
+    "formation-warning-gameplay": {
+      "path": "src\\gyruss-nova\\build\\progression-validation-candidate\\ea1575f8\\formation-warning-gameplay.json",
+      "sha256": "3ce4c674f5ff1c286723cc9ce6e5c19d60bbfef98559d045ba66290aa76c8de4"
+    },
+    "formation-warning-stage-walk": {
+      "path": "src\\gyruss-nova\\build\\progression-validation-candidate\\ea1575f8\\formation-warning-stage-walk.json",
+      "sha256": "17888af5f80c8cc9472bbe03bbbadd6d342bd9757b6d1990e4db10126800b946"
+    },
+    "formation-warning-full-fire-walk": {
+      "path": "src\\gyruss-nova\\build\\progression-validation-candidate\\ea1575f8\\formation-warning-full-fire-walk.json",
+      "sha256": "6aaaa8052a9d8d5e1f8d6b355b14574ba3018e37cadb2d935cd6d9f2d82a07c0"
+    },
+    "three-warp-formations": {
+      "path": "src\\gyruss-nova\\build\\progression-validation-candidate\\ea1575f8\\three-warp-formations.json",
+      "sha256": "477d89a5d74fa7accfbc71e6c53457b5ab8e187ad38822193e1785efc783a77c"
+    },
+    "chance-motion-score": {
+      "path": "src\\gyruss-nova\\build\\progression-validation-candidate\\ea1575f8\\chance-motion-score.json",
+      "sha256": "54aab25450613e1dde3599a2c39a63e53464191572b229be6c0b93e057f402c8"
+    },
+    "combat-challenge-test": {
+      "path": "src\\gyruss-nova\\build\\progression-validation-candidate\\ea1575f8\\combat-challenge-test.json",
+      "sha256": "7d232e4a3c01dd26b405a349e7ad46bf8420dd89e8853cc95c8e46ba54b74473"
+    },
+    "combat-challenge-gameplay": {
+      "path": "src\\gyruss-nova\\build\\progression-validation-candidate\\ea1575f8\\combat-challenge-gameplay.json",
+      "sha256": "519500e4738f611d5a3e98eb302e3c875a3122d17dbca06f5e2bc023224934af"
+    },
+    "chance-audio-test": {
+      "path": "src\\gyruss-nova\\build\\progression-validation-candidate\\ea1575f8\\chance-audio-test.json",
+      "sha256": "af40a1d016045b49b0dd5704b83fcf8acd9aa7d13c9489900d524326cecf1b87"
+    },
+    "spinner-circles-test": {
+      "path": "src\\gyruss-nova\\build\\progression-validation-candidate\\ea1575f8\\spinner-circles-test.json",
+      "sha256": "ff8f25049595cf5d51490e5b107d3e4ab5932b0c54dd603f9b43cd70aba5fc76"
+    },
+    "spinner-gameplay": {
+      "path": "src\\gyruss-nova\\build\\progression-validation-candidate\\ea1575f8\\spinner-gameplay.json",
+      "sha256": "ffec96383eb8e405f677f2fb1b4998ca2ffc53da56feb7377b1de101451f4e1e"
+    },
+    "guaranteed-spinners-test": {
+      "path": "src\\gyruss-nova\\build\\progression-validation-candidate\\ea1575f8\\guaranteed-spinners-test.json",
+      "sha256": "32ce243f681a044e8c31ab8f6a307d4ca78f0b755dee7986440e1b2beedcfd73"
+    },
+    "guaranteed-orb-gameplay": {
+      "path": "src\\gyruss-nova\\build\\progression-validation-candidate\\ea1575f8\\guaranteed-orb-gameplay.json",
+      "sha256": "8976991047834579842dbaf212fa20771a39888c808f5b9b191998eff785920f"
+    },
+    "orb-stage-death": {
+      "path": "src\\gyruss-nova\\build\\progression-validation-candidate\\ea1575f8\\orb-stage-death.json",
+      "sha256": "2a3ca9a656dfd100b9507d943af5db505635636b853c85d8750f2736a594b4bc"
+    },
+    "firepower-gameplay": {
+      "path": "src\\gyruss-nova\\build\\progression-validation-candidate\\ea1575f8\\firepower-gameplay.json",
+      "sha256": "9efc3f0f13a93e0c8582b501d1757d0fdbdf3baf78e4ba0ab900e453e7fa86c3"
+    },
+    "enemy-fire-test": {
+      "path": "src\\gyruss-nova\\build\\progression-validation-candidate\\ea1575f8\\enemy-fire-test.json",
+      "sha256": "9027dac6a9e66cb3607083a1128c8c7b1d65fe3458a39757223b58af7419d9c7"
+    },
+    "bullet-travel-test": {
+      "path": "src\\gyruss-nova\\build\\progression-validation-candidate\\ea1575f8\\bullet-travel-test.json",
+      "sha256": "fe2d7175a10f676beaca3aaad252df614ad8043e984bb4a02bfbb5c5e382c385"
+    },
+    "developer-controls": {
+      "path": "src\\gyruss-nova\\build\\progression-validation-candidate\\ea1575f8\\developer-controls.json",
+      "sha256": "a33edd230eaa4611d83f8d4ffc781b5677887a861c5dc4a28ba4e5d6c6a0017d"
+    }
+  },
+  "installed_archive_sha256": "bf64c4924183555c20aa54562ff2250143ddaad529cd240de0288aea5af64142",
+  "installed_archive": "C:\\games\\mame\\MAME 0.158 ROMs\\gyruss.7z",
+  "backup": "C:\\code\\GyrussNova\\build\\deployment-backup\\gyruss.pre-build.7z",
+  "package_equivalence": {
+    "passed": true,
+    "all12_built_chips_identical": true,
+    "all25_archive_members_identical": true,
+    "installed_smoke_passed": true
+  },
+  "validation_summary": {
+    "progression_fixture_cases": 4080,
+    "nova_firing_fixture_cases": 13348,
+    "all256_board_selections_tested": true,
+    "all48_formation_types_in_both_live_tours": true,
+    "origin_fixture_cases": 15360,
+    "exhaustive_fraction_cases": 62914560,
+    "full_actor_path_traces": 528,
+    "canonical_and_nova_gameplay_scenarios": 6,
+    "chance_award_cases_both_players": 82,
+    "chance_enemy_shots": 0,
+    "forecast_preserves_nonzero_tuning_byte": true
+  }
+}

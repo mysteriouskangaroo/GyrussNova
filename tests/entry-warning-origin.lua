@@ -11,6 +11,7 @@ local function setup(c)
  mem:write_u8(0xc180,0)
  for a=0x9b00,0x9b2f do mem:write_u8(a,0)end
  for a=0x9b24,0x9b2e do mem:write_u8(a,0xa5)end -- Poison unconsumed scratch fields.
+ mem:write_u8(0x9b2d,0x3c) -- Native formation; other tuning bits nonzero to detect clearing.
  mem:write_u8(0x9000,255);mem:write_u8(0x9478,0)
  mem:write_u8(0x960b,c.stage);mem:write_u8(0x91ae,c.chance and 51 or 0)
  mem:write_u8(0x9400,c.parity);mem:write_u8(0x9b05,c.inner and 1 or 0)
@@ -31,6 +32,7 @@ emu.register_frame_done(function()
   wait=wait+1
   if not returned and wait<8 then return end
   local got=cpu.state["HL"].value
+  if mem:read_u8(0x9b2d)~=0x3c then errors[#errors+1]="forecast changed loop profile"end
   if mem:read_u8(0x9012)~=current.af or mem:read_u8(0x9013)~=current.rf then errors[#errors+1]="forecast changed live fractions"end
   if not returned or got~=current.expected or mem:read_u8(0x9c90)~=current.arrow then
    errors[#errors+1]=string.format("case%d id%d angle%d route%d: got%04X expected%04X arrow%02X expected%02X returned%s",index,current.id,current.angle,current.route,got,current.expected,mem:read_u8(0x9c90),current.arrow,tostring(returned))

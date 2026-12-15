@@ -6,6 +6,20 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class CopyrightTests(unittest.TestCase):
+    def test_title_draw_guard_and_unused_profile_tail_compensation(self):
+        import sys,json
+        sys.path.insert(0,str(ROOT/'tools'))
+        import project
+        game=(ROOT/'src/gyruss-nova/build/cpu-main.bin').read_bytes()
+        self.assertEqual(sum(game[0x40a0:0x41a0])&255,0x1b)
+        self.assertEqual(game[0x057f:0x058f],project.TITLE_DRAW_SUM_ROUTINE)
+        # Changing the unused tail byte reproduces the missing-logo cause.
+        manifest=json.loads((ROOT/'src/gyruss-nova/asm/manifest.json').read_text())
+        chips={c['name']:(ROOT/'src/gyruss-nova/build/chips'/c['name']).read_bytes()for c in manifest['chips']}
+        damaged=bytearray(chips['gyrussk.3']);damaged[0x12d]^=1;chips['gyrussk.3']=bytes(damaged)
+        with self.assertRaisesRegex(ValueError,'057F'):
+            project.structural(chips,manifest)
+
     def test_native_aliases_preserve_the_exact_glyph_storage(self):
         graphics = (ROOT/'src/gyruss-nova/build/chips/gyrussk.4').read_bytes()
         # gfx_layout is a bijection over all16 bytes of each8x8 character.
@@ -44,6 +58,15 @@ class CopyrightTests(unittest.TestCase):
         # Nova fire v1 changes only the reconstructed firing span plus the
         # address of a discarded load used to retain the full native sum.
         allowed.update(range(0x2bb3,0x2d1a))
+        allowed.update(range(0x3398,0x345c)) # Explicit combined logo; same196-cell native map.
+        # Loop tuning: reclaimed exact parameter alias, compact loader/vector hook.
+        allowed.update(range(0x4122,0x4131))
+        allowed.update(range(0x4194,0x41df))
+        allowed.update(range(0x417e,0x4181)) # Four-byte parameter rows.
+        allowed.update(range(0x418e,0x4191)) # Identical later phases cap to1.
+        allowed.update(range(0x41df,0x4251)) # Pointer pairs and queued direction policy.
+        allowed.update(range(0x4ecb,0x4edb))
+        allowed.update(range(0x26e2,0x26ef)) # Earlier no-fire chance-entry branch.
         allowed.update((0x5fb0,0x5fb1))
         # Spinner feature: one death call, the reconstructed136-byte spawn
         # body, three per-actor angle reads, two shape selectors and the native

@@ -17,7 +17,7 @@ def main():
         (runtime/'result.json').unlink(missing_ok=True)
         env=os.environ.copy();env['GYRUSS_FIRE_NOVA']='1'if tree=='gyruss-nova'else'0'
         cmd=[config()['mame'],'gyruss','-noreadconfig','-rompath',str(archive.parent),'-window','-video','none','-sound','none',
-             '-nothrottle','-skip_gameinfo','-seconds_to_run','170','-autoboot_delay','0',
+             '-nothrottle','-skip_gameinfo','-seconds_to_run','250','-autoboot_delay','0',
              '-autoboot_script',str(ROOT/'tests/enemy-fire.lua'),'-cfg_directory',str(runtime/'cfg'),'-nvram_directory',str(runtime/'nvram')]
         p=subprocess.run(cmd,cwd=runtime,env=env,capture_output=True,text=True,timeout=150)
         write(runtime/'mame.log',p.stdout+p.stderr)

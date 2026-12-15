@@ -39,9 +39,9 @@ class FireValidationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'allocator'):project.check_enemy_fire(main,feature)
 
     def test_native_parameter_cones_and_slot_limits_fit_arithmetic(self):
-        # 19 progression/difficulty rows, three pointers per row,15-byte records.
+        # 19 progression/difficulty rows, two distinct-phase pointers per row,15-byte records.
         main=(ROOT/'src/gyruss-nova/build/cpu-main.bin').read_bytes()
-        pointers={int.from_bytes(main[a:a+2],'little')for a in range(0x41df,0x41df+19*6,2)}
+        pointers={int.from_bytes(main[a:a+2],'little')for a in range(0x41df,0x41df+19*4,2)}
         for p in pointers:
             with self.subTest(record=hex(p)):
                 self.assertTrue(0<=p<=len(main)-15)

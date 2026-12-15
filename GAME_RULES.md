@@ -67,7 +67,9 @@ opportunities as well as the DIP setting. This is not a spare-capacity claim.
 
 ## Firing windows and shot spacing
 
-Parameter loader `4194-41A9` supplies the base values used by `1686-16C7`:
+Canonical parameter stores `4194-41A9` supply the base values used by
+`1686-16C7`. Nova's loop-tuning implementation uses an equivalent compact
+copy at `41A6-41C0`; the parameter values and formulas remain the same:
 
 ```text
 enabled-window counter = base[90AE] + 4*d - 12
@@ -204,13 +206,14 @@ of the new life keep their original placement/power-up behavior. See
 ## Random formation entrances and advance warnings
 
 Each incoming group on regular and chance stages chooses one of four starting
-rotations and either angular direction. Center arrivals stay inside; outside
+rotations. At2 warps to go its primary outgoing sweep is counterclockwise; at1
+warp,3 warps and chance stages the direction is random. Center arrivals stay inside; outside
 arrivals stay outside. Whole groups share their transform, preserving paired
 streams, fans, spacing and native launch order. Regular waves retain their
 normal, left/right or top/bottom reflection before randomization.
 
 Small amber formation silhouettes and curved outgoing arrows mark the actual
-outer entrance or outward24px center crossing. The next group is previewed
+inward crossing of the ship's111px orbit or outward24px center crossing. The next group is previewed
 while the current entry is running, or during the stage caption. Markers stay
 until native release or cancellation and sit behind gameplay sprites. Arrows
 describe the first turn and16 movement frames from the crossing; paired sources
@@ -223,3 +226,17 @@ shorten the preview. Regular waits stay native; chance stages keep150% movement,
 native chance movement clock remain unchanged. Discrete positions keep the
 markers reliable across their rounding differences. Scores, counts and bullet
 limits remain unchanged. See [implementation and tests](docs/RANDOM_FORMATION_ENTRANCES.md).
+# Progression tuning controls
+
+See [Progression tuning](docs/PROGRESSION_TUNING.md) for the editable per-loop
+table, separate formation/enemy movement presets and enemy firing intensity.
+Initial defaults retain the current game. Chance stages remain free of enemy
+fire. The document distinguishes vector magnitudes, firing opportunities and
+bullet travel speed, and records the native 256-board counter limit.
+
+See [Formation direction](docs/FORMATION_DIRECTION.md) for the wave-by-wave
+direction rule and reusable clockwise/counterclockwise/random option.
+
+Warnings clear when death starts, before READY. Native color-only updates no
+longer strand a warning glyph in another palette/bank. See
+[orbit placement and cleanup](docs/WARNING_ORBIT_AND_CLEANUP.md).

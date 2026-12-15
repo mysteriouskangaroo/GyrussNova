@@ -23,27 +23,31 @@ public static class EntryBinValidator {
  }
  static int Gate(Route c,int rotation,int af,int rf) {
   for(int k=0;k<c.a.Length-16&&k<64;k++) { int ix=Index(c,rotation,af,rf,k),r=ix>>8;
-   if((c.inner?r<=168:r<45)&&points[ix].valid)return k;
+   if((c.inner?r<=168:r>=40&&r<45)&&points[ix].valid)return k;
   } return -1;
  }
  static Cue MakeCue(Route c,int rotation) {
   int k=Gate(c,rotation,0,0);if(k<0)throw new Exception("No reference gate");
   int ix=Index(c,rotation,0,0,k);Point p=points[ix];
-  if(c.inner) { // Same native trig with a24px radius, not a fixed angle.
-   int a=ix&255; p=innerPoints[a];
+  { // Marker lies on the selected24px inner or111px ship-orbit gate.
+   int a=ix&255; p=c.inner?innerPoints[a]:outerPoints[a];
   }
-  int x=Math.Max(0,Math.Min(208,p.left-1)), y=Math.Min(248,p.top+7);
-  int address=0x8400+((239-x)/8)*32+y/8-(c.inner?32:0);
+  int x=Math.Max(0,Math.Min(200,p.left-1)), y=Math.Min(248,p.top+7);
+  int address=0x8400+((239-x)/8)*32+y/8-32;
   return new Cue{address=address,head=((ix+c.offset+8)&255)/16};
  }
- static Point[] innerPoints=new Point[256];
+ static Point[] innerPoints=new Point[256],outerPoints=new Point[256];
  public static void SetupInner(byte[] sub) {
-  for(int a=0;a<256;a++) {int x=24*sub[0x401+a*2]/256,y=24*sub[0x601+a*2]/256;if(sub[0x400+a*2]>=128)x=-x;if(sub[0x600+a*2]>=128)y=-y;
-   innerPoints[a]=new Point{valid=true,left=((120+x)&255)-17,top=(124+y)&255,x=x,y=y};}
+  foreach(int radius in new int[]{24,111})for(int a=0;a<256;a++) {
+   int x=radius*sub[0x401+a*2]/256,y=radius*sub[0x601+a*2]/256;
+   if(sub[0x400+a*2]>=128)x=-x;if(sub[0x600+a*2]>=128)y=-y;
+   Point p=new Point{valid=true,left=((120+x)&255)-17,top=(124+y)&255,x=x,y=y};
+   if(radius==24)innerPoints[a]=p;else outerPoints[a]=p;
+  }
  }
  static bool Overlap(Point p,Cue q,bool inner,int shift) {
   int wx=232-((q.address-0x8400)/32)*8,wy=(q.address%32)*8;
-  int l=Math.Max(0,p.left),r=Math.Min(223,p.left+15),right=wx+(inner?7:15);
+  int l=Math.Max(0,p.left),r=Math.Min(223,p.left+15),right=wx+7;
   if(wx>r||right<l)return false;
   int top=(p.top-shift)&255,second=(top+8)&255;
   return wy<=Math.Min(255,top+7)&&wy+7>=top||wy<=Math.Min(255,second+7)&&wy+7>=second;

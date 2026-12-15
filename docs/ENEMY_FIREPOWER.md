@@ -110,6 +110,23 @@ and original-board timing/chip review remain required before hardware use.
 
 ## Recorded result
 
+The orbit-warning cleanup work also reduces shot-initialization cost without
+changing firing rules. At2C55, stack exchanges save the same actor IX/IY while
+installing bullet pointers. The original enemy angle remains in B through the
+speed sampler, so trajectory setup reuses it instead of reloading indexed RAM.
+The accepted-target observer remains at2CB5. In both slope divisions, E is zero:
+subtracting DE changes only H. Byte subtraction with a B quotient preserves L,
+the final failed-subtraction remainder, quotient-plus-one and all consumed shot
+fields. Subsequent code replaces the scratch accumulator and B before use.
+This saves11 T-states per subtraction and preserves the return-bank convention.
+
+`python tools/test_shot_arithmetic.py` executes4,096 complete initializers in
+each source-built prior/current package against independent arithmetic. It
+checks position, fractions, turn, both slope copies, unwritten fields, actor
+pointers, stack and travel-speed bounds. Individual refresh-sampled velocities
+may differ after instruction timing changes. Dense real gameplay still has to
+pass the unchanged interrupt deadline; fixtures alone cannot establish that.
+
 [Validation record](ENEMY_FIREPOWER_VALIDATION.json): 24 source-only tests and
 8,927 machine-code fixture cases per tree pass. All six real-input scenarios
 complete four waves and at least three round-integrity returns, with no reset,

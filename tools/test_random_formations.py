@@ -3,6 +3,7 @@ import json,os,subprocess
 from pathlib import Path
 from project import ROOT,config,current_build,sha,write
 from test_three_warp_formations import lua
+from entry_formations import direction_reversal
 
 def main():
  out,v=current_build('gyruss-nova',True);archive=Path(v['archive'])
@@ -15,6 +16,16 @@ def main():
    for side in (0,1):
     cases.append(dict(kind='init',stage=stage,batch=batch,side=side,bonus=bonus,
                       records=f['records'],inner=f['inner'],paired=f['paired'],cw=f['low_route_clockwise'],id=f['id'],glyph_code=f['glyph_code']))
+ # Every regular type, each of four entrance bins and both random direction
+ # samples. On2-warps direction must be independent of the sample; on1-warp
+ # both directions must survive. Both cocktail sides are already covered above.
+ for f in formations[:24]:
+  for phase in (1,2):
+   for selector in (0,1,64,65,128,129,192,193):
+    cases.append(dict(kind='init',stage=(f['id']//4)*4+phase,batch=f['batch']-1,
+                      side=0,bonus=False,records=f['records'],inner=f['inner'],
+                      paired=f['paired'],cw=f['low_route_clockwise'],id=f['id'],
+                      glyph_code=f['glyph_code'],selector=selector))
  for cancel,overwrite in ((True,False),(False,True)):
   for stage in (0,3,20,23):
    f=formations[(24 if stage%4==3 else 0)+(stage//4)*4]
@@ -26,8 +37,11 @@ def main():
     cases.append(dict(kind='transform',stage=phase,side=value%2,angle=value,route=38|(value&128),rotation=(value*37)%256,reverse=reverse,secondary=False))
  for phase in range(4):
   cases.append(dict(kind='transform',stage=phase,side=1,angle=51,route=166,rotation=83,reverse=128,secondary=True))
+ for c in cases:
+  if c['kind']=='init' and c['stage']%4==1:
+   c['expected_reverse']=128*direction_reversal(formations[c['id']],'counterclockwise',flip='x')
  run=out/'random-formations-test';run.mkdir(exist_ok=True)
- fixture=run/'config.lua';fixture.write_text('return '+lua(dict(cases=cases,arrow_codes=catalog["arrow_codes"],warning_frames=catalog["warning_frames"]))+'\n')
+ fixture=run/'config.lua';fixture.write_text('return '+lua(dict(cases=cases,offsets=[1 if f['direction_reference_clockwise'] else -1 for f in formations],arrow_codes=catalog["arrow_codes"],warning_frames=catalog["warning_frames"]))+'\n')
  (run/'result.json').unlink(missing_ok=True)
  script=ROOT/'tests/random-formations.lua';env=dict(os.environ,GYRUSS_RANDOM_FORMATIONS_CONFIG=str(fixture))
  result=subprocess.run([config()['mame'],'gyruss','-noreadconfig','-rompath',str(archive.parent),'-window','-video','none','-sound','none','-nothrottle','-skip_gameinfo','-seconds_to_run','400','-autoboot_delay','0','-autoboot_script',str(script),'-cfg_directory',str(run/'cfg'),'-nvram_directory',str(run/'nvram')],cwd=run,env=env,capture_output=True,text=True,timeout=240)
@@ -35,7 +49,7 @@ def main():
  assert result.returncode==0 and(run/'result.json').exists(),str(run/'mame.log')
  evidence=json.loads((run/'result.json').read_text())
  assert evidence['passed'],evidence
- assert evidence['checks']==len(cases) and evidence['reversal_values']==2,evidence
+ assert evidence['checks']==len(cases) and evidence['reversal_values']==2 and evidence['one_warp_types_all_bins_both_directions']==24,evidence
  assert sha(archive.read_bytes())==v['archive_sha256']
  write(out/'random-formations-test.json',dict(passed=True,source_sha256=v['source_sha256'],archive_sha256=v['archive_sha256'],script_sha256=sha(script.read_bytes()),fixture_sha256=sha(fixture.read_bytes()),scenario=evidence,limits='Declared source-built mapped-RAM fixtures, all24 stages/four batches/both cocktail sides, fine angular transforms, background ownership/expiry and native copy layout. Separate real-input gameplay and interrupt observations required.'))
  print(evidence,flush=True)

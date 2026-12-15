@@ -12,7 +12,7 @@ local function fail(s)if #errors<8 then errors[#errors+1]=string.format("case%d/
 local function tap(a,name,fn)taps[#taps+1]=mem:install_read_tap(a,a,name,function()local p=cpu.state["PC"].value;if p==a or p==a+1 then fn()end end)end
 tap(0x9e00,"formation-fixture-return",function()returned=true end)
 tap(0x26cf,"formation-route-tick",function()ticks=ticks+1 end)
-tap(0x2bb3,"formation-dense-position",function()
+tap(0x26e2,"formation-dense-position",function()
  if not config.dense or not current or current.kind~="route"or current.phase~="route"then return end
  current.dense_samples[#current.dense_samples+1]={ticks,mem:read_u8(0x9810)*256+mem:read_u8(0x9013),mem:read_u8(0x9813)*256+mem:read_u8(0x9012),mem:read_u8(0x9011),mem:read_u8(0x9016),mem:read_u8(0x9017),mem:read_u8(0x901a)}
 end)

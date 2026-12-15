@@ -74,6 +74,11 @@ local function install(options)
   local pc=cpu.state["PC"].value
   if selected_difficulty~=nil and (pc==0xdf2 or pc==0xdf3)then
    local n=mem:read_u8(0x9609)
+   -- A selected chance board bypasses4171; seed its cached tuning profile too.
+   -- Normal hardware play loads this at each regular-stage parameter refresh.
+   if mem:read_u16(0x41d1)==0x9b2d then
+    mem:write_u8(0x9b2d,mem:read_u8(0x4122+math.floor(n/24)))
+   end
    mem:write_u8(0x960a,((n+(three_waves and 0 or 1))%4==3)and selected_difficulty or (selected_difficulty-1)%256)
    selected_difficulty=nil
   end

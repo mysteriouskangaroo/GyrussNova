@@ -22,11 +22,11 @@ def main():
       path=trajectory(main,sub,f,angle,route,0)
       e=next(point for point in path if is_entry(sub,f,point))
       from entry_geometry import tile_address
-      e['address']=tile_address(marker_box(sub,f,e))-(32 if f['inner'] else 0)
-      if f['inner']:
-       wx=232-((e['address']-0x8400)//32)*8;wy=e['address']%32*8
-       left,top,right,bottom=e['box']
-       assert max(wx-right,left-(wx+7),0)==0 and max(wy-bottom,top-(wy+7),0)==0,'Emanation cell must intersect actual center crossing'
+      e['address']=tile_address(marker_box(sub,f,e))-32
+      # The emanation cell itself must overlap either gate crossing.
+      wx=232-((e['address']-0x8400)//32)*8;wy=e['address']%32*8
+      left,top,right,bottom=e['box']
+      assert max(wx-right,left-(wx+7),0)==0 and max(wy-bottom,top-(wy+7),0)==0,'Emanation cell must intersect actual gate crossing'
       for _ in range(16):endpoint=next(path)
       def native_point(point):
        a=point['angle'];r=sub[point['radius']]

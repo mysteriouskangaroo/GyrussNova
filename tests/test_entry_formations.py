@@ -7,6 +7,23 @@ from entry_geometry import tile_address
 from export_graphics import tile
 
 class EntryFormationsTests(unittest.TestCase):
+ def test_explicit_directions_follow_primary_gate_sweep(self):
+  from entry_formations import direction_reversal
+  catalog=json.loads((ROOT/'src/gyruss-nova/asm/formation-catalog.json').read_text())['formations']
+  for f in catalog:
+   for flip in ('none','x','y','xy'):
+    for direction in ('clockwise','counterclockwise'):
+     reverse=direction_reversal(f,direction,flip=flip)
+     for rotation in (0,1,64,127,255):
+      records=transform(f['records'],flip,rotation=rotation,reverse=reverse)
+      offset=(1 if f['direction_reference_clockwise'] else -1)*(-1 if records[0][1]&128 else 1)
+      self.assertEqual(offset>0,direction=='clockwise')
+      # Direction reflects the entire batch, preserving waits and low route IDs.
+      for old,new in zip(f['records'],records):
+       self.assertEqual(old[1]&127,new[1]&127);self.assertEqual(old[2],new[2])
+   for sample in (False,True):
+    self.assertEqual(direction_reversal(f,'random',flip='x',random_reverse=sample),sample)
+  with self.assertRaises(ValueError):direction_reversal(catalog[0],'unknown')
  def test_complete_rotation_and_direction_geometry(self):
   records=[(a,a,255-a)for a in range(256)]
   for reverse in (False,True):
@@ -26,7 +43,10 @@ class EntryFormationsTests(unittest.TestCase):
    for y in range(256):
     a=tile_address((x,y,x+15,min(255,y+15)))
     self.assertTrue(0x8400<=a-32<a<0x8800)
-    self.assertTrue(3<=(a-0x8400)//32<=29)
+    self.assertTrue(4<=(a-0x8400)//32<=29)
+    # ROT90 exposes columns2..29 only. Account for the emanation's -32
+    # shift and the second -32 for its arrow, not just mapped video RAM.
+    self.assertTrue(all(2<=(cell-0x8400)//32<=29 for cell in (a-32,a-64)))
   self.assertEqual(len(arrows()),32)
   self.assertEqual(len({bytes(encode_glyph(a))for a in arrows()}),32)
  def test_preview_keeps_paired_arrows_in_separate_cells(self):
@@ -43,7 +63,12 @@ class EntryFormationsTests(unittest.TestCase):
      self.assertTrue(all(0x8400<=a<0x8800 for a in cells))
      self.assertTrue(all(item['glyph']==f['glyph_code'] and item['arrow']in doc['arrow_codes']for item in items))
      shared+=int(items[0].get('shared_badge',False))
-  self.assertGreater(shared,0)
+  # The closer outer gate separates the real catalog samples. Exercise the
+  # collision case explicitly with two streams on the same native path.
+  f=dict(doc['formations'][0]);f['records']=[f['records'][0][:]for _ in f['records']]
+  items=preview(f,main=main,sub=sub)
+  self.assertTrue(all(item.get('shared_badge')for item in items))
+  self.assertEqual(len({a for item in items for a in(item['address'],item['arrow_address'])}),4)
  def test_inner_route_variants_cross_the_yellow_cell(self):
   # The whole stream must pass through its cue, including non-leader routes.
   from entry_geometry import trajectory

@@ -78,12 +78,13 @@ class ValidationTests(unittest.TestCase):
         site = 0x4c15-0x4000
         chips["gyrussk.3"][site:site+len(project.STARTUP_XOR_ROUTINE)] = project.STARTUP_XOR_ROUTINE
         for site, template in ((0x056f,project.ATTRACT_XOR_ROUTINE),(0x1b77,project.ATTRACT_SUM_ROUTINE),
+                               (0x057f,project.TITLE_DRAW_SUM_ROUTINE),
                                (0x4569,project.COPYRIGHT_STATE_ROUTINE),(0x0da8,project.ROUND_SUM_ROUTINE),
                                (0x24cd,project.TITLE_BLOCK_XOR_ROUTINE)):
             chip = chips[("gyrussk.1","gyrussk.2","gyrussk.3")[site//8192]]
             chip[site%8192:site%8192+len(template)] = template
         chips["gyrussk.1"][0x057a] = 0  # Synthetic copyright XOR is zero.
-        chips["gyrussk.1"][0x057f] = (0xc9-sum(chips["gyrussk.1"][0x0500:0x057f])) & 255
+        chips["gyrussk.1"][0x054f] = (chips["gyrussk.1"][0x054f]+0xc9-sum(chips["gyrussk.1"][0x0500:0x0580])) & 255
         # Other checks overlap guarded startup bytes; set each synthetic
         # region's unguarded final byte to satisfy its independent equation.
         for origin, size, expected, caller in project.INTEGRITY_REGIONS:

@@ -5,6 +5,7 @@ local cfg=dofile(assert(os.getenv("GYRUSS_RANDOM_FORMATIONS_CONFIG")))
 local cases=cfg.cases;local current=nil;local index=0;local returned=false
 local errors={};local checks=0;local rotations={};local reversals={};local taps={}
 local predicted_arrows={}
+local forced_ccw,random_one=0,0;local one_directions={};local one_bins={}
 local function fail(s)if #errors<12 then errors[#errors+1]=string.format("case%d/%s: %s",index,current.kind,s)end end
 local function tap(a,n,fn)taps[#taps+1]=mem:install_read_tap(a,a,n,function()
  local p=cpu.state["PC"].value;if p==a or p==a+1 then fn()end
@@ -39,7 +40,8 @@ local function setup(c)
   mem:write_u8(0x9669,1);mem:write_u8(0x9000,255);mem:write_u8(0x9601,36);mem:write_u8(0x9605,36)
   mem:write_u8(0x960b,c.stage);mem:write_u8(0x960d,c.batch);mem:write_u8(0x9407,c.side)
   mem:write_u8(0x91ae,c.bonus and 51 or 0);mem:write_u8(0x942b,3);mem:write_u8(0x942c,c.bonus and 17 or 7)
-  mem:write_u8(0x9400,(index*19)%256)
+  c.rng=c.selector or (index*19)%256
+  mem:write_u8(0x9400,c.rng)
   c.phase="queued";call(0x004f)
  elseif c.kind=="transform"then
   mem:write_u8(0x960b,c.stage);mem:write_u8(0x9407,c.side);mem:write_u8(0x9478,c.secondary and 1 or 0)
@@ -80,6 +82,19 @@ local function finish(c)
    if mem:read_u8(0x9b02)~=128 or mem:read_u8(0x9b2f)~=#c.records then fail("queued count/flag")end
    c.rotation=mem:read_u8(0x9b00);c.reverse=mem:read_u8(0x9b01)
    rotations[c.rotation]=true;reversals[c.reverse]=true
+   if c.stage%4==1 then
+    if c.reverse~=c.expected_reverse then fail("2-warps direction differs from primary outgoing CCW")end
+    local _,route=transformed(c.records[1][1],c.records[1][2],c,c.rotation,c.reverse)
+    -- Catalog offset is a native measured vector, not a reversal flag.
+    if (cfg.offsets[c.id+1]>0)~=((route&128)~=0) then fail("2-warps primary actually sweeps clockwise")end
+    forced_ccw=forced_ccw+1
+   else
+    if c.reverse~=(c.rng%2)*128 then fail("random direction sample was changed")end
+    if c.stage%4==2 then
+     random_one=random_one+1;one_directions[c.id]=one_directions[c.id]or{};one_bins[c.id]=one_bins[c.id]or{}
+     one_directions[c.id][c.reverse]=true;one_bins[c.id][c.rotation]=true
+    end
+   end
    c.phase="forecast";call(0x53a1);return false
   elseif c.phase=="forecast"then
    if mem:read_u8(0x9b0e)~=3 then fail("foreground prediction did not publish")end
@@ -157,10 +172,16 @@ emu.register_frame_done(function()
  assert(taps)
  if current and finish(current)==false then return end
  if #errors>0 or index==#cases then
+  local one_types=0
+  for id,ds in pairs(one_directions)do
+   local nd,nb=0,0;for _ in pairs(ds)do nd=nd+1 end;for _ in pairs(one_bins[id])do nb=nb+1 end
+   if nd~=2 or nb~=4 then fail("1-warp type missing a direction or entrance bin")end
+   one_types=one_types+1
+  end
   local nr,nv=0,0;for _ in pairs(rotations)do nr=nr+1 end;for _ in pairs(reversals)do nv=nv+1 end
   local f=assert(io.open("result.json","w"));f:write(string.format('{"passed":%s,"checks":%d,"rotation_values":%d,"reversal_values":%d,"errors":[',tostring(#errors==0),checks,nr,nv))
   for i,e in ipairs(errors)do if i>1 then f:write(',')end;f:write(string.format('%q',e))end
-  f:write(']}');f:close();machine:exit();return
+  f:write(string.format('],"forced_ccw_groups":%d,"random_one_warp_groups":%d,"one_warp_types_all_bins_both_directions":%d}',forced_ccw,random_one,one_types));f:close();machine:exit();return
  end
  index=index+1;setup(cases[index])
 end)

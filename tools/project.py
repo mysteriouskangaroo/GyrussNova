@@ -41,6 +41,7 @@ REGION_SIZES = {"maincpu": 0x8000, "sub": 0x10000, "tiles": 0x2000,
 # Additional native checks reached during game/state transitions. Expected
 # values come from the program's arithmetic/branches, never catalog ROM hashes.
 INTEGRITY_REGIONS = [
+    (0x40a0, 0x100, 0x1b, "057F"),
     (0x37a8, 0x100, 0x3f, "01C6"), (0x3900, 0xf0, 0x1e, "01E1"),
     (0x4bc7, 0x100, 0xc8, "13AC"), (0x0560, 0x100, 0x9e, "1B77"),
     (0x0bc0, 0x100, 0x31, "258E"), (0x1550, 0x100, 0x8c, "2E2C"),
@@ -61,6 +62,7 @@ ATTRACT_SUM_ROUTINE = bytes.fromhex("216005af47862310fcc662c20000c9")
 COPYRIGHT_STATE_ROUTINE = bytes.fromhex("215e05af0680962310fcc69f322c94c9")
 ROUND_SUM_ROUTINE = bytes.fromhex("1100050100801a814f1310fad6c9c20000c9")
 TITLE_BLOCK_XOR_ROUTINE = bytes.fromhex("01020021000597ae2310fc0d20f9c6d3c2ff07")
+TITLE_DRAW_SUM_ROUTINE = bytes.fromhex("21a04006003e00862310fcc6e5c27648")
 
 
 def now():
@@ -105,7 +107,7 @@ def tool_digest():
              ROOT/"tools/analysis-labels.tsv", ROOT/"tools/Project.ps1"]
     paths += sorted((ROOT/"tools/ghidra_scripts").glob("*.java"))
     paths += sorted((ROOT/"tools").glob("analysis-labels-*.tsv"))
-    paths += [ROOT/"tools/Initialize-Ghidra.ps1", ROOT/"tools/entry_formations.py", ROOT/"tools/entry_geometry.py", ROOT/"tools/analyze_formation_paths.py", ROOT/"tools/generate_warning_art.py"]
+    paths += [ROOT/"tools/Initialize-Ghidra.ps1", ROOT/"tools/entry_formations.py", ROOT/"tools/entry_geometry.py", ROOT/"tools/analyze_formation_paths.py", ROOT/"tools/generate_warning_art.py", ROOT/"tools/progression.py", ROOT/"tools/title_logo.py"]
     for path in paths:
         if path.is_file():
             digest.update(path.relative_to(ROOT).as_posix().encode()+b"\0"+path.read_bytes()+b"\0")
@@ -203,9 +205,9 @@ def check_source_layout(path, origin):
         match = re.fullmatch(r"ORG\s+\$([0-9a-f]+)", code, re.I)
         if match:
             origins.append(int(match[1], 16))
-        elif re.fullmatch(r'INCLUDE "\.\./warnings/[a-z-]+\.asm"', code):
+        elif re.fullmatch(r'INCLUDE "\.\./(?:warnings|progression)/[a-z-]+\.asm"', code):
             include=(path.parent/code.split('"')[1]).resolve()
-            if include.parent != (path.parent.parent/'warnings').resolve():
+            if include.parent not in [(path.parent.parent/d).resolve() for d in ('warnings','progression')]:
                 raise ValueError('Warning source include escaped its assembly directory')
             check_source_layout(include, None)
         elif re.search(r"\b(ORG|DISP|ENT|PHASE|DEPHASE|DEVICE|INCBIN|OUTPUT|SAVEBIN|INCLUDE|INCLUA|LUA|ENDLUA|SHELL|MACRO|ENDM|REPT|DUP|IF|IFDEF|IFNDEF|ELSE|ENDIF|END)\b", code, re.I):
@@ -231,7 +233,7 @@ def check_enemy_fire(main, feature):
         raise ValueError("Checksum compensation must remain a discarded low-ROM read followed by LD A,5A")
     # The compact population cap is equivalent only while the native slot
     # parameter stays <=8. Check all19 progression/difficulty rows, not one wave.
-    for a in range(0x41df, 0x41df+19*6, 2):
+    for a in range(0x41df, 0x41df+19*4, 2):
         pointer = int.from_bytes(main[a:a+2], "little")
         if not 0 <= pointer <= len(main)-15 or main[pointer+6] > 8:
             raise ValueError("Native firing parameter exceeds eight-slot allocator assumption")
@@ -252,6 +254,11 @@ def structural(chips, manifest):
     main = b"".join(chips[name] for name in ("gyrussk.1", "gyrussk.2", "gyrussk.3"))
     if "enemy_firepower_v1" in manifest.get("features", {}):
         checks += check_enemy_fire(main, manifest["features"]["enemy_firepower_v1"])
+    if "loop_progression_v1" in manifest.get("features", {}):
+        if manifest['features']['loop_progression_v1'] != {'config':'progression.json','boards_per_loop':24,'stage_counter_bits':8,'cache_address':0x9b2d}:
+            raise ValueError('Unreviewed loop progression allocation')
+        from progression import validate_image
+        checks += validate_image(main)
     spread = manifest.get("features", {}).get("enemy_spread_v3")
     if spread is not None:
         if spread != {"target": "current_player_angle", "phase_lane_offsets": [-21, 0, 21, 0], "angle_units_per_turn": 256}:
@@ -369,11 +376,11 @@ def structural(chips, manifest):
             raise ValueError("Native strided shadow suffix changed")
         from entry_formations import flags
         sub=chips['gyrussk.9']
-        if main[0x53d0:0x53d9] != bytes.fromhex('3a059b1fd0ebe7ebc9'):
-            raise ValueError('Inner emanation cell must be shifted into the actual crossing sprite')
+        if main[0x53d0:0x53d9] != bytes.fromhex('ebe7ebc90000000000'):
+            raise ValueError('Both emanation cells must lie inside the actual crossing sprite')
         if main[0x5561:0x556a] != bytes.fromhex('fd7e00fea93fd81e18') or any(not 24<=sub[r]<=25 for r in range(165,169)):
             raise ValueError('Center gate must follow the native outward24px crossing with at most1px radial overshoot')
-        if main[0x56d0:0x56fd]!=sub[:45] or main[0x570e:0x574e]!=bytes(sub[0x601+2*i]for i in range(64)):
+        if main[0x570e:0x574e]!=bytes(sub[0x601+2*i]for i in range(64)):
             raise ValueError('Warning projection must use the native source-built radius/trig data')
         catalog_document=json.loads((ROOT/'src/gyruss-nova/asm/formation-catalog.json').read_text())
         catalog=catalog_document['formations']
@@ -392,7 +399,7 @@ def structural(chips, manifest):
                 raise ValueError('Discrete entrance bin encoding differs from catalog')
         if catalog_document.get('entry_bins_per_formation')!=4 or main[0x154c]!=0x1f or main[0x154f]!=0x29:
             raise ValueError('Entrance bins must preserve borrowed native constants')
-        if main[0xbbc:0xbc8]!=bytes.fromhex('219250cddb4e3a0094e601c8'):
+        if main[0xbbc:0xbc4]!=bytes.fromhex('cdd70b3a00940fd0'):
             raise ValueError('Live chance movement must retain its native global frame clock')
         from formation_model import transform
         for f in catalog:
@@ -443,13 +450,20 @@ def structural(chips, manifest):
             raise ValueError("Warning glyph codes exceed the reviewed56-code allocation")
         if catalog_document['arrow_codes']!=bases+[c+1 for c in bases] or len(set(catalog_document['arrow_codes']))!=32 or catalog_document['arrow_directions']!=16:
             raise ValueError("Measured16-bearing curve layout changed")
-        if sorted(set(main[0x3398:0x345c])|{0x83})!=catalog_document['title_codes'] or set(codes)&set(catalog_document['title_codes']):
+        if not set(main[0x3398:0x345c])<=set(catalog_document['title_codes']) or set(codes)&set(catalog_document['title_codes']):
             raise ValueError("Warning allocation overlaps native title/blank glyphs")
+        if 'combined_title_logo_v1' in manifest.get('features',{}):
+            if manifest['features']['combined_title_logo_v1']!={'source':'title-logo.json','width':224,'height':56,'native_cells':196,'additional_cells':0,'graphics_chip':'gyrussk.4'}:
+                raise ValueError('Unreviewed combined title allocation')
+            from title_logo import validate_image
+            checks+=validate_image(chips)
+        elif sorted(set(main[0x3398:0x345c])|{0x83})!=catalog_document['title_codes']:
+            raise ValueError('Native title map changed without an explicit title feature')
         if entrances['tile_codes']!=[256+c for c in owned] or any(main[0x3f8+((f["id"]>>1)&~1)+(f["id"]&1)]!=profile(f)for f in catalog) or main[0x551d:0x552d]!=bytes(bases):
             raise ValueError("Runtime glyph map differs from reviewed allocation")
         if main[0x552d:0x5533]!=bytes(next(f['glyph_code']for f in catalog if f['icon_family']==family)for family in FAMILIES):
             raise ValueError('Emanation family lookup changed')
-        if any(f['arrow_offset']%8 or not 0<abs(f['arrow_offset'])<128 or (not f['inner'] and (f['arrow_offset']>0)!=f['low_route_clockwise']) or f['arrow_window_frames']!=16 or f['arrow_max_error_degrees']>30 for f in catalog):
+        if any(f['arrow_offset']%8 or not 0<abs(f['arrow_offset'])<128 or f['arrow_window_frames']!=16 or f['arrow_max_error_degrees']>30 for f in catalog):
             raise ValueError('Unvalidated per-formation outgoing path profile')
         if catalog_document['warning_frames']!=90 or main[0x48c:0x48f]!=bytes.fromhex('c3ea0b'):
             raise ValueError('Warnings must preserve the nominal preview target and add no launch wait')
@@ -464,6 +478,28 @@ def structural(chips, manifest):
         for code,pixels in zip(codes,[f['glyph']for f in catalog]+arrows()):
             if chips['gyrussk.4'][(code+256)*16:(code+257)*16]!=encode_glyph(pixels):
                 raise ValueError("Warning artwork differs from source formation catalog")
+        if catalog_document.get('outer_warning_gate') != {'radius_parameter':40,'radius_pixels':111,'overshoot_parameter_end':45,'reference':'native ship collision orbit5921'} or sub[40]!=111:
+            raise ValueError('Outer warning must use the native ship orbit')
+        if main[0x56d0:0x56de] != bytes.fromhex('fd7e00d628fe053fd81e6fc35f52'):
+            raise ValueError('Outer forecast must wait for the actual inward orbit crossing')
+        for address, expected in ((0x280,'3a039ba7cae15647cde502d2de56'),
+                                  (0x292,'cade56'),(0x48f,'f5af32029b32039b320e9bf13200c0c9'),
+                                  (0x565a,'cde502d2e756c35255'),
+                                  (0x56de,'cde756214395c3225c'),
+                                  (0x56e7,'f5cdef56f1c38f043a039ba7c8470e00c3a002')):
+            if main[address:address+len(bytes.fromhex(expected))] != bytes.fromhex(expected):
+                raise ValueError(f'Warning cleanup/drain/reset contract changed at{address:04X}')
+        if any(type(f.get('direction_reference_clockwise')) is not bool for f in catalog):
+            raise ValueError('Retain formation direction reference separately from warning arrow bearing')
+        from entry_formations import direction_reversal
+        direction_mask = sum(int(direction_reversal(f, 'counterclockwise', flip='x')) << f['id'] for f in catalog[:24])
+        direction_code = bytes.fromhex('3a0b96e603fe01c07be6073c477b0f0f0fe603')
+        # HL=424B, followed by rotate/byte extraction and the catalog-derived mask.
+        direction_code += bytes.fromhex('214b42cf0f10fde68032019bc9')
+        direction_code += direction_mask.to_bytes(3,'little')
+        if main[0x422b:0x422b+len(direction_code)] != direction_code or any(main[0x422b+len(direction_code):0x4251]):
+            raise ValueError('Wave2 counterclockwise policy differs from the measured outgoing catalog')
+        checks.append('Formation direction:2-warps primary sweep CCW;3/1/chance random; queued transform shared by warnings and release')
         checks.append("Random entrances: shared256-angle group transform; bounded native-route outer-origin/inner-gate forecast in foreground; one-ahead warning without launch delays; unchanged emanations and calibrated16-bearing curved arrows;48 mapped RAM bytes; same actors/projectiles/chips")
     # Reset0000 -> 04EA: B=0 iterates 256 bytes, 0F10..100F, then
     # SUB B3 / JP NZ,3785. This is Gyruss's native test, not Pac-Man's sums.
@@ -471,6 +507,8 @@ def structural(chips, manifest):
         raise ValueError("Native startup checksum routine changed")
     if sum(main[0x0f10:0x1010]) & 255 != 0xb3:
         raise ValueError("Native startup 0F10-100F checksum must equal B3")
+    if main[0x057f:0x057f+len(TITLE_DRAW_SUM_ROUTINE)] != TITLE_DRAW_SUM_ROUTINE:
+        raise ValueError('Native title-draw sum loop/ADD E5/JP NZ4876 changed')
     for origin, size, expected, caller in INTEGRITY_REGIONS:
         if caller in COPYRIGHT_SUM_ROUTINES:
             site, template = COPYRIGHT_SUM_ROUTINES[caller]
@@ -799,23 +837,37 @@ def build(args):
     try:
         manifest = json.loads((asm/"manifest.json").read_text(encoding="utf-8-sig"))
         check_layout(manifest)
+        if args.tree == 'gyruss-nova':
+            from progression import generate
+            generate()
+            if 'combined_title_logo_v1' in manifest.get('features',{}):
+                from title_logo import generate as generate_title
+                generate_title()
         assembler = resolve(args.assembler or config()["assembler"])
         if not assembler.is_file():
             raise ValueError("Assembler missing; run tools/Get-Sjasmplus.ps1")
-        chips = {}
-        for item in manifest["chips"]:
-            source = asm/item["source"]
-            check_source_layout(source, item["origin"])
-            binary = output/"chips"/item["name"]
-            binary.parent.mkdir(parents=True, exist_ok=True)
-            binary.unlink(missing_ok=True)
-            command = [str(assembler), "--nologo", "--syntax=abf", "--raw="+str(binary),
-                       "--lst="+str(output/(item["name"]+".lst")), "--sym="+str(output/(item["name"]+".sym")), str(source)]
-            process = subprocess.run(command, cwd=asm, capture_output=True, text=True, timeout=60)
-            write(output/(item["name"]+".assembly.log"), process.stdout+process.stderr)
-            if process.returncode:
-                raise ValueError("Assembly failed for "+item["name"]+": "+process.stdout+process.stderr)
-            chips[item["name"]] = binary.read_bytes()
+        for assembly_pass in range(2):
+            chips = {}
+            for item in manifest["chips"]:
+                source = asm/item["source"]
+                check_source_layout(source, item["origin"])
+                binary = output/"chips"/item["name"]
+                binary.parent.mkdir(parents=True, exist_ok=True)
+                binary.unlink(missing_ok=True)
+                command = [str(assembler), "--nologo", "--syntax=abf", "--raw="+str(binary),
+                           "--lst="+str(output/(item["name"]+".lst")), "--sym="+str(output/(item["name"]+".sym")), str(source)]
+                process = subprocess.run(command, cwd=asm, capture_output=True, text=True, timeout=60)
+                write(output/(item["name"]+".assembly.log"), process.stdout+process.stderr)
+                if process.returncode:
+                    raise ValueError("Assembly failed for "+item["name"]+": "+process.stdout+process.stderr)
+                chips[item["name"]] = binary.read_bytes()
+            if args.tree != 'gyruss-nova':
+                break
+            from progression import balance_source
+            if not balance_source(chips):
+                break
+            if assembly_pass:
+                raise ValueError('Source checksum compensation failed to converge')
         checks, vectors = structural(chips, manifest)
         main = b"".join(chips[name] for name in ("gyrussk.1", "gyrussk.2", "gyrussk.3"))
         (output/"cpu-main.bin").write_bytes(main)
@@ -834,12 +886,12 @@ def build(args):
             report["entrance_warning_allocations"] = {
                 "main_private_ram": {"start": 0x9b00, "end_exclusive": 0x9b30, "bytes": 48},
                 "tile_codes": manifest["features"]["random_formation_entrances_v1"]["tile_codes"],
-                "tile_bytes": 896, "preserved_title_and_blank_codes": 145,
+                "tile_bytes": 896, "reserved_title_and_blank_codes": 145,
                 "dead_launch_data_spans": [[0x5399,0x5409],[0x570e,0x577e]]+[
                     [f['source_address'],f['source_address']+1+3*len(f['records'])]
                     for f in json.loads((asm/'formation-catalog.json').read_text())['formations']
                     if f['storage_id']!=f['id']],
-                "origin_geometry": "Four proved bins/type; outer first-visible footprint; inner outward24px crossing; native radius/trig; all actual retained fractions preserved",
+                "origin_geometry": "Four proved bins/type; outer inward111px orbit crossing; inner outward24px crossing; complete two-cell badge within224x256 visible field; native radius/trig and retained fractions preserved",
                 "forecast_execution": "Bounded main foreground work; mapped scratch actor9B24-9B2E; no extra actors",
                 "chance_frame_phase": "Fixed virtual alternating reference; live native9400 clock unchanged; both actual parities and every retained fraction pair proved at selected bins",
                 "warning_release": "One queued entrance; cue held until native allocation; no added waits or countdown gate; native appearance sound retained",

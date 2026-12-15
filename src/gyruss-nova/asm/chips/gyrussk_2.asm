@@ -303,7 +303,10 @@ ENEMY_BEHAVIOR_POINTERS:
     LD A,($9000) ; Native entry clocks run independently of warning preparation.
     DB $3C,$20,$04,$DD,$35,$08,$C0,$DD,$36,$0A,$01,$C3,$61,$04,$3A,$00 ; $26C1
     DB $90,$3C,$20,$47,$DD,$7E,$07,$A7,$CC,$EF,$26,$DD,$35,$07,$CD,$16 ; $26D1
-    DB $4F,$CD,$B3,$2B,$3A,$AE,$91,$A7,$CA,$81,$2D,$C3,$71,$31 ; $26E1
+; Chance entry actors cannot fire. Skip the entire attempt before rendering,
+; rather than spending its eligibility/window work before the existing veto.
+; Both render entries reload A/flags/BC; regular entry retains one firing call.
+    DB $4F,$3A,$AE,$91,$A7,$C2,$71,$31,$CD,$B3,$2B,$C3,$81,$2D ; $26E1
 
 ; +05&7F indexes pointer table577E;2*+06 reads angle/value pair. Selectorbit7 mirrors angle. FF/FE are state transitions.
 READ_ENEMY_ROUTE_STEP:
@@ -425,7 +428,7 @@ READ_ENEMY_ROUTE_STEP:
 NOVA_TRY_ENEMY_SHOT:
     LD A,($9400)
     LD B,A
-    AND $30
+    CALL $335A ; Profile masks firing quarters; native eight-slot allocator remains.
     LD C,$0F
     JR NZ,NOVA_PHASE_MASK_READY
     LD C,$0B
@@ -445,7 +448,7 @@ NOVA_PHASE_MASK_READY:
     RET NZ
     LD A,($92AE)
     LD B,A
-    SRL A
+    RRA ; Carry is zero from90BE AND A; equivalent first unsigned shift.
     SRL A
     ADD A,B
     LD B,A
@@ -527,13 +530,11 @@ NOVA_INIT_SHOT:
     LD B,(IY+3)
     LD D,(IY+0)
     LD E,(IX+3)
-    PUSH IX
-    PUSH IY
     PUSH HL
-    POP IX
+    EX (SP),IX ; Same saved actor IX, with fewer stack transfers.
     EXX
     PUSH HL
-    POP IY
+    EX (SP),IY ; Same saved actor IY; stack restore order remains IY then IX.
     EXX
 ; Preserve native position/fraction and all consumed projectile fields.
     LD (IY+3),B
@@ -584,17 +585,18 @@ NOVA_SPEED_SAMPLE:
     RR E
     AND A
     SBC HL,DE
+    LD D,B ; Original actor angle, retained since the position copy/speed sample.
+    LD E,0
+    NOP ; Keep the accepted-target observation point at2CB5.
     EX AF,AF'
 NOVA_TARGET_FOR_TRAJECTORY:
     LD B,A
-    SUB (IY+3)
+    SUB D
     ADD A,3
     CP 7
     JR C,NOVA_STRAIGHT_SHOT
     LD A,B
     LD B,1
-    LD D,(IY+3)
-    LD E,0
     SUB D
     CP $80
     JR C,NOVA_TURN_READY
@@ -603,24 +605,30 @@ NOVA_TARGET_FOR_TRAJECTORY:
 NOVA_TURN_READY:
     LD (IX+4),B
     LD D,A
-    XOR A
+    ; DE is a whole angular unit (E=0). Only H changes when subtracting it.
+    ; Count in B, preserving L and the native failed-subtraction remainder.
+    LD A,H
+    LD B,0
 NOVA_DIVIDE_ANGLE:
-    SBC HL,DE
-    INC A
+    SUB D
+    INC B
     JR NC,NOVA_DIVIDE_ANGLE
-    LD (IX+5),A
-    LD (IX+9),A
+    LD H,A
+    LD (IX+5),B
+    LD (IX+9),B
     ADD HL,HL
     ADD HL,HL
     ADD HL,HL
     ADD HL,HL
-    XOR A
+    LD A,H
+    LD B,0
 NOVA_DIVIDE_FRACTION:
-    SBC HL,DE
-    INC A
+    SUB D
+    INC B
     JR NC,NOVA_DIVIDE_FRACTION
-    LD (IX+6),A
-    LD (IX+10),A
+    LD H,A
+    LD (IX+6),B
+    LD (IX+10),B
     LD A,($905E)
     LD B,A
     LD A,($9444)
@@ -641,6 +649,7 @@ NOVA_ACTIVATE_SHOT:
 NOVA_STRAIGHT_SHOT:
     LD (IX+5),0
     JR NOVA_ACTIVATE_SHOT
+    DEFS $2D1A-$,$00
     ASSERT $ == $2D1A
     DB $3A,$00,$94,$E6,$07,$47,$DD,$7E,$0F,$E6,$07 ; $2D1A
     DB $B8,$C0,$FD,$7E,$03,$C6,$08,$07,$07,$4F,$E6,$03,$21,$1F,$32,$CF ; $2D25
@@ -767,19 +776,19 @@ RELEASE_FORMATION_ATTACK:
 ATTACK_GROUP_POINTERS:
     DB $60,$98,$B0,$90,$74,$98,$00,$91,$84,$98,$40,$91,$94,$98,$80,$91 ; $336D
     DB $A4,$98,$C0,$91,$B4,$98,$00,$92,$C8,$98,$50,$92,$DC,$98,$A0,$92 ; $337D
-    DB $50,$2D,$70,$16,$80,$14,$60,$05,$40,$11,$FF,$62,$EB,$11,$E9,$61 ; $338D
-    DB $93,$A6,$82,$8C,$B4,$0B,$5B,$21,$83,$67,$71,$C7,$33,$0F,$78,$3C ; $339D
-    DB $6F,$9F,$F9,$D1,$2B,$4C,$3C,$A8,$F4,$46,$6E,$BF,$E5,$64,$4D,$3D ; $33AD
-    DB $29,$D2,$F8,$DC,$45,$AA,$5F,$3F,$B3,$CC,$07,$3C,$67,$E2,$62,$6B ; $33BD
-    DB $2E,$76,$3C,$15,$A1,$AD,$F3,$F5,$3E,$08,$D5,$C5,$85,$51,$72,$36 ; $33CD
-    DB $44,$BD,$AD,$AD,$AD,$AD,$AD,$03,$C8,$85,$85,$85,$85,$91,$12,$63 ; $33DD
-    DB $92,$92,$92,$92,$B1,$3C,$94,$73,$73,$73,$73,$EE,$42,$19,$DE,$E1 ; $33ED
-    DB $D7,$1D,$BB,$96,$9E,$5A,$8F,$E4,$25,$73,$EC,$80,$02,$D3,$53,$8D ; $33FD
-    DB $59,$52,$80,$9C,$8E,$16,$37,$8E,$BE,$18,$30,$30,$30,$30,$30,$E0 ; $340D
-    DB $26,$F6,$41,$2F,$2F,$2F,$2F,$17,$6C,$40,$BC,$8E,$8E,$BE,$7D,$5E ; $341D
-    DB $4E,$57,$30,$30,$E0,$2A,$2C,$98,$2F,$2F,$2F,$2F,$F2,$65,$35,$A2 ; $342D
-    DB $F8,$28,$14,$CB,$5D,$A5,$66,$DF,$87,$C0,$80,$60,$2F,$C9,$AF,$24 ; $343D
-    DB $3C,$AC,$39,$AD,$AD,$AD,$54,$2D,$20,$3A,$85,$85,$85,$D6,$0A,$D0 ; $344D
+    DB $50,$2D,$70,$16,$80,$14,$60,$05,$40,$11,$FF,$2F,$2F,$2F,$2F,$2F ; $338D
+    DB $2F,$2F,$02,$03,$07,$08,$0A,$2F,$2F,$0B,$0F,$11,$12,$14,$2F,$2F ; $339D
+    DB $15,$16,$17,$18,$14,$19,$2F,$1D,$20,$21,$24,$14,$25,$2F,$26,$28 ; $33AD
+    DB $29,$2A,$2F,$25,$2F,$2B,$2C,$2D,$2E,$30,$25,$2F,$33,$35,$36,$37 ; $33BD
+    DB $14,$25,$2F,$39,$3A,$3C,$3D,$14,$3E,$2F,$3F,$40,$41,$42,$44,$45 ; $33CD
+    DB $46,$4C,$4D,$4D,$4D,$4E,$51,$52,$53,$54,$54,$57,$59,$5A,$5B,$5D ; $33DD
+    DB $5E,$5E,$5F,$14,$60,$61,$62,$63,$63,$64,$65,$66,$67,$6B,$6C,$6E ; $33ED
+    DB $6F,$71,$72,$73,$76,$78,$7D,$80,$82,$85,$87,$8C,$8D,$8E,$8F,$91 ; $33FD
+    DB $92,$93,$94,$96,$98,$9C,$9E,$9F,$A1,$A2,$A5,$A5,$A5,$A6,$A8,$AA ; $340D
+    DB $AC,$AD,$AF,$B1,$B3,$B4,$2F,$BB,$BC,$BD,$BD,$BE,$25,$2F,$BF,$C0 ; $341D
+    DB $C5,$C7,$C8,$25,$2F,$C9,$CB,$CC,$D1,$D2,$25,$2F,$D3,$D5,$D6,$D7 ; $342D
+    DB $14,$25,$2F,$DC,$DE,$DF,$E0,$14,$E1,$2F,$E2,$E4,$E4,$E5,$14,$2F ; $343D
+    DB $2F,$E9,$54,$54,$EB,$EC,$2F,$2F,$2F,$2F,$2F,$2F,$2F,$2F,$2F,$D0 ; $344D
     DB $0E,$E0,$07,$B0,$0E,$A0,$07,$90,$0E,$A0,$07,$B0,$07,$C0,$07,$D0 ; $345D
     DB $07,$E0,$07,$00,$1D,$20,$03,$50,$15,$F0,$07,$E0,$0E,$D0,$07,$20 ; $346D
     DB $03,$30,$07,$FF ; $347D

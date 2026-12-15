@@ -1,8 +1,8 @@
 ; Owned $558A-$55A5; source-defined warning implementation.
 ENTRY_PROJECT_RIGHT:
-    CP 209
+    CP 201 ; Reserve the whole two-cell badge inside the224px visible field.
     JR C,ENTRY_PROJECT_COLUMN
-    LD A,208
+    LD A,200 ; Emanation ends at215; its right-hand arrow ends at223.
 ENTRY_PROJECT_COLUMN:
     LD B,A
     LD A,239

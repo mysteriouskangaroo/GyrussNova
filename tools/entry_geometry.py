@@ -1,6 +1,6 @@
 """Source-built native polar projection and deterministic entrance-gate reference.
 
-Outer warnings mark first visibility; inner warnings mark the first outward24px gate.
+Outer warnings mark the inward ship-orbit crossing; inner warnings mark the outward24px gate.
 Physical source-built Konami tables remain the authority for projection.
 """
 def component(sub, angle, radius, sine=False):
@@ -25,7 +25,7 @@ def project(sub, radius_parameter, angle):
 
 def tile_address(box):
     left,top,right,bottom=box
-    x=max(0,min(208,left-1))
+    x=max(0,min(200,left-1)) # Include the emanation's +8px shift AND its arrow.
     y=min(248,top+7)
     return 0x8400+((239-x)//8)*32+y//8
 
@@ -64,22 +64,26 @@ def trajectory(main,sub,formation,angle,route,parity=0,static_parity=False, angl
         yield dict(tick=tick,angle=a>>8,radius=r>>8,angle_fixed=a,radius_fixed=r,heading=heading,next_heading=next_heading,box=project(sub,r>>8,a>>8))
 
 
-def is_entry(sub, formation, entry):
-    """Inner streams must cross outward to parameter168 (native radius24px).
+OUTER_GATE_PARAMETER = 0x28 # Native ship collision orbit5921; radius111px.
+OUTER_GATE_END = 0x2d # Bounded native overshoot window, excluding central radiusFF.
+OUTER_GATE_RADIUS = 111
 
-    The projected gate uses24px; crossing overshoot is at most1px, checked
-    against actual sprite footprints. Outer entries still use first visibility.
-    """
-    return entry['box'] is not None and (entry['radius'] <=168 if formation['inner'] else entry['radius'] <45)
+
+def is_entry(sub, formation, entry):
+    """Use the actual path angle when it reaches the selected prediction gate."""
+    radius = entry['radius']
+    return entry['box'] is not None and (radius <=168 if formation['inner'] else
+                                         OUTER_GATE_PARAMETER <= radius < OUTER_GATE_END)
 
 
 def marker_box(sub, formation, entry):
-    return project(bytes([24])*256+sub[256:],0,entry['angle']) if formation['inner'] else entry['box']
+    radius = 24 if formation['inner'] else OUTER_GATE_RADIUS
+    return project(bytes([radius])*256+sub[256:],0,entry['angle'])
 
 
 def first_entry(main,sub,formation,angle,route,parity=0,static_parity=False, angle_fraction=0, radius_fraction=0):
-    """Replay native clocks; return the outer entrance or outward inner gate."""
+    """Replay native clocks; return the inward orbit or outward inner crossing."""
     for entry in trajectory(main,sub,formation,angle,route,parity,static_parity,angle_fraction,radius_fraction):
         if is_entry(sub,formation,entry):
-            return dict(entry,address=tile_address(marker_box(sub,formation,entry))-(32 if formation['inner'] else 0))
+            return dict(entry,address=tile_address(marker_box(sub,formation,entry))-32)
     raise ValueError('Entry prediction exceeded its bound')

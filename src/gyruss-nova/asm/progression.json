@@ -1,0 +1,73 @@
+{
+  "format": 1,
+  "boards_per_loop": 24,
+  "stage_counter_bits": 8,
+  "loops": [
+    {
+      "loop": 1,
+      "formation_vector": "native",
+      "enemy_vector": "native",
+      "enemy_fire_percent": 100
+    },
+    {
+      "loop": 2,
+      "formation_vector": "native",
+      "enemy_vector": "native",
+      "enemy_fire_percent": 100
+    },
+    {
+      "loop": 3,
+      "formation_vector": "native",
+      "enemy_vector": "native",
+      "enemy_fire_percent": 100
+    },
+    {
+      "loop": 4,
+      "formation_vector": "native",
+      "enemy_vector": "native",
+      "enemy_fire_percent": 100
+    },
+    {
+      "loop": 5,
+      "formation_vector": "native",
+      "enemy_vector": "native",
+      "enemy_fire_percent": 100
+    },
+    {
+      "loop": 6,
+      "formation_vector": "native",
+      "enemy_vector": "native",
+      "enemy_fire_percent": 100
+    },
+    {
+      "loop": 7,
+      "formation_vector": "native",
+      "enemy_vector": "native",
+      "enemy_fire_percent": 100
+    },
+    {
+      "loop": 8,
+      "formation_vector": "native",
+      "enemy_vector": "native",
+      "enemy_fire_percent": 100
+    },
+    {
+      "loop": 9,
+      "formation_vector": "native",
+      "enemy_vector": "native",
+      "enemy_fire_percent": 100
+    },
+    {
+      "loop": 10,
+      "formation_vector": "native",
+      "enemy_vector": "native",
+      "enemy_fire_percent": 100
+    },
+    {
+      "loop": 11,
+      "formation_vector": "native",
+      "enemy_vector": "native",
+      "enemy_fire_percent": 100
+    }
+  ]
+}

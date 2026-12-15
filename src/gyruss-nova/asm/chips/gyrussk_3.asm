@@ -22,26 +22,19 @@
     DB $62,$16,$E9,$4A,$06,$0F,$DF,$2A,$20,$18,$8D,$31,$4E,$13,$AF,$2A ; $40F0
     DB $E7,$19,$8D,$08,$3A,$00,$C1,$2F,$CB,$47,$C4,$C2,$5D,$06,$00,$21 ; $4100
     DB $70,$01,$AF,$86,$2B,$10,$FC,$C6,$F7,$C2,$2B,$15,$CD,$D6,$01,$C3 ; $4110
-    DB $0B,$08,$0F,$64,$1E,$18,$6C,$38,$05,$A0,$02,$03,$00,$00,$47,$00 ; $4120
-    DB $00,$6A,$86,$06,$83,$F5,$6D,$EE,$47,$F5,$37,$83,$9E,$00,$00,$00 ; $4130
+    DB $0B,$08 ; $4120
+    INCLUDE "../progression/table.asm"
+    DB $6A,$86,$06,$83,$F5,$6D,$EE,$47,$F5,$37,$83,$9E,$00,$00,$00 ; $4131
     DB $50,$00,$00,$00,$01,$00,$00,$02,$00,$00,$03,$00,$00,$04,$00,$00 ; $4140
     DB $05,$00,$00,$06,$00,$00,$07,$00,$00,$08,$00,$00,$09,$00,$00,$10 ; $4150
     DB $00,$00,$15,$00,$00,$20,$00,$00,$25,$00,$00,$30,$00,$20,$60,$E0 ; $4160
-    DB $A0,$3A,$0A,$96,$47,$3A,$44,$94,$FE,$04,$38,$01,$04,$78,$87,$80 ; $4170
-    DB $87,$21,$DF,$41,$DF,$EB,$21,$0E,$90,$7E,$FE,$02,$38,$03,$3A,$06 ; $4180
-    DB $12,$34,$EB,$D7,$1A,$32,$5E,$90,$13,$1A,$32,$AE,$90,$13,$1A,$32 ; $4190
-    DB $DE,$90,$13,$1A,$32,$AE,$92,$13,$1A,$32,$1E,$91,$13,$1A,$32,$9E ; $41A0
-    DB $90,$13,$1A,$32,$8E,$90,$13,$1A,$32,$7E,$90,$13,$1A,$32,$2E,$91 ; $41B0
-    DB $13,$1A,$32,$DE,$91,$13,$1A,$32,$1E,$90,$13,$1A,$32,$4E,$91,$13 ; $41C0
-    DB $1A,$32,$0E,$92,$13,$1A,$32,$DE,$92,$13,$1A,$32,$EE,$92,$C9,$2A ; $41D0
-    DB $23,$BE,$42,$BE,$42,$CD,$42,$22,$41,$22,$41,$37,$2C,$46,$2C,$46 ; $41E0
-    DB $2C,$38,$43,$64,$43,$64,$43,$7F,$43,$7F,$43,$7F,$43,$8E,$43,$8E ; $41F0
-    DB $43,$8E,$43,$DA,$4A,$DA,$4A,$DA,$4A,$E5,$43,$19,$44,$19,$44,$6D ; $4200
-    DB $39,$6D,$39,$6D,$39,$7C,$39,$7C,$39,$7C,$39,$A2,$39,$A2,$39,$A2 ; $4210
-    DB $39,$28,$44,$28,$44,$28,$44,$37,$44,$37,$44,$37,$44,$65,$44,$73 ; $4220
-    DB $20,$73,$20,$82,$20,$82,$20,$82,$20,$91,$20,$91,$20,$91,$20,$A0 ; $4230
-    DB $20,$A0,$20,$A0,$20,$AF,$20,$AF,$20,$AF,$20,$AF,$20,$AF,$20,$AF ; $4240
-    DB $20,$06,$06,$00,$0E,$21,$51,$42,$3A,$00,$94,$0F,$0F,$0F,$E6,$03 ; $4250
+    DB $A0,$3A,$0A,$96,$47,$3A,$44,$94,$FE,$04,$38,$01,$04,$78,$87,$00 ; $4170
+    DB $87,$21,$DF,$41,$DF,$EB,$21,$0E,$90,$7E,$FE,$02,$38,$03,$3E,$01 ; $4180
+    DB $00,$34,$EB,$D7 ; $4190
+    INCLUDE "../progression/load.asm"
+    INCLUDE "../progression/parameter-pairs.asm"
+    INCLUDE "../warnings/direction.asm"
+    DB $06,$06,$00,$0E,$21,$51,$42,$3A,$00,$94,$0F,$0F,$0F,$E6,$03 ; $4250
     DB $CF,$21,$70,$82,$11,$E0,$FF,$06,$0C,$77,$19,$10,$FC,$3E,$FD,$32 ; $4260
     DB $3B,$94,$CD,$31,$38,$21,$65,$94,$35,$C0,$0E,$00,$21,$83,$46,$3A ; $4270
     DB $2B,$94,$96,$23,$0D,$20,$FB,$D6,$E9,$32,$2B,$94,$CD,$A0,$15,$D2 ; $4280
@@ -322,8 +315,17 @@
     DB $18,$E7,$AF,$32,$FC,$A7,$21,$AD,$85,$11,$1A,$00,$0E,$06,$3E,$06 ; $4E90
     DB $47,$36,$83,$CB,$94,$36,$00,$CB,$D4,$2C,$10,$F5,$19,$0D,$20,$EE ; $4EA0
     DB $21,$10,$98,$3E,$0A,$47,$11,$08,$00,$36,$00,$19,$10,$FB,$C9,$21 ; $4EB0
-    DB $6F,$4F,$C3,$DB,$4E,$21,$6F,$4F,$C3,$37,$4F,$3A,$0A,$96,$87,$21 ; $4EC0
-    DB $A2,$44,$85,$6F,$30,$01,$24,$5E,$23,$56,$EB,$DD,$7E,$01,$C6,$04 ; $4ED0
+    DB $6F,$4F,$C3,$DB,$4E,$21,$6F,$4F,$C3,$37,$4F ; $4EC0
+
+; Native autonomous movement; select an optional loop-specific vector preset.
+    LD A,($960A)
+    LD HL,$44A2
+    RST $10
+    EX DE,HL
+    CALL $4AD2
+    JR $4EDB
+    DEFS $4EDB-$,$00
+    DB $DD,$7E,$01,$C6,$04 ; $4EDB
     DB $01,$F0,$FF,$FE,$40,$30,$03,$01,$30,$00,$0F,$0F,$E6,$3E,$DF,$5E ; $4EE0
     DB $23,$56,$09,$46,$2B,$4E,$DD,$6E,$02,$FD,$66,$03,$19,$FD,$74,$03 ; $4EF0
     DB $DD,$75,$02,$DD,$6E,$03,$FD,$66,$00,$09,$FD,$74,$00,$DD,$75,$03 ; $4F00
@@ -344,9 +346,8 @@ NOVA_ENTRY_VECTOR:
     JR NZ,NOVA_SECONDARY_VECTOR
     LD A,($960B)
     AND $FC
-    SUB 1
-    JR NC,NOVA_BASE_VECTOR_READY
-    XOR A ; Neptune uses the original opening formation/speed.
+    JR Z,NOVA_BASE_VECTOR_READY
+    DEC A ; Same native index, with no Neptune underflow.
 NOVA_BASE_VECTOR_READY:
     JR NOVA_LOOKUP_ENTRY_VECTOR
 NOVA_SECONDARY_VECTOR:
@@ -355,6 +356,7 @@ NOVA_LOOKUP_ENTRY_VECTOR:
     LD HL,$37B9
     RST $10
     EX DE,HL
+    CALL $41D0 ; Same selector used by the warning forecast and chance entries.
     DEFS $4F37-$,$00
     ASSERT $ == $4F37
 NOVA_DOUBLE_VECTOR_TICK:
@@ -782,7 +784,7 @@ PLAYER_ORIENTATION_GRAPHICS:
 ; 5FAF unused LD A,(nn), followed immediately by LD A,5A. Read an immutable
 ; low-ROM byte with the same13T instruction; address bytes balance full-ROM sum00.
 ; A and flags have no live use here. Never disable the native integrity checks.
-    DB $45,$96,$3A,$1B,$00,$3E,$5A,$32,$65,$94,$CD,$43,$0E,$CD,$F2,$3A ; $5FAD
+    DB $45,$96,$3A,$AE,$00,$3E,$5A,$32,$65,$94,$CD,$43,$0E,$CD,$F2,$3A ; $5FAD
     DB $C3,$0B,$08,$30,$31,$32,$33,$2E,$2F,$2C,$2D,$2A,$2B,$28,$29,$26 ; $5FBD
     DB $27,$24,$25,$22,$23,$20,$21,$26,$27,$24,$25,$2A,$2B,$28,$29,$2E ; $5FCD
     DB $2F,$2C,$2D,$30,$31,$32,$33,$2D,$2C,$2F,$2E,$29,$28,$2B,$2A,$25 ; $5FDD

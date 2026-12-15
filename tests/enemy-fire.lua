@@ -8,6 +8,12 @@ local cases={}
 for d=0,7 do for phase=0,15 do for frame=0,63 do
  cases[#cases+1]={kind="rate",d=d,phase=phase,frame=frame,stage=1,delta=0,width=24,slots=8,live=20}
 end end end
+if nova then
+ for _,profile in ipairs({0x10,0x30})do for d=0,7 do for phase=0,3 do for frame=0,63 do
+  cases[#cases+1]={kind="profile",profile=profile,d=d,phase=phase,frame=frame,stage=1,delta=0,width=24,slots=8,live=20}
+ end end end end
+ cases[#cases+1]={kind="veto",profile=0x30,bonus=51,d=4,phase=0,frame=0,stage=1,delta=0,width=24,slots=8,live=20}
+end
 for stage=0,17 do for sample=1,32 do
  cases[#cases+1]={kind="speed",d=4,phase=0,frame=0,stage=stage,delta=16,width=24,slots=8,live=20}
 end end
@@ -68,7 +74,8 @@ local function setup(c)
  mem:write_u8(0x9810,0xa0)
  mem:write_u8(0x9813,c.anchor and(c.anchor-c.delta)%256 or 64)
  mem:write_u8(0x939e,1)
- mem:write_u8(0x91ae,0)
+ mem:write_u8(0x91ae,c.bonus or 0)
+ if nova then mem:write_u8(0x9b2d,c.profile or 0)end
  mem:write_u8(0x90be,0)
  mem:write_u8(0x92ae,c.width)
  mem:write_u8(0x911e,2)
@@ -99,11 +106,13 @@ local function check(c)
  end
  local added=count-(c.occupied or 0)
  if added<0 or added>1 then error_message("not a single bounded allocation")end
- if c.kind=="rate"then
-  local mask=(nova and(c.frame&0x30)==0)and 0x0b or 0x0f
+ if c.kind=="rate"or c.kind=="profile"then
+  local mask=(nova and(c.frame&(~(c.profile or 0))&0x30)==0)and 0x0b or 0x0f
   local eligible=((c.frame~c.phase)&mask)==0
   if added~=(eligible and 1 or 0)then error_message("phase eligibility mismatch")end
-  rate[c.d+1]=rate[c.d+1]+added
+  if c.kind=="rate"then rate[c.d+1]=rate[c.d+1]+added end
+ elseif c.kind=="veto"then
+  if added~=0 then error_message("chance-stage fire veto changed")end
  elseif c.kind=="cone"then
   local width=nova and 50 or 40
   local delta=c.delta+(nova and offsets[c.phase%4+1]or 0)

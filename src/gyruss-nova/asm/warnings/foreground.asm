@@ -29,11 +29,10 @@ ENTRY_FOREGROUND:
     ASSERT $ <= $53D0
     DEFS $53D0-$,$00
 ENTRY_INNER_CELL:
-    LD A,($9B05)
-    RRA
-    RET NC
+    ; Center the emanation inside the actual sprite footprint at either gate.
     EX DE,HL
-    RST $20 ; Native DE-=32: center emanation lies within the sprite itself.
+    RST $20
     EX DE,HL
     RET
+    DEFS $53D9-$,$00
     ASSERT $ == $53D9

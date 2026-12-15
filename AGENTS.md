@@ -384,7 +384,11 @@ The spinner live runner also observes captions, music and actual bonus awards.
 
 See docs/RANDOM_FORMATION_ENTRANCES.md and the48-entry source catalog in
 src/gyruss-nova/asm/formation-catalog.json. Regular AND chance stages choose
-one of four proved discrete rotations per formation and random angular reversal.
+one of four proved discrete rotations per formation. At2 warps to go, fix
+the primary outgoing sweep to counterclockwise;1-warp,3-warps and chance
+remain random. See docs/FORMATION_DIRECTION.md. Preserve paired choreography
+and use each stream's actual arrow. Do not equate a reversal bit with a
+screen direction: native paths, wave flips and storage aliases all contribute.
 Keep the regular normal/X/Y transform, native counts, stream spacing, radial
 routes, real actor fractions and global chance movement clock unchanged.
 
@@ -407,14 +411,20 @@ added. Native357D->5CA6 emits appearance sound at release, never at preview.
 Rapid clears can shorten the preview; never introduce a minimum hold to hide it.
 The cue persists until release or cancellation, not a fixed90-frame timer.
 
-Markers identify the actual outer first-visible entrance (after radiusFF wraps
-outside), or inner outward24px crossing (parameter<=168). Never use the final
-orbit, initial angle, fixed central badge, or arbitrary96px/32px circles. Outer
-radiusFF may briefly render at the center before the native outward wrap; it
-is not the outer entrance. Keep small emanation and curved outgoing arrows on
-8px background cells behind sprites. Capture ALL original cells before ANY
-draw; stagger coincident/adjacent paired sources into separate rows. Cleanup
-restores only matching warning codes and21/2F colors; native later writes win.
+Outer markers preview the real inward crossing of the native ship collision
+orbit: parameter28hex at5921, radius111px in source-built E000. Forecast until
+40<=parameter<45, excluding the radiusFF central placeholder, then project the
+actual crossing angle at111px. Inner markers retain their outward24px crossing
+(parameter<=168). This replaces the former outer first-visible screen-edge
+rule at the user's request. Never place markers by radially moving the old
+edge location: replay the path to its new crossing and recalibrate the arrow.
+Both emanation cells must individually intersect the actual sprite footprint,
+including retained fractions, both centering modes and paired staggering.
+Keep small cues on background cells behind sprites; capture ALL originals
+before ANY draw. Cleanup erases matching warning glyphs before forgetting
+ownership. Restore saved tile/color while colors21/2F are still ours; on cancel,
+a later native color-only write survives while our remaining glyph is removed.
+A later changed native glyph always wins.
 
 The forecast uses zero VIRTUAL fractions and a fixed alternating chance
 reference phase. Do not zero/copy new phases into live actors or modify9400's
@@ -433,7 +443,7 @@ profile/layout/storage/bin bias;06/07 composed transform;08-0B forecast state;
 0C-0F source pointer/pending/bound;10-23 four saved cells;24-2E scratch actor;
 2F own next-group count.9B2C (scratch actor+08, unused by forecast26EF/4EDB)
 is the forward display counter; do not overwrite it during prediction. Reversal
-uses random bit0, independently of bin bits6/7. Preparing a cue must not alter91FE,960D on return,
+uses random bit0 except the2-warps policy, independently of bin bits6/7. Preparing a cue must not alter91FE,960D on return,
 913E,9601,9605, live actors, sound FIFO or player saves. Cold301B clears9800-9FFF;
 0471->048F initializes ownership/pending. No new state outside this allocation.
 Copy the second stream record at ceil(actor_count/2), including8-actor pairs.
@@ -494,3 +504,144 @@ bonus publication, and cancellation before publication on death/mode changes.
 A fixed post-appearance countdown is an approximation to a1.5s release lead;
 native settling, kills and special route holds vary. Never add a launch delay
 to make the displayed duration exact.
+
+## Loop progression tuning
+
+Use `src/gyruss-nova/asm/progression.json` and
+`docs/PROGRESSION_TUNING.md` for per-loop movement and enemy-fire settings.
+The build generates `progression/table.asm`; never patch ROM binaries or
+hand-edit that generated table. Native/default profiles preserve existing
+behavior. Presets are absolute native vector magnitudes, not percentages
+above current movement; changing vectors also changes fixed-clock route
+geometry. Run origin/bin/arrow checks for each proposed speed, plus actual
+upper-board gameplay and dense NMI timing before deploying a new ramp.
+Existing geometry fixtures describe native profiles; extend them for a proposed
+override rather than using a baseline-only pass to approve its new geometry.
+Chance-stage enemy fire remains forbidden. Preserve eight bullet slots,
+100–133% bullet travel variation, native scores and stage/player state.
+Preserve the early chance-entry branch at26E2 and the general2BFC fire veto.
+Late-only rejection exceeded the NMI deadline in the full-fire tour. Observe
+entry positions at26E2, which both regular and chance actors still execute.
+
+The cache owns previously unused scratch field `9B2D` within the same48-byte
+warning allocation. Never clear it during a forecast or overwrite `9B2C`.
+`4122` was an exact duplicate of native parameter record `42CD`; both native
+pointers now alias `42CD`. Keep the compact parameter copy's fifteen writes,
+phase behavior and caller liveness proof. Run `tools/test_progression.py`,
+the source units and prior feature regressions for runtime changes. The table
+covers native boards1–256; do not claim unlimited loop counting.
+
+Build compensation uses a second source-assembly pass when needed and only audited0C97,
+412D and5FB0 operands; retain all native algorithms/failure paths and all other
+structural integrity guards. Do not treat a selector fixture as gameplay or
+physical hardware validation.
+
+
+## Formation direction policy
+
+`422B..4250` selects the2-warps counterclockwise primary sweep once during
+queue preparation, before wave/cocktail/storage composition. Its24-bit mask
+must match `entry_formations.direction_reversal` using the retained
+`direction_reference_clockwise` at the original entrance. Keep that reference
+separate from a warning arrow moved farther along a path: later turns must not
+change the actual formation direction rule when only moving its indicator.
+Keep the1-warp random bit independent of both entrance-bin bits and prove
+all24 regular types at all four bins and both random direction samples.
+Never reroll at release or change per-actor movement to enforce direction.
+
+The native19-row parameter pointer table41DF was compacted from three words
+to two: all original second/third pointers were identical.417E..4180 now uses
+four bytes/row;418E..4190 caps the later phase to1. Preserve the counter
+increment at4191, the same selected records and the fifteen copy writes.
+Run all1456 native parameter comparisons and firing slot/cone guards. Keep
+the original source table as evidence and test both high/low DIP halves.
+The reclaimed parameter record4122 now has aliases at41E3/41E5, both42CD.
+
+
+## Orbit warnings and death cleanup
+
+See docs/WARNING_ORBIT_AND_CLEANUP.md.56D0..56DD now holds the outer crossing
+gate, replacing the copied45-byte radius lookup in this already-owned retired
+formation slot. The remaining bytes hold the NMI/reset/erase wrappers; do not
+restore that lookup or treat it as spare data.53D0 centers either gate's
+emanation inside the actual sprite. Keep the unchanged sprite-copy addresses,
+counts and529 extra T-states, and the same48 mapped warning-state bytes.
+
+Runtime cancellation must enter56E7, erase the saved cells, then reach048F's
+raw flag clear.0283's invalid/released branches and565A's invalid gate use it.
+0471 still enters the raw048F clear: cold57DC precedes301B, so that path must
+not read uninitialized warning counts or saved tile addresses. Preserve AF and
+watchdog service there. Normal0280 idle/blink paths go straight to56E1 and drain5C22 once, without
+an extra per-frame CALL/RET.56DE wraps cancellation only, calling56E7 before
+joining56E1. Direct reset calls do not drain the sound FIFO. The first wrapper
+version added enough overhead for one busy Uranus frame to nest just before
+RET01A8; preserve the direct normal path and keep the unchanged deadline.
+
+Run tools/test_warning_cleanup.py (116 physical-Z80 fixtures) and
+tools/test_warning_death_gameplay.py (two declared visible-warning death
+seeds, one with a color-only takeover), in addition to ordinary gameplay and
+all prior warning regressions. Check the actual READY snapshot. Detect
+unowned leftover glyphs even if their color/bank changed; checking only21/2F
+missed the residue. Keep source-built prior-package negative evidence for
+both recolored glyphs and reset-before-erasure. Prove the new gate/bins against
+all65536 fractional pairs and both chance phases, with7px emanation overlap
+and<=30-degree arrow error; do not relax back to a combined16px cue span.
+
+The gated24-stage tour must observe actual origins and outgoing arrows for
+all48 types. The separate full-fire stress tour may destroy a leader before
+its later orbit crossing: its500-frame tail fallback applies to outer as well
+as inner entries. Never count that destroyed actor as a crossing; the gated
+tour supplies complete geometry coverage and the full-fire tour supplies the
+unrestricted shooting/timing stress. Keep both tests and no-nested-NMI checks.
+
+Shot initialization at2C55 uses stack exchanges and reuses the actor angle
+retained in B. Preserve the2CB5 target observer. Its two slope divisions have
+E=0; byte subtraction must preserve the original failed-subtraction remainder,
+L, quotient-plus-one and both stored slope copies. Run
+tools/test_shot_arithmetic.py against the source-built prior Nova package and
+independent arithmetic before modifying that optimization. Retain AF-prime,
+EXX, IX/IY and stack conventions; refresh phase may change individual sampled
+velocities, but the100..133% travel-speed bounds and gameplay rules must not.
+
+## Full warning visibility and native title
+
+Mapped video RAM is wider than the visible upright224px screen. Columns0/1
+and30/31 are hidden. Projection558A clamps its pre-centering x to200, leaving
+room for both the +8px emanation adjustment and its right-hand8px arrow.
+Every saved glyph/arrow must stay in visible columns2..29; never approve only
+8400..87FF address bounds. Keep the emanation's actual sprite-overlap proof.
+The48-type tours capture each chance-stage batch separately and reject clipped
+cells. Inspect all six bonus sets, including grey/orange artwork; palette or
+sprite type must not suppress warnings. No extra draw work or launch delay is
+needed for this clamp.
+
+Native057F sums40A0..419F=1B, adds fixed E5, and branches to4876 on failure
+before drawing the GYRUSS logo. Preserve that entire loop, expected byte and
+conditional branch. The loader lies in this range; the24CD XOR and preserved
+title glyphs alone cannot protect it.412D is the audited unused profile tail:
+only eleven table bytes4122..412C can be selected by the8-bit stage counter,
+and both replaced native parameter pointers alias42CD. Two-pass source builds
+balance412D before5FB0, retaining sum1B rather than editing the title check.
+Run tools/test_title_logo.py: actual cold boot, all196 logo glyph/color cells,
+successful checksum/draw entries, no failure entry, canonical video comparison
+and rendered screenshot. Also keep the structural mutation rejection test.
+
+## Combined GYRUSS NOVA logo
+
+The user explicitly requested one logo with a stylized NOVA underneath GYRUSS.
+Author the224x56 two-bit pen matrix in title-logo.json and compile it through
+tools/title_logo.py into the existing3398..345B map and reserved bank1 title
+codes. Keep196 cells, native28x7 copy/clear counts, positions and color25.
+Do not expand the title loop or put its graphics in warning codes. The current
+combined design uses135 custom tiles out of143 assignable reserved codes.
+Restore unused title glyphs from canonical graphics assembly, never ROM inputs.
+
+Preserve bank1 code2F as the all-zero tile and preserve83's original art.
+83 is not blank artwork in bank1: native clearing makes it black through
+color20. Do not assume bank0's blank83 means its bank1 image is blank.
+All sprite/PROM/sound/Konami chips and unrelated character bytes remain exact.
+tools/test_formation_assets.py now audits the explicit135-title/56-warning
+allocations together. The title observer compares every196 glyph/color cell,
+requires native checksum/draw success and rejects video changes outside the
+redesigned title and Cownami. Inspect the latest source-bound screenshot;
+MAME increments screenshot filenames when a runtime folder is reused.

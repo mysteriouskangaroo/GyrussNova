@@ -1,7 +1,8 @@
 # Random formation entrances and warnings
 
-Regular and chance groups choose one of four discrete rotations and either
-angular direction. The source catalog defines the choices for all48 formation
+Regular and chance groups choose one of four discrete rotations. Direction
+is random except at2 warps to go, where the primary outgoing sweep is
+counterclockwise. The source catalog defines the choices for all48 formation
 types. A whole group shares its transform: paired streams, spacing, launch
 order, radial routes, counts and normal/X/Y wave reflections remain intact.
 Secondary3623 entries keep native geometry and do not get random warnings.
@@ -15,7 +16,9 @@ frames after the marked crossing, including the first turn. They do not promise
 the direction of every later loop. Paired entrances have separate arrows;
 coincident/adjacent sources stagger into two rows of the same compact badge.
 
-Outer markers overlap the first visible footprint after the off-screen turn.
+Outer markers now overlap the inward crossing of the ship's111px orbit.
+The forecast follows the actual route to parameter40..44 before choosing the
+marker angle; the screen-edge origin is no longer the displayed point.
 Inner markers overlap the outward24px crossing, farther out than the8px spawn.
 Enemies pass through the indicated source. Native outer actors briefly start
 with radiusFF at the center before wrapping outside; that setup placeholder
@@ -25,8 +28,15 @@ and independently wrapping sprite halves determine the actual footprint.
 Each stream normally occupies two8px background cells. Priority bit4 stays
 clear, so gameplay sprites render above cues. Capture all original cells before
 any drawing; restore only cells still containing the cue's code and21/2F color.
-A later native background write wins. Death and mode/state cancellation remove
+A changed native glyph wins. On cancellation, a later color-only write is
+kept while any remaining warning glyph is removed. Death and mode/state cancellation remove
 owned cues without restoring stale background over new content.
+
+Both cells must fit the visible224x256 screen, not just mapped video RAM.
+The pre-centering horizontal clamp is200px; after the emanation's8px shift,
+its right-hand arrow ends at223. The most extreme right-edge marker moves
+one tile inward and still intersects the real crossing sprite. No arithmetic
+or rendering work is added. See [visibility/title fix](WARNING_VISIBILITY_AND_TITLE.md).
 
 ## Earlier previews, unchanged releases
 
@@ -100,7 +110,8 @@ outside the NMI. It follows each outer path until radius<45 and native visible
 projection, or each inner path until parameter<=168 (radius24..25px), projecting
 the latter gate at24px. The bound is64 movement frames. Only the scratch actor
 is initialized with zero fractions. A private alternating phase models chance
-reference motion; native0BBC still reads9400 and0BC8 retains route-clock rules.
+reference motion; native0BBC still reads9400 and0BC4 retains route-clock rules
+after the loop-tuning helper compaction (previously0BC8).
 
 Per-formation profiles were fitted by tools/analyze_formation_paths.py
 --calibrate. Signed8-unit offsets describe actual16-frame outgoing displacement.
@@ -186,3 +197,26 @@ initialized positive by0E0A/0E71/2ED1; its zeroing writes35E6/3615/361F occur
 after960D reaches4. Secondary3625 sets it positive with960D still4. The shared
 mode/player/state check excludes transitions. Thus the former additional9601
 read was redundant for preview allocation; native gameplay readers are intact.
+
+## Direction by wave
+
+See [Formation direction](FORMATION_DIRECTION.md):2-warps queues now choose
+the primary counterclockwise outgoing sweep, while1-warp queues randomize
+both entrance and direction. Three-warps and chance direction stay random.
+Paired streams retain their relative choreography and individual arrows.
+
+
+## Current outer orbit and reset implementation
+
+See [Orbit warnings and death cleanup](WARNING_ORBIT_AND_CLEANUP.md). Both
+marker types now center the emanation inside its own predicted crossing sprite.
+The native ship orbit supplies the outer radius; the old first-visible edge
+rule and its45-byte radius-table copy are retired. Four source-proved entrance
+bins still apply, with the Earth regular21/23 pair now using0/64/128/192.
+Outer arrows were recalibrated at that later crossing. The initial formation
+direction reference is retained separately, so this UI adjustment preserves
+the existing2-warps direction rule and all enemy paths.
+
+Runtime reset56E7 erases before raw048F clears ownership. NMI56DE drains the
+sound FIFO once; direct resets do not. Cold0471 intentionally uses raw048F
+without reading warning records before301B initializes their RAM.

@@ -136,6 +136,11 @@ NATIVE_STARTUP:
     DB $5A,$50,$80,$2D,$60,$05,$40,$05,$20,$05,$DA,$1A,$00,$22,$DA,$15 ; $0549
     DB $D0,$0D,$FF,$CD,$07,$02,$C0,$3A,$43,$39,$32,$2C,$94,$3A,$AD,$09 ; $0559
     DB $32,$2B,$94,$32,$FF,$A7,$06,$80,$21,$78,$37,$97,$AE,$23,$10,$FC ; $0569
+;057F independently guards title drawing: sum256 bytes40A0..419F=1B,
+;then fixed ADD E5 / JP NZ4876. Passing reaches058F and copies the196
+;bank1 glyphs3398..345B to8444+column*32+row, color25. This guard covers
+;the gameplay parameter loader at4171, so unrelated loader edits can hide
+;the logo despite preserving all artwork and the0500..06FF XOR check.
     DB $C6,$10,$C2,$45,$18,$C9,$21,$A0,$40,$06,$00,$3E,$00,$86,$23,$10 ; $0579
     DB $FC,$C6,$E5,$C2,$76,$48,$11,$98,$33,$21,$44,$84,$0E,$1C,$06,$07 ; $0589
     DB $1A,$77,$CB,$94,$36,$25,$CB,$D4,$2C,$13,$10,$F4,$D5,$11,$19,$00 ; $0599
