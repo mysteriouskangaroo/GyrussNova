@@ -390,7 +390,16 @@ routes, real actor fractions and global chance movement clock unchanged.
 
 Warnings must appear EARLIER without delaying enemies. NMI1136 queues ONE next
 group during the current group's entry or the native stage caption; foreground
-53A1 forecasts it, then NMI publishes. Native3530's all-free/kill condition still
+53A1 forecasts it. Keep a ready cue hidden until the forward appearance clock
+expires:26CC->0461 restarts9B2C at180 frames for regular formations,90 for
+chance, on each native appearance. Thus the countdown runs from the final
+appearance; do not predict backwards from a speculative release. Captions
+publish directly.2A84->55FE sets the counter to1 on the last-enemy bonus,
+so a ready cue appears at that NMI tail without waiting out the old timer.
+Also publish when913E<=2: a partial clear or fast natural departure can finish
+before the fixed clock without taking the last-enemy bonus path. Keep this
+fallback; missing it left a naturally released group with no visible cue.
+Native3530's all-free/kill condition still
 releases the batch.0320 reuses the queued transform and clears9B02 at allocation;
 26BE reads native player9000 with no forecast gate.048C->0BEA returns native
 regular waits and native+floor(native/4) chance spacing, with ZERO warning lead
@@ -422,7 +431,9 @@ Keep the same mapped48 bytes9B00-9B2F, pools and physical chip sizes:
 00/01 random rotation/reversal;02 queued flag;03 owned-cell count;04/05 packed
 profile/layout/storage/bin bias;06/07 composed transform;08-0B forecast state;
 0C-0F source pointer/pending/bound;10-23 four saved cells;24-2E scratch actor;
-2F own next-group count. Preparing a cue must not alter91FE,960D on return,
+2F own next-group count.9B2C (scratch actor+08, unused by forecast26EF/4EDB)
+is the forward display counter; do not overwrite it during prediction. Reversal
+uses random bit0, independently of bin bits6/7. Preparing a cue must not alter91FE,960D on return,
 913E,9601,9605, live actors, sound FIFO or player saves. Cold301B clears9800-9FFF;
 0471->048F initializes ownership/pending. No new state outside this allocation.
 Copy the second stream record at ceil(actor_count/2), including8-actor pairs.
@@ -476,3 +487,10 @@ Bonus sound observers distinguish enqueue time from FIFO delivery.5C22 drains
 one command per NMI. Capture9543/count and its exact prefix at0C2A: a proved
 active-play shot can drain before the result jingle. Reject new result gun/tally
 enqueue and any gun after jingle start. Keep sound ROMs/game sound unchanged.
+
+Warning-timing regressions must check a ready-but-hidden cue, exact forward
+clock expiry, appearance resets for regular/chance, same-update last-enemy
+bonus publication, and cancellation before publication on death/mode changes.
+A fixed post-appearance countdown is an approximation to a1.5s release lead;
+native settling, kills and special route holds vary. Never add a launch delay
+to make the displayed duration exact.

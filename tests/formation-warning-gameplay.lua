@@ -30,7 +30,18 @@ local function transformed(a,r,e)
  return(a+e.rotation+e.side*128)%256,r
 end
 local function stack()min_sp=math.min(min_sp,cpu.state["SP"].value)end
+local clock_starts,clear_overrides,clear_expected=0,0,nil
 local queue_previews,release_sounds=0,0;local min_lead,max_lead=nil,0
+readtap(0x46d,"warning-forward-clock-start",function()
+ local expected=rb(0x91ae)==0 and 180 or 90
+ if rb(0x9b2c)~=expected then fail("appearance did not restart forward clock")end
+ clock_starts=clock_starts+1
+end)
+readtap(0x55fe,"warning-last-enemy-clock-override",function()
+ if episode and #episode.cells==0 and rb(0x9b0e)==3 and rb(0x9000)==255 then
+  clear_expected=episode;clear_overrides=clear_overrides+1
+ end
+end)
 readtap(config.prepare_done_address,"warning-queued-preview",function()
  if rb(0x9669)==0 or rb(0x942b)~=3 then return end
  local stage,batch=rb(0x960b),rb(0x960d)-1
@@ -49,6 +60,7 @@ readtap(0x3581,"warning-native-group-release",function()
  if rb(0x9669)==0 or rb(0x9478)~=0 or cpu.state["IX"].value~=0x9010 then return end
  local stage,batch=rb(0x960b),rb(0x960d)-1
  if not episode or episode.stage~=stage or episode.batch~=batch then fail("released group had no queued entrance");return end
+ if #episode.cells==0 then fail("native release had no visible warning")end
  recent=episode;recent.release_frame=frames
  local lead=frames-recent.frame;min_lead=math.min(min_lead or lead,lead);max_lead=math.max(max_lead,lead)
  if rb(0x9b02)~=0 then fail("release kept warning hold flag")end
@@ -185,10 +197,19 @@ readtap(0x2bb3,"warning-live-outgoing-direction",function()
  end
 end)
 readtap(0x5c22,"warning-after-nmi-update",function()
+ if clear_expected then
+  if clear_expected~=episode or #episode.cells==0 or episode.frame~=frames then fail("last-enemy bonus did not publish the ready cue immediately")end
+  clear_expected=nil
+ end
  if not episode then return end
  stack()
  local count=rb(0x9b03)
- if #episode.cells==0 then return end
+ if #episode.cells==0 then
+  if rb(0x9b0e)==0 and rb(0x9b02)==0 and not episode.release_frame then
+   cancelled=cancelled+1;episode.cancelled=true;episode=nil
+  end
+  return
+ end
  if count~=0 then
   for _,cell in ipairs(episode.cells)do
    if rb(cell.address)==cell.code then
@@ -254,7 +275,7 @@ local function report()
  local f=assert(io.open("warning-observer.json","w"))
  f:write(string.format('{"passed":%s,"frames":%d,"groups":%d,"actors":%d,"expired":%d,"cancelled":%d,"restored_cells":%d,"arrivals":%d,"rotation_values":%d,"direction_values":%d,"catalog_types":%d,"palette_values":%d,"snapshots":%d,"min_observed_sp":%d,"unowned_ram_accesses":%d,"resets":%d,"nested_nmi":%d,"max_nmi_us":%.3f,"stage_walk_completed":%s,"errors":[',tostring(valid),frames,groups,actors,expired,cancelled,restored,arrivals,count(angles),count(directions),count(types),count(palettes),snapshot_count,min_sp,native_ram_accesses,resets,nested,max_nmi*1000000,tostring(walk and wanted>24)))
  for i,e in ipairs(errors)do if i>1 then f:write(',')end;f:write(string.format('%q',e))end
- f:write(string.format('],"queue_previews":%d,"release_sounds":%d,"min_warning_lead_frames":%d,"max_warning_lead_frames":%d,"origin_checks":%d,"origin_catalog_types":%d,"max_origin_dx":%.3f,"max_origin_dy":%.3f,"direction_checks":%d,"direction_catalog_types":%d,"opening_direction_stages":%d,"max_direction_error_degrees":%.3f,"slowest_context":[',queue_previews,release_sounds,min_lead or 0,max_lead,origin_checks,count(origin_types),max_origin_dx,max_origin_dy,direction_checks,count(direction_types),count(opening_directions),max_direction_error)..table.concat(slowest,',')..']}');f:close()
+ f:write(string.format(' ],"forward_clock_starts":%d,"clear_clock_overrides":%d,"queue_previews":%d,"release_sounds":%d,"min_warning_lead_frames":%d,"max_warning_lead_frames":%d,"origin_checks":%d,"origin_catalog_types":%d,"max_origin_dx":%.3f,"max_origin_dy":%.3f,"direction_checks":%d,"direction_catalog_types":%d,"opening_direction_stages":%d,"max_direction_error_degrees":%.3f,"slowest_context":[',clock_starts,clear_overrides,queue_previews,release_sounds,min_lead or 0,max_lead,origin_checks,count(origin_types),max_origin_dx,max_origin_dy,direction_checks,count(direction_types),count(opening_directions),max_direction_error)..table.concat(slowest,',')..']}');f:close()
 end
 emu.register_frame_done(function()
  assert(taps);frames=frames+1
@@ -273,8 +294,8 @@ emu.register_frame_done(function()
   if frames==600 then sys["Coin 1"]:set_value(1)elseif frames==606 then sys["Coin 1"]:set_value(0)
   elseif frames==640 then sys["1 Player Start"]:set_value(1)elseif frames==646 then sys["1 Player Start"]:set_value(0)end
   p["P1 Left"]:set_value(frames%160<80 and 1 or 0);p["P1 Right"]:set_value(frames%160>=80 and 1 or 0)
-  -- Observe inner leaders at their later gate before firing at them.
-  local waiting_inner=not full_fire and recent and recent.formation.inner and not recent.cancelled and(not recent.entered[1]or recent.formation.paired and not recent.entered[2])
+  -- Gate tour withholds player fire until both leaders cross; full-fire tour is separate.
+  local waiting_inner=not full_fire and(episode~=nil and episode~=recent or recent and not recent.cancelled and(not recent.entered[1]or recent.formation.paired and not recent.entered[2]))
   p["P1 Button 1"]:set_value(not waiting_inner and frames%6<3 and 1 or 0)
   local stage=rb(0x960b)
   local entered=recent and(recent.cancelled or recent.entered[1]and(not recent.formation.paired or recent.entered[2])and recent.last_entry_frame and frames-recent.last_entry_frame>=20)

@@ -9,12 +9,16 @@ ENTRY_PROJECT_COLUMN:
     SUB B
     AND $F8
     LD L,A
-    LD H,0
+    LD H,$21
     ADD HL,HL
     ADD HL,HL
-    LD DE,$8400
-    ADD HL,DE
     JP ENTRY_PROJECT_ROW
 
+    ASSERT $ == $559E
+ENTRY_CLOCK_TICK:
+    LD HL,$9B2C
+    DEC (HL)
+    RET NZ
+    JP $03B8
     ASSERT $ <= $55A6
     DEFS $55A6-$,$00

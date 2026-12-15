@@ -21,9 +21,9 @@ ENTRY_TRY_QUEUE:
     LD HL,$9B0E
     OR (HL)
     RET NZ
-    CALL ENTRY_VALID_STATE
+    CALL ENTRY_WARNING_VALID
     RET NC
-    JP $565A
+    JP $026F
     DEFS $0060-$,$FF
     DB $FF,$FF,$FF,$FF,$FF,$FF ; Preserve native05C9 XOR input0060-0065.
 
@@ -113,13 +113,7 @@ ENTRY_WARNING_TICK:
     AND A
     JP Z,ENTRY_WARNING_DONE
     LD B,A
-    LD A,($942B)
-    CP 3
-    JR NZ,ENTRY_WARNING_CANCEL
-    LD A,($9000)
-    INC A
-    JR NZ,ENTRY_WARNING_CANCEL
-    CALL ENTRY_VALID_STATE
+    CALL ENTRY_WARNING_VALID
     JR NC,ENTRY_WARNING_CANCEL
 ENTRY_WARNING_LIVE:
     LD A,($9B02) ; Queued cues persist until native release, never delay it.
@@ -171,6 +165,15 @@ ENTRY_WARNING_NEXT:
 ENTRY_WARNING_DONE:
     LD HL,$9543
     JP $5C22
+; Shared eligibility also cancels an unpublished cue on death/mode changes.
+ENTRY_WARNING_VALID:
+    LD A,($942B)
+    XOR 3 ; Unlike CP, rejected modes always return carry clear.
+    RET NZ
+    LD A,($9000)
+    INC A
+    RET NZ
+    JP ENTRY_VALID_STATE
     DEFS $02F4-$,$00
 ; Compose wave reflection, cocktail side and random group orientation once.
 ENTRY_PRECOMPUTE_TRANSFORM:
@@ -216,9 +219,8 @@ ENTRY_PREPARE_BATCH:
     LD ($9B00),A
     LD C,A ; Random selector survives the metadata lookups; no actor fractions change.
     LD E,A
-    LD A,R
-    XOR E
-    RRCA
+    LD A,E
+    RRCA ; Random bit0 selects reversal; bin selection uses bits6/7.
     AND $80
     LD ($9B01),A
     LD A,($960B)
@@ -248,7 +250,8 @@ ENTRY_CATALOG_INDEX:
     LD ($9B05),A
     LD A,D
     CALL $5318 ; Select a proven discrete entrance before composing wave/side/storage.
-    CALL $02F4
+    LD A,$FF
+    LD ($9B2C),A ; Hold until actual appearances restart the forward clock.
     CALL ENTRY_COMPOSE_ALIAS
     POP HL
     INC HL
@@ -384,19 +387,25 @@ ENTRY_COPY_SHOTS:
     JP $04AB
     DEFS $0454-$,$00
 ENTRY_ROTATE_ANGLE:
-    LD A,($91AE)
-    AND 1
-    LD C,A ; Cached delay kind:0 regular,1 chance; secondary skips this entry.
     LD A,($9B07)
     AND A
-    LD A,(HL)
-    JR Z,ENTRY_ANGLE_FORWARD
-    NEG
-ENTRY_ANGLE_FORWARD:
-    LD B,A
     LD A,($9B06)
-    ADD A,B
+    JR Z,ENTRY_ANGLE_FORWARD
+    SUB (HL)
     RET
+ENTRY_ANGLE_FORWARD:
+    ADD A,(HL)
+    RET
+; Every native appearance restarts this forward clock. No launch is held.
+ENTRY_APPEARANCE_CLOCK:
+    LD A,($91AE)
+    AND A
+    LD A,180 ; Regular: three seconds after the final scheduled appearance.
+    JR Z,ENTRY_APPEARANCE_CLOCK_SET
+    RRCA ; Chance: ninety frames, accounting for the faster exits.
+ENTRY_APPEARANCE_CLOCK_SET:
+    LD ($9B2C),A
+    JP $26EF ; Original state-0 route initialization, same frame.
     DEFS $0471-$,$00
 ENTRY_WARNING_COLD:
     JP $048F

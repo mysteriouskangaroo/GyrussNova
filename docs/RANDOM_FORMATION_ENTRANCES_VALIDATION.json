@@ -1,41 +1,29 @@
 {
   "passed": true,
-  "created_utc": "2026-12-14T22:34:06.938198+00:00",
-  "source_sha256": "1905aaaa452eeaebdd1e48657762a16a7686fc71c50837cb67387f2628f22fa0",
-  "tools_sha256": "64cefc6c5518554a484eb037ecc083e9f5ba82547de54e17a26666d8d650206e",
-  "tested_source_sha256": "59494f475a8ba0d7e85792d0335cd7adc191748d752d8910d2a68be5fad7dc73",
-  "tested_tools_sha256": "31023c7993bcf482579c5c661b6dcd57ded27fcefc7bd4ff9f8f2570b5ce40b0",
-  "tested_archive_sha256": "bd5454a321039dac4864097178398f0d5b6350dcb40fa362cc54631af36e6055",
-  "installed_archive_sha256": "c1b3ee8459beb4b8274bb472a326bfaf397d8f7ba2864aa06987d8b366567590",
-  "installed_archive": "C:\\games\\mame\\MAME 0.158 ROMs\\gyruss.7z",
-  "backup": "C:\\code\\GyrussNova\\build\\deployment-backup\\gyruss.pre-build.7z",
-  "package_equivalence": {
-    "passed": true,
-    "all_12_built_chips_identical": true,
-    "all_25_archive_members_identical": true,
-    "installed_smoke_passed": true,
-    "changes_after_extended_tests": {
-      "src/gyruss-nova/asm/chips/gyrussk_1.asm": "One corrected allocation comment; identical assembled bytes.",
-      "tools/analyze_formation_paths.py": "Viewer label now explains its demonstration preroll; route/model/replay code unchanged."
-    }
-  },
+  "created_utc": "2026-12-14T23:42:25.972961+00:00",
+  "source_sha256": "4c5e5d16eaebf1637304436c3c844a68eb3745e0f2d4a2e3c0eae928a965a2af",
+  "tools_sha256": "ebdf0f436d205fabaa74a0b9bc63192d212ea46e00ddb98ef2b40447a856f0be",
+  "tested_archive_sha256": "3e536c5f7af842f99b292e9b39aedfb841877560acc1fc5d4a33f0e1d90ec23d",
   "behavior": {
-    "queued_groups": 1,
-    "added_release_or_launch_wait_frames": 0,
-    "discrete_bins_per_formation": 4,
-    "native_actor_fractions_preserved": true,
-    "native_global_chance_clock_preserved": true,
-    "appearance_sound": "Native5CA6 on actual allocation frame; never during preview.",
-    "warning_end": "Native allocation or death/state/mode cancellation; no fixed minimum hold.",
-    "observed_preview_frames": [
-      110,
-      383
-    ]
+    "method": "Forward countdown restarted by every native26CC appearance; runs from the final appearance. Native arrivals are never delayed.",
+    "counter_address": "9B2C (existing virtual actor+08)",
+    "regular_post_appearance_frames": 180,
+    "chance_post_appearance_frames": 90,
+    "last_enemy_bonus": "Native2A84 calls55FE: counter=1, then original5D86; ready cue publishes at the same NMI tail.",
+    "fast_departure_fallback": "913E<=2 publishes even without an all-enemies bonus.",
+    "caption": "Publish directly; no countdown.",
+    "nominal_release_lead_frames": 90,
+    "exact_release_lead_guaranteed": false,
+    "warning_lifetime": "Publication until native release or death/mode/state cancellation."
+  },
+  "source_unit_tests": {
+    "passed": true,
+    "tests": 36
   },
   "hardware": {
     "state_range": [
-      39680,
-      39728
+      "9B00",
+      "9B2F"
     ],
     "state_bytes": 48,
     "extra_actors": 0,
@@ -43,92 +31,65 @@
     "main_chip_bytes": 8192,
     "native_output_copy_bytes": 312,
     "additional_copy_t_states": 529,
-    "measured_max_nmi_us": 16305.99,
+    "measured_max_nmi_us": 16243.49,
     "nmi_deadline_us": 16500.0165000165
   },
-  "native_integrity": {
-    "sum1550_164F_expected": "95",
-    "sum1556_15D5": "6C",
-    "xor2DED_2EEC": "D9",
-    "xor_expected_add4067": "27",
-    "algorithms_and_failure_paths_preserved": true,
-    "borrowed154C": "1F",
-    "borrowed154F": "29"
-  },
-  "source_unit_tests": 36,
-  "exhaustive_bins": {
-    "bins_per_formation": 4,
-    "accepted_phase_cases": 62914560,
-    "max_arrow_error_degrees": 18.434948822922024,
-    "centering_modes": 2,
-    "fraction_values_per_axis": 256,
+  "ordinary_warning_observer": {
     "passed": true,
-    "chance_frame_phases": 2,
-    "reference_source_sha256": "8f4db121a343a35acd6888a1e73c2f8a6bf24e534ce8a310e9ab8716fac0b06d",
-    "catalog_sha256": "55ced0ffd1e305a79f50f162f6fb7e557cf03e44cbc76c8dfc1424705f2500be",
-    "fixture_sha256": "65c57d226e3f84afa8d7076caa2e42876e0b0fb041f536151920c2b6cca67272",
-    "validator_sha256": "d3360ad2e498a002bb6cf67e0a412df4c1c8b8e202ed2214b84a0312af38d62d",
-    "limits": "Independent source-built native vector/projection model. Every65536 retained fractional combination, both native chance clock phases, both route signs, four bins and both sprite centering modes; emitted cue overlaps the actual first gate footprint and arrow error <=30 degrees. Native execution and live timing are tested separately."
-  },
-  "native_origin_and_arrows": {
-    "passed": true,
-    "source_sha256": "59494f475a8ba0d7e85792d0335cd7adc191748d752d8910d2a68be5fad7dc73",
-    "archive_sha256": "bd5454a321039dac4864097178398f0d5b6350dcb40fa362cc54631af36e6055",
-    "script_sha256": "58d0f3514354f0c400146af9f8fbd19450ac45d3bb13855ab739881987d7a511",
-    "fixture_sha256": "2154f026f57250d71c914fc16e2aa09c6aac4b03acb2c2aa1b68a48ee45f6e62",
-    "cases": 15360,
-    "max_outer_radius_index": 35,
-    "max_approach_frames": 23,
-    "max_outgoing_arrow_error_degrees": 25.126405638290734,
-    "arrow_styles": [
+    "frames": 15000,
+    "groups": 20,
+    "actors": 184,
+    "expired": 20,
+    "cancelled": 0,
+    "restored_cells": 68,
+    "arrivals": 184,
+    "rotation_values": 9,
+    "direction_values": 2,
+    "catalog_types": 12,
+    "palette_values": 2,
+    "snapshots": 3,
+    "min_observed_sp": 40928,
+    "unowned_ram_accesses": 0,
+    "resets": 0,
+    "nested_nmi": 0,
+    "max_nmi_us": 16243.49,
+    "stage_walk_completed": false,
+    "errors": [],
+    "forward_clock_starts": 184,
+    "clear_clock_overrides": 0,
+    "queue_previews": 20,
+    "release_sounds": 20,
+    "min_warning_lead_frames": 27,
+    "max_warning_lead_frames": 165,
+    "origin_checks": 34,
+    "origin_catalog_types": 12,
+    "max_origin_dx": 0.0,
+    "max_origin_dy": 0.0,
+    "direction_checks": 32,
+    "direction_catalog_types": 12,
+    "opening_direction_stages": 3,
+    "max_direction_error_degrees": 13.303,
+    "slowest_context": [
+      641,
+      22,
       0,
-      1
-    ],
-    "bearings": 16,
-    "limits": "Independent native fixed-point/renderer replay vs physical Z80 origin and per-formation arrow for all streams,64 fine angles,both route signs and chance frame costs. Head compared to actual16-frame Cartesian displacement (30 degree bound). Complete native path replay and live rendered arrivals/NMI checks remain separate."
-  },
-  "queued_initializer_fixtures": {
-    "passed": true,
-    "checks": 2254,
-    "rotation_values": 29,
-    "reversal_values": 2,
-    "errors": []
-  },
-  "native_path_replay": {
-    "passed": true,
-    "source_sha256": "59494f475a8ba0d7e85792d0335cd7adc191748d752d8910d2a68be5fad7dc73",
-    "archive_sha256": "bd5454a321039dac4864097178398f0d5b6350dcb40fa362cc54631af36e6055",
-    "script_sha256": "4fcc5ae25f3fe6d6ee7f1f4bb512a880ced0cd12a4c6d0b184731384ae92e818",
-    "fixture_sha256": "e2fbd4bc181cd2590467ca21f473305f69468e2ee305576b5b0d3087f8ed37ff",
-    "full_actor_paths": 528,
-    "catalog_types": 48,
-    "opening_wave_phases": [
       0,
-      1,
-      2
-    ],
-    "native_movement_updates": 80464,
-    "limits": "Declared native26CF route calls, every movement frame through route termination. Chance parity follows actual scaled per-actor waits. Whole-path agreement with independent fixed-point model; real-input live validation remains separate."
-  },
-  "rotation_and_reversal_routes": {
-    "passed": true,
-    "source_sha256": "59494f475a8ba0d7e85792d0335cd7adc191748d752d8910d2a68be5fad7dc73",
-    "archive_sha256": "bd5454a321039dac4864097178398f0d5b6350dcb40fa362cc54631af36e6055",
-    "script_sha256": "4fcc5ae25f3fe6d6ee7f1f4bb512a880ced0cd12a4c6d0b184731384ae92e818",
-    "fixture_sha256": "dbbb640e36401785e9ae14bdda24b42e229b7c6a0b13f3bd3e6a0780a1bc68aa",
-    "complete_paths": 816,
-    "matched_samples": 10720,
-    "limits": "Full physical-Z80 route interpreter/vector traces for all48 regular/chance batch leaders, eight fine/coarse rotations and both angular directions; identical radial travel, route clocks and state transitions. Fixtures are declared, not a substitute for real-input gameplay or physical-board timing."
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
   },
   "live_gate_tour": {
     "passed": true,
-    "frames": 33763,
+    "frames": 34050,
     "groups": 96,
     "actors": 888,
     "expired": 96,
     "cancelled": 24,
-    "restored_cells": 329,
-    "arrivals": 823,
+    "restored_cells": 271,
+    "arrivals": 819,
     "rotation_values": 27,
     "direction_values": 2,
     "catalog_types": 48,
@@ -138,43 +99,45 @@
     "unowned_ram_accesses": 0,
     "resets": 0,
     "nested_nmi": 0,
-    "max_nmi_us": 16305.99,
+    "max_nmi_us": 16243.49,
     "stage_walk_completed": true,
     "errors": [],
+    "forward_clock_starts": 826,
+    "clear_clock_overrides": 0,
     "queue_previews": 120,
     "release_sounds": 96,
-    "min_warning_lead_frames": 111,
-    "max_warning_lead_frames": 360,
+    "min_warning_lead_frames": 21,
+    "max_warning_lead_frames": 198,
     "origin_checks": 139,
     "origin_catalog_types": 48,
     "max_origin_dx": 0.0,
     "max_origin_dy": 0.0,
-    "direction_checks": 135,
+    "direction_checks": 137,
     "direction_catalog_types": 48,
     "opening_direction_stages": 3,
-    "max_direction_error_degrees": 17.152,
+    "max_direction_error_degrees": 16.699,
     "slowest_context": [
-      31722,
+      641,
       22,
-      7,
-      4,
-      90,
-      2,
-      90,
-      2,
-      4
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
     ]
   },
   "live_full_fire_tour": {
     "passed": true,
-    "frames": 34666,
+    "frames": 33713,
     "groups": 96,
     "actors": 888,
     "expired": 96,
-    "cancelled": 27,
-    "restored_cells": 332,
-    "arrivals": 818,
-    "rotation_values": 26,
+    "cancelled": 23,
+    "restored_cells": 276,
+    "arrivals": 828,
+    "rotation_values": 24,
     "direction_values": 2,
     "catalog_types": 48,
     "palette_values": 2,
@@ -183,18 +146,20 @@
     "unowned_ram_accesses": 0,
     "resets": 0,
     "nested_nmi": 0,
-    "max_nmi_us": 16244.466,
+    "max_nmi_us": 16243.49,
     "stage_walk_completed": true,
     "errors": [],
-    "queue_previews": 123,
+    "forward_clock_starts": 828,
+    "clear_clock_overrides": 0,
+    "queue_previews": 119,
     "release_sounds": 96,
-    "min_warning_lead_frames": 110,
-    "max_warning_lead_frames": 383,
+    "min_warning_lead_frames": 18,
+    "max_warning_lead_frames": 198,
     "origin_checks": 140,
     "origin_catalog_types": 48,
     "max_origin_dx": 0.0,
     "max_origin_dy": 0.0,
-    "direction_checks": 136,
+    "direction_checks": 129,
     "direction_catalog_types": 48,
     "opening_direction_stages": 3,
     "max_direction_error_degrees": 18.004,
@@ -210,151 +175,112 @@
       0
     ]
   },
-  "ordinary_warning_observer": {
-    "passed": true,
-    "frames": 15000,
-    "groups": 20,
-    "actors": 184,
-    "expired": 20,
-    "cancelled": 0,
-    "restored_cells": 68,
-    "arrivals": 184,
-    "rotation_values": 10,
-    "direction_values": 2,
-    "catalog_types": 12,
-    "palette_values": 2,
-    "snapshots": 3,
-    "min_observed_sp": 40926,
-    "unowned_ram_accesses": 0,
-    "resets": 0,
-    "nested_nmi": 0,
-    "max_nmi_us": 16244.466,
-    "stage_walk_completed": false,
-    "errors": [],
-    "queue_previews": 20,
-    "release_sounds": 20,
-    "min_warning_lead_frames": 111,
-    "max_warning_lead_frames": 311,
-    "origin_checks": 34,
-    "origin_catalog_types": 12,
-    "max_origin_dx": 0.0,
-    "max_origin_dy": 0.0,
-    "direction_checks": 30,
-    "direction_catalog_types": 12,
-    "opening_direction_stages": 3,
-    "max_direction_error_degrees": 13.635,
-    "slowest_context": [
-      641,
-      22,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0
-    ]
+  "exhaustive_bins": {
+    "accepted_phase_cases": 62914560,
+    "max_arrow_error_degrees": 18.434948822922024,
+    "passed": true
   },
   "report_files": {
     "entry-bin-proof": {
-      "path": "src\\gyruss-nova\\build\\queued-warning-validation-candidate\\entry-bin-proof.json",
-      "sha256": "3c254126518ecc34fca85e3cf8f456a506ce9b00179c81609c410c6e1a81dff1"
+      "path": "src\\gyruss-nova\\build\\timed-warning-validation-candidate\\4c5e5d16\\entry-bin-proof.json",
+      "sha256": "c3a2a32c297afd8f136fcb9dc0c78b2dc2080d60980fce2c5ae236eb470d1720"
     },
     "entry-warning-origins": {
-      "path": "src\\gyruss-nova\\build\\queued-warning-validation-candidate\\entry-warning-origins.json",
-      "sha256": "431b4df86129d58f51a58ae79fa30f68e4d3ae34518d89fc21a7dabb7fa2363f"
+      "path": "src\\gyruss-nova\\build\\timed-warning-validation-candidate\\4c5e5d16\\entry-warning-origins.json",
+      "sha256": "bf3d4a8b9437010989d3c223afbd72f4a3b2c86ca5e963d25f7086c7a57bacad"
     },
     "random-formations-test": {
-      "path": "src\\gyruss-nova\\build\\queued-warning-validation-candidate\\random-formations-test.json",
-      "sha256": "75f2fc2aacd531a27e8b938103753af56aaff43c7ef23c56e5804c10b4bf1409"
+      "path": "src\\gyruss-nova\\build\\timed-warning-validation-candidate\\4c5e5d16\\random-formations-test.json",
+      "sha256": "514f26c1ccb8b47a5e04d02b73c7c65d4065b3aab4bc57233f8b12ace87fd70a"
     },
     "random-formation-routes": {
-      "path": "src\\gyruss-nova\\build\\queued-warning-validation-candidate\\random-formation-routes.json",
-      "sha256": "f8431e22aecf8f3a4dce54098f757ab5c8d20ba58d15bbf09a1143d716114ba7"
+      "path": "src\\gyruss-nova\\build\\timed-warning-validation-candidate\\4c5e5d16\\random-formation-routes.json",
+      "sha256": "cbc97dd882bddf1613901ad936bca40fd442e3018ec18aff84b6fc47963fe8e8"
     },
     "secondary-formation-aliases": {
-      "path": "src\\gyruss-nova\\build\\queued-warning-validation-candidate\\secondary-formation-aliases.json",
-      "sha256": "0c6b475b95228ad5043090f186a4c85d9a75b2826c0a8a4681c85b928abc6222"
+      "path": "src\\gyruss-nova\\build\\timed-warning-validation-candidate\\4c5e5d16\\secondary-formation-aliases.json",
+      "sha256": "ccc902eb587c8a129892e170943009d1c0794216759ea9f2700bed7967458512"
     },
     "formation-assets": {
-      "path": "src\\gyruss-nova\\build\\queued-warning-validation-candidate\\formation-assets.json",
-      "sha256": "5be9eaf4dd393757be0c2da1e20e2fb2ba44c981831287ceab8a790fae37d9f0"
+      "path": "src\\gyruss-nova\\build\\timed-warning-validation-candidate\\4c5e5d16\\formation-assets.json",
+      "sha256": "ba243ae865934b266df899e7f70f46d1d1f7aa48f4aa9359906a1a96d910f374"
     },
     "formation-path-review": {
-      "path": "src\\gyruss-nova\\build\\queued-warning-validation-candidate\\formation-path-review.json",
-      "sha256": "cffd804acd93e53d87b091ab76f8f356fd9bb0385586b985c8f0c13b259c1f1e"
+      "path": "src\\gyruss-nova\\build\\timed-warning-validation-candidate\\4c5e5d16\\formation-path-review.json",
+      "sha256": "be85ebc1df0beafb963d961fdb2a63bd52ae8f97a9752d750fe7ed55a724b264"
     },
     "formation-warning-gameplay": {
-      "path": "src\\gyruss-nova\\build\\queued-warning-validation-candidate\\formation-warning-gameplay.json",
-      "sha256": "ee90d2c3c6e0d5945b58f9d70e938b3e9fd524488cf3840fc9a5d9449e13fa99"
+      "path": "src\\gyruss-nova\\build\\timed-warning-validation-candidate\\4c5e5d16\\formation-warning-gameplay.json",
+      "sha256": "1b4e542fc7dfa57ff9f5c8b099e3eb0539d3fb8793282ea68237a48783b07535"
     },
     "formation-warning-stage-walk": {
-      "path": "src\\gyruss-nova\\build\\queued-warning-validation-candidate\\formation-warning-stage-walk.json",
-      "sha256": "1da756a723a6fce22e61d0c8d8ac45cf7e6ebb511a25a43cb9b828868cf6e41f"
+      "path": "src\\gyruss-nova\\build\\timed-warning-validation-candidate\\4c5e5d16\\formation-warning-stage-walk.json",
+      "sha256": "4a5c8db5b1087bbb5f396010a1e62bdccfd6157f544a27c926a5bc2597de61f7"
     },
     "formation-warning-full-fire-walk": {
-      "path": "src\\gyruss-nova\\build\\queued-warning-validation-candidate\\formation-warning-full-fire-walk.json",
-      "sha256": "fd7e18b7411fc0febcdd5e4d350f14b84b2d325ed00a1cce3cee675a94e1ab14"
+      "path": "src\\gyruss-nova\\build\\timed-warning-validation-candidate\\4c5e5d16\\formation-warning-full-fire-walk.json",
+      "sha256": "4e23c260d21d0216a832dc4b90b14ae36931d74bfe5561e8023d0cec4144a861"
     },
     "three-warp-formations": {
-      "path": "src\\gyruss-nova\\build\\queued-warning-validation-candidate\\three-warp-formations.json",
-      "sha256": "ee501f4eec21e3de088b260b5bc4fbc0f412d14592776e3307e8f5799ace33b2"
+      "path": "src\\gyruss-nova\\build\\timed-warning-validation-candidate\\4c5e5d16\\three-warp-formations.json",
+      "sha256": "c4c55d7d90e82700e914eab8a0d9e714eb0e5ef033fb6bdf17a9da64732c5539"
     },
     "chance-motion-score": {
-      "path": "src\\gyruss-nova\\build\\queued-warning-validation-candidate\\chance-motion-score.json",
-      "sha256": "ed402eebfe3d8ab9bd50a25994efa7ea521772a6948f98f3987171a8165b99f3"
+      "path": "src\\gyruss-nova\\build\\timed-warning-validation-candidate\\4c5e5d16\\chance-motion-score.json",
+      "sha256": "0a9906c1215e2b19453766ff0cd2307c127fa33792779c24dbe62ad5cf3fb385"
     },
     "combat-challenge-test": {
-      "path": "src\\gyruss-nova\\build\\queued-warning-validation-candidate\\combat-challenge-test.json",
-      "sha256": "b3bb04787fa2b41621249940597d55bac51f9e2a60a17c37f4643acced1560f8"
+      "path": "src\\gyruss-nova\\build\\timed-warning-validation-candidate\\4c5e5d16\\combat-challenge-test.json",
+      "sha256": "0cc38f2d7533ebf50041ddedb778e7ebd11e59b80daf6142597e34a96ed44abd"
     },
     "combat-challenge-gameplay": {
-      "path": "src\\gyruss-nova\\build\\queued-warning-validation-candidate\\combat-challenge-gameplay.json",
-      "sha256": "3291e425ef25bbdf756f310b9e12cbf15ea05ba4e2da7451e64f3790e02cb261"
+      "path": "src\\gyruss-nova\\build\\timed-warning-validation-candidate\\4c5e5d16\\combat-challenge-gameplay.json",
+      "sha256": "934496055d6bdf3bc18dd33556471cae6e4fb4a2b8666f6b8016db4220b1dee8"
     },
     "chance-audio-test": {
-      "path": "src\\gyruss-nova\\build\\queued-warning-validation-candidate\\chance-audio-test.json",
-      "sha256": "eab7d035bd38ebf8fc29ce7736e9ef2f779b05b0050f14c8dc73485d99d71e16"
+      "path": "src\\gyruss-nova\\build\\timed-warning-validation-candidate\\4c5e5d16\\chance-audio-test.json",
+      "sha256": "6b4ffea851e7a3810e1650e82a752eb750eeeb1fddb1cbddf8cde63338f46f6f"
     },
     "spinner-circles-test": {
-      "path": "src\\gyruss-nova\\build\\queued-warning-validation-candidate\\spinner-circles-test.json",
-      "sha256": "b2e60d4d48c935961874ee68104537a3f46efa8cf2b3f2b8ec4904dc0f01e47d"
+      "path": "src\\gyruss-nova\\build\\timed-warning-validation-candidate\\4c5e5d16\\spinner-circles-test.json",
+      "sha256": "4176253cbf95d653c4fce8387082fa1632e61db002ae2a8cc43718e2a4b97fa8"
     },
     "spinner-gameplay": {
-      "path": "src\\gyruss-nova\\build\\queued-warning-validation-candidate\\spinner-gameplay.json",
-      "sha256": "ecb3fd144548e7368e2080c976bed9117cdf64912fde72806154dc873ad65b11"
+      "path": "src\\gyruss-nova\\build\\timed-warning-validation-candidate\\4c5e5d16\\spinner-gameplay.json",
+      "sha256": "d4afee09954394d7a73ff1b8abfa692e5afd72bee95ce3dc1a7f833f26932ed0"
     },
     "guaranteed-spinners-test": {
-      "path": "src\\gyruss-nova\\build\\queued-warning-validation-candidate\\guaranteed-spinners-test.json",
-      "sha256": "e131543f877541cac67ecbe479a65c545f38d2aab9c8390417f43a0dade7e5bd"
+      "path": "src\\gyruss-nova\\build\\timed-warning-validation-candidate\\4c5e5d16\\guaranteed-spinners-test.json",
+      "sha256": "e803f9c6a3d31b2ae7309d3d902d5b87f77aef24887352ba27d85561816fb243"
     },
     "guaranteed-orb-gameplay": {
-      "path": "src\\gyruss-nova\\build\\queued-warning-validation-candidate\\guaranteed-orb-gameplay.json",
-      "sha256": "add2b47401dbd6daa0c961b9cc8c2e1f6f6012e38d6deb942d12c27d475986f1"
+      "path": "src\\gyruss-nova\\build\\timed-warning-validation-candidate\\4c5e5d16\\guaranteed-orb-gameplay.json",
+      "sha256": "1109433fc6633ad655e409c3f94d9249d444acca470dc29f921c3c00730f0eeb"
     },
     "orb-stage-death": {
-      "path": "src\\gyruss-nova\\build\\queued-warning-validation-candidate\\orb-stage-death.json",
-      "sha256": "84cb04631a940782340b49f9083f05537059cbd9e51a50fe0b31a44cf4736980"
+      "path": "src\\gyruss-nova\\build\\timed-warning-validation-candidate\\4c5e5d16\\orb-stage-death.json",
+      "sha256": "97f15b0b4bffb7779c3b956ff6b580aa325afdf51a1d2fc983c3a1a4119058bd"
     },
     "firepower-gameplay": {
-      "path": "src\\gyruss-nova\\build\\queued-warning-validation-candidate\\firepower-gameplay.json",
-      "sha256": "7e6939f8efc3db0c66a6aaddbb4aa82c6c37bd20c5a001accdfa5866126efc4d"
+      "path": "src\\gyruss-nova\\build\\timed-warning-validation-candidate\\4c5e5d16\\firepower-gameplay.json",
+      "sha256": "6cb4e52ba902ce3df65786ba1ad48958c187685f35bd5399a73ddd935b405c9d"
     }
   },
-  "proof_tools_sha256": {
-    "tools/test_entry_bins.py": "4dc99ab49e5653a5be41d338b82dbb8d79f8be1ec7a6cc34b489fb6c63f930e0",
-    "tools/Test-EntryBins.ps1": "3c6a8ae6e94eb6e6fef2dbbc86fd5c4b1ec04aff0cd3e7f90d5bcf2cf8ad73df",
-    "tools/entry_bin_validation.cs": "d3360ad2e498a002bb6cf67e0a412df4c1c8b8e202ed2214b84a0312af38d62d"
-  },
-  "visual_review": {
-    "native_snapshots": [
-      "0000.png",
-      "0004.png",
-      "0009.png"
-    ],
-    "path": "C:\\code\\GyrussNova\\src\\gyruss-nova\\build\\formation-warning-stage-walk\\59494f47-037ab4bb/snap/gyruss",
-    "observed": "Opening caption, upper regular wave and chance source cues remain small and behind sprites."
-  },
-  "test_execution_note": "One arbitrary-route run hit its240-second wall-clock timeout during concurrent emulation; rerun with fewer concurrent runs passed all816 paths. No gameplay/NMI assertion or deadline was relaxed.",
-  "limits": "Independent exhaustive projection model plus source-built physical-Z80 fixtures, ordinary real-input multi-wave/death play at difficulties1/5/8, and declared developer/actor-removal fixtures. All reports refer to the preserved tested candidate, whose complete member/chip bytes match deployment. These checks do not establish physical-board timing/safety or subjective UX readiness."
+  "rejected_candidate_findings": [
+    "A fixed countdown alone missed a fast natural/partial-clear release; the913E<=2 fallback is required.",
+    "A prepared but unpublished cue can be cancelled on death; observer cleanup must track that state."
+  ],
+  "test_execution_note": "Gate tour withholds fire while queued/leading crossings are pending; separate full-fire and ordinary real-input runs cover destruction and native timing. Test Lua is not required by the shipping ROM.",
+  "limits": "Fixed post-appearance countdown approximates a1.5s lead; native route holds, settling and kills vary. Emulator observations do not establish physical-board timing or readiness to burn/install.",
+  "installed_archive_sha256": "d365e8d9705d8bdc7f0eb00327f5a979e16e23b2c2eda5d18bb1e3b435876e34",
+  "installed_archive": "C:\\games\\mame\\MAME 0.158 ROMs\\gyruss.7z",
+  "backup": "C:\\code\\GyrussNova\\build\\deployment-backup\\gyruss.pre-build.7z",
+  "package_equivalence": {
+    "passed": true,
+    "all_12_built_chips_identical": true,
+    "all_25_archive_members_identical": true,
+    "installed_smoke_passed": true,
+    "tested_source_sha256": "4c5e5d16eaebf1637304436c3c844a68eb3745e0f2d4a2e3c0eae928a965a2af",
+    "installed_source_sha256": "4c5e5d16eaebf1637304436c3c844a68eb3745e0f2d4a2e3c0eae928a965a2af"
+  }
 }

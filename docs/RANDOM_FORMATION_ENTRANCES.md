@@ -32,8 +32,20 @@ owned cues without restoring stale background over new content.
 
 The next group is chosen during the current group's entry, or the native stage
 caption for the first group. The foreground computes its cue while gameplay
-continues. The NMI publishes it as soon as ready and keeps it visible until
-native release. There is no fixed countdown or minimum preview hold.
+continues, but a ready result stays hidden. Each native state-0 appearance
+26CC->0461 restarts a forward display countdown in9B2C:180 frames for regular
+formations,90 for chance. After the final appearance, it counts down to the cue.
+This targets a shorter preview around1.5 seconds before release without
+forecasting the current formation's future completion. Actual lead varies with
+route holds, settling and kills. Stage captions publish directly.
+
+The last-enemy bonus call2A84->55FE sets the counter to1 before preserving the
+native5D86 call. A ready cue then publishes at that same NMI tail, alongside the
+clear bonus. This does not depend on a surviving trailing enemy. The913E<=2 entry-slot
+fallback also publishes before a partial clear or fast natural departure beats
+the clock, even when no all-enemies bonus is earned. Death/mode/state
+changes cancel an unpublished cue through the same eligibility helper as visible
+warnings. Once shown, the cue stays until native release or cancellation.
 
 Native3530 still waits for the primary entry slots to become free, including
 early kills. Actual allocation reuses the queued choice, without rerolling.
@@ -43,7 +55,7 @@ are removed. Native357D->5CA6 emits appearance command6 on the allocation
 frame, never when the warning first appears. Very fast clears can reduce the
 available preview time; enemies are never delayed to guarantee a minimum.
 
-NMI tail5C1F->1136 tries to queue one group, publishes ready results, updates
+NMI tail5C1F->1136 tries to queue one group, gates ready results, updates
 ownership, then retains native sound draining5C22. Eligibility requires live
 playerFF, gameplay mode3, pending native groups and caption/count-in/play
 states5..7 or15..17. The next batch pointer is computed using a temporary960D
@@ -77,7 +89,7 @@ and observed live crossings remain separate requirements.
 Two base angles in0..127 plus their opposites encode each set of four. IDs
 i/i^2 share bin data. Each byte holds two4-bit angles in8-unit increments;
 metadata bit2 optionally adds4 units. Random bit6 picks an angle, bit7 its
-opposite.24 bin bytes occupy1540..154B and1550..155B, leaving borrowed154C=1F
+opposite. Random bit0 selects reversal independently.24 bin bytes occupy1540..154B and1550..155B, leaving borrowed154C=1F
 and154F=29 exact. The catalog's entry_rotation_bins and entry_bin_bias are the
 authoring source; tools/generate_warning_art.py reproduces both packed banks.
 
@@ -112,7 +124,8 @@ Transient state stays within the existing48 mapped bytes9B00..9B2F:
 - 06/07: composed transform;08..0B: projection/reference-frame state.
 - 0C..0F: record pointer, pending state, forecast bound.
 - 10..23: four five-byte saved background records.
-- 24..2E: virtual actor;2F: own next-group actor count.
+- 24..2E: virtual actor;2F: own next-group actor count. Virtual+08 (9B2C)
+  is not consumed by26EF or4EDB and holds the forward display counter.
 
 Cold301B clears9800..9FFF;0471->048F clears ownership/pending on initialization.
 No extra actor, projectile, sound chip, sprite record, RAM bank or populated
@@ -160,3 +173,16 @@ tested archive and deployed member bytes. Final deployment uses the normal
 builder, preserves the pre-build backup and checks the exact installed archive.
 These emulator observations do not establish physical-board timing or that an
 image is ready to burn/install. Interactive play remains the next UX check.
+
+Forward-clock code fits existing owned regions by sharing mode/player/state
+eligibility, removing the duplicate transform composition, and using the
+algebraically identical column address `(0x2100 + column)*4`. The second
+foreground prediction needs no separate pending2 marker: the foreground cannot
+reenter itself, and NMI publishes only pending3. The native output copy, actual
+movement, live fractions and sound chips are unchanged.
+
+Queue eligibility uses the native960D<4 batch bound directly. Native9601 is
+initialized positive by0E0A/0E71/2ED1; its zeroing writes35E6/3615/361F occur
+after960D reaches4. Secondary3625 sets it positive with960D still4. The shared
+mode/player/state check excludes transitions. Thus the former additional9601
+read was redundant for preview allocation; native gameplay readers are intact.

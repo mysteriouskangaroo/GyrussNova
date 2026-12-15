@@ -1,12 +1,12 @@
 ; Owned $5552-$556D. Queue eligibility and native central gate.
-ENTRY_QUEUE_PLAYER:
-    LD A,($9000)
-    INC A
-    RET NZ
-    LD A,($9601)
-    AND A
-    RET Z
-    JP $026F
+ENTRY_CLOCK_CAPTION:
+    CP 2 ; Shared eligibility returns2 for active7/17; captions publish directly.
+    JP NZ,$03B8
+    ; A fast natural departure/partial clear may beat the fixed countdown.
+    LD A,($913E)
+    CP 3
+    JP C,$03B8
+    JR $559E
     DEFS $5561-$,$00
     ASSERT $ == $5561
 ENTRY_CENTRAL_GATE:

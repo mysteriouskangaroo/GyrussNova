@@ -39,6 +39,8 @@ class CopyrightTests(unittest.TestCase):
         self.assertEqual(game[0x05f5]^game[0x05f6],base[0x05f5]^base[0x05f6])
         self.assertEqual((sum(game[0x560:0x660])+game[0x1b81])&255,0)
         allowed.update((0x05f5,0x05f6,0x1b81))
+        # Appearance and last-enemy events restart/override the forward cue clock.
+        allowed.update((0x26cd,0x26ce,0x2a85,0x2a86))
         # Nova fire v1 changes only the reconstructed firing span plus the
         # address of a discarded load used to retain the full native sum.
         allowed.update(range(0x2bb3,0x2d1a))

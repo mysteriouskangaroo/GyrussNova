@@ -1,8 +1,7 @@
 ; Owned $565A-$5675; source-defined warning implementation.
-ENTRY_QUEUE_MODE:
-    LD A,($942B)
-    CP 3
-    RET NZ
+ENTRY_CLOCK_GATE:
+    CALL $02E5 ; Shared mode/player/state eligibility.
+    JP NC,$048F ; Cancel pending state before any respawn or stage changes.
     JP $5552
     DEFS $5666-$,$00
 ENTRY_BIN_NIBBLE:

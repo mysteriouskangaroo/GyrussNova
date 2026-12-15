@@ -455,8 +455,12 @@ def structural(chips, manifest):
             raise ValueError('Warnings must preserve the nominal preview target and add no launch wait')
         if manifest['features'].get('queued_formation_warning_v1')!={'lookahead_groups':1,'additional_launch_wait_frames':0,'reserved_count_address':0x9b2f,'queue_flag_address':0x9b02,'vector_padding_code':[0x4f,0x60]}:
             raise ValueError('Unreviewed queued warning allocation')
-        if main[0x4f:0x5e]!=bytes.fromhex('3a039b210e9bb6c0cd1203d0c35a56'):
+        if main[0x4f:0x5e]!=bytes.fromhex('3a039b210e9bb6c0cde502d0c36f02'):
             raise ValueError('Queue must require idle warning storage and a valid native sequence state')
+        if main[0x26cc:0x26cf]!=bytes.fromhex('c36104') or main[0x2a84:0x2a87]!=bytes.fromhex('cdfe55'):
+            raise ValueError('Forward warning clock must follow native appearances and last-enemy bonus')
+        if main[0x461:0x470]!=bytes.fromhex('3aaE91a73eb428010f322c9bc3ef26'.lower()):
+            raise ValueError('Warning clock must use180 regular /90 chance frames without delaying entry')
         for code,pixels in zip(codes,[f['glyph']for f in catalog]+arrows()):
             if chips['gyrussk.4'][(code+256)*16:(code+257)*16]!=encode_glyph(pixels):
                 raise ValueError("Warning artwork differs from source formation catalog")

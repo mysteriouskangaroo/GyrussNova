@@ -84,6 +84,21 @@ local function finish(c)
   elseif c.phase=="forecast"then
    if mem:read_u8(0x9b0e)~=3 then fail("foreground prediction did not publish")end
    mem:write_u8(0x9400,8)
+   cpu.state["IX"].value=0x9b24
+   c.phase="clock_started";call(0x0461);return false
+  elseif c.phase=="clock_started"then
+   if mem:read_u8(0x9b2c)~=(c.bonus and 90 or 180)then fail("native appearance clock reset")end
+   -- A ready cue stays hidden until the forward clock expires.
+   mem:write_u8(0x913e,10) -- A full current entry; no fast-departure fallback.
+   mem:write_u8(0x9b2c,2)
+   c.phase="clock_wait";call(0x1136);return false
+  elseif c.phase=="clock_wait"then
+   if mem:read_u8(0x9b03)~=0 or mem:read_u8(0x9b0e)~=3 or mem:read_u8(0x9b2c)~=1 then fail("warning published before clock expiry")end
+   -- A late rapid clear overrides an arbitrarily long outstanding delay.
+   mem:write_u8(0x9b2c,200)
+   c.phase="clock_cleared";call(0x55fe);return false
+  elseif c.phase=="clock_cleared"then
+   if mem:read_u8(0x9b2c)~=1 then fail("last-enemy bonus did not override the clock")end
    c.phase="published";call(0x1136);return false
   elseif c.phase=="published"then
    c.cells={};local n=mem:read_u8(0x9b03)
