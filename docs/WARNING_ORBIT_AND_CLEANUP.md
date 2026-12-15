@@ -5,6 +5,12 @@ actual point where each enemy path crosses that circle inward, rather than
 its first visible point at the screen edge. Inner warnings keep their24px
 outward crossing. Enemies still pass through the indicated point.
 
+Top-edge cues have a minimum upright y of24px (tile row3), moving the
+highest markers and their arrows down one8px tile from row2. The other
+positions retain their projection. This uses the sprite's existing footprint,
+without changing the crossing gate, entrance bins, arrow bearing or timing.
+The independent7px overlap proof includes this clamp and both sprite centerings.
+
 | Cue | Prediction gate | Display radius |
 | --- | --- | --- |
 | Outer | Native radius parameter40..44 on approach | 111px, native ship collision orbit28hex |

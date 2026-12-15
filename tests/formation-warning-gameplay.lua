@@ -82,6 +82,7 @@ readtap(0x280,"warning-published-cells",function()
   local a=0x9b10+i*5;local address=rw(a)
   local column=math.floor((address-0x8400)/32)
   if column<2 or column>29 then fail(string.format("clipped warning cell stage%d id%d address%04X",episode.stage,episode.id,address))end
+  if address%32<3 then fail(string.format("warning intrudes into top HUD stage%d id%d address%04X",episode.stage,episode.id,address))end
   episode.cells[#episode.cells+1]={address=address,code=rb(a+4),old=rb(a+2),color=rb(a+3)}
   final_codes[address]=rb(a+4)
  end

@@ -26,7 +26,7 @@ def project(sub, radius_parameter, angle):
 def tile_address(box):
     left,top,right,bottom=box
     x=max(0,min(200,left-1)) # Include the emanation's +8px shift AND its arrow.
-    y=min(248,top+7)
+    y=max(24,min(248,top+7)) # Leave three tile rows above the top warnings.
     return 0x8400+((239-x)//8)*32+y//8
 
 

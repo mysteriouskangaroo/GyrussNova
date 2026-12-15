@@ -27,5 +27,5 @@ ENTRY_WARNING_ERASE:
     LD B,A
     LD C,0
     JP $02A0 ; Shared tile loop; cancels regardless of current gameplay state.
-    ASSERT $ <= $56FD
-    DEFS $56FD-$,$00
+    ASSERT $ <= $56FB
+    DEFS $56FB-$,$00

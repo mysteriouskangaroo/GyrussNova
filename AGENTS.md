@@ -628,7 +628,9 @@ Mapped video RAM is wider than the visible upright224px screen. Columns0/1
 and30/31 are hidden. Projection558A clamps its pre-centering x to200, leaving
 room for both the +8px emanation adjustment and its right-hand8px arrow.
 Every saved glyph/arrow must stay in visible columns2..29; never approve only
-8400..87FF address bounds. Keep the emanation's actual sprite-overlap proof.
+8400..87FF address bounds. Top warnings must start at upright y>=24px (tile
+row3), below the HUD; keep this bound in the live observer and independent
+projection model. Keep the emanation's actual sprite-overlap proof.
 The48-type tours capture each chance-stage batch separately and reject clipped
 cells. Inspect all six bonus sets, including grey/orange artwork; palette or
 sprite type must not suppress warnings. No extra draw work or launch delay is

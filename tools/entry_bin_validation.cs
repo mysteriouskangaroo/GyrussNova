@@ -33,7 +33,7 @@ public static class EntryBinValidator {
   { // Marker lies on the selected24px inner or111px ship-orbit gate.
    int a=ix&255; p=c.inner?innerPoints[a]:outerPoints[a];
   }
-  int x=Math.Max(0,Math.Min(200,p.left-1)), y=Math.Min(248,p.top+7);
+  int x=Math.Max(0,Math.Min(200,p.left-1)), y=Math.Max(24,Math.Min(248,p.top+7));
   int address=0x8400+((239-x)/8)*32+y/8-32;
   return new Cue{address=address,head=((ix+c.offset+8)&255)/16};
  }
@@ -54,6 +54,8 @@ public static class EntryBinValidator {
   return wy<=Math.Min(255,top+7)&&wy+7>=top||wy<=Math.Min(255,second+7)&&wy+7>=second;
  }
  static bool Check(Route c,int rotation,Cue cue) {
+  // Include the final paired-stream adjustment in the HUD clearance proof.
+  if(cue.address%32<3)return false;
   for(int af=0;af<256;af++)for(int rf=0;rf<256;rf++) {
    Checked++;trialCount++;int k=Gate(c,rotation,af,rf);if(k<0)return false;
    Point p=points[Index(c,rotation,af,rf,k)];
