@@ -900,8 +900,11 @@ NOVA_AWARD_ONES:
     DB $92,$85,$32,$D2,$85,$32,$72,$86,$C3,$BA,$0D,$36,$00,$11,$02,$04 ; $0D63
     DB $18,$C4,$3A,$18,$44,$32,$2C,$94,$3A,$B0,$46,$32,$2B,$94,$3A,$F5 ; $0D73
     DB $57,$32,$03,$98,$32,$07,$98,$32,$0B,$98,$32,$0F,$98,$CD,$43,$0E ; $0D83
-    DB $CD,$D4,$5D,$C9,$CD,$31,$38,$CD,$E0,$1B,$A7,$C0,$CD,$2E,$17,$3A ; $0D93
-    DB $59,$58,$32,$2C,$94,$11,$00,$05,$01,$00,$80,$1A,$81,$4F,$13,$10 ; $0DA3
+;0D97 waits for1BE0 to return A=0 after ship-center travel, then172E resets
+;the ship and942C becomes4.20/21 still belong to the outgoing transition.
+    DB $CD,$D4,$5D,$C9,$CD,$31,$38,$CD,$E0,$1B,$A7,$C0,$CD,$2E,$17 ; $0D93
+    CALL $5139 ; $0DA2 | Ship travel finished and172E reset it; replay LD A,(5859).
+    DB $32,$2C,$94,$11,$00,$05,$01,$00,$80,$1A,$81,$4F,$13,$10 ; $0DA5
     DB $FA,$D6,$C9,$C2,$00,$00,$C9,$3A,$69,$96,$A7,$CA,$75,$0D,$CD,$43 ; $0DB3
     DB $0E,$CD,$D2,$09,$21,$09,$96,$34,$46,$21,$0B,$96,$34,$7E,$FE,$18 ; $0DC3
     DB $38,$1D,$78,$1E,$05,$D6,$18,$38,$10,$1E,$08,$D6,$18,$38,$0A,$1E ; $0DD3
@@ -914,7 +917,9 @@ NOVA_AWARD_ONES:
     DB $32,$02,$96,$32,$0E,$90,$32,$9E,$91 ; $0E23
     CALL $517C ; Clear9610, then prepare the survival rings before count-in.
     DB $16,$05,$FF,$21 ; $0E2F
-    DB $65,$94,$36,$78,$21,$2C,$94,$36,$14,$CD,$F2,$3A,$C3,$9A,$5C,$C9 ; $0E33
+    DB $65,$94,$36,$78,$21,$2C,$94,$36,$14,$CD,$F2,$3A ; $0E33
+    JP $5C9A ; Native transition cue; no survival targets during ship travel.
+    RET ; $0E42
     DB $AF,$21,$10,$90,$11,$10,$00,$06,$3D,$77,$19,$10,$FC,$21,$10,$98 ; $0E43
     DB $11,$04,$00,$06,$38,$77,$19,$10,$FC,$21,$00,$99,$11,$04,$00,$06 ; $0E53
     DB $0E,$77,$19,$10,$FC,$C9 ; $0E63

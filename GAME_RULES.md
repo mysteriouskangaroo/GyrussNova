@@ -262,7 +262,8 @@ longer strand a warning glyph in another palette/bank. See
 From Pluto's first1-warp (board7) onward, each last regular wave starts with12
 center enemies filling the innermost ring. Four formations bring six enemies
 each; escaped arrivals fill the next ring outward, then the third, twelve per
-ring. The center ring appears on the survival wave's first active frame, with
+ring. After the ship reaches the center, the ring appears with the new level's
+warp announcement, with
 fully initialized artwork. Parked enemies can be shot normally. One center enemy
 at a time seeks an attack promptly whenever its movement slot is free, including
 while formations enter; ordinary idle delays do not apply. Clearing the wave awards an

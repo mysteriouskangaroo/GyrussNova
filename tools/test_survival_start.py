@@ -7,8 +7,12 @@ def main():
  p=argparse.ArgumentParser();p.add_argument('--baseline',action='store_true');a=p.parse_args()
  out,v=current_build('gyruss-nova',True)
  if a.baseline:
-  held=out/'survival-validation/c58083821fc6';v=json.loads((held/'verification.json').read_text());archive=held/'gyruss.7z'
+  held=out/'survival-validation/dfc5ba2bf548';v=json.loads((held/'verification.json').read_text());archive=held/'gyruss.7z'
  else:archive=Path(v['archive'])
+ main=(out/'cpu-main.bin').read_bytes();canonical=(ROOT/'src/originals/build/cpu-main.bin').read_bytes()
+ for lo,hi in ((0x172e,0x1791),(0x3831,0x3865),(0x3938,0x396d)):
+  assert main[lo:hi]==canonical[lo:hi],'native ship-reset or transition-star producer changed'
+ assert 0x26 not in {main[0x3d31+3*i]for i in range(8)},'star/enemy identity overlaps'
  run=out/('survival-start-baseline'if a.baseline else 'survival-start');run.mkdir(exist_ok=True)
  script=ROOT/'tests/survival-start.lua';digest=sha(script.read_bytes());archive_digest=sha(archive.read_bytes())
  (run/'result.json').unlink(missing_ok=True)
@@ -16,8 +20,8 @@ def main():
  write(run/'mame.log',proc.stdout+proc.stderr);assert proc.returncode==0 and(run/'result.json').exists(),str(run/'mame.log')
  r=json.loads((run/'result.json').read_text())
  assert sha(script.read_bytes())==digest and sha(archive.read_bytes())==archive_digest
- write(out/('survival-start-baseline.json'if a.baseline else 'survival-start.json'),dict(passed=r['passed'],source_sha256=v['source_sha256'],archive_sha256=archive_digest,script_sha256=digest,observations=r,limits='Developer selects preceding board6; native joystick/fire input clears it naturally. Read-only observer requires seeding in the new active08B3 handler, complete initial12 art and first center attack within four frames. No forced target kills or random values.'))
+ write(out/('survival-start-baseline.json'if a.baseline else 'survival-start.json'),dict(passed=r['passed'],source_sha256=v['source_sha256'],archive_sha256=archive_digest,script_sha256=digest,observations=r,limits='Developer selects preceding board6; native joystick/fire input clears it naturally. Read-only observer requires no center targets or artwork throughout native ship travel20/21;1BE0 must return A=0 and172E reset the ship before0DA2 seeds, then sets state4 for new-level drawing. Complete12 art before combat and first attack within four combat frames. Native3938 code26 stars in inactive views are allowed only with its exact canonical producer and colors4..7; enemy views remain forbidden. No forced target kills or random values.'))
  print(r,flush=True)
- if a.baseline:assert not r['passed']and 'survival seeded before its active handler'in r['errors']
+ if a.baseline:assert not r['passed']and 'survival seeded before ship-center transition finished'in r['errors']
  else:assert r['passed'],r
 if __name__=='__main__':main()

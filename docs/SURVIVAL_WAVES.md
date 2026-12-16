@@ -5,7 +5,8 @@ regular wave is a survival wave. Neptune's opening three waves stay unchanged;
 subsequent loops include Neptune survival waves. Chance stages retain their
 existing rules.
 
-Twelve enemies fill the innermost center ring on its first active frame. Four
+Twelve enemies fill the innermost center ring after the ship reaches the center,
+as the new level's warp announcement begins. Four
 formations bring six enemies each: **12 + 24 = 36 ordinary enemy identities**.
 Escaped arrivals fill the remaining native center positions. One ordinary center enemy can attack
 and shoot alongside the incoming formation, using native behavior. This trial
@@ -98,15 +99,30 @@ handler was still finishing. Native3AF2 consequently skipped clearing their
 stale code/color fields. Those views appeared during transition, then gradually
 became real enemies as the phased art updater visited them.
 
-Now324B->5080->5110 creates the12 targets only when9602=0 in the new wave's
-active08B3 handler.39F7 writes coordinates, then5100 forces each actor's matching
-phase through30DB so every code/color is valid before the next output copy.
-That seed frame allocates no formation or attacker; the first cohort can release
-on the following active frame. Intracohort launch delays, cues and appearance
-sounds keep their existing behavior. Startup5136 resets916E, not other global
-actor tails. Resuming/death does not recreate already allocated/killed targets.
+The previous attempt seeded at0E3F when942C became20. That was still too
+early:9609 already names the next stage while20/21 finish the preceding
+wave's ship-center travel. New-stage counters alone do not mark visible play.
+0E3F now keeps native5C9A and creates no center targets.
 
-5080 retains native3530/3257 paths for other waves. Survival5129 checks9010,
+Now0DA2->5139 seeds12 targets after native0D97 has waited for1BE0 to
+return A=0 and172E has reset the ship.5139 replays LD A,(5859);0DA5 writes
+native state4 and the original round-end integrity loop still runs. The next
+new-level draw includes the ring, before the warp caption. Death/resume enters
+state4 directly and never uses0DA2, so it cannot recreate killed enemies.
+
+Seeding only at38AE was rejected: F1 uses native0DBA but can leave960C=0,
+which bypasses that caption call. The shared ship-arrival event handles both
+normal progression and developer skips without injecting live enemies in Lua.
+The rejected source-built d992db345943 package and its zero-seed live report
+are preserved locally. The direct-skip density tests must still retain36 targets.
+
+39F7 sets coordinates, then5100 forces each actor's matching phase through30DB
+to complete every sprite view before copying. Native3831/3938 warp stars remain
+in inactive views; these are not enemies. No formation/attacker is allocated
+here;512F resets916E, not other global tails.324B->5080->5110 schedules combat
+on the first active frame; native launch delays, captions, cues and music remain.
+
+5080 retains native3530/3257 paths for other waves. Survival5122 checks9010,
 sets921E=1 and enters3280's native candidate/transfer path, bypassing idle gates.
 333A consumes that direct-search transfer count without underflow.5106/5074 preserve
 native orb priority after entries while requiring the ordinary slot to be free.
@@ -241,10 +257,12 @@ density evidence, not observer-only gameplay or a shipping dependency.
 `--stage` selects a later planet/loop for the same scenario.
 
 `tools/test_survival_start.py` selects preceding board6, then naturally clears
-it using native inputs. It requires seeding in the NEW active handler, complete
-initial12 art and a first attack within four frames (observed two). `--baseline`
-uses the identical observer against preserved source-built c58083821fc6 and
-requires the old early-creation fault to reproduce. This is not a forced-death
+it using native inputs. It requires the entire ship-travel sequence20/21 to
+remain free of center targets and enemy artwork, native1BE0 completion and172E ship reset before
+0DA2 seeding at the start of the new level, complete12 initial views before combat, and a first
+attack within four combat frames. `--baseline` runs the same observer against
+preserved source-built dfc5ba2bf548 and must reproduce premature appearance
+during ship travel. Earlier late/cleanup faults remain in preserved history. This is not a forced-death
 transition. Physical fixtures additionally exercise all eight starting candidate
 groups, blocked native idle timers, occupied slots and orb-busy fallback.
 

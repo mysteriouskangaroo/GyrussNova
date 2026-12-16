@@ -770,8 +770,16 @@ is dead behind35DF's91AE veto and cleared by2E54 before regular play.
 
 961F is per-player stage mode.0E2C/4171 only cache mode and reconstruct native
 destination pairs, without changing alive/dead state or creating outputs.
-Only5080->5110 in the new wave's active08B3 handler may seed twelve targets.
-The seed frame allocates neither entries nor an attacker.39F7 writes complete
+Only the fresh-stage ship-arrival call0DA2->5139 may seed twelve targets,
+after0D97 has waited for1BE0 A=0 and172E has reset the ship. Replay native
+LD A,(5859) in5139 so0DA5 still sets942C=4; preserve the following round-end
+integrity check. The next new-level draw includes the complete ring before the
+warp caption. The9609 increment and states20/21 BEFORE1BE0 completes still
+belong to the preceding wave's travel: no center enemies or enemy artwork then.
+0E3F must retain native5C9A without seeding. Death/resume enters4 directly and
+cannot reseed. F1 uses native0DBA and must still initialize12 enemies: do not
+seed only at38AE, which it can bypass via960C=0. No entries or attacker here.
+39F7 writes complete
 coordinates and calls5100->30DB with C=actor phase to initialize every view
 before the next output copy. Never depend on phased art updates to finish them.
 Chance0E69->5152 clears mode and
@@ -844,9 +852,17 @@ entries,5106 checks9010 before5074 gives native924E orb requests priority;
 even3481's busy-special fallback must find9010 free. This retains one ordinary
 attacker and preserves native special/orb pools. Ordinary/chance rules remain.
 Run tools/test_survival_start.py: naturally clear preceding board6, require the
-new active handler before seeding, complete12 sprite views and first attack
-within four frames. --baseline must reproduce the early-seed fault in preserved
-c58083821fc6. Physical survival fixtures also cover every candidate group,
+entire ship-travel20/21 sequence with no center targets or enemy artwork, native
+1BE0 completion and172E ship reset before0DA2 seeding, complete12 views before
+combat and first attack within four combat frames. --baseline must reproduce
+premature ship-travel appearance in preserveddfc5ba2bf548. Do not substitute
+an incremented stage counter or generic object cleanup for ship completion.
+Earlier c58083821fc6/20b3d2ae2906 fault evidence remains in preserved history.
+Native3831->3938 reuses dead parked views for one-pixel code26 warp stars.
+Do not mistake these for live center enemies or remove them. The start observer
+allows only actor=0, code26 and colors4..7 after verifying the canonical producer
+and its disjoint parked-enemy art; the recorder also verifies the one-pixel
+sprite. Any live actor or actual enemy art during travel must still fail. Physical survival fixtures also cover every candidate group,
 ignored idle timers, busy-slot suppression and orb-busy fallback allocation.
 For the background-only equality test, the full-NMI case normalizes R=27 ONCE
 at the first2C86 speed sample; changed controller instruction history otherwise

@@ -335,13 +335,20 @@ both48-type tours and READY cleanup provide independent regression coverage.
 4171 refreshes per-player mode and restores all36 C/D targets via35AF/51B2
 without resurrecting them. These hooks create no live targets or sprite views.
 
-324B->5080 routes ordinary/chance waves to native3530/3257. Survival5110 seeds
-12 targets at39F7 only on its first active08B3 frame, with no other allocation
-that frame.5100 forces matching-phase30DB art after setting each angle, so all
-views are complete before copying. This fixes old0E2C creation during the
-preceding wave's cleanup, which made3AF2 retain stale art.5136 resets916E.
+0D97 calls1BE0 until A=0: only then is ship-center travel complete and172E
+resets the ship. Earlier9609 increments and states20/21 are still the previous
+wave's transition.0E3F keeps native5C9A and must not create targets or artwork.
+After172E resets the ship,0DA2->5139 seeds12 targets.5139 replays native
+LD A,(5859);0DA5 still writes942C=4 and executes the unchanged round-end sum.
+The next new-level frame includes the complete ring before the warp caption.
+Death/resume enters4 directly, bypassing0DA2. F1's native0DBA still goes through
+ship arrival, even when960C=0 bypasses caption38AE. No Lua seeding is needed.
+5100 forces matching-phase30DB art after setting each angle;512F resets916E.
+No combat actors are allocated until active play; captions/music stay native.
 
-Survival5129 checks9010 and, when free, sets921E=1 then enters3280's native
+324B->5080 routes ordinary/chance waves to native3530/3257; survival5110
+starts combat scheduling on the first active frame. Survival5122 checks9010
+and, when free, sets921E=1 then enters3280's native
 candidate/transfer code. It seeks one group per free frame instead of waiting
 on90FE/912E; at most eight group probes cover all36 slots.333A consumes the
 one-transfer burst normally. After entries,5106 checks9010 before5074 services

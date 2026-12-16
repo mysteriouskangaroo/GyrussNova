@@ -58,7 +58,7 @@ local co=coroutine.create(function()
   for a=0x90be,0x92ee,16 do mem:write_u8(a,0x5a)end
   invoke(0x5052)
   check(mem:read_u8(0x9602)==0,'eligibility must not seed during old-wave cleanup')
-  invoke(0x5080)
+  invoke(0x5139)
   check(mem:read_u8(0x9602)==12,'twelve identities reserved')
   check(mem:read_u8(0x960d)==0 and mem:read_u8(0x913e)==0x5a,'seed frame altered cohort state/global tail')
   for id=0,11 do
@@ -103,7 +103,7 @@ local co=coroutine.create(function()
  end
  phase='aggressive-center-attack-and-native-special-priority'
  for first_group=0,7 do
-  clear();mem:write_u8(0x9609,6);mem:write_u8(0x960b,6);invoke(0x5052);invoke(0x5080)
+  clear();mem:write_u8(0x9609,6);mem:write_u8(0x960b,6);invoke(0x5052);invoke(0x5139)
   mem:write_u8(0x9601,0);mem:write_u8(0x9605,12);mem:write_u8(0x960d,4)
   mem:write_u8(0x90fe,255);mem:write_u8(0x912e,0);mem:write_u8(0x921e,0);mem:write_u8(0x916e,first_group)
   local allocated=false

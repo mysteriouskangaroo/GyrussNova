@@ -323,7 +323,7 @@
       "incoming_enemies": 24,
       "initial_rings": 1,
       "center_layout": "native_3760_ring_order",
-      "initial_appearance": "first_live_frame_complete_art",
+      "initial_appearance": "after_ship_center_before_warp_caption",
       "attack_policy": "seek_each_free_frame",
       "parked_update": "cached_frame_private_30db",
       "formation_batches": 4,

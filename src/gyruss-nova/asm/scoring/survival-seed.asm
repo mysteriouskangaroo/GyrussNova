@@ -24,6 +24,6 @@ SURV_SEED_LOOP:
     POP BC
     INC C
     DJNZ SURV_SEED_LOOP
-    JP $5136 ; Reserve12 identities/reset native candidate group; no cohort.
+    JP $512F ; Reserve12 identities/reset native candidate group; no cohort.
     ASSERT $ == $3A37
 SURV_COORDS EQU $50ED

@@ -123,9 +123,6 @@ SURV_AFTER_ENTRIES:
 ; Native identity/ring order is now direct. The redundant36-byte identity
 ; map supplies controller storage without changing any parking positions.
 SURV_ACTIVE:
-    LD A,($9602)
-    AND A
-    JP Z,SURV_SEED ; First live frame seeds only: no cohort/attack allocation.
     LD A,($9601)
     AND A
     JP Z,SURV_AFTER_ENTRIES
@@ -141,12 +138,23 @@ SURV_ATTACK:
     LD ($921E),A ; One native transfer;333A consumes it without underflow.
     JP $3280 ; Seek one of the native eight candidate groups each free frame.
 SURV_SEED_DONE:
-    ASSERT $ == $5136
+    ASSERT $ == $512F
     LD A,12
     LD ($9602),A
     XOR A
     LD ($916E),A ; First attack searches seeded IDs0..4 immediately.
     RET
+; Fresh regular-stage ship arrival:0D97 has waited for1BE0 A=0 and172E
+;has reset the ship.0DA2 calls here before writing native942C=4. The next
+;visible new-level frame includes the center enemies; travel stays untouched.
+;Death/resume enters4 directly, never0DA2; F1's native0DBA still passes here.
+SURV_ANNOUNCE:
+    ASSERT $ == $5139
+    LD A,($961F)
+    AND A
+    CALL NZ,SURV_SEED
+    LD A,($5859) ; Replay0DA2's native load of next substate4.
+    RET ; Caller stores942C then executes the unchanged round-end integrity check.
 SURV_ENDCODE:
     ASSERT $ <= $5145
     DEFS $5145-$,0

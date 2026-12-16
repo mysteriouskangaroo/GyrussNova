@@ -1,45 +1,45 @@
 {
   "passed": true,
   "status": "validated and deployed",
-  "source_sha256": "20b3d2ae2906a56208d7f4165f6e9342c20d1a1d8141c27eb8107bf3b4eee5e7",
-  "tools_sha256": "17ddbb0be20730f3f8c3e9829f26b4ce6be760d3402f2ee875663a1a2a9eb489",
-  "tested_archive_sha256": "6e958054c6cf2b0e546f14661a1c143961c6e3d61c5c2b6987c4d261061efbe5",
+  "source_sha256": "8015d5e199360f69a056ecf8555e35c95949054088cb0e3fc9f78f85ab4c94d7",
+  "tools_sha256": "53daba28b324b5c55b007fb0ad1f51b984651260b7f04851c162a352cddedafc",
+  "tested_archive_sha256": "0d64d0665947dd2e0c2fff28b7d31c1bf207f6a3763abbada2602010e2e3c73a",
   "report_sha256": {
-    "survival-start": "b09ee994038ec5c9a3a5f5d88f917b69c2f44107f82e8c0fbe065f045bc69152",
-    "survival-collision": "4437da5e9e6c79bd564d541dd055ca6d276021a09771b48a24897e0b18af6283",
-    "background-update": "335a84d164b5cddd1ceac2e4e277194e5688caa2e276600c0712ce62dcd13cec",
-    "structural-verification": "dfbaabfbba5c998538a32de3a9226bc48d39aee447687e0a8151641e5dd45d43",
-    "mame-smoke": "8dea18da14fe83a7135ad2cb11af2b2667ade348eefba9027a478835fddd4fb2",
-    "survival-fixtures": "6db219fc08da57475e0baafcd1e41068c367f84168e69fe7802cebcb1c2bd94c",
-    "three-warp-formations": "70a280ac441abab8923f95694503c50a0984c5b392e1ff9991dcf4b457162a90",
-    "progression-test": "3ddcece6fefc9e4fc1c0cfa045288b0c439f62c4a5e9391d6002312f8b531d77",
-    "secondary-formation-aliases": "91793ae77d1e36bdbafba213d33eabf706f80fd341c6147751cdb33ec008b0f9",
-    "random-formations-test": "23e2ff1da13c4dbf88f4a653cfe741a13fd225cf8405635a09d696f4d4646642",
-    "random-formation-routes": "7f7f6a51670bbdad13bf47a6f2e8e0344aa1749d0e28a13c4a3e97185e750fc6",
-    "entry-warning-origins": "dc93f0a342456689358a41d78f01ba8719fcd126f48bcc6416b88d6420e52c59",
-    "entry-bin-proof": "c87b9ab1054f14b4b21bd76f1401eed2fc2f7730f3cf41fdea532b08067eea9c",
-    "formation-assets": "4e0eb6f7b86ed998457e9b4bd91ae30a2c3b85fa5a762efc39a67413427c9897",
-    "formation-bonus": "289dfcbb0c90d3f300c5e2e19f5c2b3d6ff5c300a60a42811092e637c9772141",
-    "orb-score-chain": "5be9c50d5645ae7bc195adddc3d059bab85b75c5a8ff5d4cd0ffa66ce536fafe",
-    "orb-stage-death": "1a8eba04717f635165b774f6f642a01771df9ab31978bb72eec15ab968eb8a98",
-    "spinner-circles-test": "adf0f8b4d147443c7082feb36168ecb7e719b68d5537ba2ccb91b9e408952dfb",
-    "guaranteed-spinners-test": "63799e34fae3411715421e8493a86387b8d44bf138496feefb55b511eea3a6c4",
-    "combat-challenge-test": "0c7114bfddeb66015ccc470ed26c79bf8891e3c38d8ec2ac7378f34e5bd04bfe",
-    "chance-motion-score": "b229d13d927c670ffdd1ded57054350e370dac09ba9e8416effbc9cdd8b6c02e",
-    "enemy-fire-test": "4194988d21d50e1ac3ddb3882dd0dfb36b7e9838145e6e36180201f9638f550d",
-    "warning-ready-overwrite": "f20860406bae506aad10597ddc4d820f572af20e532a50a506cb4c5be716177d",
-    "formation-warning-gameplay": "82a8dd44755bc457a27a89f6f22d043f89ba2711c7baba0c19cf7457a64df16e",
-    "formation-warning-stage-walk": "ff137d90496b098545103a3ae1c8fcda424ca0276ef7c24b76b94d9d8f0ea0de",
-    "formation-warning-full-fire-walk": "396ff959614aa717e4bcc53bc0a70c5cf5f4fdde7ebc6ca0972d3ad76c282dcc",
-    "survival-escape-7-raster": "8130be27bec8a66c12fbdcff499f3cddeaf5ebfe7bf772b718524344278f2b07",
-    "survival-input-7-raster": "0f6eb82831f7b829ba25bcf5e56f57fc83e8f02f6b4e333d3d60ce578f327e4a",
-    "survival-escape-23-raster": "34abb48ce58ef3608e762efb4af4ad40a2b388549c84fbbac1eb5494fc9a613c",
-    "survival-escape-51-raster": "00cc45d317d9a157234bec18e7356d7f90673f6a2f7ea0dfed2fbb1a8f8c7e16",
-    "survival-input-51-raster": "7d5aaee543632a9bb170b822034213db301874bfbd3472554595b0822158650b",
-    "survival-canonical-control": "b0ed55390408bc55c36d5071e2ebeb51b6a25fbad73944fece7fa60704e98cf3",
-    "survival-regressions-mechanics": "5e40f7708c5874d4b704eef8f67f9d22bcb69d9059da9a4b1036831f39b7278e",
-    "survival-regressions-awards": "dc7ef58210c6c64b5d9085fd6f88e80ba01d0d7908985efb481202a13e084391",
-    "survival-regressions-play": "6c51f4120a27f52f17f8683a770d57f96f45dc9644334a9fc54ea2ea3ce46eb0"
+    "survival-start": "2c2a7057d7a8436247d4a6c1eb5bf9d87852107f827cdc6cf8bf12d2872bf916",
+    "survival-collision": "29bde3bd75716ebf1a54d289954fb63255ae496040f3ae198ab801674e0d3de3",
+    "background-update": "01427b34603f3c8f10e6c86e6a8ce67d7860ad228af3611b6ff2afe08dbf406a",
+    "structural-verification": "8e2b4c66887aa4640b6bc68d532b344b5bac54ce52c2a31d01ac53df40a7e909",
+    "mame-smoke": "f0b49708fbd9b1746fe048f27013fd5dae73b9b7a483da6fe5d94f1d849fd82c",
+    "survival-fixtures": "8e133d9f0bae28131cba07b739b00f369c57d118e60c595560ebbd8e1b47aea0",
+    "three-warp-formations": "5534a0916ae098a1b9e5f919d1ca59807b8d9d80dcc02ace7a8bdd67fa932a13",
+    "progression-test": "a2a929e936d367b67017da214739f6489020c7bcee068c3d480d0aad1363b46c",
+    "secondary-formation-aliases": "9d49ffdfca3776f0314cf96e459ca877da519e27331eb464a9dd5890c1407fcb",
+    "random-formations-test": "864b42d34c45556795598299608b660bc9d3355bcbba5489b28c45057212d573",
+    "random-formation-routes": "1ed513b1589efa59825e78e0806cd2cdf530b1a39f3f84f22f02f9ea534b4a24",
+    "entry-warning-origins": "2ebd9ce884f09b474fea6fa870568825cda0ccd9d80831fbc188ca3d670c4330",
+    "entry-bin-proof": "2e28cc7cd471d061e3488be094cdcaf7b3d3e1cae358f966f125cdeabbd0f870",
+    "formation-assets": "f668f3755b80873a1c28a3bf6894fad32b2ff5142417210ddd4a433e12dab982",
+    "formation-bonus": "8b4f5eb94231a9130ebf0610917c65bf38ec7b9a5d519dba2ff5b4690e5f3962",
+    "orb-score-chain": "6f2e64dc69713ba7af2652ce6d94df1d16cd37b8b66d1a0c0d6c282c9f9f17ce",
+    "orb-stage-death": "4e66493aab79fdba207f540b671561c98c2f65a43f5190d6761b439ae4c1ac05",
+    "spinner-circles-test": "95eb70c226de5f3b2e9fd6ed7fdfb91bad676ab643e32092b6556eb992e48c68",
+    "guaranteed-spinners-test": "e09ef3725721a3f428304260116169ab9af2c104631c5cae3dd1e75f63b79a59",
+    "combat-challenge-test": "02cd5a22f3676d76aa01aa24b727d8b209918901681282bf325024be2b4bff61",
+    "chance-motion-score": "50c720c7c621ec5717eef56ce3ea087515480d2eab768da9a67625ded9ba7e98",
+    "enemy-fire-test": "7ba232aff559e70446e9d24a8b9dd3ecdb270eb8b956a7dd04941da0c172b9aa",
+    "warning-ready-overwrite": "782f772fcc3615be1bb568007ecc388098e8e1cb59a0af7b5f7338b3ccb40c25",
+    "formation-warning-gameplay": "53f1ecb560e6dd8b54d4fe8bd5eee93f68ebed9f3e16a1033e76042fa28f037d",
+    "formation-warning-stage-walk": "17e62ba742681ecafc4bf0858712398b57530f2dbfc0e9afea72845645b916cd",
+    "formation-warning-full-fire-walk": "ae7ac6fcaf5f8993a8b1df7824c94ff96f92750257f1ce1dce597d3a3a797004",
+    "survival-escape-7-raster": "8955fb41f3d6ace262bcb292f78de716c251947b3681239da18dbe40909cf2b2",
+    "survival-input-7-raster": "e6194212aff0046a829b4ab3236c99fd76bd481a3445052b96cf186119720fca",
+    "survival-escape-23-raster": "2a1a9bf82ce3646b5d48bed66a77bd956a6fcd7a2868b62266613fc7edcb2634",
+    "survival-escape-51-raster": "32f6fdd7ed0be1029367d73281b6ea6bce0b9025ddba0d0122f4e58f6eb73fcc",
+    "survival-input-51-raster": "f585f4366eeb5d01693c85ac8349b3df628da6fb08aeb98146a5dccfd3c2d193",
+    "survival-canonical-control": "cf6a3581665cc06a4a0c42f4f1397d507504960c5aed54fb9c9a807abb634c70",
+    "survival-regressions-mechanics": "76bcd881a3bdd150b8f22aa9574bcbd192538fb855de001e2209a230a5de3f93",
+    "survival-regressions-awards": "fad279407e22e6722ffcd81c9d92f399274bde183668079a97b3002f1a9b60cb",
+    "survival-regressions-play": "4650302a8a9438be1828965ada965bba50fecdaaf5c447fcaf0bbc6f0aeddd1d"
   },
   "source_units": 46,
   "max_observed_nmi_us": 16243.49,
@@ -61,14 +61,23 @@
     "ordinary_identity_limit": 36,
     "concurrent_center_attackers": 1,
     "completion_bonus": 5000,
-    "initial_appearance": "first_live_frame_complete_art",
+    "initial_appearance": "after_ship_center_before_warp_caption",
     "attack_policy": "seek_each_free_frame",
-    "first_attack_latency_frames": 2
+    "first_attack_latency_frames": 1,
+    "ship_center_frame": 7993,
+    "seed_frame": 7993,
+    "caption_frame": 7994,
+    "combat_frame": 8157
   },
   "raster_requirement": "Zero observed clipped visible gameplay views. Raw tails and non-star tails remain recorded; tracked native ship-death particles and one-pixel26 decorative stars may clip. Native death initializer, updater, animation and clear match canonical source.",
   "layout_correction": {
     "parent_source_sha256": "4975ea687395c12a1fd380e683b2a35108e444191ca3081babea53bd9c0fd848",
     "changed_chip_offsets": {
+      "gyrussk.1": [
+        3490,
+        3491,
+        3492
+      ],
       "gyrussk.2": [
         952,
         953,
@@ -356,6 +365,7 @@
         4404,
         4405,
         4406,
+        4407,
         4408,
         4409,
         4410,
@@ -373,7 +383,7 @@
         8112
       ]
     },
-    "scope": "Equivalent parked updates23B0..241A/30DB..311A, first-live seed39F7..3A36, controller3254/5052..5144, direct identity restore51B4..51B6 and compensation5FB0. All other physical chip bytes identical to the prior tested survival build."
+    "scope": "Equivalent parked updates23B0..241A/30DB..311A, post-travel seed0DA2..0DA4/39F7..3A36, controller3254/5052..5144, direct identity restore51B4..51B6 and compensation5FB0. All other physical chip bytes identical to the prior tested survival build."
   },
   "collision_correction": {
     "parent_source_sha256": "b41af3e964d8445cbbf13c4442e2dcf89a02056eb38386a4df3d0509bcd7f312",
@@ -411,6 +421,11 @@
   "startup_correction": {
     "parent_source_sha256": "c58083821fc62d049fdc79a75d9d66199b2da3b156ccdabe34d0a09ed8386adf",
     "changed_chip_offsets": {
+      "gyrussk.1": [
+        3490,
+        3491,
+        3492
+      ],
       "gyrussk.2": [
         4692,
         6691,
@@ -503,7 +518,6 @@
         4366,
         4367,
         4368,
-        4369,
         4370,
         4371,
         4372,
@@ -550,23 +564,53 @@
         4413,
         4414,
         4415,
+        4416,
+        4417,
+        4418,
+        4419,
         4533,
         4534,
         8112
       ]
     },
-    "scope": "No enemies during old-wave cleanup; seed twelve fully initialized views on first live frame, no cohort that frame; bounded native group search whenever sole reserved slot is free; native orb priority/fallback retained. No pools, clocks, paths, scoring, collision or graphics changes.",
-    "negative_report_sha256": "bd52fb9cd5ee0bd9ce208c614f09d8cc9ce96fd22ba8ba1452597a2c226ee7d0"
+    "scope": "Hide center enemies throughout native ship travel20/21; seed twelve complete views at0DA2 after1BE0 returns0 and172E resets the ship; replay native next-state load and round-end check; death/resume bypasses seeding, developer skips retain it; bounded native group search whenever sole reserved slot is free; native orb priority/fallback retained. No pools, clocks, paths, scoring, collision or graphics changes.",
+    "ship_travel_parent_source_sha256": "dfc5ba2bf5489cf989c9570eb96e31e3c24154f9137d29990db729c560ab05f1",
+    "announcement_changed_chip_offsets": {
+      "gyrussk.1": [
+        3490,
+        3491,
+        3492,
+        3648,
+        3649
+      ],
+      "gyrussk.3": [
+        4416,
+        4417,
+        4418,
+        4419,
+        8112
+      ]
+    },
+    "negative_report_sha256": "d543eac50978be9ebd64c6e0fc8a2890494e1a18017cf3b2add484b0da1753ac"
+  },
+  "rejected_caption_only_hook": {
+    "source_sha256": "d992db3459436c63d1ee7d21631e5c8b3cf21825dc7b3c5bf2073be48497f6ae",
+    "archive_sha256": "93e650b1bd07915210eaa5172bb1a8da9a9515f59b929b0c774c10ac354498bf",
+    "report_sha256": "c67197db57714207e9e80e670d5ddd1b05f1bce89f33e1fdab457119675dc601",
+    "reason": "Native F1 path leaves960C=0 and bypasses38AE: zero initial seeds. Current ship-arrival hook must pass direct-skip input and36-target density scenarios."
   },
   "screenshots_sha256": {
-    "survival-escape-7-raster-0.png": "f2bedd8f2b1c897ec58b5d737640be1be4d38992a4b07b3307a3b782497f3466",
-    "survival-escape-7-raster-1.png": "2cf56d31964acaa975557a0de64a211f9f27d8c59bdf40b167e0d9bf11ee1778",
-    "survival-escape-7-raster-2.png": "5564b17f4352f98ba891afee6b83be288904d46afd335714451e8c1462da46c9",
-    "survival-input-7-raster-0.png": "107d7c6c6f052570d0ceb4623f8a74613e7b8ce39469a75dbc9bd981dfdd30bd",
-    "survival-input-7-raster-1.png": "203a8ef5be93f59feab83c835b5bc048d9d6713514cb4ffd9bf5f2ecbe710816"
+    "survival-escape-7-raster-0.png": "8f1ef84bf6bc15d588a104b223cbf8b80d473c5ce71d403f9b99075d7106ec9c",
+    "survival-escape-7-raster-1.png": "524e63946e76a902e0ee0529583ece4a719a4d214f64a3fb47c9a8ce17a061a0",
+    "survival-escape-7-raster-2.png": "df1fe49dd37ecc51f74f73676006c6859a049fb49d87134aacef86c85b2725d6",
+    "survival-input-7-raster-0.png": "8f1ef84bf6bc15d588a104b223cbf8b80d473c5ce71d403f9b99075d7106ec9c",
+    "survival-input-7-raster-1.png": "e3038202569a2a3c57c19dd3bf48e8938aa050305e0858f0e273a2efade1398e",
+    "survival-announcement-0.png": "d5d75d69055ce892546705ec171e116b6c6282b36c3bcfcd43aae2dd562ec0b5",
+    "survival-announcement-1.png": "d9e53a0820d8c0e795e7bd0adab97d7cf2deade48ebfa30b36cfed8cf5d52740",
+    "survival-announcement-2.png": "055b33a3c8458a5ff0f2057db57395e4ed78e51ed27c5610b187399e5dbec7d4"
   },
   "limits": "Assembly-built exact packages, scripted real inputs/developer stage selection and explicit isolated/hit/density fixtures. Reports state their limits. No exhaustive physical-board timing, input-latency or EPROM-installation proof.",
-  "installed_archive_sha256": "aa73f77f8e17ff29c33c1dc590f4c7615de80c83284c05c107fc5cc69b14ca5c",
+  "installed_archive_sha256": "ce611d9eed3e253a9e1dabb9b718d03d6365c0a5d247cdc5edb24a62ac12d729",
   "identical_payloads": 22,
   "identical_built_chips": 12
 }

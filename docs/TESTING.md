@@ -272,9 +272,14 @@ require both complete warning tours and density/death gameplay to pass anew.
 Native write equality and a timing projection do not establish hardware safety.
 
 `python tools/test_survival_start.py` observes a natural board6->7 transition,
-requiring no seed until the new active handler, complete twelve initial views
-and an attack within four frames. `--baseline` must reproduce early creation
-in preserved c58083821fc6. The physical survival fixture also checks all eight
+requiring no center targets or enemy artwork throughout ship travel20/21, native
+1BE0 completion and172E ship reset before0DA2 seeding, complete twelve initial
+views before combat, and an attack within four combat frames. `--baseline`
+must reproduce premature travel-time creation in preserveddfc5ba2bf548.
+The observer retains native3831->3938 transition stars: only code26/colors4..7
+with actor=0 are allowed. The runner verifies the producer against canonical
+source-built code and rejects overlap with parked-enemy art. This exception
+cannot hide a seeded enemy, which has a live actor and distinct artwork. The physical survival fixture also checks all eight
 candidate-group starts, ignored idle timers, busy-slot suppression, native orb
 priority and bounded fallback allocation.
 

@@ -79,7 +79,7 @@ def replace_db(path,changes):
 def validate(main,feature):
     expected={'first_planet':'Pluto','regular_phase':2,'initial_enemies':12,'incoming_enemies':24,
       'initial_rings':1,'center_layout':'native_3760_ring_order','parked_update':'cached_frame_private_30db','formation_batches':4,'entry_slots':6,'reserved_attack_slots':1,
-      'initial_appearance':'first_live_frame_complete_art','attack_policy':'seek_each_free_frame',
+      'initial_appearance':'after_ship_center_before_warp_caption','attack_policy':'seek_each_free_frame',
       'total_enemy_identities':36,'completion_bonus':5000,'state_address':0x961f,
       'vector_ram':[0x9c00,0x9e00],'retired_pointer_rows':[0,12,13,20,21]}
     if feature!=expected:raise ValueError('Unreviewed survival allocation')
@@ -87,17 +87,17 @@ def validate(main,feature):
     for i,t in enumerate(tables):
         if t['original_address']!=BASES[i]or t['ram_address']!=RAM+i*64:raise ValueError('Vector allocation changed')
         if main[0x4fd2+i*16:0x4fe2+i*16]!=b''.join(v.to_bytes(2,'little')for v in t['quarter']):raise ValueError('Vector quarter differs from assembly authoring source')
-    guards={0x301d:'3200c0c3704f',0x4171:'cd5250',0x3254:'c38050',0x3544:'7e47fe04',
+    guards={0x301d:'3200c0c3704f',0x4171:'cd5250',0x3254:'c38050',0x3a34:'c32f51',0x3544:'7e47fe04',
             0x355e:'cdc25000',0x35ca:'cdb250',0x09ca:'cdd95000',0x35a9:'cded50',
-            0x4ebf:'21409c',0x4ec5:'21409c',0xbdc:'21409d'}
+            0x0e3f:'c39a5c',0x0da2:'cd3951',0x38ae:'cdc938',0x4ebf:'21409c',0x4ec5:'21409c',0xbdc:'21409d'}
     for a,h in guards.items():
         if main[a:a+len(bytes.fromhex(h))]!=bytes.fromhex(h):raise ValueError(f'Survival hook changed at{a:04X}')
     if main[0x26f:0x27b]!=bytes.fromhex('3a0d96fe04d0c34611000000'):raise ValueError('Forecast/release survival bounds disagree')
     if main[0x35d0:0x35d4]!=bytes(4):raise ValueError('Barrier must use selected six/ten-slot count')
     if main[0x50ed:0x5100]!=bytes.fromhex('dd7e0987c6606f26377edd770c237edd770dc9')or main[0x51b4:0x51b7]!=bytes.fromhex('cdf050'):
         raise ValueError('Survival must retain native identity/ring order for radial collision dispatch')
-    if main[0x5110:0x5136]!=bytes.fromhex('3a0296a7caf7393a0196a7ca06513a3e91fe03d42951c330353a1090a7c03e01321e92c38032'):
-        raise ValueError('First-live seed, isolated cohort release or bounded one-slot attack changed')
+    if main[0x5110:0x512f]!=bytes.fromhex('3a0196a7ca06513a3e91fe03d42251c330353a1090a7c03e01321e92c38032')or main[0x5139:0x5144]!=bytes.fromhex('3a1f96a7c4f7393a5958c9'):
+        raise ValueError('New-announcement seed, isolated cohort release or bounded one-slot attack changed')
     if main[0x5100:0x5106]!=bytes.fromhex('dd4e0fc3db30')or main[0x3a23:0x3a26]!=bytes.fromhex('cd0051'):
         raise ValueError('Seeded output art must be initialized with the completed angle')
     canonical=(ROOT/'src/originals/build/cpu-main.bin').read_bytes()

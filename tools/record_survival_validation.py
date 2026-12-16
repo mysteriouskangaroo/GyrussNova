@@ -59,12 +59,14 @@ def main():
    before=(layout_parent/'chips'/name).read_bytes();after=(out/'chips'/name).read_bytes()
    changed_offsets=[i for i,(x,y)in enumerate(zip(before,after))if x!=y]
    if changed_offsets:layout_differences[name]=changed_offsets
-  assert set(layout_differences)=={'gyrussk.2','gyrussk.3'}
+  assert set(layout_differences)=={'gyrussk.1','gyrussk.2','gyrussk.3'}
+  assert all(0xda2<=i<0xda5 for i in layout_differences['gyrussk.1'])
   assert all(0x3b0<=offset<0x41b or 0x10db<=offset<0x111b or offset==0x1254 or 0x19f7<=offset<0x1a37 for offset in layout_differences['gyrussk.2'])
   assert all(0x1052<=offset<0x1145 or 0x11b4<=offset<0x11b7 or offset==0x1fb0 for offset in layout_differences['gyrussk.3'])
   # Preserve the narrow, already validated collision correction as its own
   # source-built parent proof; this change reclaims its redundant identity map.
   activation_parent=out/'survival-validation/c58083821fc6'
+  announcement_parent=out/'survival-validation/dfc5ba2bf548'
   collision_parent=out/'survival-validation/b41af3e964d8'
   negative=json.loads((out/'survival-collision-baseline.json').read_text())
   positive=json.loads((out/'survival-collision.json').read_text())
@@ -87,33 +89,56 @@ def main():
    before=(activation_parent/'chips'/name).read_bytes();after=(out/'chips'/name).read_bytes()
    offsets=[i for i,(x,y)in enumerate(zip(before,after))if x!=y]
    if offsets:activation_differences[name]=offsets
-  assert set(activation_differences)=={'gyrussk.2','gyrussk.3'}
+  assert set(activation_differences)=={'gyrussk.1','gyrussk.2','gyrussk.3'}
+  assert all(0xda2<=i<0xda5 for i in activation_differences['gyrussk.1'])
   assert all(offset==0x1254 or 0x19f7<=offset<0x1a37 for offset in activation_differences['gyrussk.2'])
   assert all(0x1052<=offset<0x1145 or 0x11b4<=offset<0x11b7 or offset==0x1fb0 for offset in activation_differences['gyrussk.3'])
+  announcement_differences={}
+  for name in v['chips_sha256']:
+   before=(announcement_parent/'chips'/name).read_bytes();after=(out/'chips'/name).read_bytes()
+   offsets=[i for i,(x,y)in enumerate(zip(before,after))if x!=y]
+   if offsets:announcement_differences[name]=offsets
+  assert set(announcement_differences)=={'gyrussk.1','gyrussk.3'}
+  assert all(0xda2<=i<0xda5 or 0xe3f<=i<0xe42 for i in announcement_differences['gyrussk.1'])
+  assert all(0x1140<=i<0x1144 or i==0x1fb0 for i in announcement_differences['gyrussk.3'])
   startup_negative=json.loads((out/'survival-start-baseline.json').read_text())
   startup_positive=json.loads((out/'survival-start.json').read_text())
   assert startup_negative['passed']is False and startup_positive['passed']is True
   assert startup_negative['script_sha256']==startup_positive['script_sha256']==sha((ROOT/'tests/survival-start.lua').read_bytes())
-  assert startup_negative['archive_sha256']==sha((activation_parent/'gyruss.7z').read_bytes())
-  assert 'survival seeded before its active handler'in startup_negative['observations']['errors']
-  assert 1<=startup_positive['observations']['attack_latency_frames']<=4
+  assert startup_negative['archive_sha256']==sha((announcement_parent/'gyruss.7z').read_bytes())
+  assert 'survival seeded before ship-center transition finished'in startup_negative['observations']['errors']
+  assert startup_positive['observations']['seed_state']==21 and startup_positive['observations']['announcement_visible_frames']>0
+  start=startup_positive['observations']
+  assert start['seed_frame']==start['level_start_frame'] and start['seed_frame']>=start['ship_center_frame']>=0
+  assert start['seed_frame']<=start['caption_frame']<start['combat_frame']
+  assert start['travel_frames_without_enemies']>0 and start['seed_events']==1
+  assert 0<=startup_positive['observations']['attack_latency_frames']<=4
   shutil.copy2(out/'survival-start-baseline.json',held/'survival-start-baseline.json')
+  rejected=out/'survival-caption-rejected/d992db345943'
+  rejected_live=json.loads((rejected/'survival-input-7-raster.json').read_text())
+  assert rejected_live['observations']['passed']is False and rejected_live['observations']['seed_events']==0
+  assert rejected_live['gameplay_sha256']==sha((ROOT/'tests/survival-gameplay.lua').read_bytes())
+  assert rejected_live['archive_sha256']==sha((rejected/'gyruss.7z').read_bytes())
+  shutil.copy2(rejected/'survival-input-7-raster.json',held/'survival-caption-rejected.json')
   pictures={}
   for report_name in ('survival-escape-7-raster','survival-input-7-raster'):
    report=json.loads((out/(report_name+'.json')).read_text());runtime=Path(report['runtime']);n=report['observations']['snapshots']
    recent=sorted((runtime/'snap/gyruss').glob('*.png'),key=lambda p:p.stat().st_mtime)[-n:]
    for i,image in enumerate(recent):
     target=held/f'{report_name}-{i}.png';shutil.copy2(image,target);pictures[target.name]=sha(target.read_bytes())
+  for i,picture in enumerate(sorted((out/'survival-start/snap/gyruss').glob('*.png'),key=lambda p:p.stat().st_mtime)[-startup_positive['observations']['snapshots']:]):
+   target=held/f'survival-announcement-{i}.png';shutil.copy2(picture,target);pictures[target.name]=sha(target.read_bytes())
   data=dict(passed=False,status='tested candidate preserved; deployment pending',source_sha256=v['source_sha256'],
    tools_sha256=v['tools_sha256'],tested_archive_sha256=v['archive_sha256'],report_sha256=digests,source_units=count,
    max_observed_nmi_us=maximum,nmi_deadline_us=1e6/60.606,changed_chips=changed,
    survival=dict(first_board=7,first_planet='Pluto',phase=2,initial_enemies=12,initial_rings=1,center_layout='native_3760_ring_order',
      incoming_groups=4,enemies_per_group=6,ordinary_identity_limit=36,concurrent_center_attackers=1,completion_bonus=5000,
-     initial_appearance='first_live_frame_complete_art',attack_policy='seek_each_free_frame',first_attack_latency_frames=startup_positive['observations']['attack_latency_frames']),
+     initial_appearance='after_ship_center_before_warp_caption',attack_policy='seek_each_free_frame',first_attack_latency_frames=startup_positive['observations']['attack_latency_frames'],ship_center_frame=start['ship_center_frame'],seed_frame=start['seed_frame'],caption_frame=start['caption_frame'],combat_frame=start['combat_frame']),
    raster_requirement='Zero observed clipped visible gameplay views. Raw tails and non-star tails remain recorded; tracked native ship-death particles and one-pixel26 decorative stars may clip. Native death initializer, updater, animation and clear match canonical source.',
-   layout_correction=dict(parent_source_sha256=parent['source_sha256'],changed_chip_offsets=layout_differences,scope='Equivalent parked updates23B0..241A/30DB..311A, first-live seed39F7..3A36, controller3254/5052..5144, direct identity restore51B4..51B6 and compensation5FB0. All other physical chip bytes identical to the prior tested survival build.'),
+   layout_correction=dict(parent_source_sha256=parent['source_sha256'],changed_chip_offsets=layout_differences,scope='Equivalent parked updates23B0..241A/30DB..311A, post-travel seed0DA2..0DA4/39F7..3A36, controller3254/5052..5144, direct identity restore51B4..51B6 and compensation5FB0. All other physical chip bytes identical to the prior tested survival build.'),
    collision_correction=dict(parent_source_sha256=negative['source_sha256'],changed_chip_offsets=collision_differences,scope='Only5110 identity mapping bytes; unchanged native collision/geometry/scoring, seed code and frame work. Twelve seeds fill inner ring; arrivals fill middle then outer. Same physical collision fixture fails prior source-built package and passes corrected package.',negative_report_sha256=sha((out/'survival-collision-baseline.json').read_bytes())),
-   startup_correction=dict(parent_source_sha256=startup_negative['source_sha256'],changed_chip_offsets=activation_differences,scope='No enemies during old-wave cleanup; seed twelve fully initialized views on first live frame, no cohort that frame; bounded native group search whenever sole reserved slot is free; native orb priority/fallback retained. No pools, clocks, paths, scoring, collision or graphics changes.',negative_report_sha256=sha((out/'survival-start-baseline.json').read_bytes())),
+   startup_correction=dict(parent_source_sha256=json.loads((activation_parent/'verification.json').read_text())['source_sha256'],changed_chip_offsets=activation_differences,scope='Hide center enemies throughout native ship travel20/21; seed twelve complete views at0DA2 after1BE0 returns0 and172E resets the ship; replay native next-state load and round-end check; death/resume bypasses seeding, developer skips retain it; bounded native group search whenever sole reserved slot is free; native orb priority/fallback retained. No pools, clocks, paths, scoring, collision or graphics changes.',ship_travel_parent_source_sha256=startup_negative['source_sha256'],announcement_changed_chip_offsets=announcement_differences,negative_report_sha256=sha((out/'survival-start-baseline.json').read_bytes())),
+   rejected_caption_only_hook=dict(source_sha256=rejected_live['source_sha256'],archive_sha256=rejected_live['archive_sha256'],report_sha256=sha((rejected/'survival-input-7-raster.json').read_bytes()),reason='Native F1 path leaves960C=0 and bypasses38AE: zero initial seeds. Current ship-arrival hook must pass direct-skip input and36-target density scenarios.'),
    screenshots_sha256=pictures,limits='Assembly-built exact packages, scripted real inputs/developer stage selection and explicit isolated/hit/density fixtures. Reports state their limits. No exhaustive physical-board timing, input-latency or EPROM-installation proof.')
   write(summary,data);print('Preserved survival candidate:',held);return
  data=json.loads(summary.read_text());assert data['source_sha256']==v['source_sha256']
