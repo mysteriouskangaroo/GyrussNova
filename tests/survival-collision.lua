@@ -1,6 +1,11 @@
 -- Physical player-shot collision against the displayed parked coordinates.
 -- RAM/PC fixtures isolate one target; collision/scoring execute packaged Z80.
 local m=manager.machine;local cpu=m.devices[':maincpu'];local mem=cpu.spaces.program
+
+-- Support current five-byte scores and preserved source-built six-digit controls.
+local wide_score=mem:read_u16(0x06c1)==0x9b30
+local function score_addr(p)return wide_score and(0x9b30+p*5)or(0x9663+p*3)end
+
 local frames,checks,hits,misses,commits=0,0,0,0,0;local errors={};local phase='boot'
 local commit_mode=false;local taps={}
 taps[1]=mem:install_read_tap(0x05f4,0x05f4,'collision-commit',function()
@@ -16,13 +21,14 @@ local function invoke(a)
  assert(cpu.state.PC.value==0x9e00 and cpu.state.SP.value==0x9ef2,'collision fixture return')
 end
 local function clear()
+ if wide_score then for a=0x9b30,0x9b39 do mem:write_u8(a,0)end end
  for a=0x9000,0x99ff do mem:write_u8(a,0)end
  for a=0x9b00,0x9b2f do mem:write_u8(a,0)end
  for a=0x9500,0x953f do mem:write_u8(a,255)end
  mem:write_u8(0x9669,1);mem:write_u8(0x9000,255);mem:write_u8(0x942b,3);mem:write_u8(0x942c,7)
 end
 local function score()
- local n=0;for k=0,2 do local v=mem:read_u8(0x9663+k);n=n+((v>>4)*10+(v&15))*100^k end;return n
+ local n=0;for k=0,2 do local v=mem:read_u8(score_addr(0)+k);n=n+((v>>4)*10+(v&15))*100^k end;return n
 end
 local co=coroutine.create(function()
  -- Native fixed radial dispatch must agree with the actual slot's C/D pair.

@@ -1,6 +1,11 @@
 -- Real game boot + declared developer-control jumps. No direct test ROM/RAM patches.
 local m=manager.machine
 local cpu=m.devices[":maincpu"];local mem=cpu.spaces["program"]
+
+-- Support current five-byte scores and preserved source-built six-digit controls.
+local wide_score=mem:read_u16(0x06c1)==0x9b30
+local function score_addr(p)return wide_score and(0x9b30+p*5)or(0x9663+p*3)end
+
 local reference=dofile(assert(os.getenv("GYRUSS_STAGE_REFERENCE")))
 local taps={};local frames=0;local resets=0;local jumps={};local errors={}
 local plan={25,49,73,97,3,4,24,256,1,2}
@@ -8,7 +13,7 @@ local index=1;local last=nil;local active_at=nil;local armed=false;local nmi=nil
 local last_lives,last_power,last_orbs,last_score=nil,nil,nil,nil
 local function fail(s)errors[#errors+1]=s end
 local function snapshot()
- local s={};for _,a in ipairs({0x9600,0x9662,0x900f,0x930e,0x9663,0x9664,0x9665,0x9666,0x9667,0x9668})do s[a]=mem:read_u8(a)end;return s
+ local s={};for _,a in ipairs({0x9600,0x9662,0x900f,0x930e,score_addr(0),score_addr(0)+1,score_addr(0)+2,score_addr(1),score_addr(1)+1,score_addr(1)+2})do s[a]=mem:read_u8(a)end;return s
 end
 local install=dofile(assert(os.getenv("GYRUSS_DEV_CONTROLS")))
 local held_keys={}

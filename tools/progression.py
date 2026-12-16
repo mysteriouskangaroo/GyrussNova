@@ -60,6 +60,10 @@ def balance_source(chips):
     Any other failed native check remains a build failure.
     """
     main = bytearray(b''.join(chips[f'gyrussk.{i}'] for i in (1,2,3)))
+    score_changed=False
+    if (ROOT/'src/gyruss-nova/asm/scoring/score-apply.asm').exists():
+        from score_width import balance
+        score_changed=balance(main)
     from survival import active,compensation,replace_db
     extra=compensation(main) if active(main) else {}
     changes = {0xc97:(main[0xc97]+0x31-sum(main[0xbc0:0xcc0])) & 255}
@@ -82,7 +86,7 @@ def balance_source(chips):
             raise ValueError('Missing audited checksum compensation source')
         path.write_text(source)
         changed = True
-    return changed
+    return changed or score_changed
 
 def profile_for_board(board, document):
     if not 1 <= board <= 256:

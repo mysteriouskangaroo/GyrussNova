@@ -1,5 +1,16 @@
 # Gyruss Nova gameplay traces
 
+Current score representation:0685 applies native413D awards to five-byte
+P1/P2 scores9B30/9B35, then14A3 compares/copies all five bytes into940B..0F.
+0755/075F/0769 draw eight-character fields using existing glyphs3362/4DDC.
+1428/143E/1476/15A0 initialize, display and rank five8-byte entries at9B40..67;
+9411/9413 preserve native initials RAM/video cursors.5F73->14C4 clears both
+player scores on new game. Death/turn paths preserve them.1617 reads the same
+low-score BCD digits from their new addresses and keeps the original extra-life
+tables. Historical9663/9666 references below describe the preceding build.
+See docs/EIGHT_CHARACTER_SCORES.md for carry/wrap, allocation and coupled-check
+evidence and source/archive-bound tests.
+
 Target: variation of the Konami 1983 parent. Canonical anchors below derive
 from source-built Ghidra listings and the pinned MAME hardware driver; they
 are an initial analysis, not a complete disassembly or proof of spare space.

@@ -124,6 +124,14 @@
   "startup_integrity": "Main startup sum0F10-100F=B3 enforced; native routine and vectors preserved. Secondary diagnostic paths require further review.",
   "native_startup_bytes": "3100983200c02180c1060836002310fb3a0060fe55ca0060af3200c04721100f862310fcd6b33200c0c28537c36900",
   "features": {
+    "eight_character_scores_v1": {
+      "player_addresses": [39728, 39733],
+      "high_address": 37899,
+      "leaderboard_address": 39744,
+      "score_bytes": 5,
+      "maximum": 359999999,
+      "overflow": "wrap_to_zero"
+    },
     "enemy_spread_v3": {
       "target": "current_player_angle",
       "phase_lane_offsets": [

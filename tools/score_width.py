@@ -1,0 +1,44 @@
+"""Eight-character score storage and audited source-only integrity balancing."""
+import re
+from pathlib import Path
+ROOT=Path(__file__).resolve().parents[1]
+P1=0x9b30
+P2=0x9b35
+HIGH=0x940b
+LEADERS=0x9b40
+MAXIMUM=359999999
+
+def validate(main,feature):
+ if feature!={'player_addresses':[P1,P2],'high_address':HIGH,'leaderboard_address':LEADERS,
+             'score_bytes':5,'maximum':MAXIMUM,'overflow':'wrap_to_zero'}:
+  raise ValueError('Unreviewed eight-character scoring storage/range')
+ guards={0x6c0:'11309b3a6296a7c81e35c9',0x755:'11a18721349b0e10',
+         0x75f:'11218521399b0e10',0x769:'116186210f940e11',
+         0x1631:'3a329b28033a379b',0x5f73:'cdc414',
+         0x4bc0:'3a0116',0x4cf0:'3e0600',0x1428:'21f44a11409b012800edb0c9'}
+ for a,expected in guards.items():
+  if main[a:a+len(bytes.fromhex(expected))]!=bytes.fromhex(expected):
+   raise ValueError(f'Eight-character scoring entry/consumer changed at{a:04X}')
+ for a,v in ((0x688,0x3a),(0x6d4,5),(0x6d7,7),(0x6d9,3),(0x1601,8)):
+  if main[a]!=v:raise ValueError(f'Borrowed scoring constant changed at{a:04X}')
+ return ['Eight-character scoring: P1/P2 five-byte9B30/9B35, high940B..0F, five score+initials records9B40..67; existing RAM/chips only',
+         'Eight-character scoring: native award table/extra-life tables unchanged; numeric0..9 then A..Z;359999999 wraps to zero; borrowed constants retained']
+
+def balance(main):
+ changed=False
+ sites=((0x6dc,'scoring/score-apply.asm','SCORE_INTEGRITY_COMPENSATION'),
+        (0x155c,'chips/gyrussk_1.asm','ENTRY_RESUME_STATE_BALANCE'),
+        (0x1616,'scoring/score-leader-insert.asm','SCORE_LEADER_SUM_COMPENSATION'))
+ for address,file,label in sites:
+  if address==0x6dc:
+   value=0x2d
+   for i in range(0x500,0x700):
+    if i!=address:value^=main[i]
+  elif address==0x155c:value=(main[address]+0x6c-sum(main[0x1556:0x15d6]))&255
+  else:value=(main[address]+main[0x2e37]-sum(main[0x1550:0x1650]))&255
+  if main[address]==value:continue
+  path=ROOT/'src/gyruss-nova/asm'/file
+  source,count=re.subn('('+label+r':\s+DB \$)[0-9A-F]{2}',lambda m:m[1]+f'{value:02X}',path.read_text())
+  assert count==1,label
+  path.write_text(source);main[address]=value;changed=True
+ return changed

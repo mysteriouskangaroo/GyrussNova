@@ -1,0 +1,282 @@
+{
+  "passed": true,
+  "status": "validated and deployed",
+  "source_sha256": "137196ec4b32bf50e482b40dbaf3ef0f073f8406a1c0a47756bb1011d7381a14",
+  "tested_archive_sha256": "06a661978735a2c3566884c72b225d5367dfedfcfee4be93cac97d02af2546ad",
+  "parent_source_sha256": "d0142cf3c7d0d5504b40219516febdb222dc796ade8dcf44ddc1e088f266db4e",
+  "parent_validation_sha256": "6eb3fab650ee15cba40a92c7e73d03fce750de8a4cb8ba9fbc4a9a5fe2044a01",
+  "changed_chips": [
+    "gyrussk.1",
+    "gyrussk.3"
+  ],
+  "changed_chip_offset_ranges": {
+    "gyrussk.1": [
+      [
+        1690,
+        1714
+      ],
+      [
+        1715,
+        1748
+      ],
+      [
+        1749,
+        1751
+      ],
+      [
+        1752,
+        1753
+      ],
+      [
+        1754,
+        1757
+      ],
+      [
+        1805,
+        1806
+      ],
+      [
+        1808,
+        1809
+      ],
+      [
+        1878,
+        1879
+      ],
+      [
+        1881,
+        1883
+      ],
+      [
+        1888,
+        1889
+      ],
+      [
+        1891,
+        1893
+      ],
+      [
+        1898,
+        1899
+      ],
+      [
+        1901,
+        1902
+      ],
+      [
+        1908,
+        1909
+      ],
+      [
+        1910,
+        1919
+      ],
+      [
+        1950,
+        2020
+      ],
+      [
+        5164,
+        5166
+      ],
+      [
+        5183,
+        5185
+      ],
+      [
+        5194,
+        5196
+      ],
+      [
+        5205,
+        5207
+      ],
+      [
+        5216,
+        5218
+      ],
+      [
+        5227,
+        5229
+      ],
+      [
+        5239,
+        5339
+      ],
+      [
+        5468,
+        5469
+      ],
+      [
+        5536,
+        5655
+      ],
+      [
+        5682,
+        5684
+      ],
+      [
+        5687,
+        5689
+      ]
+    ],
+    "gyrussk.3": [
+      [
+        2806,
+        2815
+      ],
+      [
+        2816,
+        2823
+      ],
+      [
+        2824,
+        2831
+      ],
+      [
+        2832,
+        2839
+      ],
+      [
+        2840,
+        2844
+      ],
+      [
+        3009,
+        3011
+      ],
+      [
+        3312,
+        3315
+      ],
+      [
+        8051,
+        8063
+      ],
+      [
+        8112,
+        8113
+      ]
+    ]
+  },
+  "reviewed_chip_offset_ranges": {
+    "gyrussk.1": [
+      [
+        1669,
+        1758
+      ],
+      [
+        1805,
+        1809
+      ],
+      [
+        1877,
+        1919
+      ],
+      [
+        1950,
+        2020
+      ],
+      [
+        5164,
+        5166
+      ],
+      [
+        5182,
+        5339
+      ],
+      [
+        5468,
+        5469
+      ],
+      [
+        5536,
+        5655
+      ],
+      [
+        5682,
+        5684
+      ],
+      [
+        5687,
+        5689
+      ]
+    ],
+    "gyrussk.3": [
+      [
+        2804,
+        2844
+      ],
+      [
+        3009,
+        3011
+      ],
+      [
+        3312,
+        3315
+      ],
+      [
+        8051,
+        8063
+      ],
+      [
+        8112,
+        8113
+      ]
+    ]
+  },
+  "score": {
+    "bytes": 5,
+    "display_characters": 8,
+    "maximum": 359999999,
+    "overflow": "wrap_to_zero",
+    "player_addresses": [
+      39728,
+      39733
+    ],
+    "high_address": 37899,
+    "leaderboard_address": 39744,
+    "award_table_unchanged": true,
+    "extra_life_tables_unchanged": true,
+    "graphics_sound_subcpu_unchanged": true
+  },
+  "source_units": 48,
+  "report_sha256": {
+    "structural-verification": "66d4f436acefcdcee82413d8de12e624612d3bf8002423b5cde2dc42ac72a94d",
+    "mame-smoke": "ff25979756a03c737c956c63df22455902697d0047bb333bf0fb1a7348025c18",
+    "score-width": "f8d285580b2862cc5251443c001a308ce225499b71d41882430724884d761098",
+    "score-width-gameplay": "a2023a9ea8ae1bcd81b335d66735a5f1b47ba006b46b5e120d4119f28f79a385",
+    "survival-fixtures": "4bdc64f466d2629bbf06a26bfea0b0cc4549e2c0a570cd6dfb696c8f22614d4d",
+    "survival-collision": "3f0802627d36d5e78e65775cf27b68f6066bf9ff9bfd09586bbf20f25dba9bac",
+    "survival-start": "697830f1aabc86f304a31812b5812cc45de458b00f79c669ab2928497ccda354",
+    "developer-controls": "8e5b9bd4358ba469a61b3806f49ca4724acf675cb017c21f600f70e9ba57029a",
+    "formation-bonus": "0ffc1e5683cd8d9f63a535139802af8ce183d794009625933eaa243a4feec379",
+    "orb-score-chain": "c60031a60ff1ea432bf1665459b486ba1e3a691ae4563c6d0788b13914e417a5",
+    "orb-stage-death": "95cf567858d76eadbf02e74b81494c0af4c2d88b948b89af38be57b9a4856eb3",
+    "spinner-circles-test": "9281939b06b6dd4090eaa7fa6014de2eb88699d240e641a6264c57688a873616",
+    "guaranteed-spinners-test": "219312158fa2b262d5145bee5f200b332abcac6e1ba43c17f0617b38ccbfdf9b",
+    "combat-challenge-test": "5cc0ebaaa4969ec30acc1622d8f80c87cde324e3637f8194ca56c261c959b7df",
+    "chance-motion-score": "dc30e85887ad2157426f6d6e65776fa931fb2fa3529d12378337245dc890138a",
+    "enemy-fire-test": "9c2ea631c7ec37fb746e7b60a58fb5435e65e526c7e49cbe904d7a29dbc12c38",
+    "warning-ready-overwrite": "e460f4afbcc699d91197d1ed252bc61306c95e845567be7b542721d495214491",
+    "warning-cleanup": "d369609b8494b039b3c8286c20faff533f89c657b4df37c28f18ac94a1351c8f",
+    "warning-death-gameplay": "9af80c6c56c07964b02e06c73e7cda36e88bb2d33a9e88e1a8aecd31770bf3ef",
+    "formation-warning-gameplay": "824caaeb6c014c9b29b6d02ee9c01130fca27a0dc0e98615e99bac1d8c02491e",
+    "formation-warning-stage-walk": "aedb3fad3808dbd045908354a6157a6e885fc7e747c8e09fe07e8e24d0a94aa8",
+    "formation-warning-full-fire-walk": "9446259706e94366fc8d93d193c8195ef8da2aed1541cfd6ace73983ee12c8b3",
+    "title-logo": "fa6b9f36be5ab0f4c7eac15250b6617b12203d818651763438a2dec3c14d1b4f",
+    "warp-caption": "15162ae83025311e7fb6b6bc65016e64738b54f1adbd40251371a150085c1d63",
+    "survival-regressions-awards": "d0a7ccfd2a9604c6774c97b187fad44bf5d5ed37c9d1dd4e2c2abded5ab95309",
+    "survival-regressions-play": "b9eb449558e977eab1f06ef9b9fff297ef2ea519407e84e6b3c12105f5364c63",
+    "survival-canonical-control": "ab138761ddc65eea72dc3cfeed777d0338b98ef73765a67d3749597b58bb44d8"
+  },
+  "screenshots_sha256": {
+    "two-player-0.png": "63378b16e9d044daec481369c3a76de62b6ad81985f8e0d6adb83fa77cd24b41",
+    "two-player-1.png": "8d01a413273f2c9888ca819b4d6a89e4a0abfd50a4c9629e46d272963ca39418",
+    "title-0.png": "277fddb8b82e0088f5a169919923c78e19dcd8578d47b2d6c5f389bcf626aaf1"
+  },
+  "max_nmi_us": 16488.932,
+  "limits": "Exact assembly-built package tests with declared score/isolated fixtures and real-input scenarios. Prior validated package provides unchanged geometry/storage background; reviewed scoring-only delta is enforced. Emulator results are not exhaustive PCB timing or installation proof.",
+  "installed_archive_sha256": "3db90f8a10911789ecca4fd8e4014daddc677f18fbe78198a2ec40fadf268a76",
+  "identical_payloads": 22
+}

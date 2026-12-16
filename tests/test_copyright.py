@@ -47,12 +47,29 @@ class CopyrightTests(unittest.TestCase):
         self.assertEqual(sum(game[0x1556:0x15d6])&255,0x6c)
         self.assertEqual(game[0x0500:0x05f4],base[0x0500:0x05f4])
         self.assertEqual(game[0x05f4:0x05f7],bytes.fromhex('c3a153'))
-        self.assertEqual(game[0x05f7:0x0700],base[0x05f7:0x0700])
+        self.assertEqual(game[0x05f7:0x0685],base[0x05f7:0x0685])
+        self.assertEqual(game[0x06de:0x0700],base[0x06de:0x0700])
+        # Explicit eight-character score handler; preserve the coupled XOR
+        # and every byte borrowed as a constant by native callers.
+        self.assertEqual(game[0x06d4],5)
+        self.assertEqual(game[0x06d7],7)
+        self.assertEqual(game[0x06d9],3)
+        from functools import reduce
+        self.assertEqual(reduce(int.__xor__,game[0x500:0x700]),0x2d)
         # Foreground prediction redirects only the idle jump; its address-byte
         # XOR is unchanged. Preserve the native title algorithm/failure branch.
         self.assertEqual(game[0x05f5]^game[0x05f6],base[0x05f5]^base[0x05f6])
         self.assertEqual((sum(game[0x560:0x660])+game[0x1b81])&255,0)
         allowed.update((0x05f5,0x05f6,0x1b81))
+        allowed.add(0x3042) # Previously requested lower READY record destination.
+        # Eight-character score storage/renderer, full-width ranking and
+        # corresponding native consumers. Integrity compensation stays in
+        # unreachable06DC/155C/1616; only source-built code is compared.
+        for lo,hi in ((0x685,0x6de),(0x70d,0x711),(0x755,0x77f),(0x79e,0x7e4),
+                      (0x142c,0x142e),(0x143e,0x14db),(0x15a0,0x1617),
+                      (0x1632,0x1634),(0x1637,0x1639),(0x4af4,0x4b1c),
+                      (0x4bc1,0x4bc3),(0x4cf0,0x4cf3),(0x5f73,0x5f7f)):
+            allowed.update(range(lo,hi))
         # Appearance and last-enemy events restart/override the forward cue clock.
         allowed.update((0x26cd,0x26ce,0x2a85,0x2a86))
         # Nova fire v1 changes only the reconstructed firing span plus the
@@ -176,7 +193,7 @@ class CopyrightTests(unittest.TestCase):
         allowed.update(range(0x0917,0x091a))
         allowed.update(range(0x2a8d,0x2aaf))
         allowed.update(range(0x2abd,0x2adf))
-        self.assertTrue({i for i,(a,b) in enumerate(zip(base,game))if a!=b}<=allowed)
+        self.assertEqual({i for i,(a,b) in enumerate(zip(base,game))if a!=b}-allowed,set())
         self.assertEqual((game[0]+sum(game))&255,0)
         xor=0
         for value in game[0x100:0x200]:xor^=value

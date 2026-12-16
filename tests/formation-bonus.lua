@@ -1,5 +1,10 @@
 -- Test-only mapped-RAM fixtures. Execute native completion and score commits.
 local cpu=manager.machine.devices[":maincpu"];local mem=cpu.spaces["program"]
+
+-- Support current five-byte scores and preserved source-built six-digit controls.
+local wide_score=mem:read_u16(0x06c1)==0x9b30
+local function score_addr(p)return wide_score and(0x9b30+p*5)or(0x9663+p*3)end
+
 local glyphs={0x2b,0x2c,0x2d,0x2e,0x2f,0x56,0x57,0x81,0x95}
 local cases={}
 for player=0,1 do for flip=0,1 do
@@ -19,6 +24,7 @@ local function jump(pc)
  cpu.state["SP"].value=0x9ef0;cpu.state["PC"].value=pc
 end
 local function setup(c)
+ if wide_score then for a=0x9b30,0x9b39 do mem:write_u8(a,0)end end
  for a=0x9000,0x99ff do mem:write_u8(a,0)end
  for a=0x9500,0x953f do mem:write_u8(a,255)end
  mem:write_u8(0x9e00,0xc3);mem:write_u16(0x9e01,0x9e00)
@@ -64,8 +70,8 @@ emu.register_frame_done(function()
    phase=2
   else commits=commits+1 end
   if mem:read_u8(0x9433)~=mem:read_u8(0x9432)then jump(0x05f7);return end
-  if bcd(0x9663+c.player*3)~=1000+idx*500 then fail("actual BCD score total")end
-  if bcd(0x9663+(1-c.player)*3)~=0 then fail("other player received points")end
+  if bcd(score_addr(c.player))~=1000+idx*500 then fail("actual BCD score total")end
+  if bcd(score_addr(1-c.player))~=0 then fail("other player received points")end
   current=nil
   if #errors>0 then report();return end
  end

@@ -1,5 +1,18 @@
 # Gyruss Nova project instructions
 
+Eight-character scoring supersedes the old9663/9666 score storage in historical
+traces. See docs/EIGHT_CHARACTER_SCORES.md. P1/P2 use five-byte scores9B30/9B35;
+high uses940B..0F; five eight-byte score+initials records use9B40..67. Do not
+clear these during warning cancellation or player turns. Keep award/extra-life
+tables and initials pointers9411/9413. Compare all five bytes. AfterZ9999999
+a player wraps to zero per explicit user instruction; never saturate there.
+Preserve borrowed0688=3A,06D4=05,06D7=07,06D9=03 and relocated1601=08.
+Build compensation06DC retains XOR0500..06FF;155C first preserves resume
+sum1556..15D5=6C;1616 then preserves sum1550..164F and unchanged2E2C check.
+Keep native algorithms/failure paths. Run score-width fixtures/live two-player
+play, awards, both48-type tours and presentation/death tests. Historical
+six-digit fixtures detect the format and retain canonical controls.
+
 READY placement: record3042 uses destination8657 (upright x88,y184), below
 the center and above the starting ship. Keep its shared40DE pointer: native
 07EF drawing and381C erasing must use the same destination. Moving the text
@@ -24,7 +37,7 @@ The intended variation adds more varied enemy movements and formations, a
 couple of new enemy types, more asteroids to navigate around, and more
 aggressive enemies. These are future design goals, not permission to choose
 unrequested rule details now. Except for the explicitly requested progressive
-regular-formation clear bonus, spread-orb awards, deathless-survival last-enemy2500 and survival-wave5000-point completion bonus below, preserve scoring, score tables, award amounts,
+regular-formation clear bonus, spread-orb awards, deathless-survival last-enemy2500, survival-wave5000-point completion bonus and eight-character score representation below, preserve score tables, award amounts,
 bonus-life thresholds and existing score accounting. Preserve original sound.
 Prioritize analysis of sprite definitions, enemy route/formation data and
 dispatch, asteroid spawning, player bullets/fire control, enemy attack/fire

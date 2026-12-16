@@ -1,5 +1,10 @@
 -- Declared mapped-RAM fixtures; every behavior call executes the packaged ROM.
 local m=manager.machine;local cpu=m.devices[':maincpu'];local mem=cpu.spaces.program
+
+-- Support current five-byte scores and preserved source-built six-digit controls.
+local wide_score=mem:read_u16(0x06c1)==0x9b30
+local function score_addr(p)return wide_score and(0x9b30+p*5)or(0x9663+p*3)end
+
 local cfg=dofile(assert(os.getenv('GYRUSS_SURVIVAL_CONFIG')))
 local frames,checks,commits=0,0,0;local errors={};local phase='boot';local taps={}
 local function check(ok,s)checks=checks+1;if not ok then error(s)end end
@@ -13,6 +18,7 @@ local function invoke(a)
  check(cpu.state.PC.value==0x9e00 and cpu.state.SP.value==0x9ef2,string.format('return PC%04X SP%04X from%04X',cpu.state.PC.value,cpu.state.SP.value,a))
 end
 local function clear()
+ if wide_score then for a=0x9b30,0x9b39 do mem:write_u8(a,0)end end
  for a=0x9000,0x99ff do mem:write_u8(a,0)end
  for a=0x9b00,0x9b2f do mem:write_u8(a,0)end
  for a=0x9500,0x953f do mem:write_u8(a,255)end
@@ -156,7 +162,7 @@ local co=coroutine.create(function()
   commit_mode=true
   while mem:read_u8(0x9433)~=mem:read_u8(0x9432)do invoke(0x05f7)end
   commit_mode=false
-  local function score(p)local n=0;for k=0,2 do local v=mem:read_u8(0x9663+p*3+k);n=n+((v>>4)*10+(v&15))*100^k end;return n end
+  local function score(p)local n=0;for k=0,2 do local v=mem:read_u8(score_addr(p)+k);n=n+((v>>4)*10+(v&15))*100^k end;return n end
   check(score(player)==points and score(1-player)==0,'actual last-enemy BCD award/player isolation')
  end end end
  phase='last-enemy-during-player-death'
@@ -168,7 +174,7 @@ local co=coroutine.create(function()
   commit_mode=true
   while mem:read_u8(0x9433)~=mem:read_u8(0x9432)do invoke(0x05f7)end
   commit_mode=false
-  check(mem:read_u8(0x9663+player*3+1)==0x10,'pending-death actual1000-point BCD commit')
+  check(mem:read_u8(score_addr(player)+1)==0x10,'pending-death actual1000-point BCD commit')
  end end
  phase='completion-score-and-player-isolation'
  for player=0,1 do for _,survival in ipairs({0,1})do
@@ -177,7 +183,7 @@ local co=coroutine.create(function()
   commit_mode=true
   while mem:read_u8(0x9433)~=mem:read_u8(0x9432)do invoke(0x05f7)end
   commit_mode=false
-  local function score(p)local n=0;for k=0,2 do local v=mem:read_u8(0x9663+p*3+k);n=n+((v>>4)*10+(v&15))*100^k end;return n end
+  local function score(p)local n=0;for k=0,2 do local v=mem:read_u8(score_addr(p)+k);n=n+((v>>4)*10+(v&15))*100^k end;return n end
   check(score(player)==survival*5000 and score(1-player)==0,'actual BCD survival award')
   check(mem:read_u8(0x961e)==6 and mem:read_u8(0x935d)==2,'formation bonus progression preserved')
   check(mem:read_u8(0x960c)==255,'native completion state')

@@ -107,7 +107,7 @@ def tool_digest():
              ROOT/"tools/analysis-labels.tsv", ROOT/"tools/Project.ps1"]
     paths += sorted((ROOT/"tools/ghidra_scripts").glob("*.java"))
     paths += sorted((ROOT/"tools").glob("analysis-labels-*.tsv"))
-    paths += [ROOT/"tools/Initialize-Ghidra.ps1", ROOT/"tools/entry_formations.py", ROOT/"tools/entry_geometry.py", ROOT/"tools/analyze_formation_paths.py", ROOT/"tools/generate_warning_art.py", ROOT/"tools/progression.py", ROOT/"tools/survival.py", ROOT/"tools/title_logo.py", ROOT/"tools/progressive_bonus.py"]
+    paths += [ROOT/"tools/Initialize-Ghidra.ps1", ROOT/"tools/entry_formations.py", ROOT/"tools/entry_geometry.py", ROOT/"tools/analyze_formation_paths.py", ROOT/"tools/generate_warning_art.py", ROOT/"tools/progression.py", ROOT/"tools/survival.py", ROOT/"tools/title_logo.py", ROOT/"tools/progressive_bonus.py", ROOT/"tools/score_width.py"]
     for path in paths:
         if path.is_file():
             digest.update(path.relative_to(ROOT).as_posix().encode()+b"\0"+path.read_bytes()+b"\0")
@@ -252,6 +252,9 @@ def structural(chips, manifest):
         if chips[guard["chip"]][guard["offset"]:guard["offset"]+len(expected)] != expected:
             raise ValueError("Native startup/vector guard changed: "+guard["reason"])
     main = b"".join(chips[name] for name in ("gyrussk.1", "gyrussk.2", "gyrussk.3"))
+    if 'eight_character_scores_v1' in manifest.get('features',{}):
+        from score_width import validate
+        checks += validate(main,manifest['features']['eight_character_scores_v1'])
     bonus = manifest.get('features', {}).get('progressive_formation_bonus_v1')
     if bonus is not None:
         if bonus != {'minimum':1000,'step':500,'maximum':5000,'state_address':0x961e,

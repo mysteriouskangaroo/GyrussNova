@@ -1,5 +1,10 @@
 -- Actual native death/save/restore, per-life setup, completion and next-stage calls.
 local m=manager.machine;local cpu=m.devices[":maincpu"];local mem=cpu.spaces["program"]
+
+-- Support current five-byte scores and preserved source-built six-digit controls.
+local wide_score=mem:read_u16(0x06c1)==0x9b30
+local function score_addr(p)return wide_score and(0x9b30+p*5)or(0x9663+p*3)end
+
 local cases={}
 for player=0,1 do for other=0,1 do for _,lives in ipairs({1,2,255})do for pending=0,1 do for _,stage in ipairs({0,2,22})do
  cases[#cases+1]={player=player,other=other,lives=lives,pending=pending,stage=stage}
@@ -17,6 +22,7 @@ local function call(pc,p)
  mem:write_u16(0x9ef0,0x9e00);cpu.state["SP"].value=0x9ef0;cpu.state["PC"].value=pc
 end
 local function setup(v)
+ if wide_score then for a=0x9b30,0x9b39 do mem:write_u8(a,0)end end
  c=v
  for a=0x9000,0x97ff do mem:write_u8(a,0)end
  for a=0x9800,0x993f do mem:write_u8(a,0)end
@@ -30,7 +36,7 @@ local function setup(v)
  mem:write_u8(c.other_saved,c.other==1 and 3 or 0)
  mem:write_u8(c.other_saved+9,4);mem:write_u8(c.other_saved+11,4)
  mem:write_u8(c.other_saved+30,5)
- mem:write_u8(0x9663,0x34);mem:write_u8(0x9664,0x12);mem:write_u8(0x9666,0x78);mem:write_u8(0x9667,0x56)
+ mem:write_u8(score_addr(0),0x34);mem:write_u8(score_addr(0)+1,0x12);mem:write_u8(score_addr(1),0x78);mem:write_u8(score_addr(1)+1,0x56)
  call(0x0910,1)
 end
 local function restore_dead()mem:write_u8(0x9662,c.player);call(0x1fce,3)end
@@ -48,7 +54,7 @@ local function check()
   if mem:read_u8(0x9600)~=c.lives-1 or mem:read_u8(c.saved)~=c.lives-1 then fail("native life debit changed")end
   if mem:read_u8(0x900f)~=0 or mem:read_u8(0x930e)~=0 then fail("life counter/power-up reset")end
   if mem:read_u8(0x961e)~=0 or mem:read_u8(c.saved+30)~=0 or mem:read_u8(c.other_saved+30)~=5 then fail("progressive bonus death/save/player isolation")end
-  if mem:read_u8(0x9663)~=0x34 or mem:read_u8(0x9664)~=0x12 or mem:read_u8(0x9666)~=0x78 or mem:read_u8(0x9667)~=0x56 then fail("score changed on death")end
+  if mem:read_u8(score_addr(0))~=0x34 or mem:read_u8(score_addr(0)+1)~=0x12 or mem:read_u8(score_addr(1))~=0x78 or mem:read_u8(score_addr(1)+1)~=0x56 then fail("score changed on death")end
   if mem:read_u8(c.other_saved+29)~=0 then fail("other player stage contaminated")end
   if c.lives==1 then gameovers=gameovers+1;return true end
   if c.other==1 then

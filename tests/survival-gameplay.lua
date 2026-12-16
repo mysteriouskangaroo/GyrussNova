@@ -1,5 +1,10 @@
 -- Real-input survival play; optional declared no-hit/no-fire density fixture.
 local m=manager.machine;local cpu=m.devices[':maincpu'];local mem=cpu.spaces.program
+
+-- Support current five-byte scores and preserved source-built six-digit controls.
+local wide_score=mem:read_u16(0x06c1)==0x9b30
+local function score_addr(p)return wide_score and(0x9b30+p*5)or(0x9663+p*3)end
+
 local subcpu=m.devices[':sub'];local sub=subcpu.spaces.program
 local dev=dofile(assert(os.getenv('GYRUSS_DEV_CONTROLS')))({keyboard=false})
 local escape=os.getenv('GYRUSS_SURVIVAL_ESCAPE')=='1'
@@ -16,7 +21,7 @@ local phase='start';local natural_chance=false;local natural_next=false;local fu
 local function fail(s)if #errors<12 then errors[#errors+1]=s end end
 local function tap(space,device,a,fn)taps[#taps+1]=space:install_read_tap(a,a,'survival-observer-'..a,function()local pc=device.state.PC.value;if pc==a or pc==a+1 then fn()end end)end
 local function count(a,b,stride,exact)local n=0;for p=a,b,stride do local v=mem:read_u8(p);if exact and v==255 or not exact and v~=0 then n=n+1 end end;return n end
-local function score()local n=0;for k=0,2 do local v=mem:read_u8(0x9663+k);n=n+((v>>4)*10+(v&15))*100^k end;return n end
+local function score()local n=0;for k=0,2 do local v=mem:read_u8(score_addr(0)+k);n=n+((v>>4)*10+(v&15))*100^k end;return n end
 local function snapshot(key)if not captures[key]then captures[key]=true;m.video:snapshot();r.snapshots=r.snapshots+1 end end
 tap(mem,cpu,0x0103,function()booted=true;if nmi then r.nested_nmi=r.nested_nmi+1 end;nmi=emu.time()end)
 tap(mem,cpu,0x01a8,function()if nmi then local dt=(emu.time()-nmi)*1000000;if dt>r.max_nmi_us then r.max_nmi_us=dt;r.slowest={f,mem:read_u8(0x9609),mem:read_u8(0x942c),mem:read_u8(0x9601)}end;nmi=nil end end)

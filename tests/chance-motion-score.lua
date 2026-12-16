@@ -2,6 +2,11 @@
 local machine=manager.machine
 local cpu=machine.devices[":maincpu"]
 local mem=cpu.spaces["program"]
+
+-- Support current five-byte scores and preserved source-built six-digit controls.
+local wide_score=mem:read_u16(0x06c1)==0x9b30
+local function score_addr(p)return wide_score and(0x9b30+p*5)or(0x9663+p*3)end
+
 local nova=os.getenv("GYRUSS_FIRE_NOVA")=="1"
 local cases,selectors={},{}
 for _,stage in ipairs({2,6,10,14,18,22})do for batch=0,3 do
@@ -26,6 +31,7 @@ end
 local function bcd(v)return(v>>4)*10+(v&15)end
 local function score(a)return bcd(mem:read_u8(a))+100*bcd(mem:read_u8(a+1))+10000*bcd(mem:read_u8(a+2))end
 local function setup(c)
+ if wide_score then for a=0x9b30,0x9b39 do mem:write_u8(a,0)end end
  mem:write_u8(0xc180,0)
  for a=0x9000,0x93ef do mem:write_u8(a,0)end
  for a=0x9800,0x9937 do mem:write_u8(a,0)end
@@ -83,9 +89,9 @@ local function check(c)
   c.i=1;c.phase="apply"
  else c.i=c.i+1 end
  if c.i<=#c.commands then call(0x685,c.commands[c.i]);return false end
- local selected=c.player==0 and 0x9663 or 0x9666
+ local selected=score_addr(c.player)
  if score(selected)~=(c.hits==40 and 10000 or c.hits*100)then fail("actual player score differs")end
- if score(c.player==0 and 0x9666 or 0x9663)~=0 then fail("other player score changed")end
+ if score(score_addr(1-c.player))~=0 then fail("other player score changed")end
  score_checks=score_checks+1;return true
 end
 local fixture_bootframes=0

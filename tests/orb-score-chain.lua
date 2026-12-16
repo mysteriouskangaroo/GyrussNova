@@ -1,5 +1,10 @@
 -- Physical packaged award selection and native queue writes; mapped RAM only.
 local cpu=manager.machine.devices[":maincpu"];local mem=cpu.spaces["program"]
+
+-- Support current five-byte scores and preserved source-built six-digit controls.
+local wide_score=mem:read_u16(0x06c1)==0x9b30
+local function score_addr(p)return wide_score and(0x9b30+p*5)or(0x9663+p*3)end
+
 local cfg=dofile(assert(os.getenv("GYRUSS_ORB_SCORE_CONFIG")))
 local cases={}
 for player=0,1 do for flip=0,1 do for _,power in ipairs({1,0})do
@@ -30,6 +35,7 @@ local stop=mem:install_read_tap(0x05f4,0x05f4,"orb-score-foreground-return",func
  end
 end)
 local function setup(c)
+ if wide_score then for a=0x9b30,0x9b39 do mem:write_u8(a,0)end end
  mem:write_u8(0xc180,0)
  for a=0x9000,0x967f do mem:write_u8(a,0)end
  for a=0x9800,0x99ff do mem:write_u8(a,0)end
@@ -72,8 +78,8 @@ emu.register_frame_done(function()
    end
    local actual=0
    for k=0,2 do
-    local v=mem:read_u8(0x9663+current.player*3+k);actual=actual+((v>>4)*10+(v&15))*100^k
-    if mem:read_u8(0x9663+(1-current.player)*3+k)~=0 then fail("other player score changed")end
+    local v=mem:read_u8(score_addr(current.player)+k);actual=actual+((v>>4)*10+(v&15))*100^k
+    if mem:read_u8(score_addr(1-current.player)+k)~=0 then fail("other player score changed")end
    end
    if actual~=value then fail("actual BCD score differs from requested award")end
    current=nil

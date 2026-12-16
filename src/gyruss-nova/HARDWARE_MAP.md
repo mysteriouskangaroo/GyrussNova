@@ -58,3 +58,11 @@ mode in the existing per-player32-byte stage save. See
 [the rule/allocation trace](../../docs/SURVIVAL_WAVES.md) for cold-clear,
 computed-access, stack, identity and integrity evidence and its limits.
 No physical chip, clock, mapped range, sprite record or projectile slot grows.
+
+## Extended scoring work RAM
+
+Player scores occupy9B30..39 (two5-byte records); the five-entry ranked table
+occupies9B40..67 (five8-byte score/initials records). High score extends the
+existing940B..0D through940F. These remain in existing work RAM, disjoint from
+warning9B00..2F and movement9C00..9DFF. No graphics, sound, clock or object
+capacity changes. See docs/EIGHT_CHARACTER_SCORES.md for the allocation trace.

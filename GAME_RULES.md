@@ -1,5 +1,11 @@
 # Gyruss game rules: difficulty and enemy shooting
 
+Both players, HI-SCORE and the five ranked entries now use eight characters.
+After99,999,999 the first character becomes A–Z: A0000000 is100,000,000;
+Z9999999 is359,999,999. The player's next point wraps to zero; high/ranked
+records retain greater values. Award amounts and extra-life tables remain
+unchanged. See docs/EIGHT_CHARACTER_SCORES.md.
+
 Initial analysis, 2026-12-04. Target: Konami's 1983 `gyruss` parent.
 These are static findings from the source-built canonical main-Z80 program
 and its Ghidra listing, cross-checked with the pinned MAME driver. Relevant

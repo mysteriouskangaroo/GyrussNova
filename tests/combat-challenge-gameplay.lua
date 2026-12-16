@@ -2,6 +2,11 @@
 local machine=manager.machine
 local cpu=machine.devices[":maincpu"]
 local mem=cpu.spaces["program"]
+
+-- Support current five-byte scores and preserved source-built six-digit controls.
+local wide_score=mem:read_u16(0x06c1)==0x9b30
+local function score_addr(p)return wide_score and(0x9b30+p*5)or(0x9663+p*3)end
+
 local mode=os.getenv("GYRUSS_CHALLENGE_MODE")or "observe"
 local taps={}
 local frames,shots,moved,groups,targets,results,hits,clears,paid=0,0,0,0,0,0,0,0,0
@@ -86,7 +91,7 @@ tap(0xc2a,"combat-results",function()
   pre_result_sounds[#pre_result_sounds+1]=command
   pre_result_pending[#pre_result_pending+1]=command
  end
- before={lives=mem:read_u8(0x9600),counter=mem:read_u8(0x900f),power=mem:read_u8(0x930e),earned=mem:read_u8(0x917e),score=bcd_score(mem:read_u8(0x9662)==0 and 0x9663 or 0x9666)}
+ before={lives=mem:read_u8(0x9600),counter=mem:read_u8(0x900f),power=mem:read_u8(0x930e),earned=mem:read_u8(0x917e),score=bcd_score(score_addr(mem:read_u8(0x9662)))}
  if mem:read_u8(0x9000)~=255 then fail("player not restored before results")end
 end)
 tap(0x38,"combat-immediate-score",function()
@@ -132,14 +137,14 @@ taps[#taps+1]=mem:install_write_tap(0x9609,0x9609,"combat-next-wave",function(a,
  for p=0x9330,0x93a0,16 do if mem:read_u8(p)~=0 then fail("enemy bullet survived challenge")end end
  local expected=before.earned>=0x40 and 100 or bcd(before.earned)
  if paid~=expected then fail("instant native award total")end
- if(bcd_score(mem:read_u8(0x9662)==0 and 0x9663 or 0x9666)-before.score)%1000000~=expected*100 then fail("actual committed bonus score")end
+ if(bcd_score(score_addr(mem:read_u8(0x9662)))-before.score)%1000000~=expected*100 then fail("actual committed bonus score")end
  if not music_frame or frames-result_frame<510 then fail("score music truncated")end
 end)
 emu.register_frame_done(function()
  assert(taps);frames=frames+1
  if before and not instant_checked and frames-result_frame>=5 then
   local expected=before.earned>=0x40 and 10000 or bcd(before.earned)*100
-  if(bcd_score(mem:read_u8(0x9662)==0 and 0x9663 or 0x9666)-before.score)%1000000~=expected then fail("score was not awarded immediately")end
+  if(bcd_score(score_addr(mem:read_u8(0x9662)))-before.score)%1000000~=expected then fail("score was not awarded immediately")end
   instant_checked=true
   result_cells={}
   for _,a in ipairs({0x8652,0x8632,0x85b2,0x8592})do result_cells[a]=mem:read_u8(a)end
