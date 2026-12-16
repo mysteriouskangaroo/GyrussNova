@@ -1,5 +1,10 @@
 # Gyruss game rules: difficulty and enemy shooting
 
+For the current speed/firepower/bonus settings table and supported tuning
+values, see [Progression tuning](docs/PROGRESSION_TUNING.md). Its per-loop
+table is backed by [progression.json](src/gyruss-nova/asm/progression.json);
+native wave-speed/difficulty mappings appear below that table.
+
 Both players, HI-SCORE and the five ranked entries now use eight characters.
 After99,999,999 the first character becomes A–Z: A0000000 is100,000,000;
 Z9999999 is359,999,999. The player's next point wraps to zero; high/ranked

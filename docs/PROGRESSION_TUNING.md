@@ -10,28 +10,83 @@ A loop is all six planets: Neptune, Uranus, Saturn, Jupiter, Mars and Earth.
 Each planet has three regular boards and one chance stage, giving 24 boards.
 The table uses the overall board number, independently of the DIP difficulty.
 
-| Loop | Overall boards | Formation vector | Enemy vector | Enemy fire opportunities | Bonus speed increase | Bonus launch spacing |
-| --- | --- | --- | --- | --- | --- | --- |
-| 1 | 1–24 | native | native | 100% of current Nova | 0% (stock) | 100% (stock) |
-| 2 | 25–48 | native | native | 100% | +50% | 125% |
-| 3 | 49–72 | native | native | 100% | +50% | 125% |
-| 4 | 73–96 | native | native | 100% | +50% | 125% |
-| 5 | 97–120 | native | native | 100% | +50% | 125% |
-| 6 | 121–144 | native | native | 100% | +50% | 125% |
-| 7 | 145–168 | native | native | 100% | +50% | 125% |
-| 8 | 169–192 | native | native | 100% | +50% | 125% |
-| 9 | 193–216 | native | native | 100% | +50% | 125% |
-| 10 | 217–240 | native | native | 100% | +50% | 125% |
-| 11 | 241–256 | native | native | 100% | +50% | 125% |
+### How to read the table
 
-This is the initial reference table; `progression.json` is authoritative when
-tuning changes. Example row syntax:
+Every percentage uses **100% as its baseline**: `100` means unchanged,
+`125` means 25% above baseline, and `75` means 25% below baseline.
+
+- **Loop:** One trip through all six planets. Loop 2 is your second trip.
+- **Boards:** The overall stage numbers covered by that row, counting regular
+  waves and chance stages. Each complete loop contains 24 boards.
+- **Entry %:** Formation movement speed relative to the native speed for that
+  planet/route, including chance-stage formations. `100` is native, `125`
+  means 25% faster, and `75` means 25% slower.
+- **Enemy %:** Independent enemy movement speed relative to that stage's native
+  speed. `100` preserves the existing difficulty progression; `125` means
+  25% faster and `75` means 25% slower. Attack and firing delays are separate.
+- **Fire %:** Opportunities to try shooting, relative to current Nova.
+  `100` preserves Nova's existing firepower; `125` means 25% more opportunities
+  and `75` means 25% fewer. Nova's baseline already has 25% more opportunities
+  than original Gyruss. Cooldowns and the eight-bullet limit still apply, so
+  this is not a guaranteed percentage change in bullets on screen. Bullet
+  travel speed is separate. Chance-stage enemies never shoot.
+- **Bonus %:** Chance-stage movement clock relative to stock. `100` is stock,
+  `150` means 50% faster, and `75` means 25% slower. This multiplies the entry
+  speed: Entry `100` and Bonus `100` give stock bonus movement. It does not
+  change regular-wave movement.
+- **Spacing %:** Wait between chance-stage launches relative to stock.
+  `100` is the stock wait, `125` means 25% longer waits, and `75` means 25%
+  shorter waits. Higher spacing spreads arrivals farther apart; lower spacing
+  launches enemies more frequently. Regular-wave launch timing is separate.
+
+**Example: Loop 2** keeps native regular movement and current Nova firepower
+(`100` in Entry, Enemy and Fire), with chance-stage movement at `150` (50%
+faster) and launch waits at `125` (25% longer).
+
+All regular movement/fire columns currently stay at `100`, so this table adds
+no extra loop-based ramp to them. Native enemy speed can still vary by stage.
+Cabinet difficulty, bullet travel-speed variation, aiming spread and formation
+direction are separate settings.
+
+**Implementation note:** This file uses the requested common 100% scale.
+Implementation/configuration changes are deferred; the current JSON still
+uses native/absolute movement selectors and an increase-above-stock value for
+bonus speed. Not every percentage illustrated here is supported by the
+current code. This documentation change preserves all current game settings.
+
+| Loop | Boards  | Entry % | Enemy % | Fire % | Bonus % | Spacing % |
+| ---- | ------- | ------- | ------- | ------ | ------- | --------- |
+| 1    | 1-24    | 100     | 100     | 100    | 125     | 100       |
+| 2    | 25-48   | 125     | 125     | 110    | 150     | 125       |
+| 3    | 49-72   | 150     | 125     | 120    | 175     | 125       |
+| 4    | 73-96   | 150     | 150     | 130    | 175     | 125       |
+| 5    | 97-120  | 100     | 100     | 100    | 150     | 125       |
+| 6    | 121-144 | 100     | 100     | 100    | 150     | 125       |
+| 7    | 145-168 | 100     | 100     | 100    | 150     | 125       |
+| 8    | 169-192 | 100     | 100     | 100    | 150     | 125       |
+| 9    | 193-216 | 100     | 100     | 100    | 150     | 125       |
+| 10   | 217-240 | 100     | 100     | 100    | 150     | 125       |
+| 11   | 241-256 | 100     | 100     | 100    | 150     | 125       |
+
+This Markdown table is a readable reference. **Editing it alone does not change
+the game.** Edit the matching fields in
+[progression.json](../src/gyruss-nova/asm/progression.json), then rebuild.
+Keep this table synchronized with those settings.
+
+Loop 2's current JSON row is shown below for implementation reference.
+`"native"` maps to Entry/Enemy `100` in the table; the existing bonus increase
+of `50` maps to Bonus `150`. Fire and spacing already use the table's scale.
 
 ```json
-{"loop": 2, "formation_vector": "170", "enemy_vector": "180", "enemy_fire_percent": 120, "bonus_speed_percent": 50, "bonus_launch_spacing_percent": 125}
+{
+  "loop": 2,
+  "formation_vector": "native",
+  "enemy_vector": "native",
+  "enemy_fire_percent": 100,
+  "bonus_speed_percent": 50,
+  "bonus_launch_spacing_percent": 125
+}
 ```
-
-That is an authoring example, not a proposed or validated gameplay setting.
 
 ## Formation direction
 
@@ -43,7 +98,12 @@ their previous random direction. See [Formation direction](FORMATION_DIRECTION.m
 for the wave table, paired-stream meaning and reusable authoring interface.
 This policy is currently assembled separately from the per-loop JSON fields.
 
-## Movement settings
+## Existing movement implementation
+
+The table above now expresses movement relative to native speed. The runtime
+still supports only native movement or the following absolute overrides; a
+relative-percentage implementation is required before using Entry % or
+Enemy % values other than `100`.
 
 Both vector columns accept `"native"`, `"160"`, `"170"`, or `"180"`. These are
 existing fixed-point vector magnitudes, **not percentages above today's speed**.
@@ -90,14 +150,16 @@ profile-specific geometry fixtures and bin proofs before shipping an override.
 
 ## Bonus-stage timing
 
-`bonus_speed_percent` is the **increase above stock**: `0` runs one native
-movement/route tick per frame; `50` retains alternating one/two ticks (1.5x).
+`bonus_speed_percent` currently stores the **increase above stock**, rather
+than the table's 100%-baseline value: `0` runs one native
+movement/route tick per frame (Bonus `100`); `50` retains alternating one/two
+ticks (1.5x, Bonus `150`).
 `bonus_launch_spacing_percent` is **relative to the stock wait**: `100` uses
 it exactly; `125` adds `floor(wait/4)`. These are independent per-loop settings.
 Only these measured presets are supported; other values fail the build.
 
-Loop 1 (boards 1-24, all six bonus stages) uses **0% extra speed and stock
-launch waits**. Loops 2-11 keep +50% movement and 125% waits. Random entrances,
+Loop 1 (boards 1-24, all six bonus stages) uses **Bonus 100% and Spacing
+100%**. Loops 2-11 use Bonus 150% and Spacing 125%. Random entrances,
 directions and warnings remain enabled. Bonus enemies still never shoot.
 
 The bonus clock multiplies the selected formation vector, so leave

@@ -1,5 +1,12 @@
 # Gyruss Nova
 
+**Wave speed, difficulty and firepower table:**
+[Progression tuning](docs/PROGRESSION_TUNING.md) lists each loop's formation
+speed, enemy movement, firepower, bonus speed and launch spacing, followed by
+the native wave-speed/difficulty mappings and formation-direction rules.
+The editable settings are in
+[progression.json](src/gyruss-nova/asm/progression.json).
+
 A gameplay and graphics variant of **Konami's 1983 Gyruss**, using MAME's
 `gyruss` parent set and the development approach from `C:/code/MsPacIsBack`.
 The variation displays **©COWNAMI 1983** on its title screen. Its
