@@ -2,7 +2,7 @@
     ASSERT $ == $4F70
 VECTOR_INIT:
     LD IX,$4FD2
-    LD IY,$9C00
+    LD HL,$9C00 ; Destination; preserve across the native indexed word read.
     LD B,8
 VECTOR_OUTER:
     PUSH BC
@@ -18,14 +18,11 @@ VECTOR_INDEX:
     LD DE,0
     CP 8
     JR Z,VECTOR_ZERO
-    ADD A,A
-    LD E,A
+    PUSH HL
     PUSH IX
     POP HL
-    ADD HL,DE
-    LD E,(HL)
-    INC HL
-    LD D,(HL)
+    RST $10 ; Native word lookup, A=index0..7; preserves BC, returns DE.
+    POP HL
 VECTOR_ZERO:
     LD A,C
     ADD A,8
@@ -38,8 +35,12 @@ VECTOR_ZERO:
     SUB D
     LD D,A
 VECTOR_POSITIVE:
-    LD (IY+0),E
-    LD (IY+1),D
-    JP VECTOR_ADVANCE_INNER
+    LD (HL),E
+    INC HL
+    LD (HL),D
+    INC HL
+    INC C
+    DJNZ VECTOR_INNER
+    JP VECTOR_ADVANCE_OUTER
     DEFS $4FAF-$,0
     ASSERT $ == $4FAF

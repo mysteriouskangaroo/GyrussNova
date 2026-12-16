@@ -306,7 +306,9 @@ withHL930E replace its old B-based count+2*power computation; the normalized
 flag, clamp and all five2B22..2B2B table pairs stay exact.2AEB's last-enemy
 award and the opening power-up award share a tail. The removed state3C write
 was immediately overwritten by2B2C's unconditional20 with no intervening call
-or shared-memory consumer. Both native awards retain their packets/glyphs.
+or shared-memory consumer. The opening power-up retains its native packet/glyph. The later deathless
+survival rule redirects2AEB through5145; normal last-enemy1000 is now two500
+packets, and a clean survival last enemy is five500 packets/2500 with glyph2E.
 
 51D2 folds regular phases onto identical first-wave pointer rows23/3/7/11/15/19;
 chance rows2/6/10/14/18/22 stay unchanged. Both0410 (preview) and3551 (release)
@@ -318,7 +320,7 @@ secondary cases are checked.3551 lies in34A3..35A2, so unreachable34FE now
 balances its operand change to the native XOR ED. All integrity loops and
 failure branches remain intact; the full-program compensation is rebuilt.
 
-The scoring fixture verifies2224 calls and12528 actual native BCD commits,
+The scoring fixture verifies2232 calls and12544 actual native BCD commits,
 including all256 spread ordinals, both players/orientations/power states and
 power-up orb kinds. Separate edge calls preserve the native last-enemy award.
 Declared live fixtures seed a later group, hold ship hits until the group is
@@ -391,3 +393,20 @@ every art/color write. The former C phase is dead after22FC:22FF/2305 use A,
 4516 does not consume C and subsequent handlers initialize local operands.
 See docs/SURVIVAL_WAVES.md for exact-package write-order comparisons and the
 rejected16.831380ms scene that motivated this bounded optimization.
+
+## Deathless survival last ordinary enemy
+
+2A4B first excludes existing score popups, entry-cohort deaths and special orb
+kinds. Only9601=0 and9605=1 reaches2AEB.5145 forms the no-death bit from
+~961D rotated left, ANDs normalized961F, then506A ANDs current player9000.
+At this expiration caller, FF is live and F0/B4/00 are pending/inactive death:
+1857->1A4B turns F0 into fixed B4 before22F3;961D bit7 is saved later at091A.
+Checking only961D would wrongly reward a last enemy expiring during death.
+A new life already retains the stage death bit, and stage entry has no carried
+live shots. Index3/0 enters2ACA for2500/1000 and native2B2C popup state20.
+The5000 completion path50D9, per-life961E, per-wave935D and orb awards remain.
+
+Cold expansion now saves its HL destination around native RST10; BC and IX
+retain their loop/source roles, and DJNZ inner advance is inline.5145 is no
+longer a cold vector continuation. All256 actual RAM words must still equal
+canonical source-built vectors before NMI, with no later vector writes.

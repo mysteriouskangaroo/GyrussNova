@@ -80,7 +80,7 @@ def validate(main,feature):
     expected={'first_planet':'Pluto','regular_phase':2,'initial_enemies':12,'incoming_enemies':24,
       'initial_rings':1,'center_layout':'native_3760_ring_order','parked_update':'cached_frame_private_30db','formation_batches':4,'entry_slots':6,'reserved_attack_slots':1,
       'initial_appearance':'after_ship_center_before_warp_caption','attack_policy':'seek_each_free_frame',
-      'total_enemy_identities':36,'completion_bonus':5000,'state_address':0x961f,
+      'total_enemy_identities':36,'completion_bonus':5000,'deathless_last_enemy':2500,'state_address':0x961f,
       'vector_ram':[0x9c00,0x9e00],'retired_pointer_rows':[0,12,13,20,21]}
     if feature!=expected:raise ValueError('Unreviewed survival allocation')
     tables=json.loads((ROOT/'src/gyruss-nova/asm/scoring/vector-quarters.json').read_text())['tables']
@@ -100,6 +100,8 @@ def validate(main,feature):
         raise ValueError('New-announcement seed, isolated cohort release or bounded one-slot attack changed')
     if main[0x5100:0x5106]!=bytes.fromhex('dd4e0fc3db30')or main[0x3a23:0x3a26]!=bytes.fromhex('cd0051'):
         raise ValueError('Seeded output art must be initialized with the completed angle')
+    if main[0x2aeb:0x2af1]!=bytes.fromhex('c34551000000')or main[0x506a:0x5074]!=bytes.fromhex('210090a6478780c3ca2a')or main[0x5145:0x5152]!=bytes.fromhex('3a1d962f07211f96a6c36a5000'):
+        raise ValueError('Deathless last-enemy mode/death/pending-death policy changed')
     canonical=(ROOT/'src/originals/build/cpu-main.bin').read_bytes()
     if main[0x3760:0x37a8]!=canonical[0x3760:0x37a8]or main[0x590e:0x5bff]!=canonical[0x590e:0x5bff]:
         raise ValueError('Native parked geometry or player-shot collision code changed')

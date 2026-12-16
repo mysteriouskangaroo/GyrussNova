@@ -331,6 +331,7 @@
       "reserved_attack_slots": 1,
       "total_enemy_identities": 36,
       "completion_bonus": 5000,
+      "deathless_last_enemy": 2500,
       "state_address": 38431,
       "vector_ram": [
         39936,

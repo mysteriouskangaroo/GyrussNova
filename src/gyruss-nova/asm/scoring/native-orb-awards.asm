@@ -1,11 +1,10 @@
-; Preserve native last-enemy and opening-orb/power-up awards. Share the tiny
+; Survival without a death upgrades the final ordinary enemy to2500. Share the tiny
 ; popup tail, removing2AEB's dead state3C store (2B2C immediately writes20).
 ; The freed bytes let power-up orbs join the spread group's kill sequence.
     ASSERT $ == $2AEB
 NOVA_NATIVE_LAST_ENEMY_AWARD:
-    LD E,$0B
-    LD A,$2B
-    JR NOVA_NATIVE_ORB_POPUP
+    JP $5145 ;1000 normally,2500 only for deathless survival.
+    DEFS $2AF1-$,0
     ASSERT $ == $2AF1
 NOVA_POWERUP_ORB_AWARD:
     LD A,($900F)

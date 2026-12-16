@@ -1,5 +1,12 @@
 # Gyruss Nova project instructions
 
+READY placement: record3042 uses destination8657 (upright x88,y184), below
+the center and above the starting ship. Keep its shared40DE pointer: native
+07EF drawing and381C erasing must use the same destination. Moving the text
+must preserve timing, colors, horizontal alignment and normal cocktail flip.
+The READY/warning live regression may legitimately observe zero overlapping
+cells now; it must still exercise native erase, death and residue checks.
+
 Target the original Konami 1983 `gyruss` parent set, not Centuri, Venus or a
 bootleg. This project derives its structure and workflow from MsPacIsBack;
 its game-specific rules, memory addresses, checksums and daughterboard
@@ -17,7 +24,7 @@ The intended variation adds more varied enemy movements and formations, a
 couple of new enemy types, more asteroids to navigate around, and more
 aggressive enemies. These are future design goals, not permission to choose
 unrequested rule details now. Except for the explicitly requested progressive
-regular-formation clear bonus, spread-orb awards and survival-wave5000-point completion bonus below, preserve scoring, score tables, award amounts,
+regular-formation clear bonus, spread-orb awards, deathless-survival last-enemy2500 and survival-wave5000-point completion bonus below, preserve scoring, score tables, award amounts,
 bonus-life thresholds and existing score accounting. Preserve original sound.
 Prioritize analysis of sprite definitions, enemy route/formation data and
 dispatch, asteroid spawning, player bullets/fire control, enemy attack/fire
@@ -786,7 +793,7 @@ Chance0E69->5152 clears mode and
 replays5C88.09CA->50D9 queues ten native500 packets once; preserve961E/935D and
 skip awards on a developer jump.2A7C->5092 must exclude center deaths from the
 entry cohort's91FE counter. The compact48/88 attribute test is exact for all256
-bytes; preserve normal, orb and last-enemy awards.
+bytes; preserve normal/orb awards and apply only the deathless survival last-enemy exception below.
 
 Exact native vector tables expand into9C00..9DFF before NMI enable. Preserve
 301B clear -> expansion ->05D7 order, all256 words, every live pointer/direct
@@ -868,3 +875,28 @@ For the background-only equality test, the full-NMI case normalizes R=27 ONCE
 at the first2C86 speed sample; changed controller instruction history otherwise
 changes a legal sampled velocity. Keep exact RAM/write comparisons and native
 bounded retries, and use untouched-R live tours for actual timing evidence.
+
+
+## Deathless survival last-enemy award
+
+The last ordinary enemy on a survival wave awards2500 if961D bit7 is clear
+and the player is not dying; otherwise it stays1000. The separate5000 wave
+completion award remains unconditional.961F is normalized per-player mode0/1;
+961D is reset per regular stage and saved/restored with the player. Low961D
+formation bits must not disqualify a clean wave.2AEB->5145 enters the existing
+2ACA popup/500-point queue using index3/0: five/two packets, same final points,
+orientation and popup lifetime. Normal orb/power-up handlers and score table
+413D remain exact. Check pending death too:1857 changes F0 to fixed B4 before
+22F3 expires enemy popups; FF is live, F0/B4/00 have bit0 clear. A resumed life
+already has961D bit7 set. Do not award2500 during the death animation merely
+because091A has not saved the death marker yet.
+
+To fit existing chips, cold vector expansion now writes through HL, preserves
+it across native RST10 word reads, and increments its inner loop inline.5145
+is now scoring code, never a boot continuation. IX still advances quarter
+bases through51F2 (51FA tracks the relocated outer-loop label); all256 expanded words,9C00..9DFF ownership and pre-NMI order
+stay exact.5052 resets961F before the valid total-stage phase test;9609/960B
+have identical phase modulo4 across native24/256 wraps, paired player saves
+and developer selection. Require the exhaustive physical stage/vector/score
+fixtures, both players, all256 death flags and pending-death states, actual
+BCD commits, both48-type timing tours and normal lifecycle regressions.

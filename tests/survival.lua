@@ -142,6 +142,34 @@ local co=coroutine.create(function()
   check(mem:read_u8(0x9610)==0,'fresh-stage native clear preserved')
   invoke(0x5152);check(mem:read_u8(0x961f)==0,'chance clears survival flag')
  end
+ phase='last-enemy-deathless-award'
+ for player=0,1 do for _,mode in ipairs({0,1})do for death=0,255 do
+  clear();mem:write_u8(0x961f,mode);mem:write_u8(0x961d,death);mem:write_u8(0x9662,player)
+  mem:write_u8(0x9605,1);mem:write_u8(0x9601,0);mem:write_u8(0x961e,6);mem:write_u8(0x935d,2)
+  cpu.state.IX.value=0x9010;cpu.state.IY.value=0x9810;mem:write_u8(0x9019,0)
+  invoke(0x2a4b)
+  local boosted=mode==1 and death<128;local points=boosted and 2500 or 1000;local packets=boosted and 5 or 2
+  check(mem:read_u8(0x9811)==(boosted and 0x2e or 0x2b),'last-enemy popup')
+  check(mem:read_u8(0x9432)==packets*2,'last-enemy packet count')
+  check(mem:read_u8(0x9010)==32,'last-enemy popup lifetime')
+  check(mem:read_u8(0x961d)==death and mem:read_u8(0x961e)==6 and mem:read_u8(0x935d)==2,'last-enemy altered death/formation state')
+  commit_mode=true
+  while mem:read_u8(0x9433)~=mem:read_u8(0x9432)do invoke(0x05f7)end
+  commit_mode=false
+  local function score(p)local n=0;for k=0,2 do local v=mem:read_u8(0x9663+p*3+k);n=n+((v>>4)*10+(v&15))*100^k end;return n end
+  check(score(player)==points and score(1-player)==0,'actual last-enemy BCD award/player isolation')
+ end end end
+ phase='last-enemy-during-player-death'
+ for player=0,1 do for _,state in ipairs({0xf0,0xb4,0,0xfe})do
+  clear();mem:write_u8(0x961f,1);mem:write_u8(0x961d,0);mem:write_u8(0x9000,state);mem:write_u8(0x9662,player)
+  mem:write_u8(0x9605,1);cpu.state.IX.value=0x9010;cpu.state.IY.value=0x9810
+  invoke(0x2a4b)
+  check(mem:read_u8(0x9811)==0x2b and mem:read_u8(0x9432)==4,'pending death received clean-wave bonus')
+  commit_mode=true
+  while mem:read_u8(0x9433)~=mem:read_u8(0x9432)do invoke(0x05f7)end
+  commit_mode=false
+  check(mem:read_u8(0x9663+player*3+1)==0x10,'pending-death actual1000-point BCD commit')
+ end end
  phase='completion-score-and-player-isolation'
  for player=0,1 do for _,survival in ipairs({0,1})do
   clear();mem:write_u8(0x961f,survival);mem:write_u8(0x9662,player);mem:write_u8(0x961e,6);mem:write_u8(0x935d,2)

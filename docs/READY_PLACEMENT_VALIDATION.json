@@ -1,0 +1,38 @@
+{
+  "passed": true,
+  "status": "validated and deployed",
+  "source_sha256": "d0142cf3c7d0d5504b40219516febdb222dc796ade8dcf44ddc1e088f266db4e",
+  "archive_sha256": "3a1c8a333f122af77dccbc2a132b9eb1f60f25f9f768c8d5ba9b7962c5c3cf9d",
+  "parent_source_sha256": "d040dffb5d8f027994996046ba746662ab365d4f853affb122261bc424956a8f",
+  "parent_validation_sha256": "0fbc65307f4d6a9fc759c900ce846ad0c4f00dc41cb6aa459585ac4487e2733d",
+  "changed_chip_offsets": {
+    "gyrussk.2": [
+      4162
+    ],
+    "gyrussk.3": [
+      8112
+    ]
+  },
+  "ready": {
+    "destination": "8657",
+    "x": 88,
+    "y": 184,
+    "previous_y": 152
+  },
+  "reports_sha256": {
+    "structural-verification": "82a052cb7bbfc320659476bf86dcbf2d172a782a4607386909794588c4c25bee",
+    "mame-smoke": "9e35b808a4875df4819c8c79b5d6de85b5076493d869e932debbd5d58592bd30",
+    "warning-death-gameplay": "8781476caf07b5cf420e184b3fb9a39b5cb1349e7126426b307057d8209e8ac7",
+    "warning-ready-overwrite": "e845356bf838aedca45c948cd0619031d0c18f58d6eca2bb182d758dc6e7cd41",
+    "warning-cleanup": "c69de88ceb50e0f43a483a40576412e28d45cb57f96c0e02fca20fd8390b1d92",
+    "survival-fixtures": "f47dcaa743ef3a7cd9e291c6d17f75b77195b6355cdd9f0f5c25d00cb5c9e3fd",
+    "survival-start": "d12d5199189b13f83bccfbaf66e5234f3eb7231e998231e844edffb002ac49a3",
+    "formation-warning-gameplay": "a351faacebc6010c93ee9c78ce8ed3e1d5289d738d03be38bee3306897e30e5a",
+    "formation-warning-stage-walk": "706b8cdf3ab0e1efa7ab1365790a6613f678bb8c0b0fa9afd9e6e242037cebbc",
+    "formation-warning-full-fire-walk": "4f30343b7509befc9790dfdb462b41c2cd5f2dc3ba7183d0afb3f9c3c88130fd"
+  },
+  "max_nmi_us": 16243.49,
+  "limits": "Exact-package scripted tests and READY screenshot review. Prior scoring package has separate full survival validation. No physical-hardware certification.",
+  "installed_archive_sha256": "0623432999fbccc3fd37e92f8440f6be46ecab9a08cab312cc02314eff145995",
+  "identical_payloads": 22
+}

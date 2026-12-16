@@ -696,7 +696,9 @@ NOVA_STRAIGHT_SHOT:
     JP $4F70 ; Expand the exact movement tables, then native shared-RAM initialization.
     DB $0A,$80 ; $3023
     DB $09,$01,$80,$09,$0B,$80,$09,$15,$80,$09,$1F,$80,$09,$29,$80,$09 ; $3025
-    DB $33,$80,$09,$3D,$80,$09,$47,$80,$09,$51,$80,$09,$5B,$53,$86,$01 ; $3035
+    ; READY record3042: destination8657 (x88,y184), four tiles below stock.
+    ; Shared40DE pointer feeds both07EF drawing and381C erasing; no timing change.
+    DB $33,$80,$09,$3D,$80,$09,$47,$80,$09,$51,$80,$09,$5B,$57,$86,$01 ; $3035
     DB $6D,$0F,$EE,$01,$A7,$9E,$CD,$55,$30,$FD,$34,$02,$FD,$34,$06,$C9 ; $3045
     DB $3A,$00,$94,$0E,$00,$CB,$5F,$20,$02,$0E,$0A,$FD,$7E,$00,$C6,$04 ; $3055
     DB $FE,$09,$DA,$FF,$2F,$FD,$7E,$03,$C6,$08,$47,$0F,$0F,$0F,$E6,$0E ; $3065

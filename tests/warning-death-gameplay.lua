@@ -4,6 +4,7 @@ local m=manager.machine;local cpu=m.devices[":maincpu"];local mem=cpu.spaces.pro
 local recolor=os.getenv('GYRUSS_WARNING_RECOLOR')=='1'
 local taps,errors,cells={},{},{};local frames=0;local seeded=false;local seed_frame=nil
 local cleaned,ready,respawn,ready_shot=false,false,false,false;local nmi,max_nmi,nested=nil,0,0
+local lower_ready_seen=false
 local function rb(a)return mem:read_u8(a)end
 local function rw(a)return mem:read_u16(a)end
 local function fail(s)if #errors<12 then errors[#errors+1]=s end end
@@ -25,7 +26,8 @@ tap(0x5c22,'warning-death-cleanup',function()
  end
 end)
 local function report()
- local passed=#errors==0 and seeded and cleaned and ready and respawn and ready_shot and nested==0 and max_nmi<1/60.606
+ local passed=#errors==0 and seeded and cleaned and ready and respawn and ready_shot and lower_ready_seen and nested==0 and max_nmi<1/60.606
+ if not lower_ready_seen then fail('READY not observed at x88,y184')end
  local f=assert(io.open('warning-death.json','w'))
  f:write(string.format('{"passed":%s,"recolor_fixture":%s,"frames":%d,"death_seed_frame":%d,"warning_cells":%d,"cleared_first_nmi":%s,"ready_seen":%s,"respawn_seen":%s,"ready_snapshot":%s,"nested_nmi":%d,"max_nmi_us":%.3f,"errors":[',tostring(passed),tostring(recolor),frames,seed_frame or 0,#cells,tostring(cleaned),tostring(ready),tostring(respawn),tostring(ready_shot),nested,max_nmi*1000000))
  for i,e in ipairs(errors)do if i>1 then f:write(',')end;f:write(string.format('%q',e))end
@@ -52,6 +54,9 @@ emu.register_frame_done(function()
   else cells={}end
  end
  if seeded and cleaned then
+  local lower=true
+  for i=0,4 do if rb(0x8657-32*i)~=rb(0x3045+i) then lower=false end end
+  if lower then lower_ready_seen=true end
   for _,c in ipairs(cells)do if rb(c.address)==c.code and not is_owned(c.address)then fail('unowned warning residue during death/READY')end end
   if frames>seed_frame+10 and rb(0x9000)==254 and (rb(0x942c)==3 or rb(0x942c)==4) and not ready then ready=true;ready_frame=frames end
   if ready_frame and frames==ready_frame+3 then m.video:snapshot();ready_shot=true end

@@ -59,11 +59,12 @@ emu.register_frame_done(function()
   local glyph=spread and 0x2c+math.min(current.count,3)or cfg.table[i*2+1]
   local code=spread and 6 or cfg.table[i*2+2]
   if powerup then glyph=0x2a;code=6 end
-  if current.last then glyph=0x2b;code=0x0b end
-  local packets=spread and 3+math.min(current.count,3)or 1
+  if current.last then glyph=0x2b;code=cfg.nova and 6 or 0x0b end
+  local packets=spread and 3+math.min(current.count,3)or(cfg.nova and current.last and 2 or 1)
   local value=0
   if spread then value=1500+500*math.min(current.count,3)
   else for k=0,2 do local v=cfg.scores[code*3+k+1];value=value+((v>>4)*10+(v&15))*100^k end end
+  if current.last then value=1000 end
   if phase==2 then
    score_commits=score_commits+1
    if mem:read_u8(0x9433)~=mem:read_u8(0x9432)then

@@ -1,24 +1,30 @@
 ; Survival wave controller. Same ten movers and36 target identities.
     ASSERT $ == $5052
 SURV_FLAG:
+    ; Total9609/raw960B retain equal phase mod4 across native wraps and saves.
+    ; Reset the normalized mode first; callers reload HL before using it.
+    LD HL,$961F
+    LD (HL),0
     LD A,($9609)
-    CP 4
-    LD A,0
-    JR C,SURV_FLAG_DONE
-    LD A,($960B)
+    SUB 6
+    JR C,SURV_FLAG_RETURN
     AND 3
-    CP 2
-    LD A,0
-    JR NZ,SURV_FLAG_DONE
-    INC A
-SURV_FLAG_DONE:
-    LD ($961F),A
-    AND A
-    JR Z,SURV_FLAG_RETURN
-    CALL $35AF ; Idempotent native identity/ring targets; never changes live state.
+    JR NZ,SURV_FLAG_RETURN
+    INC (HL)
+    CALL $35AF ; Reconstruct destinations only, never alive state/output art.
 SURV_FLAG_RETURN:
     LD A,($960A)
     RET
+    ASSERT $ == $506A
+LAST_ENEMY_AWARD_INDEX:
+    LD HL,$9000
+    AND (HL) ; FF live; F0/B4/00 pending death all have bit0 clear.
+    ;1857 changes F0 to fixed B4 before22F3 expires enemies. A new life
+    ;already has961D bit7 set; FE entry cannot have carried-over live shots.
+    LD B,A
+    ADD A,A
+    ADD A,B
+    JP $2ACA ; Existing1000/2500 popup and500-point BCD packet queue.
 SURV_ORB_OR_ATTACK:
     ASSERT $ == $5074
     LD A,($924E)
@@ -158,13 +164,14 @@ SURV_ANNOUNCE:
 SURV_ENDCODE:
     ASSERT $ <= $5145
     DEFS $5145-$,0
-VECTOR_ADVANCE_INNER:
-    INC IY
-    INC IY
-    INC C
-    DEC B
-    JP NZ,VECTOR_INNER
-    JP VECTOR_ADVANCE_OUTER
+LAST_ENEMY_AWARD:
+    ASSERT $ == $5145
+    LD A,($961D)
+    CPL
+    RLCA ; Original bit7 inverted into bit0: no death on this stage.
+    LD HL,$961F ; Normalized survival mode0/1, per-player saved state.
+    AND (HL)
+    JP LAST_ENEMY_AWARD_INDEX
     DEFS $5152-$,0
     ASSERT $ == $5152
 SURV_SEED EQU $39F7

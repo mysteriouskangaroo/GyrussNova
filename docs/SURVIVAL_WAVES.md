@@ -14,7 +14,9 @@ uses the existing ten moving records and36 background records; it does not
 implement fifteen independently moving actors.
 
 Clearing the wave awards **5,000 additional points once**. The normal formation
-bonus remains separate and progresses/resets as before. A center attacker kill
+bonus remains separate and progresses/resets as before. The last ordinary
+enemy awards2500 if the player has not died on this wave, otherwise1000;
+a pending ship-death animation also disqualifies the2500 award. A center attacker kill
 cannot advance the incoming formation's clear-bonus counter. Losing a life
 preserves completed entries and native killed-target state. Existing orb
 progression/death suppression, power-ups, ordinary awards and extra lives remain.
@@ -140,7 +142,11 @@ the next regular wave. No chance firing, scoring or entry behavior changes.
 2A4B's exact48/88 attribute test is compacted to `(attribute-48)&BF==0`, true
 only for those two bytes.2A7C->5092 decrements91FE for actual entry deaths;
 survival9010/9020 center deaths leave that cohort counter unchanged. Normal
-waves, opening/spread orbs and native last-enemy awards retain their paths.
+waves and opening/spread orbs retain their awards.2AEB now selects1000 or
+2500 for the final ordinary enemy through5145/506A and the existing2ACA
+half-thousand queue. Native last-enemy popup/lifetime remains; the default
+1000 is two500 packets and clean-survival2500 is five.961D bit7 and current
+player F0/B4/00 pending-death state guard the upgrade;961E/935D are unchanged.
 The physical fixture checks every attribute byte, both modes and both pools.
 
 09A6 retains the native population/pending/special gates and918E countdown.
@@ -297,3 +303,12 @@ those allocations and uses six-entry groups. Validation records bind source,
 exact package, scenario limits and installed payload equivalence in
 `SURVIVAL_WAVES_VALIDATION.json`. Emulator timing and images do not establish
 physical-board raster/input timing or that the image is ready to burn/install.
+
+The added policy fits by keeping cold expansion entirely within4F70..4FAE:
+HL is the output pointer, saved across RST10 indexed quarter reads; IX remains
+the source base. Inner increments now run inline, reclaiming5145..5151 for
+scoring. There is no runtime movement change or additional RAM/chip.5052 uses
+total-stage phase, equivalent to the paired raw-stage phase on all native
+paths. Physical fixtures compare all256 words and all256 stage selections,
+and commit both players' last-enemy awards for all256 death-byte values plus
+pending-death states. The separate5000 completion award is unchanged.

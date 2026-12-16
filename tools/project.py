@@ -303,7 +303,7 @@ def structural(chips, manifest):
                           'retired_pointer_rows':[4,5,8,9,16,17]}:
             raise ValueError('Unreviewed spread-orb award allocation')
         for address,expected in ((0x0410,'cdd251'),(0x2a5f,'caf12a'),(0x2a64,'ca9251'),(0x3551,'cdd251'),
-             (0x2aeb,'1e0b3e2b180c3a0f90fe03d29a511e063e2afd770116041828'),
+             (0x2aeb,'c345510000003a0f90fe03d29a511e063e2afd770116041828'),
              (0x51d2,'3a0b964fe603fe03792802e6fcc3424f'),
              (0x5172,'fe0438023e033cc3ca2a321096c35250'),
              (0x5192,'3a0f90fe03da042b218e927e34c37251')):
