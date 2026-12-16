@@ -15,8 +15,8 @@ local function bcd(a)
  return n
 end
 local function jump(pc)
- mem:write_u8(0xc180,0);mem:write_u16(0x9df0,0x9e00)
- cpu.state["SP"].value=0x9df0;cpu.state["PC"].value=pc
+ mem:write_u8(0xc180,0);mem:write_u16(0x9ef0,0x9e00)
+ cpu.state["SP"].value=0x9ef0;cpu.state["PC"].value=pc
 end
 local function setup(c)
  for a=0x9000,0x99ff do mem:write_u8(a,0)end
@@ -28,12 +28,12 @@ local function setup(c)
  mem:write_u8(0x91ae,c.kind=="chance"and 1 or 0)
  mem:write_u8(0x9060,1);mem:write_u8(0x9838,128);mem:write_u8(0x983b,64)
  cpu.state["IX"].value=0x9060;cpu.state["IY"].value=0x9838
- phase=1;current=c;jump(0x2a7e)
+ phase=1;current=c;jump(0x2a7c)
 end
 local stop=mem:install_read_tap(0x05f4,0x05f4,"formation-score-dequeue-return",function()
  local pc=cpu.state["PC"].value
  if phase==2 and(pc==0x05f4 or pc==0x05f5)then
-  cpu.state["PC"].value=0x9e00;cpu.state["SP"].value=0x9df2
+  cpu.state["PC"].value=0x9e00;cpu.state["SP"].value=0x9ef2
  end
 end)
 local function report()

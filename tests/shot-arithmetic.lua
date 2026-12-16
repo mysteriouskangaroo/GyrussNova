@@ -16,21 +16,23 @@ local function setup(c)
  mem:write_u8(0x9543,0)
  -- Prime bank contains the chosen shadow slot, matching the native allocator.
  local b={0x21,0x18,0x99,0xd9,0x21,0x30,0x93,0x0e,c.target,0xcd,0x55,0x2c,0xc3,0x00,0x9e}
- for i,v in ipairs(b)do mem:write_u8(0x9c40+i-1,v)end
+ for i,v in ipairs(b)do mem:write_u8(0x9ba0+i-1,v)end
  mem:write_u8(0x9e00,0xc3);mem:write_u16(0x9e01,0x9e00)
- cpu.state.SP.value=0x9df0;cpu.state.IX.value=0x9010;cpu.state.IY.value=0x9810;cpu.state.PC.value=0x9c40
+ cpu.state.SP.value=0x9ef0;cpu.state.IX.value=0x9010;cpu.state.IY.value=0x9810;cpu.state.PC.value=0x9ba0
 end
 local function check(c)
  c.wait=c.wait+1;if not returned and c.wait<8 then return false end
  if not returned then fail('initializer did not return');return end
- if cpu.state.IX.value~=0x9010 or cpu.state.IY.value~=0x9810 or cpu.state.SP.value~=0x9df0 then fail('actor pointer/stack convention changed')end
+ if cpu.state.IX.value~=0x9010 or cpu.state.IY.value~=0x9810 or cpu.state.SP.value~=0x9ef0 then fail('actor pointer/stack convention changed')end
  for off,want in pairs(c.expected)do if mem:read_u8(0x9330+off)~=want then fail('field'..off..' got'..mem:read_u8(0x9330+off)..' expected'..want)end end
  if mem:read_u8(0x9918)~=c.radius or mem:read_u8(0x991b)~=c.angle or mem:read_u8(0x9333)~=c.fraction then fail('initial position/fraction changed')end
  if mem:read_u8(0x9331)~=0xa5 or mem:read_u8(0x9332)~=0xa5 then fail('unused bullet fields acquired writes')end
  local speed=65536-(256*mem:read_u8(0x9337)+mem:read_u8(0x9338));local base=65536-mem:read_u16(0x4474+c.stage*2)
  if speed<base or speed*100>base*133 then fail('speed range changed')end
 end
+local fixture_bootframes=0
 emu.register_frame_done(function()
+ fixture_bootframes=fixture_bootframes+1;if fixture_bootframes<700 then return end
  assert(taps)
  if current and check(current)==false then return end
  if #errors>0 or index==#cfg.cases then

@@ -28,7 +28,9 @@
     DB $50,$00,$00,$00,$01,$00,$00,$02,$00,$00,$03,$00,$00,$04,$00,$00 ; $4140
     DB $05,$00,$00,$06,$00,$00,$07,$00,$00,$08,$00,$00,$09,$00,$00,$10 ; $4150
     DB $00,$00,$15,$00,$00,$20,$00,$00,$25,$00,$00,$30,$00,$20,$60,$E0 ; $4160
-    DB $A0,$3A,$0A,$96,$47,$3A,$44,$94,$FE,$04,$38,$01,$04,$78,$87,$00 ; $4170
+    DB $A0 ; $4170
+    CALL $5052 ; Cache eligibility/restore targets; never create live enemies here.
+    DB $47,$3A,$44,$94,$FE,$04,$38,$01,$04,$78,$87,$00 ; $4174
     DB $87,$21,$DF,$41,$DF,$EB,$21,$0E,$90,$7E,$FE,$02,$38,$03,$3E,$01 ; $4180
     DB $00,$34,$EB,$D7 ; $4190
     INCLUDE "../progression/load.asm"
@@ -71,9 +73,26 @@
     DB $01,$41,$01,$96,$67,$FE,$67,$FE,$4D,$FE,$34,$FE,$1A,$FE,$1A,$FE ; $4470
     DB $1A,$FE,$1A,$FE,$00,$FE,$00,$FE,$00,$FE,$00,$FE,$00,$FE,$00,$FE ; $4480
     DB $00,$FE,$00,$FE,$00,$FE,$00,$FE,$5F,$85,$0D,$DC,$6D,$0F,$01,$48 ; $4490
-    DB $39,$9E,$12,$50,$12,$50,$52,$50,$92,$50,$F7,$39,$F7,$39,$D2,$50 ; $44A0
-    DB $D2,$50,$D2,$50,$D2,$50,$D2,$50,$D2,$50,$12,$51,$12,$51,$12,$51 ; $44B0
-    DB $12,$51,$12,$51,$12,$51,$40,$FD,$40,$FD,$40,$FD,$40,$FD,$40,$FD ; $44C0
+    DB $39,$9E ; $44A0
+    DB $C0,$9C ; $44A2 | Exact boot-expanded vector
+    DB $C0,$9C ; $44A4 | Exact boot-expanded vector
+    DB $00,$9D ; $44A6 | Exact boot-expanded vector
+    DB $40,$9D ; $44A8 | Exact boot-expanded vector
+    DB $00,$9C ; $44AA | Exact boot-expanded vector
+    DB $00,$9C ; $44AC | Exact boot-expanded vector
+    DB $80,$9D ; $44AE | Exact boot-expanded vector
+    DB $80,$9D ; $44B0 | Exact boot-expanded vector
+    DB $80,$9D ; $44B2 | Exact boot-expanded vector
+    DB $80,$9D ; $44B4 | Exact boot-expanded vector
+    DB $80,$9D ; $44B6 | Exact boot-expanded vector
+    DB $80,$9D ; $44B8 | Exact boot-expanded vector
+    DB $C0,$9D ; $44BA | Exact boot-expanded vector
+    DB $C0,$9D ; $44BC | Exact boot-expanded vector
+    DB $C0,$9D ; $44BE | Exact boot-expanded vector
+    DB $C0,$9D ; $44C0 | Exact boot-expanded vector
+    DB $C0,$9D ; $44C2 | Exact boot-expanded vector
+    DB $C0,$9D ; $44C4 | Exact boot-expanded vector
+    DB $40,$FD,$40,$FD,$40,$FD,$40,$FD,$40,$FD ; $44C6
     DB $00,$FD,$E0,$FC,$E0,$FC,$C0,$FC,$B0,$FC,$B0,$FC,$90,$FC,$88,$FC ; $44D0
     DB $80,$FC,$70,$FC,$70,$FC,$60,$FC,$50,$FC,$50,$FC,$3A,$00,$94,$E6 ; $44E0
     DB $0F,$FE,$02,$C0,$3A,$01,$90,$C6,$10,$32,$06,$90,$C6,$E0,$32,$07 ; $44F0
@@ -314,8 +333,11 @@
     DB $77,$CB,$D4,$23,$10,$F3,$0D,$C8,$08,$47,$08,$3A,$16,$12,$90,$DF ; $4E80
     DB $18,$E7,$AF,$32,$FC,$A7,$21,$AD,$85,$11,$1A,$00,$0E,$06,$3E,$06 ; $4E90
     DB $47,$36,$83,$CB,$94,$36,$00,$CB,$D4,$2C,$10,$F5,$19,$0D,$20,$EE ; $4EA0
-    DB $21,$10,$98,$3E,$0A,$47,$11,$08,$00,$36,$00,$19,$10,$FB,$C9,$21 ; $4EB0
-    DB $6F,$4F,$C3,$DB,$4E,$21,$6F,$4F,$C3,$37,$4F ; $4EC0
+    DB $21,$10,$98,$3E,$0A,$47,$11,$08,$00,$36,$00,$19,$10,$FB,$C9 ; $4EB0
+    LD HL,$9C40
+    DB $C3,$DB,$4E ; $4EC2
+    LD HL,$9C40
+    DB $C3,$37,$4F ; $4EC8
 
 ; Native autonomous movement; select an optional loop-specific vector preset.
     LD A,($9B2D)
@@ -408,38 +430,19 @@ NOVA_FORMATION_ROUTE:
     DEFS $4F6F-$,$00
     ASSERT $ == $4F6F
     DB $00 ; $4F6F
-    DB $01,$FB,$00,$EB,$00,$D4,$00,$B3,$00,$8D,$00,$61,$00,$30,$00,$00 ; $4F70
-    DB $00,$D0,$FF,$9F,$FF,$73,$FF,$4D,$FF,$2C,$FF,$15,$FF,$05,$FF,$00 ; $4F80
-    DB $FF,$05,$FF,$15,$FF,$2C,$FF,$4D,$FF,$73,$FF,$9F,$FF,$D0,$FF,$00 ; $4F90
-    DB $00,$30,$00,$61,$00,$8D,$00,$B3,$00,$D4,$00,$EB,$00,$FB,$00,$CD ; $4FA0
+    INCLUDE "../scoring/vector-expand.asm"
+    DB $CD ; $4FAF
     DB $9A,$00,$32,$00,$C0,$21,$00,$00,$3A,$00,$00,$86,$23,$08,$7C,$FE ; $4FB0
     DB $60,$30,$06,$08,$32,$00,$C0,$18,$F2,$08,$D6,$00,$C2,$CC,$4F,$C3 ; $4FC0
-    DB $6E,$06,$19,$01,$14,$01,$02,$01,$E9,$00,$C4,$00,$9B,$00,$6A,$00 ; $4FD0
-    DB $34,$00,$00,$00,$CC,$FF,$96,$FF,$65,$FF,$3C,$FF,$17,$FF,$FE,$FE ; $4FE0
-    DB $EC,$FE,$E7,$FE,$EC,$FE,$FE,$FE,$17,$FF,$3C,$FF,$65,$FF,$96,$FF ; $4FF0
-    DB $CC,$FF,$00,$00,$34,$00,$6A,$00,$9B,$00,$C4,$00,$E9,$00,$02,$01 ; $5000
-    DB $14,$01,$33,$01,$2D,$01,$1A,$01,$FE,$00,$D6,$00,$A9,$00,$74,$00 ; $5010
-    DB $39,$00,$00,$00,$C7,$FF,$8C,$FF,$57,$FF,$2A,$FF,$02,$FF,$E6,$FE ; $5020
-    DB $D3,$FE,$CD,$FE,$D3,$FE,$E6,$FE,$02,$FF,$2A,$FF,$57,$FF,$8C,$FF ; $5030
-    DB $C7,$FF,$00,$00,$39,$00,$74,$00,$A9,$00,$D6,$00,$FE,$00,$1A,$01 ; $5040
-    DB $2D,$01,$66,$01,$5F,$01,$49,$01,$28,$01,$FA,$00,$C5,$00,$87,$00 ; $5050
-    DB $43,$00,$00,$00,$BD,$FF,$79,$FF,$3B,$FF,$06,$FF,$D8,$FE,$B7,$FE ; $5060
-    DB $A1,$FE,$9A,$FE,$A1,$FE,$B7,$FE,$D8,$FE,$06,$FF,$3B,$FF,$79,$FF ; $5070
-    DB $BD,$FF,$00,$00,$43,$00,$87,$00,$C5,$00,$FA,$00,$28,$01,$49,$01 ; $5080
-    DB $5F,$01,$80,$01,$78,$01,$60,$01,$3E,$01,$0C,$01,$D3,$00,$91,$00 ; $5090
-    DB $48,$00,$00,$00,$B8,$FF,$6F,$FF,$2D,$FF,$F4,$FE,$C2,$FE,$A0,$FE ; $50A0
-    DB $88,$FE,$80,$FE,$88,$FE,$A0,$FE,$C2,$FE,$F4,$FE,$2D,$FF,$6F,$FF ; $50B0
-    DB $B8,$FF,$00,$00,$48,$00,$91,$00,$D3,$00,$0C,$01,$3E,$01,$60,$01 ; $50C0
-    DB $78,$01,$B3,$01,$AA,$01,$8F,$01,$68,$01,$30,$01,$EF,$00,$A4,$00 ; $50D0
-    DB $51,$00,$00,$00,$AF,$FF,$5C,$FF,$11,$FF,$D0,$FE,$98,$FE,$71,$FE ; $50E0
-    DB $56,$FE,$4D,$FE,$56,$FE,$71,$FE,$98,$FE,$D0,$FE,$11,$FF,$5C,$FF ; $50F0
-    DB $AF,$FF,$00,$00,$51,$00,$A4,$00,$EF,$00,$30,$01,$68,$01,$8F,$01 ; $5100
-    DB $AA,$01,$CC,$01,$C3,$01,$A7,$01,$7D,$01,$42,$01,$FD,$00,$AE,$00 ; $5110
-    DB $56,$00,$00,$00,$AA,$FF,$52,$FF,$03,$FF,$BE,$FE,$83,$FE,$59,$FE ; $5120
-    DB $3D,$FE,$34,$FE,$3D,$FE,$59,$FE,$83,$FE,$BE,$FE,$03,$FF,$52,$FF ; $5130
-    DB $AA,$FF,$00,$00,$56,$00,$AE,$00,$FD,$00,$42,$01,$7D,$01,$A7,$01 ; $5140
-    DB $C3,$01 ; $5150
-    DB $12,$52,$12,$52,$6D,$16,$6D,$16,$12,$52,$12,$52,$6D,$16,$6D,$16 ; $5152 | Retained secondary-table alias515A.
+    DB $6E,$06 ; $4FD0
+    INCLUDE "../scoring/vector-quarters.asm"
+    INCLUDE "../scoring/survival-controller.asm"
+; Retired row0: regular Neptune uses row23, secondary begins at515A.
+    XOR A
+    LD ($961F),A
+    JP $5C88 ; Replay native planet-travel sound helper.
+    NOP
+    DB $12,$52,$12,$52,$6D,$16,$6D,$16 ; $515A | Retained secondary-table alias.
     DB $31,$52 ; $5162
     DB $23,$30 ; $5164
     DB $31,$52 ; $5166
@@ -466,14 +469,7 @@ NOVA_FORMATION_ROUTE:
     DB $54,$21 ; $51AC
     DB $82,$54 ; $51AE
     DB $54,$21 ; $51B0
-    DB $66,$54 ; $51B2
-    DB $54,$21 ; $51B4
-    DB $82,$54 ; $51B6
-    DB $54,$21 ; $51B8
-    DB $66,$54 ; $51BA
-    DB $54,$21 ; $51BC
-    DB $82,$54 ; $51BE
-    DB $54,$21 ; $51C0
+    INCLUDE "../scoring/survival-restore.asm"
     DB $BA,$54 ; $51C2
     DB $09,$54 ; $51C4
     DB $BA,$54 ; $51C6
@@ -491,14 +487,7 @@ NOVA_FORMATION_ROUTE:
     DB $3E,$56 ; $51EC
     DB $22,$56 ; $51EE
     DB $76,$56 ; $51F0
-    DB $22,$56 ; $51F2
-    DB $3E,$56 ; $51F4
-    DB $22,$56 ; $51F6
-    DB $76,$56 ; $51F8
-    DB $22,$56 ; $51FA
-    DB $3E,$56 ; $51FC
-    DB $22,$56 ; $51FE
-    DB $76,$56 ; $5200
+    INCLUDE "../scoring/vector-outer.asm"
     DB $92,$56 ; $5202
     DB $B1,$56 ; $5204
     DB $92,$56 ; $5206
@@ -760,7 +749,7 @@ PLAYER_ORIENTATION_GRAPHICS:
 ; 5FAF unused LD A,(nn), followed immediately by LD A,5A. Read an immutable
 ; low-ROM byte with the same13T instruction; address bytes balance full-ROM sum00.
 ; A and flags have no live use here. Never disable the native integrity checks.
-    DB $45,$96,$3A,$B0,$00,$3E,$5A,$32,$65,$94,$CD,$43,$0E,$CD,$F2,$3A ; $5FAD
+    DB $45,$96,$3A,$A2,$00,$3E,$5A,$32,$65,$94,$CD,$43,$0E,$CD,$F2,$3A ; $5FAD
     DB $C3,$0B,$08,$30,$31,$32,$33,$2E,$2F,$2C,$2D,$2A,$2B,$28,$29,$26 ; $5FBD
     DB $27,$24,$25,$22,$23,$20,$21,$26,$27,$24,$25,$2A,$2B,$28,$29,$2E ; $5FCD
     DB $2F,$2C,$2D,$30,$31,$32,$33,$2D,$2C,$2F,$2E,$29,$28,$2B,$2A,$25 ; $5FDD

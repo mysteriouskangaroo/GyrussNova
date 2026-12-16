@@ -1,0 +1,118 @@
+{
+  "format": 1,
+  "source": "Canonical assembly-built movement tables; exact quarter-wave symmetry",
+  "tables": [
+    {
+      "original_address": 14839,
+      "ram_address": 39936,
+      "quarter": [
+        409,
+        401,
+        376,
+        339,
+        286,
+        225,
+        155,
+        76
+      ]
+    },
+    {
+      "original_address": 20335,
+      "ram_address": 40000,
+      "quarter": [
+        256,
+        251,
+        235,
+        212,
+        179,
+        141,
+        97,
+        48
+      ]
+    },
+    {
+      "original_address": 20434,
+      "ram_address": 40064,
+      "quarter": [
+        281,
+        276,
+        258,
+        233,
+        196,
+        155,
+        106,
+        52
+      ]
+    },
+    {
+      "original_address": 20498,
+      "ram_address": 40128,
+      "quarter": [
+        307,
+        301,
+        282,
+        254,
+        214,
+        169,
+        116,
+        57
+      ]
+    },
+    {
+      "original_address": 20562,
+      "ram_address": 40192,
+      "quarter": [
+        358,
+        351,
+        329,
+        296,
+        250,
+        197,
+        135,
+        67
+      ]
+    },
+    {
+      "original_address": 20626,
+      "ram_address": 40256,
+      "quarter": [
+        384,
+        376,
+        352,
+        318,
+        268,
+        211,
+        145,
+        72
+      ]
+    },
+    {
+      "original_address": 20690,
+      "ram_address": 40320,
+      "quarter": [
+        435,
+        426,
+        399,
+        360,
+        304,
+        239,
+        164,
+        81
+      ]
+    },
+    {
+      "original_address": 20754,
+      "ram_address": 40384,
+      "quarter": [
+        460,
+        451,
+        423,
+        381,
+        322,
+        253,
+        174,
+        86
+      ]
+    }
+  ]
+}

@@ -14,7 +14,7 @@ local function call(pc,p)
  mem:write_u8(0xc180,0)
  for a=0x9500,0x953f do mem:write_u8(a,255)end
  mem:write_u8(0x9432,0);mem:write_u8(0x9543,0)
- mem:write_u16(0x9df0,0x9e00);cpu.state["SP"].value=0x9df0;cpu.state["PC"].value=pc
+ mem:write_u16(0x9ef0,0x9e00);cpu.state["SP"].value=0x9ef0;cpu.state["PC"].value=pc
 end
 local function setup(v)
  c=v
@@ -96,7 +96,9 @@ local function check()
  end
  return false
 end
+local fixture_bootframes=0
 emu.register_frame_done(function()
+ fixture_bootframes=fixture_bootframes+1;if fixture_bootframes<700 then return end
  assert(taps)
  if c then if not check()then return end;completed=completed+1;c=nil end
  if #errors>0 or index==#cases then

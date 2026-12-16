@@ -251,3 +251,35 @@ observed. It records `missing_leader_stage_retries`, clears that stage's batch
 completion bookkeeping and uses the existing developer selector. Retries never
 create origin/direction observations or relax overlap/angle checks. Shots from
 an earlier batch can still hit a tracked leader while new fire is withheld.
+
+
+## Compact survival center
+
+Run `python tools/test_survival.py` for native3760 destination equality and
+`python tools/test_survival_collision.py` for actual590E hits at every displayed
+parked position, single/double shots, rotations, misses and actual50-point BCD
+awards. Require432 hits and432 misses, no repeat award and unchanged cohort
+counter. The same fixture with `--baseline` must reproduce the cross-ring
+identity bug in the preserved b41af3e964d8 source-built package. Keep ring
+identity order0..35: native collision scans a fixed twelve-record pool per ring.
+Run
+`python tools/test_background_update.py` for34 physical before/after parked
+enemy cases. The latter consumes only a declared variable/output RAM fixture
+and preserved source-built packages, never original CPU ROM inputs. It compares
+all9000..9B3F RAM and ordered writes, including a captured NMI continuation.
+The1137-cycle reduction predicts16.461263ms for the formerly16.831380ms scene;
+require both complete warning tours and density/death gameplay to pass anew.
+Native write equality and a timing projection do not establish hardware safety.
+
+`python tools/test_survival_start.py` observes a natural board6->7 transition,
+requiring no seed until the new active handler, complete twelve initial views
+and an attack within four frames. `--baseline` must reproduce early creation
+in preserved c58083821fc6. The physical survival fixture also checks all eight
+candidate-group starts, ignored idle timers, busy-slot suppression, native orb
+priority and bounded fallback allocation.
+
+The background equality fixture's full-NMI case now seeds R=27 once at the
+first2C86 sample to isolate unchanged background work from the controller's
+different instruction history. Exact RAM/ordered writes and native bounded
+sampling retries remain required. The real-input/density/timing tests do not
+normalize refresh or override projectile speed.

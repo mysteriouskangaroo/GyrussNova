@@ -56,8 +56,8 @@ local function setup(c)
   mem:write_u8(0x9019,c.id)
   cpu.state["HL"].value=c.p;cpu.state["DE"].value=8
   if nova then
-   for i,v in ipairs({0xe5,0xd5,0xcd,0xf4,0x02,0xd1,0xe1,0xc3,0x81,0x35})do mem:write_u8(0x9c40+i-1,v)end
-   entry=0x9c40
+   for i,v in ipairs({0xe5,0xd5,0xcd,0xf4,0x02,0xd1,0xe1,0xc3,0x81,0x35})do mem:write_u8(0x9ba0+i-1,v)end
+   entry=0x9ba0
   end
  elseif c.kind=="gate"then
   entry=0xbfc
@@ -85,8 +85,8 @@ local function setup(c)
   end
  end
  mem:write_u8(0x9e00,0xc3);mem:write_u16(0x9e01,0x9e00)
- mem:write_u16(0x9df0,0x9e00)
- cpu.state["SP"].value=0x9df0
+ mem:write_u16(0x9ef0,0x9e00)
+ cpu.state["SP"].value=0x9ef0
  cpu.state["IX"].value=0x9010;cpu.state["IY"].value=0x9810
  current=c;returned=false;player_calls=0
  cpu.state["PC"].value=entry
@@ -118,7 +118,7 @@ local function check(c)
   for a,v in pairs(c.cells)do if mem:read_u8(a)~=v then fail("result display changed")end end
   c.refreshes=c.refreshes+1
   if c.refreshes<12 then
-   mem:write_u16(0x9df0,0x9e00);cpu.state["SP"].value=0x9df0;cpu.state["PC"].value=0xcf7;returned=false
+   mem:write_u16(0x9ef0,0x9e00);cpu.state["SP"].value=0x9ef0;cpu.state["PC"].value=0xcf7;returned=false
    return false
   end
  elseif c.kind=="shot"then
@@ -150,12 +150,14 @@ local function check(c)
    -- Execute the actual first result refresh; further refreshes must not pay twice.
    c.kind="refresh";c.refreshes=0;c.cells={}
    for _,a in ipairs({0x8652,0x8632,0x85b2,0x8592})do c.cells[a]=mem:read_u8(a)end
-   mem:write_u16(0x9df0,0x9e00);cpu.state["SP"].value=0x9df0;cpu.state["PC"].value=0xcf7;returned=false
+   mem:write_u16(0x9ef0,0x9e00);cpu.state["SP"].value=0x9ef0;cpu.state["PC"].value=0xcf7;returned=false
    return false
   end
  end
 end
+local fixture_bootframes=0
 emu.register_frame_done(function()
+ fixture_bootframes=fixture_bootframes+1;if fixture_bootframes<700 then return end
  assert(taps)
  if current and check(current)==false then return end
  if #errors>0 or index==#cases then

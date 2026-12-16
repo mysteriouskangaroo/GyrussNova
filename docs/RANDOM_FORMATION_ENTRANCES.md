@@ -7,6 +7,23 @@ types. A whole group shares its transform: paired streams, spacing, launch
 order, radial routes, counts and normal/X/Y wave reflections remain intact.
 Secondary3623 entries keep native geometry and do not get random warnings.
 
+## Later-planet live check
+
+`python tools/test_late_planet_entrances.py --delay 0` and the same command with
+`--delay 37` observe all four main formation releases on each regular Jupiter,
+Mars and Earth wave (boards13..15,17..19,21..23). They use the existing developer
+selector and native joystick/fire inputs. They do not supply random values or
+write entrance state. The observer checks the actual first actor's initialized
+angle/route against the sampled transform and source catalog.
+
+On source build `c58083821fc6`, both runs passed:72 launches, with different
+positions on all nine waves. No late-planet exception disables randomization.
+These types choose rotations0/64/128/192 (four90-degree choices). Jupiter/Mars
+use inner entrances close to the center, making rotation less visually obvious;
+Earth rotates its paired outer streams as one formation. This check does not
+establish uniform random probabilities or replace crossing/timing validation.
+Results are `build/late-planet-entrances-0.json` and `-37.json` under the variant.
+
 ## What the player sees
 
 A small amber emanation silhouette and curved outgoing arrow mark each entry

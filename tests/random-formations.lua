@@ -20,7 +20,7 @@ tap(0x54f8,"random-outgoing-arrow",function()
  predicted_arrows[#predicted_arrows+1]=cfg.arrow_codes[bearing+(offset<0 and 16 or 0)+1]
 end)
 local function call(a)
- mem:write_u16(0x9df0,0x9e00);cpu.state["SP"].value=0x9df0;cpu.state["PC"].value=a;returned=false
+ mem:write_u16(0x9ef0,0x9e00);cpu.state["SP"].value=0x9ef0;cpu.state["PC"].value=a;returned=false
 end
 local function transformed(a,r,c,rotation,reverse)
  local phase=c.stage%4
@@ -46,10 +46,10 @@ local function setup(c)
  elseif c.kind=="transform"then
   mem:write_u8(0x960b,c.stage);mem:write_u8(0x9407,c.side);mem:write_u8(0x9478,c.secondary and 1 or 0)
   mem:write_u8(0x9b00,c.secondary and 0 or c.rotation);mem:write_u8(0x9b01,c.secondary and 0 or c.reverse)
-  mem:write_u8(0x9c80,c.angle);mem:write_u8(0x9c81,c.route);mem:write_u8(0x9c82,17)
-  cpu.state["HL"].value=0x9c80;cpu.state["IX"].value=0x9010;cpu.state["IY"].value=0x9810
-  for i,v in ipairs({0xe5,0xd5,0xcd,0xf4,0x02,0xd1,0xe1,0xc3,c.secondary and 0xf5 or 0x81,c.secondary and 0x53 or 0x35})do mem:write_u8(0x9c40+i-1,v)end
-  call(0x9c40)
+  mem:write_u8(0x9bc0,c.angle);mem:write_u8(0x9bc1,c.route);mem:write_u8(0x9bc2,17)
+  cpu.state["HL"].value=0x9bc0;cpu.state["IX"].value=0x9010;cpu.state["IY"].value=0x9810
+  for i,v in ipairs({0xe5,0xd5,0xcd,0xf4,0x02,0xd1,0xe1,0xc3,c.secondary and 0xf5 or 0x81,c.secondary and 0x53 or 0x35})do mem:write_u8(0x9ba0+i-1,v)end
+  call(0x9ba0)
  else
   -- Compare every byte of the native copy, both buffer parities and arbitraryBC.
   for a=0x9800,0x995f do mem:write_u8(a,(a*13+index*7)%256)end
@@ -140,8 +140,8 @@ local function finish(c)
    end
    -- A queued warning must not expire or move the native batch counter.
    c.phase="held"
-   for i,v in ipairs({0x06,cfg.warning_frames,0xc5,0xcd,0x80,0x02,0xc1,0x10,0xf9,0xc9})do mem:write_u8(0x9c60+i-1,v)end
-   call(0x9c60);return false
+   for i,v in ipairs({0x06,cfg.warning_frames,0xc5,0xcd,0x80,0x02,0xc1,0x10,0xf9,0xc9})do mem:write_u8(0x9be0+i-1,v)end
+   call(0x9be0);return false
   elseif c.phase=="held"then
    if mem:read_u8(0x9b03)==0 or mem:read_u8(0x960d)~=c.batch then fail("queue expired or advanced native scheduling")end
    if c.cancel then
@@ -168,7 +168,9 @@ local function finish(c)
  end
  checks=checks+1
 end
+local fixture_bootframes=0
 emu.register_frame_done(function()
+ fixture_bootframes=fixture_bootframes+1;if fixture_bootframes<700 then return end
  assert(taps)
  if current and finish(current)==false then return end
  if #errors>0 or index==#cases then

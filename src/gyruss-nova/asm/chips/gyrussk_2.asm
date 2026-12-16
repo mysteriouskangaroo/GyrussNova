@@ -220,13 +220,8 @@ UPDATE_TEN_PRIMARY_OBJECTS:
     LD IX,0x90a0 ; $23A5 | DD21A090
     LD IY,0x9858 ; $23A9 | FD215898
     JP 0x2518 ; $23AD | C31825
-    DB $DD,$21,$B0,$90,$FD,$21,$60,$98,$3A,$E7,$09,$47,$3A,$00,$94,$0F ; $23B0
-    DB $E6,$1F,$4F,$21,$1B,$24,$DF,$3A,$75,$94,$86,$32,$75,$94,$21,$3B ; $23C0
-    DB $24,$3A,$3E,$92,$3C,$32,$3E,$92,$0F,$E6,$1F,$DF,$3A,$76,$94,$86 ; $23D0
-    DB $32,$76,$94,$D9,$11,$10,$00,$01,$04,$00,$D9,$C5,$DD,$7E,$00,$A7 ; $23E0
-    DB $28,$1F,$21,$2E,$92,$34,$3C,$28,$03,$C3,$64,$24,$CD,$DB,$30,$3A ; $23F0
-    DB $75,$94,$DD,$86,$0C,$FD,$77,$03,$3A,$76,$94,$DD,$86,$0D,$FD,$77 ; $2400
-    DB $00,$D9,$DD,$19,$FD,$09,$D9,$C1,$10,$D1,$C9,$01,$01,$01,$00,$01 ; $2410
+    INCLUDE "../scoring/background-update.asm"
+    DB $01,$01,$01,$00,$01 ; $241B
     DB $00,$FF,$00,$01,$01,$00,$FF,$FF,$00,$00,$01,$01,$01,$FF,$00,$01 ; $2420
     DB $00,$FF,$00,$01,$01,$00,$FF,$FF,$FF,$00,$01,$FF,$FF,$FF,$FF,$00 ; $2430
     DB $FF,$FF,$FF,$00,$FF,$FF,$FF,$00,$FF,$FF,$00,$01,$01,$01,$01,$00 ; $2440
@@ -393,10 +388,9 @@ READ_ENEMY_ROUTE_STEP:
     DB $7E,$0F,$E6,$07,$B8,$C0,$3A,$01,$90,$67,$2E,$28,$CD,$01,$40,$DD ; $2A15
     DB $7E,$04,$DD,$77,$0B,$C9,$DD,$7E,$00,$FE,$F0,$CA,$4A,$2B,$FE,$01 ; $2A25
     DB $CA,$4B,$2A,$3D,$DD,$77,$00,$FD,$7E,$02,$FE,$48,$C8,$FE,$88,$C8 ; $2A35
-    DB $CD,$1B,$31,$C3,$41,$2B,$FD,$7E,$02,$FE,$48,$28,$1D,$FE,$88,$28 ; $2A45
-    DB $19,$3A,$01,$96,$A7,$20,$22,$DD,$7E,$09,$FE,$28,$CA,$F1,$2A,$FE ; $2A55
-    DB $2C,$CA,$92,$51,$3A,$05,$96,$3D,$28,$7C,$AF,$DD,$77,$00,$FD,$77 ; $2A65 | Orb award selector; native first-two handler stays2B03.
-    DB $00,$FD,$77,$04,$21,$05,$96,$35,$C9,$21,$FE,$91,$35,$20,$EB,$CD ; $2A75
+    DB $CD,$1B,$31,$C3,$41,$2B ; $2A45
+    INCLUDE "../scoring/expired-enemy.asm"
+    DB $CD ; $2A84
     DB $FE,$55,$3A,$AE,$91,$A7,$20,$30 ; $2A85
     INCLUDE "../scoring/formation-bonus.asm"
     DB $14,$87,$01,$73,$83,$2A ; $2AAF
@@ -697,7 +691,10 @@ NOVA_STRAIGHT_SHOT:
     DB $94,$21,$16,$11,$CB,$4F,$28,$03,$21,$26,$11,$FD,$7E,$03,$C6,$08 ; $2FE5
     DB $4F,$0F,$0F,$0F,$E6,$0E,$CF,$C3,$25,$2F,$FD,$36,$01,$00,$FD,$36 ; $2FF5
     DB $05,$00,$FD,$36,$02,$00,$FD,$36,$06,$00,$C9,$21,$00,$98,$11,$01 ; $3005
-    DB $98,$01,$FF,$07,$36,$00,$ED,$B0,$32,$00,$C0,$C3,$D7,$05,$0A,$80 ; $3015
+    DB $98,$01,$FF,$07,$36,$00,$ED,$B0 ; $3015
+    LD ($C000),A
+    JP $4F70 ; Expand the exact movement tables, then native shared-RAM initialization.
+    DB $0A,$80 ; $3023
     DB $09,$01,$80,$09,$0B,$80,$09,$15,$80,$09,$1F,$80,$09,$29,$80,$09 ; $3025
     DB $33,$80,$09,$3D,$80,$09,$47,$80,$09,$51,$80,$09,$5B,$53,$86,$01 ; $3035
     DB $6D,$0F,$EE,$01,$A7,$9E,$CD,$55,$30,$FD,$34,$02,$FD,$34,$06,$C9 ; $3045
@@ -709,11 +706,9 @@ NOVA_STRAIGHT_SHOT:
     DB $9A,$5E,$98,$5E,$96,$DE,$98,$DE,$9A,$DE,$9C,$DE,$11,$87,$0E,$B1 ; $30A5
     DB $47,$0F,$83,$FA,$8B,$EE,$A7,$0F,$6D,$83,$B1,$47,$8B,$A7,$9E,$3A ; $30B5
     DB $00,$94,$E6,$06,$C6,$78,$FD,$77,$01,$3C,$FD,$77,$05,$FD,$36,$02 ; $30C5
-    DB $F8,$FD,$36,$06,$F8,$C9,$3A,$00,$94,$E6,$07,$47,$DD,$7E,$0F,$E6 ; $30D5
-    DB $07,$B8,$C0,$DD,$7E,$09,$0F,$0F,$E6,$0F,$4F,$FD,$7E,$03,$C6,$08 ; $30E5
-    DB $47,$07,$07,$07,$07,$E6,$07,$57,$87,$82,$21,$31,$3D,$CF,$FD,$77 ; $30F5
-    DB $01,$23,$23,$56,$CB,$78,$28,$04,$7A,$EE,$C0,$57,$79,$21,$01,$32 ; $3105
-    DB $CF,$82,$FD,$77,$02,$C9,$FD,$7E,$00,$21,$99,$31,$0F,$0F,$0F,$0F ; $3115
+    DB $F8,$FD,$36,$06,$F8,$C9 ; $30D5
+    INCLUDE "../scoring/parked-art.asm"
+    DB $FD,$7E,$00,$21,$99,$31,$0F,$0F,$0F,$0F ; $311B
     DB $E6,$0F,$D7,$EB,$DD,$7E,$00,$0F,$0F,$0F,$E6,$06,$85,$6F,$30,$01 ; $3125
     DB $24,$7E,$FD,$77,$01,$47,$23,$7E,$E6,$F0,$4F,$FD,$7E,$02,$E6,$0F ; $3135
     DB $81,$4F,$FD,$71,$02,$CB,$61,$C8,$04,$FD,$70,$05,$FD,$71,$06,$C9 ; $3145
@@ -738,7 +733,8 @@ NOVA_STRAIGHT_SHOT:
 
 ; Uses9605,924E,91DE/913E,timers921E/90FE/912E and group table336D, then transfers candidate to free active record.
 RELEASE_FORMATION_ATTACK:
-    DB $3A,$00,$90,$3C,$C0,$3A,$01,$96,$A7,$C2,$30,$35 ; $324B
+    DB $3A,$00,$90,$3C,$C0,$3A,$01,$96,$A7 ; $324B
+    JP $5080 ; Survival controller covers both entry and settled combat phases.
 
 ; Service a requested orb group even when no ordinary enemy remains.
 ;3481 checks three slots, plus9060 for fourth-and-later groups. Its busy
@@ -757,8 +753,14 @@ RELEASE_FORMATION_ATTACK:
     DB $33,$DF,$5E,$23,$56,$D5,$23,$5E,$23,$56,$EB,$11,$10,$00,$D9,$E1 ; $328B
     DB $11,$04,$00,$06,$05,$D9,$7E,$3C,$CA,$AC,$32,$19,$D9,$19,$10,$F5 ; $329B
     DB $C9,$22,$6B,$94,$D9,$22,$6D,$94,$21,$10,$90,$11,$10,$00,$D9,$21 ; $32AB
-    DB $10,$98,$11,$08,$00,$3A,$4E,$92,$A7,$20,$0C,$3A,$05,$96,$FE,$16 ; $32BB
-    DB $30,$0A,$06,$0A,$C3,$E2,$32,$06,$05,$C3,$E2,$32,$4F,$3A,$E7,$09 ; $32CB
+    DB $10,$98,$11,$08,$00,$3A,$4E,$92,$A7,$20,$0C ; $32BB
+    CALL $509F
+    NOP
+    NOP
+    DB $30,$0A ; $32CB
+    LD B,A
+    NOP
+    DB $C3,$E2,$32,$06,$05,$C3,$E2,$32,$4F,$3A,$E7,$09 ; $32CF
     DB $91,$0F,$E6,$0F,$C6,$03,$47,$D9,$7E,$A7,$CA,$EE,$32,$19,$D9,$19 ; $32DB
     DB $10,$F5,$C9,$E5,$FD,$E1,$DD,$2A,$6B,$94,$FD,$35,$00,$FD,$36,$01 ; $32EB
     DB $C0,$FD,$36,$06,$00,$FD,$36,$07,$00,$FD,$36,$0A,$03,$DD,$7E,$09 ; $32FB
@@ -864,7 +866,7 @@ SPINNER_NEXT:
     ASSERT $ <= $34FE
     DEFS $34FE-$,$00
 SPINNER_XOR_BALANCE:
-    DB $A9 ; Unreachable padding; preserve native XOR34A3-35A2=ED after3551 row folding.
+    DB $18 ; Unreachable padding; preserve native XOR34A3-35A2=ED after3551 row folding.
     DEFS $3500-$,$00
     LD A,($9605)
     ADD A,C ; C is the actual initialized group size,3 or4.
@@ -877,12 +879,16 @@ SPINNER_XOR_BALANCE:
     DB $16,$07,$FF,$CD,$3E,$14,$21,$58,$1C,$01,$00,$00,$97,$86,$23,$10 ; $350D
     DB $FC,$D6,$AD,$C2,$FF,$07,$3A,$1B,$86,$06,$3A,$90,$3C,$32,$2B,$94 ; $351D
     DB $C3,$0B,$08,$21,$2E,$90,$7E,$A7,$C2,$CA,$35,$35,$DD,$21,$10,$90 ; $352D
-    DB $FD,$21,$10,$98,$21,$0D,$96,$7E,$47,$FE,$04,$D2,$DF,$35,$FE,$03 ; $353D
+    DB $FD,$21,$10,$98,$21,$0D,$96 ; $353D
+    LD A,(HL)
+    LD B,A
+    CP 4
+    DB $D2,$DF,$35,$FE,$03 ; $3548
     DB $CC,$F3,$37,$34 ; $354D
     CALL $51D2 ; Fold regular waves onto their identical first-wave pointer row.
     DB $E6,$1F,$87,$87,$80,$21,$52,$51,$D7 ; $3554
     DB $EB ; $355D
-    CALL $0320 ; Reuse the queued entrance; fallback prepares without holding native release.
+    CALL $50C2 ; Same warning transform; reserve two survival center-attack slots.
     NOP
     DB $47,$23,$11,$08,$00,$C5,$3A,$02,$96,$DD,$77 ; $3562
     DB $09,$3C,$32,$02,$96,$CD,$81,$35,$DD,$19,$DD,$19,$FD,$19,$C1,$10 ; $356D
@@ -908,16 +914,14 @@ NOVA_INITIALIZE_FORMATION_ACTOR:
     LD (IY+2),A
     INC HL
     EXX
-    LD A,(IX+9)
-    ADD A,A
-    ADD A,$60 ; All native primary/chance IDs0..39 and secondary IDs0..35 fit.
-    LD L,A
-    LD H,$37 ; No page carry is possible; same3760+2*ID fields,33 fewer T-states.
-    LD A,(HL)
-    LD (IX+0xc),A ; $35B3
-    INC HL ; $35B6
-    LD A,(HL) ; $35B7
-    LD (IX+0xd),A ; $35B8
+    CALL $50ED ; Native coordinates, or survival rings by target identity.
+    JP $35BB ; Skip the isolated per-player ring-restore setup.
+; Called only by the non-active parameter refresh; current C/D fields may
+; belong to the other player. Identity and alive/dead state stay unchanged.
+    LD IX,$90B0 ; $35AF
+    LD BC,$2400
+    JP $51B2
+    DEFS $35BB-$,0
     LD HL,0x913e ; $35BB
     INC (HL) ; $35BE
     EXX ; $35BF
@@ -927,8 +931,13 @@ NOVA_INITIALIZE_FORMATION_ACTOR:
     DB $00 ; $35C9
     ASSERT $ == $35CA
 
-    DB $21,$10,$90 ; $35CA
-    DB $11,$10,$00,$00,$3E,$0A,$47,$7E,$A7,$C0,$19,$10,$FA,$AF,$32,$2E ; $35CD
+    CALL $50B2 ; Wait on the six entry slots; attackers are independent.
+    DB $11,$10,$00 ; $35CD
+    NOP
+    NOP
+    NOP
+    NOP
+    DB $7E,$A7,$C0,$19,$10,$FA,$AF,$32,$2E ; $35D4
     DB $90,$C9,$3A,$AE,$91,$A7,$20,$36,$AF,$32,$01,$96,$32,$2E,$92,$3A ; $35DD
     DB $1D,$96,$A7,$C2,$0E,$36,$3A,$78,$94,$A7,$C2,$0E,$36,$3A,$5D,$93 ; $35ED
     DB $FE,$04,$38,$03,$32,$1D,$96,$3A,$3E,$90,$A7,$CA,$71,$41,$C3,$23 ; $35FD
@@ -946,7 +955,9 @@ NOVA_INITIALIZE_FORMATION_ACTOR:
     DB $47,$2A,$79,$94,$11,$10,$00,$7E,$A7,$28,$04,$04,$19,$18,$F8,$3A ; $368D
     DB $11,$96,$95,$28,$F6,$3A,$15,$96,$95,$28,$F0,$3A,$19,$96,$95,$28 ; $369D
     DB $EA,$19,$22,$79,$94,$04,$78,$32,$7B,$94,$D9,$3D,$C9,$5A,$51,$01 ; $36AD
-    DB $6A,$51,$03,$8A,$51,$07,$5A,$51,$01,$6A,$51,$03,$B2,$51,$0C,$CA ; $36BD
+    DB $6A,$51,$03,$8A,$51,$07,$5A,$51,$01,$6A,$51,$03 ; $36BD
+    DB $AA,$51 ; $36C9 | Secondary alias of identical row11.
+    DB $0C,$CA ; $36CB
     DB $51,$0F,$5A,$51,$01,$15,$87,$06,$FA,$8B,$0F,$EE,$37,$0F,$83,$01 ; $36CD
     DB $0F,$FA,$B1,$37,$48,$39,$83,$DC,$B1,$48,$47,$9E,$AF,$32,$76,$94 ; $36DD
     DB $32,$3E,$92,$FD,$21,$60,$98,$DD,$21,$B0,$90,$11,$04,$00,$01,$10 ; $36ED
@@ -966,11 +977,34 @@ NOVA_INITIALIZE_FORMATION_ACTOR:
     DB $C0,$6A,$C0,$95,$C0,$AA,$C0,$D5,$C0,$EA,$C0,$DB,$86,$02,$63,$DC ; $379D
 ; O B2=B1, W B4=2A, blank8E=83, digit1 2C=17 and digit8 E9=E0 are exact glyph aliases.
 ; Preserve37B5=1A: sound helper5CD4 also borrows this year glyph as its command byte.
-    DB $B2,$B4,$47,$EE,$3A,$48,$8E,$2C,$1A,$E9,$73,$9E,$D2,$4F,$D2,$4F ; $37AD
-    DB $6F,$4F,$12,$50,$12,$50,$52,$50,$6F,$4F,$52,$50,$92,$50,$92,$50 ; $37BD
-    DB $6F,$4F,$D2,$4F,$D2,$4F,$D2,$4F,$6F,$4F,$F7,$39,$F7,$39,$F7,$39 ; $37CD
-    DB $F7,$39,$D2,$50,$D2,$50,$D2,$50,$D2,$50,$D2,$50,$CD,$31,$38,$CD ; $37DD
-    DB $07,$02,$C0,$C3,$0B,$08,$3A,$AE,$91,$A7,$C0,$3A,$05,$96,$FE,$07 ; $37ED
+    DB $B2,$B4,$47,$EE,$3A,$48,$8E,$2C,$1A,$E9,$73,$9E ; $37AD
+    DB $80,$9C ; $37B9 | Exact boot-expanded vector
+    DB $80,$9C ; $37BB | Exact boot-expanded vector
+    DB $00,$10 ; $37BD | Retired vector row2; overlapping native sum/XOR compensation
+    DB $C0,$9C ; $37BF | Exact boot-expanded vector
+    DB $18,$BF ; $37C1 | Retired vector row4; overlapping native sum/XOR compensation
+    DB $00,$9D ; $37C3 | Exact boot-expanded vector
+    DB $40,$9C ; $37C5 | Exact boot-expanded vector
+    DB $00,$9D ; $37C7 | Exact boot-expanded vector
+    DB $40,$9D ; $37C9 | Exact boot-expanded vector
+    DB $40,$9D ; $37CB | Exact boot-expanded vector
+    DB $40,$9C ; $37CD | Exact boot-expanded vector
+    DB $80,$9C ; $37CF | Exact boot-expanded vector
+    DB $80,$9C ; $37D1 | Exact boot-expanded vector
+    DB $80,$9C ; $37D3 | Exact boot-expanded vector
+    DB $40,$9C ; $37D5 | Exact boot-expanded vector
+    DB $00,$9C ; $37D7 | Exact boot-expanded vector
+    DB $00,$9C ; $37D9 | Exact boot-expanded vector
+    DB $00,$9C ; $37DB | Exact boot-expanded vector
+    DB $00,$9C ; $37DD | Exact boot-expanded vector
+    DB $80,$9D ; $37DF | Exact boot-expanded vector
+    DB $80,$9D ; $37E1 | Exact boot-expanded vector
+    DB $80,$9D ; $37E3 | Exact boot-expanded vector
+    DB $80,$9D ; $37E5 | Exact boot-expanded vector
+    DB $D2,$50,$CD,$31,$38,$CD ; $37E7
+    DB $07,$02,$C0,$C3,$0B,$08 ; $37ED
+    LD A,($961F) ; Survival has exactly24 arrivals; suppress native reinforcements.
+    DB $A7,$C0,$3A,$05,$96,$FE,$07 ; $37F6
     DB $D0,$3E,$01,$32,$3E,$90,$C9,$CD,$EF,$38,$26,$FD,$0E,$C0,$CD,$37 ; $37FD
     DB $3A,$3A,$C2,$0C,$47,$26,$FC,$CD,$37,$3A,$2E,$FE,$C3,$B1,$39,$21 ; $380D
     DB $A6,$40,$D7,$EB,$5E,$23,$56,$23,$23,$7E,$FE,$9E,$C8,$3E,$83,$12 ; $381D
@@ -1012,11 +1046,9 @@ NOVA_INITIALIZE_FORMATION_ACTOR:
     DB $04,$00,$26,$80,$D9,$3A,$A3,$00,$47,$D9,$DD,$7E,$00,$A7,$C2,$EF ; $39BD
     DB $39,$FD,$7E,$03,$84,$FD,$77,$03,$FD,$7E,$00,$85,$FE,$18,$DC,$6A ; $39CD
     DB $3A,$FD,$77,$00,$2F,$07,$07,$E6,$03,$C6,$04,$FD,$77,$02,$FD,$36 ; $39DD
-    DB $01,$26,$FD,$09,$DD,$19,$D9,$10,$D0,$C9,$99,$01,$91,$01,$78,$01 ; $39ED
-    DB $53,$01,$1E,$01,$E1,$00,$9B,$00,$4C,$00,$00,$00,$B4,$FF,$65,$FF ; $39FD
-    DB $1F,$FF,$E2,$FE,$AD,$FE,$88,$FE,$6F,$FE,$67,$FE,$6F,$FE,$88,$FE ; $3A0D
-    DB $AD,$FE,$E2,$FE,$1F,$FF,$65,$FF,$B4,$FF,$00,$00,$4C,$00,$9B,$00 ; $3A1D
-    DB $E1,$00,$1E,$01,$53,$01,$78,$01,$91,$01,$2E,$26,$11,$04,$00,$FD ; $3A2D
+    DB $01,$26,$FD,$09,$DD,$19,$D9,$10,$D0,$C9 ; $39ED
+    INCLUDE "../scoring/survival-seed.asm"
+    DB $2E,$26,$11,$04,$00,$FD ; $3A37
     DB $7E,$03,$C6,$80,$FD,$77,$03,$FD,$7E,$00,$84,$FE,$18,$DC,$AE,$3A ; $3A3D
     DB $FD,$77,$00,$2F,$07,$07,$E6,$03,$C6,$04,$DD,$77,$02,$DD,$77,$22 ; $3A4D
     DB $DD,$75,$01,$DD,$75,$21,$FD,$19,$DD,$19,$10,$D3,$C9,$D9,$3A,$00 ; $3A5D

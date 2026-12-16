@@ -57,7 +57,7 @@ readtap(config.prepare_done_address,"warning-queued-preview",function()
  local id=math.floor(stage/4)*4+batch+(stage%4==3 and 24 or 0)
  local f=config.formations[id+1]
  if episode then fail("new preview before previous warning cleared")end
- episode={stage=stage,batch=batch,id=id,formation=f,rotation=rb(0x9b00),reverse=rb(0x9b01),side=rb(0x9407),cells={},frame=frames,entered={}}
+ episode={base=rb(0x961f)==1 and 0x9030 or 0x9010,limit=rb(0x961f)==1 and 6 or #f.records,stage=stage,batch=batch,id=id,formation=f,rotation=rb(0x9b00),reverse=rb(0x9b01),side=rb(0x9407),cells={},frame=frames,entered={}}
  local bin_found=false;for _,bin in ipairs(f.entry_rotation_bins)do if bin==episode.rotation then bin_found=true end end
  if not bin_found then fail("queued entrance outside the formation bins")end
  queue_previews=queue_previews+1
@@ -65,7 +65,7 @@ readtap(config.prepare_done_address,"warning-queued-preview",function()
  stack()
 end)
 readtap(0x3581,"warning-native-group-release",function()
- if rb(0x9669)==0 or rb(0x9478)~=0 or cpu.state["IX"].value~=0x9010 then return end
+ if rb(0x9669)==0 or rb(0x9478)~=0 or cpu.state["IX"].value~=(rb(0x961f)==1 and 0x9030 or 0x9010) then return end
  local stage,batch=rb(0x960b),rb(0x960d)-1
  if not episode or episode.stage~=stage or episode.batch~=batch then fail("released group had no queued entrance");return end
  if #episode.cells==0 then fail("native release had no visible warning")end
@@ -103,7 +103,7 @@ readtap(0x53d0,"warning-shared-source-badge",function()
 end)
 readtap(0x35c8,"warning-native-actor-ready",function()
  if not recent or rb(0x9478)~=0 then return end
- local index=math.floor((cpu.state["IX"].value-0x9010)/16)+1
+ local index=math.floor((cpu.state["IX"].value-(recent.base or 0x9010))/16)+1
  local r=recent.formation.records[index];if not r then fail("unexpected actor index");return end
  local a,route=transformed(r[1],r[2],recent)
  local p=cpu.state["IX"].value;local s=cpu.state["IY"].value
@@ -126,7 +126,7 @@ local function position(a)
 end
 local function stream_for_actor(actor)
  if not recent or recent.stage~=rb(0x960b)or rb(0x9478)~=0 then return nil end
- local index=math.floor((actor-0x9010)/16)+1;local f=recent.formation
+ local index=math.floor((actor-(recent.base or 0x9010))/16)+1;local f=recent.formation
  if not f.inner then return index==1 and 1 or(f.paired and index==math.floor((#f.records+1)/2)+1 and 2 or nil)end
  -- Use the first surviving actor on each exact stream route. A player bullet
  -- can destroy the nominal leader before its later outward crossing.
@@ -143,8 +143,8 @@ local function missing_leader_gone(e)
   if not e.entered[stream]then
    local leader=f.records[i]
    for j,r in ipairs(f.records)do
-    if (f.inner and r[1]==leader[1]and r[2]==leader[2])or(not f.inner and j==i)then
-     local actor=0x9010+(j-1)*16
+    if j<=(e.limit or #f.records)and((f.inner and r[1]==leader[1]and r[2]==leader[2])or(not f.inner and j==i))then
+     local actor=(e.base or 0x9010)+(j-1)*16
      local _,route=transformed(r[1],r[2],e)
      if rb(actor)==255 and rb(actor+10)==1 and rb(actor+5)==route then return false end
     end
@@ -165,7 +165,7 @@ end
 readtap(0x26e2,"warning-rendered-origin",function()
  if not recent or #recent.cells==0 or recent.stage~=rb(0x960b)then return end
  local actor=cpu.state["IX"].value
- local index=math.floor((actor-0x9010)/16)+1
+ local index=math.floor((actor-(recent.base or 0x9010))/16)+1
  local f=recent.formation
  local stream=stream_for_actor(actor)
  if not stream or recent.entered[stream]or rb(actor+10)~=1 then return end
@@ -323,6 +323,7 @@ emu.register_frame_done(function()
   local waiting_inner=not full_fire and(episode~=nil and episode~=recent or recent and not recent.cancelled and not direction_complete)
   p["P1 Button 1"]:set_value(not waiting_inner and frames%6<3 and 1 or 0)
   local stage=rb(0x960b)
+  local batch_count=4
   local entered=recent and(recent.cancelled or recent.entered[1]and(not recent.formation.paired or recent.entered[2])and recent.last_entry_frame and frames-recent.last_entry_frame>=20)
   -- A separate full-fire timing tour may destroy a leader before its selected
   -- crossing. Do not invent a crossing check for that actor; proceed after500frames.
@@ -330,7 +331,7 @@ emu.register_frame_done(function()
   -- A shot already in flight can kill the last batch's tracked leader even
   -- while this tour withholds new fire. Replay the same native stage, with a
   -- bounded retry count; no arrival/direction observation is synthesized.
-  if not full_fire and recent and recent.batch==3 and not entered and not recent.retry_requested and frames-recent.frame>500 and missing_leader_gone(recent)and not dev.pending()then
+  if not full_fire and recent and recent.batch==batch_count-1 and not entered and not recent.retry_requested and frames-recent.frame>500 and missing_leader_gone(recent)and not dev.pending()then
    leader_retries[stage]=(leader_retries[stage]or 0)+1
    if leader_retries[stage]>3 then fail("tracked leaders unavailable after three stage retries")
    else
@@ -338,7 +339,7 @@ emu.register_frame_done(function()
     per_stage[stage]={};stage_started=frames;dev.request(wanted)
    end
   end
-  if rb(0x942b)==3 and stage==wanted-1 and count(per_stage[stage]or {})==4 and not episode and recent and recent.batch==3 and entered and not dev.pending()then
+  if rb(0x942b)==3 and stage==wanted-1 and count(per_stage[stage]or {})==batch_count and not episode and recent and recent.batch==batch_count-1 and entered and not dev.pending()then
    wanted=wanted+1;stage_started=frames
    if wanted<=24 then dev.request(wanted)end
   end

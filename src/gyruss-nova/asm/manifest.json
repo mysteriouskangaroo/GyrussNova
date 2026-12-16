@@ -291,7 +291,14 @@
       "maximum": 3000,
       "power_independent": true,
       "counter_address": 37518,
-      "retired_pointer_rows": [4, 5, 8, 9, 16, 17]
+      "retired_pointer_rows": [
+        4,
+        5,
+        8,
+        9,
+        16,
+        17
+      ]
     },
     "progressive_formation_bonus_v1": {
       "minimum": 1000,
@@ -307,6 +314,34 @@
         87,
         129,
         149
+      ]
+    },
+    "survival_wave_v1": {
+      "first_planet": "Pluto",
+      "regular_phase": 2,
+      "initial_enemies": 12,
+      "incoming_enemies": 24,
+      "initial_rings": 1,
+      "center_layout": "native_3760_ring_order",
+      "initial_appearance": "first_live_frame_complete_art",
+      "attack_policy": "seek_each_free_frame",
+      "parked_update": "cached_frame_private_30db",
+      "formation_batches": 4,
+      "entry_slots": 6,
+      "reserved_attack_slots": 1,
+      "total_enemy_identities": 36,
+      "completion_bonus": 5000,
+      "state_address": 38431,
+      "vector_ram": [
+        39936,
+        40448
+      ],
+      "retired_pointer_rows": [
+        0,
+        12,
+        13,
+        20,
+        21
       ]
     }
   }

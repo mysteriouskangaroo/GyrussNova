@@ -107,7 +107,7 @@ def tool_digest():
              ROOT/"tools/analysis-labels.tsv", ROOT/"tools/Project.ps1"]
     paths += sorted((ROOT/"tools/ghidra_scripts").glob("*.java"))
     paths += sorted((ROOT/"tools").glob("analysis-labels-*.tsv"))
-    paths += [ROOT/"tools/Initialize-Ghidra.ps1", ROOT/"tools/entry_formations.py", ROOT/"tools/entry_geometry.py", ROOT/"tools/analyze_formation_paths.py", ROOT/"tools/generate_warning_art.py", ROOT/"tools/progression.py", ROOT/"tools/title_logo.py", ROOT/"tools/progressive_bonus.py"]
+    paths += [ROOT/"tools/Initialize-Ghidra.ps1", ROOT/"tools/entry_formations.py", ROOT/"tools/entry_geometry.py", ROOT/"tools/analyze_formation_paths.py", ROOT/"tools/generate_warning_art.py", ROOT/"tools/progression.py", ROOT/"tools/survival.py", ROOT/"tools/title_logo.py", ROOT/"tools/progressive_bonus.py"]
     for path in paths:
         if path.is_file():
             digest.update(path.relative_to(ROOT).as_posix().encode()+b"\0"+path.read_bytes()+b"\0")
@@ -302,10 +302,10 @@ def structural(chips, manifest):
                           'power_independent':True,'counter_address':0x928e,
                           'retired_pointer_rows':[4,5,8,9,16,17]}:
             raise ValueError('Unreviewed spread-orb award allocation')
-        for address,expected in ((0x0410,'cdd251'),(0x2a61,'caf12a'),(0x2a66,'ca9251'),(0x3551,'cdd251'),
+        for address,expected in ((0x0410,'cdd251'),(0x2a5f,'caf12a'),(0x2a64,'ca9251'),(0x3551,'cdd251'),
              (0x2aeb,'1e0b3e2b180c3a0f90fe03d29a511e063e2afd770116041828'),
              (0x51d2,'3a0b964fe603fe03792802e6fcc3424f'),
-             (0x5172,'fe0438023e033cc3ca2a000000000000'),
+             (0x5172,'fe0438023e033cc3ca2a321096c35250'),
              (0x5192,'3a0f90fe03da042b218e927e34c37251')):
             if main[address:address+len(bytes.fromhex(expected))]!=bytes.fromhex(expected):
                 raise ValueError(f'Spread-orb award/formation-row guard changed at{address:04X}')
@@ -345,7 +345,7 @@ def structural(chips, manifest):
             raise ValueError("Challenge must finish all pending groups without collision processing")
         if main[0x2bfc:0x2c08] != bytes.fromhex("3aae91a7c03a1e9147fd7e00"):
             raise ValueError("Bonus enemy fire must be vetoed; regular radius unchanged")
-        if main[0x4f11:0x4f16] != bytes.fromhex("c3bc0b0000") or main[0xe69:0xe6f] != bytes.fromhex("cd885ccd9e5d"):
+        if main[0x4f11:0x4f16] != bytes.fromhex("c3bc0b0000") or main[0xe69:0xe6f] != bytes.fromhex("cd5251cd9e5d"):
             raise ValueError("Challenge motion hook or native travel music sequence changed")
         if main[0xb71:0xb9a] != bytes.fromhex("cd0438cd684bcdf23acd3f4f0f0fe607c6205f1601ff3e96326594cdce5dcd861b3efb323b94c30b08"):
             raise ValueError("Native planet-approach initialization changed")
@@ -384,13 +384,13 @@ def structural(chips, manifest):
                          "state_range": [0x9b00,0x9b30], "tile_codes": entrances["tile_codes"],
                          "additional_actors": 0, "physical_rom_expansion": 0}:
             raise ValueError("Unreviewed entrance/warning allocation")
-        for address, expected in ((0x355e,"cd200300"),(0x3581,"cd5404"),
+        for address, expected in ((0x355e,"cdc25000" if "survival_wave_v1" in manifest.get("features",{}) else "cd200300"),(0x3581,"cd5404"),
                                   (0x358c,"cd7404"),(0x359a,"cd8c04"),
                                   (0x5c1f,"c33611"),(0x57e9,"cd7104"),(0x367a,"cdf553"),
                                   (0x5f4,"c3a153"),(0x26be,"3a0090"),(0x3658,"cd995300")):
             if main[address:address+len(bytes.fromhex(expected))] != bytes.fromhex(expected):
                 raise ValueError(f"Entrance hook changed at{address:04X}")
-        if main[0x35a8:0x35b3] != bytes.fromhex("d9dd7e0987c6606f26377e"):
+        if "survival_wave_v1" not in manifest.get("features",{}) and main[0x35a8:0x35b3] != bytes.fromhex("d9dd7e0987c6606f26377e"):
             raise ValueError("Native coordinate lookup page-bound assumption changed")
         for row in ([2,3,6,7,10,11,14,15,18,19,22,23] if orb_spread else range(24)):
             counts=[main[int.from_bytes(main[0x5152+row*8+i*2:0x5154+row*8+i*2],'little')] for i in range(4)]
@@ -454,6 +454,8 @@ def structural(chips, manifest):
                     raise ValueError('Formation pointer does not reference its proved storage alias')
             planet=f['id']%24//4;speed_row=max(0,planet*4-1)
             base=0x5092 if f['chance'] else int.from_bytes(main[0x37b9+2*speed_row:0x37bb+2*speed_row],'little')
+            from survival import vector
+            movement=vector(main,base)
             r=f['records'][0][1]&127
             route=int.from_bytes(main[0x577e+2*r:0x5780+2*r],'little')
             first_radial=first_angular=None
@@ -461,9 +463,9 @@ def structural(chips, manifest):
                 heading=main[route+2*segment]
                 if heading>=254:break
                 q=(heading+4)&255;offset=(q>>2)&0x3e
-                angular=int.from_bytes(main[base+offset:base+offset+2],'little',signed=True)
+                angular=int.from_bytes(movement[offset:offset+2],'little',signed=True)
                 radial_address=base+offset+(48 if q<64 else -16)
-                radial=int.from_bytes(main[radial_address:radial_address+2],'little',signed=True)
+                radial=int.from_bytes(movement[radial_address-base:radial_address-base+2],'little',signed=True)
                 if first_radial is None:first_radial=radial
                 if angular:first_angular=angular;break
             if first_radial is None or first_angular is None or f['inner']!=(first_radial<0) or f['low_route_clockwise']!=(first_angular>0):
@@ -651,6 +653,9 @@ def structural(chips, manifest):
     checks += ["Native reset/NMI/startup bytes and 6809 vectors retained",
                "Native 04EA startup: 8-bit sum of 0F10-100F = B3; SUB B3 / JP NZ,3785 retained",
                "Other service/secondary-CPU integrity paths still require review before behavior changes"]
+    if 'survival_wave_v1' in manifest.get('features',{}):
+        from survival import validate
+        checks+=validate(main,manifest['features']['survival_wave_v1'])
     return checks, vectors
 
 

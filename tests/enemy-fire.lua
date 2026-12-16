@@ -88,8 +88,8 @@ local function setup(c)
  mem:write_u8(0x9400,c.frame)
  for slot=0,(c.occupied or 0)-1 do mem:write_u8(0x9330+slot*16,0xff)end
  mem:write_u8(0x9e00,0xc3);mem:write_u8(0x9e01,0x00);mem:write_u8(0x9e02,0x9e)
- mem:write_u16(0x9df0,0x9e00)
- cpu.state["SP"].value=0x9df0
+ mem:write_u16(0x9ef0,0x9e00)
+ cpu.state["SP"].value=0x9ef0
  cpu.state["IX"].value=0x9010
  cpu.state["IY"].value=0x9810
  cpu.state["PC"].value=0x2bb3
@@ -146,7 +146,9 @@ local function check(c)
   if c.kind=="direct"and mem:read_u8(0x90be)~=0 then error_message("native straight-shot cooldown exception changed")end
  end
 end
+local fixture_bootframes=0
 emu.register_frame_done(function()
+ fixture_bootframes=fixture_bootframes+1;if fixture_bootframes<700 then return end
  if current then check(current)end
  if #errors>0 or index==#cases then
   local expected=nova and 80 or 64

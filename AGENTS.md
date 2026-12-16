@@ -17,7 +17,7 @@ The intended variation adds more varied enemy movements and formations, a
 couple of new enemy types, more asteroids to navigate around, and more
 aggressive enemies. These are future design goals, not permission to choose
 unrequested rule details now. Except for the explicitly requested progressive
-regular-formation clear bonus and spread-orb awards below, preserve scoring, score tables, award amounts,
+regular-formation clear bonus, spread-orb awards and survival-wave5000-point completion bonus below, preserve scoring, score tables, award amounts,
 bonus-life thresholds and existing score accounting. Preserve original sound.
 Prioritize analysis of sprite definitions, enemy route/formation data and
 dispatch, asteroid spawning, player bullets/fire control, enemy attack/fire
@@ -467,6 +467,10 @@ the primary outgoing sweep to counterclockwise;1-warp,3-warps and chance
 remain random. See docs/FORMATION_DIRECTION.md. Preserve paired choreography
 and use each stream's actual arrow. Do not equate a reversal bit with a
 screen direction: native paths, wave flips and storage aliases all contribute.
+For reports of fixed later-planet entrances, use tools/test_late_planet_entrances.py
+with `--delay 0` and `--delay 37` to observe native
+choices and actual first-actor angles on all three Jupiter/Mars/Earth waves.
+Forced-selector fixtures prove available choices, not live per-planet variation.
 Keep the regular normal/X/Y transform, native counts, stream spacing, radial
 routes, real actor fractions and global frame clock unchanged; use the selected bonus movement multiplier.
 
@@ -747,3 +751,104 @@ allocations together. The title observer compares every196 glyph/color cell,
 requires native checksum/draw success and rejects video changes outside the
 redesigned title and Cownami. Inspect the latest source-bound screenshot;
 MAME increments screenshot filenames when a runtime folder is reused.
+
+
+## Survival waves and compact motion tables
+
+See docs/SURVIVAL_WAVES.md. From the first Pluto1-warp (board7) onward,
+regular phase2 uses12 center enemies plus four6-enemy entry groups,36 ordinary
+target identities total. Use the unchanged3760 compact center-position table,
+with50ED/50F0 retaining native identity order: twelve initial enemies fill the inner
+ring; surviving entries fill the second ring, then the third.
+Do not restore custom large radii or additional wide rings: the user explicitly
+wants extras parked exactly like surviving native formation enemies. Keep native scoring except the requested5000-point
+completion award. Entries use9030..9080; survival ordinary attacks search9010
+only, with native specials/orbs separate. Never allocate a new center attacker
+and a new cohort in the same NMI. The six-slot barrier ignores the independent
+attacker.37F3 suppresses survival reinforcements; its changed chance903E write
+is dead behind35DF's91AE veto and cleared by2E54 before regular play.
+
+961F is per-player stage mode.0E2C/4171 only cache mode and reconstruct native
+destination pairs, without changing alive/dead state or creating outputs.
+Only5080->5110 in the new wave's active08B3 handler may seed twelve targets.
+The seed frame allocates neither entries nor an attacker.39F7 writes complete
+coordinates and calls5100->30DB with C=actor phase to initialize every view
+before the next output copy. Never depend on phased art updates to finish them.
+Chance0E69->5152 clears mode and
+replays5C88.09CA->50D9 queues ten native500 packets once; preserve961E/935D and
+skip awards on a developer jump.2A7C->5092 must exclude center deaths from the
+entry cohort's91FE counter. The compact48/88 attribute test is exact for all256
+bytes; preserve normal, orb and last-enemy awards.
+
+Exact native vector tables expand into9C00..9DFF before NMI enable. Preserve
+301B clear -> expansion ->05D7 order, all256 words, every live pointer/direct
+caller and borrowed4F6F=00. Keep test code/stacks out of vector RAM. Watch
+computed accesses and stack encroachment across all modes. RST18's volatile
+address-derived A/S/Z/PV changes are traced dead at callers and tested exactly;
+coordinates, BC/DE/HL and fixed-point H/N/C remain identical.37BD/37C1 are
+retired vector rows2/4, now overlapping sum/XOR compensation. Secondary36C9
+aliases identical51AA;51B2 holds the per-player ring restore loop. All original
+chips, clocks,312-byte copy/order and native integrity algorithms remain.
+
+Run physical survival fixtures, native-input and declared escape-density
+scenarios, late planets/higher loops, both-player restore/actual score checks,
+canonical route/vector/progression/secondary tests, both48-type tours and READY
+cleanup. Require NMI<16.5000165ms and no late vector writes. Audit clipped queue
+tails by actual source/view: native26 with high code bit clear is a one-pixel
+decorative star.1AEC repurposes9900..9934 as14 harmless ship-death particles;
+1A94 animates them and1B4D clears them. Track actual initializer/clear entries,
+shipB4/A7FD, index40..4D, exact animation codes and attributes before classifying
+these as cosmetic debris. Preserve canonical code and report all raw/non-star/
+debris counts. Require zero visible gameplay tails; never exempt a live shot or
+enemy by sprite code alone. Native stars/death debris can still clip.
+Bind reports to the tested package/source; verify all installed payloads.
+These emulator results do not prove physical-board safety or15-mover support.
+
+
+## Compact native center layout and parked-enemy update
+
+The user rejected the wide custom survival rings. All36 destinations must use
+the unchanged3760 parking table, with all twelve starting enemies in its first
+ring.50ED/50F0 use each identity's native row directly;5110 is now the active
+controller, not a table. Missed arrivals fill the next twelve-slot
+ring, then the last. Never map identities across rings: native5B00/5AE6 dispatch
+shots by radius to fixed pools90B0/9170/9230. Such a permutation draws enemies
+outside the pool scanned for their visible ring, making shots miss them.
+Run tools/test_survival_collision.py: every parked position, single/double
+shots, rotated angles, misses, actual BCD awards and no duplicate/cohort awards.
+The preserved b41af3e964d8 source-built package must reproduce that defect with
+--baseline; the current package must pass. Do not infer shootability from a
+forced all-target death fixture or a clear after parked enemies depart.
+
+23B0 retains36 updates but caches9400 in C for the private23FA->30DB art call.
+The only additional caller5100 forces a matching actor phase for initial seed
+art, after its angle is set. Do not call30DB with the former global-frame assumption. It preserves BC, saves
+it only on a matching animation phase, and uses exact page-bounded3D31/3201
+lookups. Dead/effect paths still push BC and return through native2411; empty
+and live paths skip that POP. Preserve the09E7=36 guard and both oscillator
+lookups241B/243B. C is dead after22FC/22FF/2305 and the subsequent handlers
+initialize their own operands; re-audit if adding a new consumer or caller.
+
+Run tools/test_background_update.py for34 physical cases, exact game RAM and
+ordered writes, captured slow-frame work, all phase/live/empty/effect paths and
+complete-NMI continuation. The rejected compact layout exceeded16.5ms on the
+Saturn2-warp tour; keep its preserved package as negative evidence. Its1137-cycle
+cost reduction is a projection until complete new live tours also pass. Never
+hide that failure by weakening the deadline or by reducing update frequency.
+
+Survival attacks seek one native336D candidate group per free frame, bypassing
+the ordinary90FE/912E idle timer; at most eight searches cover the36 positions.
+Reset916E=0 at initial seeding, and set921E=1 for each direct ordinary search
+so333A consumes one transfer without underflow on that path. Never scan/allocate while9010 is occupied. After all
+entries,5106 checks9010 before5074 gives native924E orb requests priority;
+even3481's busy-special fallback must find9010 free. This retains one ordinary
+attacker and preserves native special/orb pools. Ordinary/chance rules remain.
+Run tools/test_survival_start.py: naturally clear preceding board6, require the
+new active handler before seeding, complete12 sprite views and first attack
+within four frames. --baseline must reproduce the early-seed fault in preserved
+c58083821fc6. Physical survival fixtures also cover every candidate group,
+ignored idle timers, busy-slot suppression and orb-busy fallback allocation.
+For the background-only equality test, the full-NMI case normalizes R=27 ONCE
+at the first2C86 speed sample; changed controller instruction history otherwise
+changes a legal sampled velocity. Keep exact RAM/write comparisons and native
+bounded retries, and use untouched-R live tours for actual timing evidence.

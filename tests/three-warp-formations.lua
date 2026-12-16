@@ -18,7 +18,7 @@ tap(0x26e2,"formation-dense-position",function()
 end)
 tap(0x38,"warp-caption-commands",function()if current and current.kind=="caption"then current_captions[#current_captions+1]=cpu.state["DE"].value end end)
 local function call(a)
- mem:write_u16(0x9df0,0x9e00);cpu.state["SP"].value=0x9df0;cpu.state["PC"].value=a;returned=false
+ mem:write_u16(0x9ef0,0x9e00);cpu.state["SP"].value=0x9ef0;cpu.state["PC"].value=a;returned=false
 end
 local function setup(c)
  current=c;ticks=0;current_captions={}
@@ -40,8 +40,8 @@ local function setup(c)
   -- chance1x/2x movement. MAME batching is only a fixture acceleration.
   code={0x06,16,0xc5,0x21,0,0x94,0x34,0xcd,0xcf,0x26,0xc1,0xdd,0x7e,10,0xfe,1,0x20,2,0x10,0xee,0xc3,0,0x9e}
  end
- for i,v in ipairs(code)do mem:write_u8(0x9c00+i-1,v)end
- for i,v in ipairs({0xe5,0xd5,0xcd,0xf4,0x02,0xd1,0xe1,0xc3,0x81,0x35})do mem:write_u8(0x9c40+i-1,v)end
+ for i,v in ipairs(code)do mem:write_u8(0x9b80+i-1,v)end
+ for i,v in ipairs({0xe5,0xd5,0xcd,0xf4,0x02,0xd1,0xe1,0xc3,0x81,0x35})do mem:write_u8(0x9ba0+i-1,v)end
  cpu.state["IX"].value=0x9010;cpu.state["IY"].value=0x9810
  if c.kind=="caption"then call(0x38c9)
  elseif c.kind=="init"then
@@ -52,10 +52,10 @@ local function setup(c)
   cpu.state["HL"].value=c.table;call(0x4f37)
  else
   if c.record then
-   for i,v in ipairs(c.record)do mem:write_u8(0x9c80+i-1,v)end
-   c.p=0x9c80
+   for i,v in ipairs(c.record)do mem:write_u8(0x9bc0+i-1,v)end
+   c.p=0x9bc0
   end
-  cpu.state["HL"].value=c.p;cpu.state["DE"].value=8;c.phase="init";c.samples={};c.dense_samples={};call(nova and 0x9c40 or 0x3581)
+  cpu.state["HL"].value=c.p;cpu.state["DE"].value=8;c.phase="init";c.samples={};c.dense_samples={};call(nova and 0x9ba0 or 0x3581)
  end
 end
 local function angle(a,phase,side)
@@ -97,10 +97,12 @@ local function check(c)
    traces[#traces+1]={key=c.key,phase=c.reflection,samples=config.dense and c.dense_samples or c.samples};return
   end
   if ticks>2000 then fail("route did not finish");return end
-  call(0x9c00);return false
+  call(0x9b80);return false
  end
 end
+local fixture_bootframes=0
 emu.register_frame_done(function()
+ fixture_bootframes=fixture_bootframes+1;if fixture_bootframes<700 then return end
  assert(taps)
  if current and check(current)==false then return end
  if #errors>0 or index==#cases then

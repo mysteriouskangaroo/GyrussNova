@@ -8,7 +8,8 @@ from test_three_warp_formations import lua
 def main():
     out,v=current_build('gyruss-nova',True)
     original=(ROOT/'src/originals/build/cpu-main.bin').read_bytes()
-    main=(out/'cpu-main.bin').read_bytes()
+    from survival import analysis_view,active
+    physical=(out/'cpu-main.bin').read_bytes();main=analysis_view(physical)
     word=lambda m,a:int.from_bytes(m[a:a+2],'little')
     cases=[]
     for stage in range(256):
@@ -30,7 +31,7 @@ def main():
                 if kind=='formation'and stage%4==3:continue
                 for heading in range(0,256,17):
                     native=(word(main,0x44a2+stage*2) if kind=='enemy' else
-                            0x5092 if kind=='chance' else word(main,0x37b9+2*max((stage&252)-1,0)))
+                            (0x9d40 if active(physical)else 0x5092) if kind=='chance' else word(main,0x37b9+2*max((stage&252)-1,0)))
                     base=native if not code else word(main,0x44a2+8*code)
                     q=(heading+4)&255;offset=(q>>2)&62
                     signed=lambda a:int.from_bytes(main[a:a+2],'little',signed=True)
@@ -41,7 +42,7 @@ def main():
                                       angle=(0x6b79+angular)&65535,radius=(0x91b3+radial)&65535))
     for c in list(cases):
         if c['kind']=='chance':
-            base=0x5092 if not c['profile']&3 else word(main,0x44a2+8*(c['profile']&3))
+            base=(0x9d40 if active(physical)else 0x5092) if not c['profile']&3 else word(main,0x44a2+8*(c['profile']&3))
             q=(c['heading']+4)&255;offset=(q>>2)&62
             angular=int.from_bytes(main[base+offset:base+offset+2],'little',signed=True)
             p=base+offset+(48 if q<64 else -16)

@@ -10,7 +10,9 @@ local function tap(a,name,fn)taps[#taps+1]=mem:install_read_tap(a,a,name,functio
 end)end
 tap(0x9e00,"music-fixture-return",function()returned=true end)
 tap(0x5c5b,"music-fixture-command",function()commands[#commands+1]=(cpu.state["AF"].value>>8)&255 end)
+local fixture_bootframes=0
 emu.register_frame_done(function()
+ fixture_bootframes=fixture_bootframes+1;if fixture_bootframes<700 then return end
  assert(taps)
  if current then
   if not returned or #commands~=1 or commands[1]~=current.expected then
@@ -32,6 +34,6 @@ emu.register_frame_done(function()
  for a=0x9500,0x953f do mem:write_u8(a,255)end
  mem:write_u8(0x960b,current.stage);mem:write_u8(0x9662,current.player)
  mem:write_u8(0x9e00,0xc3);mem:write_u16(0x9e01,0x9e00)
- mem:write_u16(0x9df0,0x9e00);cpu.state["SP"].value=0x9df0
+ mem:write_u16(0x9ef0,0x9e00);cpu.state["SP"].value=0x9ef0
  cpu.state["PC"].value=current.kind=="start"and 0x089a or 0x08ad
 end)

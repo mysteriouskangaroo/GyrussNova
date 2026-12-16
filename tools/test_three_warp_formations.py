@@ -29,6 +29,9 @@ def main():
                 for side in (0,1):cases.append(dict(kind='init',stage=stage,batch=batch,side=side,bonus=bonus,phase=stage%4 if nova else 0,records=records))
         tables=sorted({0x4f6f}|{word(0x37b9+2*b)for b in (0,3,7,11,15,19)})
         for table in tables:
+            if nova:
+                from survival import BASES
+                table=0x9c00+BASES.index(table)*64
             for heading in range(256):cases.append(dict(kind='vector',table=table,heading=heading))
         for planet,base in enumerate((0,3,7,11,15,19)):
             shapes={}
@@ -57,7 +60,25 @@ def main():
         runs[tree]=dict(source_sha256=v['source_sha256'],archive_sha256=v['archive_sha256'],script_sha256=sha(script.read_bytes()),fixture_sha256=sha(fixture.read_bytes()),scenario=r)
         print(tree,dict(cases=r['cases'],actor_initializations=r['actor_initializations'],vector_cases=len(r['vectors']),route_traces=len(r['traces'])),flush=True)
     original=runs['originals']['scenario'];modified=runs['gyruss-nova']['scenario']
-    assert original['vectors']==modified['vectors'],'Fixed2x vector arithmetic/registers changed'
+    # RST18 returns the indexed table address's low byte in A. S/Z/PV
+    # likewise come from that8-bit pointer addition, while H/N/C come from
+    # the final fixed-point add. Relocation changes those dead address results;
+    # every actual caller overwrites them before consuming A/S/Z/PV. Validate
+    # their exact pointer-derived values, not an unexplained ignored mismatch.
+    from survival import BASES
+    for i,(before,after) in enumerate(zip(original['vectors'],modified['vectors'])):
+        assert before[:4]+before[5:]==after[:4]+after[5:],'Fixed2x positions/BC/DE/HL changed'
+        assert before[4]&0x13==after[4]&0x13,'Fixed-point H/N/C flags changed'
+        base=tables[i//256];heading=i%256;offset=(((heading+4)&255)>>2)&62
+        for observed,pointer in ((before,base),(after,0x9c00+BASES.index(base)*64)):
+            low=pointer&255;value=(low+offset)&255
+            overflow=((~(low^offset)&(low^value))&128)!=0
+            expected=(value&128)|(64 if value==0 else 0)|(4 if overflow else 0)
+            if low+offset>255:
+                high=((pointer>>8)+1)&255
+                expected=(high&128)|(64 if high==0 else 0)|(4 if high==128 else 0)
+            assert observed[4]>>8==value and observed[4]&0xc4==expected,'Unexpected address-derived A/S/Z/PV'
+
     originals={t['key']:t for t in original['traces']};samples=0
     for trace in modified['traces']:
         old=originals[trace['key']]['samples'];new=trace['samples'];assert len(old)==len(new),(trace['key'],len(old),len(new))

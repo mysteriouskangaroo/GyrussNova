@@ -620,8 +620,8 @@ ACTIVE_GAME_UPDATE:
     LD HL,0x918e ; $09C5
     DEC (HL) ; $09C8
     RET NZ ; $09C9
-    DEC A ; $09CA
-    LD (0x960c),A ; $09CB
+    CALL $50D9 ; Survival completion; native960C=FF remains.
+    NOP
     JP 0x0dba ; $09CE
     DB $C9 ; $09D1
     DB $3A ; $09D2
@@ -713,7 +713,7 @@ NOVA_CHALLENGE_EXTRA_MOTION:
     JP NOVA_CHANCE_VECTOR_TICK
     ASSERT $ == $0BDC
 NOVA_CHANCE_VECTOR_TICK:
-    LD HL,$5092
+    LD HL,$9D40
     CALL $41D0
     JP $4EDB
     DEFS $0BE7-$,$00
@@ -815,7 +815,7 @@ NOVA_CHANCE_BANNER:
     JP $080B
     ASSERT $ == $0C97
 NOVA_CHALLENGE_SUM_BALANCE:
-    DB $BD ; Unreachable after JP080B; preserve native sum0BC0..0CBF=31.
+    DB $C2 ; Unreachable after JP080B; preserve native sum0BC0..0CBF=31.
     ASSERT $ == $0C98
 NOVA_SCORE_MUSIC_FIRST_HALF:
     JP NOVA_SCORE_MUSIC_WAIT
@@ -908,16 +908,19 @@ NOVA_AWARD_ONES:
     DB $0B,$D6,$18,$38,$04,$1E,$00,$18,$EC,$36,$00,$7B,$32,$0A,$96,$78 ; $0DE3
     NOP ; Bonus now follows three combat waves: total9609&3=3 at0DF4.
     DB $E6,$03,$FE,$03,$28,$6F,$CD,$D4,$5D,$21,$0A,$96,$34,$7E,$FE ; $0DF4
-    DB $12,$38,$02,$36,$11,$3E,$24,$32,$01,$96,$32,$05,$96,$AF,$32,$1D ; $0E03
-    DB $96,$32,$5E,$91,$32,$03,$96,$32,$0D,$96,$32,$2E,$90,$32,$3E,$91 ; $0E13
-    DB $32,$02,$96,$32,$0E,$90,$32,$9E,$91,$32,$10,$96,$16,$05,$FF,$21 ; $0E23
+    DB $12,$38,$02,$36,$11,$3E,$24,$32,$01,$96,$32,$05,$96,$AF ; $0E03
+    LD ($961D),A ; Native regular-stage death marker clear.
+    DB $32,$5E,$91,$32,$03,$96,$32,$0D,$96,$32,$2E,$90,$32,$3E,$91 ; $0E14
+    DB $32,$02,$96,$32,$0E,$90,$32,$9E,$91 ; $0E23
+    CALL $517C ; Clear9610, then prepare the survival rings before count-in.
+    DB $16,$05,$FF,$21 ; $0E2F
     DB $65,$94,$36,$78,$21,$2C,$94,$36,$14,$CD,$F2,$3A,$C3,$9A,$5C,$C9 ; $0E33
     DB $AF,$21,$10,$90,$11,$10,$00,$06,$3D,$77,$19,$10,$FC,$21,$10,$98 ; $0E43
     DB $11,$04,$00,$06,$38,$77,$19,$10,$FC,$21,$00,$99,$11,$04,$00,$06 ; $0E53
     DB $0E,$77,$19,$10,$FC,$C9 ; $0E63
 
 ; Restore native special-stage preparation and planet travel music.
-    CALL $5C88 ; Native special-stage preparation.
+    CALL $5152 ; Clear survival mode; replay native special-stage preparation.
     CALL $5D9E ; Native travel cue15; approach starts full tune29.
 
     DB $3E,$33,$32,$01 ; $0E6F

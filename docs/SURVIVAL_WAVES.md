@@ -1,0 +1,281 @@
+# Survival waves
+
+From Pluto's first **1 WARP TO PLUTO** (board7) onward, each planet's last
+regular wave is a survival wave. Neptune's opening three waves stay unchanged;
+subsequent loops include Neptune survival waves. Chance stages retain their
+existing rules.
+
+Twelve enemies fill the innermost center ring on its first active frame. Four
+formations bring six enemies each: **12 + 24 = 36 ordinary enemy identities**.
+Escaped arrivals fill the remaining native center positions. One ordinary center enemy can attack
+and shoot alongside the incoming formation, using native behavior. This trial
+uses the existing ten moving records and36 background records; it does not
+implement fifteen independently moving actors.
+
+Clearing the wave awards **5,000 additional points once**. The normal formation
+bonus remains separate and progresses/resets as before. A center attacker kill
+cannot advance the incoming formation's clear-bonus counter. Losing a life
+preserves completed entries and native killed-target state. Existing orb
+progression/death suppression, power-ups, ordinary awards and extra lives remain.
+F1 developer skip bypasses completion and does not award the survival bonus.
+
+## Rings and entry timing
+
+The center layout uses the game's unchanged36-position parking table at3760,
+exactly as if normal formation enemies survived their entry. It does not create
+additional large rings or place settled enemies near the player's orbit.
+
+| Native center ring | Starting survival IDs | Incoming survival IDs | Native radius parameter |
+| --- | --- | --- | --- |
+| Inner | 0..11 | None | 240 |
+| Middle | None | 12..23 | 216 |
+| Outer | None | 24..35 | 192 |
+
+The first twelve fill one ring; arrivals fill the next ring before the third.
+50ED/50F0 retain identity order0..35, using each identity's native coordinate-table
+row directly. The redundant36-byte identity mapping was reclaimed for the active
+controller. Every native position is used exactly once when all36
+survive. The native middle-ring angular
+rounding is retained, including64/128/192 for its cardinal positions; do not
+replace the table with evenly rounded angular math. Native shared angular/radial
+oscillation, small center graphics, scoring and departure behavior remain.
+
+The first trial used custom radii176/136/104/80/64/48 and spread the enemies too
+far out. The corrected layout deliberately uses the original center formation.
+The independent fixture reads canonical source-built3760 pairs and checks all
+36 destinations, the12 initial outputs, escaped entries and per-player restore.
+
+### Parked-enemy collision
+
+The preceding compact version spread the first twelve identities across three
+rings. This broke a native collision assumption:5B00 (single shots) and5AE6
+(double shots) select the ring by radial band, and5B1A/5B2D/5B40 scan only that
+ring's twelve fixed identities. Moving an identity into another ring made it
+visible outside the pool checked by shots passing through that ring.
+
+Keeping native identity order fixes the layout and collision together, without
+adding a collision scan or changing its timing/tolerances.5B9E retains the liveFF
+check, angular overlap, F0 hit state and native0401 score command (50 points).
+The actual foreground BCD award and projectile consumption are tested; neither
+forced target deaths nor kills after enemies depart prove parked shootability.
+
+The first six source records of all four of the planet's regular entry groups
+are used. Native reflection, randomized entrance/direction, record delays,
+appearance sound and warnings remain. A paired group keeps its original
+second-stream source offset: the forecaster retains the original record count,
+even when only six are launched. Thus the second marker remains tied to the
+actual second stream; it is not recalculated as the midpoint of six.
+
+Entry slots are9030..9080. Ordinary survival attacks search9010 only;9020
+stays free, and90A0 retains native special-object ownership. While a cohort is
+moving, a free reserved slot seeks one native candidate group each frame. It
+bypasses the ordinary idle-delay/burst-start gates90FE/912E. Eight searches
+cover all groups;916E starts at0 so the first search finds the initial ring.
+Once9010 is occupied, no new ordinary attack is sought until it becomes free.
+After entries, pending native orb requests have priority, with9010 checked
+first so the native busy-special fallback also cannot allocate a second ordinary
+attacker. The paths and projectile rules themselves retain their existing values.
+A new center release
+never shares the frame that allocates a new cohort. The six-entry barrier
+ignores independent center/special actors, so missed enemies cannot block the
+next formation indefinitely. Native secondary reinforcements are suppressed
+on survival waves to preserve the36-target contract and prevent overwriting
+an independent attacker. Native orbs and special objects remain separate.
+
+## Event and scoring trace
+
+Fresh regular initialization0E2C->517C preserves9610=0 and calls5052 to cache
+eligibility and native destination metadata only. The last unused byte961F of the native32-byte stage
+block stores survival mode. Cold/new-game clears cover it and native player
+saves/restores preserve separate values.4171 refreshes the mode after turn
+restore.35AF->51B2 reconstructs all36 destination pairs (an idempotent operation)
+without changing alive/dead state or identity; the other player's layout
+cannot carry into resumed survival play. Chance0E69->5152 clears the mode and
+replays native5C88, retaining planet travel and sound behavior.
+
+The old version created live targets at0E2C while the preceding wave's active
+handler was still finishing. Native3AF2 consequently skipped clearing their
+stale code/color fields. Those views appeared during transition, then gradually
+became real enemies as the phased art updater visited them.
+
+Now324B->5080->5110 creates the12 targets only when9602=0 in the new wave's
+active08B3 handler.39F7 writes coordinates, then5100 forces each actor's matching
+phase through30DB so every code/color is valid before the next output copy.
+That seed frame allocates no formation or attacker; the first cohort can release
+on the following active frame. Intracohort launch delays, cues and appearance
+sounds keep their existing behavior. Startup5136 resets916E, not other global
+actor tails. Resuming/death does not recreate already allocated/killed targets.
+
+5080 retains native3530/3257 paths for other waves. Survival5129 checks9010,
+sets921E=1 and enters3280's native candidate/transfer path, bypassing idle gates.
+333A consumes that direct-search transfer count without underflow.5106/5074 preserve
+native orb priority after entries while requiring the ordinary slot to be free.
+509F caps survival ordinary attacks at one throughout the wave; other waves
+retain native population limits.50C2 selects six entry records and the shifted
+base, while50B2 selects the six/ten-slot barrier. Forecast and release retain
+the native four-cohort bound.50ED/50F0 select the target ID's native3760 center-position row;
+native27AD transfers each escaped entry into its existing background identity.
+
+37F3 now vetoes reinforcements using961F. For ordinary waves this preserves
+the previous zero condition. On chance stages its possible903E write is dead:
+903E's only reader3604 lies behind35DF's91AE veto, and2E54 clears it before
+the next regular wave. No chance firing, scoring or entry behavior changes.
+
+2A4B's exact48/88 attribute test is compacted to `(attribute-48)&BF==0`, true
+only for those two bytes.2A7C->5092 decrements91FE for actual entry deaths;
+survival9010/9020 center deaths leave that cohort counter unchanged. Normal
+waves, opening/spread orbs and native last-enemy awards retain their paths.
+The physical fixture checks every attribute byte, both modes and both pools.
+
+09A6 retains the native population/pending/special gates and918E countdown.
+Natural completion09CA->50D9 queues ten native0406 (500-point) commands,
+restores960C=FF and proceeds through native0DBA. Foreground05F7/0685 commits
+the real BCD score, high score and extra lives. The native score table and
+independent961E/935D formation counters remain unchanged by this award.
+
+## ROM space and exact movement tables
+
+Everything fits the existing three8KiB main chips. The encrypted Konami1,
+graphics/PROM and sound chips are unchanged by this feature. No clocks,
+resident sprite records, projectile pools or output-copy bytes/order grow.
+
+Eight native64-byte vector tables have exact quarter-wave symmetry. Their
+eight positive words each now occupy128 ROM bytes at4FD2..5051, authored in
+`scoring/vector-quarters.json/.asm`. Cold startup after native301B RAM clear
+expands all256 exact words into mapped work RAM9C00..9DFF BEFORE NMI enable,
+then continues at native05D7. No code executes from that data RAM. Live movement
+uses the same lookup and fixed-point arithmetic; no decompression or extra
+tick work occurs during play.
+
+| Former table | Expanded table |
+| --- | --- |
+| 39F7 | 9C00 |
+| 4F6F | 9C40 |
+| 4FD2 | 9C80 |
+| 5012 | 9CC0 |
+| 5052 | 9D00 |
+| 5092 | 9D40 |
+| 50D2 | 9D80 |
+| 5112 | 9DC0 |
+
+All live37B9/44A2 selectors and direct1x/2x/chance callers use the expanded
+addresses; borrowed4F6F=00 remains. Foreground stack begins9800 and grows
+down; NMI stack beginsA000 and grows down. Canonical instruction analysis has
+no direct9C00..9DFF consumers; computed cold clears finish before expansion.
+Live observers reject every later vector write and record stack watermarks
+across attract, play, deaths and transitions. Isolated test code moved to
+9B80..9BFF and its stack to9EF0 to avoid corrupting the new table data.
+
+The physical fixture compares actual boot expansion with independently
+source-built canonical words and executes all2048 table/heading combinations.
+Positions, BC/DE/HL, fixed-point H/N/C and tick counts remain identical.
+Relocation changes the volatile A/S/Z/PV left by RST18's pointer addition and
+its INC H on page carry. Every caller overwrites them before consuming them:
+1249,1AC2,1C5B,25F3,261F,267A,26DF,2735,2761,2978,29BD,47C0 and2A48->2B41.
+1C5E jumps to1C2E's LD A,FF/AND A. The comparison fixture validates those
+exact address-derived volatile results separately, rather than ignoring an
+unexplained register mismatch.
+
+The former tables supply seed/decoder/controller storage. Redundant pointer
+rows0/12/13/20/21 supply small helpers. Secondary36C9 aliases identical51AA
+instead of51B2, retaining native vector selector12. Retired vector rows2/4 at
+37BD/37C1 compensate the overlapping37A8 sum and3778 XOR; no live selector uses
+them. Unreachable34FE retains the native spinner XOR. All native integrity
+algorithms and conditional failures remain; existing title/full-program source
+compensation is still enforced. No original CPU-ROM input or hash comparison
+is used.
+
+## Keeping the compact center update within the frame deadline
+
+The first compact-layout candidate exposed a16.831380ms frame in the regular
+Saturn2-warp scene. It is preserved as negative evidence under
+`build/survival-layout-timing-rejected/c3015551f06f/`; it was not deployed.
+
+`scoring/background-update.asm` retains all36 updates, their order, animation
+phases, alive/effect accounting and output writes. It removes the unconditional
+BC save for empty/live slots; effect paths still push BC and return through
+native2411. The sole parked-art caller is now23FA. It supplies C=9400's current
+frame to30DB; matched art updates save/restore BC internally, and unmatched
+phases leave it intact.22FC's caller does not consume the former phase value
+of C:22FF/2305 use A, and later I/O/game handlers initialize their own operands.
+This is a private calling convention; do not invoke30DB without that cache.
+
+The art helper uses the equivalent `(frame XOR actor_phase)&7` predicate and
+direct page-bounded lookups at3D31 and3201. The global oscillator lookups remain
+exact241B/243B entries; H24 is reused between them.09E7 remains36 and a build
+guard protects the immediate36-slot count. No movement tick is deferred, no
+enemy disappears, no animation phase changes, and no RAM/chip/clock is added.
+Refresh-register randomness can select different legal speeds in later play,
+as with earlier exact arithmetic optimizations; the existing bounds remain.
+
+`tools/test_background_update.py` compares34 actual packaged-Z80 scenarios
+against the rejected source-built candidate: captured RAM, a complete NMI
+continuation, all eight animation phases and live/empty/mixed/effect pools.
+It requires identical9000..9B3F RAM and ordered writes; the private volatile C
+return is checked separately. The captured background pass saves1137 cycles,
+about0.370117ms. Subtracting that cost from the recorded slow frame projects
+16.461263ms. That projection supplements the new complete live tours; it does
+not replace them or establish physical-board timing safety.
+
+## Validation and limits
+
+`tools/test_survival.py` executes eligibility through all256 boards, startup
+expansion,2048 vector/heading calls, real ring/cohort allocation, concurrent
+attacks, all36 retained identities, all256 death attributes, both-player
+restore/score isolation, transitions and actual BCD commits.
+
+`tools/test_survival_collision.py` executes590E against every displayed parked
+position: single/double shots, three angular rotations including wrap, normal
+and survival modes, hits and misses, actual native50-point BCD commits and no
+duplicate/cohort awards. It requires432 hits and432 misses. `--baseline` runs
+the same observer against the preserved source-built b41af3e964d8 package and
+requires the old defect to reproduce. It is an isolated collision fixture;
+real-input gameplay, density and timing checks remain separate requirements.
+
+`tools/test_survival_gameplay.py --raster` uses the existing developer selector,
+then native directional/fire inputs. It requires a survival clear, ten actual
+award packets, chance and next regular wave, integrity returns and NMI timing.
+`--escape --raster` additionally suppresses collision hits until all36 ordinary
+targets are retained, then applies one declared native hit fixture. That is
+density evidence, not observer-only gameplay or a shipping dependency.
+`--stage` selects a later planet/loop for the same scenario.
+
+`tools/test_survival_start.py` selects preceding board6, then naturally clears
+it using native inputs. It requires seeding in the NEW active handler, complete
+initial12 art and a first attack within four frames (observed two). `--baseline`
+uses the identical observer against preserved source-built c58083821fc6 and
+requires the old early-creation fault to reproduce. This is not a forced-death
+transition. Physical fixtures additionally exercise all eight starting candidate
+groups, blocked native idle timers, occupied slots and orb-busy fallback.
+
+The background-update full-NMI equality fixture normalizes R=27 once at the first
+2C86 speed sample. Controller instruction history changed, so an unnormalized
+sample may select a different legal bullet speed. All RAM and ordered writes
+still compare exactly with this declared seed; native retries execute. Live
+input/density/timing tours use the actual unmodified refresh register.
+
+The raster observer examines every native queue tail before regional clamps.
+A raw clamp does not necessarily discard gameplay. The observer records every
+bbox-visible tail and separately identifies native26 one-pixel decorative
+stars, tracked ship-death debris, and other gameplay pieces. Native1AEC seeds
+14 harmless death particles into9900..9934, temporarily replacing the projectile
+outputs.1A94 animates them with1AE2's five codes after the initial67;1B4D clears
+them. This entire initializer/update/animation/clear path matches canonical
+source-built code. The observer tracks those real entry points and also requires
+ship stateB4, activeA7FD, the exact output index range40..4D, allowed codes and
+low-nibble-only attributes. A code alone cannot exempt an enemy or live bullet.
+
+The earlier wide-layout tests found16 clipped debris pieces on board23 and eight on board51,
+in addition to decorative stars. These cosmetic losses remain native behavior;
+the trial does not promise an unclipped death explosion. Require zero clipped
+visible **gameplay** pieces, retaining raw, non-star and debris counts explicitly.
+Never infer sprite safety from raw counts or screenshots alone.
+
+Retain source units, canonical/Nova route/vector/secondary/progression tests,
+both48-type warning tours, firing/orb/formation scoring and READY regressions.
+The eight-entry candidate was rejected after late-loop NMI16.927ms; its earlier
+cohort-plus-attacker release also exceeded16.5ms. The final scheduler separates
+those allocations and uses six-entry groups. Validation records bind source,
+exact package, scenario limits and installed payload equivalence in
+`SURVIVAL_WAVES_VALIDATION.json`. Emulator timing and images do not establish
+physical-board raster/input timing or that the image is ready to burn/install.

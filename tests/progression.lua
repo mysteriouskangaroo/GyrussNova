@@ -22,17 +22,17 @@ local function setup(c)
  mem:write_u8(0x9011,c.heading or 0);mem:write_u8(0x9012,0x79);mem:write_u8(0x9013,0xb3)
  mem:write_u8(0x9813,0x6b);mem:write_u8(0x9810,0x91);mem:write_u8(0x901a,4)
  mem:write_u8(0x9400,c.stage or 0)
- for i,v in ipairs({0xcd,0x16,0x4f,0xc9})do mem:write_u8(0x9c00+i-1,v)end
- mem:write_u8(0x9e00,0xc3);mem:write_u16(0x9e01,0x9e00);mem:write_u16(0x9df0,0x9e00)
- cpu.state['SP'].value=0x9df0;cpu.state['IX'].value=0x9010;cpu.state['IY'].value=0x9810
+ for i,v in ipairs({0xcd,0x16,0x4f,0xc9})do mem:write_u8(0x9b80+i-1,v)end
+ mem:write_u8(0x9e00,0xc3);mem:write_u16(0x9e01,0x9e00);mem:write_u16(0x9ef0,0x9e00)
+ cpu.state['SP'].value=0x9ef0;cpu.state['IX'].value=0x9010;cpu.state['IY'].value=0x9810
  cpu.state['BC'].value=(c.frame or 0)*256
- local address=({parameters=0x4171,enemy=0x4ecb,formation=0x9c00,chance=0x4f11,fire=0x335a})[c.kind]
+ local address=({parameters=0x4171,enemy=0x4ecb,formation=0x9b80,chance=0x4f11,fire=0x335a})[c.kind]
  cpu.state['PC'].value=address
 end
 local function check()
  -- The final JP-to-self may be scheduler-cached without another read tap.
  -- Its exact PC and popped stack also establish the completed RET.
- returned=returned or(cpu.state['PC'].value==0x9e00 and cpu.state['SP'].value==0x9df2)
+ returned=returned or(cpu.state['PC'].value==0x9e00 and cpu.state['SP'].value==0x9ef2)
  if not returned then fail(string.format('no return PC=%04X SP=%04X HL=%04X DE=%04X',cpu.state['PC'].value,cpu.state['SP'].value,cpu.state['HL'].value,cpu.state['DE'].value));return end
  if current.kind=='parameters'then
   for i,a in ipairs(cfg.destinations)do if mem:read_u8(a)~=current.expected[i]then fail('native parameter mismatch '..a)end end
@@ -47,7 +47,9 @@ local function check()
  if mem:read_u8(0x9b2c)~=0xa5 or mem:read_u8(0x9b2e)~=0xa5 then fail('neighbor state changed')end
  counts[current.kind]=counts[current.kind]+1
 end
+local fixture_bootframes=0
 emu.register_frame_done(function()
+ fixture_bootframes=fixture_bootframes+1;if fixture_bootframes<700 then return end
  assert(taps) -- Keep both observer taps alive across Lua garbage collection.
  if current then check()end
  if #errors>0 or index==#cfg.cases then

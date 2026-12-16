@@ -11,10 +11,12 @@ local function call()
  mem:write_u8(0x9543,0) -- Fixture does not run the main-loop sound queue consumer.
  mem:write_u8(0x9432,0);mem:write_u8(0x9669,1)
  mem:write_u8(0x9e00,0xc3);mem:write_u16(0x9e01,0x9e00)
- mem:write_u16(0x9df0,0x9e00);cpu.state["SP"].value=0x9df0
+ mem:write_u16(0x9ef0,0x9e00);cpu.state["SP"].value=0x9ef0
  cpu.state["PC"].value=0xdba;returned=false
 end
+local fixture_bootframes=0
 emu.register_frame_done(function()
+ fixture_bootframes=fixture_bootframes+1;if fixture_bootframes<700 then return end
  assert(taps)
  if stage==1 then
   for a=0x9000,0x97ff do mem:write_u8(a,0)end

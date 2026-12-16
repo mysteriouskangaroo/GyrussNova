@@ -28,7 +28,7 @@ local errors={};local requested,spawned,blocked=0,0,0
 local function fail(s)if #errors<12 then errors[#errors+1]=string.format("case%d %s phase%d: %s",index,active.kind,phase,s)end end
 local tap=mem:install_read_tap(0x9e00,0x9e00,"guaranteed-orb-return",function()if active then returned=true end end)
 local function call(pc)
- mem:write_u16(0x9df0,0x9e00);cpu.state["SP"].value=0x9df0;cpu.state["PC"].value=pc
+ mem:write_u16(0x9ef0,0x9e00);cpu.state["SP"].value=0x9ef0;cpu.state["PC"].value=pc
  returned=false;waiting=0
 end
 local function setup(c)

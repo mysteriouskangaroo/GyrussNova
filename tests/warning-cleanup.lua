@@ -20,8 +20,8 @@ local function setup(c)
   mem:write_u16(p,cell.address);mem:write_u8(p+2,cell.old);mem:write_u8(p+3,cell.oldcolor);mem:write_u8(p+4,cell.code)
   mem:write_u8(cell.address,cell.actualcode);mem:write_u8(cell.address-1024,cell.color)
  end
- mem:write_u8(0x9e00,0xc3);mem:write_u16(0x9e01,0x9e00);mem:write_u16(0x9df0,0x9e00)
- cpu.state.SP.value=0x9df0;cpu.state.AF.value=0xa585;cpu.state.PC.value=c.entry
+ mem:write_u8(0x9e00,0xc3);mem:write_u16(0x9e01,0x9e00);mem:write_u16(0x9ef0,0x9e00)
+ cpu.state.SP.value=0x9ef0;cpu.state.AF.value=0xa585;cpu.state.PC.value=c.entry
 end
 local function check(c)
  c.wait=c.wait+1;if not returned and c.wait<8 then return false end
@@ -44,7 +44,9 @@ local function check(c)
  if c.preserve_af and cpu.state.AF.value~=0xa585 then fail("reset clobbered AF")end
  counts[c.path]=(counts[c.path]or 0)+1
 end
+local fixture_bootframes=0
 emu.register_frame_done(function()
+ fixture_bootframes=fixture_bootframes+1;if fixture_bootframes<700 then return end
  assert(taps)
  if current and check(current)==false then return end
  if #errors>0 or index==#cfg.cases then

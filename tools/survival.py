@@ -1,0 +1,112 @@
+"""Survival-wave storage, lossless vector reconstruction and source integrity."""
+import json,re
+from pathlib import Path
+ROOT=Path(__file__).resolve().parents[1]
+BASES=(0x39f7,0x4f6f,0x4fd2,0x5012,0x5052,0x5092,0x50d2,0x5112)
+RAM=0x9c00
+
+def active(main):
+    return main[0x301d:0x3023]==bytes.fromhex('3200c0c3704f')
+
+def vector(main,base):
+    if not active(main):return main[base:base+64]
+    index=BASES.index(base) if base in BASES else (base-RAM)//64
+    if not 0<=index<8:raise ValueError('Unknown expanded movement vector')
+    quarter=[int.from_bytes(main[0x4fd2+index*16+j*2:0x4fd4+index*16+j*2],'little')for j in range(8)]
+    result=[]
+    for i in range(32):
+        j=i&15;j=16-j if j>8 else j
+        value=0 if j==8 else quarter[j]
+        if (i+8)&16:value=-value
+        result.append(value&65535)
+    return b''.join(v.to_bytes(2,'little')for v in result)
+
+def analysis_view(main):
+    if not active(main):return main
+    result=bytearray(main)+bytearray(0x10000-len(main))
+    for i,base in enumerate(BASES):result[RAM+i*64:RAM+(i+1)*64]=vector(main,base)
+    # Old-address model callers use a full-table view through vector(), never
+    # overwrite physical instruction regions with reconstructed model bytes.
+    return bytes(result)
+
+def compensation(main):
+    """Only retired pointer rows2/4 and unreachable34FE; native loops stay fixed."""
+    changes={}
+    # Vector lookup uses regular0/3/7/11/15/19 and secondary1/3/7/12/15.
+    # Four bytes in unused rows2/4 are inside BOTH native integrity ranges.
+    sites=(0x37bd,0x37be,0x37c1,0x37c2)
+    sum_other=(sum(main[0x37a8:0x38a8])-sum(main[a]for a in sites))&255
+    xor_other=0
+    for v in main[0x3778:0x37f8]:xor_other^=v
+    for a in sites:xor_other^=main[a]
+    target_sum=(main[0x1d1]-sum_other)&255
+    target_xor=((-main[0x57a])&255)^xor_other
+    pairs={}
+    for a in range(256):
+        for b in range(256):pairs.setdefault(((a+b)&255,a^b),(a,b))
+    found=None
+    for a in range(256):
+        for b in range(256):
+            tail=pairs.get(((target_sum-a-b)&255,target_xor^a^b))
+            if tail is not None:found=(a,b,*tail);break
+        if found is not None:break
+    if found is None:raise ValueError('Cannot preserve vector-table integrity overlaps')
+    for a,v in zip(sites,found):changes[a]=v
+    value=0xed
+    for a in range(0x34a3,0x35a3):
+        if a!=0x34fe:value^=main[a]
+    changes[0x34fe]=value
+    for a,v in changes.items():main[a]=v
+    return changes
+
+def replace_db(path,changes):
+    seen=set();lines=[]
+    for line in path.read_text().splitlines():
+        m=re.match(r'(\s*DB )((?:\$[0-9A-F]{2},?)+)(\s*; \$([0-9A-F]{4}).*)',line)
+        if m:
+            start=int(m[4],16);values=[int(v[1:],16)for v in m[2].split(',')]
+            seen.update(a for a in changes if start<=a<start+len(values))
+            line=m[1]+','.join(f'${changes.get(start+i,v):02X}'for i,v in enumerate(values))+m[3]
+        lines.append(line)
+    if 0x34fe in changes:
+        source='\n'.join(lines)
+        source,count=re.subn(r'(SPINNER_XOR_BALANCE:\s+DB \$)[0-9A-F]{2}',lambda m:m[1]+f'{changes[0x34fe]:02X}',source)
+        if count!=1:raise ValueError('Missing unreachable spinner balance')
+        lines=source.splitlines();seen.add(0x34fe)
+    if seen!=set(changes):raise ValueError('Compensation escaped addressed source data')
+    path.write_text('\n'.join(lines)+'\n')
+
+def validate(main,feature):
+    expected={'first_planet':'Pluto','regular_phase':2,'initial_enemies':12,'incoming_enemies':24,
+      'initial_rings':1,'center_layout':'native_3760_ring_order','parked_update':'cached_frame_private_30db','formation_batches':4,'entry_slots':6,'reserved_attack_slots':1,
+      'initial_appearance':'first_live_frame_complete_art','attack_policy':'seek_each_free_frame',
+      'total_enemy_identities':36,'completion_bonus':5000,'state_address':0x961f,
+      'vector_ram':[0x9c00,0x9e00],'retired_pointer_rows':[0,12,13,20,21]}
+    if feature!=expected:raise ValueError('Unreviewed survival allocation')
+    tables=json.loads((ROOT/'src/gyruss-nova/asm/scoring/vector-quarters.json').read_text())['tables']
+    for i,t in enumerate(tables):
+        if t['original_address']!=BASES[i]or t['ram_address']!=RAM+i*64:raise ValueError('Vector allocation changed')
+        if main[0x4fd2+i*16:0x4fe2+i*16]!=b''.join(v.to_bytes(2,'little')for v in t['quarter']):raise ValueError('Vector quarter differs from assembly authoring source')
+    guards={0x301d:'3200c0c3704f',0x4171:'cd5250',0x3254:'c38050',0x3544:'7e47fe04',
+            0x355e:'cdc25000',0x35ca:'cdb250',0x09ca:'cdd95000',0x35a9:'cded50',
+            0x4ebf:'21409c',0x4ec5:'21409c',0xbdc:'21409d'}
+    for a,h in guards.items():
+        if main[a:a+len(bytes.fromhex(h))]!=bytes.fromhex(h):raise ValueError(f'Survival hook changed at{a:04X}')
+    if main[0x26f:0x27b]!=bytes.fromhex('3a0d96fe04d0c34611000000'):raise ValueError('Forecast/release survival bounds disagree')
+    if main[0x35d0:0x35d4]!=bytes(4):raise ValueError('Barrier must use selected six/ten-slot count')
+    if main[0x50ed:0x5100]!=bytes.fromhex('dd7e0987c6606f26377edd770c237edd770dc9')or main[0x51b4:0x51b7]!=bytes.fromhex('cdf050'):
+        raise ValueError('Survival must retain native identity/ring order for radial collision dispatch')
+    if main[0x5110:0x5136]!=bytes.fromhex('3a0296a7caf7393a0196a7ca06513a3e91fe03d42951c330353a1090a7c03e01321e92c38032'):
+        raise ValueError('First-live seed, isolated cohort release or bounded one-slot attack changed')
+    if main[0x5100:0x5106]!=bytes.fromhex('dd4e0fc3db30')or main[0x3a23:0x3a26]!=bytes.fromhex('cd0051'):
+        raise ValueError('Seeded output art must be initialized with the completed angle')
+    canonical=(ROOT/'src/originals/build/cpu-main.bin').read_bytes()
+    if main[0x3760:0x37a8]!=canonical[0x3760:0x37a8]or main[0x590e:0x5bff]!=canonical[0x590e:0x5bff]:
+        raise ValueError('Native parked geometry or player-shot collision code changed')
+    if main[0x09e7]!=36 or main[0x23b8:0x23c1]!=bytes.fromhex('06243a00944f0fe61f'):
+        raise ValueError('Parked-enemy count or per-frame cache changed')
+    if main[0x23fa:0x23fd]!=bytes.fromhex('cddb30')or main[0x2411]!=0xc1 or main[0x30db:0x30e3]!=bytes.fromhex('79ddae0fe607c0c5'):
+        raise ValueError('Private parked-art BC/phase/effect-return contract changed')
+    return ['Native36 parked-enemy updates: identical coordinates, animation phases and writes; cached-frame private30DB; native2411 effect stack return retained',
+            'Survival:Pluto onward phase2;12 seeded targets,4x6 entries,1 concurrent center slot;36 identities in native3760 compact center positions;5000 completion award',
+            'Lossless512-byte movement vectors expanded to9C00..9DFF before NMI enable; same per-tick lookups; original geometry retained']

@@ -18,7 +18,7 @@ local taps={}
 local function fail(s)if #errors<12 then errors[#errors+1]=string.format("case%d:%s",index,s)end end
 taps[#taps+1]=mem:install_read_tap(0x9e00,0x9e00,"chance-return",function()returned=true end)
 local function call(address,a)
- mem:write_u16(0x9df0,0x9e00);cpu.state["SP"].value=0x9df0
+ mem:write_u16(0x9ef0,0x9e00);cpu.state["SP"].value=0x9ef0
  cpu.state["IX"].value=0x9010;cpu.state["IY"].value=0x9810
  if a then cpu.state["AF"].value=a*256 end
  returned=false;cpu.state["PC"].value=address
@@ -88,7 +88,9 @@ local function check(c)
  if score(c.player==0 and 0x9666 or 0x9663)~=0 then fail("other player score changed")end
  score_checks=score_checks+1;return true
 end
+local fixture_bootframes=0
 emu.register_frame_done(function()
+ fixture_bootframes=fixture_bootframes+1;if fixture_bootframes<700 then return end
  assert(taps)
  if current and not check(current)then return end
  if #errors>0 or index==#cases then

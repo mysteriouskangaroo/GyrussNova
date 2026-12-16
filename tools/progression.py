@@ -60,12 +60,15 @@ def balance_source(chips):
     Any other failed native check remains a build failure.
     """
     main = bytearray(b''.join(chips[f'gyrussk.{i}'] for i in (1,2,3)))
+    from survival import active,compensation,replace_db
+    extra=compensation(main) if active(main) else {}
     changes = {0xc97:(main[0xc97]+0x31-sum(main[0xbc0:0xcc0])) & 255}
     main[0xc97] = changes[0xc97]
     changes[0x412d] = (main[0x412d]+0x1b-sum(main[0x40a0:0x41a0])) & 255
     main[0x412d] = changes[0x412d]
     changes[0x5fb0] = (main[0x5fb0]-main[0]-sum(main)) & 255
-    changed = False
+    changed = any(chips['gyrussk.2'][a-0x2000]!=v for a,v in extra.items())
+    if changed:replace_db(ROOT/'src/gyruss-nova/asm/chips/gyrussk_2.asm',extra)
     for address, value in changes.items():
         if chips[f'gyrussk.{address//0x2000+1}'][address % 0x2000] == value:
             continue
@@ -111,7 +114,7 @@ def validate_image(main):
                               (0x26e2,'3aae91a7c27131cdb32bc3812d'),
                               (0x4ecb,'3a2d9be60c20033a0a9621a244d7eb00'),
                               (0x335a,'3a2d9b2fa0e630c9'),
-                              (0xbdc,'219250cdd041c3db4e'),
+                              (0xbdc,'21409dcdd041c3db4e'),
                               (0xbc4,'3a2d9b87f0'),
                               (0xbe9,'3aae91a77ec8473a2d9b0778d0cb3fcb3f80c9')):
         if main[address:address+len(bytes.fromhex(expected))] != bytes.fromhex(expected):

@@ -27,7 +27,7 @@ local function call_loop(count)
  -- LD B,count; PUSH BC; CALL2190; POP BC; DJNZ back; JP9E00.
  local bytes={0x06,count,0xc5,0xcd,0x90,0x21,0xc1,0x10,0xf9,0xc3,0x00,0x9e}
  for i,b in ipairs(bytes)do mem:write_u8(0x9e20+i-1,b)end
- returned=false;waiting=0;cpu.state["SP"].value=0x9df0;cpu.state["PC"].value=0x9e20
+ returned=false;waiting=0;cpu.state["SP"].value=0x9ef0;cpu.state["PC"].value=0x9e20
 end
 local function setup()
  local stage=math.floor((index-1)/32)
@@ -42,9 +42,9 @@ local function setup()
    [0x9810]=160,[0x9813]=angle,[0x939e]=1,[0x91ae]=0,[0x90be]=0,[0x92ae]=40,[0x911e]=2,
    [0x908e]=8,[0x9605]=20,[0x960a]=stage,[0x905e]=14,[0x943c]=0,[0x9444]=4,[0x9400]=1})do mem:write_u8(a,d)end
  mem:write_u8(0x9e00,0xc3);mem:write_u8(0x9e01,0);mem:write_u8(0x9e02,0x9e)
- mem:write_u16(0x9df0,0x9e00)
+ mem:write_u16(0x9ef0,0x9e00)
  current={phase="spawn",stage=stage,ticks=0};returned=false;waiting=0
- cpu.state["SP"].value=0x9df0;cpu.state["IX"].value=0x9010;cpu.state["IY"].value=0x9810;cpu.state["PC"].value=0x2bb3
+ cpu.state["SP"].value=0x9ef0;cpu.state["IX"].value=0x9010;cpu.state["IY"].value=0x9810;cpu.state["PC"].value=0x2bb3
 end
 local function finish()
  done:remove();travel:remove()
@@ -54,7 +54,9 @@ local function finish()
  for i,e in ipairs(errors)do if i>1 then f:write(",")end;f:write(string.format('%q',e))end
  f:write(']}\n');f:close();machine:exit()
 end
+local fixture_bootframes=0
 emu.register_frame_done(function()
+ fixture_bootframes=fixture_bootframes+1;if fixture_bootframes<700 then return end
  if current then
   if not returned then
    waiting=waiting+1

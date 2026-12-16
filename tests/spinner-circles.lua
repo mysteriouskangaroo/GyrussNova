@@ -36,7 +36,7 @@ taps[#taps+1]=mem:install_read_tap(0x9e00,0x9e00,"spinner-fixture-return",functi
 end)
 taps[#taps+1]=mem:install_read_tap(0x9e40,0x9e40,"spinner-fixture-circle",function(a,d,m)check_gap()end)
 local function call(addr)
- mem:write_u16(0x9df0,0x9e00);cpu.state["SP"].value=0x9df0
+ mem:write_u16(0x9ef0,0x9e00);cpu.state["SP"].value=0x9ef0
  cpu.state["PC"].value=addr;returned=false;waiting=0;start_time=emu.time()
 end
 local function batch(entry,ticks,observe)

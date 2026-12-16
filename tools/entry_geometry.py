@@ -35,6 +35,8 @@ def trajectory(main,sub,formation,angle,route,parity=0,static_parity=False, angl
     planet=formation['id']%24//4
     i=max(0,planet*4-1)
     base=0x5092 if formation['chance'] else int.from_bytes(main[0x37b9+2*i:0x37bb+2*i],'little')
+    from survival import vector
+    movement=vector(main,base)
     r,a=255*256+radius_fraction,angle*256+angle_fraction
     ptr=int.from_bytes(main[0x577e+2*(route&127):0x5780+2*(route&127)],'little')
     segment=clock=0
@@ -44,9 +46,9 @@ def trajectory(main,sub,formation,angle,route,parity=0,static_parity=False, angl
         yield dict(tick=0,angle=angle,radius=255,angle_fixed=a,radius_fixed=r,heading=heading,next_heading=heading,box=project(sub,255,angle))
     def step(r,a,heading):
         q=(heading+4)&255;offset=(q>>2)&0x3e
-        angular=int.from_bytes(main[base+offset:base+offset+2],'little',signed=True)
+        angular=int.from_bytes(movement[offset:offset+2],'little',signed=True)
         p=base+offset+(48 if q<64 else -16)
-        radial=int.from_bytes(main[p:p+2],'little',signed=True)
+        radial=int.from_bytes(movement[p-base:p-base+2],'little',signed=True)
         return (r+radial)&65535,(a+angular)&65535
     for tick in range(1,2049):
         times=(1+((parity if static_parity else tick+parity)&1)) if formation['chance'] and bonus_speed_percent==50 else 1

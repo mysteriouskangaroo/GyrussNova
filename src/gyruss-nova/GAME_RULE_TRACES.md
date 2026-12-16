@@ -326,3 +326,61 @@ scored and set its departed actors to nativeF0 together after9601 clears.
 They enqueue6000/9000 with actual popup checks and complete-NMI timing; they
 do not patch score, ROM, PC or clocks. Ordinary spinner play, canonical control,
 both48-type tours and READY cleanup provide independent regression coverage.
+
+
+## Survival-wave entry and completion
+
+0DBA advances the regular phase and clears old objects.0E2C->517C retains
+9610=0 and calls5052: regular phase2 after opening Neptune selects961F=1;
+4171 refreshes per-player mode and restores all36 C/D targets via35AF/51B2
+without resurrecting them. These hooks create no live targets or sprite views.
+
+324B->5080 routes ordinary/chance waves to native3530/3257. Survival5110 seeds
+12 targets at39F7 only on its first active08B3 frame, with no other allocation
+that frame.5100 forces matching-phase30DB art after setting each angle, so all
+views are complete before copying. This fixes old0E2C creation during the
+preceding wave's cleanup, which made3AF2 retain stale art.5136 resets916E.
+
+Survival5129 checks9010 and, when free, sets921E=1 then enters3280's native
+candidate/transfer code. It seeks one group per free frame instead of waiting
+on90FE/912E; at most eight group probes cover all36 slots.333A consumes the
+one-transfer burst normally. After entries,5106 checks9010 before5074 services
+native924E orb requests, so even3481's busy-special fallback has9010 available.
+Occupied/dying9010 suppresses further ordinary allocation.50C2 initializes six entries in
+9030..9080, and50B2 waits only on those six. Forecast/release keep four cohorts.
+Native27AD returns escaped IDs12..35 to compact native center slots.
+50ED/50F0 use each ID's unchanged3760 coordinate-table row directly; all36
+native positions are used once, retaining identity order: the twelve seeds fill
+the inner ring, then escaped entries fill the middle/outer rings.37F3 suppresses survival
+reinforcements so secondary allocation cannot overwrite an independent attacker.
+The chance903E difference is dead:3604 is behind91AE's veto and2E54 clears it.
+
+2A4B's exact48/88 test saves two bytes for2A7C->5092, which excludes survival
+center deaths from91FE while preserving native cohort/normal/orb awards.
+09A6 retains native population/pending/special completion gates.09CA->50D9
+queues ten0406 awards, restores960C=FF and advances through0DBA.05F7/0685 commits
+5000 points;961E/935D remain independent. Chance0E69->5152 clears961F and
+replays5C88. See docs/SURVIVAL_WAVES.md for vector RAM, dead A/S/Z/PV pointer
+results, overlap compensation, exact-package tests and physical-board limits.
+
+Parked player-shot collision590E->59D7 dispatches three shot records. Single
+shots5B00 and double shots5AE6 select a fixed radial band, then5B1A/5B2D/5B40
+scan twelve records at90B0/9170/9230 and their9860/9890/98C0 outputs.5B9E checks
+liveFF and angular overlap, writesF0 and queues native0401 (50 points);05F7/0685
+commits the award. A survival identity permutation across rings broke this
+assumption: visible coordinates moved, but radial pool selection did not.5110
+now maps each identity to its original3760 row. The collision code, tolerances,
+parked score table and ordinary-wave behavior stay native. The physical shot
+fixture reproduces the old defect and checks all36 slots, both shot modes,
+rotated coordinates, misses, score commits and no repeat/cohort awards.
+
+
+23B0's compact-center update keeps all36 native slots and both oscillators,
+but23FA now calls30DB with cached C=9400.30DB's XOR/AND7 phase predicate is
+identical to the original masked comparison; it saves BC only on a match.
+Effect paths retain their outer BC save and native2464->2411 return. Empty/live
+slots skip that POP, preserving stack balance. Direct3D31/3201 lookups retain
+every art/color write. The former C phase is dead after22FC:22FF/2305 use A,
+4516 does not consume C and subsequent handlers initialize local operands.
+See docs/SURVIVAL_WAVES.md for exact-package write-order comparisons and the
+rejected16.831380ms scene that motivated this bounded optimization.

@@ -46,3 +46,15 @@ Graphics physical storage is five 8 KiB chips: `.4` tiles; sprite region order
 `.6`, `.5`, `.8`, `.7`. `.pr3` is the 32-byte RGB palette; `.pr1/.pr2` are
 256-byte sprite/character lookups. Detailed route, sprite selection and input
 traces belong in GAME_RULE_TRACES.md and local Ghidra/assembly comments.
+
+
+## Nova survival-wave work-RAM allocation
+
+`9C00..9DFF` now contains512 bytes of exact native movement-table data,
+expanded from ROM quarters after native cold RAM clear and before NMI enable.
+It is ordinary existing work RAM, not an added bank or executable overlay.
+Live vector lookups retain their original cycle cost. `961F` is the survival
+mode in the existing per-player32-byte stage save. See
+[the rule/allocation trace](../../docs/SURVIVAL_WAVES.md) for cold-clear,
+computed-access, stack, identity and integrity evidence and its limits.
+No physical chip, clock, mapped range, sprite record or projectile slot grows.

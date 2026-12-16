@@ -1,5 +1,13 @@
 # Investigating fifteen independently moving enemies
 
+## Subsequent survival-wave trial
+
+The user chose the survival implementation within existing pools. It reserves
+one of the original ten moving slots for center attacks during six-enemy
+entries, with36 ordinary identities total. It does not implement15 movers.
+See [Survival waves](SURVIVAL_WAVES.md). The measurements below remain the
+historical read-only feasibility investigation, not validation of the new wave.
+
 ## Conclusion
 
 Fifteen actors is an architectural possibility on the existing board, but

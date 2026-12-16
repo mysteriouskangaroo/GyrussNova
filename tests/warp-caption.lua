@@ -6,7 +6,9 @@ local errors,failed,cases=0,{},{}
 taps[1]=mem:install_read_tap(0x9e00,0x9e00,"caption-fixture-return",function()
  local pc=cpu.state["PC"].value;if pc==0x9e00 or pc==0x9e01 then returned=true end
 end)
+local fixture_bootframes=0
 emu.register_frame_done(function()
+ fixture_bootframes=fixture_bootframes+1;if fixture_bootframes<700 then return end
  assert(taps)
  if current then
   local correct=returned;local actual={}
@@ -26,6 +28,6 @@ emu.register_frame_done(function()
  for a=0x8000,0x83ff do mem:write_u8(a,0x55)end
  mem:write_u8(0x9609,current.total);mem:write_u8(0x960b,current.total%24)
  mem:write_u8(0x9400,1+current.mode*8)
- mem:write_u8(0x9e00,0xc3);mem:write_u16(0x9e01,0x9e00);mem:write_u16(0x9df0,0x9e00)
- cpu.state["SP"].value=0x9df0;cpu.state["PC"].value=0x25ac
+ mem:write_u8(0x9e00,0xc3);mem:write_u16(0x9e01,0x9e00);mem:write_u16(0x9ef0,0x9e00)
+ cpu.state["SP"].value=0x9ef0;cpu.state["PC"].value=0x25ac
 end)

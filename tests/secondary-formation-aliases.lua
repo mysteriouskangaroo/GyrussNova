@@ -14,13 +14,15 @@ local function setup(c)
   mem:write_u8(0x9013+(i-1)*16,i*23%256)
  end
  local code={0xcd,0x99,0x53,0x23,0x11,8,0,0x06,#c.records,0xc5,0xcd,0xf5,0x53,0xdd,0x19,0xdd,0x19,0xfd,0x19,0xc1,0x10,0xf3,0xc9}
- for i,v in ipairs(code)do mem:write_u8(0x9c00+i-1,v)end
+ for i,v in ipairs(code)do mem:write_u8(0x9b80+i-1,v)end
  mem:write_u8(0x9e00,0xc3);mem:write_u16(0x9e01,0x9e00)
- mem:write_u16(0x9df0,0x9e00);cpu.state["SP"].value=0x9df0
+ mem:write_u16(0x9ef0,0x9e00);cpu.state["SP"].value=0x9ef0
  cpu.state["HL"].value=c.pointer;cpu.state["BC"].value=c.batch*1024
- cpu.state["IY"].value=0x9810;cpu.state["PC"].value=0x9c00
+ cpu.state["IY"].value=0x9810;cpu.state["PC"].value=0x9b80
 end
+local fixture_bootframes=0
 emu.register_frame_done(function()
+ fixture_bootframes=fixture_bootframes+1;if fixture_bootframes<700 then return end
  assert(taps)
  if current then
   if not returned then errors[#errors+1]="secondary initializer did not return"end

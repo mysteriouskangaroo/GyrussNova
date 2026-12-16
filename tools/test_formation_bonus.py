@@ -15,7 +15,7 @@ def main():
     report['scenario'] = json.loads((run/'formation-bonus.json').read_text())
     report['native_sprite_allocation'] = audit_native_art((original/'cpu-main.bin').read_bytes())
     report['passed'] = bool(report['scenario']['passed'] and report['scenario']['cases'] == 60)
-    report['limits'] = 'Mapped-RAM native2A7E completion, queue, popup and05F7 score commits:9 levels and6 chance planets, both players and orientations. Lifecycle and actual play tested separately.'
+    report['limits'] = 'Mapped-RAM source2A7C completion, queue, popup and05F7 score commits:9 levels and6 chance planets, both players and orientations. Lifecycle and actual play tested separately.'
     write(out/'formation-bonus.json', report)
     print(report, flush=True)
     assert report['passed']

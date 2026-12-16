@@ -26,7 +26,7 @@ end)
 local stop=mem:install_read_tap(0x05f4,0x05f4,"orb-score-foreground-return",function()
  local pc=cpu.state["PC"].value
  if phase==2 and(pc==0x05f4 or pc==0x05f5)then
-  cpu.state["PC"].value=0x9e00;cpu.state["SP"].value=0x9df2
+  cpu.state["PC"].value=0x9e00;cpu.state["SP"].value=0x9ef2
  end
 end)
 local function setup(c)
@@ -38,8 +38,8 @@ local function setup(c)
  mem:write_u8(0x9669,1);mem:write_u8(0x9662,c.player);mem:write_u8(0x900f,c.group)
  mem:write_u8(0x9069,c.kind);mem:write_u8(0x9605,c.last and 1 or 5);mem:write_u8(0x935d,7);mem:write_u8(0x961e,6)
  mem:write_u8(0x9e00,0xc3);mem:write_u16(0x9e01,0x9e00)
- mem:write_u16(0x9df0,0x9e00)
- cpu.state["SP"].value=0x9df0;cpu.state["IX"].value=0x9060;cpu.state["IY"].value=0x9838
+ mem:write_u16(0x9ef0,0x9e00)
+ cpu.state["SP"].value=0x9ef0;cpu.state["IX"].value=0x9060;cpu.state["IY"].value=0x9838
  cpu.state["PC"].value=0x2a4b;current=c;row=nil;packet=nil;phase=1
 end
 local function report()
@@ -51,7 +51,7 @@ end
 emu.register_frame_done(function()
  assert(tap and stop);frames=frames+1;if frames<700 then return end
  if current then
-  if cpu.state["PC"].value~=0x9e00 or cpu.state["SP"].value~=0x9df2 then fail("native call did not return");report();return end
+  if cpu.state["PC"].value~=0x9e00 or cpu.state["SP"].value~=0x9ef2 then fail("native call did not return");report();return end
   local spread=cfg.nova and current.group>=3 and not current.last
   local n=cfg.nova and math.min(current.count,2)or current.count
   local i=n+current.power*2;local expected=0x2b22+i*2
@@ -67,7 +67,7 @@ emu.register_frame_done(function()
   if phase==2 then
    score_commits=score_commits+1
    if mem:read_u8(0x9433)~=mem:read_u8(0x9432)then
-    cpu.state["SP"].value=0x9df0;cpu.state["PC"].value=0x05f7;return
+    cpu.state["SP"].value=0x9ef0;cpu.state["PC"].value=0x05f7;return
    end
    local actual=0
    for k=0,2 do
@@ -91,7 +91,7 @@ emu.register_frame_done(function()
    if mem:read_u8(0x935d)~=7 or mem:read_u8(0x961e)~=6 or mem:read_u8(0x900f)~=current.group then fail("orb award changed formation bonus/group progression")end
    if mem:read_u8(0x9060)~=32 or mem:read_u8(0x983a)~=(current.flip==0 and 72 or 136)then fail("native animation/orientation changed")end
    if #errors>0 then report();return end
-   phase=2;cpu.state["SP"].value=0x9df0;cpu.state["PC"].value=0x05f7;return
+   phase=2;cpu.state["SP"].value=0x9ef0;cpu.state["PC"].value=0x05f7;return
   end
  end
  if index==#cases then report();return end

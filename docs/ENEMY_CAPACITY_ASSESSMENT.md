@@ -12,6 +12,14 @@ adds read-only gameplay profiling, concrete allocation hazards and a proposed
 separate-pool architecture. It finds that a simple five-actor extension
 cannot be assumed to meet the existing frame deadline.
 
+## Subsequent survival implementation
+
+The survival trial now runs center attacks alongside entries within the
+existing pools: one ordinary attacker and six incoming enemies at a time,
+with36 ordinary identities total. See [Survival waves](SURVIVAL_WAVES.md).
+The original assessment below describes the earlier scheduler and remains
+the historical basis for the pool/renderer analysis, not the new rule limits.
+
 ## Practical conclusions
 
 | Question | Assessment |
