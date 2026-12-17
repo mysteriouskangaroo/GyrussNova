@@ -1,6 +1,7 @@
-; Only combat08B3/chance0C04 call here. Planet travel keeps3804/3831.
+; Only regular combat08B3 calls here. Chance0C04 keeps native3831, which
+; also animates stars in dead parked-enemy views. Travel keeps3804/3831.
 ; Original main RAM; foreground stack is9800, native NMI stack grows fromA000.
-; Code9EB0..9F17 is below the NMI stack; fixtures use9F40, not9F00.
+; Code9EB0..9F17 is below the NMI stack; fixtures use9FA0 above density DATA.
     ASSERT $ == CAP_STAR_FRAME
     LD A,($9000)
     INC A

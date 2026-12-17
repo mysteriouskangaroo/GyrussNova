@@ -275,7 +275,7 @@ def validate(main, sub, feature, stars):
                          (0x32d7,'2fc625cb3fc60347c3d09bd97ea7'),
                          (0x08ea,'cd8f9b'),
                          (0x08c5, 'cd009a'), (0x4a04, 'c37023'),
-                         (0x08b3, 'cdb09e'), (0x0c04, 'cdb09e'),
+                         (0x08b3, 'cdb09e'), (0x0c04, 'cd3138'),
                          (0x1b6a, 'cd282c2100991101993600edb0'),
                          (0x2c28, 'af21509e110400060acd799b0e38c9'),
                          (0x5a0f,'cde65a'),(0x5a35,'cde65a'),(0x5a5b,'cde65a'),
@@ -331,5 +331,5 @@ def validate(main, sub, feature, stars):
             'Death completion: clear all10 relocated shot pictures and extended projectile identities before native14-particle erase; added attackers retain native return/barrier ownership',
             'Density API: per-loop center cap0..13, three numeric entry caps0..13, enemy-shot cap0..10; three cache bytes9EAD..9EAF; existing slot ownership and chance-fire veto retained',
             'Konami physical sumFEE8 retained; two on-board CPUs bootstrap768 Z80 bytes including resident A600..A6FF in existing shared staging; FD84..FFEF compensation before unchanged vectors',
-            'Combat stars:4 to0 positions as moving records/live bullets increase; gameplay converted first; optional auxiliary pieces obey native23/41/41/23 caps; native travel star routines retained',
+            'Regular combat stars:4 to0 positions as moving records/live bullets increase; bonus uses native3831 including dead parked-view stars; gameplay converted first; optional auxiliary pieces obey native23/41/41/23 caps; native travel star routines retained',
             'Native312 ordered sprite-copy bytes plus64 in two segments: shared0180..01A7 and01B0..01C7; resident48 hardware records and native queues retained']

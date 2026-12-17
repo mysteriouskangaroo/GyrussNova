@@ -41,6 +41,38 @@ local function tap(a,name,fn)
   local pc=cpu.state.PC.value;if pc==a or pc==a+1 then fn()end
  end)
 end
+-- Read-only before/after samples around the chance frame's star call. Native
+-- 3831 advances both eight ordinary positions and stars in dead parked views.
+local bonus_stars={frames=0,native_calls=0,adaptive_calls=0,moved=0,frozen=0,boards={}}
+local bonus_before=nil
+tap(0x0c04,'bonus-star-before',function()
+ bonus_before={}
+ for i=0,7 do local a=0x9938+i*4;bonus_before[a]=mem:read_u8(a)end
+ for i=0,35 do
+  if mem:read_u8(0x90b0+i*16)==0 then
+   local a=0x9860+i*4;bonus_before[a]=mem:read_u8(a)
+  end
+ end
+end)
+tap(0x3831,'bonus-native-star-call',function()
+ if bonus_before then bonus_stars.native_calls=bonus_stars.native_calls+1 end
+end)
+tap(0x9eb0,'bonus-adaptive-star-call',function()
+ if bonus_before then bonus_stars.adaptive_calls=bonus_stars.adaptive_calls+1 end
+end)
+tap(0x0c07,'bonus-star-after',function()
+ if not bonus_before then return end
+ bonus_stars.frames=bonus_stars.frames+1
+ bonus_stars.boards[mem:read_u8(0x9609)+1]=true
+ for a,radius in pairs(bonus_before)do
+  local after=mem:read_u8(a)
+  if radius~=0 and after~=0 then
+   local key=after==radius and 'frozen'or 'moved'
+   bonus_stars[key]=bonus_stars[key]+1
+  end
+ end
+ bonus_before=nil
+end)
 local entry_caps=os.getenv('GYRUSS_ENTRY_CAP_CONFIG')and dofile(os.getenv('GYRUSS_ENTRY_CAP_CONFIG'))or nil
 local center_owners={};local entry_releases=0;local entry_violations=0;local entry_peaks={0,0,0};local entry_release_counts={0,0,0}
 -- Observe actual successful parked-to-moving transfers, not route-state guesses.
@@ -210,6 +242,7 @@ emu.register_stop(function()
  f:write(table.concat(fields,','),'},"slowest_sections_us":{')
  fields={};for k,v in pairs(slow_sections)do fields[#fields+1]=string.format('"%s":%.6f',k,v)end
  f:write(table.concat(fields,','),'},"minimum_stack_address":',min_stack,',"star_code_writes_after_boot":',code_writes,
+  ',"bonus_star_audit":',string.format('{"frames":%d,"native_calls":%d,"adaptive_calls":%d,"moved_positions":%d,"frozen_positions":%d}',bonus_stars.frames,bonus_stars.native_calls,bonus_stars.adaptive_calls,bonus_stars.moved,bonus_stars.frozen),
   ',"death_cleanup_audit":',string.format('{"seeds":%d,"clears":%d,"stale_bullet_pictures":%d,"stale_ready_pictures":%d,"native_particle_residue":%d,"ready_checks":%d,"examples":[%s]}',death_cleanup.seeds,death_cleanup.clears,death_cleanup.stale_bullet_pictures,death_cleanup.stale_ready_pictures,death_cleanup.native_particle_residue,death_cleanup.ready_checks,table.concat(death_cleanup.examples,',')),
   ',"entry_cap_audit":',string.format('{"enabled":%s,"releases":%d,"violations":%d,"peak_3_2_1_warps":[%s],"releases_3_2_1_warps":[%s]}',tostring(entry_caps~=nil),entry_releases,entry_violations,table.concat(entry_peaks,','),table.concat(entry_release_counts,',')),
   ',"progression_preparations":[',table.concat(preparations,','),'],"star_quota_frames_0_through_4":[',table.concat(star_quotas,','),'],"captures":[',table.concat(rows,','),']}\n');f:close()

@@ -39,7 +39,12 @@ live/raster profile; treat remaining RAM/mode audits and lifecycle regressions
 as unresolved until the timing/queue design is repaired. Historical ten/eight
 fixtures require adaptation before they can validate the expanded layout.
 
-Adaptive stars: only combat08B3/chance0C04 call9EB0. Quota9EAC is
+Adaptive stars: only regular combat08B3 calls9EB0. Chance0C04 must call native
+3831, which also moves stars occupying dead parked-enemy views; the reduced
+combat helper leaves those stars frozen. Keep the native bonus animation.
+The live bonus_star_audit samples radii around0C04/0C07: require native calls,
+no adaptive calls and no frozen nonzero positions during chance frames.
+Quota9EAC is
 max(0,4-floor((prior moving count922E + liveFF enemy bullets)/4)); each position
 has two native pieces. Hidden positions and retired9918..9937 star outputs are
 cleared. Death uses original3804; planet travel retains original3804/3831.

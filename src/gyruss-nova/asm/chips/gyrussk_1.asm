@@ -740,7 +740,7 @@ NOVA_CHALLENGE_UNFINISHED:
     DEFS $0C04-$,$00
     ASSERT $ == $0C04
 NOVA_CHALLENGE_FRAME:
-    CALL CAP_STAR_FRAME
+    CALL $3831 ; Native bonus stars, including motion in dead parked-enemy views.
     CALL $1686
     CALL $590E ; Shared collision pass also tests player shots on alternate frames.
     CALL $1857
@@ -811,7 +811,7 @@ NOVA_CHANCE_BANNER:
     JP $080B
     ASSERT $ == $0C97
 NOVA_CHALLENGE_SUM_BALANCE:
-    DB $07 ; Unreachable after JP080B; preserve native sum0BC0..0CBF=31.
+    DB $EC ; Unreachable after JP080B; preserve native sum0BC0..0CBF=31.
     ASSERT $ == $0C98
 NOVA_SCORE_MUSIC_FIRST_HALF:
     JP NOVA_SCORE_MUSIC_WAIT
