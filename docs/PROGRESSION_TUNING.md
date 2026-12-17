@@ -1,10 +1,18 @@
 # Progression tuning
 
-The table below is now applied to the game, including all five percentage
-columns and the center, entry and bullet limits. The build configuration is
-[progression.json](../src/gyruss-nova/asm/progression.json). All percentages
-use **100% as the baseline**. Values are relative to the native stage or the
-existing Nova behavior described below; they are not absolute vector numbers.
+Edit [GyrussNova-Tuning.xlsx](../GyrussNova-Tuning.xlsx). Its **Tuning** sheet
+combines all nineteen columns in one table, with one row per loop. Loop and
+Boards stay visible while scrolling. Header notes, input hints and the
+**Field guide** tab explain every setting, baseline and allowed value.
+
+Save the workbook, then run `.\build.ps1 -SkipDeployment`. The build validates
+all eleven rows and generates
+[progression.json](../src/gyruss-nova/asm/progression.json) and assembly data.
+The workbook is the editing source; JSON is a generated build input.
+Markdown retains the implementation notes and historical measurements.
+
+All percentages use **100% as the baseline**, relative to the native stage or
+Nova behavior explained below. Enter `125` for 125%, rather than `1.25`.
 
 A loop visits Neptune, Uranus, Saturn, Jupiter, Mars and Earth. Each planet
 has three combat boards and one chance stage: 24 boards per loop. The native
@@ -49,64 +57,82 @@ Cabinet DIP difficulty continues to work independently.
   shots. Native stage/population limits may allow fewer. Player shots and
   bullet travel speed are unchanged; chance enemies never shoot.
 
-The table is applied exactly: loop1 has Bonus125, loops2-4 increase movement
-and firing, and loop5 returns Entry/Enemy/Fire to100. Center max remains13 and Bullets max10 throughout. Entry caps are0 for
-3/2-warps boards and2 for1-warp boards, on every loop. No extra difficulty ramp is inferred for later loops.
-
-| Loop | Boards  | Entry % | Enemy % | Fire % | Bonus % | Spacing % | Center max | Entry max: 3 warps | Entry max: 2 warps | Entry max: 1 warp | Bullets max |
-| ---- | ------- | ------- | ------- | ------ | ------- | --------- | ---------- | ------------------ | ------------------ | ----------------- | ----------- |
-| 1    | 1-24    | 100     | 100     | 100    | 125     | 100       | 13         | 0                  | 0                  | 2                 | 10          |
-| 2    | 25-48   | 125     | 125     | 110    | 150     | 125       | 13         | 0                  | 0                  | 2                 | 10          |
-| 3    | 49-72   | 150     | 125     | 120    | 175     | 125       | 13         | 0                  | 0                  | 2                 | 10          |
-| 4    | 73-96   | 150     | 150     | 130    | 175     | 125       | 13         | 0                  | 0                  | 2                 | 10          |
-| 5    | 97-120  | 100     | 100     | 100    | 150     | 125       | 13         | 0                  | 0                  | 2                 | 10          |
-| 6    | 121-144 | 100     | 100     | 100    | 150     | 125       | 13         | 0                  | 0                  | 2                 | 10          |
-| 7    | 145-168 | 100     | 100     | 100    | 150     | 125       | 13         | 0                  | 0                  | 2                 | 10          |
-| 8    | 169-192 | 100     | 100     | 100    | 150     | 125       | 13         | 0                  | 0                  | 2                 | 10          |
-| 9    | 193-216 | 100     | 100     | 100    | 150     | 125       | 13         | 0                  | 0                  | 2                 | 10          |
-| 10   | 217-240 | 100     | 100     | 100    | 150     | 125       | 13         | 0                  | 0                  | 2                 | 10          |
-| 11   | 241-256 | 100     | 100     | 100    | 150     | 125       | 13         | 0                  | 0                  | 2                 | 10          |
+The workbook's eleven rows are applied exactly; the build infers no additional
+progression for later loops. Change the values there to author a new ramp.
 
 ## Editing
 
-Edit the JSON configuration and keep this reference synchronized. To apply
-all eleven Markdown rows explicitly, run:
+Shot and hazard controls are also per loop. **Shot speed max %** is relative
+to that stage's original radial bullet speed: 100 removes speed randomization;
+133 samples from stock through at most 133%. Supported integers are 100..150.
+Fixed-point rounding can leave the fastest sample slightly below the cap.
+
+**Shot spread max %** uses stock aiming at 100%, including the original
+current-position/lead selection. Above 100%, each shot gets a random signed
+offset of at most `(percentage-100)%` of the original stage firing half-cone.
+For example, 150 adds up to half that native angle to either side. Supported
+integers are 100..200. This replaces Nova's former fixed left/center/right
+lanes; it is not a percentage of the old 30-degree Nova fan.
+
+**Asteroid min/max s** and **Beam min/max s** choose the next start-to-start
+interval at actual appearance. `stock` in both cells preserves original
+timers. A new regular stage also chooses its initial wait. A busy object pool,
+an active hazard or another native eligibility gate can delay an appearance;
+the timer never forces allocation. Chance stages retain their original rules.
+The native one-byte clocks limit asteroid waits to 4.2075 seconds and beam
+waits to 8.415 seconds. Values are rounded to the nearest native tick: one
+game frame for asteroids, two for beams. Countdown pauses outside the native
+combat timer path, including READY/travel. Stage/turn cleanup resets the new
+schedule; a same-stage death retains the native timer behavior.
+
+**Beam width max %** is endpoint distance relative to stock, at the same
+radius. 100 retains the original width; higher values randomly select a
+width from stock up to the cap. Supported integers are 100..200. Selection
+uses whole angular units, so the cap is rounded down to a realizable width.
+The same selection drives both endpoint angles and the eight sweep phases;
+collision continues to follow those positions. No extra sprites are added.
+
+The initial workbook retains the previous 133% shot-speed cap, stock aiming
+and width, and native hazard timing. These are starting values you can edit.
+
+The JSON keys are `enemy_shot_speed_max_percent`,
+`enemy_shot_spread_max_percent`, `asteroid_interval_min_seconds`,
+`asteroid_interval_max_seconds`, `beam_interval_min_seconds`,
+`beam_interval_max_seconds` and `beam_width_max_percent`. Generated JSON uses `null` for
+each `stock` interval cell. Both ends must be stock or both must be numbers.
+
+Format4 packs density and encounter settings into the existing 132-byte
+table: eleven ten-byte rows, fourteen native/private prefix bytes and eight
+padding bytes. It replaces the older four three-byte policies per loop.
+Source-built code
+at shared A720..A7EF and main 9680..9719 implements the controls. Boot requests
+1,2,4,5,6,3 load it on the original CPUs; the final request restores A600.
+Physical FD84..FEED holds the new raw Z80 source; FEEE..FFEF (258 bytes)
+retains the original FEE8 diagnostic sum and unchanged vectors. The settings
+do not increase the 13 moving slots or 10 enemy-shot pool. The previously
+recorded timing/deployment restriction remains in force.
+
+Use the workbook's blue-numbered cells to change settings. Presets have
+drop-down lists; numeric settings have limits. For either hazard, enter `stock`
+in both interval cells or positive seconds in both, with minimum <= maximum.
+Build-time validation also checks pasted values, formulas and paired ranges;
+invalid edits never replace the generated JSON. Keep the sheet name, headers,
+eleven Loop identities and derived Boards ranges.
 
 ```powershell
-python tools/progression.py --import-table
 .\build.ps1 -SkipDeployment
+.\tools\Start-Mame.ps1
 ```
 
-The normal build reads JSON and generates the assembly data. Editing this
-Markdown alone does not automatically change a build. Unsupported values fail
-validation; the compiler never rounds a requested percentage to a preset.
+The build reads the saved workbook automatically; no import command or JSON
+editing is needed. A saved workbook change invalidates the old package, so the
+launcher requires a rebuild. The existing deployment block remains in force.
 
-| Table column | JSON field | Supported values |
-| ------------ | ---------- | ---------------- |
-| Entry % | `formation_speed_percent` |100,125,150 |
-| Enemy % | `enemy_speed_percent` |100,125,150 |
-| Fire % | `enemy_fire_percent` |100,110,120,130 |
-| Bonus % | `bonus_speed_percent` |100,125,150,175 |
-| Spacing % | `bonus_launch_spacing_percent` |100,125 |
-| Center max | `center_attack_max` | Integer0..13 |
-| Entry max: 3 / 2 / 1 warps | `center_attack_entry_max` with `3_warps`, `2_warps`, `1_warp` | Each integer0..13 |
-| Bullets max | `enemy_bullet_max` | Integer0..10 |
+On another workstation, install the pinned spreadsheet support once with
+`python -m pip install -r requirements.txt`. CI does this before source builds.
+The dependency is already installed on this workstation.
 
-```json
-{
-  "loop": 2,
-  "formation_speed_percent": 125,
-  "enemy_speed_percent": 125,
-  "enemy_fire_percent": 110,
-  "bonus_speed_percent": 150,
-  "bonus_launch_spacing_percent": 125,
-  "center_attack_max": 13,
-  "center_attack_entry_max": {"3_warps": 0, "2_warps": 0, "1_warp": 2},
-  "enemy_bullet_max": 10
-}
-```
-
-The format3 configuration uses the same100% baseline throughout. Earlier
+The format4 configuration uses the same100% baseline throughout. Earlier
 `formation_vector` / `enemy_vector` selectors and bonus increases0/50 are
 superseded. The former boolean `center_attack_during_formations` is also
 superseded by the three numeric entry caps. Values such as75 describe meaningful targets, but require another
@@ -164,10 +190,11 @@ forecasts. Bonus125 adds a tick on phase0;150 on phases0/2;175 on0/1/2.
 It advances route clocks as well as displacement. Bonus score display, awards,
 launch counts, planet travel and music remain separate.
 
-The density compiler emits132 bytes: four three-byte policies for each of
-11 loops. The first three policies combine Center max with the corresponding
-3/2/1-warps entry cap; the fourth uses Center max after entry. Main assembly
-selects the policy from the native total-board phase and pending-entry count.
+The compiler emits132 bytes: eleven ten-byte rows, a fourteen-byte native/private
+prefix map and eight padding bytes. Each row packs the overall center cap,
+three entry caps, bullet cap, spacing flag and seven encounter-control bytes.
+Main assembly combines the overall and appropriate entry cap using the native
+total-board phase and pending-entry count.
 It caches native eligible slots/spacing at9EAD, private eligible slots at9EAE
 and the bullet cap at9EAF. Bit6 of9EAD still selects125% chance launch waits.
 The former boolean permission bit is no longer used.
@@ -181,12 +208,13 @@ Killed actors retain their records through effects/awards, so replacement
 requires the record to become free. No additional per-actor scan is added.
 
 The two board CPUs load the132-byte table from raw DATA atFD00..FD83 in the
-same physical Konami chip into9F1A..9F9D. Startup requests pages1,2,4,3; the
-last page leaves runtime code at sharedA600..A6FF. The existing768 helper bytes
-and all ROM chip sizes remain unchanged. The table ends42 bytes below the
+same physical Konami chip into9F1A..9F9D. Startup requests pages1,2,4,5,6,3; the
+last page leaves runtime code at sharedA600..A6FF. The1130 helper bytes include
+the added sharedA720..A7EF and main9680..9719 code. All ROM chip sizes remain
+unchanged. The table ends42 bytes below the
 lowest previously observed NMI stack write9FC8; live tests must check stack
 clearance and immutable-table ownership for this build as well.
-Physical FD84..FFEF compensation retains the native16-bit FEE8 diagnostic sum;
+Physical FEEE..FFEF compensation retains the native16-bit FEE8 diagnostic sum;
 main integrity loops, failure branches and native vectors remain enabled.
 There is no replacement processor, extra memory, larger chip or emulator injection.
 
@@ -223,12 +251,27 @@ The13/10 experiment already exceeded the unchanged16.5000165ms NMI deadline;
 this ramp also needs evaluation before any hardware deployment. A passing
 build/boot does not override timing or warning-geometry failures.
 
+The format4 shot/hazard controls are recorded in
+[ENCOUNTER_TUNING_RESULTS.json](ENCOUNTER_TUNING_RESULTS.json). The new physical
+fixtures pass15,642 checks, with103,121 capacity checks and138,142 progression
+checks passing as well. The live table-data variant exercised84 asteroid and43
+beam appearances, including varied endpoint widths and both aim directions.
+Collision, score, death cleanup,40,000-frame idle and initials-return regressions
+also pass. No sound or graphics chips changed.
+
+These functional results do not clear the capacity experiment for hardware.
+The15,000-frame default run peaks at18.764ms and records18 over-budget returns
+and12 gameplay sprite tails; the short-interval/wide-beam fixture peaks at
+19.133ms with39 over-budget returns. Both have zero resets, nested entries,
+invalid shots/aims or writes into code/table storage. Deployment remains blocked.
+Exact archive identities and the final rebuild's identical chip-image comparison
+are recorded with the results; earlier reports retain their tested identities.
+
 Historical native-profile and density-only evidence remains in
 [PROGRESSION_VALIDATION.json](PROGRESSION_VALIDATION.json),
 [BONUS_TIMING_VALIDATION.json](BONUS_TIMING_VALIDATION.json) and
 [DENSITY_TUNING_RESULTS.json](DENSITY_TUNING_RESULTS.json). Those reports do not
 validate this new percentage ramp.
-
 
 ## Numeric entry-cap results
 

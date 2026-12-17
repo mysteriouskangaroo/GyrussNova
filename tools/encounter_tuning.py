@@ -1,0 +1,73 @@
+"""Validate and compile bounded shot/hazard controls from source configuration."""
+from __future__ import annotations
+import math
+import re
+import subprocess
+from pathlib import Path
+
+ROOT=Path(__file__).resolve().parents[1]
+KEYS={'enemy_shot_speed_max_percent','enemy_shot_spread_max_percent',
+      'asteroid_interval_min_seconds','asteroid_interval_max_seconds',
+      'beam_interval_min_seconds','beam_interval_max_seconds','beam_width_max_percent'}
+RAM_START,RAM_END=0x9680,0x971a
+SHARED_START,SHARED_END=0xa720,0xa7f0
+STORE_START,STORE_END=0xfd84,0xfeee
+COMPENSATION_START=STORE_END-0xe000
+
+def interval(row,kind):
+    lo,hi=(row[f'{kind}_interval_{s}_seconds'] for s in ('min','max'))
+    if lo is None and hi is None:return (0,0)
+    quantum=1 if kind=='asteroid'else 2
+    maximum=255*quantum*33/2000
+    if any(type(v)not in(int,float)or not math.isfinite(v)or v<=0 or v>maximum for v in (lo,hi))or lo>hi:
+        raise ValueError(f'{kind} interval needs two positive seconds in order, at most{maximum:g}, or two nulls for stock')
+    counts=tuple(max(1,min(255,math.floor(v*2000/(33*quantum)+0.5)))for v in(lo,hi))
+    return counts
+
+def encode(row):
+    for key,hi in (('enemy_shot_speed_max_percent',150),('enemy_shot_spread_max_percent',200),('beam_width_max_percent',200)):
+        if type(row[key])is not int or not 100<=row[key]<=hi:
+            raise ValueError(f'{key} must be an integer100..{hi}')
+    speed=(row['enemy_shot_speed_max_percent']-100)*256//100
+    spread=min(255,(row['enemy_shot_spread_max_percent']-100)*256//100)
+    half=math.floor(math.asin(math.sin(math.pi/8)*row['beam_width_max_percent']/100)*128/math.pi+1e-10)
+    return bytes((speed,spread,*interval(row,'asteroid'),*interval(row,'beam'),half-16))
+
+def generate():
+    """Assemble source once for link symbols; physical chips include the source."""
+    from project import config,resolve
+    asm=ROOT/'src/gyruss-nova/asm'
+    out=ROOT/'src/gyruss-nova/build';out.mkdir(exist_ok=True)
+    symbols=out/'encounter-runtime.sym'
+    command=[str(resolve(config()['assembler'])),'--nologo','--syntax=abf',
+             '--raw='+str(out/'encounter-runtime.bin'),'--sym='+str(symbols),
+             str(asm/'encounter/runtime.asm')]
+    result=subprocess.run(command,cwd=asm,capture_output=True,text=True,timeout=60)
+    (out/'encounter-runtime.log').write_text(result.stdout+result.stderr)
+    if result.returncode:raise ValueError('Encounter runtime assembly failed: '+result.stdout+result.stderr)
+    labels=re.findall(r'^(TUNE_\w+): EQU 0x([0-9A-Fa-f]+)',symbols.read_text(),re.M)
+    text='; Source-generated link addresses. No ROM inputs.\n'+''.join(f'{name} EQU ${int(value,16):04X}\n'for name,value in labels)
+    path=asm/'encounter/addresses.asm'
+    if not path.exists()or path.read_text()!=text:path.write_text(text)
+
+def validate_image(main,sub,symbols):
+    """Guard exact source-built payload, hook spans and native continuations."""
+    source_image=(ROOT/'src/gyruss-nova/build/encounter-runtime.bin').read_bytes()
+    if len(source_image)!=STORE_END-STORE_START or sub[STORE_START-0xe000:STORE_END-0xe000]!=source_image:
+        raise ValueError('Encounter payload differs from assembled source or exceeds its allocation')
+    hooks=((0x2c7c,'TUNE_SHOT_SPEED',3),(0x454c,'TUNE_AST_LAUNCH',3),
+           (0x45fa,'TUNE_AST_END',3),(0x4852,'TUNE_BEAM_START',3),
+           (0x4864,'TUNE_END_PLUS',5),(0x488f,'TUNE_END_MINUS',5),
+           (0x4900,'TUNE_BEAM_SWEEP',17),(0x4a9e,'TUNE_BEAM_END',6))
+    for address,label,length in hooks:
+        expected=bytes((0xc3 if address==0x45fa else 0xcd,))+symbols[label].to_bytes(2,'little')+bytes(length-3)
+        if main[address:address+length]!=expected:
+            raise ValueError(f'Encounter hook span changed at{address:04X}')
+    aim=bytes.fromhex('3a3c94e60ffe0f3a0d9028033a0190cd')+symbols['TUNE_AIM'].to_bytes(2,'little')+bytes(2)
+    for address,expected in ((0x2bd9,bytes(5)),(0x2be1,aim),
+                             (0x4855,bytes((7,7))),(0x4911,bytes.fromhex('3a3e93'))):
+        if main[address:address+len(expected)]!=expected:
+            raise ValueError(f'Encounter native aim/continuation changed at{address:04X}')
+    return ['Encounter format4: per-loop bounded radial shot speed, stock-relative random aim, native-clock hazard intervals and chord-correct beam width; exact source payload/hooks and native collision continuations guarded']
+
+if __name__=='__main__':generate()

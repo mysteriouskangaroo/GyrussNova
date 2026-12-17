@@ -91,7 +91,16 @@ local co=coroutine.create(function()
   end
   check(mem:read_u8(0x9b2c)==0xa5 and mem:read_u8(0x9b2e)==0xa5,'neighbor state')
   if c.kind=='early'or c.kind=='parameters'then
-   for i=0,2 do check(mem:read_u8(0x9ead+i)==cfg.density[((c.stage//24)*4+(mem:read_u8(0x9601)~=0 and c.stage%4 or 3))*3+i+1],'stage density/spacing cache')end
+   local row=(c.stage//24)*10
+   local cap=cfg.density[row+1]&15
+   if mem:read_u8(0x9601)~=0 and c.stage%4~=3 then
+    local phase=c.stage%4
+    local entry=phase==0 and(cfg.density[row+2]&15)or phase==1 and(cfg.density[row+2]>>4)or(cfg.density[row+3]&15)
+    cap=math.min(cap,entry)
+   end
+   local prefix=cfg.density[111+cap]
+   local expected={(prefix&15)|(cfg.density[row+3]&64),(prefix>>4)&3,cfg.density[row+1]>>4}
+   for i=0,2 do check(mem:read_u8(0x9ead+i)==expected[i+1],'stage density/spacing cache')end
   end
   counts[c.kind]=(counts[c.kind]or 0)+1
  end

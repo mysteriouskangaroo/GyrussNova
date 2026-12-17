@@ -22,8 +22,9 @@ class ProgressionTests(unittest.TestCase):
         for board in (0,257):
             with self.assertRaises(ValueError):p.profile_for_board(board,self.document)
 
-    def test_markdown_and_runtime_are_exactly_synchronized(self):
-        self.assertEqual(p.parse_table((p.ROOT/'docs/PROGRESSION_TUNING.md').read_text()),self.document)
+    def test_workbook_and_runtime_are_exactly_synchronized(self):
+        from tuning_workbook import read_workbook
+        self.assertEqual(read_workbook(),self.document)
 
     def test_geometry_profiles_follow_edited_configuration(self):
         from test_entry_bins import active_profiles
@@ -48,7 +49,7 @@ class ProgressionTests(unittest.TestCase):
                 self.document['loops'][0].update(bonus_speed_percent=speed,bonus_launch_spacing_percent=spacing)
                 self.assertEqual(p.encode(self.document)[0] & 0xc0,
                                  code<<6)
-                self.assertEqual(bool(p.encode_density(self.document)[0]&64),spacing==125)
+                self.assertEqual(bool(p.encode_density(self.document)[2]&64),spacing==125)
 
     def test_native_presets_encode_no_override(self):
         for row in self.document['loops']:
@@ -62,7 +63,8 @@ class ProgressionTests(unittest.TestCase):
                     center_attack_entry_max=dict.fromkeys(p.ENTRY_PHASES,entry))
                 data=p.encode_density(self.document)
                 for phase in range(4):
-                    native,extra,shots=data[phase*3:phase*3+3]
+                    cap=min(total,entry)if phase<3 else total
+                    code=data[110+cap];native=code&15;extra=code>>4;shots=data[0]>>4
                     self.assertEqual((native&15)+extra,min(total,entry)if phase<3 else total)
                     self.assertEqual(native&128,0)
                     self.assertLessEqual(native&15,10)
@@ -72,7 +74,8 @@ class ProgressionTests(unittest.TestCase):
     def test_requested_wave_caps_on_every_loop(self):
         data=p.encode_density(self.document)
         for i in range(11):
-            totals=[(data[i*12+j*3]&15)+data[i*12+j*3+1]for j in range(4)]
+            row=data[i*10:i*10+3]
+            totals=[min(row[0]&15,cap)for cap in (row[1]&15,row[1]>>4,row[2]&15)]+[row[0]&15]
             self.assertEqual(totals,[0,0,2,13])
 
     def test_density_controls_reject_unsupported_counts_and_types(self):
@@ -89,5 +92,23 @@ class ProgressionTests(unittest.TestCase):
             row.update(center_attack_max=i,center_attack_entry_max=dict.fromkeys(p.ENTRY_PHASES,i),enemy_bullet_max=10-i)
         self.assertEqual(p.encode(self.document),before)
         self.assertEqual(len(p.encode_density(self.document)),132)
+
+    def test_encounter_values_and_timer_quantization_are_guarded(self):
+        from encounter_tuning import encode,interval
+        row=self.document['loops'][0]
+        self.assertEqual(encode(row),bytes((84,0,0,0,0,0,0)))
+        row.update(beam_width_max_percent=200,enemy_shot_speed_max_percent=150,enemy_shot_spread_max_percent=200)
+        self.assertEqual(encode(row)[:2],bytes((128,255)))
+        self.assertEqual(encode(row)[-1],19)
+        row.update(asteroid_interval_min_seconds=1,asteroid_interval_max_seconds=2,
+                   beam_interval_min_seconds=2,beam_interval_max_seconds=4)
+        self.assertEqual(interval(row,'asteroid'),(61,121))
+        self.assertEqual(interval(row,'beam'),(61,121))
+        for key,value in (('enemy_shot_speed_max_percent',99),('enemy_shot_speed_max_percent',151),
+                          ('enemy_shot_spread_max_percent',201),('beam_width_max_percent',201),
+                          ('beam_width_max_percent',True),('asteroid_interval_min_seconds',None),
+                          ('asteroid_interval_max_seconds',10),('beam_interval_max_seconds',float('nan'))):
+            d=copy.deepcopy(row);d[key]=value
+            with self.assertRaises(ValueError):encode(d)
 
 if __name__=='__main__':unittest.main()

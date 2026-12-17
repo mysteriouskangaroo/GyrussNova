@@ -1,5 +1,5 @@
 {
-  "format": 3,
+  "format": 4,
   "boards_per_loop": 24,
   "stage_counter_bits": 8,
   "loops": [
@@ -16,7 +16,14 @@
         "3_warps": 0,
         "2_warps": 0,
         "1_warp": 2
-      }
+      },
+      "enemy_shot_speed_max_percent": 133,
+      "enemy_shot_spread_max_percent": 100,
+      "asteroid_interval_min_seconds": null,
+      "asteroid_interval_max_seconds": null,
+      "beam_interval_min_seconds": null,
+      "beam_interval_max_seconds": null,
+      "beam_width_max_percent": 100
     },
     {
       "loop": 2,
@@ -31,7 +38,14 @@
         "3_warps": 0,
         "2_warps": 0,
         "1_warp": 2
-      }
+      },
+      "enemy_shot_speed_max_percent": 133,
+      "enemy_shot_spread_max_percent": 100,
+      "asteroid_interval_min_seconds": null,
+      "asteroid_interval_max_seconds": null,
+      "beam_interval_min_seconds": null,
+      "beam_interval_max_seconds": null,
+      "beam_width_max_percent": 100
     },
     {
       "loop": 3,
@@ -46,7 +60,14 @@
         "3_warps": 0,
         "2_warps": 0,
         "1_warp": 2
-      }
+      },
+      "enemy_shot_speed_max_percent": 133,
+      "enemy_shot_spread_max_percent": 100,
+      "asteroid_interval_min_seconds": null,
+      "asteroid_interval_max_seconds": null,
+      "beam_interval_min_seconds": null,
+      "beam_interval_max_seconds": null,
+      "beam_width_max_percent": 100
     },
     {
       "loop": 4,
@@ -61,7 +82,14 @@
         "3_warps": 0,
         "2_warps": 0,
         "1_warp": 2
-      }
+      },
+      "enemy_shot_speed_max_percent": 133,
+      "enemy_shot_spread_max_percent": 100,
+      "asteroid_interval_min_seconds": null,
+      "asteroid_interval_max_seconds": null,
+      "beam_interval_min_seconds": null,
+      "beam_interval_max_seconds": null,
+      "beam_width_max_percent": 100
     },
     {
       "loop": 5,
@@ -76,7 +104,14 @@
         "3_warps": 0,
         "2_warps": 0,
         "1_warp": 2
-      }
+      },
+      "enemy_shot_speed_max_percent": 133,
+      "enemy_shot_spread_max_percent": 100,
+      "asteroid_interval_min_seconds": null,
+      "asteroid_interval_max_seconds": null,
+      "beam_interval_min_seconds": null,
+      "beam_interval_max_seconds": null,
+      "beam_width_max_percent": 100
     },
     {
       "loop": 6,
@@ -91,7 +126,14 @@
         "3_warps": 0,
         "2_warps": 0,
         "1_warp": 2
-      }
+      },
+      "enemy_shot_speed_max_percent": 133,
+      "enemy_shot_spread_max_percent": 100,
+      "asteroid_interval_min_seconds": null,
+      "asteroid_interval_max_seconds": null,
+      "beam_interval_min_seconds": null,
+      "beam_interval_max_seconds": null,
+      "beam_width_max_percent": 100
     },
     {
       "loop": 7,
@@ -106,7 +148,14 @@
         "3_warps": 0,
         "2_warps": 0,
         "1_warp": 2
-      }
+      },
+      "enemy_shot_speed_max_percent": 133,
+      "enemy_shot_spread_max_percent": 100,
+      "asteroid_interval_min_seconds": null,
+      "asteroid_interval_max_seconds": null,
+      "beam_interval_min_seconds": null,
+      "beam_interval_max_seconds": null,
+      "beam_width_max_percent": 100
     },
     {
       "loop": 8,
@@ -121,7 +170,14 @@
         "3_warps": 0,
         "2_warps": 0,
         "1_warp": 2
-      }
+      },
+      "enemy_shot_speed_max_percent": 133,
+      "enemy_shot_spread_max_percent": 100,
+      "asteroid_interval_min_seconds": null,
+      "asteroid_interval_max_seconds": null,
+      "beam_interval_min_seconds": null,
+      "beam_interval_max_seconds": null,
+      "beam_width_max_percent": 100
     },
     {
       "loop": 9,
@@ -136,7 +192,14 @@
         "3_warps": 0,
         "2_warps": 0,
         "1_warp": 2
-      }
+      },
+      "enemy_shot_speed_max_percent": 133,
+      "enemy_shot_spread_max_percent": 100,
+      "asteroid_interval_min_seconds": null,
+      "asteroid_interval_max_seconds": null,
+      "beam_interval_min_seconds": null,
+      "beam_interval_max_seconds": null,
+      "beam_width_max_percent": 100
     },
     {
       "loop": 10,
@@ -151,7 +214,14 @@
         "3_warps": 0,
         "2_warps": 0,
         "1_warp": 2
-      }
+      },
+      "enemy_shot_speed_max_percent": 133,
+      "enemy_shot_spread_max_percent": 100,
+      "asteroid_interval_min_seconds": null,
+      "asteroid_interval_max_seconds": null,
+      "beam_interval_min_seconds": null,
+      "beam_interval_max_seconds": null,
+      "beam_width_max_percent": 100
     },
     {
       "loop": 11,
@@ -166,7 +236,14 @@
         "3_warps": 0,
         "2_warps": 0,
         "1_warp": 2
-      }
+      },
+      "enemy_shot_speed_max_percent": 133,
+      "enemy_shot_spread_max_percent": 100,
+      "asteroid_interval_min_seconds": null,
+      "asteroid_interval_max_seconds": null,
+      "beam_interval_min_seconds": null,
+      "beam_interval_max_seconds": null,
+      "beam_width_max_percent": 100
     }
   ]
 }

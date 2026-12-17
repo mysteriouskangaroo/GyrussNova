@@ -2,6 +2,7 @@
 ; Partial instruction reconstruction with reviewed labels; unknown storage remains DB.
 ; Source-built analysis only. See GAME_RULE_TRACES.md and tools/analysis-labels.tsv.
     INCLUDE "../capacity/addresses.asm"
+    INCLUDE "../encounter/addresses.asm"
     ORG $0000
 
 ; JP04EA enters native startup. Physical chip image, no emulator-only startup patch.

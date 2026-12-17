@@ -34,7 +34,7 @@ end)
 taps[#taps+1]=mem:install_write_tap(0x9e00,0x9fff,'stability-stack',function(a)
  local sp=cpu.state.SP.value;if a>=sp-2 and a<=sp+1 then min_stack=math.min(min_stack,a)end
 end)
-for _,r in ipairs({{0x9a00,0x9aff},{0x9b68,0x9bff},{0x9eb0,0x9f17},{0x9f1a,0x9f9d}})do
+for _,r in ipairs({{0x9680,0x9719},{0xa720,0xa7ef},{0x9a00,0x9aff},{0x9b68,0x9bff},{0x9eb0,0x9f17},{0x9f1a,0x9f9d}})do
  taps[#taps+1]=mem:install_write_tap(r[1],r[2],'stability-immutable-'..r[1],function(a,d)
   if frames>700 and #writes<16 then local e=event(cpu.state.PC.value);e.write=a;e.data=d;writes[#writes+1]=e end
  end)

@@ -8,7 +8,8 @@ ASM = ROOT / 'src/gyruss-nova/asm/capacity'
 SUB_SUM = 0xfee8  # Native source-built physical diagnostic sum, F016..F029.
 
 def addresses():
-    return {name:int(value,16)for name,value in re.findall(r'^((?:CAP|PROG)_\w+) EQU \$([0-9A-F]+)',(ASM/'addresses.asm').read_text(),re.M)}
+    source=(ASM/'addresses.asm').read_text()+(ASM.parent/'encounter/addresses.asm').read_text()
+    return {name:int(value,16)for name,value in re.findall(r'^((?:CAP|PROG|TUNE)_\w+) EQU \$([0-9A-F]+)',source,re.M)}
 
 
 def opcode(value, address):
@@ -65,19 +66,8 @@ def generate():
     p.branch('27', 'cold_done', 'BEQ retain standalone native diagnostic boot')
     p.branch('20', 'poll', 'BRA await bootstrap request with IRQ masked')
     p.label('requested')
-    p.emit('ce', '6600', 'LDU shared staging page')
-    p.emit('8e', 'f800', 'LDX Z80 code page1')
-    p.emit('4a', note='DECA')
-    p.branch('27', 'copy', 'BEQ copy page1')
-    p.emit('8e', 'f900', 'LDX Z80 code page2')
-    p.emit('4a', note='DECA')
-    p.branch('27', 'copy', 'BEQ copy page2')
-    p.emit('8e', 'fc00', 'LDX resident progression-code page3')
-    p.emit('4a', note='DECA')
-    p.branch('27', 'copy', 'BEQ copy final resident page3')
-    p.emit('8e', 'fd00', 'LDX density DATA page4; requested before final page3')
+    p.emit('bd','f7d5','JSR bounded source/target/count selector for six boot pages')
     p.label('copy')
-    p.emit('5f', note='CLRB:256 bytes')
     p.label('copy_loop')
     p.emit('a6', '80', 'LDA ,X+')
     p.emit('a7', 'c0', 'STA ,U+')
@@ -125,6 +115,29 @@ def generate():
     p.emit('b6', '6701', 'LDA original main-ready flag')
     p.branch('27', 'irq_poll', 'BEQ poll')
     p.emit('7e', 'f0cf', 'JMP original IRQ bank selection')
+    head += p.source(0xf7d5)
+    p=Program(0xf7d5)
+    p.emit('4a',note='DECA: request1..6')
+    p.emit('48',note='ASLA: word offset')
+    table_load=len(p.rows);p.emit('8e','0000','LDX raw source pointer table')
+    p.emit('ae','86','LDX A,X')
+    p.emit('ce','6600','LDU standard staging page')
+    p.emit('5f',note='CLRB:256 bytes')
+    p.emit('8c','fd84','CMPX shared tuning source')
+    p.branch('26','private_page','BNE standard/private source')
+    p.emit('ce','6720','LDU tuning code above native handshakes')
+    p.emit('c6','d0','LDB208: stop before native67F0 flags')
+    p.emit('39',note='RTS')
+    p.label('private_page')
+    p.emit('8c','fe54','CMPX private tuning source')
+    p.branch('26','page_done','BNE full page')
+    p.emit('c6','9a','LDB154: private work-RAM code')
+    p.label('page_done')
+    p.emit('39',note='RTS')
+    table=p.pc
+    a,raw,note=p.rows[table_load];p.rows[table_load]=[a,raw[:1]+table.to_bytes(2,'big'),note]
+    raw=bytes.fromhex('f800f900fc00fd00fd84fe54')
+    p.rows.append([p.pc,raw,'Raw source addresses, never encrypted']);p.pc+=len(raw)
     head += p.source(0xf800)
     (ASM / 'konami-head.asm').write_text('; Generated typed opcode declarations; operands remain raw.\n' + head)
     p = Program(0xfa00)
@@ -286,18 +299,28 @@ def generate():
             # All initial branches clamp once; DJNZ32E2 stays the native hot loop.
             raw=bytes.fromhex('2fc625cb3fc60347c3d09bd97ea7')
             changes.update({0x32d7+i:v for i,v in enumerate(raw)})
+        if number==3:
+            changes.update({0x4855:0x07,0x4856:0x07,0x4911:0x3a,0x4912:0x3e,0x4913:0x93})
+            for site,name in ((0x454c,'TUNE_AST_LAUNCH'),(0x45fa,'TUNE_AST_END'),
+                              (0x4852,'TUNE_BEAM_START'),(0x4a9e,'TUNE_BEAM_END'),
+                              (0x4864,'TUNE_END_PLUS'),(0x488f,'TUNE_END_MINUS'),
+                              (0x4900,'TUNE_BEAM_SWEEP')):
+                target=symbols[name];op=0xc3 if site==0x45fa else 0xcd
+                length=6 if site==0x4a9e else 5 if site in(0x4864,0x488f)else 17 if site==0x4900 else 3
+                raw=bytes((op,target&255,target>>8))+bytes(length-3)
+                changes.update({site+i:v for i,v in enumerate(raw)})
         replace_db(ASM.parent/f'chips/gyrussk_{number}.asm',changes)
     # Stage preparation selects the same native difficulty's source quarter.
     from progression import ENEMY_QUARTERS
     replace_db(ASM.parent/'chips/gyrussk_3.asm',{
         0x44a2+2*i+j:v for i,source in enumerate(ENEMY_QUARTERS)
         for j,v in enumerate(source.to_bytes(2,'little'))})
-    if not (ASM / 'checksum.asm').exists():
-        checksum_source(bytes([255]) * 620)
+    if not (ASM / 'checksum.asm').exists()or len(re.findall(r'\$[0-9A-F]{2}(?=[,\s])',(ASM/'checksum.asm').read_text()))!=258:
+        checksum_source(bytes([255]) * 258)
 
 
 def checksum_source(values):
-    assert len(values) == 620
+    assert len(values) == 258
     text = '; Generated physical diagnostic compensation; never executed.\n'
     text += ''.join('    DB ' + ','.join(f'${v:02X}' for v in values[i:i+16]) + '\n'
                     for i in range(0, len(values), 16))
@@ -306,16 +329,16 @@ def checksum_source(values):
 
 
 def balance_sub(sub):
-    # FD00..FD83 is immutable density DATA. Only FD84..FFEF compensates.
-    base_sum = sum(sub) - sum(sub[0x1d84:0x1ff0]) + 620 * 255
+    # FD00..FD83 is DATA; FD84..FEED is raw Z80 source. Only FEEE..FFEF balances.
+    base_sum = sum(sub) - sum(sub[0x1eee:0x1ff0]) + 258 * 255
     decrement = (base_sum - SUB_SUM) & 65535
-    values = bytearray([255]) * 620
+    values = bytearray([255]) * 258
     for i in range(len(values)):
         n = min(255, decrement)
         values[i] -= n
         decrement -= n
     assert decrement == 0
-    if values == sub[0x1d84:0x1ff0]:
+    if values == sub[0x1eee:0x1ff0]:
         return False
     checksum_source(values)
     return True
@@ -325,7 +348,7 @@ def validate(main, sub, feature, stars):
     expected = dict(moving_slots=13, enemy_bullet_slots=10, extra_actor_start=0x9e00,
                     bullet_output_start=0x9e50, extra_output_start=0x9e80,
                     shared_output_start=0x180, copied_bytes=376,
-                    code_ram=[[0x9a00, 0x9b00], [0x9b68, 0x9c00], [0x9eb0, 0x9f18],[0xa600,0xa700]])
+                    code_ram=[[0x9a00, 0x9b00], [0x9b68, 0x9c00], [0x9eb0, 0x9f18],[0xa600,0xa700],[0x9680,0x971a],[0xa720,0xa7f0]])
     if feature != expected:
         raise ValueError('Unreviewed capacity-trial allocation')
     if stars != dict(maximum_positions=4, pressure_per_position=4,
@@ -396,9 +419,11 @@ def validate(main, sub, feature, stars):
     density=encode_density(json.loads(CONFIG.read_text()))
     if sub[0x1d00:0x1d84]!=density:
         raise ValueError('Compiled density controls differ from progression.json')
-    return ['Capacity trial:13 native movers,10 enemy bullets; same36 ordinary identities; player volleys unchanged',
+    from encounter_tuning import validate_image
+    encounter_checks=validate_image(main,sub,addresses())
+    return encounter_checks+['Capacity trial:13 native movers,10 enemy bullets; same36 ordinary identities; player volleys unchanged',
             'Death completion: clear all10 relocated shot pictures and extended projectile identities before native14-particle erase; added attackers retain native return/barrier ownership',
             'Density API: per-loop center cap0..13, three numeric entry caps0..13, enemy-shot cap0..10; three cache bytes9EAD..9EAF; existing slot ownership and chance-fire veto retained',
-            'Konami physical sumFEE8 retained; two on-board CPUs bootstrap768 Z80 bytes including resident A600..A6FF in existing shared staging; FD84..FFEF compensation before unchanged vectors',
+            'Konami physical sumFEE8 retained; two on-board CPUs bootstrap1130 Z80 bytes including A600..A6FF, A720..A7EF and9680..9719; FEEE..FFEF compensation before unchanged vectors',
             'Regular combat stars:4 to0 positions as moving records/live bullets increase; bonus uses native3831 including dead parked-view stars; gameplay converted first; optional auxiliary pieces obey native23/41/41/23 caps; native travel star routines retained',
             'Native312 ordered sprite-copy bytes plus64 in two segments: shared0180..01A7 and01B0..01C7; resident48 hardware records and native queues retained']

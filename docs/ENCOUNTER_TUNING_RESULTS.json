@@ -1,0 +1,399 @@
+{
+  "source_sha256": "1a7965c1d5b24eb4440272613237f75b537c7c7bf6f9a6aedf709719a1a726b0",
+  "archive_sha256": "2cbbe90ee3e1d7825e5db6744a654aec40ba6b6a3225388b9c3e5930c84c4d74",
+  "tools_sha256": "c49038c4b892fb821051e05510fc74381bda69f1c0e9024061c17d046c108a4a",
+  "functional_checks_passed": true,
+  "hardware_timing_passed": false,
+  "deployment_allowed": false,
+  "deadline_us": 16500.0165,
+  "defaults": {
+    "enemy_shot_speed_max_percent": 133,
+    "enemy_shot_spread_max_percent": 100,
+    "asteroid_intervals": "stock",
+    "beam_intervals": "stock",
+    "beam_width_max_percent": 100
+  },
+  "limits": {
+    "speed_percent": [
+      100,
+      150
+    ],
+    "spread_percent": [
+      100,
+      200
+    ],
+    "beam_width_percent": [
+      100,
+      200
+    ],
+    "asteroid_max_seconds": 4.2075,
+    "beam_max_seconds": 8.415,
+    "movers": 13,
+    "enemy_bullets": 10
+  },
+  "build": {
+    "structural_verification": {
+      "path": "src/gyruss-nova/build/structural-verification.json",
+      "sha256": "96ee5c6fca16f7a2d7002f0fa2c011ec6cfee381f9f4f226f57cf364a828c141",
+      "source_sha256": "1a7965c1d5b24eb4440272613237f75b537c7c7bf6f9a6aedf709719a1a726b0",
+      "archive_sha256": null
+    },
+    "smoke": {
+      "path": "src/gyruss-nova/build/mame-smoke.json",
+      "sha256": "8f99cb9edffe60386f870ae8e67c5330844976d48336881c2ef45d2fee85efa9",
+      "source_sha256": "1a7965c1d5b24eb4440272613237f75b537c7c7bf6f9a6aedf709719a1a726b0",
+      "archive_sha256": "2cbbe90ee3e1d7825e5db6744a654aec40ba6b6a3225388b9c3e5930c84c4d74"
+    },
+    "complete_archive": true,
+    "source_only_gameplay_cpu_images": true,
+    "unchanged_graphics_prom_chips": 8,
+    "unchanged_sound_roms": [
+      "gyrussk.1a",
+      "gyrussk.2a",
+      "gyrussk.3a"
+    ]
+  },
+  "host_unit_tests": {
+    "build": 19,
+    "progression_config": 11,
+    "capacity_and_encounter_guards": 6,
+    "score_width_validation": 2,
+    "total": 38
+  },
+  "fixtures": {
+    "encounter-tuning.json": {
+      "path": "src/gyruss-nova/build/encounter-tuning.json",
+      "sha256": "5f969d8236a211cfc4bf32417e1bb160196b1086b86d2cb928b01a5039ca694d",
+      "source_sha256": "1a7965c1d5b24eb4440272613237f75b537c7c7bf6f9a6aedf709719a1a726b0",
+      "archive_sha256": "2cbbe90ee3e1d7825e5db6744a654aec40ba6b6a3225388b9c3e5930c84c4d74"
+    },
+    "capacity-fixtures.json": {
+      "path": "src/gyruss-nova/build/capacity-fixtures.json",
+      "sha256": "46974c87d68dffb77bd801598e912e6dc3544a6adb2784c412b6601ac7a7d59e",
+      "source_sha256": "1a7965c1d5b24eb4440272613237f75b537c7c7bf6f9a6aedf709719a1a726b0",
+      "archive_sha256": "54b3751f0c17d003579653b4d5b5f65076564cc0bbb28e9807245b023561556a"
+    },
+    "progression-test.json": {
+      "path": "src/gyruss-nova/build/progression-test.json",
+      "sha256": "3157d42a7e128e44c966fe67e8ca4b4b6d7c604863e5e2ac6a402ad7359a1569",
+      "source_sha256": "1a7965c1d5b24eb4440272613237f75b537c7c7bf6f9a6aedf709719a1a726b0",
+      "archive_sha256": "2cbbe90ee3e1d7825e5db6744a654aec40ba6b6a3225388b9c3e5930c84c4d74"
+    },
+    "collision-motion.json": {
+      "path": "src/gyruss-nova/build/collision-motion.json",
+      "sha256": "c9257dd8eea74bce61a030f431d639d9a0ca89aff895041c4579d2c2ed6cf955",
+      "source_sha256": "1a7965c1d5b24eb4440272613237f75b537c7c7bf6f9a6aedf709719a1a726b0",
+      "archive_sha256": "54b3751f0c17d003579653b4d5b5f65076564cc0bbb28e9807245b023561556a"
+    },
+    "survival-collision.json": {
+      "path": "src/gyruss-nova/build/survival-collision.json",
+      "sha256": "7a82a8f9cc5a3e9306f292b875f07118e097a7631fa99862c160c8610d10a9a9",
+      "source_sha256": "1a7965c1d5b24eb4440272613237f75b537c7c7bf6f9a6aedf709719a1a726b0",
+      "archive_sha256": "54b3751f0c17d003579653b4d5b5f65076564cc0bbb28e9807245b023561556a"
+    },
+    "score-width.json": {
+      "path": "src/gyruss-nova/build/score-width.json",
+      "sha256": "2a641307f6d538d57904f2b3e56008e2f4d5d86a16ee84eabcb2416c88f63977",
+      "source_sha256": "1a7965c1d5b24eb4440272613237f75b537c7c7bf6f9a6aedf709719a1a726b0",
+      "archive_sha256": "54b3751f0c17d003579653b4d5b5f65076564cc0bbb28e9807245b023561556a"
+    },
+    "formation-bonus-current.json": {
+      "path": "src/gyruss-nova/build/formation-bonus-current.json",
+      "sha256": "5fdbc67cd99a0fe84812366ec6d2a81dbd9d40ce418c90b8b712dc4d20f00b13",
+      "source_sha256": "1a7965c1d5b24eb4440272613237f75b537c7c7bf6f9a6aedf709719a1a726b0",
+      "archive_sha256": "2cbbe90ee3e1d7825e5db6744a654aec40ba6b6a3225388b9c3e5930c84c4d74"
+    },
+    "stability-idle.json": {
+      "path": "src/gyruss-nova/build/stability-idle.json",
+      "sha256": "c15c24f3453a74bee595dae5a48c7c62379d8679a4b77ccabf2b6361d98f3d82",
+      "source_sha256": "1a7965c1d5b24eb4440272613237f75b537c7c7bf6f9a6aedf709719a1a726b0",
+      "archive_sha256": "54b3751f0c17d003579653b4d5b5f65076564cc0bbb28e9807245b023561556a"
+    },
+    "stability-initials.json": {
+      "path": "src/gyruss-nova/build/stability-initials.json",
+      "sha256": "e081d697b70c1f256d424f106d668b9904f5d5c821e6b22bf4154d6195c1c072",
+      "source_sha256": "1a7965c1d5b24eb4440272613237f75b537c7c7bf6f9a6aedf709719a1a726b0",
+      "archive_sha256": "54b3751f0c17d003579653b4d5b5f65076564cc0bbb28e9807245b023561556a"
+    }
+  },
+  "fixture_counts": {
+    "encounter_checks": 15642,
+    "capacity_checks": 103121,
+    "renderer_cases": 4466,
+    "progression_checks": 138142,
+    "collision_motion_cases": 350,
+    "parked_collision_checks": 3888,
+    "score_cases": 361,
+    "formation_bonus_cases": 60,
+    "native_score_commits": 320,
+    "idle_frames": 40000,
+    "initials_frames": 15000,
+    "initials_confirmations": 3
+  },
+  "default_live_raster": {
+    "source_sha256": "1a7965c1d5b24eb4440272613237f75b537c7c7bf6f9a6aedf709719a1a726b0",
+    "archive_sha256": "54b3751f0c17d003579653b4d5b5f65076564cc0bbb28e9807245b023561556a",
+    "frames": 15000,
+    "wave_clears": 5,
+    "unexpected_resets": 0,
+    "invalid_speeds": 0,
+    "invalid_aim_targets": 0,
+    "peak_nmi_us": 18764.323,
+    "nmi_overruns": 18,
+    "nested_nmi_entries": 0,
+    "postboot_code_or_table_writes": 0,
+    "minimum_stack_address": 40906,
+    "death_cleanup": {
+      "seeds": 13,
+      "clears": 13,
+      "stale_bullet_pictures": 0,
+      "stale_ready_pictures": 0,
+      "native_particle_residue": 0,
+      "ready_checks": 13,
+      "examples": [
+        {
+          "frame": 1420,
+          "board": 7,
+          "stale_bullets": 0
+        },
+        {
+          "frame": 1836,
+          "board": 7,
+          "stale_bullets": 0
+        },
+        {
+          "frame": 2272,
+          "board": 7,
+          "stale_bullets": 0
+        },
+        {
+          "frame": 2670,
+          "board": 7,
+          "stale_bullets": 0
+        },
+        {
+          "frame": 3160,
+          "board": 7,
+          "stale_bullets": 0
+        },
+        {
+          "frame": 3966,
+          "board": 7,
+          "stale_bullets": 0
+        },
+        {
+          "frame": 10620,
+          "board": 10,
+          "stale_bullets": 0
+        },
+        {
+          "frame": 11080,
+          "board": 10,
+          "stale_bullets": 0
+        }
+      ]
+    },
+    "bonus_stars": {
+      "frames": 1219,
+      "native_calls": 1219,
+      "adaptive_calls": 0,
+      "moved_positions": 31694,
+      "frozen_positions": 0
+    },
+    "popup_bounds": {
+      "samples": 160,
+      "violations": 0
+    },
+    "entry_caps": {
+      "enabled": true,
+      "releases": 23,
+      "violations": 0,
+      "peak_3_2_1_warps": [
+        0,
+        0,
+        2
+      ],
+      "releases_3_2_1_warps": [
+        0,
+        0,
+        23
+      ]
+    },
+    "report": {
+      "path": "src/gyruss-nova/build/object-pools-stage-7/report.json",
+      "sha256": "d39455b18285b69f28996f7cfde4e2b4d0ae5ef18887cfb7b4db48ada4cd9e46",
+      "source_sha256": "1a7965c1d5b24eb4440272613237f75b537c7c7bf6f9a6aedf709719a1a726b0",
+      "archive_sha256": "54b3751f0c17d003579653b4d5b5f65076564cc0bbb28e9807245b023561556a"
+    },
+    "raster": {
+      "gameplay_visible_tails": 12,
+      "expanded_mover_visible_tails": 0,
+      "expanded_bullet_visible_tails": 0,
+      "decorative_star_tails": 6,
+      "native_death_effect_tails": 0
+    }
+  },
+  "variant_live": {
+    "source_sha256": "1a7965c1d5b24eb4440272613237f75b537c7c7bf6f9a6aedf709719a1a726b0",
+    "archive_sha256": "54b3751f0c17d003579653b4d5b5f65076564cc0bbb28e9807245b023561556a",
+    "frames": 15000,
+    "wave_clears": 5,
+    "unexpected_resets": 0,
+    "invalid_speeds": 0,
+    "invalid_aim_targets": 0,
+    "peak_nmi_us": 19133.138,
+    "nmi_overruns": 39,
+    "nested_nmi_entries": 0,
+    "postboot_code_or_table_writes": 0,
+    "minimum_stack_address": 40904,
+    "death_cleanup": {
+      "seeds": 17,
+      "clears": 17,
+      "stale_bullet_pictures": 0,
+      "stale_ready_pictures": 0,
+      "native_particle_residue": 0,
+      "ready_checks": 17,
+      "examples": [
+        {
+          "frame": 1856,
+          "board": 7,
+          "stale_bullets": 0
+        },
+        {
+          "frame": 2296,
+          "board": 7,
+          "stale_bullets": 0
+        },
+        {
+          "frame": 2716,
+          "board": 7,
+          "stale_bullets": 0
+        },
+        {
+          "frame": 3088,
+          "board": 7,
+          "stale_bullets": 0
+        },
+        {
+          "frame": 3506,
+          "board": 7,
+          "stale_bullets": 0
+        },
+        {
+          "frame": 4054,
+          "board": 7,
+          "stale_bullets": 0
+        },
+        {
+          "frame": 4966,
+          "board": 7,
+          "stale_bullets": 0
+        },
+        {
+          "frame": 8972,
+          "board": 9,
+          "stale_bullets": 0
+        }
+      ]
+    },
+    "bonus_stars": {
+      "frames": 1206,
+      "native_calls": 1206,
+      "adaptive_calls": 0,
+      "moved_positions": 31356,
+      "frozen_positions": 0
+    },
+    "popup_bounds": {
+      "samples": 64,
+      "violations": 0
+    },
+    "entry_caps": {
+      "enabled": false,
+      "releases": 0,
+      "violations": 0,
+      "peak_3_2_1_warps": [
+        0,
+        0,
+        0
+      ],
+      "releases_3_2_1_warps": [
+        0,
+        0,
+        0
+      ]
+    },
+    "report": {
+      "path": "src/gyruss-nova/build/encounter-gameplay.json",
+      "sha256": "79f4ca444b883d8d60a8c9e086a3428fb86957bf33b237a384c563a781f09e5e",
+      "source_sha256": "1a7965c1d5b24eb4440272613237f75b537c7c7bf6f9a6aedf709719a1a726b0",
+      "archive_sha256": "54b3751f0c17d003579653b4d5b5f65076564cc0bbb28e9807245b023561556a"
+    },
+    "controls": "Explicit immutable-table DATA read fixture only:150% speed,200% spread/width,0.5..1.5s asteroid,1..3s beam. Packaged CPU code unchanged.",
+    "encounters": {
+      "passed": true,
+      "frames": 15000,
+      "asteroid_appearances": 84,
+      "beam_appearances": 43,
+      "width_samples": {
+        "31": 3,
+        "32": 3,
+        "33": 1,
+        "34": 1,
+        "35": 2,
+        "17": 3,
+        "18": 3,
+        "19": 2,
+        "20": 2,
+        "22": 1,
+        "23": 4,
+        "24": 2,
+        "25": 2,
+        "26": 4,
+        "27": 3,
+        "28": 2,
+        "29": 3,
+        "30": 2
+      },
+      "errors": []
+    }
+  },
+  "preallocation_ram_audits": [
+    {
+      "path": "src/gyruss-nova/build/tuning-ram-audit.json",
+      "sha256": "3dcc6469ad70a73709c820998f2f2bdca3ce3c874c759e286e19b9c1a9cea159",
+      "source_sha256": "24b9a2f01514673ad476f5009c34f9b60496511e0db1a356c4d10a1dc7655605",
+      "archive_sha256": "0055eb94306bb28c9105b2239fb409493d3b2aa090d34adab1ddd9747b3c2e13",
+      "observations": {
+        "frames": 15000,
+        "minimum_foreground_sp": 38912,
+        "writes": {}
+      }
+    },
+    {
+      "path": "src/gyruss-nova/build/tuning-ram-audit-wide.json",
+      "sha256": "84a579bd6cbef2770b3b0a2efabf9decaafb31fd85ac709d518e30bc13777c32",
+      "source_sha256": "24b9a2f01514673ad476f5009c34f9b60496511e0db1a356c4d10a1dc7655605",
+      "archive_sha256": "0055eb94306bb28c9105b2239fb409493d3b2aa090d34adab1ddd9747b3c2e13",
+      "observations": {
+        "frames": 15000,
+        "minimum_foreground_sp": 38912,
+        "writes": {}
+      }
+    }
+  ],
+  "functional_archive_equivalence": {
+    "tested_archive_sha256": "54b3751f0c17d003579653b4d5b5f65076564cc0bbb28e9807245b023561556a",
+    "final_archive_sha256": "2cbbe90ee3e1d7825e5db6744a654aec40ba6b6a3225388b9c3e5930c84c4d74",
+    "source_identical": true,
+    "all_twelve_source_built_chip_images_identical": true,
+    "packaging_flow_unchanged": true,
+    "reason": "Final rebuild adds structural mutation guards and corrects historical build-report wording. Archive container timestamps changed; all12 assembled chips are identical. Earlier exact-archive fixture/live/stability reports retain their original identities. Final archive separately passed complete-set smoke, encounter, progression and score-award fixtures."
+  },
+  "installed_archive": {
+    "path": "C:\\games\\mame\\MAME 0.158 ROMs\\gyruss.7z",
+    "sha256": "3db90f8a10911789ecca4fd8e4014daddc677f18fbe78198a2ec40fadf268a76",
+    "unchanged": true
+  },
+  "preserved_evidence": "build/encounter-tuning-validation/1a7965c1d5b2",
+  "limits_note": "Declared RAM/register fixtures and two15k-frame live scenes do not prove arbitrary settings, all game modes, physical-board safety or worst-case stack depth. Timing remains above the native deadline; do not deploy/export or increase clocks."
+}

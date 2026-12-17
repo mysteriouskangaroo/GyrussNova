@@ -4,33 +4,22 @@
     DB $0E,$09 ; $F74D BNE requested page
     DB $3E,$67,$F0 ; $F74F LDA native diagnostic request
     DB $03,$01 ; $F752 CMPA1
-    DB $05,$31 ; $F754 BEQ retain standalone native diagnostic boot
+    DB $05,$1B ; $F754 BEQ retain standalone native diagnostic boot
     DB $A2,$F2 ; $F756 BRA await bootstrap request with IRQ masked
-    DB $E6,$66,$00 ; $F758 LDU shared staging page
-    DB $06,$F8,$00 ; $F75B LDX Z80 code page1
-    DB $C2 ; $F75E DECA
-    DB $AF,$0F ; $F75F BEQ copy page1
-    DB $AC,$F9,$00 ; $F761 LDX Z80 code page2
-    DB $68 ; $F764 DECA
-    DB $05,$09 ; $F765 BEQ copy page2
-    DB $0C,$FC,$00 ; $F767 LDX resident progression-code page3
-    DB $C2 ; $F76A DECA
-    DB $AF,$03 ; $F76B BEQ copy final resident page3
-    DB $A6,$FD,$00 ; $F76D LDX density DATA page4; requested before final page3
-    DB $7D ; $F770 CLRB:256 bytes
-    DB $84,$80 ; $F771 LDA ,X+
-    DB $25,$C0 ; $F773 STA ,U+
-    DB $78 ; $F775 DECB
-    DB $A4,$F9 ; $F776 BNE copy loop
-    DB $9E,$67,$F6 ; $F778 LDA completed request number
-    DB $F7,$67,$F6 ; $F77B CLR request: acknowledge only after the complete copy
-    DB $09,$03 ; $F77E CMPA3: final resident page acknowledged after pages1,2,4
-    DB $04,$C8 ; $F780 BNE await next page
-    DB $34,$67,$F7 ; $F782 LDA bootstrap call context
-    DB $04,$39 ; $F785 BNE continue existing IRQ after warm main reset
-    DB $04,$01 ; $F787 LDA1: replay native IRQ enable after all three pages
-    DB $9F,$20,$00 ; $F789 STA native IRQ mask
-    DB $56,$F0,$B6 ; $F78C JMP unchanged foreground idle loop, not RTI
+    DB $95,$F7,$D5 ; $F758 JSR bounded source/target/count selector for six boot pages
+    DB $2E,$80 ; $F75B LDA ,X+
+    DB $8F,$C0 ; $F75D STA ,U+
+    DB $D2 ; $F75F DECB
+    DB $04,$F9 ; $F760 BNE copy loop
+    DB $34,$67,$F6 ; $F762 LDA completed request number
+    DB $5D,$67,$F6 ; $F765 CLR request: acknowledge only after the complete copy
+    DB $A9,$03 ; $F768 CMPA3: final resident page acknowledged after pages1,2,4
+    DB $AE,$DE ; $F76A BNE await next page
+    DB $9E,$67,$F7 ; $F76C LDA bootstrap call context
+    DB $AE,$4F ; $F76F BNE continue existing IRQ after warm main reset
+    DB $A4,$01 ; $F771 LDA1: replay native IRQ enable after all three pages
+    DB $35,$20,$00 ; $F773 STA native IRQ mask
+    DB $FC,$F0,$B6 ; $F776 JMP unchanged foreground idle loop, not RTI
     DEFS $F790-$,$FF
     ASSERT $ == $F790
     DB $94,$67,$FD ; $F790 LDA native death/shot suppression flag
@@ -54,5 +43,23 @@
     DB $9E,$67,$01 ; $F7CD LDA original main-ready flag
     DB $05,$EE ; $F7D0 BEQ poll
     DB $FC,$F0,$CF ; $F7D2 JMP original IRQ bank selection
+    DEFS $F7D5-$,$FF
+    ASSERT $ == $F7D5
+    DB $68 ; $F7D5 DECA: request1..6
+    DB $CA ; $F7D6 ASLA: word offset
+    DB $0C,$F7,$F3 ; $F7D7 LDX raw source pointer table
+    DB $26,$86 ; $F7DA LDX A,X
+    DB $E6,$66,$00 ; $F7DC LDU standard staging page
+    DB $D7 ; $F7DF CLRB:256 bytes
+    DB $AE,$FD,$84 ; $F7E0 CMPX shared tuning source
+    DB $A4,$06 ; $F7E3 BNE standard/private source
+    DB $EC,$67,$20 ; $F7E5 LDU tuning code above native handshakes
+    DB $EE,$D0 ; $F7E8 LDB208: stop before native67F0 flags
+    DB $B1 ; $F7EA RTS
+    DB $04,$FE,$54 ; $F7EB CMPX private tuning source
+    DB $AE,$02 ; $F7EE BNE full page
+    DB $E4,$9A ; $F7F0 LDB154: private work-RAM code
+    DB $BB ; $F7F2 RTS
+    DB $F8,$00,$F9,$00,$FC,$00,$FD,$00,$FD,$84,$FE,$54 ; $F7F3 Raw source addresses, never encrypted
     DEFS $F800-$,$FF
     ASSERT $ == $F800

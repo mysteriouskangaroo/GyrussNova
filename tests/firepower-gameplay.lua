@@ -21,6 +21,8 @@ local nmi_in_play,nmi_dense=false,false
 local stage_list={}
 local aim_lanes={0,0,0}
 local invalid_aim=0
+local configurable_shots=mem:read_u8(0x2c7c)==0xcd
+local extra_spread_seen=false
 local taps={}
 local events=assert(io.open("events.txt","w"))
 local function tap(kind,a,b,name,fn)
@@ -31,6 +33,15 @@ if nova then
   local pc=cpu.state["PC"].value
   if not started or(pc~=0x2cb5 and pc~=0x2cb6)then return end
   local target=(cpu.state["AF"].value>>8)&255
+  if configurable_shots then
+   local base=mem:read_u8(mem:read_u8(0x943c)&15==15 and 0x900d or 0x9001)
+   local bound=mem:read_u8(0x92ae)*mem:read_u8(0x9e36)//256
+   local delta=(target-base+128)%256-128
+   if math.abs(delta)>bound then invalid_aim=invalid_aim+1 end
+   if bound>0 then extra_spread_seen=true end
+   aim_lanes[delta<0 and 1 or delta>0 and 3 or 2]=aim_lanes[delta<0 and 1 or delta>0 and 3 or 2]+1
+   return
+  end
   local delta=(target-mem:read_u8(0x9001)+128)%256-128
   if delta==-21 then aim_lanes[1]=aim_lanes[1]+1
   elseif delta==0 then aim_lanes[2]=aim_lanes[2]+1
@@ -65,7 +76,8 @@ tap("install_write_tap",0x9330,bullet_last,"bullet-launch",function(a,d,m)
  local stage=mem:read_u8(0x960a)
  local base=65536-mem:read_u16(0x4474+stage*2)
  local speed=65536-(mem:read_u8(a+7)*256+mem:read_u8(a+8))
- if speed<base or speed>math.floor(base*(nova and 1.33 or 1))then
+ local limit=configurable_shots and math.floor(base*(256+mem:read_u8(0x9e35))/256)or math.floor(base*(nova and 1.33 or 1))
+ if speed<base or speed>limit then
   bad_speed=bad_speed+1
   if bad_speed<5 then events:write(string.format("invalid speed PC=%04X stage=%d base=%d speed=%d\n",pc,stage,base,speed));events:flush()end
  end
@@ -117,7 +129,7 @@ emu.register_frame_done(function()
  -- The checksum and stage-advance callbacks are separate state-machine paths;
  -- do not stop at the clear before the next observed checksum return.
  if frames>=15000 and((clears>=4 and returns>=3)or frames==24000)then
-  local spread_ok=not nova or(invalid_aim==0 and aim_lanes[1]>0 and aim_lanes[2]>0 and aim_lanes[3]>0)
+  local spread_ok=not nova or(invalid_aim==0 and aim_lanes[2]>0 and(configurable_shots and not extra_spread_seen or aim_lanes[1]>0 and aim_lanes[3]>0))
   local passed=started and clears>=4 and challenge and returns>=3 and resets==0 and bad_speed==0 and max_active<=bullet_slots and shots>0 and deaths>0 and nmi_count>1000 and nmi_max<1/60.606 and nmi_overruns==0 and spread_ok
   local f=assert(io.open("result.json","w"))
   f:write(string.format('{"passed":%s,"difficulty":%d,"frames":%d,"wave_clears":%d,"stages":[%s],"challenge_seen":%s,"round_check_returns":%d,"unexpected_resets":%d,"player_deaths":%d,"shots":%d,"max_active_bullets":%d,"invalid_speeds":%d,"nmi_count":%d,"max_nmi_us":%.3f,"nested_nmi_entries":%d,"lives_dip":255}\n',tostring(passed),difficulty,frames,clears,table.concat(stage_list,","),tostring(challenge),returns,resets,deaths,shots,max_active,bad_speed,nmi_count,nmi_max*1000000,nmi_overruns))

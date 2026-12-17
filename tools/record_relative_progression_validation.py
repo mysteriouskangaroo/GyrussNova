@@ -6,13 +6,14 @@ import subprocess
 import sys
 from pathlib import Path
 from project import ROOT,current_build,config,sha,write
-from progression import CONFIG,parse_table
+from progression import CONFIG
+from tuning_workbook import read_workbook
 
 
 def main():
     out,v=current_build('gyruss-nova',True)
     settings=json.loads(CONFIG.read_text())
-    assert parse_table((ROOT/'docs/PROGRESSION_TUNING.md').read_text())==settings
+    assert read_workbook()==settings
     names=('mame-smoke','progression-test','capacity-fixtures','entry-warning-origins',
            'entry-bin-proof','warning-cleanup')
     reports={}

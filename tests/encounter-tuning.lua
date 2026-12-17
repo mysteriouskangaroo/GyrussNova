@@ -1,0 +1,150 @@
+-- Declared mapped-RAM/register fixtures execute packaged code, not a model ROM.
+local m=manager.machine;local cpu=m.devices[':maincpu'];local mem=cpu.spaces.program
+local sub=m.devices[':sub'].spaces.program
+local cfg=dofile(assert(os.getenv('GYRUSS_ENCOUNTER_CONFIG')))
+local a=cfg.addresses;local frames,checks=0,0;local phase='boot';local errors={};local override=nil
+local target=nil;local taps={}
+taps[#taps+1]=mem:install_read_tap(0x9f1a,0x9f9d,'encounter-test-table-data',function(p,d)
+ if override then return override[p-0x9f1a+1]end
+end)
+taps[#taps+1]=mem:install_read_tap(0x2cb5,0x2cb5,'encounter-actual-shot-target',function()
+ local pc=cpu.state.PC.value;if pc==0x2cb5 or pc==0x2cb6 then target=(cpu.state.AF.value>>8)&255 end
+end)
+local function check(ok,s)checks=checks+1;if not ok then error(phase..': '..s)end end
+local function clear()
+ for p=0x9000,0x995f do if p<0x9680 or p>=0x971a then mem:write_u8(p,0)end end
+ for p=0x9e00,0x9eaf do mem:write_u8(p,0)end
+ for p=0x9500,0x953f do mem:write_u8(p,255)end
+ mem:write_u8(0x9000,255);mem:write_u8(0x9669,1);mem:write_u8(0x942b,3);mem:write_u8(0x942c,7)
+end
+local function invoke(pc)
+ mem:write_u8(0xc180,0);mem:write_u8(0x9fa0,0xc3);mem:write_u16(0x9fa1,0x9fa0);mem:write_u16(0x9ff0,0x9fa0)
+ cpu.state.SP.value=0x9ff0;cpu.state.PC.value=pc;coroutine.yield()
+ check(cpu.state.PC.value==0x9fa0 and cpu.state.SP.value==0x9ff2,string.format('return PC%04X SP%04X from%04X',cpu.state.PC.value,cpu.state.SP.value,pc))
+end
+local function bootstrap()
+ for i=0,207 do check(mem:read_u8(0xa720+i)==sub:read_u8(0xfd84+i),'shared source bootstrap '..i)end
+ for i=0,153 do check(mem:read_u8(0x9680+i)==sub:read_u8(0xfe54+i),'private source bootstrap '..i)end
+ for i=0,255 do check(mem:read_u8(0xa600+i)==sub:read_u8(0xfc00+i),'resident page restored '..i)end
+end
+local co=coroutine.create(function()
+ bootstrap();mem:write_u8(0xc180,0);sub:write_u8(0x2000,0)
+ phase='all-board-table-selection';override=cfg.variant
+ for board=0,255 do for pending=0,1 do
+  clear();mem:write_u8(0x9609,board);mem:write_u8(0x9601,pending)
+  invoke(a.CAP_LOAD_PROFILE)
+  local row=board//24*10;local profile=cfg.rows[board//24+1]
+  for i=0,6 do check(mem:read_u8(a.TUNE_SPEED_COEF+i)==override[row+4+i],'all seven controls selected')end
+  local cap=profile.total
+  if pending~=0 and board%4<3 then cap=math.min(cap,profile.entry[board%4+1])end
+  local extra=math.min(math.max(cap-1,0),3)
+  check(mem:read_u8(a.CAP_NATIVE_MAX)==cap-extra+(profile.spacing==125 and 64 or 0),'effective native cap/spacing')
+  check(mem:read_u8(a.CAP_EXTRA_MAX)==extra and mem:read_u8(a.CAP_SHOT_MAX)==profile.shots,'private/shot caps')
+  check(mem:read_u8(a.TUNE_HALF)==16,'stage starts native beam width')
+ end end
+ override=nil
+ phase='actual-speed-fields';local fast=0;local slow=1000
+ for _,percent in ipairs({100,101,110,125,133,150})do for _,velocity in ipairs({409,435,460,486,512})do
+ for sample=0,255,8 do
+  clear();mem:write_u8(a.TUNE_SPEED_COEF,(percent-100)*256//100)
+  cpu.state.IX.value=0x9330;cpu.state.DE.value=(65536-velocity)&65535;cpu.state.BC.value=(sample*17&255)<<8
+  cpu.state.R.value=sample
+  invoke(a.TUNE_SHOT_SPEED)
+  local signed=mem:read_u8(0x9337)*256+mem:read_u8(0x9338);local speed=65536-signed
+  check(speed>=velocity and speed<=velocity*percent//100,'configured speed bound')
+  if percent==100 then check(speed==velocity,'100 percent native velocity')end
+  if percent==133 then fast=math.max(fast,speed/velocity*100);slow=math.min(slow,speed/velocity*100)end
+ end end end
+ check(fast>=130 and slow<110,'randomized speeds actually cover slow and fast ends')
+ phase='stock-and-randomized-aim'
+ for _,coef in ipairs({0,1,64,128,255})do for _,cone in ipairs({1,16,32})do for base=0,255,51 do
+ for sample=0,255,32 do
+  clear();mem:write_u8(a.TUNE_SPREAD_COEF,coef)
+  cpu.state.AF.value=base<<8;cpu.state.BC.value=cone<<8;cpu.state.DE.value=(2*cone+1)<<8;cpu.state.R.value=sample
+  invoke(a.TUNE_AIM)
+  local aim=(cpu.state.AF.value>>8)&255;local delta=(aim-base+128)%256-128
+  check(math.abs(delta)<=cone*coef//256,'aim within configured extra cone, including wrap')
+  check(cpu.state.DE.value>>8==2*cone+1,'native firing cone register retained')
+  if coef==0 then check(aim==base,'100 percent leaves stock target unchanged')end
+ end end end end
+ phase='full-shot-stock-current-and-lead-targets'
+ for _,direction in ipairs({0,15})do for _,base in ipairs({0,64,128,255})do
+  clear();mem:write_u8(a.TUNE_SPEED_COEF,0);mem:write_u8(a.TUNE_SPREAD_COEF,0)
+  mem:write_u8(0x939e,1);mem:write_u8(0x92ae,32);mem:write_u8(0x908e,8);mem:write_u8(a.CAP_SHOT_MAX,10)
+  mem:write_u8(0x9001,base);mem:write_u8(0x900d,(base+16)%256);mem:write_u8(0x943c,direction)
+  mem:write_u8(0x9010,255);mem:write_u8(0x9810,128)
+  local expected=direction==15 and(base+16)%256 or base
+  mem:write_u8(0x9813,expected);cpu.state.IX.value=0x9010;cpu.state.IY.value=0x9810;target=nil
+  invoke(0x2bb3);check(target==expected,'real allocator/trajectory consumes native target')
+  check(mem:read_u8(0x9330)==255,'real shot allocated')
+ end end
+ phase='randomized-native-timer-reloads'
+ for _,kind in ipairs({'AST','BEAM'})do for _,range in ipairs({{0,0},{1,1},{1,255},{20,40},{255,255}})do for sample=0,255,16 do
+  clear();mem:write_u8(a['TUNE_'..kind..'_MIN'],range[1]);mem:write_u8(a['TUNE_'..kind..'_MAX'],range[2])
+  local p=kind=='AST'and 0x906e or 0x92ce;mem:write_u8(p,77);cpu.state.R.value=sample
+  invoke(a['TUNE_'..kind..'_ROLL']);local n=mem:read_u8(p)
+  check(range[1]==0 and n==77 or range[1]>0 and n>=range[1]and n<=range[2],'timer within inclusive range / stock unchanged')
+ end end end
+ phase='real-asteroid-launch-and-countdown'
+ clear();mem:write_u8(a.TUNE_AST_MIN,12);mem:write_u8(a.TUNE_AST_MAX,24)
+ mem:write_u8(0x914e,1);mem:write_u8(0x9605,20);mem:write_u8(0x902e,1)
+ invoke(0x4516)
+ check(mem:read_u8(0x915e)==255 and mem:read_u8(0x90a0)==255,'native asteroid allocates its original record')
+ check(mem:read_u8(0x906e)>=12 and mem:read_u8(0x906e)<=24,'asteroid schedules at actual appearance')
+ mem:write_u8(0x906e,2);invoke(0x1686);invoke(0x1686);check(mem:read_u8(0x906e)==0,'asteroid native one-frame timer clock')
+ invoke(a.TUNE_AST_END);check(mem:read_u8(0x906e)==0,'retirement does not restart configured start-to-start interval')
+ phase='real-beam-placement-sweep-and-collision'
+ for _,extra in ipairs({0,4,9,19})do for center=0,255,17 do
+  clear();mem:write_u8(a.TUNE_BEAM_MIN,15);mem:write_u8(a.TUNE_BEAM_MAX,30);mem:write_u8(a.TUNE_WIDTH_EXTRA,extra)
+  mem:write_u8(0x9605,20);mem:write_u8(0x92de,1);mem:write_u8(0x9610,3)
+  for i,spec in ipairs({{0x9100,0x9874},{0x9170,0x9890},{0x91c0,0x98a4}})do
+   mem:write_u16(0x9611+(i-1)*4,spec[1]);mem:write_u16(0x9613+(i-1)*4,spec[2])
+  end
+  mem:write_u8(0x900a,center);mem:write_u8(0x900b,center)
+  invoke(0x4816);local half=mem:read_u8(a.TUNE_HALF)
+  check(mem:read_u8(0x92be)==255,'native three-piece beam activated')
+  check(half>=16 and half<=16+extra,'sampled endpoint separation range')
+  check(mem:read_u8(0x9877)==(center+half)%256 and mem:read_u8(0x9893)==(center-half)%256,'actual endpoints share selected width')
+  check(mem:read_u8(0x92ce)>=15 and mem:read_u8(0x92ce)<=30,'beam schedules at actual appearance')
+  for phase_index=0,7 do
+   mem:write_u8(0x9400,phase_index);cpu.state.IY.value=0x98a4
+   invoke(a.TUNE_BEAM_SWEEP)
+   local expected=(center+(phase_index*half)//4-half)%256
+   check(mem:read_u8(0x98a7)==expected,'sweep spans actual endpoints')
+  end
+  -- Existing endpoint collision follows the moved endpoint, not its old angle.
+  mem:write_u8(0x9000,255);mem:write_u8(0x9001,(center+half)%256);mem:write_u8(0x9874,0x29)
+  mem:write_u8(0x9101,255);cpu.state.IX.value=0x9100;cpu.state.IY.value=0x9874
+  invoke(0x4954);check(mem:read_u8(0x9000)==0xf0,'ship collision follows widened endpoint')
+  mem:write_u8(0x9400,0);mem:write_u8(0x9101,255);mem:write_u8(0x92fe,2)
+  mem:write_u8(0x98a4,255)
+  mem:write_u8(0x9300,255);mem:write_u8(0x9900,mem:read_u8(0x9874));mem:write_u8(0x9903,mem:read_u8(0x9877))
+  invoke(0x49c2)
+  check(mem:read_u8(0x9300)==0xf0 and mem:read_u8(0x9101)==0x20,'player shot hits widened endpoint')
+  check(mem:read_u8(0x98a4)==0 and mem:read_u8(0x92fe)==2,'endpoint hit clears sweep before native death countdown')
+  for tick=1,32 do invoke(0x4954)end
+  check(mem:read_u8(0x92fe)==1,'endpoint retires once after native death countdown')
+  for _,offset in ipairs({0,32})do
+   mem:write_u8(0x9000,255);mem:write_u8(0x9001,(mem:read_u8(0x98a7)+offset)%256)
+   cpu.state.IY.value=0x98a4;cpu.state.AF.value=0x2800
+   invoke(0x4917)
+   check(mem:read_u8(0x9000)==(offset==0 and 0xf0 or 255),'sweep collision follows its displayed angle, with a genuine miss')
+  end
+ end end
+ phase='configured-beam-half-rate-clock'
+ clear();mem:write_u8(0x92ce,2);mem:write_u8(0x9400,0);invoke(0x1686);check(mem:read_u8(0x92ce)==2,'beam clock even phase')
+ mem:write_u8(0x9400,1);invoke(0x1686);invoke(0x1686);check(mem:read_u8(0x92ce)==0,'beam clock odd phase')
+ phase='warm-reset-bootstrap'
+ override=nil;sub:write_u8(0x2000,1);cpu.state.PC.value=0x04ea
+ for i=1,180 do coroutine.yield()end
+ bootstrap();phase='done'
+end)
+emu.register_frame_done(function()
+ assert(taps);frames=frames+1;if frames<300 then return end
+ local ok,err=coroutine.resume(co);if not ok then errors[#errors+1]=tostring(err)end
+ if not ok or coroutine.status(co)=='dead'or frames>14000 then
+  local f=assert(io.open('result.json','w'));f:write(string.format('{"passed":%s,"phase":%q,"frames":%d,"checks":%d,"errors":[',tostring(ok and phase=='done'),phase,frames,checks))
+  for i,e in ipairs(errors)do if i>1 then f:write(',')end;f:write(string.format('%q',e))end
+  f:write(']}');f:close();m:exit()
+ end
+end)

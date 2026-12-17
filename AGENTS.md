@@ -7,14 +7,15 @@ single90A0 asteroid, eight enemy bullets and three player single/paired volleys.
 The current source contains an UNDEPLOYED13-mover/10-bullet experiment with
 three private9E00..9E2F actors, bullet views9E50..9E77 and mover views9E80..9E97.
 See docs/THIRTEEN_TEN_TRIAL.md for its measured timing and package bindings.
-The pre-density-API package peaked at17.050130ms. Current density-API defaults
+The pre-density-API package peaked at17.050130ms. Earlier density-API defaults
 peak at18.024740ms against16.5000165ms;30,000 live frames record50 over-budget
 returns, no nested NMI/resets and no clipped gameplay pieces. The natural run
 also records32 native decorative-star queue tails. See docs/DENSITY_TUNING_RESULTS.json.
 The previous15/12 version reached19.206706ms against16.5000165ms; historical
 11/13 admission-only trials retained the full15/12 scans and are different builds.
-Adaptive combat stars and a corrected renderer cursor now remove all observed
-sprite clipping in the two current live scenarios; timing still fails. Do not deploy/export it, raise
+Adaptive combat stars and a corrected renderer cursor removed observed
+sprite clipping in those earlier two scenarios; later ramps/controls have new
+timing and clipping failures recorded below. Do not deploy/export it, raise
 CPU clocks, skip collisions or accept flicker/slowdown to make a test pass.
 project.py blocks deployment and physical releases for this experiment.
 Build it with -SkipDeployment; a smoke/fixture pass is not a timing pass.
@@ -28,11 +29,11 @@ the equivalent ordered-LDI restore loop fixes that scene in the ten/eight
 baseline. That optimization alone does not validate expanded capacity.
 Historical fifteen-actor candidate9B30..7F now overlaps score storage.
 
-The trial now bootstraps768 Z80 helper bytes from DATA in the same physical
-Konami ROM to9A00..9AFF,9B68..9BFF and9EB0..9F17 and sharedA600..A6FF through the two board CPUs, without
+The trial now bootstraps1130 Z80 helper bytes from DATA in the same physical
+Konami ROM to9A00..9AFF,9B68..9BFF,9EB0..9F17,9680..9719 and sharedA600..A6FF/A720..A7EF through the two board CPUs, without
 emulator injection. Preserve warnings9B00..2F, scores9B30..67, vectors9C00..9DFF,
 both stacks and player-turn/death cleanup. Konami opcode operands and payload
-data remain raw; preserve physical16-bit sumFEE8 with FD84..FFEF compensation
+data remain raw; preserve physical16-bit sumFEE8 with FEEE..FFEF compensation
 and unchanged native diagnostic loops/vectors. The added paired converter
 needs full high-page queue indices. Run test_capacity.py and the original-clock
 live/raster profile; treat remaining RAM/mode audits and lifecycle regressions
@@ -54,7 +55,7 @@ Convert all10 bullet views at0180..01A7, skip8 bytes, then all3 added movers
 at01B0..01C7 before optional stars. CAP_COPY copies40+24 bytes in two segments;
 the retired two-bullet/two-mover holes stay reserved but are never processed.
 Cleanup intentionally clears the old full15/12 storage as well. Density controls
-repack the first512 bytes of the now768-byte bootstrap: CAP_COPY9ABB, CAP_COHORT9AD1,
+repack the first512 bytes of the bootstrap: CAP_COPY9ABB, CAP_COHORT9AD1,
 CAP_LOAD_PROFILE9ADB, CAP_NATIVE_SCAN9BD0 and data9F1A..9F9D. Use labels or
 capacity.addresses(), not historical hardcoded fixture PCs.
 Only native auxiliary code26 with bank bit20 clear may yield at regional caps;
@@ -79,17 +80,17 @@ Run the capacity death-seed/clear/resume fixture and both renderer banks.
 Live death_cleanup_audit must report zero stale bullets at1B85 and zero added
 pictures at08AD resume, with multiple real-input deaths. See DEATH_CLEANUP.md.
 
-Density API: progression.json format3 supports center_attack_max integer0..13,
+Density API: progression.json format4 supports center_attack_max integer0..13,
 center_attack_entry_max with integer0..13 values for3_warps/2_warps/1_warp,
 and enemy_bullet_max integer0..10 per loop. Entry caps are concurrent admission
 limits, not cumulative launch counts: replacements are allowed after retirement.
 Defaults are13 overall,0/0/2 during entry,10 bullets. The compiler emits132 raw
-DATA bytes at physicalFD00..FD83; board CPUs request pages1,2,4,3, copying the
-132-byte table to immutable9F1A..9F9D before leaving runtime code atA600.
+DATA bytes at physicalFD00..FD83; board CPUs request pages1,2,4,5,6,3, copying the
+132-byte table to immutable9F1A..9F9D and encounter code toA720/9680 before leaving runtime code atA600.
 CAP_BOOT_EXTRA9BE6 calls the original main page-wait helper23A0. The Konami
 loader finishes only after the last request3; preserve cold and warm IRQ context.
-Diagnostic compensation is now620 bytes atFD84..FFEF; preserve sumFEE8 and
-unchanged vectors. Do not restore the old752-byte compensation over DATA.
+Diagnostic compensation is now258 bytes atFEEE..FFEF; preserve sumFEE8 and
+unchanged vectors. FD84..FEED is executable Z80 payload DATA; never compensate over it.
 The table ends42 bytes below the lowest previously observed stack9FC8; watch
 both stack depth and writes into the table after boot in all live tests.
 CAP_LOAD_PROFILE9ADB selects loop and phase from9609, using the corresponding
@@ -107,7 +108,7 @@ nonzero caps, combined native/private admission and replacements, survival,
 orb independence, saturated bullets, both renderer banks, death/turn cleanup,
 and the exact cold/warm data/bootstrap contents. Use fixture stubs9FA0;
 9F40 is now table DATA and must never be used as fixture code or scratch.
-The format3 progression table is now applied exactly, with100% baselines for
+The progression table is applied exactly, with100% baselines for
 Entry/Enemy/Fire/Bonus/Spacing. Supported Entry/Enemy presets100/125/150 scale
 native quarter values before sign expansion; Bonus100/125/150/175 shares the
 same four-phase predicate between live and forecast movement. Fire100/110/120/130
@@ -400,7 +401,8 @@ events. Keep observing after a clear until the required native checksum return
 occurs; the historical v1 difficulty5 scenario reaches its fourth clear at frame17012 and
 its third checksum return at17168. Stopping on the clear alone is insufficient.
 
-The current coordinated spread is documented in docs/COORDINATED_SPREAD.md.
+The historical coordinated spread is documented in docs/COORDINATED_SPREAD.md.
+The format4 encounter controls below supersede its fixed lanes and aim contract.
 Use current player9001 plus the actor-phase lanes -21/0/+21/0; do not restore
 the original900D movement lead while claiming ship-centred spread. Check the
 actual selected target at2CB5, not just the firing-cone width. Test all three
@@ -409,15 +411,16 @@ and the retained opportunity/speed/capacity assertions. The compact population
 cap depends on all19 parameter rows having slot counts<=8; keep the build
 guard. The discarded compensation read5FAF remains confined to low ROM; its generated operand is recorded in each current listing.
 
-The current wide-spread/speed contract is in docs/WIDE_SPREAD_SPEED.md:
+The historical wide-spread/speed contract is in docs/WIDE_SPREAD_SPEED.md:
 approximately30 degrees either side, inward travel speeds100..133percent.
 Velocity must affect the actual2190 fixed-point update toward the player
 collision orbit28 from5921, not merely firing cadence or angular stepping.
 Run tools/test_bullet_travel.py as well as the launch/gameplay regressions:
 require actual displacement and ticks-to-orbit agreement, sampled speeds
 above130percent and faster arrivals. Keep the source-build-only inputs.
-The speed sampler mixes refresh with enemy angle, with threshold
-169-floor(native low/3); maintain the proven35-iteration/12-sample bounds.
+That historical sampler used threshold169-floor(native low/3). The current
+format4 sampler uses bounded multiplication; do not restore those retry bounds
+or fixed speed limits as the current contract.
 Run tools/test_live_bullet_speed.py to require the fast end in actual
 real-input gameplay as well as fixtures. Retain observer taps in callbacks
 throughout a run; a local variable used only at setup can be garbage-collected
@@ -779,17 +782,25 @@ keep its prior-source negative control. Cleanup fixtures include live native
 overwrites in both blink phases, as well as cancellation and later recolors.
 Observe the scene AFTER READY disappears, not just during READY.
 
-The shot-speed limit loop2C7F predecrements C from170 before SUB3/JR NC.
+The historical shot-speed limit loop2C7F predecrements C from170 before SUB3/JR NC.
 It still returns169-floor(E/3), preserving all18 native velocities and the
 100..133percent speed limits. The bounded loop saves seven T-states per
 successful subtraction (minus seven on the terminal iteration); two NOPs
 retain2C86/2CB5 and later code addresses. Keep shot arithmetic, enemy-fire,
-actual travel and dense full-fire NMI checks when modifying it.
+actual travel and dense full-fire NMI checks when modifying it. Format4 replaces
+this loop and retires2C86; the target observer2CB5 remains unchanged.
 
 ## Loop progression tuning
 
-Use `src/gyruss-nova/asm/progression.json` and
-`docs/PROGRESSION_TUNING.md` for per-loop movement and enemy-fire settings.
+Edit `GyrussNova-Tuning.xlsx` for per-loop settings. Its one Tuning table
+contains all nineteen columns; preserve header comments, validation and the
+Field guide/How to use sheets. Normal builds validate/import the workbook
+through tools/tuning_workbook.py before generating progression assembly.
+`src/gyruss-nova/asm/progression.json` is generated; do not edit it or Markdown
+tables as a competing configuration source. See `docs/PROGRESSION_TUNING.md`.
+Workbook bytes participate in source_digest so the launcher rejects stale
+packages after saved edits. Builds never regenerate/overwrite user workbooks.
+Install pinned requirements.txt on a new workstation; CI installs it too.
 The build generates `progression/table.asm`; never patch ROM binaries or
 hand-edit that generated table. Native/default profiles preserve existing
 behavior. Presets are absolute native vector magnitudes, not percentages
@@ -1046,10 +1057,11 @@ allows only actor=0, code26 and colors4..7 after verifying the canonical produce
 and its disjoint parked-enemy art; the recorder also verifies the one-pixel
 sprite. Any live actor or actual enemy art during travel must still fail. Physical survival fixtures also cover every candidate group,
 ignored idle timers, busy-slot suppression and orb-busy fallback allocation.
-For the background-only equality test, the full-NMI case normalizes R=27 ONCE
-at the first2C86 speed sample; changed controller instruction history otherwise
-changes a legal sampled velocity. Keep exact RAM/write comparisons and native
-bounded retries, and use untouched-R live tours for actual timing evidence.
+Historical background-only equality fixtures normalized R=27 at the former
+2C86 sampler. Format4 retires that tap: adapt any such fixture to the new
+sampler before treating it as current evidence. Changed controller instruction
+history changes a legal sampled velocity. Keep exact RAM/write comparisons and
+use untouched-R live tours for actual timing evidence.
 
 
 ## Deathless survival last-enemy award
@@ -1116,3 +1128,75 @@ build/relative-progression-validation/ed0be3b8a34f contains source, chips, archi
 and raw reports; before-vector-cache retains negative evidence. Geometry test
 runners now read active pairs from JSON; future table edits must not silently
 reuse the four-pair proof recorded here.
+
+## Format4 encounter controls
+
+Use docs/PROGRESSION_TUNING.md and progression.json for the seven per-loop
+fields covering shot speed/spread, asteroid min/max seconds, beam min/max
+seconds and beam width. Defaults are133% speed,100% aiming/width and null/null
+native hazard intervals. Shot speed supports100..150%, spread/width100..200%.
+100% aiming restores native current/lead selection and firing cone; larger
+values add a bounded random signed fraction of that native cone, replacing
+the historical fixed Nova aim lanes. Speed changes the actual fixed-point
+radial velocity, not the firing opportunities. Preserve2CB5 and native lead
+selection.2C7C now calls TUNE_SHOT_SPEED;2C82 is the eight-step TUNE_MUL.
+Z80 R has only seven changing bits: double it before combining actor state,
+and keep the fixed-work random mapping free of unbounded retry loops.
+
+Interval pairs must be null/null or two ordered positive numbers. Quantize
+asteroid waits to frames (maximum4.2075s) and beam waits to two frames
+(maximum8.415s). Choose the first wait at stage setup and subsequent waits
+at actual appearances; configured end paths must not reload them at retirement.
+These are combat-clock start-to-start intervals. Native gates, active hazards
+and pool ownership may delay appearances. Preserve native READY/travel/death
+timer behavior and chance-stage exclusions. Never force allocation to meet a
+configured deadline.
+
+Beam width means endpoint chord distance at the native radius, not percentage
+of angle. Convert the maximum using asin(sin(pi/8)*percent/100), rounded down
+to angular half-units16..35. Sample one half-width per appearance and use it
+for both endpoints and every native sweep phase. Keep the same three records,
+endpoint shot/body collision, sweep hit/miss behavior and death animation.
+Hooks are4852 (three bytes),4864/488F (five each),4900..4910 (seventeen) and
+4A9E (six). Preserve native4855 continuation and4911 LD A,(933E); overwriting
+the latter silently breaks sweep radii. Actual launch sound remains native.
+
+Format4 packs eleven ten-byte rows into the132-byte immutable table, followed
+by fourteen prefix-map bytes and eight padding bytes. Row bytes0..2 pack
+overall cap/bullet cap,3/2-warps caps,1-warp cap/spacing bit6; bytes3..9 hold
+speed coefficient, spread coefficient, asteroid min/max, beam min/max and
+width-extra units. Prefix-map upper bits are private-slot counts, not spacing:
+mask them before storing9EAD. Existing caps and thirteen/ten pools remain.
+
+tools/encounter_tuning.py assembles encounter/runtime.asm to generate link
+addresses; chip assembly includes the source itself. PhysicalFD84..FE53 maps
+208 raw Z80 bytes to sharedA720..A7EF, andFE54..FEED maps154 to9680..9719.
+Treat both as code after boot; audited pre-allocation live scenarios found no
+postboot writes. Main and Konami boot pages1,2,4,5,6,3 load these without extra
+chips/memory/clocks. Preserve the finalA600 reload and warm IRQ context.
+Mutable cache9E30..9E3B occupies the retired fourth private actor; never add
+it to mover scans. Cleanup invalidates that cache. No tests may clear the
+new9680..9719 code while seeding game RAM. Fixture stubs remain9FA0.
+
+Run tools/test_encounter_tuning.py for all256 profiles, warm/cold contents,
+actual shot velocities/targets, timers, endpoint positions, all sweep phases,
+real collision hit/miss paths and endpoint retirement. The live
+tools/test_encounter_gameplay.py explicitly substitutes only table DATA to
+exercise150% speed/200% spread/width and short hazard intervals; do not call
+that fixture the shipped defaults. Require no resets, invalid shots/aims or
+postboot code/table writes. Retain original-clock deadline checks, both CPU
+ownership observers, default live/raster runs, death and idle/initials tests.
+Record results in docs/ENCOUNTER_TUNING_RESULTS.json. Functional passes do not
+override the existing timing failure or deployment block.
+
+Format4 source1a7965c1d5b2 has15,642 encounter,103,121 capacity and138,142
+progression checks passing, plus collision/score/death/idle/initials regressions.
+The default15k-frame board7 run peaks18.764ms with18 overruns and12 gameplay
+sprite tails; the explicit short-timer/wide-beam DATA fixture peaks19.133ms
+with39 overruns. Neither has nested entries, resets, invalid shots/aims or
+postboot code/table writes. Do not describe this build as timing-safe or
+clipping-free. The final2cbbe90ee3e1 archive separately passed smoke and
+encounter/progression/score-award fixtures; earlier full functional runs used
+54b3751f0c17 with identical source and all twelve identical chip images.
+Both complete archives and raw reports are preserved under
+build/encounter-tuning-validation/1a7965c1d5b2.

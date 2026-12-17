@@ -9,11 +9,24 @@ local render_address=nil;local render_result=nil;local render_taps={}
 -- exercise values that differ between loops even though shipped defaults match.
 local density_variant=nil;local density_override=nil
 local density_tap=mem:install_read_tap(cap.CAP_DENSITY_TABLE,cap.CAP_DENSITY_TABLE+131,'density-fixture-table',function(a,d)
- if density_override then return density_override[(a-cap.CAP_DENSITY_TABLE)%3+1]end
+ if density_override then
+  local offset=(a-cap.CAP_DENSITY_TABLE)%10
+  if a>=cap.CAP_DENSITY_TABLE+110 then return end
+  if offset==0 then return (density_override[1]+density_override[2])|(density_override[3]<<4)end
+  if offset==1 then local n=density_override[1]+density_override[2];return n|(n<<4)end
+  if offset==2 then return density_override[1]+density_override[2]end
+  return
+ end
  if density_variant==nil then return end
- local row=math.floor((a-cap.CAP_DENSITY_TABLE)/3)
- local total=(row+density_variant)%14;local extra=math.min(math.max(total-1,0),3)
- return ({total-extra,extra,(row+density_variant)%11})[(a-cap.CAP_DENSITY_TABLE)%3+1]
+ local offset=a-cap.CAP_DENSITY_TABLE
+ if offset>=110 then return end
+ local loop=math.floor(offset/10);local field=offset%10
+ local function total(phase)return ((loop*4+phase)+density_variant)%14 end
+ if field==0 then return total(3)|(((loop*4+3+density_variant)%11)<<4)end
+ if field==1 then return total(0)|(total(1)<<4)end
+ if field==2 then return total(2)end
+ return
+
 end)
 for _,spec in ipairs({{0xf135,0x6400},{0xf202,0x6500}})do
  render_taps[#render_taps+1]=sub:install_read_tap(spec[1],spec[1],'capacity-render-complete-'..spec[1],function()
@@ -46,7 +59,7 @@ local function render(v)
  return render_result
 end
 local function clear()
- for a=0x9000,0x995f do mem:write_u8(a,0)end
+ for a=0x9000,0x995f do if a<0x9680 or a>=0x971a then mem:write_u8(a,0)end end
  for a=0x9e00,0x9eaf do mem:write_u8(a,0)end
  for a=0x9500,0x953f do mem:write_u8(a,255)end
  mem:write_u8(cap.CAP_NATIVE_MAX,0x8a);mem:write_u8(cap.CAP_EXTRA_MAX,3);mem:write_u8(cap.CAP_SHOT_MAX,10)
@@ -61,7 +74,10 @@ end
 local co=coroutine.create(function()
  phase='self-contained-cold-bootstrap';bootstrap()
  for i=0,131 do check(mem:read_u8(cap.CAP_DENSITY_TABLE+i)==sub:read_u8(0xfd00+i),'cold boot copies immutable density DATA')end
- for i=0,2 do check(mem:read_u8(cap.CAP_NATIVE_MAX+i)==mem:read_u8(cap.CAP_DENSITY_TABLE+9+i),'cold boot initializes settled density cache')end
+ local boot_total=mem:read_u8(cap.CAP_DENSITY_TABLE)&15
+ local boot_code=mem:read_u8(cap.CAP_DENSITY_TABLE+110+boot_total)
+ check(mem:read_u8(cap.CAP_NATIVE_MAX)==(boot_code&15)|(mem:read_u8(cap.CAP_DENSITY_TABLE+2)&64),'cold native cache')
+ check(mem:read_u8(cap.CAP_EXTRA_MAX)==boot_code>>4 and mem:read_u8(cap.CAP_SHOT_MAX)==mem:read_u8(cap.CAP_DENSITY_TABLE)>>4,'cold private/shot cache')
  mem:write_u8(0xc180,0);sub:write_u8(0x2000,0)
  phase='thirteen-record-population'
  clear()
@@ -162,11 +178,12 @@ local co=coroutine.create(function()
   density_variant=variant
   mem:write_u8(0x9609,stage);mem:write_u8(0x9601,pending);mem:write_u8(cap.CAP_STAR_QUOTA,0xa5)
   invoke(cap.CAP_LOAD_PROFILE)
-  local row=math.floor(stage/24)*4+(pending==1 and stage%4 or 3);local total=(row+variant)%14
+  local overall=math.floor(stage/24)*4+3
+  local row=math.floor(stage/24)*4+(pending==1 and stage%4 or 3);local total=math.min((row+variant)%14,(overall+variant)%14)
   local extra=math.min(math.max(total-1,0),3)
   check(mem:read_u8(cap.CAP_NATIVE_MAX)==total-extra,'numeric wave/settled policy selected')
   check(mem:read_u8(cap.CAP_EXTRA_MAX)==extra,'private cap selected')
-  check(mem:read_u8(cap.CAP_SHOT_MAX)==(row+variant)%11,'shot ceiling selected')
+  check(mem:read_u8(cap.CAP_SHOT_MAX)==(overall+variant)%11,'shot ceiling selected')
   check(mem:read_u8(cap.CAP_STAR_QUOTA)==0xa5,'density cache preserves star quota')
  end end end
  density_variant=nil
@@ -470,7 +487,10 @@ local co=coroutine.create(function()
  for i=1,180 do coroutine.yield()end
  bootstrap();check(mem:read_u8(0x942b)~=0,'warm restart passed startup')
  for i=0,131 do check(mem:read_u8(cap.CAP_DENSITY_TABLE+i)==sub:read_u8(0xfd00+i),'warm boot reloads immutable density DATA')end
- for i=0,2 do check(mem:read_u8(cap.CAP_NATIVE_MAX+i)==mem:read_u8(cap.CAP_DENSITY_TABLE+9+i),'warm boot reloads settled density cache')end
+ local warm_total=mem:read_u8(cap.CAP_DENSITY_TABLE)&15
+ local warm_code=mem:read_u8(cap.CAP_DENSITY_TABLE+110+warm_total)
+ check(mem:read_u8(cap.CAP_NATIVE_MAX)==(warm_code&15)|(mem:read_u8(cap.CAP_DENSITY_TABLE+2)&64),'warm native cache')
+ check(mem:read_u8(cap.CAP_EXTRA_MAX)==warm_code>>4 and mem:read_u8(cap.CAP_SHOT_MAX)==mem:read_u8(cap.CAP_DENSITY_TABLE)>>4,'warm private/shot cache')
  phase='done'
 end)
 emu.register_frame_done(function()

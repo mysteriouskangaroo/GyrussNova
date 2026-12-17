@@ -71,9 +71,10 @@ CAP_SELECT_NATIVE:
     LD HL,$9010
     JP $32B6
     ASSERT $ == CAP_PROFILE_COPY
-    LD DE,CAP_NATIVE_MAX
-    LD BC,3
-    LDIR
+    LD B,A
+    LD A,($9E34)
+    ADD A,B
+    LD (IY+3),A
     RET
     DEFS CAP_BODY-$,0
     LD A,($91AE)
@@ -120,7 +121,6 @@ CAP_SELECT_NATIVE:
     RET
     ASSERT $ == CAP_LOAD_PROFILE
     LD A,($9609)
-    LD C,A ; Total-board phase survives loop division and player alternation.
     LD B,$FF
 CAP_DENSITY_DIVIDE:
     INC B
@@ -129,21 +129,18 @@ CAP_DENSITY_DIVIDE:
     LD A,B
     ADD A,A
     ADD A,A
-    LD B,A ; Four policies per loop: three entry phases, then settled.
-    LD A,($9601)
-    AND A
-    LD A,C
-    JR NZ,CAP_ENTRY_POLICY
-    OR 3 ; No entry groups remain: use the overall center cap.
-CAP_ENTRY_POLICY:
-    AND 3
-    OR B
-    LD B,A
-    ADD A,A
     ADD A,B
+    ADD A,A ; Ten packed bytes per loop, including encounter controls.
     LD HL,CAP_DENSITY_TABLE
     RST $08
-    JP CAP_PROFILE_COPY
+    JP TUNE_POLICY
+    DEFS $9AF3-$,0
+    LD B,A
+    LD A,($9E34)
+    NEG
+    ADD A,B
+    LD (IY+3),A
+    RET
     DEFS $9B00-$,0
     ENT
     ASSERT $ == $F900
@@ -241,9 +238,9 @@ CAP_NATIVE_SCAN_READY:
     LD DE,CAP_DENSITY_TABLE
     LD BC,132
     LDIR ; Data only, in existing main RAM; no code crosses the stack guard.
-    LD A,3
-    CALL $23A0 ; CAP_LOAD_PAGE in the main-CPU source. ; Final request retains shared runtime code atA600.
-    RET
+    LD A,5
+    CALL $23A0 ; New shared helper is copied directly to A720..A7EF.
+    JP TUNE_BOOT ; Load private source page6, then restore resident page3.
     DEFS $9C00-$,0
     ENT
     ASSERT $ == $F998

@@ -35,6 +35,16 @@ if expanded then
  taps[#taps+1]=m.devices[':sub'].spaces.program:install_write_tap(0x6600,0x66ff,'progression-shared-sub-ownership',function()
   if boot_complete then code_writes=code_writes+1 end
  end)
+ for _,range in ipairs({{0x9680,0x9719},{0xa720,0xa7ef}})do
+  taps[#taps+1]=mem:install_write_tap(range[1],range[2],'encounter-main-code-'..range[1],function()
+   local pc=cpu.state.PC.value
+   if boot_complete and not(pc>=0xa720 and pc<0xa734)then code_writes=code_writes+1 end
+  end)
+ end
+ taps[#taps+1]=m.devices[':sub'].spaces.program:install_write_tap(0x6720,0x67ef,'encounter-shared-sub-code',function()
+  local pc=m.devices[':sub'].state.PC.value
+  if boot_complete and not(pc>=0xf747 and pc<0xf790)then code_writes=code_writes+1 end
+ end)
 end
 local function tap(a,name,fn)
  taps[#taps+1]=mem:install_read_tap(a,a,name,function()

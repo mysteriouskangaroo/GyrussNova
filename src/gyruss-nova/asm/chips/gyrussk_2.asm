@@ -2,6 +2,7 @@
 ; Partial instruction reconstruction with reviewed labels; unknown storage remains DB.
 ; Source-built analysis only. See GAME_RULE_TRACES.md and tools/analysis-labels.tsv.
     INCLUDE "../capacity/addresses.asm"
+    INCLUDE "../encounter/addresses.asm"
     ORG $2000
     DB $C6,$94,$32,$2C,$94,$C3,$0B,$08 ; $2000
 
@@ -404,30 +405,24 @@ NOVA_PHASE_MASK_READY:
     RET NZ
     LD A,($92AE)
     LD B,A
-    RRA ; Carry is zero from90BE AND A; equivalent first unsigned shift.
-    SRL A
-    ADD A,B
-    LD B,A
+    NOP
+    NOP
+    NOP
+    NOP
+    NOP ;100% uses the stock firing half-cone.
     ADD A,A
     INC A
     LD D,A
 NOVA_TARGET_CURRENT:
-    ; Share three aim lanes around the current player position, not movement lead.
-    ; Actor phase&3 assigns left/centre/right/centre. One angle unit=360/256deg;
-    ; signed offsets -21/0/+21/0 are about29.53deg either side, with half centred.
-    LD A,(IX+$0F)
-    RRCA
-    JR C,NOVA_CENTRE_SHOT
-    RRCA
-    LD A,21
-    JR C,NOVA_ADD_PLAYER_ANGLE
-    NEG
-    JR NOVA_ADD_PLAYER_ANGLE
-NOVA_CENTRE_SHOT:
-    XOR A
-NOVA_ADD_PLAYER_ANGLE:
-    LD HL,$9001
-    ADD A,(HL)
+    LD A,($943C)
+    AND 15
+    CP 15
+    LD A,($900D)
+    JR Z,NOVA_NATIVE_TARGET
+    LD A,($9001)
+NOVA_NATIVE_TARGET:
+    CALL TUNE_AIM ;100% preserves native current/lead aiming; extras randomize.
+    DEFS $2BF5-$,0
     LD C,A
 NOVA_TARGET_READY:
     SUB (IY+3)
@@ -503,32 +498,29 @@ NOVA_INIT_SHOT:
     LD E,A
     INC HL
     LD D,(HL)
-    ; Native velocity is FE00..FE67. Threshold169-floor(low/3) bounds
-    ; doubled-refresh jitter within33% of the native inward speed.
-    ; Mix the enemy angle (B) to avoid refresh-only speed correlations.
-    ; At most35 limit-loop iterations,12 samples. No new state or table.
-    LD A,E
-    LD C,170 ; Predecrement includes the final failed subtraction.
-NOVA_SPEED_LIMIT:
-    DEC C
-    SUB 3
-    JR NC,NOVA_SPEED_LIMIT ; Same169-floor(E/3), seven T-states less per success.
-    NOP
-    NOP ; Keep2C86 sampler/2CB5 target observer and all later addresses fixed.
-NOVA_SPEED_LIMIT_READY:
-NOVA_SPEED_SAMPLE:
-    LD A,R
-    XOR B
-    ADD A,A
-    CP C
-    JR NC,NOVA_SPEED_SAMPLE
-    LD C,A
-    LD A,E
-    SUB C
-    LD (IX+8),A
-    LD A,D
-    SBC A,0
-    LD (IX+7),A
+    CALL TUNE_SHOT_SPEED
+    JP $2C99
+    ASSERT $ == $2C82
+NOVA_TUNING_MULTIPLY:
+    PUSH BC
+    PUSH DE
+    LD H,A
+    LD L,0
+    LD D,L ; L=0; one byte keeps the launch wrapper in the old sampler span.
+    LD B,8
+NOVA_TUNING_MULTIPLY_BIT:
+    ADD HL,HL
+    JR NC,NOVA_TUNING_MULTIPLY_NEXT
+    ADD HL,DE
+NOVA_TUNING_MULTIPLY_NEXT:
+    DJNZ NOVA_TUNING_MULTIPLY_BIT
+    POP DE
+    POP BC
+    RET
+    ASSERT $ == $2C93
+    CALL TUNE_AST_ROLL
+    JP $5CFE
+    ASSERT $ == $2C99
     LD A,(IY+0)
     LD H,$28
     SUB H

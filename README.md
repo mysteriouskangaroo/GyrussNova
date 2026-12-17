@@ -12,16 +12,15 @@ measurements remain in [historical trials](docs/CAPACITY_TRIAL.md).
 center enemies, orbs, asteroids, endpoint/wave hazards, both shot pools and
 their shared state, graphics and timing limits.
 
-**Wave speed, difficulty and firepower table:**
-[Progression tuning](docs/PROGRESSION_TUNING.md) lists each loop's formation
-speed, enemy movement, firepower, bonus speed, launch spacing, center-attacker
-maximum, center attacks during entry, and enemy-bullet maximum, followed by
-the native wave-speed/difficulty mappings and formation-direction rules.
-The editable settings are in
-[progression.json](src/gyruss-nova/asm/progression.json).
-All table columns are now applied, using100% baselines. The explicit Markdown
-import command and supported presets are documented there; local playtesting
-remains separate from the blocked hardware release.
+**Edit wave speeds, difficulty and hazards in the spreadsheet:**
+[GyrussNova-Tuning.xlsx](GyrussNova-Tuning.xlsx) combines every setting in one
+table. The Field guide tab and header notes explain each column. Save your
+edits, then run `.\build.ps1 -SkipDeployment` and `.\tools\Start-Mame.ps1`.
+The build validates the workbook and generates JSON/assembly automatically;
+there is no separate Markdown or JSON editing step. On a fresh workstation,
+run `python -m pip install -r requirements.txt` once.
+See [progression tuning](docs/PROGRESSION_TUNING.md) for implementation notes
+and supported behavior. The hardware release remains blocked.
 
 A gameplay and graphics variant of **Konami's 1983 Gyruss**, using MAME's
 `gyruss` parent set and the development approach from `C:/code/MsPacIsBack`.

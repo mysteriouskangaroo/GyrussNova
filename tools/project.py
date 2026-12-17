@@ -99,6 +99,11 @@ def source_digest(asm):
     for path in sorted(asm.rglob("*")):
         if path.is_file() and path.suffix in (".asm", ".json"):
             digest.update(path.relative_to(asm).as_posix().encode()+b"\0"+path.read_bytes()+b"\0")
+    if asm.parent.name == 'gyruss-nova':
+        workbook=ROOT/'GyrussNova-Tuning.xlsx'
+        if not workbook.is_file():
+            raise ValueError('Tuning workbook missing: '+str(workbook))
+        digest.update(b'GyrussNova-Tuning.xlsx\0'+workbook.read_bytes()+b'\0')
     return digest.hexdigest()
 
 
@@ -108,7 +113,7 @@ def tool_digest():
              ROOT/"tools/analysis-labels.tsv", ROOT/"tools/Project.ps1"]
     paths += sorted((ROOT/"tools/ghidra_scripts").glob("*.java"))
     paths += sorted((ROOT/"tools").glob("analysis-labels-*.tsv"))
-    paths += [ROOT/"tools/capacity.py"]
+    paths += [ROOT/"tools/capacity.py",ROOT/"tools/encounter_tuning.py",ROOT/"tools/tuning_workbook.py",ROOT/"requirements.txt"]
     paths += [ROOT/"tools/Initialize-Ghidra.ps1", ROOT/"tools/entry_formations.py", ROOT/"tools/entry_geometry.py", ROOT/"tools/analyze_formation_paths.py", ROOT/"tools/generate_warning_art.py", ROOT/"tools/progression.py", ROOT/"tools/survival.py", ROOT/"tools/title_logo.py", ROOT/"tools/progressive_bonus.py", ROOT/"tools/score_width.py"]
     for path in paths:
         if path.is_file():
@@ -207,18 +212,21 @@ def check_source_layout(path, origin):
         match = re.fullmatch(r"ORG\s+\$([0-9a-f]+)", code, re.I)
         if match:
             origins.append(int(match[1], 16))
-        elif re.fullmatch(r'INCLUDE "\.\./(?:warnings|progression|scoring|capacity)/[a-z-]+\.asm"', code):
+        elif re.fullmatch(r'INCLUDE "\.\./(?:warnings|progression|scoring|capacity|encounter)/[a-z-]+\.asm"', code):
             include=(path.parent/code.split('"')[1]).resolve()
-            if include.parent not in [(path.parent.parent/d).resolve() for d in ('warnings','progression','scoring','capacity')]:
+            if include.parent not in [(path.parent.parent/d).resolve() for d in ('warnings','progression','scoring','capacity','encounter')]:
                 raise ValueError('Warning source include escaped its assembly directory')
             check_source_layout(include, None)
         elif path.name=='payload.asm' and path.parent.name=='capacity' and code in ('DISP $9A00','DISP $9B68','DISP $9EB0','ENT'):
             pass # Explicit512-byte on-board bootstrap allocation, validated separately.
         elif path.name=='runtime.asm' and path.parent.name=='progression' and code in ('DISP $A600','ENT'):
             pass # Existing shared bootstrap staging, retained resident after page3.
+        elif path.name=='runtime.asm' and path.parent.name=='encounter' and code in ('DISP $A720','DISP $9680','ENT'):
+            pass # Reviewed physical DATA FD84..FEED; shared208/private154 bytes.
         elif re.search(r"\b(ORG|DISP|ENT|PHASE|DEPHASE|DEVICE|INCBIN|OUTPUT|SAVEBIN|INCLUDE|INCLUA|LUA|ENDLUA|SHELL|MACRO|ENDM|REPT|DUP|IF|IFDEF|IFNDEF|ELSE|ENDIF|END)\b", code, re.I):
             raise ValueError(f"Unreviewed layout or external-input directive in {path.name}: {code}")
-    if origins != ([] if origin is None else [origin]):
+    expected_origins=([0xfd84]if path.name=='runtime.asm'and path.parent.name=='encounter'else []if origin is None else [origin])
+    if origins != expected_origins:
         raise ValueError(f"Unreviewed ORG layout in {path.name}: {origins}")
 
 
@@ -243,7 +251,7 @@ def check_enemy_fire(main, feature, capacity=False):
         pointer = int.from_bytes(main[a:a+2], "little")
         if not 0 <= pointer <= len(main)-15 or main[pointer+6] > 8:
             raise ValueError("Native firing parameter exceeds eight-slot allocator assumption")
-    return ["Enemy fire v1: native 8 slots; no extra ROM/RAM; embedded parameter records retained",
+    return ["Enemy fire: embedded native parameter records retained; ten-slot capacity admission supersedes the original eight-slot limit" if capacity else "Enemy fire v1: native 8 slots; no extra ROM/RAM; embedded parameter records retained",
             "Enemy speed sampler: all 18 native velocities within FE00..FE67; discarded-read compensation confined to ROM0000..00FF"]
 
 
@@ -289,7 +297,7 @@ def structural(chips, manifest):
     if spread is not None:
         if spread != {"target": "current_player_angle", "phase_lane_offsets": [-21, 0, 21, 0], "angle_units_per_turn": 256}:
             raise ValueError("Unreviewed coordinated spread configuration")
-        checks.append("Enemy spread v3: current player anchor; phase lanes -21/0/+21/0 angular units;100..133percent inward speed; no additional allocations")
+        checks.append("Historical spread-v3 metadata retained; format4 encounter controls supersede fixed aim lanes and speed cap" if 'capacity_trial_v1' in manifest['features'] else "Enemy spread v3: current player anchor; phase lanes -21/0/+21/0 angular units;100..133percent inward speed; no additional allocations")
     spinner = manifest.get("features", {}).get("random_spinner_circles_v1")
     if spinner is not None:
         if spinner != {"opening_groups": 2, "four_orbs_from_appearance": 4,

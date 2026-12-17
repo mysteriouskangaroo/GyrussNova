@@ -1,0 +1,23 @@
+{
+  "source_sha256": "0562473f3524ff794fa93980b9ac5e3c4075841d2ee83b270e64f2f5198be53c",
+  "archive_sha256": "7a1be27a1b2cc63fc04434c40f03e8d66c7b1434e547c579faa602a6f426f512",
+  "tools_sha256": "ddd400ac4e6de74ca21ec96d33beb5e21ec5482d2c5a668549610b1fbf5c7492",
+  "workbook_sha256": "72586a1e5f9a33d31db6fe50c385647af107787e789e7574e7774d435953c394",
+  "workbook_columns": 19,
+  "loop_rows": 11,
+  "workbook_sheets": [
+    "Tuning",
+    "Field guide",
+    "How to use"
+  ],
+  "input_validation_and_import_tests": 6,
+  "progression_tests": 11,
+  "source_build_tests": 19,
+  "smoke_passed": true,
+  "compiled_chip_images_identical_to_before": true,
+  "before_source_sha256": "1a7965c1d5b24eb4440272613237f75b537c7c7bf6f9a6aedf709719a1a726b0",
+  "before_archive_sha256": "2cbbe90ee3e1d7825e5db6744a654aec40ba6b6a3225388b9c3e5930c84c4d74",
+  "installed_unchanged": true,
+  "hardware_deployment_allowed": false,
+  "limits": "Configuration editing migration only; does not repair pre-existing timing/clipping. Broader unittest discovery still has a pre-existing tests/tools name collision; isolated copyright test also asserts a stale native0E2F span preceding the existing progression hook. Relevant workbook, progression and source-build tests pass."
+}

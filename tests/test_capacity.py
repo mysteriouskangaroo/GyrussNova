@@ -13,6 +13,21 @@ import project
 
 
 class CapacityTests(unittest.TestCase):
+    def test_encounter_payload_and_hazard_instruction_boundaries_are_guarded(self):
+        from encounter_tuning import validate_image
+        root=Path(__file__).resolve().parents[1]
+        main=(root/'src/gyruss-nova/build/cpu-main.bin').read_bytes()
+        sub=(root/'src/gyruss-nova/build/cpu-sub-physical.bin').read_bytes()
+        symbols=capacity.addresses()
+        validate_image(main,sub,symbols)
+        for address in (0x2bd9,0x2be1,0x2c7c,0x4852,0x4855,0x490f,0x4911,0x4a9e):
+            damaged=bytearray(main);damaged[address]^=1
+            with self.subTest(address=hex(address)),self.assertRaisesRegex(ValueError,'Encounter'):
+                validate_image(damaged,sub,symbols)
+        damaged=bytearray(sub);damaged[0x1d84]^=1
+        with self.assertRaisesRegex(ValueError,'payload'):
+            validate_image(main,damaged,symbols)
+
     def test_adaptive_policy_and_added_output_origin_are_guarded(self):
         root=Path(__file__).resolve().parents[1]
         m=json.loads((root/'src/gyruss-nova/asm/manifest.json').read_text())
@@ -28,7 +43,7 @@ class CapacityTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory,patch.object(capacity,'ASM',Path(directory)):
             capacity.balance_sub(sub)
             values=bytes(int(v,16)for v in re.findall(r'\$([0-9A-F]{2})(?=[,\s])',(Path(directory)/'checksum.asm').read_text()))
-            sub[0x1d84:0x1ff0]=values
+            sub[0x1eee:0x1ff0]=values
         with self.assertRaisesRegex(ValueError,'exactly at shared0180'):
             capacity.validate(main,sub,feature,stars)
 
@@ -65,11 +80,11 @@ class CapacityTests(unittest.TestCase):
                 self.assertTrue(capacity.balance_sub(image))
                 values = bytes(int(v, 16) for v in re.findall(
                     r'\$([0-9A-F]{2})(?=[,\s])', (target / 'checksum.asm').read_text()))
-                self.assertEqual(len(values), 620)
-                balanced = image[:0x1d84] + values + image[0x1ff0:]
+                self.assertEqual(len(values), 258)
+                balanced = image[:0x1eee] + values + image[0x1ff0:]
                 self.assertEqual(len(balanced), 8192)
                 self.assertEqual(sum(balanced) & 65535, 0xfee8)
-                self.assertEqual(balanced[:0x1d84], image[:0x1d84])
+                self.assertEqual(balanced[:0x1eee], image[:0x1eee])
                 self.assertEqual(balanced[0x1ff0:], image[0x1ff0:])
                 self.assertFalse(capacity.balance_sub(balanced))
 
