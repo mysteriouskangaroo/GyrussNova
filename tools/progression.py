@@ -86,7 +86,11 @@ def balance_source(chips):
             raise ValueError('Missing audited checksum compensation source')
         path.write_text(source)
         changed = True
-    return changed or score_changed
+    sub_changed=False
+    if (ROOT/'src/gyruss-nova/asm/capacity/payload.asm').exists():
+        from capacity import balance_sub
+        sub_changed=balance_sub(chips['gyrussk.9'])
+    return changed or score_changed or sub_changed
 
 def profile_for_board(board, document):
     if not 1 <= board <= 256:

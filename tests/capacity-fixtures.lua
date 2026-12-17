@@ -1,0 +1,264 @@
+-- Declared mapped-RAM/CPU-register fixtures execute the exact packaged code.
+-- No ROM writes, clock changes or extra memory; none are shipping dependencies.
+local m=manager.machine;local cpu=m.devices[':maincpu'];local mem=cpu.spaces.program
+local subcpu=m.devices[':sub'];local sub=subcpu.spaces.program
+local checks,frames,render_cases=0,0,0;local phase='boot';local errors={}
+local render_address=nil;local render_result=nil;local render_taps={}
+for _,spec in ipairs({{0xf135,0x6400},{0xf202,0x6500}})do
+ render_taps[#render_taps+1]=sub:install_read_tap(spec[1],spec[1],'capacity-render-complete-'..spec[1],function()
+  local pc=subcpu.state.PC.value
+  if not render_address or(pc~=spec[1]and pc~=spec[1]+1)then return end
+  local result={view={},queues={}}
+  for i=0,7 do result.view[i+1]=sub:read_u8(render_address+i)end
+  for bucket=0,3 do
+   local a=spec[2]+bucket*64;local q={}
+   for j=1,sub:read_u8(a)do q[#q+1]=sub:read_u8(a+j)end
+   result.queues[#result.queues+1]=q
+  end
+  render_result=result;render_address=nil
+  sub:write_u8(0x6701,0) -- Pause the NEXT native IRQ at its ordinary main-ready gate.
+ end)
+end
+local function check(ok,s)checks=checks+1;if not ok then error(phase..': '..s)end end
+local function invoke(a)
+ mem:write_u8(0xc180,0)
+ mem:write_u8(0x9f40,0xc3);mem:write_u16(0x9f41,0x9f40);mem:write_u16(0x9ff0,0x9f40)
+ cpu.state.SP.value=0x9ff0;cpu.state.PC.value=a
+ coroutine.yield()
+ check(cpu.state.PC.value==0x9f40 and cpu.state.SP.value==0x9ff2,string.format('main return %04X SP%04X from%04X',cpu.state.PC.value,cpu.state.SP.value,a))
+end
+local function render(v)
+ render_address=v;render_result=nil
+ sub:write_u8(0x6701,1);sub:write_u8(0x6702,1);sub:write_u8(0x2000,1)
+ for i=1,3 do coroutine.yield();if render_result then break end end
+ check(render_result~=nil,string.format('native IRQ renderer completed PC%04X CC%02X flags%02X/%02X req%02X mode%02X',subcpu.state.PC.value,subcpu.state.CC.value,sub:read_u8(0x6701),sub:read_u8(0x6702),sub:read_u8(0x67f6),sub:read_u8(0x67ff)))
+ return render_result
+end
+local function clear()
+ for a=0x9000,0x995f do mem:write_u8(a,0)end
+ for a=0x9e00,0x9eaf do mem:write_u8(a,0)end
+ for a=0x9500,0x953f do mem:write_u8(a,255)end
+ mem:write_u8(0x9669,1);mem:write_u8(0x9000,255);mem:write_u8(0x942b,3);mem:write_u8(0x942c,7)
+end
+local function bootstrap()
+ for i=0,255 do check(mem:read_u8(0x9a00+i)==sub:read_u8(0xf800+i),'page1 byte '..i)end
+ for i=0,151 do check(mem:read_u8(0x9b68+i)==sub:read_u8(0xf900+i),'page2 byte '..i)end
+ for i=0,103 do check(mem:read_u8(0x9eb0+i)==sub:read_u8(0xf998+i),'page2 star byte '..i)end
+end
+local co=coroutine.create(function()
+ phase='self-contained-cold-bootstrap';bootstrap()
+ mem:write_u8(0xc180,0);sub:write_u8(0x2000,0)
+ phase='thirteen-record-population'
+ clear()
+ for a=0x9010,0x90a0,16 do mem:write_u8(a,254);mem:write_u8(a+10,12)end
+ for a=0x9e00,0x9e20,16 do mem:write_u8(a,254);mem:write_u8(a+10,12)end
+ invoke(0x2339);check(mem:read_u8(0x922e)==13,'all thirteen records counted once')
+ phase='all-extra-slots-shot-and-body-collision'
+ for i=0,2 do for _,paired in ipairs({false,true})do
+  clear();local a=0x9e00+i*16;local v=0x9e80+i*8
+  mem:write_u8(a,255);mem:write_u8(v,80);mem:write_u8(v+3,64)
+  cpu.state.HL.value=0x4050;cpu.state.DE.value=paired and 0x0510 or 0x0409
+  invoke(paired and 0x5b66 or 0x5b53)
+  check(mem:read_u8(a)==0xf0,'extra target hittable '..i)
+ end
+  clear();local a=0x9e00+i*16;local v=0x9e80+i*8
+  mem:write_u8(0x9001,64);mem:write_u8(a,255);mem:write_u8(a+10,3)
+  mem:write_u8(v,0x28);mem:write_u8(v+3,64)
+  invoke(0x5943);check(mem:read_u8(a)==0xf0 and mem:read_u8(0x9000)==0xf0,'extra body collision '..i)
+ end
+ phase='identity-transfer-and-barrier'
+ for i=0,2 do
+  clear();local a=0x9e00+i*16;local v=0x9e80+i*8
+  mem:write_u16(0x946b,0x9100);mem:write_u16(0x946d,0x9874)
+  mem:write_u8(0x9100,255);mem:write_u8(0x9109,5);mem:write_u8(0x9874,0xd8);mem:write_u8(0x9877,64)
+  mem:write_u8(0x9605,20);mem:write_u8(0x921e,1)
+  mem:write_u16(0x9ea8,a);mem:write_u16(0x9eaa,v)
+  invoke(0x9a60)
+  check(mem:read_u8(a)==255 and mem:read_u8(a+9)==5 and mem:read_u8(0x9100)==0,'identity transfer '..i)
+  check(mem:read_u8(v)==0xd8 and mem:read_u8(v+3)==64 and mem:read_u8(0x9874)==0,'view transfer '..i)
+  invoke(0x9b98);check((cpu.state.AF.value&0x40)==0,'death wait includes extra '..i)
+ end
+ phase='retired-slots-are-not-active'
+ for i=3,4 do
+  clear();local a=0x9e00+i*16;local v=0x9e80+i*8
+  mem:write_u8(a,254);mem:write_u8(a+10,12)
+  invoke(0x2339);check(mem:read_u8(0x922e)==0,'retired mover excluded from updates')
+  mem:write_u8(a,255);mem:write_u8(v,80);mem:write_u8(v+3,64)
+  cpu.state.HL.value=0x4050;cpu.state.DE.value=0x0409
+  invoke(0x5b53);check(mem:read_u8(a)==255,'retired mover excluded from hit tests')
+  invoke(0x9b98);check((cpu.state.AF.value&0x40)~=0,'retired mover excluded from barrier')
+ end
+ phase='two-short-output-copies-and-gap-canaries'
+ for _,bank in ipairs({0xa000,0xa200})do
+  clear()
+  for i=0,39 do mem:write_u8(0x9e50+i,17+i)end
+  for i=0,23 do mem:write_u8(0x9e80+i,97+i)end
+  for i=0,87 do mem:write_u8(bank+0x180+i,0xa5)end
+  cpu.state.HL.value=0x9000;cpu.state.DE.value=bank+0x137;cpu.state.BC.value=1
+  invoke(0x9ae0)
+  for i=0,39 do check(mem:read_u8(bank+0x180+i)==17+i,'all ten bullet views copied')end
+  for i=0,23 do check(mem:read_u8(bank+0x1b0+i)==97+i,'all three mover views copied')end
+  for i=0,7 do check(mem:read_u8(bank+0x1a8+i)==0xa5,'retired bullet gap untouched')end
+  for i=0,15 do check(mem:read_u8(bank+0x1c8+i)==0xa5,'retired mover tail untouched')end
+ end
+ phase='cohort-and-hazard-ownership'
+ for i=0,2 do for mode=0,1 do
+  clear();mem:write_u8(0x961f,mode);mem:write_u8(0x91fe,6);cpu.state.HL.value=0x91fe;cpu.state.IX.value=0x9e00+i*16
+  invoke(0x9af6);check(mem:read_u8(0x91fe)==6 and(cpu.state.AF.value&0x40)==0,'extra kill outside cohort')
+ end end
+ for _,id in ipairs({0,35,40,44})do
+  clear();mem:write_u8(0x9019,id);cpu.state.IX.value=0x9010
+  invoke(0x9bb8);check(mem:read_u8(0x9610)==(id<36 and 1 or 0),'saved hazard pointer bounds')
+  if id<36 then check(mem:read_u16(0x9611)==0x90b0+16*id,'saved logical identity')end
+ end
+ phase='ten-bullet-update-and-boundaries'
+ clear();mem:write_u8(0xa7fd,0)
+ mem:write_u8(0x9e4f,0xa5);mem:write_u8(0x9e78,0x5a)
+ for i=0,9 do local a=0x9330+i*16;local v=0x9e50+i*4
+  mem:write_u8(a,255);mem:write_u8(a+7,0xfe);mem:write_u8(a+8,0);mem:write_u8(a+5,255);mem:write_u8(v,0xa0)
+ end
+ invoke(0x2190)
+ for i=0,9 do check(mem:read_u8(0x9e50+i*4)==0x9e,'bullet radial update '..i)end
+ check(mem:read_u8(0x9e4f)==0xa5 and mem:read_u8(0x9e78)==0x5a,'bullet output bounds')
+ for i=10,11 do
+  clear();local a=0x9330+i*16;local v=0x9e50+i*4
+  mem:write_u8(a,255);mem:write_u8(a+7,0xfe);mem:write_u8(a+5,255);mem:write_u8(v,0xa0)
+  invoke(0x2190);check(mem:read_u8(v)==0xa0,'retired bullet not updated')
+  mem:write_u8(0x9001,64);mem:write_u8(v,0x28);mem:write_u8(v+3,64)
+  invoke(0x5921);check(mem:read_u8(0x9000)==255,'retired bullet cannot hit ship')
+ end
+ phase='all-ten-bullets-hit-and-miss-the-ship'
+ for i=0,9 do for _,hit in ipairs({true,false})do
+  clear();mem:write_u8(0x9001,64)
+  local a=0x9330+i*16;local v=0x9e50+i*4
+  mem:write_u8(a,255);mem:write_u8(v,0x28);mem:write_u8(v+3,hit and 64 or 96)
+  invoke(0x5921)
+  check(mem:read_u8(0x9000)==(hit and 0xf0 or 255),'ship collision bullet '..i)
+  check(mem:read_u8(a)==(hit and 0xf0 or 255),'bullet collision state '..i)
+ end end
+ phase='stage-and-population-shot-caps'
+ for stage=0,8 do for population=0,36 do
+  mem:write_u8(0x908e,stage);mem:write_u8(0x9605,population)
+  invoke(0x9bc8)
+  check(cpu.state.AF.value>>8==math.min(10,math.ceil(stage*1.5),3*(37-population)),'scaled cap')
+ end end
+ phase='complete-cleanup-with-score-and-code-preservation'
+ clear();mem:write_u8(0x9b30,0x77)
+ for a=0x9e00,0x9e40,16 do mem:write_u8(a,255)end
+ for a=0x93b0,0x93e0,16 do mem:write_u8(a,255)end
+ for a=0x9e50,0x9ea4,4 do mem:write_u8(a,80)end
+ invoke(0x0e43)
+ for a=0x9e00,0x9e40,16 do check(mem:read_u8(a)==0,'mover cleanup')end
+ for a=0x93b0,0x93e0,16 do check(mem:read_u8(a)==0,'extended bullet cleanup')end
+ for a=0x9e50,0x9ea4,4 do check(mem:read_u8(a)==0,'extended view cleanup')end
+ check(mem:read_u8(0x9b30)==0x77,'score preserved');bootstrap()
+ phase='adaptive-combat-star-density'
+ for parity=0,1 do for movers=0,13 do for shots=0,10 do
+  clear();mem:write_u8(0x9400,parity);mem:write_u8(0x922e,movers)
+  for i=0,shots-1 do mem:write_u8(0x9330+i*16,255)end
+  for i=0,7 do mem:write_u8(0x9938+i*4,160);mem:write_u8(0x9918+i*4,160)end
+  invoke(0x9eb0)
+  local quota=math.max(0,4-math.floor((movers+shots)/4))
+  check(mem:read_u8(0x9eac)==quota,'adaptive quota')
+  for i=0,7 do
+   check((mem:read_u8(0x9938+i*4)~=0)==(i<quota),'active position '..i)
+   check(mem:read_u8(0x9918+i*4)==0,'idle projectile star removed '..i)
+   if i>=quota then
+    local v=(parity==0 and 0xa138 or 0xa338)+i*4
+    check(mem:read_u8(v)==0 and mem:read_u8(v+32)==0,'hidden pair cleared '..i)
+   end
+  end
+ end end end
+ for _,ship in ipairs({0,0xf0,0xb4})do
+  clear();mem:write_u8(0x9000,ship);mem:write_u8(0x9eac,0x77)
+  for i=0,7 do mem:write_u8(0x9938+i*4,160)end
+  invoke(0x9eb0);check(mem:read_u8(0x9eac)==0x77,'death uses native handler')
+  for i=0,7 do check(mem:read_u8(0x9938+i*4)~=0,'death keeps full native stars')end
+ end
+ bootstrap()
+ phase='native-versus-relocated-konami-converter'
+ for slot=0,2 do for _,bank in ipairs({0x6000,0x6200})do for _,radius in ipairs({32,40,64,128,192,240,255})do for angle=0,255,16 do for _,attr in ipairs({8,24})do
+  local control=nil
+  for _,relocated in ipairs({false,true})do
+   for _,a in ipairs({0x6400,0x6440,0x6480,0x64c0})do for j=0,63 do sub:write_u8(a+j,0)end end
+   sub:write_u8(0x4211,0x64);sub:write_u8(0x4212,0);sub:write_u8(0x420c,1)
+   local v=bank+(relocated and 0x1b0+slot*8 or 0x10)
+   for i=0,511 do sub:write_u8(bank+i,0)end
+   sub:write_u8(0x6700,bank==0x6200 and 1 or 0);sub:write_u8(0x67fc,0);sub:write_u8(0x67fd,0);sub:write_u8(0x67ff,1)
+   sub:write_u8(v,radius);sub:write_u8(v+1,0x40);sub:write_u8(v+2,attr);sub:write_u8(v+3,angle)
+   sub:write_u8(v+5,0x41);sub:write_u8(v+6,attr)
+   local result=render(v)
+   if not relocated then control=result else
+    for i=1,8 do check(result.view[i]==control.view[i],string.format('same polar geometry bank%04X radius%d angle%d attr%d byte%d native%02X clone%02X',bank,radius,angle,attr,i,control.view[i],result.view[i]))end
+    for bucket=1,4 do
+     check(#result.queues[bucket]==#control.queues[bucket],'same emitted count')
+     for j,index in ipairs(control.queues[bucket])do check(result.queues[bucket][j]==((index==4 or index==5)and index+0x68+slot*2 or index),'full high-page queue index')end
+    end
+    render_cases=render_cases+1
+   end
+  end
+ end end end end end
+ phase='every-relocated-bullet-versus-native-converter'
+ for slot=0,9 do for _,bank in ipairs({0x6000,0x6200})do for _,radius in ipairs({40,128,240})do for angle=0,255,64 do
+  local control=nil
+  for _,relocated in ipairs({false,true})do
+   for i=0,511 do sub:write_u8(bank+i,0)end
+   sub:write_u8(0x6700,bank==0x6200 and 1 or 0);sub:write_u8(0x67fc,0);sub:write_u8(0x67fd,0);sub:write_u8(0x67ff,1)
+   local v=bank+(relocated and 0x180+slot*4 or 0x118)
+   sub:write_u8(v,radius);sub:write_u8(v+1,0x3e);sub:write_u8(v+2,8);sub:write_u8(v+3,angle)
+   local result=render(v)
+   if not relocated then control=result else
+    for i=1,4 do check(result.view[i]==control.view[i],'same native bullet geometry '..slot)end
+    for bucket=1,4 do
+     check(#result.queues[bucket]==#control.queues[bucket],'same bullet emitted count')
+     for j,index in ipairs(control.queues[bucket])do check(result.queues[bucket][j]==(index==0x46 and 0x60+slot or index),'complete bullet high-page index '..slot)end
+    end
+    render_cases=render_cases+1
+   end
+  end
+ end end end end
+ phase='gameplay-priority-over-optional-stars'
+ for _,bank in ipairs({0x6000,0x6200})do
+  local control=nil
+  for _,stars in ipairs({false,true})do
+   for i=0,511 do sub:write_u8(bank+i,0)end
+   sub:write_u8(0x6700,bank==0x6200 and 1 or 0);sub:write_u8(0x67fc,0);sub:write_u8(0x67fd,0);sub:write_u8(0x67ff,1)
+   local function pair(v)
+    sub:write_u8(v,80);sub:write_u8(v+1,0x40);sub:write_u8(v+2,24);sub:write_u8(v+3,0)
+    sub:write_u8(v+5,0x41);sub:write_u8(v+6,24)
+   end
+   for i=0,9 do pair(bank+0x10+i*8)end
+   for i=0,2 do pair(bank+0x1b0+i*8)end
+   for i=0,9 do local v=bank+0x180+i*4;sub:write_u8(v,80);sub:write_u8(v+1,0x3e);sub:write_u8(v+2,8);sub:write_u8(v+3,0)end
+   if stars then for i=0,7 do local v=bank+0x138+i*4;sub:write_u8(v,80);sub:write_u8(v+1,0x26);sub:write_u8(v+2,4);sub:write_u8(v+3,0);sub:write_u8(v+0x21,0x26);sub:write_u8(v+0x22,4)end end
+   local result=render(bank+0x10);local kept={};local star_count=0
+   for bucket,cap in ipairs({23,41,41,23})do
+    check(#result.queues[bucket]<=cap,'no raw overflow from optional stars')
+    for _,index in ipairs(result.queues[bucket])do
+     if index>=0x4e and index<=0x5d then star_count=star_count+1 else kept[#kept+1]=index end
+    end
+   end
+   if not stars then control=table.concat(kept,',');check(#kept>=36,'dense actual gameplay fixture')else
+    check(table.concat(kept,',')==control,'all gameplay pieces retained with stars')
+    check(star_count<16,'some optional stars yielded')
+   end
+  end
+ end
+ phase='warm-main-reset-without-konami-reset'
+ sub:write_u8(0x2000,1);cpu.state.PC.value=0x04ea
+ for i=1,180 do coroutine.yield()end
+ bootstrap();check(mem:read_u8(0x942b)~=0,'warm restart passed startup')
+ phase='done'
+end)
+emu.register_frame_done(function()
+ assert(render_taps)
+ frames=frames+1
+ if frames<300 then return end
+ local ok,err=coroutine.resume(co)
+ if not ok then errors[#errors+1]=tostring(err)end
+ if not ok or coroutine.status(co)=='dead'or frames>12000 then
+  local f=assert(io.open('result.json','w'));f:write(string.format('{"passed":%s,"phase":%q,"checks":%d,"renderer_cases":%d,"frames":%d,"errors":[',tostring(ok and phase=='done'),phase,checks,render_cases,frames))
+  for i,e in ipairs(errors)do if i>1 then f:write(',')end;f:write(string.format('%q',e))end
+  f:write(']}\n');f:close();m:exit()
+ end
+end)

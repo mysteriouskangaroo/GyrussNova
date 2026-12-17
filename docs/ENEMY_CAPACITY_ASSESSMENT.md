@@ -1,5 +1,16 @@
 # Enemy concurrency and sprite capacity
 
+The current [13-mover/10-bullet experiment](THIRTEEN_TEN_TRIAL.md) reduces actual
+processing work and retains adaptive stars. It remains undeployed. The earlier
+[15/12 experiment](CAPACITY_TRIAL.md) failed original-board timing; its later
+renderer/star fixes removed observed clipping. The assessment below describes
+the original pools.
+
+For the expanded inventory of every active gameplay category, projectile
+ceilings and the endpoint/wave hazard's shared-pointer caveat, see
+[Gameplay object pools](GAMEPLAY_OBJECT_POOLS.md). It also records a newer
+board-18 timing overrun; the timing figures below remain historical results.
+
 Assessment of the current Gyruss Nova source, 2026-12-15. This is a source
 and existing-test assessment; it does not establish a new tested density
 limit or change the game. Canonical instruction references below are from

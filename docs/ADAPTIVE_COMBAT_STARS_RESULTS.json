@@ -1,0 +1,823 @@
+{
+  "status": "adaptive_stars_implemented_timing_still_failed",
+  "verification": {
+    "status": "passed",
+    "tree": "gyruss-nova",
+    "driver": "gyruss",
+    "created_utc": "2026-12-17T02:07:54.368635+00:00",
+    "source_sha256": "d46971af6de8d95c83666a75b4ccd5240838e29430d69a40722900aadf1e7710",
+    "tools_sha256": "96817074d2e199c9174d51ef9d50c3a9881ab5db249caa9b0794ab51e1074bc9",
+    "assembler_sha256": "8ecee2fe6c1e3c34e59a5574d07f65670c000d43ca47072e79f2a6341c5b2a5f",
+    "checks": [
+      "gyrussk.1: 8192 bytes, maincpu 0000-1FFF, physical order",
+      "gyrussk.2: 8192 bytes, maincpu 2000-3FFF, physical order",
+      "gyrussk.3: 8192 bytes, maincpu 4000-5FFF, physical order",
+      "gyrussk.9: 8192 bytes, sub E000-FFFF, physical order",
+      "gyrussk.4: 8192 bytes, tiles 0000-1FFF, physical order",
+      "gyrussk.6: 8192 bytes, sprites 0000-1FFF, physical order",
+      "gyrussk.5: 8192 bytes, sprites 2000-3FFF, physical order",
+      "gyrussk.8: 8192 bytes, sprites 4000-5FFF, physical order",
+      "gyrussk.7: 8192 bytes, sprites 6000-7FFF, physical order",
+      "gyrussk.pr3: 32 bytes, proms 0000-001F, physical order",
+      "gyrussk.pr1: 256 bytes, proms 0020-011F, physical order",
+      "gyrussk.pr2: 256 bytes, proms 0120-021F, physical order",
+      "Eight-character scoring: P1/P2 five-byte9B30/9B35, high940B..0F, five score+initials records9B40..67; existing RAM/chips only",
+      "Eight-character scoring: native award table/extra-life tables unchanged; numeric0..9 then A..Z;359999999 wraps to zero; borrowed constants retained",
+      "Progressive bonus: four reserved native-sized sprite views; every unrelated sprite bit retained",
+      "Formation bonus:1000..5000 by500, independent saved961E; death reset; native935D and BCD awards retained",
+      "Enemy fire v1: native 8 slots; no extra ROM/RAM; embedded parameter records retained",
+      "Enemy speed sampler: all 18 native velocities within FE00..FE67; discarded-read compensation confined to ROM0000..00FF",
+      "Loop progression:11 source-configured profiles; shared live/forecast vector selector; native bullet slots and chance fire veto retained",
+      "Enemy spread v3: current player anchor; phase lanes -21/0/+21/0 angular units;100..133percent inward speed; no additional allocations",
+      "Spinner progression: original3/original3/random3/random4; existing9060..9090 reserved; five ordinary pending attack slots; reset900F/930E on death; borrowed3504=03 retained",
+      "Spread orbs:1500/2000/2500/3000 per-group kill order, both powers; native opening awards; six redundant formation pointer rows retired, all live pointers preserved",
+      "Guaranteed orbs: regular waves, <=17 existing enemies including0, pending request blocks completion; three/four existing actors; no new records",
+      "Chance stage v4:loop-selected100/125percent entry waits and100/150percent movement ticks; restored native planet travel then120-frame announcement; static100x kill-count breakdown; no bonus enemy fire; immediate native-value score awards; full510-frame score tune; ten actors/eight bullets; no new allocations",
+      "Three warps per planet from opening Neptune; phase0 normal,1 left/right,2 top/bottom,3 chance; original stage adapters, same actor pools and physical capacities",
+      "Combined GYRUSS NOVA logo:196 native cells,135 custom bank1 glyphs within143 assignable reserved title codes; empty2F, clear83, renderer/counts/colors unchanged",
+      "Formation direction:2-warps primary sweep CCW;3/1/chance random; queued transform shared by warnings and release",
+      "Random entrances: shared256-angle group transform; bounded native-route outer-origin/inner-gate forecast in foreground; one-ahead warning without launch delays; unchanged emanations and calibrated16-bearing curved arrows;48 mapped RAM bytes; same actors/projectiles/chips",
+      "Native 057F checksum: 40A0-419F sum=1B",
+      "Native 01C6 checksum: 37A8-38A7 sum=9F",
+      "Native 01E1 checksum: 3900-39EF sum=BE",
+      "Native 13AC checksum: 4BC7-4CC6 sum=C8",
+      "Native 1B77 checksum: 0560-065F sum=96",
+      "Native 258E checksum: 0BC0-0CBF sum=31",
+      "Native 2E2C checksum: 1550-164F sum=95",
+      "Native 3513 checksum: 1C58-1D57 sum=AD",
+      "Native 410D checksum: 0071-0170 sum=09",
+      "Native 4C6D checksum: 0D50-0D5C sum=40",
+      "Native1FF3 sum1556-15D5=6C; state=(mode+sum+94)&FF then native080B; routine unchanged",
+      "Native405C XOR2DED-2EEC=D9 plus expected4067=27; loop and JP NZ0192 retained",
+      "Native 0DA8 round-end sum0500-057F =C9; conditional reset retained",
+      "Native 24CD title-block XOR0500-06FF =2D; conditional failure branch retained",
+      "Native attract XOR3778-37F7 + operand057A =00; failure branch retained",
+      "Native state4569: -sum055E-05DD + operand4574 =07; state transition retained",
+      "Native 4C15 startup: XOR0100-01FF =A9; conditional failure branch retained",
+      "Native46D4: XOR34A3-35A2=ED; reset branch retained; player-shot constant3504=03",
+      "Native427A: sum4683-4782 + operand4288 =00; dispatch state preserved",
+      "Native 4FB5 full-program startup: ROM[0000] + sum0000-5FFF =00; failure loop4FCC retained",
+      "Native reset/NMI/startup bytes and 6809 vectors retained",
+      "Native 04EA startup: 8-bit sum of 0F10-100F = B3; SUB B3 / JP NZ,3785 retained",
+      "Other service/secondary-CPU integrity paths still require review before behavior changes",
+      "Native36 parked-enemy updates: identical coordinates, animation phases and writes; cached-frame private30DB; native2411 effect stack return retained",
+      "Survival:Pluto onward phase2;12 seeded targets,4x6 entries,1 concurrent center slot;36 identities in native3760 compact center positions;5000 completion award",
+      "Lossless512-byte movement vectors expanded to9C00..9DFF before NMI enable; same per-tick lookups; original geometry retained",
+      "Capacity trial:15 native movers,12 enemy bullets; same36 ordinary identities; player volleys unchanged",
+      "Konami physical sumFEE8 retained; two on-board CPUs bootstrap512 Z80 code bytes into mapped RAM before main NMI",
+      "Combat stars:4 to0 positions as moving records/live bullets increase; gameplay converted first; optional auxiliary pieces obey native23/41/41/23 caps; native travel star routines retained",
+      "Native312 ordered sprite-copy bytes plus88 at shared0180..01D7; resident48 hardware records and native queues retained"
+    ],
+    "sub_vectors": {
+      "FFF2": "F270",
+      "FFF4": "F270",
+      "FFF6": "F270",
+      "FFF8": "F0B8",
+      "FFFA": "F270",
+      "FFFC": "F270",
+      "FFFE": "F000"
+    },
+    "chips_sha256": {
+      "gyrussk.1": "b299172822e7ac921f5825e0a9690ae415677f4326a866585d4cc2169febc700",
+      "gyrussk.2": "5ca66fec69b2b8a50cb47677630946faae2de415ee9d9af6941d37b9845f2757",
+      "gyrussk.3": "6d30ecb61cb7808b61d909e11d5e0c8d68df0ac48ed952ad689d10a658290d05",
+      "gyrussk.9": "fa660ee42a697509d7d42507d9fc175748dfdc680e48e6a3d6610512faa36909",
+      "gyrussk.4": "e4c3dc2e7778733a64684f9994805eafc3a92f756ee556b9ef6eb4ae185cdd74",
+      "gyrussk.6": "436feb52d02fdd89e5b04e26272b9c6c3c8477237f3109816aededc13a6da765",
+      "gyrussk.5": "b6b7c6e9edb74c3fdffdf0fafb8ea3d9a2ee21e1988608b4f6c1f1c6356e0832",
+      "gyrussk.8": "79fdb3945caf0f2f2ed56d1378e589bddb214e7d287017c390855a44e044c9bd",
+      "gyrussk.7": "9547797f59c521a0b8e49f13294d614e57cc8edfb591a51bc91bbc9a176e7e4f",
+      "gyrussk.pr3": "b8c0985174c022852335b02fd32a07450e74df7b92caaec437235e95ff1f94d3",
+      "gyrussk.pr1": "233438afefbd182856cb5bbddbfe28f8a61f51fdc05e85a58af1668c315157ad",
+      "gyrussk.pr2": "862d1fb6fb8ad57d3d66a1965c7b1152f5c87bbaf784cbada93796bed34eacfc"
+    },
+    "source_only_validation": true,
+    "packaged": true,
+    "emulator_validated": true,
+    "startup_integrity": "Main startup sum0F10-100F=B3 enforced; native routine and vectors preserved. Secondary diagnostic paths require further review.",
+    "physical_capacity": {
+      "main_cpu_bytes": 24576,
+      "konami1_bytes": 8192,
+      "graphics_bytes": 40960,
+      "prom_bytes": 544,
+      "extra_chips": 0,
+      "allocation_status": "Experimental mapped-RAM expansion; known frame-budget failures; not hardware-ready"
+    },
+    "entrance_warning_allocations": {
+      "main_private_ram": {
+        "start": 39680,
+        "end_exclusive": 39728,
+        "bytes": 48
+      },
+      "tile_codes": [
+        257,
+        260,
+        262,
+        265,
+        268,
+        270,
+        272,
+        282,
+        283,
+        286,
+        287,
+        290,
+        291,
+        295,
+        305,
+        306,
+        308,
+        312,
+        323,
+        327,
+        328,
+        329,
+        330,
+        331,
+        335,
+        336,
+        341,
+        342,
+        344,
+        348,
+        360,
+        361,
+        362,
+        365,
+        368,
+        372,
+        373,
+        375,
+        377,
+        378,
+        379,
+        380,
+        382,
+        383,
+        385,
+        390,
+        392,
+        393,
+        394,
+        395,
+        400,
+        405,
+        407,
+        409,
+        410,
+        411
+      ],
+      "tile_bytes": 896,
+      "reserved_title_and_blank_codes": 145,
+      "dead_launch_data_spans": [
+        [
+          21401,
+          21513
+        ],
+        [
+          22286,
+          22398
+        ],
+        [
+          19131,
+          19162
+        ],
+        [
+          4406,
+          4431
+        ],
+        [
+          13126,
+          13154
+        ],
+        [
+          21159,
+          21187
+        ],
+        [
+          21662,
+          21690
+        ],
+        [
+          21842,
+          21870
+        ],
+        [
+          21898,
+          21926
+        ],
+        [
+          22106,
+          22134
+        ],
+        [
+          21072,
+          21103
+        ],
+        [
+          5440,
+          5471
+        ],
+        [
+          21227,
+          21258
+        ],
+        [
+          21258,
+          21289
+        ],
+        [
+          21544,
+          21575
+        ],
+        [
+          21783,
+          21814
+        ],
+        [
+          21752,
+          21783
+        ],
+        [
+          21575,
+          21606
+        ],
+        [
+          21988,
+          22019
+        ],
+        [
+          22019,
+          22050
+        ],
+        [
+          22224,
+          22255
+        ],
+        [
+          22255,
+          22286
+        ]
+      ],
+      "origin_geometry": "Four proved bins/type; outer inward111px orbit crossing; inner outward24px crossing; complete two-cell badge within224x256 visible field; native radius/trig and retained fractions preserved",
+      "forecast_execution": "Bounded main foreground work; mapped scratch actor9B24-9B2E; no extra actors",
+      "chance_frame_phase": "Fixed virtual alternating reference; live native9400 clock unchanged; both actual parities and every retained fraction pair proved at selected bins",
+      "warning_release": "One queued entrance; cue held until native allocation; no added waits or countdown gate; native appearance sound retained",
+      "background_ownership": "Capture all cells before any write; stagger overlapping sources into separate rows so both outgoing arrows remain visible",
+      "secondary_storage_aliases": "All32 selectors retain native geometry/waits;256 phase/cocktail fixtures",
+      "native_output_copy_bytes": 312,
+      "additional_copy_t_states": 529,
+      "additional_actors": 0,
+      "additional_projectiles": 0,
+      "evidence": "docs/RANDOM_FORMATION_ENTRANCES.md; focused static/live allocation tests; physical timing review remains required",
+      "capacity_override": "See capacity_trial: five extra movers, four extra bullets and 88 appended output bytes"
+    },
+    "capacity_trial": {
+      "moving_slots": 15,
+      "enemy_bullet_slots": 12,
+      "extra_actor_start": 40448,
+      "bullet_output_start": 40528,
+      "extra_output_start": 40576,
+      "shared_output_start": 384,
+      "copied_bytes": 400,
+      "code_ram": [
+        [
+          39424,
+          39680
+        ],
+        [
+          39784,
+          39936
+        ],
+        [
+          40624,
+          40728
+        ]
+      ],
+      "deployment_allowed": false,
+      "hardware_timing_status": "failed",
+      "evidence": "docs/CAPACITY_TRIAL.md",
+      "extra_movers": 5,
+      "extra_enemy_bullets": 4,
+      "native_sprite_copy_bytes": 312,
+      "appended_sprite_copy_bytes": 88,
+      "source_bootstrap_bytes": 512,
+      "clocks_and_populated_chips_unchanged": true
+    },
+    "archive": "C:\\code\\GyrussNova\\src\\gyruss-nova\\build\\mame-roms\\gyruss.7z",
+    "archive_sha256": "a8037d0c67811ee6f9624a93413f82a9fadb006481e605cd017c846af2c19135",
+    "package": {
+      "status": "passed",
+      "archive": "C:\\code\\GyrussNova\\src\\gyruss-nova\\build\\mame-roms\\gyruss.7z",
+      "archive_sha256": "a8037d0c67811ee6f9624a93413f82a9fadb006481e605cd017c846af2c19135",
+      "template_sha256": "6fc365407279a0734be6c5784a5228b91b60c262a8b5a488171f533de61bd80c",
+      "original_structure_preserved": true,
+      "files": 22,
+      "directories": 3,
+      "replacements": [
+        "gyrussk.1",
+        "gyrussk.2",
+        "gyrussk.3",
+        "gyrussk.4",
+        "gyrussk.5",
+        "gyrussk.6",
+        "gyrussk.7",
+        "gyrussk.8",
+        "gyrussk.9",
+        "gyrussk.pr1",
+        "gyrussk.pr2",
+        "gyrussk.pr3"
+      ],
+      "unchanged_sound": [
+        "gyrussk.1a",
+        "gyrussk.2a",
+        "gyrussk.3a"
+      ],
+      "members": {
+        "venus/r1": {
+          "size": 8192,
+          "directory": false
+        },
+        "venus/r2": {
+          "size": 8192,
+          "directory": false
+        },
+        "venus/r3": {
+          "size": 8192,
+          "directory": false
+        },
+        "gyrussb/1.bin": {
+          "size": 8192,
+          "directory": false
+        },
+        "gyrussce/gya-1.bin": {
+          "size": 8192,
+          "directory": false
+        },
+        "gyrussce/gya-2.bin": {
+          "size": 8192,
+          "directory": false
+        },
+        "gyrussce/gya-3.bin": {
+          "size": 8192,
+          "directory": false
+        },
+        "gyrussk.1": {
+          "size": 8192,
+          "directory": false
+        },
+        "gyrussk.1a": {
+          "size": 8192,
+          "directory": false
+        },
+        "gyrussk.2": {
+          "size": 8192,
+          "directory": false
+        },
+        "gyrussk.2a": {
+          "size": 8192,
+          "directory": false
+        },
+        "gyrussk.3": {
+          "size": 8192,
+          "directory": false
+        },
+        "gyrussk.3a": {
+          "size": 4096,
+          "directory": false
+        },
+        "gyrussk.4": {
+          "size": 8192,
+          "directory": false
+        },
+        "gyrussk.5": {
+          "size": 8192,
+          "directory": false
+        },
+        "gyrussk.6": {
+          "size": 8192,
+          "directory": false
+        },
+        "gyrussk.7": {
+          "size": 8192,
+          "directory": false
+        },
+        "gyrussk.8": {
+          "size": 8192,
+          "directory": false
+        },
+        "gyrussk.9": {
+          "size": 8192,
+          "directory": false
+        },
+        "gyrussk.pr1": {
+          "size": 256,
+          "directory": false
+        },
+        "gyrussk.pr2": {
+          "size": 256,
+          "directory": false
+        },
+        "gyrussk.pr3": {
+          "size": 32,
+          "directory": false
+        },
+        "venus": {
+          "size": 0,
+          "directory": true
+        },
+        "gyrussce": {
+          "size": 0,
+          "directory": true
+        },
+        "gyrussb": {
+          "size": 0,
+          "directory": true
+        }
+      },
+      "loose_files_required": false
+    }
+  },
+  "fixtures": {
+    "source_sha256": "d46971af6de8d95c83666a75b4ccd5240838e29430d69a40722900aadf1e7710",
+    "archive_sha256": "a8037d0c67811ee6f9624a93413f82a9fadb006481e605cd017c846af2c19135",
+    "script_sha256": "02fca10b8398017b2a9e1914f066c8474c7159aaa9c11a3632bb319fc188a8f1",
+    "observations": {
+      "passed": true,
+      "phase": "done",
+      "checks": 61285,
+      "renderer_cases": 2528,
+      "frames": 6358,
+      "errors": []
+    },
+    "runner_sha256": "5dac51c99efed83bdff19ec20a45ecb58fce83a5e65b042e8ee4a50b5e58e6fe",
+    "limits": "Declared mapped-RAM and CPU-register fixtures execute packaged Z80/Konami code. Does not validate live density or physical hardware timing."
+  },
+  "gameplay": [
+    {
+      "source_sha256": "d46971af6de8d95c83666a75b4ccd5240838e29430d69a40722900aadf1e7710",
+      "archive_sha256": "a8037d0c67811ee6f9624a93413f82a9fadb006481e605cd017c846af2c19135",
+      "current_source_sha256": "d46971af6de8d95c83666a75b4ccd5240838e29430d69a40722900aadf1e7710",
+      "current_tools_sha256": "96817074d2e199c9174d51ef9d50c3a9881ab5db249caa9b0794ab51e1074bc9",
+      "recorded_package": false,
+      "observer_sha256": "8934397e967398f35f219ee025c6843a787039415f0dcf03384825a5ef832b7b",
+      "runner_sha256": "07c35fea2f522cd5ea08c57387e096354062c172e884c31b757e249ed8a025e7",
+      "gameplay_sha256": "d188c85d9c9d4de7856fa8a1a650dec1dcb1f3b9bc52977b13ef2a475203d96e",
+      "controls_sha256": "434e4bd3b377cecb7fd90df0a04b8539228645ab9c3d34d1cc820d68486c5c79",
+      "scenario": {
+        "passed": false,
+        "difficulty": 8,
+        "frames": 15000,
+        "wave_clears": 4,
+        "stages": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "challenge_seen": true,
+        "round_check_returns": 3,
+        "unexpected_resets": 0,
+        "player_deaths": 4,
+        "shots": 339,
+        "max_active_bullets": 11,
+        "invalid_speeds": 0,
+        "nmi_count": 14449,
+        "max_nmi_us": 18532.878,
+        "nested_nmi_entries": 2,
+        "lives_dip": 255,
+        "aim_lane_counts": [
+          64,
+          178,
+          97
+        ],
+        "invalid_aim_targets": 0,
+        "max_play_nmi_us": 18532.878,
+        "max_dense_nmi_us": 18532.878,
+        "dense_nmi_count": 2259
+      },
+      "pools": {
+        "frames": 15000,
+        "developer_stage": null,
+        "maxima": {
+          "enemy_bullets": 11,
+          "extra_movers": 5,
+          "parked": 17,
+          "player_volleys": 3,
+          "player_projectiles": 3,
+          "primary": 15
+        },
+        "hazard_frames": {
+          "endpoint_wave": 1157,
+          "radial": 2785,
+          "pickup": 0
+        },
+        "launches": {
+          "radial": 33,
+          "endpoint_wave": 5
+        },
+        "nmi_overruns": 398,
+        "slowest_nmi": {
+          "us": 18532.877604,
+          "frame": 4067.0,
+          "state": 7.0,
+          "board": 2.0,
+          "pending": 36.0,
+          "radial": 0.0,
+          "endpoint_wave": 0.0,
+          "ship": 255.0
+        },
+        "slowest_sections_us": {
+          "prologue": 2882.486979,
+          "collision": 1533.528646,
+          "asteroid": 21.809896,
+          "timers": 101.888021,
+          "misc2": 155.924479,
+          "actors": 9353.190104,
+          "ship": 643.554687,
+          "allocator": 270.507813,
+          "pickup": 27.994792,
+          "epilogue": 1096.028646,
+          "player_shots": 526.367188,
+          "stage_work": 632.161458,
+          "misc": 31.901042,
+          "wave": 30.598958,
+          "enemy_bullets": 1224.934896
+        },
+        "minimum_stack_address": 40906,
+        "star_code_writes_after_boot": 0,
+        "star_quota_frames_0_through_4": [
+          3041,
+          1585,
+          2957,
+          1348,
+          2089
+        ],
+        "captures": [
+          {
+            "kind": "radial",
+            "frame": 4805,
+            "board": 2,
+            "snapshot": 0,
+            "radial_state": "FF40AECED50010FF0013060095D86E0A",
+            "radial_output": "4F6ED88B006FD889",
+            "wave_pointers": [
+              {
+                "actor": "90D0",
+                "view": "9868",
+                "state": "00400000000000000002000080F01E0D",
+                "output": "0026041E"
+              },
+              {
+                "actor": "9140",
+                "view": "9884",
+                "state": "004000000000000000090000AAF00114",
+                "output": "00260666"
+              },
+              {
+                "actor": "9150",
+                "view": "9888",
+                "state": "0000000000000000000000000000FF15",
+                "output": "00260549"
+              }
+            ]
+          },
+          {
+            "kind": "endpoint_wave",
+            "frame": 8855,
+            "board": 3,
+            "snapshot": 1,
+            "radial_state": "FF4056A2C68010FF0013060095D8780A",
+            "radial_output": "4F6ED8C3006FD889",
+            "wave_pointers": [
+              {
+                "actor": "9100",
+                "view": "9874",
+                "state": "00FF005100000000000500001EC00010",
+                "output": "50082860"
+              },
+              {
+                "actor": "90B0",
+                "view": "9860",
+                "state": "000090C601000000000000001EC0000B",
+                "output": "00660000"
+              },
+              {
+                "actor": "90E0",
+                "view": "986C",
+                "state": "000000000200000000030000C0F0100E",
+                "output": "0014E840"
+              }
+            ]
+          }
+        ]
+      },
+      "limits": "Observed occupancy is not an exhaustive maximum or a hardware safety test. Optional --stage uses the existing development stage selector; the inventory observer itself never writes game memory.",
+      "raster": {
+        "builds": 26977,
+        "tails": 0,
+        "bounding_box_visible_tails": 0,
+        "decorative_star_tails": 0,
+        "nonstar_visible_tails": 0,
+        "native_death_effect_tails": 0,
+        "gameplay_visible_tails": 0,
+        "native_death_seeds": 4,
+        "expanded_mover_visible_tails": 0,
+        "expanded_bullet_visible_tails": 0,
+        "samples": [],
+        "nonstar_samples": []
+      },
+      "raster_script_sha256": "3378965e78d1ee155dda96879381935c2d946b56089b25f4746a9d3b21559ce9"
+    },
+    {
+      "source_sha256": "d46971af6de8d95c83666a75b4ccd5240838e29430d69a40722900aadf1e7710",
+      "archive_sha256": "a8037d0c67811ee6f9624a93413f82a9fadb006481e605cd017c846af2c19135",
+      "current_source_sha256": "d46971af6de8d95c83666a75b4ccd5240838e29430d69a40722900aadf1e7710",
+      "current_tools_sha256": "96817074d2e199c9174d51ef9d50c3a9881ab5db249caa9b0794ab51e1074bc9",
+      "recorded_package": false,
+      "observer_sha256": "8934397e967398f35f219ee025c6843a787039415f0dcf03384825a5ef832b7b",
+      "runner_sha256": "07c35fea2f522cd5ea08c57387e096354062c172e884c31b757e249ed8a025e7",
+      "gameplay_sha256": "d188c85d9c9d4de7856fa8a1a650dec1dcb1f3b9bc52977b13ef2a475203d96e",
+      "controls_sha256": "434e4bd3b377cecb7fd90df0a04b8539228645ab9c3d34d1cc820d68486c5c79",
+      "scenario": {
+        "passed": false,
+        "difficulty": 8,
+        "frames": 15000,
+        "wave_clears": 5,
+        "stages": [
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        "challenge_seen": true,
+        "round_check_returns": 4,
+        "unexpected_resets": 0,
+        "player_deaths": 13,
+        "shots": 527,
+        "max_active_bullets": 12,
+        "invalid_speeds": 0,
+        "nmi_count": 14368,
+        "max_nmi_us": 19206.706,
+        "nested_nmi_entries": 1,
+        "lives_dip": 255,
+        "aim_lane_counts": [
+          74,
+          332,
+          121
+        ],
+        "invalid_aim_targets": 0,
+        "max_play_nmi_us": 19206.706,
+        "max_dense_nmi_us": 19206.706,
+        "dense_nmi_count": 4768
+      },
+      "pools": {
+        "frames": 15000,
+        "developer_stage": 17,
+        "maxima": {
+          "parked": 18,
+          "primary": 15,
+          "enemy_bullets": 12,
+          "player_volleys": 3,
+          "extra_movers": 5,
+          "player_projectiles": 3
+        },
+        "hazard_frames": {
+          "endpoint_wave": 4376,
+          "radial": 3551,
+          "pickup": 0
+        },
+        "launches": {
+          "radial": 52,
+          "endpoint_wave": 19
+        },
+        "nmi_overruns": 480,
+        "slowest_nmi": {
+          "state": 7.0,
+          "pending": 36.0,
+          "board": 21.0,
+          "frame": 13930.0,
+          "ship": 255.0,
+          "radial": 255.0,
+          "us": 19206.705729,
+          "endpoint_wave": 0.0
+        },
+        "slowest_sections_us": {
+          "misc2": 155.924479,
+          "prologue": 2880.859375,
+          "enemy_bullets": 1732.747396,
+          "allocator": 244.466146,
+          "timers": 77.148437,
+          "asteroid": 219.726563,
+          "actors": 9227.539062,
+          "pickup": 27.994792,
+          "wave": 37.760417,
+          "collision": 2383.463542,
+          "misc": 31.901042,
+          "epilogue": 270.182292,
+          "stage_work": 632.161458,
+          "ship": 646.158854,
+          "player_shots": 638.671875
+        },
+        "minimum_stack_address": 40904,
+        "star_code_writes_after_boot": 0,
+        "star_quota_frames_0_through_4": [
+          3171,
+          1009,
+          1708,
+          1231,
+          1006
+        ],
+        "captures": [
+          {
+            "kind": "radial",
+            "frame": 1207,
+            "board": 17,
+            "snapshot": 0,
+            "radial_state": "FF00001800000000000000000000AF0A",
+            "radial_output": "4E6ED8EB006FD889",
+            "wave_pointers": [
+              {
+                "actor": "0000",
+                "view": "0000",
+                "state": "C3EA04FFFFFF044B856F3001247EC94F",
+                "output": "C3EA04FF"
+              },
+              {
+                "actor": "0000",
+                "view": "0000",
+                "state": "C3EA04FFFFFF044B856F3001247EC94F",
+                "output": "C3EA04FF"
+              },
+              {
+                "actor": "0000",
+                "view": "0000",
+                "state": "C3EA04FFFFFF044B856F3001247EC94F",
+                "output": "C3EA04FF"
+              }
+            ]
+          },
+          {
+            "kind": "endpoint_wave",
+            "frame": 1411,
+            "board": 17,
+            "snapshot": 1,
+            "radial_state": "0000001000000000000000000000AF0A",
+            "radial_output": "0070D8D70071D889",
+            "wave_pointers": [
+              {
+                "actor": "90F0",
+                "view": "9870",
+                "state": "00FF005100000000000000001EC04C0F",
+                "output": "5007A8BF"
+              },
+              {
+                "actor": "9100",
+                "view": "9874",
+                "state": "000090CC01000000000000001EC00410",
+                "output": "00670000"
+              },
+              {
+                "actor": "90E0",
+                "view": "986C",
+                "state": "0000000002000000000000000000840E",
+                "output": "0014689F"
+              }
+            ]
+          }
+        ]
+      },
+      "limits": "Observed occupancy is not an exhaustive maximum or a hardware safety test. Optional --stage uses the existing development stage selector; the inventory observer itself never writes game memory.",
+      "raster": {
+        "builds": 25376,
+        "tails": 0,
+        "bounding_box_visible_tails": 0,
+        "decorative_star_tails": 0,
+        "nonstar_visible_tails": 0,
+        "native_death_effect_tails": 0,
+        "gameplay_visible_tails": 0,
+        "native_death_seeds": 14,
+        "expanded_mover_visible_tails": 0,
+        "expanded_bullet_visible_tails": 0,
+        "samples": [],
+        "nonstar_samples": []
+      },
+      "raster_script_sha256": "3378965e78d1ee155dda96879381935c2d946b56089b25f4746a9d3b21559ce9"
+    }
+  ],
+  "unit_tests": {
+    "test_build.py": 18,
+    "test_capacity.py": 5
+  },
+  "changed_gameplay_chips": [
+    "gyrussk.1",
+    "gyrussk.2",
+    "gyrussk.3",
+    "gyrussk.9"
+  ],
+  "graphics_prom_and_sound_unchanged": true,
+  "installed_archive_unchanged": true,
+  "lowest_stack_hex": "9FC8",
+  "limits": "Exact final-package fixtures and two real-input MAME scenarios; native developer stage selector only in late scenario. Zero observed clipping is not an exhaustive maximum-density proof. CPU timing still fails and release/deployment stays blocked. Renderer-origin correction and changed cosmetic RNG history prevent attributing gameplay/timing differences solely to star density."
+}

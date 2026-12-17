@@ -1,5 +1,8 @@
 # Gyruss game rules: difficulty and enemy shooting
 
+For enemy/obstacle categories, shared state pools, projectile ceilings and
+renderer/timing limits, see [Gameplay object pools](docs/GAMEPLAY_OBJECT_POOLS.md).
+
 For the current speed/firepower/bonus settings table and supported tuning
 values, see [Progression tuning](docs/PROGRESSION_TUNING.md). Its per-loop
 table is backed by [progression.json](src/gyruss-nova/asm/progression.json);
@@ -253,6 +256,12 @@ native chance movement clock remain unchanged. Discrete positions keep the
 markers reliable across their rounding differences. Scores, counts and bullet
 limits remain unchanged. See [implementation and tests](docs/RANDOM_FORMATION_ENTRANCES.md).
 # Progression tuning controls
+
+Current capacity source is experimental:13 moving slots/10 enemy bullets,
+with adaptive stars and shortened scans/copies. Deployment remains blocked.
+The installed game retains its earlier pools. See the
+[13/10 trial](docs/THIRTEEN_TEN_TRIAL.md) for measured limits and allocations;
+[Capacity trial](docs/CAPACITY_TRIAL.md) retains the earlier15/12 results.
 
 See [Progression tuning](docs/PROGRESSION_TUNING.md) for the editable per-loop
 table, separate formation/enemy movement presets and enemy firing intensity.

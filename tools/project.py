@@ -107,6 +107,7 @@ def tool_digest():
              ROOT/"tools/analysis-labels.tsv", ROOT/"tools/Project.ps1"]
     paths += sorted((ROOT/"tools/ghidra_scripts").glob("*.java"))
     paths += sorted((ROOT/"tools").glob("analysis-labels-*.tsv"))
+    paths += [ROOT/"tools/capacity.py"]
     paths += [ROOT/"tools/Initialize-Ghidra.ps1", ROOT/"tools/entry_formations.py", ROOT/"tools/entry_geometry.py", ROOT/"tools/analyze_formation_paths.py", ROOT/"tools/generate_warning_art.py", ROOT/"tools/progression.py", ROOT/"tools/survival.py", ROOT/"tools/title_logo.py", ROOT/"tools/progressive_bonus.py", ROOT/"tools/score_width.py"]
     for path in paths:
         if path.is_file():
@@ -205,18 +206,20 @@ def check_source_layout(path, origin):
         match = re.fullmatch(r"ORG\s+\$([0-9a-f]+)", code, re.I)
         if match:
             origins.append(int(match[1], 16))
-        elif re.fullmatch(r'INCLUDE "\.\./(?:warnings|progression|scoring)/[a-z-]+\.asm"', code):
+        elif re.fullmatch(r'INCLUDE "\.\./(?:warnings|progression|scoring|capacity)/[a-z-]+\.asm"', code):
             include=(path.parent/code.split('"')[1]).resolve()
-            if include.parent not in [(path.parent.parent/d).resolve() for d in ('warnings','progression','scoring')]:
+            if include.parent not in [(path.parent.parent/d).resolve() for d in ('warnings','progression','scoring','capacity')]:
                 raise ValueError('Warning source include escaped its assembly directory')
             check_source_layout(include, None)
+        elif path.name=='payload.asm' and path.parent.name=='capacity' and code in ('DISP $9A00','DISP $9B68','DISP $9EB0','ENT'):
+            pass # Explicit512-byte on-board bootstrap allocation, validated separately.
         elif re.search(r"\b(ORG|DISP|ENT|PHASE|DEPHASE|DEVICE|INCBIN|OUTPUT|SAVEBIN|INCLUDE|INCLUA|LUA|ENDLUA|SHELL|MACRO|ENDM|REPT|DUP|IF|IFDEF|IFNDEF|ELSE|ENDIF|END)\b", code, re.I):
             raise ValueError(f"Unreviewed layout or external-input directive in {path.name}: {code}")
     if origins != ([] if origin is None else [origin]):
         raise ValueError(f"Unreviewed ORG layout in {path.name}: {origins}")
 
 
-def check_enemy_fire(main, feature):
+def check_enemy_fire(main, feature, capacity=False):
     """Assumptions supporting the in-place Nova firing implementation."""
     if feature != {"eligible_opportunities_percent": 125, "cone_width_percent": 125,
                    "bullet_speed_percent": [100, 133], "new_rom_or_ram_bytes": 0, "pool_slots": 8}:
@@ -227,7 +230,7 @@ def check_enemy_fire(main, feature):
     records = bytes.fromhex("0e6e1e1a6a380696030300004600000e6e1e1a6a38069603037001460000")
     if main[0x2c37:0x2c55] != records:
         raise ValueError("Embedded firing parameter records moved or changed")
-    if main[0x2195:0x2199] != bytes.fromhex("dd213093") or main[0x21a4:0x21a6] != bytes.fromhex("0608"):
+    if main[0x2195:0x2199] != bytes.fromhex("dd213093") or main[0x21a4:0x21a6] != bytes.fromhex("060a" if capacity else "0608"):
         raise ValueError("Native eight-slot bullet updater changed")
     if main[0x5faf] != 0x3a or main[0x5fb1:0x5fb4] != bytes.fromhex("003e5a"):
         raise ValueError("Checksum compensation must remain a discarded low-ROM read followed by LD A,5A")
@@ -273,7 +276,7 @@ def structural(chips, manifest):
         checks += validate_bonus_art(chips)
         checks.append('Formation bonus:1000..5000 by500, independent saved961E; death reset; native935D and BCD awards retained')
     if "enemy_firepower_v1" in manifest.get("features", {}):
-        checks += check_enemy_fire(main, manifest["features"]["enemy_firepower_v1"])
+        checks += check_enemy_fire(main, manifest["features"]["enemy_firepower_v1"], 'capacity_trial_v1' in manifest['features'])
     if "loop_progression_v1" in manifest.get("features", {}):
         if manifest['features']['loop_progression_v1'] != {'config':'progression.json','boards_per_loop':24,'stage_counter_bits':8,'cache_address':0x9b2d}:
             raise ValueError('Unreviewed loop progression allocation')
@@ -412,7 +415,7 @@ def structural(chips, manifest):
             raise ValueError("Native second shadow range changed")
         if main[0x439:0x453] != bytes.fromhex("3e07"+"eda0"*8+"3d20ededa0c3ab04"):
             raise ValueError("Native57-byte shadow copy changed")
-        suffix = bytes.fromhex(("2c2c1c1ceda0eda0"*7)+"2c2c1c1ceda0c9")
+        suffix = bytes.fromhex(("2c2c1c1ceda0eda0"*7)+("2c2c1c1cc3e09a" if 'capacity_trial_v1' in manifest['features'] else "2c2c1c1ceda0c9"))
         if main[0x4ab:0x4ea] != suffix:
             raise ValueError("Native strided shadow suffix changed")
         from entry_formations import flags
@@ -659,6 +662,9 @@ def structural(chips, manifest):
     if 'survival_wave_v1' in manifest.get('features',{}):
         from survival import validate
         checks+=validate(main,manifest['features']['survival_wave_v1'])
+    if 'capacity_trial_v1' in manifest.get('features',{}):
+        from capacity import validate
+        checks+=validate(main,chips['gyrussk.9'],manifest['features']['capacity_trial_v1'],manifest['features'].get('adaptive_combat_stars_v1'))
     return checks, vectors
 
 
@@ -824,6 +830,7 @@ def assert_no_conflicts(directory):
 
 
 def deploy(archive, output):
+    require_capacity_release(output)
     settings = config()["deployment"]
     target = resolve(settings["rom_directory"]).resolve()
     target.mkdir(parents=True, exist_ok=True)
@@ -870,6 +877,16 @@ def deploy(archive, output):
     return report
 
 
+def require_capacity_release(output):
+    """Reject the known timing-failing trial before touching installed files."""
+    report = json.loads((output / 'verification.json').read_text())
+    trial = report.get('capacity_trial')
+    if trial and not trial.get('deployment_allowed', False):
+        raise ValueError('13-mover/10-bullet capacity trial is experimental and failed '
+                         'the original-hardware frame budget; deployment/release blocked. '
+                         'Use -SkipDeployment for local experiments. See docs/CAPACITY_TRIAL.md.')
+
+
 def build(args):
     asm = ROOT/"src"/args.tree/"asm"
     output = ROOT/"src"/args.tree/"build"
@@ -886,6 +903,9 @@ def build(args):
         if args.tree == 'gyruss-nova':
             from progression import generate
             generate()
+            if 'capacity_trial_v1' in manifest.get('features',{}):
+                from capacity import generate as generate_capacity
+                generate_capacity()
             if 'combined_title_logo_v1' in manifest.get('features',{}):
                 from title_logo import generate as generate_title
                 generate_title()
@@ -946,6 +966,14 @@ def build(args):
                 "native_output_copy_bytes": 312, "additional_copy_t_states": 529,
                 "additional_actors": 0, "additional_projectiles": 0,
                 "evidence": "docs/RANDOM_FORMATION_ENTRANCES.md; focused static/live allocation tests; physical timing review remains required"}
+        if 'capacity_trial_v1' in manifest.get('features', {}):
+            report['physical_capacity']['allocation_status'] = 'Experimental mapped-RAM expansion; known frame-budget failures; not hardware-ready'
+            report['capacity_trial'] = dict(manifest['features']['capacity_trial_v1'],
+                deployment_allowed=False, hardware_timing_status='failed',
+                evidence='docs/CAPACITY_TRIAL.md', extra_movers=3, extra_enemy_bullets=2,
+                native_sprite_copy_bytes=312, appended_sprite_copy_bytes=64,
+                source_bootstrap_bytes=512, clocks_and_populated_chips_unchanged=True)
+            report['entrance_warning_allocations']['capacity_override'] = 'See capacity_trial: three extra movers, two extra bullets and 64 appended output bytes'
         write(output/"structural-verification.json", report)
         write(report_path, report)
         if not args.skip_packaging:
@@ -1007,6 +1035,7 @@ def installed(args):
 
 def release(args):
     output, report = current_build(args.tree, require_package=True)
+    require_capacity_release(output)
     evidence = json.loads((output/"mame-smoke.json").read_text())
     if not evidence["passed"] or evidence["archive_sha256"] != report["archive_sha256"] or evidence["source_sha256"] != report["source_sha256"]:
         raise ValueError("Current exact-package MAME smoke required for release")

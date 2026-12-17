@@ -1,0 +1,510 @@
+{
+  "format": 1,
+  "source": "Canonical source-built F2DC..F385, opcode/operand boundaries from annotated 6809 disassembly",
+  "instructions": [
+    {
+      "address": 62172,
+      "opcodes": "8e",
+      "operands": "e000",
+      "instruction": "LDX #0xe000"
+    },
+    {
+      "address": 62175,
+      "opcodes": "e6",
+      "operands": "c4",
+      "instruction": "LDB ,U"
+    },
+    {
+      "address": 62177,
+      "opcodes": "27",
+      "operands": "7c",
+      "instruction": "BEQ 0xf35f"
+    },
+    {
+      "address": 62179,
+      "opcodes": "4f",
+      "operands": "",
+      "instruction": "CLRA"
+    },
+    {
+      "address": 62180,
+      "opcodes": "a6",
+      "operands": "8b",
+      "instruction": "LDA D,X"
+    },
+    {
+      "address": 62182,
+      "opcodes": "97",
+      "operands": "08",
+      "instruction": "STA <0x8"
+    },
+    {
+      "address": 62184,
+      "opcodes": "8e",
+      "operands": "e400",
+      "instruction": "LDX #0xe400"
+    },
+    {
+      "address": 62187,
+      "opcodes": "e6",
+      "operands": "43",
+      "instruction": "LDB 0x3,U"
+    },
+    {
+      "address": 62189,
+      "opcodes": "4f",
+      "operands": "",
+      "instruction": "CLRA"
+    },
+    {
+      "address": 62190,
+      "opcodes": "58",
+      "operands": "",
+      "instruction": "LSLB"
+    },
+    {
+      "address": 62191,
+      "opcodes": "49",
+      "operands": "",
+      "instruction": "ROLA"
+    },
+    {
+      "address": 62192,
+      "opcodes": "30",
+      "operands": "8b",
+      "instruction": "LEAX D,X"
+    },
+    {
+      "address": 62194,
+      "opcodes": "ec",
+      "operands": "890200",
+      "instruction": "LDD 0x200,X"
+    },
+    {
+      "address": 62198,
+      "opcodes": "2a",
+      "operands": "0a",
+      "instruction": "BPL 0xf302"
+    },
+    {
+      "address": 62200,
+      "opcodes": "96",
+      "operands": "08",
+      "instruction": "LDA <0x8"
+    },
+    {
+      "address": 62202,
+      "opcodes": "3d",
+      "operands": "",
+      "instruction": "MUL"
+    },
+    {
+      "address": 62203,
+      "opcodes": "40",
+      "operands": "",
+      "instruction": "NEGA"
+    },
+    {
+      "address": 62204,
+      "opcodes": "2b",
+      "operands": "0a",
+      "instruction": "BMI 0xf308"
+    },
+    {
+      "address": 62206,
+      "opcodes": "27",
+      "operands": "08",
+      "instruction": "BEQ 0xf308"
+    },
+    {
+      "address": 62208,
+      "opcodes": "20",
+      "operands": "5d",
+      "instruction": "BRA 0xf35f"
+    },
+    {
+      "address": 62210,
+      "opcodes": "96",
+      "operands": "08",
+      "instruction": "LDA <0x8"
+    },
+    {
+      "address": 62212,
+      "opcodes": "3d",
+      "operands": "",
+      "instruction": "MUL"
+    },
+    {
+      "address": 62213,
+      "opcodes": "4d",
+      "operands": "",
+      "instruction": "TSTA"
+    },
+    {
+      "address": 62214,
+      "opcodes": "2b",
+      "operands": "57",
+      "instruction": "BMI 0xf35f"
+    },
+    {
+      "address": 62216,
+      "opcodes": "e6",
+      "operands": "42",
+      "instruction": "LDB 0x2,U"
+    },
+    {
+      "address": 62218,
+      "opcodes": "c4",
+      "operands": "10",
+      "instruction": "ANDB #0x10"
+    },
+    {
+      "address": 62220,
+      "opcodes": "26",
+      "operands": "04",
+      "instruction": "BNE 0xf312"
+    },
+    {
+      "address": 62222,
+      "opcodes": "8b",
+      "operands": "7c",
+      "instruction": "ADDA #0x7c"
+    },
+    {
+      "address": 62224,
+      "opcodes": "20",
+      "operands": "02",
+      "instruction": "BRA 0xf314"
+    },
+    {
+      "address": 62226,
+      "opcodes": "8b",
+      "operands": "78",
+      "instruction": "ADDA #0x78"
+    },
+    {
+      "address": 62228,
+      "opcodes": "a7",
+      "operands": "c4",
+      "instruction": "STA ,U"
+    },
+    {
+      "address": 62230,
+      "opcodes": "8b",
+      "operands": "08",
+      "instruction": "ADDA #0x8"
+    },
+    {
+      "address": 62232,
+      "opcodes": "a7",
+      "operands": "44",
+      "instruction": "STA 0x4,U"
+    },
+    {
+      "address": 62234,
+      "opcodes": "ec",
+      "operands": "84",
+      "instruction": "LDD ,X"
+    },
+    {
+      "address": 62236,
+      "opcodes": "2a",
+      "operands": "0a",
+      "instruction": "BPL 0xf328"
+    },
+    {
+      "address": 62238,
+      "opcodes": "96",
+      "operands": "08",
+      "instruction": "LDA <0x8"
+    },
+    {
+      "address": 62240,
+      "opcodes": "3d",
+      "operands": "",
+      "instruction": "MUL"
+    },
+    {
+      "address": 62241,
+      "opcodes": "40",
+      "operands": "",
+      "instruction": "NEGA"
+    },
+    {
+      "address": 62242,
+      "opcodes": "2b",
+      "operands": "0a",
+      "instruction": "BMI 0xf32e"
+    },
+    {
+      "address": 62244,
+      "opcodes": "27",
+      "operands": "08",
+      "instruction": "BEQ 0xf32e"
+    },
+    {
+      "address": 62246,
+      "opcodes": "20",
+      "operands": "37",
+      "instruction": "BRA 0xf35f"
+    },
+    {
+      "address": 62248,
+      "opcodes": "96",
+      "operands": "08",
+      "instruction": "LDA <0x8"
+    },
+    {
+      "address": 62250,
+      "opcodes": "3d",
+      "operands": "",
+      "instruction": "MUL"
+    },
+    {
+      "address": 62251,
+      "opcodes": "4d",
+      "operands": "",
+      "instruction": "TSTA"
+    },
+    {
+      "address": 62252,
+      "opcodes": "2b",
+      "operands": "31",
+      "instruction": "BMI 0xf35f"
+    },
+    {
+      "address": 62254,
+      "opcodes": "8b",
+      "operands": "78",
+      "instruction": "ADDA #0x78"
+    },
+    {
+      "address": 62256,
+      "opcodes": "a7",
+      "operands": "43",
+      "instruction": "STA 0x3,U"
+    },
+    {
+      "address": 62258,
+      "opcodes": "a7",
+      "operands": "47",
+      "instruction": "STA 0x7,U"
+    },
+    {
+      "address": 62260,
+      "opcodes": "a6",
+      "operands": "42",
+      "instruction": "LDA 0x2,U"
+    },
+    {
+      "address": 62262,
+      "opcodes": "84",
+      "operands": "10",
+      "instruction": "ANDA #0x10"
+    },
+    {
+      "address": 62264,
+      "opcodes": "27",
+      "operands": "2e",
+      "instruction": "BEQ 0xf368"
+    },
+    {
+      "address": 62266,
+      "opcodes": "a6",
+      "operands": "43",
+      "instruction": "LDA 0x3,U"
+    },
+    {
+      "address": 62268,
+      "opcodes": "84",
+      "operands": "c0",
+      "instruction": "ANDA #0xc0"
+    },
+    {
+      "address": 62270,
+      "opcodes": "97",
+      "operands": "12",
+      "instruction": "STA <0x12"
+    },
+    {
+      "address": 62272,
+      "opcodes": "a6",
+      "operands": "9f4211",
+      "instruction": "LDA [0x4211]"
+    },
+    {
+      "address": 62276,
+      "opcodes": "8b",
+      "operands": "02",
+      "instruction": "ADDA #0x2"
+    },
+    {
+      "address": 62278,
+      "opcodes": "a7",
+      "operands": "9f4211",
+      "instruction": "STA [0x4211]"
+    },
+    {
+      "address": 62282,
+      "opcodes": "9b",
+      "operands": "12",
+      "instruction": "ADDA <0x12"
+    },
+    {
+      "address": 62284,
+      "opcodes": "97",
+      "operands": "12",
+      "instruction": "STA <0x12"
+    },
+    {
+      "address": 62286,
+      "opcodes": "df",
+      "operands": "0d",
+      "instruction": "STU <0xd"
+    },
+    {
+      "address": 62288,
+      "opcodes": "d6",
+      "operands": "0e",
+      "instruction": "LDB <0xe"
+    },
+    {
+      "address": 62290,
+      "opcodes": "54",
+      "operands": "",
+      "instruction": "LSRB"
+    },
+    {
+      "address": 62291,
+      "opcodes": "54",
+      "operands": "",
+      "instruction": "LSRB"
+    },
+    {
+      "address": 62292,
+      "opcodes": "e7",
+      "operands": "9f4211",
+      "instruction": "STB [0x4211]"
+    },
+    {
+      "address": 62296,
+      "opcodes": "0a",
+      "operands": "12",
+      "instruction": "DEC <0x12"
+    },
+    {
+      "address": 62298,
+      "opcodes": "5c",
+      "operands": "",
+      "instruction": "INCB"
+    },
+    {
+      "address": 62299,
+      "opcodes": "e7",
+      "operands": "9f4211",
+      "instruction": "STB [0x4211]"
+    },
+    {
+      "address": 62303,
+      "opcodes": "33",
+      "operands": "48",
+      "instruction": "LEAU 0x8,U"
+    },
+    {
+      "address": 62305,
+      "opcodes": "0a",
+      "operands": "0c",
+      "instruction": "DEC <0xc"
+    },
+    {
+      "address": 62307,
+      "opcodes": "1026",
+      "operands": "ff75",
+      "instruction": "LBNE 0xf2dc"
+    },
+    {
+      "address": 62311,
+      "opcodes": "39",
+      "operands": "",
+      "instruction": "RTS"
+    },
+    {
+      "address": 62312,
+      "opcodes": "a6",
+      "operands": "43",
+      "instruction": "LDA 0x3,U"
+    },
+    {
+      "address": 62314,
+      "opcodes": "84",
+      "operands": "c0",
+      "instruction": "ANDA #0xc0"
+    },
+    {
+      "address": 62316,
+      "opcodes": "97",
+      "operands": "12",
+      "instruction": "STA <0x12"
+    },
+    {
+      "address": 62318,
+      "opcodes": "6c",
+      "operands": "9f4211",
+      "instruction": "INC [0x4211]"
+    },
+    {
+      "address": 62322,
+      "opcodes": "a6",
+      "operands": "9f4211",
+      "instruction": "LDA [0x4211]"
+    },
+    {
+      "address": 62326,
+      "opcodes": "9b",
+      "operands": "12",
+      "instruction": "ADDA <0x12"
+    },
+    {
+      "address": 62328,
+      "opcodes": "97",
+      "operands": "12",
+      "instruction": "STA <0x12"
+    },
+    {
+      "address": 62330,
+      "opcodes": "df",
+      "operands": "0d",
+      "instruction": "STU <0xd"
+    },
+    {
+      "address": 62332,
+      "opcodes": "d6",
+      "operands": "0e",
+      "instruction": "LDB <0xe"
+    },
+    {
+      "address": 62334,
+      "opcodes": "54",
+      "operands": "",
+      "instruction": "LSRB"
+    },
+    {
+      "address": 62335,
+      "opcodes": "54",
+      "operands": "",
+      "instruction": "LSRB"
+    },
+    {
+      "address": 62336,
+      "opcodes": "e7",
+      "operands": "9f4211",
+      "instruction": "STB [0x4211]"
+    },
+    {
+      "address": 62340,
+      "opcodes": "20",
+      "operands": "d9",
+      "instruction": "BRA 0xf35f"
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+; Only combat08B3/chance0C04 call here. Planet travel keeps3804/3831.
+; Original main RAM; foreground stack is9800, native NMI stack grows fromA000.
+; Code9EB0..9F17 is below the NMI stack; fixtures use9F40, not9F00.
+    ASSERT $ == CAP_STAR_FRAME
+    LD A,($9000)
+    INC A
+    JP NZ,$3804 ; Preserve the complete native ship-death particle behavior.
+    LD HL,$9330
+    LD DE,16
+    LD B,10
+    LD A,($922E) ; Prior completed moving-object count, including extras/specials.
+    LD C,A
+STAR_COUNT_SHOTS:
+    LD A,(HL)
+    INC A
+    JR NZ,STAR_NEXT_SHOT
+    INC C
+STAR_NEXT_SHOT:
+    ADD HL,DE
+    DJNZ STAR_COUNT_SHOTS
+    LD A,C
+    SRL A
+    SRL A
+    LD C,A
+    CP 4
+    LD A,0
+    JR NC,STAR_QUOTA_READY
+    LD A,4
+    SUB C ; max(0,4-floor((moving records + live bullets)/4)).
+STAR_QUOTA_READY:
+    LD (CAP_STAR_QUOTA),A
+    CALL $38EF ; Native selected shared-bank IX and eight-star IY base.
+    LD A,(CAP_STAR_QUOTA)
+    LD B,A
+    AND A
+    JR Z,STAR_CLEAR_HIDDEN
+    LD H,$FD
+    CALL $3A37 ; Native movement/color/RNG only for visible positions.
+STAR_CLEAR_HIDDEN:
+    LD A,8
+    LD HL,CAP_STAR_QUOTA
+    SUB (HL)
+    LD B,A
+    LD DE,4
+    XOR A
+STAR_CLEAR_PAIR:
+    LD (IY+0),A
+    LD (IX+0),A
+    LD (IX+32),A
+    ADD IY,DE
+    ADD IX,DE
+    DJNZ STAR_CLEAR_PAIR
+    LD HL,$9918 ; Retired original enemy-shot views: decorative during live play.
+    LD B,8
+STAR_CLEAR_IDLE_VIEWS:
+    LD (HL),A
+    ADD HL,DE
+    DJNZ STAR_CLEAR_IDLE_VIEWS
+    RET
+    ASSERT $ <= $9F18

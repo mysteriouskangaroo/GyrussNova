@@ -125,7 +125,10 @@
   "native_startup_bytes": "3100983200c02180c1060836002310fb3a0060fe55ca0060af3200c04721100f862310fcd6b33200c0c28537c36900",
   "features": {
     "eight_character_scores_v1": {
-      "player_addresses": [39728, 39733],
+      "player_addresses": [
+        39728,
+        39733
+      ],
       "high_address": 37899,
       "leaderboard_address": 39744,
       "score_bytes": 5,
@@ -352,6 +355,40 @@
         20,
         21
       ]
+    },
+    "capacity_trial_v1": {
+      "moving_slots": 13,
+      "enemy_bullet_slots": 10,
+      "extra_actor_start": 40448,
+      "bullet_output_start": 40528,
+      "extra_output_start": 40576,
+      "shared_output_start": 384,
+      "copied_bytes": 376,
+      "code_ram": [
+        [
+          39424,
+          39680
+        ],
+        [
+          39784,
+          39936
+        ],
+        [
+          40624,
+          40728
+        ]
+      ]
+    },
+    "adaptive_combat_stars_v1": {
+      "maximum_positions": 4,
+      "pressure_per_position": 4,
+      "helper_ram": [
+        40624,
+        40728
+      ],
+      "quota_byte": 40620,
+      "gameplay_before_auxiliary": true,
+      "planet_travel_unchanged": true
     }
   }
 }

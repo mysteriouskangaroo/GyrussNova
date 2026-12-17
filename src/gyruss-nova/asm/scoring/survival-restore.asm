@@ -2,13 +2,16 @@
 ; now uses identical51AA data while retaining native vector selector12.
     ASSERT $ == $51B2
 SURV_RESTORE_LOOP:
-    PUSH BC
-    LD A,C
-    CALL $50F0 ; Native center-position body, with the record index supplied explicitly.
-    LD DE,16
-    ADD IX,DE
-    POP BC
-    INC C
+    ; Same72 ordered writes as36 calls50F0; no per-pair lookup/stack overhead.
+    ; Caller5052 reloads A; BC/DE/HL/IX are dead at its parameter-refresh sites.
+    LDI
+    LDI
+    LD A,E
+    ADD A,14
+    LD E,A
+    JR NC,SURV_RESTORE_NO_CARRY
+    INC D
+SURV_RESTORE_NO_CARRY:
     DJNZ SURV_RESTORE_LOOP
     RET
     DEFS $51C2-$,0

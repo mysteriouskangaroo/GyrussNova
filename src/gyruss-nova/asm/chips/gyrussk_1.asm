@@ -1,6 +1,7 @@
 ; Konami Gyruss (1983): physical gyrussk.1, maincpu $0000-$1FFF.
 ; Partial instruction reconstruction with reviewed labels; unknown storage remains DB.
 ; Source-built analysis only. See GAME_RULE_TRACES.md and tools/analysis-labels.tsv.
+    INCLUDE "../capacity/addresses.asm"
     ORG $0000
 
 ; JP04EA enters native startup. Physical chip image, no emulator-only startup patch.
@@ -459,7 +460,7 @@ ENTRY_SECONDARY_WAVE_END:
     DB $2C,$1C,$1C,$ED,$A0,$ED,$A0,$2C,$2C,$1C,$1C,$ED,$A0,$ED,$A0,$2C ; $04B4
     DB $2C,$1C,$1C,$ED,$A0,$ED,$A0,$2C,$2C,$1C,$1C,$ED,$A0,$ED,$A0,$2C ; $04C4
     DB $2C,$1C,$1C,$ED,$A0,$ED,$A0,$2C,$2C,$1C,$1C,$ED,$A0,$ED,$A0,$2C ; $04D4
-    DB $2C,$1C,$1C,$ED,$A0,$C9 ; $04E4
+    DB $2C,$1C,$1C,$C3,$E0,$9A ; $04E4
 
 ; Optional diagnostic signature55 at6000; sum0F10..100F must equalB3; failure JP NZ3785 remains intact.
 NATIVE_STARTUP:
@@ -564,11 +565,11 @@ NOVA_WAVE_RESUME_MUSIC:
 
 ; Calls player1857, firing1F30, attack release324B, projectile/object work2190/22F3 and special object handlers4516/4816.
 ACTIVE_GAME_UPDATE:
-    DB $CD,$04,$38,$CD,$A1,$0E,$CD,$0E,$59,$CD,$86,$16,$CD,$57,$18,$CD ; $08B3
-    DB $30,$1F,$CD,$4B,$32,$CD,$90,$21,$CD,$F3,$22,$CD,$16,$45,$CD,$16 ; $08C3
+    DB $CD,$B0,$9E,$CD,$A1,$0E,$CD,$0E,$59,$CD,$86,$16,$CD,$57,$18,$CD ; $08B3
+    DB $30,$1F,$CD,$00,$9A,$CD,$90,$21,$CD,$F3,$22,$CD,$16,$45,$CD,$16 ; $08C3
     DB $48,$CD,$17,$16,$CD,$03,$22,$3A,$00,$90,$3C,$CA,$A6,$09,$3D,$C0 ; $08D3
-    DB $21,$10,$90,$11,$10,$00,$06,$0A,$3A,$69,$96,$A7,$CA,$75,$0D,$7E ; $08E3
-    DB $A7,$C0,$19,$10,$F3,$CD,$D2,$09,$3A,$58,$94,$A7,$28,$03,$CD,$43 ; $08F3
+    DB $3A,$69,$96,$A7,$CA,$75,$0D,$CD,$98,$9B,$C0,$00,$00,$00,$00,$00 ; $08E3
+    DB $00,$00,$00,$00,$00,$CD,$D2,$09,$3A,$58,$94,$A7,$28,$03,$CD,$43 ; $08F3
     DB $0E,$11,$05,$01,$FF,$3A,$58,$94,$A7,$28,$02,$1C,$FF,$AF ; $0903
 ; Death: clear native power-up and the per-life spinner appearance count.
     CALL $4AD2
@@ -739,7 +740,7 @@ NOVA_CHALLENGE_UNFINISHED:
     DEFS $0C04-$,$00
     ASSERT $ == $0C04
 NOVA_CHALLENGE_FRAME:
-    CALL $3831
+    CALL CAP_STAR_FRAME
     CALL $1686
     CALL $590E ; Shared collision pass also tests player shots on alternate frames.
     CALL $1857
@@ -810,7 +811,7 @@ NOVA_CHANCE_BANNER:
     JP $080B
     ASSERT $ == $0C97
 NOVA_CHALLENGE_SUM_BALANCE:
-    DB $C2 ; Unreachable after JP080B; preserve native sum0BC0..0CBF=31.
+    DB $DD ; Unreachable after JP080B; preserve native sum0BC0..0CBF=31.
     ASSERT $ == $0C98
 NOVA_SCORE_MUSIC_FIRST_HALF:
     JP NOVA_SCORE_MUSIC_WAIT
@@ -915,7 +916,7 @@ NOVA_AWARD_ONES:
     DB $65,$94,$36,$78,$21,$2C,$94,$36,$14,$CD,$F2,$3A ; $0E33
     JP $5C9A ; Native transition cue; no survival targets during ship travel.
     RET ; $0E42
-    DB $AF,$21,$10,$90,$11,$10,$00,$06,$3D,$77,$19,$10,$FC,$21,$10,$98 ; $0E43
+    DB $CD,$68,$9B,$AF,$11,$10,$00,$06,$3D,$77,$19,$10,$FC,$21,$10,$98 ; $0E43
     DB $11,$04,$00,$06,$38,$77,$19,$10,$FC,$21,$00,$99,$11,$04,$00,$06 ; $0E53
     DB $0E,$77,$19,$10,$FC,$C9 ; $0E63
 

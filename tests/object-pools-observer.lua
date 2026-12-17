@@ -1,0 +1,146 @@
+-- Inventory evidence only. Pool reads/taps never alter gameplay memory.
+-- Optional stage selection uses the existing, explicitly declared DEV control.
+local m=manager.machine
+local cpu=m.devices[":maincpu"];local mem=cpu.spaces["program"]
+local expanded=mem:read_u16(0x08c6)==0x9a00
+local extra_slots=expanded and mem:read_u8(0x235a)or 0
+local bullet_slots=expanded and mem:read_u8(0x21a5)or 8
+local frame=0;local taps={};local seen={};local rows={}
+local maximum={primary=0,parked=0,enemy_bullets=0,player_volleys=0,player_projectiles=0}
+maximum.extra_movers=0
+local hazard_frames={radial=0,endpoint_wave=0,pickup=0}
+local launches={radial=0,endpoint_wave=0}
+local nmi=nil;local slowest=nil;local overruns=0
+local section=nil;local sections={};local slow_sections={}
+local trace=nil;local tracefile=nil
+local min_stack=0xa000;local code_writes=0;local boot_complete=false
+local star_quotas={0,0,0,0,0}
+if expanded then
+ taps[#taps+1]=mem:install_write_tap(0x9e00,0x9fff,'capacity-real-stack-ownership',function(a)
+  local sp=cpu.state.SP.value
+  if a>=sp-2 and a<=sp+1 then min_stack=math.min(min_stack,a)end
+ end)
+ taps[#taps+1]=mem:install_write_tap(0x9eb0,0x9f17,'capacity-star-code-ownership',function()
+  local pc=cpu.state.PC.value
+  if boot_complete and not(pc>=0x2370 and pc<0x23b0)then code_writes=code_writes+1 end
+ end)
+end
+local function tap(a,name,fn)
+ taps[#taps+1]=mem:install_read_tap(a,a,name,function()
+  local pc=cpu.state.PC.value;if pc==a or pc==a+1 then fn()end
+ end)
+end
+tap(0x4541,"inventory-radial-spawn",function()launches.radial=launches.radial+1 end)
+tap(0x48b0,"inventory-wave-spawn",function()launches.endpoint_wave=launches.endpoint_wave+1 end)
+tap(0x0103,"inventory-nmi-entry",function()
+ boot_complete=true
+ sections={};section={name="prologue",start=emu.time()}
+ nmi={start=emu.time(),frame=frame,board=mem:read_u8(0x9609)+1,
+  state=mem:read_u8(0x942c),ship=mem:read_u8(0x9000),radial=mem:read_u8(0x915e),
+  endpoint_wave=mem:read_u8(0x92be),pending=mem:read_u8(0x9601)}
+end)
+for _,p in ipairs({{0x08b3,"stage_work"},{0x08b6,"misc"},{0x08b9,"collision"},
+ {0x08bc,"timers"},{0x08bf,"ship"},{0x08c2,"player_shots"},{0x08c5,"allocator"},
+ {0x08c8,"enemy_bullets"},{0x08cb,"actors"},{0x08ce,"asteroid"},{0x08d1,"wave"},
+ {0x08d4,"misc2"},{0x08d7,"pickup"},{0x08da,"epilogue"}})do
+ local address,name=p[1],p[2]
+ tap(address,"inventory-section-"..name,function()
+  if not nmi then return end
+  local now=emu.time()
+  if section then sections[section.name]=(sections[section.name]or 0)+(now-section.start)*1000000 end
+  section={name=name,start=now}
+ end)
+end
+tap(0x01a8,"inventory-nmi-return",function()
+ if not nmi then return end
+ local us=(emu.time()-nmi.start)*1000000
+ if us>1000000/60.606 then overruns=overruns+1 end
+ if not slowest or us>slowest.us then
+  nmi.start=nil;nmi.us=us;slowest=nmi
+  if section then sections[section.name]=(sections[section.name]or 0)+(emu.time()-section.start)*1000000 end
+  slow_sections=sections
+ end
+ nmi=nil
+end)
+local dev=nil
+if os.getenv("GYRUSS_INVENTORY_STAGE")then
+ dev=dofile(assert(os.getenv("GYRUSS_DEV_CONTROLS")))({keyboard=false,
+  start_stage=tonumber(os.getenv("GYRUSS_INVENTORY_STAGE"))})
+end
+local function count(first,last)
+ local n=0;for a=first,last,16 do if mem:read_u8(a)~=0 then n=n+1 end end;return n
+end
+local function bytes(a,n)
+ local t={};for i=0,n-1 do t[#t+1]=string.format('%02X',mem:read_u8(a+i))end
+ return table.concat(t)
+end
+local function save(kind)
+ if seen[kind]then return end
+ seen[kind]=true
+ local values={}
+ for _,a in ipairs({0x9611,0x9615,0x9619})do
+  local actor=mem:read_u16(a);local view=mem:read_u16(a+2)
+  values[#values+1]=string.format('{"actor":"%04X","view":"%04X","state":"%s","output":"%s"}',
+   actor,view,bytes(actor,16),bytes(view,4))
+ end
+ rows[#rows+1]=string.format('{"kind":"%s","frame":%d,"board":%d,"snapshot":%d,"radial_state":"%s","radial_output":"%s","wave_pointers":[%s]}',
+  kind,frame,mem:read_u8(0x9609)+1,#rows,bytes(0x90a0,16),bytes(0x9858,8),table.concat(values,","))
+ m.video:snapshot()
+end
+emu.register_frame_done(function()
+ assert(taps);assert(not dev or dev.taps)
+ frame=frame+1
+ if expanded and mem:read_u8(0x9000)==255 and(mem:read_u8(0x942c)==7 or mem:read_u8(0x942c)==17)then
+  local q=mem:read_u8(0x9eac)
+  if q<=4 then star_quotas[q+1]=star_quotas[q+1]+1 end
+ end
+ if os.getenv("GYRUSS_INVENTORY_TRACE")=="1"then
+  if frame==8719 then
+   tracefile=assert(io.open("slow-frame.csv","w"));tracefile:write("frame,time,pc,sp,address,data\n")
+   trace=mem:install_read_tap(0,0x5fff,"inventory-slow-frame",function(a,d)
+    local pc=cpu.state.PC.value
+    if pc==a or pc==a+1 then tracefile:write(string.format('%d,%.12f,%04X,%04X,%04X,%02X\n',frame,emu.time(),pc,cpu.state.SP.value,a,d))end
+   end)
+  elseif frame==8722 then trace:remove();trace=nil;tracefile:close();tracefile=nil end
+ end
+ if mem:read_u8(0x9669)==0 or mem:read_u8(0x942b)~=3 then return end
+ local extras=expanded and count(0x9e00,0x9e00+(extra_slots-1)*16)or 0
+ local current={primary=count(0x9010,0x90a0)+extras,extra_movers=extras,parked=count(0x90b0,0x92e0),
+  enemy_bullets=0,player_volleys=0,player_projectiles=0}
+ -- Live projectile states only; nonzero effect/transition states are distinct.
+ for a=0x9330,(0x9330+(bullet_slots-1)*16),16 do if mem:read_u8(a)==255 then current.enemy_bullets=current.enemy_bullets+1 end end
+ for i=0,2 do
+  local state=mem:read_u8(0x9300+i*16);local view=0x9900+i*8
+  if state==255 or state==254 then
+   current.player_volleys=current.player_volleys+1
+   if mem:read_u8(view)~=0 then current.player_projectiles=current.player_projectiles+1 end
+   if state==254 and mem:read_u8(view+4)~=0 then current.player_projectiles=current.player_projectiles+1 end
+  end
+ end
+ for k,v in pairs(current)do maximum[k]=math.max(maximum[k],v)end
+ if mem:read_u8(0x915e)~=0 then
+  hazard_frames.radial=hazard_frames.radial+1
+  if mem:read_u8(0x9858)>=45 and mem:read_u8(0x9858)<=80 then save("radial")end
+ end
+ if mem:read_u8(0x92be)~=0 then
+  hazard_frames.endpoint_wave=hazard_frames.endpoint_wave+1
+  local view=mem:read_u16(0x9613)
+  if mem:read_u8(view)>=45 and mem:read_u8(view)<=80 then save("endpoint_wave")end
+ end
+ if mem:read_u8(0x92f0)==255 then hazard_frames.pickup=hazard_frames.pickup+1;save("pickup")end
+end)
+emu.register_stop(function()
+ local f=assert(io.open("object-pools.json","w"))
+ f:write('{"frames":'..frame..',"developer_stage":'..(os.getenv("GYRUSS_INVENTORY_STAGE")or 'null')..',"maxima":{')
+ local fields={};for k,v in pairs(maximum)do fields[#fields+1]=string.format('"%s":%d',k,v)end
+ f:write(table.concat(fields,','),'},"hazard_frames":{')
+ fields={};for k,v in pairs(hazard_frames)do fields[#fields+1]=string.format('"%s":%d',k,v)end
+ f:write(table.concat(fields,','),'},"launches":',string.format('{"radial":%d,"endpoint_wave":%d}',launches.radial,launches.endpoint_wave),
+  ',"nmi_overruns":',overruns,',"slowest_nmi":{')
+ fields={};if slowest then for k,v in pairs(slowest)do fields[#fields+1]=string.format('"%s":%.6f',k,v)end end
+ f:write(table.concat(fields,','),'},"slowest_sections_us":{')
+ fields={};for k,v in pairs(slow_sections)do fields[#fields+1]=string.format('"%s":%.6f',k,v)end
+ f:write(table.concat(fields,','),'},"minimum_stack_address":',min_stack,',"star_code_writes_after_boot":',code_writes,
+  ',"star_quota_frames_0_through_4":[',table.concat(star_quotas,','),'],"captures":[',table.concat(rows,','),']}\n');f:close()
+end)
+dofile(assert(os.getenv("GYRUSS_GAMEPLAY_SCRIPT")))

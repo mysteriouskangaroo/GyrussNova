@@ -3,6 +3,9 @@ local machine=manager.machine
 local cpu=machine.devices[":maincpu"]
 local mem=cpu.spaces["program"]
 local nova=os.getenv("GYRUSS_FIRE_NOVA")=="1"
+local expanded=mem:read_u16(0x08c6)==0x9a00
+local bullet_slots=expanded and mem:read_u8(0x21a5)or 8
+local bullet_last=0x9330+(bullet_slots-1)*16
 local difficulty=tonumber(os.getenv("GYRUSS_DIFFICULTY")or "5")
 local system=machine.ioport.ports[":SYSTEM"].fields
 local p1=machine.ioport.ports[":P1"].fields
@@ -52,7 +55,7 @@ end)
 tap("install_write_tap",0x9000,0x9000,"death",function(a,d,m)
  if started and d==0xf0 and mem:read_u8(a)==0xff and mem:read_u8(0x91ae)==0 then deaths=deaths+1 end
 end)
-tap("install_write_tap",0x9330,0x93a0,"bullet-launch",function(a,d,m)
+tap("install_write_tap",0x9330,bullet_last,"bullet-launch",function(a,d,m)
  if a%16~=0 or d~=0xff or not started then return end
  -- Other enemy effects also reuse this pool. Observe the edited launch path
  -- at its activation instruction, rather than assuming every FF is a shot.
@@ -77,7 +80,7 @@ tap("install_read_tap",0x0103,0x0103,"nmi-entry",function(a,d,m)
   nmi_in_play=started;nmi_dense=false
   if started then
    local active=0
-   for a=0x9330,0x93a0,16 do if mem:read_u8(a)==255 then active=active+1 end end
+   for a=0x9330,bullet_last,16 do if mem:read_u8(a)==255 then active=active+1 end end
    nmi_dense=active>=6
   end
  end
@@ -109,13 +112,13 @@ emu.register_frame_done(function()
   p1["P1 Button 1"]:set_value(not death_probe and frames%6<3 and 1 or 0)
  end
  local active=0
- for a=0x9330,0x93a0,16 do if mem:read_u8(a)==0xff then active=active+1 end end
+ for a=0x9330,bullet_last,16 do if mem:read_u8(a)==0xff then active=active+1 end end
  max_active=math.max(max_active,active)
  -- The checksum and stage-advance callbacks are separate state-machine paths;
  -- do not stop at the clear before the next observed checksum return.
  if frames>=15000 and((clears>=4 and returns>=3)or frames==24000)then
   local spread_ok=not nova or(invalid_aim==0 and aim_lanes[1]>0 and aim_lanes[2]>0 and aim_lanes[3]>0)
-  local passed=started and clears>=4 and challenge and returns>=3 and resets==0 and bad_speed==0 and max_active<=8 and shots>0 and deaths>0 and nmi_count>1000 and nmi_max<1/60.606 and nmi_overruns==0 and spread_ok
+  local passed=started and clears>=4 and challenge and returns>=3 and resets==0 and bad_speed==0 and max_active<=bullet_slots and shots>0 and deaths>0 and nmi_count>1000 and nmi_max<1/60.606 and nmi_overruns==0 and spread_ok
   local f=assert(io.open("result.json","w"))
   f:write(string.format('{"passed":%s,"difficulty":%d,"frames":%d,"wave_clears":%d,"stages":[%s],"challenge_seen":%s,"round_check_returns":%d,"unexpected_resets":%d,"player_deaths":%d,"shots":%d,"max_active_bullets":%d,"invalid_speeds":%d,"nmi_count":%d,"max_nmi_us":%.3f,"nested_nmi_entries":%d,"lives_dip":255}\n',tostring(passed),difficulty,frames,clears,table.concat(stage_list,","),tostring(challenge),returns,resets,deaths,shots,max_active,bad_speed,nmi_count,nmi_max*1000000,nmi_overruns))
   f:close();events:close()

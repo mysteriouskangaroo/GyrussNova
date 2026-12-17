@@ -1,5 +1,17 @@
 # Gyruss Nova
 
+**Current source is an undeployed capacity experiment:** thirteen moving slots
+and ten enemy bullets, with reduced update/collision/copy/render work and
+[adaptive combat stars](docs/ADAPTIVE_COMBAT_STARS.md). See the
+[13/10 trial and results](docs/THIRTEEN_TEN_TRIAL.md). Installation/release is
+blocked; the installed game has not been replaced. Earlier15/12 and admission-only
+measurements remain in [historical trials](docs/CAPACITY_TRIAL.md).
+
+**Enemy, obstacle and projectile limits:**
+[Gameplay object pools](docs/GAMEPLAY_OBJECT_POOLS.md) categorizes formations,
+center enemies, orbs, asteroids, endpoint/wave hazards, both shot pools and
+their shared state, graphics and timing limits.
+
 **Wave speed, difficulty and firepower table:**
 [Progression tuning](docs/PROGRESSION_TUNING.md) lists each loop's formation
 speed, enemy movement, firepower, bonus speed and launch spacing, followed by

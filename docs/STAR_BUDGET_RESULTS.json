@@ -1,0 +1,56 @@
+{
+  "source_sha256": "1adb6d75f3f2dd0a407d9368597e00c12d828fd6dc0ae7ed96aa3d453c30cbcd",
+  "archive_sha256": "1c2ead1d96f4fa354272b40953dbcbe1949c0e5accd6dffeec92fe4da13712c2",
+  "script_sha256": "2cc9aa9d990246bd90b88afc1d7ad64fc67fb53829e4c65d7e8e6bced7073ef2",
+  "runner_sha256": "be4dbfda448b8a71ef26bf2d4fe28b8dbef9b3a88239c2131a8f2e4333dfcdf5",
+  "base_sha256": "efc627024d2a063bbd4ff07bbb580b0c02d6eac7bba0fd1d94286e61a9551e9d",
+  "gameplay_sha256": "d188c85d9c9d4de7856fa8a1a650dec1dcb1f3b9bc52977b13ef2a475203d96e",
+  "controls_sha256": "434e4bd3b377cecb7fd90df0a04b8539228645ab9c3d34d1cc820d68486c5c79",
+  "observations": {
+    "frames": 15000,
+    "unmatched_returns": 0.0,
+    "max_nmi_us": 19390.950521,
+    "decorative_pieces": 812603.0,
+    "gameplay_tail_no_stars": 0.0,
+    "star_us_at_max_nmi": 1016.927083,
+    "gameplay_tail_now": 239.0,
+    "gameplay_tail_half_stars": 6.0,
+    "max_main_star_us": 5547.526042,
+    "calls": 46408.0,
+    "queue_observations": 26263.0
+  },
+  "scenario": {
+    "passed": false,
+    "difficulty": 8,
+    "frames": 15000,
+    "wave_clears": 5,
+    "stages": [
+      16,
+      17,
+      18,
+      19,
+      20
+    ],
+    "challenge_seen": true,
+    "round_check_returns": 4,
+    "unexpected_resets": 0,
+    "player_deaths": 11,
+    "shots": 357,
+    "max_active_bullets": 12,
+    "invalid_speeds": 0,
+    "nmi_count": 14514,
+    "max_nmi_us": 19390.951,
+    "nested_nmi_entries": 4,
+    "lives_dip": 255,
+    "aim_lane_counts": [
+      50,
+      241,
+      66
+    ],
+    "invalid_aim_targets": 0,
+    "max_play_nmi_us": 19390.951,
+    "max_dense_nmi_us": 19390.951,
+    "dense_nmi_count": 3185
+  },
+  "limits": "Read-only observer on the unchanged 15/12 trial. Main star function costs exclude CALL/setup and include final RET. Queue estimates retain original order and caps, dropping every second decorative entry or all decorative entries per bucket; they do not implement a changed starfield or measure its resulting CPU time/gameplay. Counts are repeated queue observations."
+}

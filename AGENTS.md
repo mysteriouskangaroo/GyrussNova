@@ -1,5 +1,62 @@
 # Gyruss Nova project instructions
 
+Before changing enemy/obstacle/projectile counts, consult
+docs/GAMEPLAY_OBJECT_POOLS.md and docs/CAPACITY_TRIAL.md. The installed/native
+design has ten routed actors shared by entries, attackers, orbs and the
+single90A0 asteroid, eight enemy bullets and three player single/paired volleys.
+The current source contains an UNDEPLOYED13-mover/10-bullet experiment with
+three private9E00..9E2F actors, bullet views9E50..9E77 and mover views9E80..9E97.
+See docs/THIRTEEN_TEN_TRIAL.md for its measured timing and package bindings.
+Its active-gameplay peak17.050130ms still exceeds16.5000165ms;30,241 live frames
+record zero clipping/resets but31 over-budget returns including game start.
+The previous15/12 version reached19.206706ms against16.5000165ms; historical
+11/13 admission-only trials retained the full15/12 scans and are different builds.
+Adaptive combat stars and a corrected renderer cursor now remove all observed
+sprite clipping in the two current live scenarios; timing still fails. Do not deploy/export it, raise
+CPU clocks, skip collisions or accept flicker/slowdown to make a test pass.
+project.py blocks deployment and physical releases for this experiment.
+Build it with -SkipDeployment; a smoke/fixture pass is not a timing pass.
+The endpoint/wave hazard owns
+three indirect pairs, normally dead background records, but24FC's unchecked
+identity arithmetic can alias projectile storage for special orb IDs28/2C.
+Test pointer ownership and the special-kill-first order before changing these
+allocators. Do not advertise record totals as simultaneous safe capacity.
+The earlier17.224935ms board18 overrun was traced to native ring reconstruction;
+the equivalent ordered-LDI restore loop fixes that scene in the ten/eight
+baseline. That optimization alone does not validate expanded capacity.
+Historical fifteen-actor candidate9B30..7F now overlaps score storage.
+
+The trial bootstraps512 Z80 helper bytes from DATA in the same physical
+Konami ROM to9A00..9AFF,9B68..9BFF and9EB0..9F17 through the two board CPUs, without
+emulator injection. Preserve warnings9B00..2F, scores9B30..67, vectors9C00..9DFF,
+both stacks and player-turn/death cleanup. Konami opcode operands and payload
+data remain raw; preserve physical16-bit sumFEE8 with FC00..FFEF compensation
+and unchanged native diagnostic loops/vectors. The added paired converter
+needs full high-page queue indices. Run test_capacity.py and the original-clock
+live/raster profile; treat remaining RAM/mode audits and lifecycle regressions
+as unresolved until the timing/queue design is repaired. Historical ten/eight
+fixtures require adaptation before they can validate the expanded layout.
+
+Adaptive stars: only combat08B3/chance0C04 call9EB0. Quota9EAC is
+max(0,4-floor((prior moving count922E + liveFF enemy bullets)/4)); each position
+has two native pieces. Hidden positions and retired9918..9937 star outputs are
+cleared. Death uses original3804; planet travel retains original3804/3831.
+The extra converter must receive U=0180 explicitly. Native auxiliaries finish
+at U=0158 while their mirrored outputs reach0177: adding8 to0158 is WRONG.
+Convert all10 bullet views at0180..01A7, skip8 bytes, then all3 added movers
+at01B0..01C7 before optional stars. CAP_COPY copies40+24 bytes in two segments;
+the retired two-bullet/two-mover holes stay reserved but are never processed.
+Cleanup intentionally clears the old full15/12 storage as well. CAP_COHORT moved
+to9AF6 to fit the shorter copies in the same512-byte bootstrap allocation.
+Only native auxiliary code26 with bank bit20 clear may yield at regional caps;
+never drop a gameplay sprite to meet a star budget. See docs/ADAPTIVE_COMBAT_STARS.md.
+Keep fixtures at9F40 above the helper and below the observed stack9FC8; protect
+code from writes after boot. Test all3 mover/all10 bullet views, both banks,
+all308 density combinations, retired-slot exclusion, gap canaries, death fallback,
+saturated queue priority and warm
+reset. The previous448-case test covered only the first extra slot and missed
+the0160-versus0180 renderer bug. Keep that failure as evidence, not validation.
+
 Eight-character scoring supersedes the old9663/9666 score storage in historical
 traces. See docs/EIGHT_CHARACTER_SCORES.md. P1/P2 use five-byte scores9B30/9B35;
 high uses940B..0F; five eight-byte score+initials records use9B40..67. Do not

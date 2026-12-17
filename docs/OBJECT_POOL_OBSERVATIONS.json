@@ -1,0 +1,136 @@
+{
+  "source_sha256": "137196ec4b32bf50e482b40dbaf3ef0f073f8406a1c0a47756bb1011d7381a14",
+  "archive_sha256": "3db90f8a10911789ecca4fd8e4014daddc677f18fbe78198a2ec40fadf268a76",
+  "current_source_sha256": "9875b737be0f3d68c79e7e44e3601d912220887ebb2752ca685adbaa28bd9b5f",
+  "current_tools_sha256": "35b2936920ad0ceb15064d1b3623f826ae8281d88ea2d64f4c594835a86147da",
+  "recorded_package": true,
+  "observer_sha256": "c7e7884e3c5bd6f52e6aca506403e3a60f9d0f24716ec910fe8f4cdda0c1023d",
+  "runner_sha256": "0c5c6dc5d3a726bc8a5a0a1585c80fa3b8cfa7521c0c276a26468ef45b4f8c3c",
+  "gameplay_sha256": "c3a1216fbe17c5f6ff20dd378ff0186ad97f9cf82f525b64e5bbcec5dfada079",
+  "controls_sha256": "434e4bd3b377cecb7fd90df0a04b8539228645ab9c3d34d1cc820d68486c5c79",
+  "scenario": {
+    "passed": false,
+    "difficulty": 8,
+    "frames": 15000,
+    "wave_clears": 5,
+    "stages": [
+      16,
+      17,
+      18,
+      19,
+      20
+    ],
+    "challenge_seen": true,
+    "round_check_returns": 3,
+    "unexpected_resets": 0,
+    "player_deaths": 9,
+    "shots": 390,
+    "max_active_bullets": 8,
+    "invalid_speeds": 0,
+    "nmi_count": 14859,
+    "max_nmi_us": 17224.935,
+    "nested_nmi_entries": 0,
+    "lives_dip": 255,
+    "aim_lane_counts": [
+      105,
+      221,
+      64
+    ],
+    "invalid_aim_targets": 0,
+    "max_play_nmi_us": 17224.935,
+    "max_dense_nmi_us": 15425.13,
+    "dense_nmi_count": 3204
+  },
+  "pools": {
+    "frames": 15000,
+    "developer_stage": 17,
+    "maxima": {
+      "player_volleys": 3,
+      "parked": 25,
+      "enemy_bullets": 8,
+      "primary": 10,
+      "player_projectiles": 3
+    },
+    "hazard_frames": {
+      "pickup": 0,
+      "radial": 4093,
+      "endpoint_wave": 3777
+    },
+    "launches": {
+      "radial": 64,
+      "endpoint_wave": 18
+    },
+    "nmi_overruns": 1,
+    "slowest_nmi": {
+      "pending": 0.0,
+      "board": 18.0,
+      "radial": 0.0,
+      "frame": 8720.0,
+      "us": 17224.934896,
+      "endpoint_wave": 0.0,
+      "state": 7.0,
+      "ship": 255.0
+    },
+    "captures": [
+      {
+        "kind": "radial",
+        "frame": 1205,
+        "board": 17,
+        "snapshot": 0,
+        "radial_state": "FF00001800000000000000000000AF0A",
+        "radial_output": "4E6ED8EB006FD889",
+        "wave_pointers": [
+          {
+            "actor": "0000",
+            "view": "0000",
+            "state": "C3EA04FFFFFF044B856F3001247EC94F",
+            "output": "C3EA04FF"
+          },
+          {
+            "actor": "0000",
+            "view": "0000",
+            "state": "C3EA04FFFFFF044B856F3001247EC94F",
+            "output": "C3EA04FF"
+          },
+          {
+            "actor": "0000",
+            "view": "0000",
+            "state": "C3EA04FFFFFF044B856F3001247EC94F",
+            "output": "C3EA04FF"
+          }
+        ]
+      },
+      {
+        "kind": "endpoint_wave",
+        "frame": 1848,
+        "board": 17,
+        "snapshot": 1,
+        "radial_state": "000000A800000000000000000000AF0A",
+        "radial_output": "0070D8B90071D889",
+        "wave_pointers": [
+          {
+            "actor": "9100",
+            "view": "9874",
+            "state": "00FF005100000000000000001EC00010",
+            "output": "50086828"
+          },
+          {
+            "actor": "9170",
+            "view": "9890",
+            "state": "00FF005101000000000000001EC00017",
+            "output": "500AA808"
+          },
+          {
+            "actor": "91C0",
+            "view": "98A4",
+            "state": "00FF000002000000000000000000001C",
+            "output": "5019A818"
+          }
+        ]
+      }
+    ]
+  },
+  "limits": "Observed occupancy is not an exhaustive maximum or a hardware safety test. Optional --stage uses the existing development stage selector; the inventory observer itself never writes game memory.",
+  "evidence_scope": "Pool inventory only; gameplay harness reports an existing timing overrun. No ROM changes.",
+  "captures_relative_directory": "src/gyruss-nova/build/object-pools-stage-17/snap/gyruss/"
+}

@@ -255,6 +255,13 @@ an earlier batch can still hit a tracked leader while new fire is withheld.
 
 ## Compact survival center
 
+For the current undeployed13-mover/10-bullet experiment, first read
+[13/10 trial](THIRTEEN_TEN_TRIAL.md). Run its focused fixtures and both original-clock
+CPU/raster profiles with `-SkipDeployment`; inspect timing/queue results even
+when the measurement command exits zero. It cannot be installed/exported through
+the normal build flow. [Capacity trial](CAPACITY_TRIAL.md) retains earlier failures.
+Historical ten/eight-pool fixtures below are not proof for its relocated layout.
+
 Run `python tools/test_survival.py` for native3760 destination equality and
 `python tools/test_survival_collision.py` for actual590E hits at every displayed
 parked position, single/double shots, rotations, misses and actual50-point BCD

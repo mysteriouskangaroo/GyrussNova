@@ -1,0 +1,287 @@
+"""Source-defined 13-mover/10-shot experiment, physical Konami opcode encoding."""
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+ASM = ROOT / 'src/gyruss-nova/asm/capacity'
+SUB_SUM = 0xfee8  # Native source-built physical diagnostic sum, F016..F029.
+
+
+def opcode(value, address):
+    return value ^ {0: 0x22, 2: 0x82, 8: 0x28, 10: 0x88}[address & 10]
+
+
+class Program:
+    """Small typed opcode/operand encoder; never encrypts data or operands.
+
+    Only declares the explicit instructions below. Native converter input is
+    a checked-in instruction declaration, not bytes read from a supplied ROM.
+    """
+    def __init__(self, address):
+        self.start = self.pc = address
+        self.rows = []
+        self.labels = {}
+        self.fixups = []
+
+    def label(self, name):
+        assert name not in self.labels
+        self.labels[name] = self.pc
+
+    def emit(self, op, operands='', note=''):
+        op, args = bytes.fromhex(op), bytes.fromhex(operands)
+        raw = bytes(opcode(v, self.pc + i) for i, v in enumerate(op)) + args
+        self.rows.append([self.pc, raw, note])
+        self.pc += len(raw)
+
+    def branch(self, op, label, note):
+        self.fixups.append((len(self.rows), label))
+        self.emit(op, '00', note)
+
+    def source(self, end):
+        rows = [[a, raw, note] for a, raw, note in self.rows]
+        for index, label in self.fixups:
+            address, raw, note = rows[index]
+            delta = self.labels[label] - address - len(raw)
+            assert -128 <= delta <= 127
+            rows[index][1] = raw[:-1] + bytes([delta & 255])
+        assert self.pc <= end, (hex(self.pc), hex(end))
+        return ''.join('    DB ' + ','.join(f'${v:02X}' for v in raw) +
+                       f' ; ${a:04X} {note}\n' for a, raw, note in rows) + \
+            f'    DEFS ${end:04X}-$,$FF\n    ASSERT $ == ${end:04X}\n'
+
+
+def generate():
+    p = Program(0xf747)
+    p.emit('7f', '67f7', 'CLR cold/IRQ bootstrap context; IRQ still disabled')
+    p.label('poll')
+    p.emit('b6', '67f6', 'LDA bootstrap request')
+    p.branch('26', 'requested', 'BNE requested page')
+    p.emit('b6', '67f0', 'LDA native diagnostic request')
+    p.emit('81', '01', 'CMPA1')
+    p.branch('27', 'cold_done', 'BEQ retain standalone native diagnostic boot')
+    p.branch('20', 'poll', 'BRA await bootstrap request with IRQ masked')
+    p.label('requested')
+    p.emit('ce', '6600', 'LDU shared staging page')
+    p.emit('8e', 'f800', 'LDX Z80 code page1')
+    p.emit('4a', note='DECA')
+    p.branch('27', 'copy', 'BEQ copy page1')
+    p.emit('8e', 'f900', 'LDX Z80 code page2')
+    p.label('copy')
+    p.emit('5f', note='CLRB:256 bytes')
+    p.label('copy_loop')
+    p.emit('a6', '80', 'LDA ,X+')
+    p.emit('a7', 'c0', 'STA ,U+')
+    p.emit('5a', note='DECB')
+    p.branch('26', 'copy_loop', 'BNE copy loop')
+    p.emit('b6', '67f6', 'LDA completed request number')
+    p.emit('7f', '67f6', 'CLR request: acknowledge only after the complete copy')
+    p.emit('4a', note='DECA')
+    p.branch('27', 'poll', 'BEQ await page2')
+    p.emit('b6', '67f7', 'LDA bootstrap call context')
+    p.branch('26', 'irq_done', 'BNE continue existing IRQ after warm main reset')
+    p.label('cold_done')
+    p.emit('86', '01', 'LDA1: replay native IRQ enable after both pages')
+    p.emit('b7', '2000', 'STA native IRQ mask')
+    p.emit('7e', 'f0b6', 'JMP unchanged foreground idle loop, not RTI')
+    p.label('irq_done')
+    p.emit('7e', 'f7c0', 'JMP warm IRQ/main-ready polling')
+    head = p.source(0xf790)
+    p = Program(0xf790)
+    # FAC0 passes the explicit0180 input. Native auxiliary converters finish
+    # with U0158, even though their mirrored outputs extend through0177.
+    # The previous0158+8 pass incorrectly started at0160; never infer input
+    # position from the furthest mirrored output address.
+    p.emit('b6', '67fd', 'LDA native death/shot suppression flag')
+    p.branch('26', 'skip_bullets', 'BNE skip frozen bullets during death')
+    p.emit('86', '0a', 'LDA10 enemy bullets')
+    p.emit('97', '0c', 'STA native conversion count')
+    p.emit('bd', 'f386', 'JSR native four-byte polar converter')
+    p.branch('20', 'extra', 'BRA extra movers')
+    p.label('skip_bullets')
+    p.emit('33', 'c828', 'LEAU40,U')
+    p.label('extra')
+    p.emit('33', '48', 'LEAU8,U: skip retired bullet views to01B0')
+    p.emit('86', '03', 'LDA3 extra movers')
+    p.emit('97', '0c', 'STA native conversion count')
+    p.emit('7e', 'fa00', 'JMP relocated paired converter')
+    head += p.source(0xf7c0)
+    p = Program(0xf7c0)
+    p.label('irq_poll')
+    p.emit('b6', '67f6', 'LDA bootstrap request during ordinary IRQ wait')
+    p.branch('27', 'native_ready', 'BEQ native ready gate')
+    p.emit('86', '01', 'LDA1: IRQ context must finish through the original RTI')
+    p.emit('b7', '67f7', 'STA bootstrap context')
+    p.emit('7e', 'f74a', 'JMP common page-copy poll, preserving IRQ context')
+    p.label('native_ready')
+    p.emit('b6', '6701', 'LDA original main-ready flag')
+    p.branch('27', 'irq_poll', 'BEQ poll')
+    p.emit('7e', 'f0cf', 'JMP original IRQ bank selection')
+    head += p.source(0xf800)
+    (ASM / 'konami-head.asm').write_text('; Generated typed opcode declarations; operands remain raw.\n' + head)
+    p = Program(0xfa00)
+    template = json.loads((ASM / 'paired-converter.json').read_text())
+    for row in template['instructions']:
+        address = row['address']
+        assert p.pc == 0xfa00 + address - 0xf2dc
+        if address in (0xf354, 0xf380):
+            p.emit('bd', 'fab0', 'JSR high-page queue index/store')
+            p.emit('12', note='NOP: preserve all native branch displacements')
+        else:
+            p.emit(row['opcodes'], row['operands'], row['instruction'])
+    tail = p.source(0xfab0)
+    p = Program(0xfab0)
+    p.emit('cb', '40', 'ADDB40h: outputs are in shared bank page1')
+    p.emit('e7', '9f4211', 'STB [4211]: native queue store')
+    p.emit('39', note='RTS')
+    tail += p.source(0xfac0)
+    p = Program(0xfac0)
+    p.emit('de', '0f', 'LDU native0118 post-player-shot cursor')
+    p.emit('34', '40', 'PSHS U: retain original auxiliary input cursor')
+    p.emit('33', 'c868', 'LEAU68h,U: explicit0180 added-output base')
+    p.emit('bd', 'f790', 'JSR all10 bullets/all3 movers BEFORE optional stars')
+    p.emit('35', '40', 'PULS U')
+    p.emit('df', '0f', 'STU original0118 cursor')
+    p.emit('33', 'c820', 'LEAU20h,U: native auxiliary0138 input')
+    p.emit('7e', 'f63b', 'JMP native first four auxiliary positions')
+    tail += p.source(0xfae0)
+    for origin, code_offset, attr_offset, dropped_pc, end in (
+            (0xfae0, '41', '42', 'f463', 0xfb10),
+            (0xfb10, 'c821', 'c822', 'f482', 0xfb50)):
+        p = Program(origin)
+        p.emit('a6', code_offset, 'LDA native auxiliary piece code')
+        p.emit('81', '26', 'CMPA native one-pixel star')
+        p.branch('26', 'admit', 'BNE retain unrelated auxiliary artwork')
+        p.emit('a6', attr_offset, 'LDA auxiliary attributes')
+        p.emit('85', '20', 'BITA high sprite-bank bit')
+        p.branch('26', 'admit', 'BNE retain bank1 artwork')
+        p.emit('bd', 'fb50', 'JSR native regional room check')
+        p.branch('24', 'drop', 'BCC full: optional star yields to gameplay')
+        p.label('admit')
+        p.emit('6c', '9f4211', 'INC [4211]: original prefix append')
+        p.emit('39', note='RTS to unchanged original queue store')
+        p.label('drop')
+        p.emit('32', '62', 'LEAS2,S: discard only this helper return')
+        p.emit('7e', dropped_pc, 'JMP next optional piece / native loop advance')
+        tail += p.source(end)
+    p = Program(0xfb50)
+    p.emit('a6', '9f4211', 'LDA selected regional queue prefix count')
+    p.emit('d6', '12', 'LDB prefix offset00/40/80/C0')
+    p.emit('cb', '40', 'ADDB40h')
+    p.emit('c5', '80', 'BITB80h: middle regions')
+    p.branch('27', 'outer', 'BEQ outer region')
+    p.emit('81', '29', 'CMPA41: carry means room')
+    p.emit('39', note='RTS')
+    p.label('outer')
+    p.emit('81', '17', 'CMPA23: carry means room')
+    p.emit('39', note='RTS')
+    tail += p.source(0xfc00)
+    (ASM / 'konami-tail.asm').write_text('; Generated physical converter; same native geometry.\n' + tail)
+    # Source declarations, not post-build binary patches. Only fixed reviewed
+    # instruction spans change; encoding covers opcodes, never operands.
+    patches = {}
+    for address, instructions in (
+            (0xf636, [('7e','fac0'),('12',''),('12','')]),
+            (0xf64e, [('df','0f'),('39','')]),
+            (0xf44b, [('bd','fae0'),('12','')]),
+            (0xf46a, [('bd','fb10'),('12','')])):
+        hook = Program(address)
+        for op, args in instructions:
+            hook.emit(op, args)
+        for a, raw, _ in hook.rows:
+            patches.update({a+i: v for i, v in enumerate(raw)})
+    from survival import replace_db
+    replace_db(ASM.parent/'chips/gyrussk_9.asm', patches)
+    if not (ASM / 'checksum.asm').exists():
+        checksum_source(bytes([255]) * 1008)
+
+
+def checksum_source(values):
+    assert len(values) == 1008
+    text = '; Generated physical diagnostic compensation; never executed.\n'
+    text += ''.join('    DB ' + ','.join(f'${v:02X}' for v in values[i:i+16]) + '\n'
+                    for i in range(0, len(values), 16))
+    text += '    ASSERT $ == $FFF0\n'
+    (ASM / 'checksum.asm').write_text(text)
+
+
+def balance_sub(sub):
+    # Only FC00..FFEF, proven trailing padding before the unchanged vectors.
+    base_sum = sum(sub) - sum(sub[0x1c00:0x1ff0]) + 1008 * 255
+    decrement = (base_sum - SUB_SUM) & 65535
+    values = bytearray([255]) * 1008
+    for i in range(len(values)):
+        n = min(255, decrement)
+        values[i] -= n
+        decrement -= n
+    assert decrement == 0
+    if values == sub[0x1c00:0x1ff0]:
+        return False
+    checksum_source(values)
+    return True
+
+
+def validate(main, sub, feature, stars):
+    expected = dict(moving_slots=13, enemy_bullet_slots=10, extra_actor_start=0x9e00,
+                    bullet_output_start=0x9e50, extra_output_start=0x9e80,
+                    shared_output_start=0x180, copied_bytes=376,
+                    code_ram=[[0x9a00, 0x9b00], [0x9b68, 0x9c00], [0x9eb0, 0x9f18]])
+    if feature != expected:
+        raise ValueError('Unreviewed capacity-trial allocation')
+    if stars != dict(maximum_positions=4, pressure_per_position=4,
+                     helper_ram=[0x9eb0,0x9f18], quota_byte=0x9eac,
+                     gameplay_before_auxiliary=True, planet_travel_unchanged=True):
+        raise ValueError('Unreviewed adaptive-star policy or allocation')
+    if sum(sub) & 65535 != SUB_SUM:
+        raise ValueError('Native Konami physical diagnostic sum changed')
+    for address, raw in ((0x21a4, '060a'), (0x2199, 'fd21509e'),
+                         (0x5932, '060a'), (0x5937, 'fd21509e'),
+                         (0x2359, '0603'), (0x2a7f, 'cdf69a'),
+                         (0x32b3, 'c3609a'), (0x04e7, 'c3e09a'),
+                         (0x08c5, 'cd009a'), (0x4a04, 'c37023'),
+                         (0x08b3, 'cdb09e'), (0x0c04, 'cdb09e'),
+                         (0x238a, '11b09e016800edb0')):
+        if main[address:address+len(bytes.fromhex(raw))] != bytes.fromhex(raw):
+            raise ValueError(f'Capacity hook changed at{address:04X}')
+    # The limit must reduce actual work, not merely admission. These are raw
+    # Z80 declarations stored as data in the Konami ROM, before RAM bootstrap.
+    for offset, raw in ((0x1823,'0603'), (0x189d,'0603'),
+                        (0x18c7,'0603'), (0x18d7,'0603'), (0x193c,'0603'),
+                        (0x18e0,'eda01e8021509e012800edb01eb021809e0e18edb0c9')):
+        if sub[offset:offset+len(bytes.fromhex(raw))] != bytes.fromhex(raw):
+            raise ValueError(f'Reduced-pool scan/copy changed at physical{0xe000+offset:04X}')
+    converter=Program(0xf790)
+    converter.emit('b6','67fd');converter.branch('26','skip','death flag')
+    converter.emit('86','0a');converter.emit('97','0c');converter.emit('bd','f386')
+    converter.branch('20','extra','skip death branch')
+    converter.label('skip');converter.emit('33','c828')
+    converter.label('extra');converter.emit('33','48')
+    converter.emit('86','03');converter.emit('97','0c');converter.emit('7e','fa00')
+    # Resolve branch operands using the same typed declaration mechanism.
+    import re
+    raw=bytes(int(v,16)for v in re.findall(r'\$([0-9A-F]{2})(?=[,\s])', converter.source(0xf7c0)))
+    if sub[0x1790:0x1790+len(raw)]!=raw:
+        raise ValueError('Renderer must convert10 bullets, skip8 bytes, then3 paired movers')
+    wrapper=Program(0xfac0)
+    for op,args in (('de','0f'),('34','40'),('33','c868'),('bd','f790'),
+                    ('35','40'),('df','0f'),('33','c820'),('7e','f63b')):
+        wrapper.emit(op,args)
+    raw=b''.join(row[1]for row in wrapper.rows)
+    if sub[0x1ac0:0x1ac0+len(raw)]!=raw:
+        raise ValueError('Added-object renderer must start exactly at shared0180')
+    canonical_main=(ROOT/'src/originals/build/cpu-main.bin').read_bytes()
+    for lo,hi in ((0x3804,0x381c),(0x3831,0x3865),(0x38ef,0x3909),
+                  (0x3938,0x396d),(0x3a37,0x3a6a)):
+        if main[lo:hi]!=canonical_main[lo:hi]:
+            raise ValueError(f'Native travel/death star producer changed at{lo:04X}')
+    canonical_sub=(ROOT/'src/originals/build/cpu-sub-physical.bin').read_bytes()
+    native=bytearray(canonical_sub[0x12dc:0x148b])
+    for address,target in ((0xf44b,'fae0'),(0xf46a,'fb10')):
+        hook=Program(address);hook.emit('bd',target);hook.emit('12')
+        raw=b''.join(row[1]for row in hook.rows)
+        native[address-0xf2dc:address-0xf2dc+4]=raw
+    if sub[0x12dc:0x148b]!=native:
+        raise ValueError('Native polar geometry or reviewed star-admission hooks changed')
+    return ['Capacity trial:13 native movers,10 enemy bullets; same36 ordinary identities; player volleys unchanged',
+            'Konami physical sumFEE8 retained; two on-board CPUs bootstrap512 Z80 code bytes into mapped RAM before main NMI',
+            'Combat stars:4 to0 positions as moving records/live bullets increase; gameplay converted first; optional auxiliary pieces obey native23/41/41/23 caps; native travel star routines retained',
+            'Native312 ordered sprite-copy bytes plus64 in two segments: shared0180..01A7 and01B0..01C7; resident48 hardware records and native queues retained']

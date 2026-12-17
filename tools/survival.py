@@ -94,7 +94,7 @@ def validate(main,feature):
         if main[a:a+len(bytes.fromhex(h))]!=bytes.fromhex(h):raise ValueError(f'Survival hook changed at{a:04X}')
     if main[0x26f:0x27b]!=bytes.fromhex('3a0d96fe04d0c34611000000'):raise ValueError('Forecast/release survival bounds disagree')
     if main[0x35d0:0x35d4]!=bytes(4):raise ValueError('Barrier must use selected six/ten-slot count')
-    if main[0x50ed:0x5100]!=bytes.fromhex('dd7e0987c6606f26377edd770c237edd770dc9')or main[0x51b4:0x51b7]!=bytes.fromhex('cdf050'):
+    if main[0x50ed:0x5100]!=bytes.fromhex('dd7e0987c6606f26377edd770c237edd770dc9')or main[0x35af:0x35bb]!=bytes.fromhex('21603711bc90014824c3b251')or main[0x51b2:0x51c0]!=bytes.fromhex('eda0eda07bc60e5f30011410f3c9'):
         raise ValueError('Survival must retain native identity/ring order for radial collision dispatch')
     if main[0x5110:0x512f]!=bytes.fromhex('3a0196a7ca06513a3e91fe03d42251c330353a1090a7c03e01321e92c38032')or main[0x5139:0x5144]!=bytes.fromhex('3a1f96a7c4f7393a5958c9'):
         raise ValueError('New-announcement seed, isolated cohort release or bounded one-slot attack changed')
@@ -103,7 +103,11 @@ def validate(main,feature):
     if main[0x2aeb:0x2af1]!=bytes.fromhex('c34551000000')or main[0x506a:0x5074]!=bytes.fromhex('210090a6478780c3ca2a')or main[0x5145:0x5152]!=bytes.fromhex('3a1d962f07211f96a6c36a5000'):
         raise ValueError('Deathless last-enemy mode/death/pending-death policy changed')
     canonical=(ROOT/'src/originals/build/cpu-main.bin').read_bytes()
-    if main[0x3760:0x37a8]!=canonical[0x3760:0x37a8]or main[0x590e:0x5bff]!=canonical[0x590e:0x5bff]:
+    collision=bytearray(canonical[0x590e:0x5bff])
+    if main[0x08c5:0x08c8]==bytes.fromhex('cd009a'):
+        for a,h in ((0x5933,'0a'),(0x5939,'509e'),(0x5943,'c3889a'),(0x5b63,'c3c09a'),(0x5b76,'c3d09a')):
+            collision[a-0x590e:a-0x590e+len(bytes.fromhex(h))]=bytes.fromhex(h)
+    if main[0x3760:0x37a8]!=canonical[0x3760:0x37a8]or main[0x590e:0x5bff]!=collision:
         raise ValueError('Native parked geometry or player-shot collision code changed')
     if main[0x09e7]!=36 or main[0x23b8:0x23c1]!=bytes.fromhex('06243a00944f0fe61f'):
         raise ValueError('Parked-enemy count or per-frame cache changed')

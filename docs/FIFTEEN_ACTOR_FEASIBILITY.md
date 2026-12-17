@@ -1,5 +1,13 @@
 # Investigating fifteen independently moving enemies
 
+**Executed follow-ups:** the15/12 prototype failed the16.5000165ms deadline;
+later adaptive stars/renderer fixes removed observed clipping but still reached
+19.206706ms. The current source is a separate
+[13-mover/10-bullet trial](THIRTEEN_TEN_TRIAL.md), with reduced actual work.
+Historical11/13 admission-only tests retained full15-slot scans. See
+[Capacity trial](CAPACITY_TRIAL.md) for those allocations and failures.
+The investigation below remains historical evidence.
+
 ## Subsequent survival-wave trial
 
 The user chose the survival implementation within existing pools. It reserves
@@ -93,6 +101,11 @@ private bytes available for arbitrary new fields:
 Repurposing five background records is therefore not just moving five byte
 arrays. A separate pool avoids these aliases and preserves all 36 potential
 background target identities.
+
+**Later allocation change:** eight-character scoring now occupies `9B30..39`
+and `9B40..67`. The candidate below is historical and overlaps live score
+state; it is not a usable current allocation. See
+[Gameplay object pools](GAMEPLAY_OBJECT_POOLS.md).
 
 Five full logical records plus normal paired output shadows require
 **80 + 40 = 120 main-RAM bytes**, before any scheduler metadata. The mapped

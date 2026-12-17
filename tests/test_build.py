@@ -233,6 +233,7 @@ class ValidationTests(unittest.TestCase):
             archive.write_bytes(b"new")
             output = root/"build-output"
             output.mkdir()
+            (output/"verification.json").write_text(json.dumps({"status": "passed"}))
             cfg = {"deployment": {"rom_directory": str(installed), "template": str(root/"immutable.7z")}}
             with patch.object(project, "ROOT", root), patch.object(project, "config", return_value=cfg):
                 with patch.object(project.os, "replace", side_effect=PermissionError("forced")), self.assertRaises(PermissionError):

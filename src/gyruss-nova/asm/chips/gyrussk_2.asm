@@ -1,6 +1,7 @@
 ; Konami Gyruss (1983): physical gyrussk.2, maincpu $2000-$3FFF.
 ; Partial instruction reconstruction with reviewed labels; unknown storage remains DB.
 ; Source-built analysis only. See GAME_RULE_TRACES.md and tools/analysis-labels.tsv.
+    INCLUDE "../capacity/addresses.asm"
     ORG $2000
     DB $C6,$94,$32,$2C,$94,$C3,$0B,$08 ; $2000
 
@@ -122,8 +123,8 @@ RETIRE_PLAYER_SHOT:
 
 ; IX9330/IY9918;8 records, logical stride16/output stride4. Physical species and all allocation callers need further trace.
 UPDATE_EIGHT_PROJECTILE_RECORDS:
-    DB $3A,$FD,$A7,$A7,$C0,$DD,$21,$30,$93,$FD,$21,$18,$99,$11,$04,$00 ; $2190
-    DB $01,$10,$00,$D9,$06,$08,$C5,$DD,$7E,$00,$A7,$CA,$EE,$21,$3C,$C2 ; $21A0
+    DB $3A,$FD,$A7,$A7,$C0,$DD,$21,$30,$93,$FD,$21,$50,$9E,$11,$04,$00 ; $2190
+    DB $01,$10,$00,$D9,$06,$0A,$C5,$DD,$7E,$00,$A7,$CA,$EE,$21,$3C,$C2 ; $21A0
     DB $F8,$21,$FD,$56,$00,$7A,$FE,$20,$DA,$F8,$21,$DD,$6E,$08,$DD,$66 ; $21B0
     DB $07,$DD,$5E,$03,$19,$FD,$74,$00,$DD,$75,$03,$DD,$35,$05,$20,$1B ; $21C0
     DB $FD,$7E,$03,$DD,$86,$04,$FD,$77,$03,$DD,$56,$09,$DD,$5E,$0A,$26 ; $21D0
@@ -183,43 +184,7 @@ NOVA_UNFINISHED_WAVE_OBJECTS:
     DB $0F,$64,$01,$14,$74,$38,$00,$64,$02 ; $232A
     DB $02,$00,$00,$48,$00,$00 ; $2333
 
-; Explicit2518 calls with IX9010..90A0 and IY9810..9858, logical stride16/output stride8.
-UPDATE_TEN_PRIMARY_OBJECTS:
-    XOR A ; $2339 | AF
-    LD (0x922e),A ; $233A | 322E92
-    LD IX,0x9010 ; $233D | DD211090
-    LD IY,0x9810 ; $2341 | FD211098
-    CALL 0x2518 ; $2345 | CD1825
-    LD IX,0x9020 ; $2348 | DD212090
-    LD IY,0x9818 ; $234C | FD211898
-    CALL 0x2518 ; $2350 | CD1825
-    LD IX,0x9030 ; $2353 | DD213090
-    LD IY,0x9820 ; $2357 | FD212098
-    CALL 0x2518 ; $235B | CD1825
-    LD IX,0x9040 ; $235E | DD214090
-    LD IY,0x9828 ; $2362 | FD212898
-    CALL 0x2518 ; $2366 | CD1825
-    LD IX,0x9050 ; $2369 | DD215090
-    LD IY,0x9830 ; $236D | FD213098
-    CALL 0x2518 ; $2371 | CD1825
-    LD IX,0x9060 ; $2374 | DD216090
-    LD IY,0x9838 ; $2378 | FD213898
-    CALL 0x2518 ; $237C | CD1825
-    LD IX,0x9070 ; $237F | DD217090
-    LD IY,0x9840 ; $2383 | FD214098
-    CALL 0x2518 ; $2387 | CD1825
-    LD IX,0x9080 ; $238A | DD218090
-    LD IY,0x9848 ; $238E | FD214898
-    CALL 0x2518 ; $2392 | CD1825
-    LD IX,0x9090 ; $2395 | DD219090
-    LD IY,0x9850 ; $2399 | FD215098
-    CALL 0x2518 ; $239D | CD1825
-    LD A,(0x915e) ; $23A0 | 3A5E91
-    AND A ; $23A3 | A7
-    RET NZ ; $23A4 | C0
-    LD IX,0x90a0 ; $23A5 | DD21A090
-    LD IY,0x9858 ; $23A9 | FD215898
-    JP 0x2518 ; $23AD | C31825
+    INCLUDE "../capacity/primary.asm"
     INCLUDE "../scoring/background-update.asm"
     DB $01,$01,$01,$00,$01 ; $241B
     DB $00,$FF,$00,$01,$01,$00,$FF,$FF,$00,$00,$01,$01,$01,$FF,$00,$01 ; $2420
@@ -403,7 +368,7 @@ READ_ENEMY_ROUTE_STEP:
     DB $0B,$2B,$0A,$2C,$0B,$2D,$0D,$DD,$36,$00,$20,$FF,$3A,$07,$94,$A7 ; $2B25
     DB $20,$05,$FD,$36,$02,$48,$C9,$FD,$36,$02,$88,$C9,$3A,$00,$94,$E6 ; $2B35
     DB $01,$C8,$C3,$CB,$4E,$CD,$96,$2B,$DD,$36,$00,$1F,$3A,$10,$96,$FE ; $2B45
-    DB $03,$DC,$FC,$24,$3A,$AE,$91,$A7,$28,$0A,$21,$7E,$91,$3A,$96,$09 ; $2B55
+    DB $03,$DC,$B8,$9B,$3A,$AE,$91,$A7,$28,$0A,$21,$7E,$91,$3A,$96,$09 ; $2B55
     DB $86,$27,$77,$C9,$DD,$7E,$09,$FE,$28,$C0,$3A,$F0,$92,$A7,$C0,$FD ; $2B65
     DB $7E,$00,$32,$04,$99,$32,$0C,$99,$FD,$7E,$03,$C6,$03,$32,$07,$99 ; $2B75
     DB $D6,$06,$32,$0F,$99,$AF,$32,$F1,$92,$3D,$32,$F0,$92,$C3,$62,$5D ; $2B85
@@ -479,24 +444,13 @@ NOVA_FIRE_RADIUS_READY:
     LD A,(IY+0)
     CP B
     RET C
-    LD A,($908E)
+    CALL CAP_BULLET_LIMIT ; Keep target C; scaled stage/population caps.
     AND A
     RET Z
-    LD B,A
-    LD A,($9605)
-    ; For populations0..32,74-2*n>=10: min with native N<=8 is unchanged.
-    ; For33..255 this is the identical original population formula. No new slots.
-    CPL
-    ADD A,A
-    ADD A,76
-    CP B
-    JR C,NOVA_SLOT_LIMIT_READY
-    LD A,B
-NOVA_SLOT_LIMIT_READY:
     LD HL,$9330
     LD DE,$0010
     EXX
-    LD HL,$9918
+    LD HL,$9E50
     LD DE,$0004
     LD B,A
 NOVA_SCAN_SLOT:
@@ -754,7 +708,7 @@ RELEASE_FORMATION_ATTACK:
     DB $C8,$32,$1E,$92,$C9,$21,$6E,$91,$7E,$34,$E6,$07,$87,$87,$21,$6D ; $327B
     DB $33,$DF,$5E,$23,$56,$D5,$23,$5E,$23,$56,$EB,$11,$10,$00,$D9,$E1 ; $328B
     DB $11,$04,$00,$06,$05,$D9,$7E,$3C,$CA,$AC,$32,$19,$D9,$19,$10,$F5 ; $329B
-    DB $C9,$22,$6B,$94,$D9,$22,$6D,$94,$21,$10,$90,$11,$10,$00,$D9,$21 ; $32AB
+    DB $C9,$22,$6B,$94,$D9,$22,$6D,$94,$C3,$60,$9A,$11,$10,$00,$D9,$21 ; $32AB
     DB $10,$98,$11,$08,$00,$3A,$4E,$92,$A7,$20,$0C ; $32BB
     CALL $509F
     NOP
@@ -920,8 +874,9 @@ NOVA_INITIALIZE_FORMATION_ACTOR:
     JP $35BB ; Skip the isolated per-player ring-restore setup.
 ; Called only by the non-active parameter refresh; current C/D fields may
 ; belong to the other player. Identity and alive/dead state stay unchanged.
-    LD IX,$90B0 ; $35AF
-    LD BC,$2400
+    LD HL,$3760 ; $35AF: native destination pairs, unchanged order.
+    LD DE,$90BC ; First logical record's +12/+13.
+    LD BC,$2448 ; B=36 pairs; C=72 LDI bytes, so no low-byte borrow.
     JP $51B2
     DEFS $35BB-$,0
     LD HL,0x913e ; $35BB
