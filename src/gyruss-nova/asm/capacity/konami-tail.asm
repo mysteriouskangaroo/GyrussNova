@@ -1,5 +1,5 @@
 ; Generated physical converter; same native geometry.
-    DB $AC,$E0,$00 ; $FA00 LDX #0xe000
+    DB $9F,$FB,$70 ; $FA00 JSR bounded score-popup projection; ordinary geometry unchanged
     DB $64,$C4 ; $FA03 LDB ,U
     DB $05,$7C ; $FA05 BEQ 0xf35f
     DB $CD ; $FA07 CLRA
@@ -139,5 +139,62 @@
     DB $B1 ; $FB5E RTS
     DB $09,$17 ; $FB5F CMPA23: carry means room
     DB $1B ; $FB61 RTS
+    DEFS $FB70-$,$FF
+    ASSERT $ == $FB70
+    DB $84,$42 ; $FB70 LDA popup attributes
+    DB $02,$48 ; $FB72 SUBA48h
+    DB $A6,$BF ; $FB74 ANDA BFh: exact native48/88 popup attributes
+    DB $A4,$50 ; $FB76 BNE preserve ordinary converter
+    DB $8E,$41 ; $FB78 LDA sprite code
+    DB $09,$2A ; $FB7A CMPA first native score glyph
+    DB $0D,$4A ; $FB7C BLO unrelated artwork
+    DB $09,$30 ; $FB7E CMPA end native score glyphs
+    DB $07,$10 ; $FB80 BLO native500..3000 popup
+    DB $03,$56 ; $FB82 CMPA added progressive score glyph
+    DB $05,$0C ; $FB84 BEQ score popup
+    DB $03,$57 ; $FB86 CMPA added progressive score glyph
+    DB $0F,$08 ; $FB88 BEQ score popup
+    DB $09,$81 ; $FB8A CMPA added progressive score glyph
+    DB $0F,$04 ; $FB8C BEQ score popup
+    DB $09,$95 ; $FB8E CMPA5000 glyph
+    DB $04,$36 ; $FB90 BNE unrelated artwork
+    DB $64,$C4 ; $FB92 LDB radius parameter
+    DB $05,$32 ; $FB94 BEQ retain hidden/expired output
+    DB $0C,$E0,$00 ; $FB96 LDX native radial table
+    DB $67 ; $FB99 CLRA
+    DB $2E,$8B ; $FB9A LDA D,X: actual radius
+    DB $BF,$08 ; $FB9C STA existing native radial scratch
+    DB $06,$E6,$00 ; $FB9E LDX native sine table
+    DB $C4,$43 ; $FBA1 LDB angle
+    DB $CD ; $FBA3 CLRA
+    DB $7A ; $FBA4 LSLB
+    DB $6B ; $FBA5 ROLA
+    DB $B2,$8B ; $FBA6 LEAX D,X
+    DB $95,$FB,$CC ; $FBA8 JSR signed component clamped to[-100,+100]
+    DB $03,$7C ; $FBAB ADDA124: raw coordinate24..224
+    DB $8F,$C4 ; $FBAD STA ,U
+    DB $03,$08 ; $FBAF ADDA8: native unused second half
+    DB $85,$44 ; $FBB1 STA4,U
+    DB $B2,$89,$FE,$00 ; $FBB3 LEAX-512,X: cosine table
+    DB $3F,$FB,$CC ; $FBB7 JSR bounded signed component
+    DB $03,$78 ; $FBBA ADDA120: raw coordinate20..220
+    DB $8F,$43 ; $FBBC STA3,U
+    DB $2F,$47 ; $FBBE STA7,U
+    DB $8C,$E4 ; $FBC0 LDX ,S: originating converter continuation
+    DB $B2,$88,$55 ; $FBC2 LEAX55h,X: F334 or FA58 queue tail
+    DB $8D,$E4 ; $FBC5 STX ,S: skip native projection/drop gates for popup only
+    DB $BB ; $FBC7 RTS into unchanged native/added queue tail
+    DB $A6,$E0,$00 ; $FBC8 LDX E000: replay displaced native instruction
+    DB $B1 ; $FBCB RTS into unchanged ordinary geometry
+    DB $CE,$01 ; $FBCC LDB1,X: native magnitude
+    DB $1E,$08 ; $FBCE LDA radius
+    DB $1F ; $FBD0 MUL: high byte is unsigned magnitude, before any wrap
+    DB $A3,$64 ; $FBD1 CMPA100 pixels
+    DB $A1,$02 ; $FBD3 BLS within safe rectangle
+    DB $A4,$64 ; $FBD5 LDA100
+    DB $EF,$84 ; $FBD7 TST ,X: native sign
+    DB $02,$01 ; $FBD9 BPL positive component
+    DB $C8 ; $FBDB NEGA
+    DB $11 ; $FBDC RTS
     DEFS $FC00-$,$FF
     ASSERT $ == $FC00

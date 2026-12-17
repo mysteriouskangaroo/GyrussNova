@@ -402,6 +402,41 @@ local co=coroutine.create(function()
    end
   end
  end end end end
+ phase='bounded-score-popups-native-and-private'
+ local glyphs={0x2b,0x2c,0x2d,0x2e,0x2f,0x56,0x57,0x81,0x95}
+ for _,bank in ipairs({0x6000,0x6200})do for _,offset in ipairs({0x10,0x1b0})do
+ for _,attr in ipairs({0x48,0x88})do for _,code in ipairs(glyphs)do
+ for angle=0,255,32 do for _,radius in ipairs({1,24,40,128,255})do
+  for i=0,511 do sub:write_u8(bank+i,0)end
+  sub:write_u8(0x6700,bank==0x6200 and 1 or 0);sub:write_u8(0x67fc,0);sub:write_u8(0x67fd,0);sub:write_u8(0x67ff,1)
+  local v=bank+offset
+  sub:write_u8(v,radius);sub:write_u8(v+1,code);sub:write_u8(v+2,attr);sub:write_u8(v+3,angle)
+  local result=render(v)
+  local function component(table)
+   local a=table+angle*2
+   local magnitude=math.min(100,math.floor(sub:read_u8(0xe000+radius)*sub:read_u8(a+1)/256))
+   return sub:read_u8(a)>=128 and -magnitude or magnitude
+  end
+  check(result.view[1]==124+component(0xe600),'popup vertical clamp before wrapping')
+  check(result.view[4]==120+component(0xe400),'popup horizontal clamp before wrapping')
+  check(result.view[2]==code and result.view[3]==attr,'popup glyph/palette/orientation preserved')
+  local x=result.view[4]-17;local y=result.view[1]
+  check(x>=3 and x+15<=218 and y>=24 and y+7<=231,'complete upright16x8 popup within safe playfield')
+  local found=0
+  for _,q in ipairs(result.queues)do for _,index in ipairs(q)do if index==offset//4 then found=found+1 end end end
+  check(found==1,'popup queued exactly once, including originally offscreen positions')
+  render_cases=render_cases+1
+ end end end end end end
+ -- Same attributes with unrelated artwork, and score codes with the high bank
+ -- bit set, must still use the native geometry/offscreen rejection.
+ for _,spec in ipairs({{0x40,0x48},{0x40,0x88},{0x2b,0x68},{0x95,0xa8}})do
+  for i=0,511 do sub:write_u8(0x6000+i,0)end
+  sub:write_u8(0x6700,0);sub:write_u8(0x67fc,0);sub:write_u8(0x67fd,0);sub:write_u8(0x67ff,1)
+  sub:write_u8(0x6010,1);sub:write_u8(0x6011,spec[1]);sub:write_u8(0x6012,spec[2]);sub:write_u8(0x6013,0)
+  local result=render(0x6010);local found=0
+  for _,q in ipairs(result.queues)do for _,index in ipairs(q)do if index==4 then found=found+1 end end end
+  check(found==0,'unrelated/offscreen sprite is not pulled into playfield')
+ end
  phase='gameplay-priority-over-optional-stars'
  for _,bank in ipairs({0x6000,0x6200})do
   local control=nil

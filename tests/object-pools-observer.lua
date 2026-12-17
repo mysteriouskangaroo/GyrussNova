@@ -44,6 +44,19 @@ end
 -- Read-only before/after samples around the chance frame's star call. Native
 -- 3831 advances both eight ordinary positions and stars in dead parked views.
 local bonus_stars={frames=0,native_calls=0,adaptive_calls=0,moved=0,frozen=0,boards={}}
+local popup_bounds={samples=0,violations=0}
+local score_codes={[0x2a]=true,[0x2b]=true,[0x2c]=true,[0x2d]=true,[0x2e]=true,[0x2f]=true,[0x56]=true,[0x57]=true,[0x81]=true,[0x95]=true}
+for _,a in ipairs({0xf334,0xfa58})do
+ local subcpu=m.devices[':sub'];local sub=subcpu.spaces.program
+ taps[#taps+1]=sub:install_read_tap(a,a,'score-popup-bounds-'..a,function()
+  local pc=subcpu.state.PC.value;if pc~=a and pc~=a+1 then return end
+  local u=subcpu.state.U.value;local attr=sub:read_u8(u+2)
+  if not score_codes[sub:read_u8(u+1)]or(attr~=0x48 and attr~=0x88)then return end
+  popup_bounds.samples=popup_bounds.samples+1
+  local x=sub:read_u8(u+3)-17;local y=sub:read_u8(u)
+  if x<3 or x+15>218 or y<24 or y+7>231 then popup_bounds.violations=popup_bounds.violations+1 end
+ end)
+end
 local bonus_before=nil
 tap(0x0c04,'bonus-star-before',function()
  bonus_before={}
@@ -243,6 +256,7 @@ emu.register_stop(function()
  fields={};for k,v in pairs(slow_sections)do fields[#fields+1]=string.format('"%s":%.6f',k,v)end
  f:write(table.concat(fields,','),'},"minimum_stack_address":',min_stack,',"star_code_writes_after_boot":',code_writes,
   ',"bonus_star_audit":',string.format('{"frames":%d,"native_calls":%d,"adaptive_calls":%d,"moved_positions":%d,"frozen_positions":%d}',bonus_stars.frames,bonus_stars.native_calls,bonus_stars.adaptive_calls,bonus_stars.moved,bonus_stars.frozen),
+  ',"popup_bounds_audit":',string.format('{"samples":%d,"violations":%d}',popup_bounds.samples,popup_bounds.violations),
   ',"death_cleanup_audit":',string.format('{"seeds":%d,"clears":%d,"stale_bullet_pictures":%d,"stale_ready_pictures":%d,"native_particle_residue":%d,"ready_checks":%d,"examples":[%s]}',death_cleanup.seeds,death_cleanup.clears,death_cleanup.stale_bullet_pictures,death_cleanup.stale_ready_pictures,death_cleanup.native_particle_residue,death_cleanup.ready_checks,table.concat(death_cleanup.examples,',')),
   ',"entry_cap_audit":',string.format('{"enabled":%s,"releases":%d,"violations":%d,"peak_3_2_1_warps":[%s],"releases_3_2_1_warps":[%s]}',tostring(entry_caps~=nil),entry_releases,entry_violations,table.concat(entry_peaks,','),table.concat(entry_release_counts,',')),
   ',"progression_preparations":[',table.concat(preparations,','),'],"star_quota_frames_0_through_4":[',table.concat(star_quotas,','),'],"captures":[',table.concat(rows,','),']}\n');f:close()

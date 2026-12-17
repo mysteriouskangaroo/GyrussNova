@@ -132,7 +132,9 @@ def generate():
     for row in template['instructions']:
         address = row['address']
         assert p.pc == 0xfa00 + address - 0xf2dc
-        if address in (0xf354, 0xf380):
+        if address == 0xf2dc:
+            p.emit('bd', 'fb70', 'JSR bounded score-popup projection; ordinary geometry unchanged')
+        elif address in (0xf354, 0xf380):
             p.emit('bd', 'fab0', 'JSR high-page queue index/store')
             p.emit('12', note='NOP: preserve all native branch displacements')
         else:
@@ -183,12 +185,77 @@ def generate():
     p.label('outer')
     p.emit('81', '17', 'CMPA23: carry means room')
     p.emit('39', note='RTS')
+    tail += p.source(0xfb70)
+    # Owned tail padding, not diagnostic compensation or another physical ROM.
+    # Both paired converters share instruction offsets. The popup-only helper
+    # advances its saved return by55h to the existing queue tail after projection.
+    p = Program(0xfb70)
+    p.emit('a6','42','LDA popup attributes')
+    p.emit('80','48','SUBA48h')
+    p.emit('84','bf','ANDA BFh: exact native48/88 popup attributes')
+    p.branch('26','native','BNE preserve ordinary converter')
+    p.emit('a6','41','LDA sprite code')
+    p.emit('81','2a','CMPA first native score glyph')
+    p.branch('25','native','BLO unrelated artwork')
+    p.emit('81','30','CMPA end native score glyphs')
+    p.branch('25','popup','BLO native500..3000 popup')
+    for code in ('56','57','81'):
+        p.emit('81',code,'CMPA added progressive score glyph')
+        p.branch('27','popup','BEQ score popup')
+    p.emit('81','95','CMPA5000 glyph')
+    p.branch('26','native','BNE unrelated artwork')
+    p.label('popup')
+    p.emit('e6','c4','LDB radius parameter')
+    p.branch('27','native','BEQ retain hidden/expired output')
+    p.emit('8e','e000','LDX native radial table')
+    p.emit('4f',note='CLRA')
+    p.emit('a6','8b','LDA D,X: actual radius')
+    p.emit('97','08','STA existing native radial scratch')
+    p.emit('8e','e600','LDX native sine table')
+    p.emit('e6','43','LDB angle')
+    p.emit('4f',note='CLRA')
+    p.emit('58',note='LSLB')
+    p.emit('49',note='ROLA')
+    p.emit('30','8b','LEAX D,X')
+    axis_call=len(p.rows);p.emit('bd','0000','JSR signed component clamped to[-100,+100]')
+    p.emit('8b','7c','ADDA124: raw coordinate24..224')
+    p.emit('a7','c4','STA ,U')
+    p.emit('8b','08','ADDA8: native unused second half')
+    p.emit('a7','44','STA4,U')
+    p.emit('30','89fe00','LEAX-512,X: cosine table')
+    axis_call2=len(p.rows);p.emit('bd','0000','JSR bounded signed component')
+    p.emit('8b','78','ADDA120: raw coordinate20..220')
+    p.emit('a7','43','STA3,U')
+    p.emit('a7','47','STA7,U')
+    p.emit('ae','e4','LDX ,S: originating converter continuation')
+    p.emit('30','8855','LEAX55h,X: F334 or FA58 queue tail')
+    p.emit('af','e4','STX ,S: skip native projection/drop gates for popup only')
+    p.emit('39',note='RTS into unchanged native/added queue tail')
+    p.label('native')
+    p.emit('8e','e000','LDX E000: replay displaced native instruction')
+    p.emit('39',note='RTS into unchanged ordinary geometry')
+    axis=p.pc
+    p.emit('e6','01','LDB1,X: native magnitude')
+    p.emit('96','08','LDA radius')
+    p.emit('3d',note='MUL: high byte is unsigned magnitude, before any wrap')
+    p.emit('81','64','CMPA100 pixels')
+    p.branch('23','magnitude','BLS within safe rectangle')
+    p.emit('86','64','LDA100')
+    p.label('magnitude')
+    p.emit('6d','84','TST ,X: native sign')
+    p.branch('2a','component_done','BPL positive component')
+    p.emit('40',note='NEGA')
+    p.label('component_done')
+    p.emit('39',note='RTS')
+    for index in (axis_call,axis_call2):
+        a,raw,note=p.rows[index];p.rows[index]=[a,raw[:1]+axis.to_bytes(2,'big'),note]
     tail += p.source(0xfc00)
     (ASM / 'konami-tail.asm').write_text('; Generated physical converter; same native geometry.\n' + tail)
     # Source declarations, not post-build binary patches. Only fixed reviewed
     # instruction spans change; encoding covers opcodes, never operands.
     patches = {}
     for address, instructions in (
+            (0xf2dc, [('bd','fb70')]),
             (0xf636, [('7e','fac0'),('12',''),('12','')]),
             (0xf64e, [('df','0f'),('39','')]),
             (0xf44b, [('bd','fae0'),('12','')]),
@@ -317,6 +384,8 @@ def validate(main, sub, feature, stars):
             raise ValueError(f'Native travel/death star producer changed at{lo:04X}')
     canonical_sub=(ROOT/'src/originals/build/cpu-sub-physical.bin').read_bytes()
     native=bytearray(canonical_sub[0x12dc:0x148b])
+    hook=Program(0xf2dc);hook.emit('bd','fb70')
+    native[:3]=hook.rows[0][1]
     for address,target in ((0xf44b,'fae0'),(0xf46a,'fb10')):
         hook=Program(address);hook.emit('bd',target);hook.emit('12')
         raw=b''.join(row[1]for row in hook.rows)

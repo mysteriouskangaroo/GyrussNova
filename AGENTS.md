@@ -358,6 +358,18 @@ timing. Preserve the borrowed blank2AB9 and adjoining text. Four reserved low
 sprite views56/57/81/95 hold3500..5000; prove their bounded producer exclusion,
 high-bit identity and all unrelated sprite bits through progressive_bonus.py
 and the live observers. Only gfx6/8 change; no extra sprite records/chips.
+Score-popup projection now clamps each native signed component to[-100,+100]
+before translation or byte wrapping. The full upright16x8 number stays inside
+x3..218/y24..231, below the HUD. Native F2DC and added FA00 enter the shared
+FB70..FBDC helper, using existing owned tail padding. Exact48/88 attributes and
+native2A..2F/added56,57,81,95 codes restrict it to score art; empty outputs and
+all other objects retain native projection/drop behavior. No actor position,
+award, popup lifetime, graphics, RAM or queue capacity changes. The helper
+advances its saved continuation55h into the appropriate existing queue tail;
+preserve both converter offsets and the physical opcode-only encoding.
+Run the capacity popup fixtures for both banks/native-private/orientations,
+score commits, and live popup_bounds_audit with zero violations. See
+docs/SCORE_POPUP_BOUNDS.md; expanded-capacity timing/deployment blocks remain.
 Run the formation-bonus fixtures/live scenario, per-player death/carryover
 fixtures and both48-type tours before deployment. The perfect-entry fixture
 declares cohort hit writes and temporary hit suppression; it is not an

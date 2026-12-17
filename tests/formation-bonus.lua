@@ -20,14 +20,14 @@ local function bcd(a)
  return n
 end
 local function jump(pc)
- mem:write_u8(0xc180,0);mem:write_u16(0x9ef0,0x9e00)
- cpu.state["SP"].value=0x9ef0;cpu.state["PC"].value=pc
+ mem:write_u8(0xc180,0);mem:write_u16(0x9ff0,0x9fa0)
+ cpu.state["SP"].value=0x9ff0;cpu.state["PC"].value=pc
 end
 local function setup(c)
  if wide_score then for a=0x9b30,0x9b39 do mem:write_u8(a,0)end end
  for a=0x9000,0x99ff do mem:write_u8(a,0)end
  for a=0x9500,0x953f do mem:write_u8(a,255)end
- mem:write_u8(0x9e00,0xc3);mem:write_u16(0x9e01,0x9e00)
+ mem:write_u8(0x9fa0,0xc3);mem:write_u16(0x9fa1,0x9fa0)
  mem:write_u8(0x9669,1);mem:write_u8(0x9662,c.player);mem:write_u8(0x9407,c.flip)
  mem:write_u8(0x961e,c.index);mem:write_u8(0x935d,2);mem:write_u8(0x91fe,1)
  mem:write_u8(0x960b,c.planet and c.planet*4+3 or 0)
@@ -39,7 +39,7 @@ end
 local stop=mem:install_read_tap(0x05f4,0x05f4,"formation-score-dequeue-return",function()
  local pc=cpu.state["PC"].value
  if phase==2 and(pc==0x05f4 or pc==0x05f5)then
-  cpu.state["PC"].value=0x9e00;cpu.state["SP"].value=0x9ef2
+  cpu.state["PC"].value=0x9fa0;cpu.state["SP"].value=0x9ff2
  end
 end)
 local function report()
@@ -51,7 +51,7 @@ end
 emu.register_frame_done(function()
  assert(stop);frames=frames+1;if frames<700 then return end
  if current then
-  if cpu.state["PC"].value~=0x9e00 then fail("native path did not return");report();return end
+  if cpu.state["PC"].value~=0x9fa0 then fail("native path did not return");report();return end
   local c=current;local idx=c.kind=="chance"and math.min(c.planet,4)or c.index
   if phase==1 then
    if mem:read_u8(0x9839)~=glyphs[idx+1]then fail("popup glyph")end
