@@ -2,8 +2,19 @@
 -- No ROM writes, clock changes or extra memory; none are shipping dependencies.
 local m=manager.machine;local cpu=m.devices[':maincpu'];local mem=cpu.spaces.program
 local subcpu=m.devices[':sub'];local sub=subcpu.spaces.program
+local cap=dofile(assert(os.getenv('GYRUSS_CAPACITY_CONFIG'))).addresses
 local checks,frames,render_cases=0,0,0;local phase='boot';local errors={}
 local render_address=nil;local render_result=nil;local render_taps={}
+-- Declared test-only table-data substitution. No instruction/ROM patches;
+-- exercise values that differ between loops even though shipped defaults match.
+local density_variant=nil;local density_override=nil
+local density_tap=mem:install_read_tap(cap.CAP_DENSITY_TABLE,cap.CAP_DENSITY_TABLE+32,'density-fixture-table',function(a,d)
+ if density_override then return density_override[(a-cap.CAP_DENSITY_TABLE)%3+1]end
+ if density_variant==nil then return end
+ local row=math.floor((a-cap.CAP_DENSITY_TABLE)/3)
+ local total=(row+density_variant)%14;local extra=math.min(math.max(total-1,0),3)
+ return ({total-extra+((row+density_variant)%2==1 and 128 or 0),extra,(row+density_variant)%11})[(a-cap.CAP_DENSITY_TABLE)%3+1]
+end)
 for _,spec in ipairs({{0xf135,0x6400},{0xf202,0x6500}})do
  render_taps[#render_taps+1]=sub:install_read_tap(spec[1],spec[1],'capacity-render-complete-'..spec[1],function()
   local pc=subcpu.state.PC.value
@@ -38,15 +49,18 @@ local function clear()
  for a=0x9000,0x995f do mem:write_u8(a,0)end
  for a=0x9e00,0x9eaf do mem:write_u8(a,0)end
  for a=0x9500,0x953f do mem:write_u8(a,255)end
+ mem:write_u8(cap.CAP_NATIVE_MAX,0x8a);mem:write_u8(cap.CAP_EXTRA_MAX,3);mem:write_u8(cap.CAP_SHOT_MAX,10)
  mem:write_u8(0x9669,1);mem:write_u8(0x9000,255);mem:write_u8(0x942b,3);mem:write_u8(0x942c,7)
 end
 local function bootstrap()
  for i=0,255 do check(mem:read_u8(0x9a00+i)==sub:read_u8(0xf800+i),'page1 byte '..i)end
  for i=0,151 do check(mem:read_u8(0x9b68+i)==sub:read_u8(0xf900+i),'page2 byte '..i)end
  for i=0,103 do check(mem:read_u8(0x9eb0+i)==sub:read_u8(0xf998+i),'page2 star byte '..i)end
+ for i=0,255 do check(mem:read_u8(0xa600+i)==sub:read_u8(0xfc00+i),'page3 resident byte '..i)end
 end
 local co=coroutine.create(function()
  phase='self-contained-cold-bootstrap';bootstrap()
+ for i=0,2 do check(mem:read_u8(cap.CAP_NATIVE_MAX+i)==mem:read_u8(cap.CAP_DENSITY_TABLE+i),'cold boot initializes density cache')end
  mem:write_u8(0xc180,0);sub:write_u8(0x2000,0)
  phase='thirteen-record-population'
  clear()
@@ -73,10 +87,10 @@ local co=coroutine.create(function()
   mem:write_u8(0x9100,255);mem:write_u8(0x9109,5);mem:write_u8(0x9874,0xd8);mem:write_u8(0x9877,64)
   mem:write_u8(0x9605,20);mem:write_u8(0x921e,1)
   mem:write_u16(0x9ea8,a);mem:write_u16(0x9eaa,v)
-  invoke(0x9a60)
+  invoke(cap.CAP_SELECT)
   check(mem:read_u8(a)==255 and mem:read_u8(a+9)==5 and mem:read_u8(0x9100)==0,'identity transfer '..i)
   check(mem:read_u8(v)==0xd8 and mem:read_u8(v+3)==64 and mem:read_u8(0x9874)==0,'view transfer '..i)
-  invoke(0x9b98);check((cpu.state.AF.value&0x40)==0,'death wait includes extra '..i)
+  invoke(cap.CAP_WAIT);check((cpu.state.AF.value&0x40)==0,'death wait includes extra '..i)
  end
  phase='retired-slots-are-not-active'
  for i=3,4 do
@@ -86,7 +100,7 @@ local co=coroutine.create(function()
   mem:write_u8(a,255);mem:write_u8(v,80);mem:write_u8(v+3,64)
   cpu.state.HL.value=0x4050;cpu.state.DE.value=0x0409
   invoke(0x5b53);check(mem:read_u8(a)==255,'retired mover excluded from hit tests')
-  invoke(0x9b98);check((cpu.state.AF.value&0x40)~=0,'retired mover excluded from barrier')
+  invoke(cap.CAP_WAIT);check((cpu.state.AF.value&0x40)~=0,'retired mover excluded from barrier')
  end
  phase='two-short-output-copies-and-gap-canaries'
  for _,bank in ipairs({0xa000,0xa200})do
@@ -95,7 +109,7 @@ local co=coroutine.create(function()
   for i=0,23 do mem:write_u8(0x9e80+i,97+i)end
   for i=0,87 do mem:write_u8(bank+0x180+i,0xa5)end
   cpu.state.HL.value=0x9000;cpu.state.DE.value=bank+0x137;cpu.state.BC.value=1
-  invoke(0x9ae0)
+  invoke(cap.CAP_COPY)
   for i=0,39 do check(mem:read_u8(bank+0x180+i)==17+i,'all ten bullet views copied')end
   for i=0,23 do check(mem:read_u8(bank+0x1b0+i)==97+i,'all three mover views copied')end
   for i=0,7 do check(mem:read_u8(bank+0x1a8+i)==0xa5,'retired bullet gap untouched')end
@@ -104,11 +118,11 @@ local co=coroutine.create(function()
  phase='cohort-and-hazard-ownership'
  for i=0,2 do for mode=0,1 do
   clear();mem:write_u8(0x961f,mode);mem:write_u8(0x91fe,6);cpu.state.HL.value=0x91fe;cpu.state.IX.value=0x9e00+i*16
-  invoke(0x9af6);check(mem:read_u8(0x91fe)==6 and(cpu.state.AF.value&0x40)==0,'extra kill outside cohort')
+  invoke(cap.CAP_COHORT);check(mem:read_u8(0x91fe)==6 and(cpu.state.AF.value&0x40)==0,'extra kill outside cohort')
  end end
  for _,id in ipairs({0,35,40,44})do
   clear();mem:write_u8(0x9019,id);cpu.state.IX.value=0x9010
-  invoke(0x9bb8);check(mem:read_u8(0x9610)==(id<36 and 1 or 0),'saved hazard pointer bounds')
+  invoke(cap.CAP_CAPTURE);check(mem:read_u8(0x9610)==(id<36 and 1 or 0),'saved hazard pointer bounds')
   if id<36 then check(mem:read_u16(0x9611)==0x90b0+16*id,'saved logical identity')end
  end
  phase='ten-bullet-update-and-boundaries'
@@ -139,9 +153,102 @@ local co=coroutine.create(function()
  phase='stage-and-population-shot-caps'
  for stage=0,8 do for population=0,36 do
   mem:write_u8(0x908e,stage);mem:write_u8(0x9605,population)
-  invoke(0x9bc8)
+  invoke(cap.CAP_BULLET_LIMIT)
   check(cpu.state.AF.value>>8==math.min(10,math.ceil(stage*1.5),3*(37-population)),'scaled cap')
  end end
+ phase='every-board-and-density-profile-selection'
+ for variant=0,13 do for stage=0,255 do
+  density_variant=variant
+  mem:write_u8(0x9609,stage);mem:write_u8(cap.CAP_STAR_QUOTA,0xa5)
+  invoke(cap.CAP_LOAD_PROFILE)
+  local row=math.floor(stage/24);local total=(row+variant)%14
+  local extra=math.min(math.max(total-1,0),3)
+  check(mem:read_u8(cap.CAP_NATIVE_MAX)==total-extra+((row+variant)%2==1 and 128 or 0),'native cap and entry bit selected')
+  check(mem:read_u8(cap.CAP_EXTRA_MAX)==extra,'private cap selected')
+  check(mem:read_u8(cap.CAP_SHOT_MAX)==(row+variant)%11,'shot ceiling selected')
+  check(mem:read_u8(cap.CAP_STAR_QUOTA)==0xa5,'density cache preserves star quota')
+ end end
+ density_variant=nil
+ phase='all-center-caps-and-entry-permissions'
+ for total=0,13 do for _,during in ipairs({false,true})do for pending=0,1 do for free=0,9 do
+  clear();local extra=math.min(math.max(total-1,0),3);local native=total-extra
+  mem:write_u8(cap.CAP_NATIVE_MAX,native+(during and 128 or 0));mem:write_u8(cap.CAP_EXTRA_MAX,extra)
+  mem:write_u8(0x9601,pending);mem:write_u8(0x9605,20);mem:write_u8(0x921e,1)
+  mem:write_u8(0x91fe,6);mem:write_u8(0x9b30,0x77)
+  for i=0,9 do mem:write_u8(0x9010+i*16,254)end
+  mem:write_u8(0x9010+free*16,0)
+  mem:write_u16(0x946b,0x9100);mem:write_u16(0x946d,0x9874)
+  mem:write_u8(0x9100,255);mem:write_u8(0x9109,5);mem:write_u8(0x9874,0xd8)
+  invoke(cap.CAP_SELECT)
+  local allowed=free<native and(pending==0 or during)
+  check(mem:read_u8(0x9100)==(allowed and 0 or 255),'native center transfer respects cap and permission')
+  check(mem:read_u8(0x9010+free*16)==(allowed and 255 or 0),'only eligible free slot used')
+  check(mem:read_u8(0x91fe)==6 and mem:read_u8(0x9b30)==0x77,'cohort and score untouched')
+ end end end end
+ phase='native-high-population-eligibility-preserved'
+ for total=0,13 do for population=22,36 do for free=0,9 do
+  clear();local extra=math.min(math.max(total-1,0),3);local native=total-extra
+  mem:write_u8(cap.CAP_NATIVE_MAX,native+128);mem:write_u8(cap.CAP_EXTRA_MAX,extra)
+  mem:write_u8(0x9605,population);mem:write_u8(0x921e,1)
+  for i=0,9 do mem:write_u8(0x9010+i*16,254)end
+  mem:write_u8(0x9010+free*16,0)
+  mem:write_u16(0x946b,0x9100);mem:write_u16(0x946d,0x9874)
+  mem:write_u8(0x9100,255);mem:write_u8(0x9109,5);mem:write_u8(0x9874,0xd8)
+  invoke(cap.CAP_SELECT)
+  local limit=math.min(native,math.floor((36-population)/2)+3)
+  check(mem:read_u8(0x9100)==(free<limit and 0 or 255),'native high-population slot limit retained')
+ end end end
+ phase='private-center-admission-in-real-scheduler'
+ for total=0,13 do for _,during in ipairs({false,true})do for free=0,2 do
+  clear();local extra=math.min(math.max(total-1,0),3)
+  density_override={total-extra+(during and 128 or 0),extra,10}
+  mem:write_u8(0x9601,1);mem:write_u8(0x9605,20);mem:write_u8(0x902e,1)
+  for i=0,9 do mem:write_u8(0x9010+i*16,254)end
+  for i=0,2 do mem:write_u8(0x9e00+i*16,254)end
+  mem:write_u8(0x9e00+free*16,0)
+  mem:write_u8(0x90b0,255);mem:write_u8(0x90b9,0);mem:write_u8(0x9860,0xd8)
+  invoke(cap.CAP_SCHEDULE)
+  local allowed=free<extra and during
+  check(mem:read_u8(0x90b0)==(allowed and 0 or 255),'private center transfer obeys configured budget')
+  check(mem:read_u8(0x9e00+free*16)==(allowed and 255 or 0),'private eligibility prefix bounded')
+  check(mem:read_u8(cap.CAP_REQUEST+1)==0,'request latch cleared after denied/accepted admission')
+ end end end
+ density_override=nil
+ phase='survival-policy-and-orb-independence'
+ for total=0,1 do for _,during in ipairs({false,true})do
+  clear();density_override={total+(during and 128 or 0),0,0}
+  mem:write_u8(0x961f,1);mem:write_u8(0x9601,1);mem:write_u8(0x9605,20);mem:write_u8(0x913e,3)
+  for i=2,7 do mem:write_u8(0x9010+i*16,254)end
+  mem:write_u8(0x90b0,255);mem:write_u8(0x90b9,0);mem:write_u8(0x9860,0xd8)
+  invoke(cap.CAP_SCHEDULE)
+  check(mem:read_u8(0x90b0)==(total==1 and during and 0 or 255),'survival obeys center cap and entry switch')
+ end end
+ clear();density_override={0,0,0};mem:write_u8(0x924e,1);mem:write_u8(0x9605,20)
+ invoke(cap.CAP_SCHEDULE)
+ check(mem:read_u8(0x9070)~=0 and mem:read_u8(0x9080)~=0 and mem:read_u8(0x9090)~=0,'orbs still spawn with center and bullet caps zero')
+ check(mem:read_u8(0x924e)==0,'native orb request consumed normally')
+ density_override=nil
+ phase='all-bullet-ceilings-stage-and-population'
+ for ceiling=0,10 do for stage=0,8 do for _,population in ipairs({0,20,34,36})do
+  mem:write_u8(cap.CAP_SHOT_MAX,ceiling);mem:write_u8(0x908e,stage);mem:write_u8(0x9605,population)
+  invoke(cap.CAP_BULLET_LIMIT)
+  check(cpu.state.AF.value>>8==math.min(ceiling,math.ceil(stage*1.5),3*(37-population)),'per-loop shot ceiling respected')
+ end end end
+ phase='actual-shot-allocation-ceilings-and-chance-veto'
+ for ceiling=0,10 do for occupied=0,10 do for _,bonus in ipairs({0,51})do
+  clear();mem:write_u8(cap.CAP_SHOT_MAX,ceiling)
+  mem:write_u8(0x9001,64);mem:write_u8(0x9010,255);mem:write_u8(0x9012,0x42);mem:write_u8(0x901f,1)
+  mem:write_u8(0x9810,0xa0);mem:write_u8(0x9813,64);mem:write_u8(0x939e,1)
+  mem:write_u8(0x91ae,bonus);mem:write_u8(0x9b2d,0);mem:write_u8(0x92ae,24);mem:write_u8(0x911e,2)
+  mem:write_u8(0x908e,8);mem:write_u8(0x9605,20);mem:write_u8(0x960a,1);mem:write_u8(0x905e,14)
+  mem:write_u8(0x9444,4);mem:write_u8(0x9400,1)
+  for i=0,occupied-1 do mem:write_u8(0x9330+i*16,255)end
+  cpu.state.IX.value=0x9010;cpu.state.IY.value=0x9810
+  invoke(0x2bb3)
+  local active=0;for i=0,9 do if mem:read_u8(0x9330+i*16)==255 then active=active+1 end end
+  local added=bonus==0 and occupied<ceiling and 1 or 0
+  check(active==occupied+added,'actual allocation respects cap, zero and chance veto')
+ end end end
  phase='complete-cleanup-with-score-and-code-preservation'
  clear();mem:write_u8(0x9b30,0x77)
  for a=0x9e00,0x9e40,16 do mem:write_u8(a,255)end
@@ -248,10 +355,11 @@ local co=coroutine.create(function()
  sub:write_u8(0x2000,1);cpu.state.PC.value=0x04ea
  for i=1,180 do coroutine.yield()end
  bootstrap();check(mem:read_u8(0x942b)~=0,'warm restart passed startup')
+ for i=0,2 do check(mem:read_u8(cap.CAP_NATIVE_MAX+i)==mem:read_u8(cap.CAP_DENSITY_TABLE+i),'warm boot reloads density cache')end
  phase='done'
 end)
 emu.register_frame_done(function()
- assert(render_taps)
+ assert(render_taps);assert(density_tap)
  frames=frames+1
  if frames<300 then return end
  local ok,err=coroutine.resume(co)

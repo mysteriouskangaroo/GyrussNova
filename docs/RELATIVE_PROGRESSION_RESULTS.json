@@ -1,0 +1,3409 @@
+{
+  "format": 1,
+  "status": "implemented; experimental local playtest only",
+  "source_sha256": "ed0be3b8a34fb7b3dc0d15f02ce32835e8a648ba6a00f6c2b232f0954551311c",
+  "archive_sha256": "7cd49b22567c93b91734afe22e452431ec8e0ed9d0ab9599c5121d0994d96892",
+  "tools_sha256": "239177799c7366c47f7da0590ff08ae4338b66a5f9a7a005b5a20fccba26d2cd",
+  "settings": {
+    "format": 2,
+    "boards_per_loop": 24,
+    "stage_counter_bits": 8,
+    "loops": [
+      {
+        "loop": 1,
+        "formation_speed_percent": 100,
+        "enemy_speed_percent": 100,
+        "enemy_fire_percent": 100,
+        "bonus_speed_percent": 125,
+        "bonus_launch_spacing_percent": 100,
+        "center_attack_max": 13,
+        "center_attack_during_formations": true,
+        "enemy_bullet_max": 10
+      },
+      {
+        "loop": 2,
+        "formation_speed_percent": 125,
+        "enemy_speed_percent": 125,
+        "enemy_fire_percent": 110,
+        "bonus_speed_percent": 150,
+        "bonus_launch_spacing_percent": 125,
+        "center_attack_max": 13,
+        "center_attack_during_formations": true,
+        "enemy_bullet_max": 10
+      },
+      {
+        "loop": 3,
+        "formation_speed_percent": 150,
+        "enemy_speed_percent": 125,
+        "enemy_fire_percent": 120,
+        "bonus_speed_percent": 175,
+        "bonus_launch_spacing_percent": 125,
+        "center_attack_max": 13,
+        "center_attack_during_formations": true,
+        "enemy_bullet_max": 10
+      },
+      {
+        "loop": 4,
+        "formation_speed_percent": 150,
+        "enemy_speed_percent": 150,
+        "enemy_fire_percent": 130,
+        "bonus_speed_percent": 175,
+        "bonus_launch_spacing_percent": 125,
+        "center_attack_max": 13,
+        "center_attack_during_formations": true,
+        "enemy_bullet_max": 10
+      },
+      {
+        "loop": 5,
+        "formation_speed_percent": 100,
+        "enemy_speed_percent": 100,
+        "enemy_fire_percent": 100,
+        "bonus_speed_percent": 150,
+        "bonus_launch_spacing_percent": 125,
+        "center_attack_max": 13,
+        "center_attack_during_formations": true,
+        "enemy_bullet_max": 10
+      },
+      {
+        "loop": 6,
+        "formation_speed_percent": 100,
+        "enemy_speed_percent": 100,
+        "enemy_fire_percent": 100,
+        "bonus_speed_percent": 150,
+        "bonus_launch_spacing_percent": 125,
+        "center_attack_max": 13,
+        "center_attack_during_formations": true,
+        "enemy_bullet_max": 10
+      },
+      {
+        "loop": 7,
+        "formation_speed_percent": 100,
+        "enemy_speed_percent": 100,
+        "enemy_fire_percent": 100,
+        "bonus_speed_percent": 150,
+        "bonus_launch_spacing_percent": 125,
+        "center_attack_max": 13,
+        "center_attack_during_formations": true,
+        "enemy_bullet_max": 10
+      },
+      {
+        "loop": 8,
+        "formation_speed_percent": 100,
+        "enemy_speed_percent": 100,
+        "enemy_fire_percent": 100,
+        "bonus_speed_percent": 150,
+        "bonus_launch_spacing_percent": 125,
+        "center_attack_max": 13,
+        "center_attack_during_formations": true,
+        "enemy_bullet_max": 10
+      },
+      {
+        "loop": 9,
+        "formation_speed_percent": 100,
+        "enemy_speed_percent": 100,
+        "enemy_fire_percent": 100,
+        "bonus_speed_percent": 150,
+        "bonus_launch_spacing_percent": 125,
+        "center_attack_max": 13,
+        "center_attack_during_formations": true,
+        "enemy_bullet_max": 10
+      },
+      {
+        "loop": 10,
+        "formation_speed_percent": 100,
+        "enemy_speed_percent": 100,
+        "enemy_fire_percent": 100,
+        "bonus_speed_percent": 150,
+        "bonus_launch_spacing_percent": 125,
+        "center_attack_max": 13,
+        "center_attack_during_formations": true,
+        "enemy_bullet_max": 10
+      },
+      {
+        "loop": 11,
+        "formation_speed_percent": 100,
+        "enemy_speed_percent": 100,
+        "enemy_fire_percent": 100,
+        "bonus_speed_percent": 150,
+        "bonus_launch_spacing_percent": 125,
+        "center_attack_max": 13,
+        "center_attack_during_formations": true,
+        "enemy_bullet_max": 10
+      }
+    ]
+  },
+  "changed_physical_chips": [
+    "gyrussk.1",
+    "gyrussk.2",
+    "gyrussk.3",
+    "gyrussk.9"
+  ],
+  "graphics_unchanged": true,
+  "sound_unchanged": true,
+  "fixture_suite_passed": true,
+  "reports": {
+    "mame-smoke": {
+      "report_sha256": "07bbb87722c86592536ef6cc3cf8810c78ed2347962b67aa467d862e69b56f91",
+      "data": {
+        "passed": true,
+        "frames": 1100,
+        "checks": {
+          "main_cpu_running": true,
+          "ram_changed": true,
+          "shared_ram_alias": true,
+          "fire_port_asserted": true,
+          "main_pc_in_rom": true,
+          "inputs_released": true,
+          "video_changed": true,
+          "coin_port_asserted": true,
+          "sprite_cpu_running": true,
+          "shared_changed": true,
+          "start_port_asserted": true,
+          "sub_pc_in_rom": true,
+          "loaded_gyrussk.1": true,
+          "loaded_gyrussk.2": true,
+          "loaded_gyrussk.3": true,
+          "loaded_gyrussk.9": true,
+          "loaded_gyrussk.4": true,
+          "loaded_gyrussk.6": true,
+          "loaded_gyrussk.5": true,
+          "loaded_gyrussk.8": true,
+          "loaded_gyrussk.7": true,
+          "loaded_gyrussk.pr3": true,
+          "loaded_gyrussk.pr1": true,
+          "loaded_gyrussk.pr2": true
+        },
+        "samples": {
+          "sub_unique_pcs": 3,
+          "attract_shared": 635874995,
+          "final_main_pc": 21412,
+          "sprite_ram_writes": 141949,
+          "final_sub_pc": 61624,
+          "attract_sub_pc": 61623,
+          "final_ram": 363951816,
+          "attract_main_pc": 21412,
+          "final_shared": 662449618,
+          "attract_ram": 1614443830,
+          "main_unique_pcs": 19,
+          "attract_video": 1393534587,
+          "final_video": 436217953
+        },
+        "loaded_chips": {
+          "gyrussk.pr2": 119447512,
+          "gyrussk.4": 659919093,
+          "gyrussk.3": 1903303074,
+          "gyrussk.5": 44200623,
+          "gyrussk.2": 2071151900,
+          "gyrussk.pr1": 1145937980,
+          "gyrussk.pr3": 1070767337,
+          "gyrussk.7": 412741715,
+          "gyrussk.9": 2102319787,
+          "gyrussk.6": 1862339031,
+          "gyrussk.8": 1933364072,
+          "gyrussk.1": 968188691
+        },
+        "created_utc": "2026-12-17T04:29:00.380808+00:00",
+        "archive_sha256": "7cd49b22567c93b91734afe22e452431ec8e0ed9d0ab9599c5121d0994d96892",
+        "source_sha256": "ed0be3b8a34fb7b3dc0d15f02ce32835e8a648ba6a00f6c2b232f0954551311c",
+        "tools_sha256": "239177799c7366c47f7da0590ff08ae4338b66a5f9a7a005b5a20fccba26d2cd",
+        "script_sha256": "b4e5f066215932d9b86fa8855148829e0ef587f003af5dc6d092f90bd98508c9",
+        "tested_archive": "C:\\code\\GyrussNova\\src\\gyruss-nova\\build\\mame-roms\\gyruss.7z",
+        "mame": "C:/games/mame/wolfmame256/mame.exe",
+        "limits": "Loaded gameplay/graphics chips, CPU execution, input-port pulses and changing RAM/video only; audio disabled. No complete rules or hardware timing validation."
+      }
+    },
+    "progression-test": {
+      "report_sha256": "184e77cfb651fbe882478fc0ab86f965a0d557b3108a9af7cdcbdb5edb187cd7",
+      "data": {
+        "source_sha256": "ed0be3b8a34fb7b3dc0d15f02ce32835e8a648ba6a00f6c2b232f0954551311c",
+        "archive_sha256": "7cd49b22567c93b91734afe22e452431ec8e0ed9d0ab9599c5121d0994d96892",
+        "script_sha256": "008a56ca0531db0a1d2edebfa3e17cd5a0d3fde2d47953797e1f95853aa53bb7",
+        "observations": {
+          "passed": true,
+          "cases": 6238,
+          "checks": 138142,
+          "frames": 10364,
+          "errors": [],
+          "counts": {
+            "fire": 512,
+            "early": 256,
+            "spacing": 1020,
+            "chance": 1536,
+            "enemy": 864,
+            "formation": 864,
+            "vectors": 162,
+            "parameters": 1024
+          }
+        },
+        "fixture_sha256": "7d12e740539becc2cc75fec6632b977ea482f2d2d867d521330eda728fd2f854",
+        "limits": "Declared CPU/register/RAM fixtures, canonical full-vector source reference, test-only distinct profile data. All256 stage selections, native parameter writes, vector preparation/cache, motion and chance clock phases, opportunity masks and spacing. Separate live runs measure timing."
+      }
+    },
+    "capacity-fixtures": {
+      "report_sha256": "556e6d8b8dce5565a669741099ba1f8cf74e79ca756e0c925f5bd03ed8812f2a",
+      "data": {
+        "source_sha256": "ed0be3b8a34fb7b3dc0d15f02ce32835e8a648ba6a00f6c2b232f0954551311c",
+        "archive_sha256": "7cd49b22567c93b91734afe22e452431ec8e0ed9d0ab9599c5121d0994d96892",
+        "script_sha256": "a17181e8e649b04e80e44e41462949bf2c144f8278c8d705a6180fee0b24229f",
+        "observations": {
+          "passed": true,
+          "phase": "done",
+          "checks": 67478,
+          "renderer_cases": 1584,
+          "frames": 11327,
+          "errors": []
+        },
+        "fixture_sha256": "c1911e0ec50cec3318aeae4df88f2e5909e2a1e9ec5b0eedb7fba27aa3a400d8",
+        "runner_sha256": "56bf5e17aca187b4ec13c4357e52b88e9631316beb95957f23fbc61ae6d05112",
+        "limits": "Declared mapped-RAM and CPU-register fixtures execute packaged Z80/Konami code. Does not validate live density or physical hardware timing."
+      }
+    },
+    "entry-warning-origins": {
+      "report_sha256": "bf04b5e9371cbe2f644d9e4d4703a618412c06552e24de678c0522d54b3c6d60",
+      "data": {
+        "passed": true,
+        "source_sha256": "ed0be3b8a34fb7b3dc0d15f02ce32835e8a648ba6a00f6c2b232f0954551311c",
+        "archive_sha256": "7cd49b22567c93b91734afe22e452431ec8e0ed9d0ab9599c5121d0994d96892",
+        "script_sha256": "0f07178bff2cd1f1f5e68de35f85df76e223fc7cbcdd13c7c3d0b04cdb90445f",
+        "fixture_sha256": "8b9437ab8c947257eb256f8715b8d091229fef36caa852df342c748e88f258dd",
+        "cases": 11008,
+        "max_outer_radius_index": 43,
+        "max_approach_frames": 32,
+        "max_outgoing_arrow_error_degrees": 25.201123645475086,
+        "arrow_styles": [
+          0,
+          1
+        ],
+        "bearings": 16,
+        "limits": "Independent native fixed-point/renderer replay vs physical Z80 origin and per-formation arrow for all streams, selected discrete bins, both route signs and all four bonus phases for the four active Entry/Bonus pairs. Head compared to actual16-frame Cartesian displacement (30 degree bound); exhaustive bin proof separately covers every retained fractional start. Complete native path replay and live rendered arrivals/NMI checks remain separate."
+      }
+    },
+    "entry-bin-proof": {
+      "report_sha256": "600f66186a4a86637d6fe81739f80a1a1c292d1ddf97b9bbf9ad4fe3273b7db7",
+      "data": {
+        "formations": [
+          {
+            "id": 0,
+            "bins": [
+              0,
+              64,
+              128,
+              192
+            ]
+          },
+          {
+            "id": 1,
+            "bins": [
+              0,
+              64,
+              128,
+              192
+            ]
+          },
+          {
+            "id": 2,
+            "bins": [
+              0,
+              64,
+              128,
+              192
+            ]
+          },
+          {
+            "id": 3,
+            "bins": [
+              0,
+              64,
+              128,
+              192
+            ]
+          },
+          {
+            "id": 4,
+            "bins": [
+              64,
+              88,
+              192,
+              216
+            ]
+          },
+          {
+            "id": 5,
+            "bins": [
+              64,
+              88,
+              192,
+              216
+            ]
+          },
+          {
+            "id": 6,
+            "bins": [
+              64,
+              88,
+              192,
+              216
+            ]
+          },
+          {
+            "id": 7,
+            "bins": [
+              64,
+              88,
+              192,
+              216
+            ]
+          },
+          {
+            "id": 8,
+            "bins": [
+              36,
+              92,
+              164,
+              220
+            ]
+          },
+          {
+            "id": 9,
+            "bins": [
+              48,
+              96,
+              176,
+              224
+            ]
+          },
+          {
+            "id": 10,
+            "bins": [
+              36,
+              92,
+              164,
+              220
+            ]
+          },
+          {
+            "id": 11,
+            "bins": [
+              48,
+              96,
+              176,
+              224
+            ]
+          },
+          {
+            "id": 12,
+            "bins": [
+              0,
+              64,
+              128,
+              192
+            ]
+          },
+          {
+            "id": 13,
+            "bins": [
+              0,
+              64,
+              128,
+              192
+            ]
+          },
+          {
+            "id": 14,
+            "bins": [
+              0,
+              64,
+              128,
+              192
+            ]
+          },
+          {
+            "id": 15,
+            "bins": [
+              0,
+              64,
+              128,
+              192
+            ]
+          },
+          {
+            "id": 16,
+            "bins": [
+              0,
+              64,
+              128,
+              192
+            ]
+          },
+          {
+            "id": 17,
+            "bins": [
+              0,
+              64,
+              128,
+              192
+            ]
+          },
+          {
+            "id": 18,
+            "bins": [
+              0,
+              64,
+              128,
+              192
+            ]
+          },
+          {
+            "id": 19,
+            "bins": [
+              0,
+              64,
+              128,
+              192
+            ]
+          },
+          {
+            "id": 20,
+            "bins": [
+              8,
+              72,
+              136,
+              200
+            ]
+          },
+          {
+            "id": 21,
+            "bins": [
+              0,
+              64,
+              128,
+              192
+            ]
+          },
+          {
+            "id": 22,
+            "bins": [
+              8,
+              72,
+              136,
+              200
+            ]
+          },
+          {
+            "id": 23,
+            "bins": [
+              0,
+              64,
+              128,
+              192
+            ]
+          },
+          {
+            "id": 24,
+            "bins": [
+              0,
+              72,
+              128,
+              200
+            ]
+          },
+          {
+            "id": 25,
+            "bins": [
+              0,
+              24,
+              128,
+              152
+            ]
+          },
+          {
+            "id": 26,
+            "bins": [
+              0,
+              72,
+              128,
+              200
+            ]
+          },
+          {
+            "id": 27,
+            "bins": [
+              0,
+              24,
+              128,
+              152
+            ]
+          },
+          {
+            "id": 28,
+            "bins": [
+              40,
+              104,
+              168,
+              232
+            ]
+          },
+          {
+            "id": 29,
+            "bins": [
+              48,
+              88,
+              176,
+              216
+            ]
+          },
+          {
+            "id": 30,
+            "bins": [
+              40,
+              104,
+              168,
+              232
+            ]
+          },
+          {
+            "id": 31,
+            "bins": [
+              48,
+              88,
+              176,
+              216
+            ]
+          },
+          {
+            "id": 32,
+            "bins": [
+              8,
+              56,
+              136,
+              184
+            ]
+          },
+          {
+            "id": 33,
+            "bins": [
+              12,
+              76,
+              140,
+              204
+            ]
+          },
+          {
+            "id": 34,
+            "bins": [
+              8,
+              56,
+              136,
+              184
+            ]
+          },
+          {
+            "id": 35,
+            "bins": [
+              12,
+              76,
+              140,
+              204
+            ]
+          },
+          {
+            "id": 36,
+            "bins": [
+              48,
+              112,
+              176,
+              240
+            ]
+          },
+          {
+            "id": 37,
+            "bins": [
+              56,
+              112,
+              184,
+              240
+            ]
+          },
+          {
+            "id": 38,
+            "bins": [
+              48,
+              112,
+              176,
+              240
+            ]
+          },
+          {
+            "id": 39,
+            "bins": [
+              56,
+              112,
+              184,
+              240
+            ]
+          },
+          {
+            "id": 40,
+            "bins": [
+              32,
+              96,
+              160,
+              224
+            ]
+          },
+          {
+            "id": 41,
+            "bins": [
+              0,
+              40,
+              128,
+              168
+            ]
+          },
+          {
+            "id": 42,
+            "bins": [
+              32,
+              96,
+              160,
+              224
+            ]
+          },
+          {
+            "id": 43,
+            "bins": [
+              0,
+              40,
+              128,
+              168
+            ]
+          },
+          {
+            "id": 44,
+            "bins": [
+              12,
+              76,
+              140,
+              204
+            ]
+          },
+          {
+            "id": 45,
+            "bins": [
+              12,
+              76,
+              140,
+              204
+            ]
+          },
+          {
+            "id": 46,
+            "bins": [
+              12,
+              76,
+              140,
+              204
+            ]
+          },
+          {
+            "id": 47,
+            "bins": [
+              12,
+              76,
+              140,
+              204
+            ]
+          },
+          {
+            "id": 48,
+            "bins": [
+              0,
+              64,
+              128,
+              192
+            ]
+          },
+          {
+            "id": 49,
+            "bins": [
+              0,
+              64,
+              128,
+              192
+            ]
+          },
+          {
+            "id": 50,
+            "bins": [
+              0,
+              64,
+              128,
+              192
+            ]
+          },
+          {
+            "id": 51,
+            "bins": [
+              0,
+              64,
+              128,
+              192
+            ]
+          },
+          {
+            "id": 52,
+            "bins": [
+              64,
+              88,
+              192,
+              216
+            ]
+          },
+          {
+            "id": 53,
+            "bins": [
+              64,
+              88,
+              192,
+              216
+            ]
+          },
+          {
+            "id": 54,
+            "bins": [
+              64,
+              88,
+              192,
+              216
+            ]
+          },
+          {
+            "id": 55,
+            "bins": [
+              64,
+              88,
+              192,
+              216
+            ]
+          },
+          {
+            "id": 56,
+            "bins": [
+              36,
+              92,
+              164,
+              220
+            ]
+          },
+          {
+            "id": 57,
+            "bins": [
+              48,
+              96,
+              176,
+              224
+            ]
+          },
+          {
+            "id": 58,
+            "bins": [
+              36,
+              92,
+              164,
+              220
+            ]
+          },
+          {
+            "id": 59,
+            "bins": [
+              48,
+              96,
+              176,
+              224
+            ]
+          },
+          {
+            "id": 60,
+            "bins": [
+              0,
+              64,
+              128,
+              192
+            ]
+          },
+          {
+            "id": 61,
+            "bins": [
+              0,
+              64,
+              128,
+              192
+            ]
+          },
+          {
+            "id": 62,
+            "bins": [
+              0,
+              64,
+              128,
+              192
+            ]
+          },
+          {
+            "id": 63,
+            "bins": [
+              0,
+              64,
+              128,
+              192
+            ]
+          },
+          {
+            "id": 64,
+            "bins": [
+              0,
+              64,
+              128,
+              192
+            ]
+          },
+          {
+            "id": 65,
+            "bins": [
+              0,
+              64,
+              128,
+              192
+            ]
+          },
+          {
+            "id": 66,
+            "bins": [
+              0,
+              64,
+              128,
+              192
+            ]
+          },
+          {
+            "id": 67,
+            "bins": [
+              0,
+              64,
+              128,
+              192
+            ]
+          },
+          {
+            "id": 68,
+            "bins": [
+              8,
+              72,
+              136,
+              200
+            ]
+          },
+          {
+            "id": 69,
+            "bins": [
+              0,
+              64,
+              128,
+              192
+            ]
+          },
+          {
+            "id": 70,
+            "bins": [
+              8,
+              72,
+              136,
+              200
+            ]
+          },
+          {
+            "id": 71,
+            "bins": [
+              0,
+              64,
+              128,
+              192
+            ]
+          },
+          {
+            "id": 72,
+            "bins": [
+              0,
+              72,
+              128,
+              200
+            ]
+          },
+          {
+            "id": 73,
+            "bins": [
+              0,
+              24,
+              128,
+              152
+            ]
+          },
+          {
+            "id": 74,
+            "bins": [
+              0,
+              72,
+              128,
+              200
+            ]
+          },
+          {
+            "id": 75,
+            "bins": [
+              0,
+              24,
+              128,
+              152
+            ]
+          },
+          {
+            "id": 76,
+            "bins": [
+              40,
+              104,
+              168,
+              232
+            ]
+          },
+          {
+            "id": 77,
+            "bins": [
+              48,
+              88,
+              176,
+              216
+            ]
+          },
+          {
+            "id": 78,
+            "bins": [
+              40,
+              104,
+              168,
+              232
+            ]
+          },
+          {
+            "id": 79,
+            "bins": [
+              48,
+              88,
+              176,
+              216
+            ]
+          },
+          {
+            "id": 80,
+            "bins": [
+              8,
+              56,
+              136,
+              184
+            ]
+          },
+          {
+            "id": 81,
+            "bins": [
+              12,
+              76,
+              140,
+              204
+            ]
+          },
+          {
+            "id": 82,
+            "bins": [
+              8,
+              56,
+              136,
+              184
+            ]
+          },
+          {
+            "id": 83,
+            "bins": [
+              12,
+              76,
+              140,
+              204
+            ]
+          },
+          {
+            "id": 84,
+            "bins": [
+              48,
+              112,
+              176,
+              240
+            ]
+          },
+          {
+            "id": 85,
+            "bins": [
+              56,
+              112,
+              184,
+              240
+            ]
+          },
+          {
+            "id": 86,
+            "bins": [
+              48,
+              112,
+              176,
+              240
+            ]
+          },
+          {
+            "id": 87,
+            "bins": [
+              56,
+              112,
+              184,
+              240
+            ]
+          },
+          {
+            "id": 88,
+            "bins": [
+              32,
+              96,
+              160,
+              224
+            ]
+          },
+          {
+            "id": 89,
+            "bins": [
+              0,
+              40,
+              128,
+              168
+            ]
+          },
+          {
+            "id": 90,
+            "bins": [
+              32,
+              96,
+              160,
+              224
+            ]
+          },
+          {
+            "id": 91,
+            "bins": [
+              0,
+              40,
+              128,
+              168
+            ]
+          },
+          {
+            "id": 92,
+            "bins": [
+              12,
+              76,
+              140,
+              204
+            ]
+          },
+          {
+            "id": 93,
+            "bins": [
+              12,
+              76,
+              140,
+              204
+            ]
+          },
+          {
+            "id": 94,
+            "bins": [
+              12,
+              76,
+              140,
+              204
+            ]
+          },
+          {
+            "id": 95,
+            "bins": [
+              12,
+              76,
+              140,
+              204
+            ]
+          },
+          {
+            "id": 96,
+            "bins": [
+              0,
+              64,
+              128,
+              192
+            ]
+          },
+          {
+            "id": 97,
+            "bins": [
+              0,
+              64,
+              128,
+              192
+            ]
+          },
+          {
+            "id": 98,
+            "bins": [
+              0,
+              64,
+              128,
+              192
+            ]
+          },
+          {
+            "id": 99,
+            "bins": [
+              0,
+              64,
+              128,
+              192
+            ]
+          },
+          {
+            "id": 100,
+            "bins": [
+              64,
+              88,
+              192,
+              216
+            ]
+          },
+          {
+            "id": 101,
+            "bins": [
+              64,
+              88,
+              192,
+              216
+            ]
+          },
+          {
+            "id": 102,
+            "bins": [
+              64,
+              88,
+              192,
+              216
+            ]
+          },
+          {
+            "id": 103,
+            "bins": [
+              64,
+              88,
+              192,
+              216
+            ]
+          },
+          {
+            "id": 104,
+            "bins": [
+              36,
+              92,
+              164,
+              220
+            ]
+          },
+          {
+            "id": 105,
+            "bins": [
+              48,
+              96,
+              176,
+              224
+            ]
+          },
+          {
+            "id": 106,
+            "bins": [
+              36,
+              92,
+              164,
+              220
+            ]
+          },
+          {
+            "id": 107,
+            "bins": [
+              48,
+              96,
+              176,
+              224
+            ]
+          },
+          {
+            "id": 108,
+            "bins": [
+              0,
+              64,
+              128,
+              192
+            ]
+          },
+          {
+            "id": 109,
+            "bins": [
+              0,
+              64,
+              128,
+              192
+            ]
+          },
+          {
+            "id": 110,
+            "bins": [
+              0,
+              64,
+              128,
+              192
+            ]
+          },
+          {
+            "id": 111,
+            "bins": [
+              0,
+              64,
+              128,
+              192
+            ]
+          },
+          {
+            "id": 112,
+            "bins": [
+              0,
+              64,
+              128,
+              192
+            ]
+          },
+          {
+            "id": 113,
+            "bins": [
+              0,
+              64,
+              128,
+              192
+            ]
+          },
+          {
+            "id": 114,
+            "bins": [
+              0,
+              64,
+              128,
+              192
+            ]
+          },
+          {
+            "id": 115,
+            "bins": [
+              0,
+              64,
+              128,
+              192
+            ]
+          },
+          {
+            "id": 116,
+            "bins": [
+              8,
+              72,
+              136,
+              200
+            ]
+          },
+          {
+            "id": 117,
+            "bins": [
+              0,
+              64,
+              128,
+              192
+            ]
+          },
+          {
+            "id": 118,
+            "bins": [
+              8,
+              72,
+              136,
+              200
+            ]
+          },
+          {
+            "id": 119,
+            "bins": [
+              0,
+              64,
+              128,
+              192
+            ]
+          },
+          {
+            "id": 120,
+            "bins": [
+              0,
+              72,
+              128,
+              200
+            ]
+          },
+          {
+            "id": 121,
+            "bins": [
+              0,
+              24,
+              128,
+              152
+            ]
+          },
+          {
+            "id": 122,
+            "bins": [
+              0,
+              72,
+              128,
+              200
+            ]
+          },
+          {
+            "id": 123,
+            "bins": [
+              0,
+              24,
+              128,
+              152
+            ]
+          },
+          {
+            "id": 124,
+            "bins": [
+              40,
+              104,
+              168,
+              232
+            ]
+          },
+          {
+            "id": 125,
+            "bins": [
+              48,
+              88,
+              176,
+              216
+            ]
+          },
+          {
+            "id": 126,
+            "bins": [
+              40,
+              104,
+              168,
+              232
+            ]
+          },
+          {
+            "id": 127,
+            "bins": [
+              48,
+              88,
+              176,
+              216
+            ]
+          },
+          {
+            "id": 128,
+            "bins": [
+              8,
+              56,
+              136,
+              184
+            ]
+          },
+          {
+            "id": 129,
+            "bins": [
+              12,
+              76,
+              140,
+              204
+            ]
+          },
+          {
+            "id": 130,
+            "bins": [
+              8,
+              56,
+              136,
+              184
+            ]
+          },
+          {
+            "id": 131,
+            "bins": [
+              12,
+              76,
+              140,
+              204
+            ]
+          },
+          {
+            "id": 132,
+            "bins": [
+              48,
+              112,
+              176,
+              240
+            ]
+          },
+          {
+            "id": 133,
+            "bins": [
+              56,
+              112,
+              184,
+              240
+            ]
+          },
+          {
+            "id": 134,
+            "bins": [
+              48,
+              112,
+              176,
+              240
+            ]
+          },
+          {
+            "id": 135,
+            "bins": [
+              56,
+              112,
+              184,
+              240
+            ]
+          },
+          {
+            "id": 136,
+            "bins": [
+              32,
+              96,
+              160,
+              224
+            ]
+          },
+          {
+            "id": 137,
+            "bins": [
+              0,
+              40,
+              128,
+              168
+            ]
+          },
+          {
+            "id": 138,
+            "bins": [
+              32,
+              96,
+              160,
+              224
+            ]
+          },
+          {
+            "id": 139,
+            "bins": [
+              0,
+              40,
+              128,
+              168
+            ]
+          },
+          {
+            "id": 140,
+            "bins": [
+              12,
+              76,
+              140,
+              204
+            ]
+          },
+          {
+            "id": 141,
+            "bins": [
+              12,
+              76,
+              140,
+              204
+            ]
+          },
+          {
+            "id": 142,
+            "bins": [
+              12,
+              76,
+              140,
+              204
+            ]
+          },
+          {
+            "id": 143,
+            "bins": [
+              12,
+              76,
+              140,
+              204
+            ]
+          },
+          {
+            "id": 144,
+            "bins": [
+              0,
+              64,
+              128,
+              192
+            ]
+          },
+          {
+            "id": 145,
+            "bins": [
+              0,
+              64,
+              128,
+              192
+            ]
+          },
+          {
+            "id": 146,
+            "bins": [
+              0,
+              64,
+              128,
+              192
+            ]
+          },
+          {
+            "id": 147,
+            "bins": [
+              0,
+              64,
+              128,
+              192
+            ]
+          },
+          {
+            "id": 148,
+            "bins": [
+              64,
+              88,
+              192,
+              216
+            ]
+          },
+          {
+            "id": 149,
+            "bins": [
+              64,
+              88,
+              192,
+              216
+            ]
+          },
+          {
+            "id": 150,
+            "bins": [
+              64,
+              88,
+              192,
+              216
+            ]
+          },
+          {
+            "id": 151,
+            "bins": [
+              64,
+              88,
+              192,
+              216
+            ]
+          },
+          {
+            "id": 152,
+            "bins": [
+              36,
+              92,
+              164,
+              220
+            ]
+          },
+          {
+            "id": 153,
+            "bins": [
+              48,
+              96,
+              176,
+              224
+            ]
+          },
+          {
+            "id": 154,
+            "bins": [
+              36,
+              92,
+              164,
+              220
+            ]
+          },
+          {
+            "id": 155,
+            "bins": [
+              48,
+              96,
+              176,
+              224
+            ]
+          },
+          {
+            "id": 156,
+            "bins": [
+              0,
+              64,
+              128,
+              192
+            ]
+          },
+          {
+            "id": 157,
+            "bins": [
+              0,
+              64,
+              128,
+              192
+            ]
+          },
+          {
+            "id": 158,
+            "bins": [
+              0,
+              64,
+              128,
+              192
+            ]
+          },
+          {
+            "id": 159,
+            "bins": [
+              0,
+              64,
+              128,
+              192
+            ]
+          },
+          {
+            "id": 160,
+            "bins": [
+              0,
+              64,
+              128,
+              192
+            ]
+          },
+          {
+            "id": 161,
+            "bins": [
+              0,
+              64,
+              128,
+              192
+            ]
+          },
+          {
+            "id": 162,
+            "bins": [
+              0,
+              64,
+              128,
+              192
+            ]
+          },
+          {
+            "id": 163,
+            "bins": [
+              0,
+              64,
+              128,
+              192
+            ]
+          },
+          {
+            "id": 164,
+            "bins": [
+              8,
+              72,
+              136,
+              200
+            ]
+          },
+          {
+            "id": 165,
+            "bins": [
+              0,
+              64,
+              128,
+              192
+            ]
+          },
+          {
+            "id": 166,
+            "bins": [
+              8,
+              72,
+              136,
+              200
+            ]
+          },
+          {
+            "id": 167,
+            "bins": [
+              0,
+              64,
+              128,
+              192
+            ]
+          },
+          {
+            "id": 168,
+            "bins": [
+              0,
+              72,
+              128,
+              200
+            ]
+          },
+          {
+            "id": 169,
+            "bins": [
+              0,
+              24,
+              128,
+              152
+            ]
+          },
+          {
+            "id": 170,
+            "bins": [
+              0,
+              72,
+              128,
+              200
+            ]
+          },
+          {
+            "id": 171,
+            "bins": [
+              0,
+              24,
+              128,
+              152
+            ]
+          },
+          {
+            "id": 172,
+            "bins": [
+              40,
+              104,
+              168,
+              232
+            ]
+          },
+          {
+            "id": 173,
+            "bins": [
+              48,
+              88,
+              176,
+              216
+            ]
+          },
+          {
+            "id": 174,
+            "bins": [
+              40,
+              104,
+              168,
+              232
+            ]
+          },
+          {
+            "id": 175,
+            "bins": [
+              48,
+              88,
+              176,
+              216
+            ]
+          },
+          {
+            "id": 176,
+            "bins": [
+              8,
+              56,
+              136,
+              184
+            ]
+          },
+          {
+            "id": 177,
+            "bins": [
+              12,
+              76,
+              140,
+              204
+            ]
+          },
+          {
+            "id": 178,
+            "bins": [
+              8,
+              56,
+              136,
+              184
+            ]
+          },
+          {
+            "id": 179,
+            "bins": [
+              12,
+              76,
+              140,
+              204
+            ]
+          },
+          {
+            "id": 180,
+            "bins": [
+              48,
+              112,
+              176,
+              240
+            ]
+          },
+          {
+            "id": 181,
+            "bins": [
+              56,
+              112,
+              184,
+              240
+            ]
+          },
+          {
+            "id": 182,
+            "bins": [
+              48,
+              112,
+              176,
+              240
+            ]
+          },
+          {
+            "id": 183,
+            "bins": [
+              56,
+              112,
+              184,
+              240
+            ]
+          },
+          {
+            "id": 184,
+            "bins": [
+              32,
+              96,
+              160,
+              224
+            ]
+          },
+          {
+            "id": 185,
+            "bins": [
+              0,
+              40,
+              128,
+              168
+            ]
+          },
+          {
+            "id": 186,
+            "bins": [
+              32,
+              96,
+              160,
+              224
+            ]
+          },
+          {
+            "id": 187,
+            "bins": [
+              0,
+              40,
+              128,
+              168
+            ]
+          },
+          {
+            "id": 188,
+            "bins": [
+              12,
+              76,
+              140,
+              204
+            ]
+          },
+          {
+            "id": 189,
+            "bins": [
+              12,
+              76,
+              140,
+              204
+            ]
+          },
+          {
+            "id": 190,
+            "bins": [
+              12,
+              76,
+              140,
+              204
+            ]
+          },
+          {
+            "id": 191,
+            "bins": [
+              12,
+              76,
+              140,
+              204
+            ]
+          }
+        ],
+        "bins_per_formation": 4,
+        "accepted_phase_cases": 436207616,
+        "max_arrow_error_degrees": 29.054604099077153,
+        "centering_modes": 2,
+        "fraction_values_per_axis": 256,
+        "passed": true,
+        "chance_frame_phases": 4,
+        "relative_profiles": [
+          [
+            100,
+            125
+          ],
+          [
+            125,
+            150
+          ],
+          [
+            150,
+            175
+          ],
+          [
+            100,
+            150
+          ]
+        ],
+        "source_sha256": "ed0be3b8a34fb7b3dc0d15f02ce32835e8a648ba6a00f6c2b232f0954551311c",
+        "archive_sha256": "7cd49b22567c93b91734afe22e452431ec8e0ed9d0ab9599c5121d0994d96892",
+        "reference_source_sha256": "21bdc6468d0bf281068fc07ea069745a347bc02fc6b6b434b7451c973c49a8c3",
+        "catalog_sha256": "6e349c616a54820509215a6aa5127ea53b98526055d42f4f822f206d7fde76bb",
+        "fixture_sha256": "298e7b4a81e6f8b08d2d0b9a524a7461255ecd39e594cffc828021898e2571ef",
+        "validator_sha256": "5dfe37584b3b28e927aef3e5e785704d2fd426529ec656899db529f30e4e2ce5",
+        "limits": "Independent source-built native vector/projection model. Every65536 retained fractional combination for all four active Entry/Bonus pairs; all four bonus phases, both route signs, four bins and both sprite centering modes; cue overlaps the actual first gate footprint and arrow error <=30 degrees. Native execution and live timing are separate."
+      }
+    },
+    "warning-cleanup": {
+      "report_sha256": "29c5ddec8f65de1f33c58fe6791fa954d46aad4df1c8a3e73eed2f8573906a27",
+      "data": {
+        "passed": true,
+        "source_sha256": "ed0be3b8a34fb7b3dc0d15f02ce32835e8a648ba6a00f6c2b232f0954551311c",
+        "archive_sha256": "7cd49b22567c93b91734afe22e452431ec8e0ed9d0ab9599c5121d0994d96892",
+        "script_sha256": "d9c8a50c8f7584dbf5a0240d0060f8cce58bb546d5a9251bfad03fa4aee3b3e3",
+        "fixture_sha256": "bebedd553c4d68587d287f2fbd3a9aacd70bf5e870b641d80281d9ce7b07d3af",
+        "observations": {
+          "passed": true,
+          "cases": 124,
+          "errors": [],
+          "paths": {
+            "reset": 28,
+            "gate": 28,
+            "live-overwrite": 8,
+            "nmi": 28,
+            "cold": 4,
+            "dispatch": 28
+          }
+        },
+        "limits": "Declared RAM fixtures execute shipping reset/NMI code. Native tile-only overwrites release our color on live ticks and cancellation; changed native glyphs and later native colors survive independently. Cold initialization reads no uninitialized ownership. NMI drain exactly once; direct resets do not drain. Separate live death/READY and geometry/gameplay tests required."
+      }
+    }
+  },
+  "unit_tests_passed": 42,
+  "live_frames": 90000,
+  "live": [
+    {
+      "name": "natural",
+      "report_sha256": "c89e7a06e96795128140950daf13052fa6658a9f811e80bdbea79161feafaabc",
+      "scenario": {
+        "passed": false,
+        "difficulty": 8,
+        "frames": 15000,
+        "wave_clears": 5,
+        "stages": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "challenge_seen": true,
+        "round_check_returns": 4,
+        "unexpected_resets": 0,
+        "player_deaths": 3,
+        "shots": 363,
+        "max_active_bullets": 10,
+        "invalid_speeds": 0,
+        "nmi_count": 14738,
+        "max_nmi_us": 17856.445,
+        "nested_nmi_entries": 3,
+        "lives_dip": 255,
+        "aim_lane_counts": [
+          78,
+          209,
+          76
+        ],
+        "invalid_aim_targets": 0,
+        "max_play_nmi_us": 17856.445,
+        "max_dense_nmi_us": 17754.883,
+        "dense_nmi_count": 1969
+      },
+      "nmi_overruns": 109,
+      "slowest_nmi": {
+        "ship": 255.0,
+        "us": 17856.445312,
+        "pending": 36.0,
+        "state": 7.0,
+        "radial": 255.0,
+        "board": 5.0,
+        "frame": 11667.0,
+        "endpoint_wave": 255.0
+      },
+      "minimum_stack_address": 40906,
+      "helper_writes_after_boot": 0,
+      "preparation_calls": [
+        {
+          "frame": 834,
+          "board": 1,
+          "cache_before": 0,
+          "profile": 64,
+          "us": 124.023
+        },
+        {
+          "frame": 1891,
+          "board": 1,
+          "cache_before": 0,
+          "profile": 64,
+          "us": 124.023
+        },
+        {
+          "frame": 2128,
+          "board": 1,
+          "cache_before": 0,
+          "profile": 64,
+          "us": 124.023
+        },
+        {
+          "frame": 3305,
+          "board": 2,
+          "cache_before": 0,
+          "profile": 64,
+          "us": 1287.109
+        },
+        {
+          "frame": 3624,
+          "board": 2,
+          "cache_before": 0,
+          "profile": 64,
+          "us": 124.023
+        },
+        {
+          "frame": 4740,
+          "board": 2,
+          "cache_before": 0,
+          "profile": 64,
+          "us": 124.023
+        },
+        {
+          "frame": 5027,
+          "board": 2,
+          "cache_before": 0,
+          "profile": 64,
+          "us": 124.023
+        },
+        {
+          "frame": 6444,
+          "board": 3,
+          "cache_before": 0,
+          "profile": 64,
+          "us": 1287.109
+        },
+        {
+          "frame": 6763,
+          "board": 3,
+          "cache_before": 0,
+          "profile": 64,
+          "us": 124.023
+        },
+        {
+          "frame": 7959,
+          "board": 3,
+          "cache_before": 0,
+          "profile": 64,
+          "us": 124.023
+        },
+        {
+          "frame": 10957,
+          "board": 5,
+          "cache_before": 0,
+          "profile": 64,
+          "us": 1287.109
+        },
+        {
+          "frame": 11276,
+          "board": 5,
+          "cache_before": 0,
+          "profile": 64,
+          "us": 124.023
+        },
+        {
+          "frame": 12658,
+          "board": 5,
+          "cache_before": 0,
+          "profile": 64,
+          "us": 124.023
+        },
+        {
+          "frame": 13738,
+          "board": 6,
+          "cache_before": 0,
+          "profile": 64,
+          "us": 1287.109
+        },
+        {
+          "frame": 14057,
+          "board": 6,
+          "cache_before": 0,
+          "profile": 64,
+          "us": 124.023
+        },
+        {
+          "frame": 14978,
+          "board": 6,
+          "cache_before": 0,
+          "profile": 64,
+          "us": 124.023
+        }
+      ],
+      "maxima": {
+        "player_projectiles": 6,
+        "primary": 13,
+        "player_volleys": 3,
+        "parked": 13,
+        "extra_movers": 3,
+        "enemy_bullets": 10
+      },
+      "raster": {
+        "builds": 27647,
+        "tails": 0,
+        "gameplay_visible_tails": 0,
+        "decorative_star_tails": 0,
+        "native_death_effect_tails": 0,
+        "expanded_mover_visible_tails": 0,
+        "expanded_bullet_visible_tails": 0
+      }
+    },
+    {
+      "name": "stage-25",
+      "report_sha256": "2422b7c3c9df7190ce42e076c9dfc3cf8c4a3c2886155d4c27c7724ff817d0fb",
+      "scenario": {
+        "passed": false,
+        "difficulty": 8,
+        "frames": 15000,
+        "wave_clears": 5,
+        "stages": [
+          24,
+          25,
+          26,
+          27,
+          28
+        ],
+        "challenge_seen": true,
+        "round_check_returns": 4,
+        "unexpected_resets": 0,
+        "player_deaths": 9,
+        "shots": 519,
+        "max_active_bullets": 10,
+        "invalid_speeds": 0,
+        "nmi_count": 14763,
+        "max_nmi_us": 21224.284,
+        "nested_nmi_entries": 1,
+        "lives_dip": 255,
+        "aim_lane_counts": [
+          112,
+          318,
+          89
+        ],
+        "invalid_aim_targets": 0,
+        "max_play_nmi_us": 21224.284,
+        "max_dense_nmi_us": 17593.099,
+        "dense_nmi_count": 3841
+      },
+      "nmi_overruns": 86,
+      "slowest_nmi": {
+        "pending": 36.0,
+        "board": 1.0,
+        "radial": 0.0,
+        "us": 21224.283854,
+        "frame": 835.0,
+        "ship": 255.0,
+        "state": 7.0,
+        "endpoint_wave": 0.0
+      },
+      "minimum_stack_address": 40908,
+      "helper_writes_after_boot": 0,
+      "preparation_calls": [
+        {
+          "frame": 834,
+          "board": 1,
+          "cache_before": 0,
+          "profile": 64,
+          "us": 124.023
+        },
+        {
+          "frame": 835,
+          "board": 25,
+          "cache_before": 0,
+          "profile": 149,
+          "us": 10396.81
+        },
+        {
+          "frame": 1155,
+          "board": 25,
+          "cache_before": 5,
+          "profile": 149,
+          "us": 131.51
+        },
+        {
+          "frame": 2144,
+          "board": 25,
+          "cache_before": 5,
+          "profile": 149,
+          "us": 131.51
+        },
+        {
+          "frame": 2428,
+          "board": 25,
+          "cache_before": 5,
+          "profile": 149,
+          "us": 131.51
+        },
+        {
+          "frame": 3060,
+          "board": 25,
+          "cache_before": 5,
+          "profile": 149,
+          "us": 131.51
+        },
+        {
+          "frame": 3760,
+          "board": 25,
+          "cache_before": 5,
+          "profile": 149,
+          "us": 131.51
+        },
+        {
+          "frame": 4026,
+          "board": 26,
+          "cache_before": 5,
+          "profile": 149,
+          "us": 1508.138
+        },
+        {
+          "frame": 4346,
+          "board": 26,
+          "cache_before": 5,
+          "profile": 149,
+          "us": 131.51
+        },
+        {
+          "frame": 5664,
+          "board": 26,
+          "cache_before": 5,
+          "profile": 149,
+          "us": 131.51
+        },
+        {
+          "frame": 6075,
+          "board": 26,
+          "cache_before": 5,
+          "profile": 149,
+          "us": 131.51
+        },
+        {
+          "frame": 6923,
+          "board": 27,
+          "cache_before": 5,
+          "profile": 149,
+          "us": 1508.138
+        },
+        {
+          "frame": 7242,
+          "board": 27,
+          "cache_before": 5,
+          "profile": 149,
+          "us": 131.51
+        },
+        {
+          "frame": 7952,
+          "board": 27,
+          "cache_before": 5,
+          "profile": 149,
+          "us": 131.51
+        },
+        {
+          "frame": 8559,
+          "board": 27,
+          "cache_before": 5,
+          "profile": 149,
+          "us": 131.51
+        },
+        {
+          "frame": 8561,
+          "board": 27,
+          "cache_before": 5,
+          "profile": 149,
+          "us": 131.51
+        },
+        {
+          "frame": 9533,
+          "board": 27,
+          "cache_before": 5,
+          "profile": 149,
+          "us": 131.51
+        },
+        {
+          "frame": 12785,
+          "board": 29,
+          "cache_before": 5,
+          "profile": 149,
+          "us": 1508.138
+        },
+        {
+          "frame": 13105,
+          "board": 29,
+          "cache_before": 5,
+          "profile": 149,
+          "us": 131.51
+        },
+        {
+          "frame": 14368,
+          "board": 29,
+          "cache_before": 5,
+          "profile": 149,
+          "us": 131.51
+        },
+        {
+          "frame": 14370,
+          "board": 29,
+          "cache_before": 5,
+          "profile": 149,
+          "us": 131.51
+        }
+      ],
+      "maxima": {
+        "player_projectiles": 3,
+        "enemy_bullets": 10,
+        "player_volleys": 3,
+        "primary": 13,
+        "extra_movers": 3,
+        "parked": 18
+      },
+      "raster": {
+        "builds": 27022,
+        "tails": 15,
+        "gameplay_visible_tails": 13,
+        "decorative_star_tails": 0,
+        "native_death_effect_tails": 2,
+        "expanded_mover_visible_tails": 13,
+        "expanded_bullet_visible_tails": 0
+      }
+    },
+    {
+      "name": "stage-49",
+      "report_sha256": "31885311d0c3c691b51caa1472031b820936677ed88fe7672c5e9b6c13647a94",
+      "scenario": {
+        "passed": false,
+        "difficulty": 8,
+        "frames": 15000,
+        "wave_clears": 6,
+        "stages": [
+          48,
+          49,
+          50,
+          51,
+          52,
+          53
+        ],
+        "challenge_seen": true,
+        "round_check_returns": 5,
+        "unexpected_resets": 0,
+        "player_deaths": 9,
+        "shots": 559,
+        "max_active_bullets": 10,
+        "invalid_speeds": 0,
+        "nmi_count": 14637,
+        "max_nmi_us": 21074.219,
+        "nested_nmi_entries": 1,
+        "lives_dip": 255,
+        "aim_lane_counts": [
+          116,
+          369,
+          74
+        ],
+        "invalid_aim_targets": 0,
+        "max_play_nmi_us": 21074.219,
+        "max_dense_nmi_us": 19175.456,
+        "dense_nmi_count": 4264
+      },
+      "nmi_overruns": 211,
+      "slowest_nmi": {
+        "us": 21074.21875,
+        "pending": 36.0,
+        "board": 1.0,
+        "ship": 255.0,
+        "radial": 0.0,
+        "state": 7.0,
+        "frame": 835.0,
+        "endpoint_wave": 0.0
+      },
+      "minimum_stack_address": 40906,
+      "helper_writes_after_boot": 0,
+      "preparation_calls": [
+        {
+          "frame": 834,
+          "board": 1,
+          "cache_before": 0,
+          "profile": 64,
+          "us": 124.023
+        },
+        {
+          "frame": 835,
+          "board": 49,
+          "cache_before": 0,
+          "profile": 230,
+          "us": 10232.422
+        },
+        {
+          "frame": 1155,
+          "board": 49,
+          "cache_before": 6,
+          "profile": 230,
+          "us": 138.997
+        },
+        {
+          "frame": 2447,
+          "board": 49,
+          "cache_before": 6,
+          "profile": 230,
+          "us": 138.997
+        },
+        {
+          "frame": 2721,
+          "board": 49,
+          "cache_before": 6,
+          "profile": 230,
+          "us": 138.997
+        },
+        {
+          "frame": 3267,
+          "board": 49,
+          "cache_before": 6,
+          "profile": 230,
+          "us": 138.997
+        },
+        {
+          "frame": 3898,
+          "board": 50,
+          "cache_before": 6,
+          "profile": 230,
+          "us": 1515.625
+        },
+        {
+          "frame": 4217,
+          "board": 50,
+          "cache_before": 6,
+          "profile": 230,
+          "us": 138.997
+        },
+        {
+          "frame": 4993,
+          "board": 50,
+          "cache_before": 6,
+          "profile": 230,
+          "us": 138.997
+        },
+        {
+          "frame": 5594,
+          "board": 50,
+          "cache_before": 6,
+          "profile": 230,
+          "us": 138.997
+        },
+        {
+          "frame": 5870,
+          "board": 50,
+          "cache_before": 6,
+          "profile": 230,
+          "us": 138.997
+        },
+        {
+          "frame": 6206,
+          "board": 50,
+          "cache_before": 6,
+          "profile": 230,
+          "us": 138.997
+        },
+        {
+          "frame": 7109,
+          "board": 51,
+          "cache_before": 6,
+          "profile": 230,
+          "us": 1515.625
+        },
+        {
+          "frame": 7429,
+          "board": 51,
+          "cache_before": 6,
+          "profile": 230,
+          "us": 138.997
+        },
+        {
+          "frame": 8192,
+          "board": 51,
+          "cache_before": 6,
+          "profile": 230,
+          "us": 138.997
+        },
+        {
+          "frame": 8778,
+          "board": 51,
+          "cache_before": 6,
+          "profile": 230,
+          "us": 138.997
+        },
+        {
+          "frame": 11415,
+          "board": 53,
+          "cache_before": 6,
+          "profile": 230,
+          "us": 1515.625
+        },
+        {
+          "frame": 11735,
+          "board": 53,
+          "cache_before": 6,
+          "profile": 230,
+          "us": 138.997
+        },
+        {
+          "frame": 12498,
+          "board": 53,
+          "cache_before": 6,
+          "profile": 230,
+          "us": 138.997
+        },
+        {
+          "frame": 13403,
+          "board": 53,
+          "cache_before": 6,
+          "profile": 230,
+          "us": 138.997
+        },
+        {
+          "frame": 13405,
+          "board": 53,
+          "cache_before": 6,
+          "profile": 230,
+          "us": 138.997
+        },
+        {
+          "frame": 14447,
+          "board": 53,
+          "cache_before": 6,
+          "profile": 230,
+          "us": 138.997
+        },
+        {
+          "frame": 14656,
+          "board": 54,
+          "cache_before": 6,
+          "profile": 230,
+          "us": 1515.625
+        },
+        {
+          "frame": 14976,
+          "board": 54,
+          "cache_before": 6,
+          "profile": 230,
+          "us": 138.997
+        }
+      ],
+      "maxima": {
+        "player_projectiles": 3,
+        "primary": 13,
+        "extra_movers": 3,
+        "enemy_bullets": 10,
+        "parked": 15,
+        "player_volleys": 3
+      },
+      "raster": {
+        "builds": 26662,
+        "tails": 0,
+        "gameplay_visible_tails": 0,
+        "decorative_star_tails": 0,
+        "native_death_effect_tails": 0,
+        "expanded_mover_visible_tails": 0,
+        "expanded_bullet_visible_tails": 0
+      }
+    },
+    {
+      "name": "stage-73",
+      "report_sha256": "7bfccdfb9511e6c50a5401520d8da91e02a447e5e1fca1824f28ce4b782e1b95",
+      "scenario": {
+        "passed": false,
+        "difficulty": 8,
+        "frames": 15000,
+        "wave_clears": 5,
+        "stages": [
+          72,
+          73,
+          74,
+          75,
+          76
+        ],
+        "challenge_seen": true,
+        "round_check_returns": 4,
+        "unexpected_resets": 0,
+        "player_deaths": 10,
+        "shots": 301,
+        "max_active_bullets": 10,
+        "invalid_speeds": 0,
+        "nmi_count": 14835,
+        "max_nmi_us": 21071.289,
+        "nested_nmi_entries": 0,
+        "lives_dip": 255,
+        "aim_lane_counts": [
+          51,
+          202,
+          48
+        ],
+        "invalid_aim_targets": 0,
+        "max_play_nmi_us": 21071.289,
+        "max_dense_nmi_us": 16618.49,
+        "dense_nmi_count": 2801
+      },
+      "nmi_overruns": 15,
+      "slowest_nmi": {
+        "pending": 36.0,
+        "board": 1.0,
+        "us": 21071.289062,
+        "frame": 835.0,
+        "state": 7.0,
+        "ship": 255.0,
+        "endpoint_wave": 0.0,
+        "radial": 0.0
+      },
+      "minimum_stack_address": 40908,
+      "helper_writes_after_boot": 0,
+      "preparation_calls": [
+        {
+          "frame": 834,
+          "board": 1,
+          "cache_before": 0,
+          "profile": 64,
+          "us": 124.023
+        },
+        {
+          "frame": 835,
+          "board": 73,
+          "cache_before": 0,
+          "profile": 250,
+          "us": 10211.263
+        },
+        {
+          "frame": 1155,
+          "board": 73,
+          "cache_before": 10,
+          "profile": 250,
+          "us": 146.484
+        },
+        {
+          "frame": 2265,
+          "board": 73,
+          "cache_before": 10,
+          "profile": 250,
+          "us": 146.484
+        },
+        {
+          "frame": 2557,
+          "board": 73,
+          "cache_before": 10,
+          "profile": 250,
+          "us": 146.484
+        },
+        {
+          "frame": 3631,
+          "board": 73,
+          "cache_before": 10,
+          "profile": 250,
+          "us": 146.484
+        },
+        {
+          "frame": 4259,
+          "board": 73,
+          "cache_before": 10,
+          "profile": 250,
+          "us": 146.484
+        },
+        {
+          "frame": 5169,
+          "board": 73,
+          "cache_before": 10,
+          "profile": 250,
+          "us": 146.484
+        },
+        {
+          "frame": 5901,
+          "board": 73,
+          "cache_before": 10,
+          "profile": 250,
+          "us": 146.484
+        },
+        {
+          "frame": 6292,
+          "board": 74,
+          "cache_before": 10,
+          "profile": 250,
+          "us": 1494.466
+        },
+        {
+          "frame": 6612,
+          "board": 74,
+          "cache_before": 10,
+          "profile": 250,
+          "us": 146.484
+        },
+        {
+          "frame": 8266,
+          "board": 74,
+          "cache_before": 10,
+          "profile": 250,
+          "us": 146.484
+        },
+        {
+          "frame": 8268,
+          "board": 74,
+          "cache_before": 10,
+          "profile": 250,
+          "us": 146.484
+        },
+        {
+          "frame": 8742,
+          "board": 74,
+          "cache_before": 10,
+          "profile": 250,
+          "us": 146.484
+        },
+        {
+          "frame": 9006,
+          "board": 75,
+          "cache_before": 10,
+          "profile": 250,
+          "us": 1494.466
+        },
+        {
+          "frame": 9326,
+          "board": 75,
+          "cache_before": 10,
+          "profile": 250,
+          "us": 146.484
+        },
+        {
+          "frame": 10163,
+          "board": 75,
+          "cache_before": 10,
+          "profile": 250,
+          "us": 146.484
+        },
+        {
+          "frame": 10781,
+          "board": 75,
+          "cache_before": 10,
+          "profile": 250,
+          "us": 146.484
+        },
+        {
+          "frame": 10783,
+          "board": 75,
+          "cache_before": 10,
+          "profile": 250,
+          "us": 146.484
+        },
+        {
+          "frame": 11053,
+          "board": 75,
+          "cache_before": 10,
+          "profile": 250,
+          "us": 146.484
+        },
+        {
+          "frame": 14242,
+          "board": 77,
+          "cache_before": 10,
+          "profile": 250,
+          "us": 1494.466
+        },
+        {
+          "frame": 14562,
+          "board": 77,
+          "cache_before": 10,
+          "profile": 250,
+          "us": 146.484
+        }
+      ],
+      "maxima": {
+        "parked": 12,
+        "player_volleys": 3,
+        "primary": 13,
+        "extra_movers": 3,
+        "player_projectiles": 3,
+        "enemy_bullets": 10
+      },
+      "raster": {
+        "builds": 26895,
+        "tails": 0,
+        "gameplay_visible_tails": 0,
+        "decorative_star_tails": 0,
+        "native_death_effect_tails": 0,
+        "expanded_mover_visible_tails": 0,
+        "expanded_bullet_visible_tails": 0
+      }
+    },
+    {
+      "name": "stage-97",
+      "report_sha256": "c71746975423b9458cca8daae0584e1f7c91d338e63f63ae009bf0782519a404",
+      "scenario": {
+        "passed": false,
+        "difficulty": 8,
+        "frames": 15000,
+        "wave_clears": 5,
+        "stages": [
+          96,
+          97,
+          98,
+          99,
+          100
+        ],
+        "challenge_seen": true,
+        "round_check_returns": 4,
+        "unexpected_resets": 0,
+        "player_deaths": 8,
+        "shots": 599,
+        "max_active_bullets": 10,
+        "invalid_speeds": 0,
+        "nmi_count": 14633,
+        "max_nmi_us": 18889.974,
+        "nested_nmi_entries": 1,
+        "lives_dip": 255,
+        "aim_lane_counts": [
+          170,
+          306,
+          123
+        ],
+        "invalid_aim_targets": 0,
+        "max_play_nmi_us": 18889.974,
+        "max_dense_nmi_us": 18429.362,
+        "dense_nmi_count": 4424
+      },
+      "nmi_overruns": 216,
+      "slowest_nmi": {
+        "pending": 0.0,
+        "ship": 255.0,
+        "endpoint_wave": 0.0,
+        "state": 7.0,
+        "board": 98.0,
+        "us": 18889.973958,
+        "frame": 7868.0,
+        "radial": 0.0
+      },
+      "minimum_stack_address": 40906,
+      "helper_writes_after_boot": 0,
+      "preparation_calls": [
+        {
+          "frame": 834,
+          "board": 1,
+          "cache_before": 0,
+          "profile": 64,
+          "us": 124.023
+        },
+        {
+          "frame": 835,
+          "board": 97,
+          "cache_before": 0,
+          "profile": 128,
+          "us": 1317.057
+        },
+        {
+          "frame": 1154,
+          "board": 97,
+          "cache_before": 0,
+          "profile": 128,
+          "us": 153.971
+        },
+        {
+          "frame": 2172,
+          "board": 97,
+          "cache_before": 0,
+          "profile": 128,
+          "us": 153.971
+        },
+        {
+          "frame": 2676,
+          "board": 97,
+          "cache_before": 0,
+          "profile": 128,
+          "us": 153.971
+        },
+        {
+          "frame": 2678,
+          "board": 97,
+          "cache_before": 0,
+          "profile": 128,
+          "us": 153.971
+        },
+        {
+          "frame": 3862,
+          "board": 97,
+          "cache_before": 0,
+          "profile": 128,
+          "us": 153.971
+        },
+        {
+          "frame": 4366,
+          "board": 97,
+          "cache_before": 0,
+          "profile": 128,
+          "us": 153.971
+        },
+        {
+          "frame": 4466,
+          "board": 98,
+          "cache_before": 0,
+          "profile": 128,
+          "us": 1317.057
+        },
+        {
+          "frame": 4786,
+          "board": 98,
+          "cache_before": 0,
+          "profile": 128,
+          "us": 153.971
+        },
+        {
+          "frame": 6108,
+          "board": 98,
+          "cache_before": 0,
+          "profile": 128,
+          "us": 153.971
+        },
+        {
+          "frame": 6354,
+          "board": 98,
+          "cache_before": 0,
+          "profile": 128,
+          "us": 153.971
+        },
+        {
+          "frame": 7868,
+          "board": 99,
+          "cache_before": 0,
+          "profile": 128,
+          "us": 1317.057
+        },
+        {
+          "frame": 8188,
+          "board": 99,
+          "cache_before": 0,
+          "profile": 128,
+          "us": 153.971
+        },
+        {
+          "frame": 9274,
+          "board": 99,
+          "cache_before": 0,
+          "profile": 128,
+          "us": 153.971
+        },
+        {
+          "frame": 12286,
+          "board": 101,
+          "cache_before": 0,
+          "profile": 128,
+          "us": 1317.057
+        },
+        {
+          "frame": 12606,
+          "board": 101,
+          "cache_before": 0,
+          "profile": 128,
+          "us": 153.971
+        },
+        {
+          "frame": 13206,
+          "board": 101,
+          "cache_before": 0,
+          "profile": 128,
+          "us": 153.971
+        },
+        {
+          "frame": 13870,
+          "board": 101,
+          "cache_before": 0,
+          "profile": 128,
+          "us": 153.971
+        },
+        {
+          "frame": 14530,
+          "board": 101,
+          "cache_before": 0,
+          "profile": 128,
+          "us": 153.971
+        }
+      ],
+      "maxima": {
+        "primary": 13,
+        "parked": 21,
+        "player_projectiles": 6,
+        "enemy_bullets": 10,
+        "player_volleys": 3,
+        "extra_movers": 3
+      },
+      "raster": {
+        "builds": 26815,
+        "tails": 137,
+        "gameplay_visible_tails": 122,
+        "decorative_star_tails": 0,
+        "native_death_effect_tails": 0,
+        "expanded_mover_visible_tails": 0,
+        "expanded_bullet_visible_tails": 0
+      }
+    },
+    {
+      "name": "stage-253",
+      "report_sha256": "4a6c09dba33304ea95efb146ec861a339b33ca12c2c2562ea5ce6a067fe162c3",
+      "scenario": {
+        "passed": false,
+        "difficulty": 8,
+        "frames": 15000,
+        "wave_clears": 4,
+        "stages": [
+          252,
+          253,
+          254,
+          255
+        ],
+        "challenge_seen": true,
+        "round_check_returns": 3,
+        "unexpected_resets": 0,
+        "player_deaths": 17,
+        "shots": 593,
+        "max_active_bullets": 10,
+        "invalid_speeds": 0,
+        "nmi_count": 14655,
+        "max_nmi_us": 18101.237,
+        "nested_nmi_entries": 4,
+        "lives_dip": 255,
+        "aim_lane_counts": [
+          129,
+          358,
+          106
+        ],
+        "invalid_aim_targets": 0,
+        "max_play_nmi_us": 18101.237,
+        "max_dense_nmi_us": 18101.237,
+        "dense_nmi_count": 5675
+      },
+      "nmi_overruns": 191,
+      "slowest_nmi": {
+        "endpoint_wave": 255.0,
+        "pending": 36.0,
+        "ship": 255.0,
+        "board": 253.0,
+        "radial": 0.0,
+        "us": 18101.236979,
+        "state": 7.0,
+        "frame": 1776.0
+      },
+      "minimum_stack_address": 40906,
+      "helper_writes_after_boot": 0,
+      "preparation_calls": [
+        {
+          "frame": 834,
+          "board": 1,
+          "cache_before": 0,
+          "profile": 64,
+          "us": 124.023
+        },
+        {
+          "frame": 835,
+          "board": 253,
+          "cache_before": 0,
+          "profile": 128,
+          "us": 1361.979
+        },
+        {
+          "frame": 1154,
+          "board": 253,
+          "cache_before": 0,
+          "profile": 128,
+          "us": 198.893
+        },
+        {
+          "frame": 1659,
+          "board": 253,
+          "cache_before": 0,
+          "profile": 128,
+          "us": 198.893
+        },
+        {
+          "frame": 2227,
+          "board": 253,
+          "cache_before": 0,
+          "profile": 128,
+          "us": 198.893
+        },
+        {
+          "frame": 2692,
+          "board": 253,
+          "cache_before": 0,
+          "profile": 128,
+          "us": 198.893
+        },
+        {
+          "frame": 2960,
+          "board": 253,
+          "cache_before": 0,
+          "profile": 128,
+          "us": 198.893
+        },
+        {
+          "frame": 2962,
+          "board": 253,
+          "cache_before": 0,
+          "profile": 128,
+          "us": 198.893
+        },
+        {
+          "frame": 3586,
+          "board": 253,
+          "cache_before": 0,
+          "profile": 128,
+          "us": 198.893
+        },
+        {
+          "frame": 4628,
+          "board": 253,
+          "cache_before": 0,
+          "profile": 128,
+          "us": 198.893
+        },
+        {
+          "frame": 5485,
+          "board": 254,
+          "cache_before": 0,
+          "profile": 128,
+          "us": 203.451
+        },
+        {
+          "frame": 5805,
+          "board": 254,
+          "cache_before": 0,
+          "profile": 128,
+          "us": 198.893
+        },
+        {
+          "frame": 6269,
+          "board": 254,
+          "cache_before": 0,
+          "profile": 128,
+          "us": 198.893
+        },
+        {
+          "frame": 6788,
+          "board": 254,
+          "cache_before": 0,
+          "profile": 128,
+          "us": 198.893
+        },
+        {
+          "frame": 7246,
+          "board": 254,
+          "cache_before": 0,
+          "profile": 128,
+          "us": 198.893
+        },
+        {
+          "frame": 7654,
+          "board": 254,
+          "cache_before": 0,
+          "profile": 128,
+          "us": 198.893
+        },
+        {
+          "frame": 7656,
+          "board": 254,
+          "cache_before": 0,
+          "profile": 128,
+          "us": 198.893
+        },
+        {
+          "frame": 7950,
+          "board": 254,
+          "cache_before": 0,
+          "profile": 128,
+          "us": 198.893
+        },
+        {
+          "frame": 8609,
+          "board": 254,
+          "cache_before": 0,
+          "profile": 128,
+          "us": 198.893
+        },
+        {
+          "frame": 10232,
+          "board": 255,
+          "cache_before": 0,
+          "profile": 128,
+          "us": 203.451
+        },
+        {
+          "frame": 10551,
+          "board": 255,
+          "cache_before": 0,
+          "profile": 128,
+          "us": 198.893
+        },
+        {
+          "frame": 11299,
+          "board": 255,
+          "cache_before": 0,
+          "profile": 128,
+          "us": 198.893
+        },
+        {
+          "frame": 11837,
+          "board": 255,
+          "cache_before": 0,
+          "profile": 128,
+          "us": 198.893
+        },
+        {
+          "frame": 12111,
+          "board": 255,
+          "cache_before": 0,
+          "profile": 128,
+          "us": 198.893
+        },
+        {
+          "frame": 12456,
+          "board": 255,
+          "cache_before": 0,
+          "profile": 128,
+          "us": 198.893
+        },
+        {
+          "frame": 13747,
+          "board": 255,
+          "cache_before": 0,
+          "profile": 128,
+          "us": 198.893
+        },
+        {
+          "frame": 14463,
+          "board": 255,
+          "cache_before": 0,
+          "profile": 128,
+          "us": 198.893
+        }
+      ],
+      "maxima": {
+        "enemy_bullets": 10,
+        "primary": 13,
+        "parked": 21,
+        "player_volleys": 3,
+        "player_projectiles": 3,
+        "extra_movers": 3
+      },
+      "raster": {
+        "builds": 25373,
+        "tails": 32,
+        "gameplay_visible_tails": 0,
+        "decorative_star_tails": 0,
+        "native_death_effect_tails": 32,
+        "expanded_mover_visible_tails": 0,
+        "expanded_bullet_visible_tails": 0
+      }
+    }
+  ],
+  "hardware_timing_and_raster_passed": false,
+  "hardware_approved": false,
+  "deadline_us": 16500.0165000165,
+  "deployment_attempted": false,
+  "installed_archive_sha256": "3db90f8a10911789ecca4fd8e4014daddc677f18fbe78198a2ec40fadf268a76",
+  "installed_archive_unchanged": true,
+  "preserved_candidate": "src\\gyruss-nova\\build\\relative-progression-validation\\ed0be3b8a34f",
+  "limits": "Scripted local evidence only. Six original-clock difficulty8/native255-life runs still exceed the NMI deadline; nested entries and gameplay clipping occur. Developer-selected runs include initial stage-jump setup (their21ms first-board peak is not a clean normal-transition measurement). Natural combat also overruns, so this caveat does not remove the hardware failure. No physical-board, interactive-play or sound-listening approval. Admission settings do not make the13/10 engine safe automatically."
+}

@@ -1,10 +1,14 @@
 """Source-defined 13-mover/10-shot experiment, physical Konami opcode encoding."""
 import json
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 ASM = ROOT / 'src/gyruss-nova/asm/capacity'
 SUB_SUM = 0xfee8  # Native source-built physical diagnostic sum, F016..F029.
+
+def addresses():
+    return {name:int(value,16)for name,value in re.findall(r'^((?:CAP|PROG)_\w+) EQU \$([0-9A-F]+)',(ASM/'addresses.asm').read_text(),re.M)}
 
 
 def opcode(value, address):
@@ -66,6 +70,9 @@ def generate():
     p.emit('4a', note='DECA')
     p.branch('27', 'copy', 'BEQ copy page1')
     p.emit('8e', 'f900', 'LDX Z80 code page2')
+    p.emit('4a', note='DECA')
+    p.branch('27', 'copy', 'BEQ copy page2')
+    p.emit('8e', 'fc00', 'LDX resident progression-code page3')
     p.label('copy')
     p.emit('5f', note='CLRB:256 bytes')
     p.label('copy_loop')
@@ -75,12 +82,12 @@ def generate():
     p.branch('26', 'copy_loop', 'BNE copy loop')
     p.emit('b6', '67f6', 'LDA completed request number')
     p.emit('7f', '67f6', 'CLR request: acknowledge only after the complete copy')
-    p.emit('4a', note='DECA')
-    p.branch('27', 'poll', 'BEQ await page2')
+    p.emit('81', '03', 'CMPA3: all three pages must be acknowledged')
+    p.branch('26', 'poll', 'BNE await next page')
     p.emit('b6', '67f7', 'LDA bootstrap call context')
     p.branch('26', 'irq_done', 'BNE continue existing IRQ after warm main reset')
     p.label('cold_done')
-    p.emit('86', '01', 'LDA1: replay native IRQ enable after both pages')
+    p.emit('86', '01', 'LDA1: replay native IRQ enable after all three pages')
     p.emit('b7', '2000', 'STA native IRQ mask')
     p.emit('7e', 'f0b6', 'JMP unchanged foreground idle loop, not RTI')
     p.label('irq_done')
@@ -191,12 +198,37 @@ def generate():
             patches.update({a+i: v for i, v in enumerate(raw)})
     from survival import replace_db
     replace_db(ASM.parent/'chips/gyrussk_9.asm', patches)
+    symbols=addresses()
+    # Fixed reviewed main-CPU instruction spans; source assembly still produces
+    # every chip. No post-build CPU binary patches or original ROM inputs.
+    hooks={0x04e7:(0xc3,'CAP_COPY'),0x08ea:(0xcd,'CAP_WAIT'),
+           0x32b3:(0xc3,'CAP_SELECT'),0x32cf:(0xc3,'CAP_NATIVE_SCAN'),
+           0x32d4:(0xc3,'CAP_NATIVE_SCAN'),
+           0x2b56:(0xdc,'CAP_CAPTURE'),0x5943:(0xc3,'CAP_BODY'),
+           0x5b63:(0xc3,'CAP_HIT_SINGLE'),0x5b76:(0xc3,'CAP_HIT_PAIR')}
+    for number in (1,2,3):
+        changes={}
+        for site,(op,name)in hooks.items():
+            if site//0x2000+1==number:
+                changes.update({site:op,site+1:symbols[name]&255,site+2:symbols[name]>>8})
+        if number==2:
+            # Here A is native population22..36. CPL+37 yields36-population;
+            # SRL/ADD3 matches the original count, with dead temporary C removed.
+            # All initial branches clamp once; DJNZ32E2 stays the native hot loop.
+            raw=bytes.fromhex('2fc625cb3fc60347c3d09bd97ea7')
+            changes.update({0x32d7+i:v for i,v in enumerate(raw)})
+        replace_db(ASM.parent/f'chips/gyrussk_{number}.asm',changes)
+    # Stage preparation selects the same native difficulty's source quarter.
+    from progression import ENEMY_QUARTERS
+    replace_db(ASM.parent/'chips/gyrussk_3.asm',{
+        0x44a2+2*i+j:v for i,source in enumerate(ENEMY_QUARTERS)
+        for j,v in enumerate(source.to_bytes(2,'little'))})
     if not (ASM / 'checksum.asm').exists():
-        checksum_source(bytes([255]) * 1008)
+        checksum_source(bytes([255]) * 752)
 
 
 def checksum_source(values):
-    assert len(values) == 1008
+    assert len(values) == 752
     text = '; Generated physical diagnostic compensation; never executed.\n'
     text += ''.join('    DB ' + ','.join(f'${v:02X}' for v in values[i:i+16]) + '\n'
                     for i in range(0, len(values), 16))
@@ -205,16 +237,16 @@ def checksum_source(values):
 
 
 def balance_sub(sub):
-    # Only FC00..FFEF, proven trailing padding before the unchanged vectors.
-    base_sum = sum(sub) - sum(sub[0x1c00:0x1ff0]) + 1008 * 255
+    # Only FD00..FFEF; FC00..FCFF now stores the third raw Z80 helper page.
+    base_sum = sum(sub) - sum(sub[0x1d00:0x1ff0]) + 752 * 255
     decrement = (base_sum - SUB_SUM) & 65535
-    values = bytearray([255]) * 1008
+    values = bytearray([255]) * 752
     for i in range(len(values)):
         n = min(255, decrement)
         values[i] -= n
         decrement -= n
     assert decrement == 0
-    if values == sub[0x1c00:0x1ff0]:
+    if values == sub[0x1d00:0x1ff0]:
         return False
     checksum_source(values)
     return True
@@ -224,7 +256,7 @@ def validate(main, sub, feature, stars):
     expected = dict(moving_slots=13, enemy_bullet_slots=10, extra_actor_start=0x9e00,
                     bullet_output_start=0x9e50, extra_output_start=0x9e80,
                     shared_output_start=0x180, copied_bytes=376,
-                    code_ram=[[0x9a00, 0x9b00], [0x9b68, 0x9c00], [0x9eb0, 0x9f18]])
+                    code_ram=[[0x9a00, 0x9b00], [0x9b68, 0x9c00], [0x9eb0, 0x9f18],[0xa600,0xa700]])
     if feature != expected:
         raise ValueError('Unreviewed capacity-trial allocation')
     if stars != dict(maximum_positions=4, pressure_per_position=4,
@@ -235,18 +267,21 @@ def validate(main, sub, feature, stars):
         raise ValueError('Native Konami physical diagnostic sum changed')
     for address, raw in ((0x21a4, '060a'), (0x2199, 'fd21509e'),
                          (0x5932, '060a'), (0x5937, 'fd21509e'),
-                         (0x2359, '0603'), (0x2a7f, 'cdf69a'),
-                         (0x32b3, 'c3609a'), (0x04e7, 'c3e09a'),
+                         (0x2359, '0603'), (0x2a7f, 'cdd19a'),
+                         (0x32b3, 'c3589a'), (0x04e7, 'c3bb9a'),
+                         (0x32cf, 'c3d09b'), (0x32d4,'c3d09b'),
+                         (0x32d7,'2fc625cb3fc60347c3d09bd97ea7'),
+                         (0x08ea,'cd8f9b'),
                          (0x08c5, 'cd009a'), (0x4a04, 'c37023'),
                          (0x08b3, 'cdb09e'), (0x0c04, 'cdb09e'),
-                         (0x238a, '11b09e016800edb0')):
+                         (0x238a, '11b09e016800edb03e03cda023cdf0a6')):
         if main[address:address+len(bytes.fromhex(raw))] != bytes.fromhex(raw):
             raise ValueError(f'Capacity hook changed at{address:04X}')
     # The limit must reduce actual work, not merely admission. These are raw
     # Z80 declarations stored as data in the Konami ROM, before RAM bootstrap.
-    for offset, raw in ((0x1823,'0603'), (0x189d,'0603'),
-                        (0x18c7,'0603'), (0x18d7,'0603'), (0x193c,'0603'),
-                        (0x18e0,'eda01e8021509e012800edb01eb021809e0e18edb0c9')):
+    for offset, raw in ((0x1896,'0603'), (0x18a2,'0603'),
+                        (0x18b2,'0603'), (0x1933,'0603'),
+                        (0x18bb,'eda01e8021509e012800edb01eb021809e0e18edb0c9')):
         if sub[offset:offset+len(bytes.fromhex(raw))] != bytes.fromhex(raw):
             raise ValueError(f'Reduced-pool scan/copy changed at physical{0xe000+offset:04X}')
     converter=Program(0xf790)
@@ -257,7 +292,6 @@ def validate(main, sub, feature, stars):
     converter.label('extra');converter.emit('33','48')
     converter.emit('86','03');converter.emit('97','0c');converter.emit('7e','fa00')
     # Resolve branch operands using the same typed declaration mechanism.
-    import re
     raw=bytes(int(v,16)for v in re.findall(r'\$([0-9A-F]{2})(?=[,\s])', converter.source(0xf7c0)))
     if sub[0x1790:0x1790+len(raw)]!=raw:
         raise ValueError('Renderer must convert10 bullets, skip8 bytes, then3 paired movers')
@@ -281,7 +315,12 @@ def validate(main, sub, feature, stars):
         native[address-0xf2dc:address-0xf2dc+4]=raw
     if sub[0x12dc:0x148b]!=native:
         raise ValueError('Native polar geometry or reviewed star-admission hooks changed')
+    from progression import CONFIG, encode_density
+    density=encode_density(json.loads(CONFIG.read_text()))
+    if sub[0x18db:0x18fc]!=density:
+        raise ValueError('Compiled density controls differ from progression.json')
     return ['Capacity trial:13 native movers,10 enemy bullets; same36 ordinary identities; player volleys unchanged',
-            'Konami physical sumFEE8 retained; two on-board CPUs bootstrap512 Z80 code bytes into mapped RAM before main NMI',
+            'Density API: per-loop center cap0..13, center-entry permission, enemy-shot cap0..10; three cache bytes9EAD..9EAF; existing slot ownership and chance-fire veto retained',
+            'Konami physical sumFEE8 retained; two on-board CPUs bootstrap768 Z80 bytes including resident A600..A6FF in existing shared staging; FD00..FFEF compensation before unchanged vectors',
             'Combat stars:4 to0 positions as moving records/live bullets increase; gameplay converted first; optional auxiliary pieces obey native23/41/41/23 caps; native travel star routines retained',
             'Native312 ordered sprite-copy bytes plus64 in two segments: shared0180..01A7 and01B0..01C7; resident48 hardware records and native queues retained']

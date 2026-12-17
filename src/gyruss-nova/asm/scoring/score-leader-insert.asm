@@ -71,4 +71,4 @@ SCORE_COMPARE_LOOP:
     DB $08 ; Native4BC0 borrowed constant, relocated from live opcode15B4.
     DEFS $1616-$,0
 SCORE_LEADER_SUM_COMPENSATION:
-    DB $73 ; Generated1550..164F sum; unreachable after compare RET.
+    DB $F1 ; Generated1550..164F sum; unreachable after compare RET.

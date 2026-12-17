@@ -38,9 +38,13 @@ CAP_BOOT:
     LD DE,CAP_STAR_FRAME
     LD BC,104 ; Remaining page2 bytes: adaptive combat-star helper.
     LDIR
+    LD A,3
+    CALL CAP_LOAD_PAGE ; This final page stays resident at A600..A6FF.
+    CALL PROG_INIT ; Initialize controls and invalidate cached scaled vectors.
     LD HL,$8000 ; Replay4A04's displaced color-RAM pointer load.
     JP $4A07 ; Native startup continuation.
 CAP_LOAD_PAGE:
+    ASSERT $ == $23A0
     LD ($A7F6),A
 CAP_BOOT_WAIT:
     LD A,($A7F6)

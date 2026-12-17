@@ -1,46 +1,37 @@
-; Lossless quarter-wave expansion before NMI enable; no hot-path work.
+; Quarter vectors are expanded only at boot/stage preparation.
     ASSERT $ == $4F70
 VECTOR_INIT:
     LD IX,$4FD2
-    LD HL,$9C00 ; Destination; preserve across the native indexed word read.
+    LD HL,$9C00
     LD B,8
 VECTOR_OUTER:
     PUSH BC
-    LD BC,$2000
-VECTOR_INNER:
-    LD A,C
-    AND 15
-    CP 9
-    JR C,VECTOR_INDEX
-    NEG
-    ADD A,16
-VECTOR_INDEX:
-    LD DE,0
-    CP 8
-    JR Z,VECTOR_ZERO
-    PUSH HL
-    PUSH IX
-    POP HL
-    RST $10 ; Native word lookup, A=index0..7; preserves BC, returns DE.
-    POP HL
-VECTOR_ZERO:
-    LD A,C
-    ADD A,8
-    AND 16
-    JR Z,VECTOR_POSITIVE
+    LD A,IXL
+    CP $E2
+    JR Z,VECTOR_FIXED
+    CP $42
+    JR Z,VECTOR_ENEMY
+    LD A,($9B2D)
+    AND 3
+    JR VECTOR_READY
+VECTOR_FIXED:
     XOR A
-    SUB E
-    LD E,A
-    SBC A,A
-    SUB D
-    LD D,A
-VECTOR_POSITIVE:
-    LD (HL),E
-    INC HL
-    LD (HL),D
-    INC HL
-    INC C
-    DJNZ VECTOR_INNER
+    JR VECTOR_READY
+VECTOR_ENEMY:
+    PUSH HL
+    LD A,($960A)
+    LD HL,$44A2
+    RST $10
+    PUSH DE
+    POP IX
+    POP HL
+    LD A,($9B2D)
+    RRCA
+    RRCA
+    AND 3
+VECTOR_READY:
+    LD B,A
+    CALL PROG_VECTOR_LOOKUP
     JP VECTOR_ADVANCE_OUTER
     DEFS $4FAF-$,0
     ASSERT $ == $4FAF

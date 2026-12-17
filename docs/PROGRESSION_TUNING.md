@@ -1,272 +1,272 @@
 # Progression tuning
 
-The editable source is [progression.json](../src/gyruss-nova/asm/progression.json).
-The normal build validates it and generates the small assembly table. Loop 1
-uses stock bonus movement and launch spacing; later loops retain the
-previous accelerated bonus settings. Regular movement and firepower still inherit
-current Nova behavior.
+The table below is now applied to the game, including all five percentage
+columns and all three density controls. The build configuration is
+[progression.json](../src/gyruss-nova/asm/progression.json). All percentages
+use **100% as the baseline**. Values are relative to the native stage or the
+existing Nova behavior described below; they are not absolute vector numbers.
 
-A loop is all six planets: Neptune, Uranus, Saturn, Jupiter, Mars and Earth.
-Each planet has three regular boards and one chance stage, giving 24 boards.
-The table uses the overall board number, independently of the DIP difficulty.
+A loop visits Neptune, Uranus, Saturn, Jupiter, Mars and Earth. Each planet
+has three combat boards and one chance stage: 24 boards per loop. The native
+eight-bit overall-board counter wraps after board256 and selects loop1 again.
+Cabinet DIP difficulty continues to work independently.
 
-### How to read the table
+- **Loop / Boards:** The overall boards using this row, including chance stages.
+- **Entry %:** Angular and radial movement per entry update, relative to each
+  planet's native formation vector. Applies to regular and chance formations,
+  secondary streams and other native callers of the entry mover. Segment
+  timers and regular launch waits retain their existing timing, so faster
+  vectors can change the shape of a route as well as its traversal speed.
+- **Enemy %:** Movement per update for independent attackers, relative to the
+  current native difficulty index. Special objects calling the same autonomous
+  mover also follow this vector. This does not scale every animation, turn,
+  idle timer or special obstacle rule.
+- **Fire %:** Opportunities to attempt enemy fire relative to current Nova.
+  Nova100 already adds25% to the original eligibility schedule. Cooldowns,
+  radius, DIP/stage windows, population and bullet ceilings still apply; actual
+  bullet counts need not rise by exactly the listed percentage. Bullet travel
+  speed and the existing aiming spread are separate. Chance enemies never fire.
+- **Bonus %:** Chance-stage route/movement clock relative to stock.125 performs
+  five native ticks over four frames;150 performs six;175 performs seven.
+  This **multiplies Entry %**. For example, loop3's150 entry and175 bonus give
+  about262.5% of stock displacement per frame, before fixed-point rounding.
+- **Spacing %:** Wait between chance-stage launches relative to stock.125 adds
+  `floor(native_wait/4)`;100 retains the native wait. Higher values spread
+  successive launches farther apart. Regular launch spacing is unchanged.
+- **Center max:** Ceiling0..13 on ordinary attackers admitted from the parked
+  center enemies.0 blocks new releases. These attackers share the13 moving
+  records with formation entries, orbs and the asteroid; this does not add13
+  more enemies. Existing ownership/release rules can keep actual numbers lower.
+- **During entry?:** Yes allows new center attackers while formations enter;
+  No waits until entry formations finish. Applies to ordinary and survival
+  combat waves. It does not remove attackers already active.
+- **Bullets max:** Ceiling0..10 on live enemy bullets;0 disables new enemy
+  shots. Native stage/population limits may allow fewer. Player shots and
+  bullet travel speed are unchanged; chance enemies never shoot.
 
-Every percentage uses **100% as its baseline**: `100` means unchanged,
-`125` means 25% above baseline, and `75` means 25% below baseline.
+The table is applied exactly: loop1 has Bonus125, loops2-4 increase movement
+and firing, and loop5 returns Entry/Enemy/Fire to100. Density remains13/Yes/10
+throughout. No extra difficulty ramp is inferred for later loops.
 
-- **Loop:** One trip through all six planets. Loop 2 is your second trip.
-- **Boards:** The overall stage numbers covered by that row, counting regular
-  waves and chance stages. Each complete loop contains 24 boards.
-- **Entry %:** Formation movement speed relative to the native speed for that
-  planet/route, including chance-stage formations. `100` is native, `125`
-  means 25% faster, and `75` means 25% slower.
-- **Enemy %:** Independent enemy movement speed relative to that stage's native
-  speed. `100` preserves the existing difficulty progression; `125` means
-  25% faster and `75` means 25% slower. Attack and firing delays are separate.
-- **Fire %:** Opportunities to try shooting, relative to current Nova.
-  `100` preserves Nova's existing firepower; `125` means 25% more opportunities
-  and `75` means 25% fewer. Nova's baseline already has 25% more opportunities
-  than original Gyruss. Cooldowns and the eight-bullet limit still apply, so
-  this is not a guaranteed percentage change in bullets on screen. Bullet
-  travel speed is separate. Chance-stage enemies never shoot.
-- **Bonus %:** Chance-stage movement clock relative to stock. `100` is stock,
-  `150` means 50% faster, and `75` means 25% slower. This multiplies the entry
-  speed: Entry `100` and Bonus `100` give stock bonus movement. It does not
-  change regular-wave movement.
-- **Spacing %:** Wait between chance-stage launches relative to stock.
-  `100` is the stock wait, `125` means 25% longer waits, and `75` means 25%
-  shorter waits. Higher spacing spreads arrivals farther apart; lower spacing
-  launches enemies more frequently. Regular-wave launch timing is separate.
+| Loop | Boards  | Entry % | Enemy % | Fire % | Bonus % | Spacing % | Center max | During entry? | Bullets max |
+| ---- | ------- | ------- | ------- | ------ | ------- | --------- | ---------- | ------------- | ----------- |
+| 1    | 1-24    | 100     | 100     | 100    | 125     | 100       | 13         | Yes           | 10          |
+| 2    | 25-48   | 125     | 125     | 110    | 150     | 125       | 13         | Yes           | 10          |
+| 3    | 49-72   | 150     | 125     | 120    | 175     | 125       | 13         | Yes           | 10          |
+| 4    | 73-96   | 150     | 150     | 130    | 175     | 125       | 13         | Yes           | 10          |
+| 5    | 97-120  | 100     | 100     | 100    | 150     | 125       | 13         | Yes           | 10          |
+| 6    | 121-144 | 100     | 100     | 100    | 150     | 125       | 13         | Yes           | 10          |
+| 7    | 145-168 | 100     | 100     | 100    | 150     | 125       | 13         | Yes           | 10          |
+| 8    | 169-192 | 100     | 100     | 100    | 150     | 125       | 13         | Yes           | 10          |
+| 9    | 193-216 | 100     | 100     | 100    | 150     | 125       | 13         | Yes           | 10          |
+| 10   | 217-240 | 100     | 100     | 100    | 150     | 125       | 13         | Yes           | 10          |
+| 11   | 241-256 | 100     | 100     | 100    | 150     | 125       | 13         | Yes           | 10          |
 
-**Example: Loop 2** keeps native regular movement and current Nova firepower
-(`100` in Entry, Enemy and Fire), with chance-stage movement at `150` (50%
-faster) and launch waits at `125` (25% longer).
+## Editing
 
-All regular movement/fire columns currently stay at `100`, so this table adds
-no extra loop-based ramp to them. Native enemy speed can still vary by stage.
-Cabinet difficulty, bullet travel-speed variation, aiming spread and formation
-direction are separate settings.
+Edit the JSON configuration and keep this reference synchronized. To apply
+all eleven Markdown rows explicitly, run:
 
-**Implementation note:** This file uses the requested common 100% scale.
-Implementation/configuration changes are deferred; the current JSON still
-uses native/absolute movement selectors and an increase-above-stock value for
-bonus speed. Not every percentage illustrated here is supported by the
-current code. This documentation change preserves all current game settings.
+```powershell
+python tools/progression.py --import-table
+.\build.ps1 -SkipDeployment
+```
 
-| Loop | Boards  | Entry % | Enemy % | Fire % | Bonus % | Spacing % |
-| ---- | ------- | ------- | ------- | ------ | ------- | --------- |
-| 1    | 1-24    | 100     | 100     | 100    | 125     | 100       |
-| 2    | 25-48   | 125     | 125     | 110    | 150     | 125       |
-| 3    | 49-72   | 150     | 125     | 120    | 175     | 125       |
-| 4    | 73-96   | 150     | 150     | 130    | 175     | 125       |
-| 5    | 97-120  | 100     | 100     | 100    | 150     | 125       |
-| 6    | 121-144 | 100     | 100     | 100    | 150     | 125       |
-| 7    | 145-168 | 100     | 100     | 100    | 150     | 125       |
-| 8    | 169-192 | 100     | 100     | 100    | 150     | 125       |
-| 9    | 193-216 | 100     | 100     | 100    | 150     | 125       |
-| 10   | 217-240 | 100     | 100     | 100    | 150     | 125       |
-| 11   | 241-256 | 100     | 100     | 100    | 150     | 125       |
+The normal build reads JSON and generates the assembly data. Editing this
+Markdown alone does not automatically change a build. Unsupported values fail
+validation; the compiler never rounds a requested percentage to a preset.
 
-This Markdown table is a readable reference. **Editing it alone does not change
-the game.** Edit the matching fields in
-[progression.json](../src/gyruss-nova/asm/progression.json), then rebuild.
-Keep this table synchronized with those settings.
-
-Loop 2's current JSON row is shown below for implementation reference.
-`"native"` maps to Entry/Enemy `100` in the table; the existing bonus increase
-of `50` maps to Bonus `150`. Fire and spacing already use the table's scale.
+| Table column | JSON field | Supported values |
+| ------------ | ---------- | ---------------- |
+| Entry % | `formation_speed_percent` |100,125,150 |
+| Enemy % | `enemy_speed_percent` |100,125,150 |
+| Fire % | `enemy_fire_percent` |100,110,120,130 |
+| Bonus % | `bonus_speed_percent` |100,125,150,175 |
+| Spacing % | `bonus_launch_spacing_percent` |100,125 |
+| Center max | `center_attack_max` | Integer0..13 |
+| During entry? | `center_attack_during_formations` |`true` / `false` |
+| Bullets max | `enemy_bullet_max` | Integer0..10 |
 
 ```json
 {
   "loop": 2,
-  "formation_vector": "native",
-  "enemy_vector": "native",
-  "enemy_fire_percent": 100,
-  "bonus_speed_percent": 50,
-  "bonus_launch_spacing_percent": 125
+  "formation_speed_percent": 125,
+  "enemy_speed_percent": 125,
+  "enemy_fire_percent": 110,
+  "bonus_speed_percent": 150,
+  "bonus_launch_spacing_percent": 125,
+  "center_attack_max": 13,
+  "center_attack_during_formations": true,
+  "enemy_bullet_max": 10
 }
 ```
 
-## Formation direction
+The format2 configuration uses the same100% baseline throughout. Earlier
+`formation_vector` / `enemy_vector` selectors and bonus increases0/50 are
+superseded. Values such as75 describe meaningful targets, but require another
+reviewed implementation before the compiler accepts them.
 
-Direction joins movement speed and firepower as a formation tuning option:
-`clockwise`, `counterclockwise`, or `random`. The current rule applies on every
-loop: random entrances with counterclockwise primary sweeps at2 warps, and
-random entrances/directions at1 warp. Three-warps and chance stages retain
-their previous random direction. See [Formation direction](FORMATION_DIRECTION.md)
-for the wave table, paired-stream meaning and reusable authoring interface.
-This policy is currently assembled separately from the per-loop JSON fields.
+## Runtime implementation
 
-## Existing movement implementation
+Scripts validate settings and emit compact data; board CPUs execute the
+assembled controls. There is no emulator dependency or runtime script engine.
+The clocks, chip capacities, sprite queues and13-mover/10-bullet pools stay the
+same. Player movement, player shots, scores and sound/graphics chips are not
+changed by this tuning implementation.
 
-The table above now expresses movement relative to native speed. The runtime
-still supports only native movement or the following absolute overrides; a
-relative-percentage implementation is required before using Entry % or
-Enemy % values other than `100`.
+Eleven packed bytes at4122..412C select Entry (bits0-1), Enemy (2-3), Fire
+(4-5) and Bonus (6-7). Native4171 still selects and copies the same15-byte
+DIP/stage/phase record.4194 additionally caches `floor(9609/24)` in9B2D.
+The native overall counter remains eight bits and player save/restore remains
+unchanged. The former parameter record4122 exactly duplicated42CD; its two
+pointer references still alias42CD.
 
-Both vector columns accept `"native"`, `"160"`, `"170"`, or `"180"`. These are
-existing fixed-point vector magnitudes, **not percentages above today's speed**.
-The actual magnitudes are approximately 159.77%, 169.92% and 179.69% of the
-original 256-unit reference vector. Reusing them costs no new vector storage
-and avoids per-actor multiplication. Other values fail the build.
+New-stage READY setup prepares the profile/vectors without copying native
+parameters. The regular4171 call later still copies the native record and
+refreshes the stage's autonomous vector. This avoids placing a full Entry
+rebuild in the heavier first-combat initialization frame. Stage preparation
+also refreshes spacing/caps for direct chance-stage selection.
 
-`formation_vector` selects movement during entry routes, including chance
-stages and the native secondary-entry paths. `enemy_vector` selects the
-common autonomous movement at `4ECB` after entry. Some special actors also
-use that common movement; this is not a separate speed control for every
-asteroid, orb animation, turning rule or AI state timer.
-Other native movements that use `4F16`, including departures, also follow
-the formation vector setting.
+Stage preparation expands the original positive vector quarters, adding
+`floor(value/4)` for125% or `floor(value/2)` for150%, then constructing the
+signed symmetric entries. Normal movement uses direct vector lookups without
+per-actor percentage multiplication.9C40 remains native100 for player shots,
+death particles and planet travel.9DC0 holds this stage's scaled autonomous
+vector. Other valid entry vectors occupy the existing9C00..9DFF allocation.
+9F18 caches the Entry/Enemy speed-mode nibble and9F19 the native enemy index.
+Identical refreshes and resumes reuse the prepared vectors. A native-index
+change rebuilds only the autonomous vector; a speed-mode change rebuilds the
+complete set.
+Boot prepares native vectors after the helper bootstrap, before gameplay.
 
-The native first-wave formation magnitudes by planet are approximately
-110, 120, 140, 110, 160 and 170. Each planet's reflected waves retain its
-first-wave speed. Native autonomous movement uses difficulty index `960A`:
+The original native autonomous index0..17 still selects120,140,150,160,170
+or180 vectors. Enemy125 multiplies that native choice, including an enemy
+already at180. Native progression and its cyclic reset remain intact.
 
-| Native index | Vector magnitude |
-| --- | --- |
-| 0–1 | 120 |
-| 2 | 140 |
-| 3 | 150 |
-| 4–5 | 160 |
-| 6–11 | 170 |
-| 12–17 | 180 |
+Fire schedules retain the native four baseline opportunities per64 actor
+frames and open extra phases over128 frames:
 
-The native index increases on regular boards, caps at 17, and uses cyclic
-reset bases at 24-board boundaries. It is not an indefinitely increasing
-loop counter. `native` preserves that behavior; a preset replaces the vector.
-Consequently selecting 160 can slow an enemy already moving at native 180.
-The current maximum preset cannot make native-180 enemies faster; faster
-tables or a different movement clock need a separately measured implementation.
+| Fire % | Eligible opportunities /128 frames | Relative to original Gyruss |
+| ------ | --------------------------------- | --------------------------- |
+|100 |10 |125% |
+|110 |11 |137.5% |
+|120 |12 |150% |
+|130 |13 |162.5% |
 
-These settings change angular and radial displacement per movement update.
-They do **not** shorten segment timers or launch spacing. Thus a changed
-formation vector can change its route geometry, not just its completion time.
-The live route and warning forecast use the same selector, but the four entrance
-bins and calibrated arrow artwork still require their geometry tests at each
-proposed setting. Do not assume existing arrow validation covers a new speed.
-The current exhaustive geometry fixtures explicitly test `native`; add
-profile-specific geometry fixtures and bin proofs before shipping an override.
+The same four-phase bonus predicate drives actual movement and warning
+forecasts. Bonus125 adds a tick on phase0;150 on phases0/2;175 on0/1/2.
+It advances route clocks as well as displacement. Bonus score display, awards,
+launch counts, planet travel and music remain separate.
 
-## Bonus-stage timing
+The density table remains33 bytes at9ADB..9AFB. Each row caches native center
+slots/entry permission/spacing at9EAD, private slots at9EAE and the bullet cap
+at9EAF.9EAD bits0-3 hold the native slot prefix, bit6 selects125% chance waits,
+and bit7 permits center releases during entries. Slot eligibility reserves one
+native record, then up to three private records, then the remaining native
+records. These are admission limits, not extra actors or guaranteed concurrency.
+Existing attackers are not evicted when a setting changes; board/death cleanup
+continues to clear projectiles normally. Mid-board dynamic cap changes are not
+a supported API.
 
-`bonus_speed_percent` currently stores the **increase above stock**, rather
-than the table's 100%-baseline value: `0` runs one native
-movement/route tick per frame (Bonus `100`); `50` retains alternating one/two
-ticks (1.5x, Bonus `150`).
-`bonus_launch_spacing_percent` is **relative to the stock wait**: `100` uses
-it exactly; `125` adds `floor(wait/4)`. These are independent per-loop settings.
-Only these measured presets are supported; other values fail the build.
+The two board CPUs load768 Z80 helper bytes from data in the same Konami chip.
+The third256-byte page resides at sharedA600..A6FF (Konami6600..66FF), the
+existing bootstrap staging area. It is now reserved throughout gameplay.
+Physical FD00..FFEF compensation retains the native16-bit FEE8 diagnostic sum;
+main native integrity loops and failure branches remain enabled. The code uses
+no replacement processor, added memory, larger chip or emulator injection.
 
-Loop 1 (boards 1-24, all six bonus stages) uses **Bonus 100% and Spacing
-100%**. Loops 2-11 use Bonus 150% and Spacing 125%. Random entrances,
-directions and warnings remain enabled. Bonus enemies still never shoot.
+Faster vectors require recalibrated warning bearings and discrete origins.
+The outer marker is centered at108px inside the sampled111..105px crossing
+band; the actual111px ship orbit and40..44 gate test remain unchanged. Equivalent
+combat/chance batches on Neptune and Uranus are globally rotated to their shared reference origins
+before randomization. Their internal layout, routes and launch waits remain
+unchanged. All48 types retain four discrete origins, both directions and small
+background cues. No warning adds a launch delay.
 
-The bonus clock multiplies the selected formation vector, so leave
-`formation_vector` at `native` for stock bonus displacement. Warning forecasts
-use the same bonus-clock flag as live movement. The existing four entrance bins
-are verified at both clocks, including the native predictor's 64th allowed step.
-Bullet/player speed, scores, launch counts and sound timing are separate.
+Formation direction remains separately authored: random entrances with a
+counterclockwise primary sweep at2 warps, and random entrances/directions at
+1 warp. See [FORMATION_DIRECTION.md](FORMATION_DIRECTION.md).
 
-## Firepower settings
+## Validation and playtesting
 
-| `enemy_fire_percent` | Eligible opportunities / 64 frames per actor phase | Relative to original Gyruss opportunities |
-| --- | --- | --- |
-| 100 | 5 | 125% |
-| 120 | 6 | 150% |
-| 160 | 8 | 200% |
+Build with `-SkipDeployment` while the capacity/timing experiment remains
+blocked. Use `python tools/test_progression.py` for profile selection, native
+parameter copying, all prepared vector words and cache paths, actual mover
+calls, all bonus clock phases, firing masks and spacing. Use
+`python tools/test_capacity.py` for admission, actual shot allocation, ownership,
+collisions, both renderer banks, cleanup and cold/warm bootstrap checks.
 
-The percentage is relative to **current Nova**, whose baseline already adds
-25% to the original eligibility schedule. It measures opportunities to try
-shooting, not guaranteed bullets. Existing DIP/stage firing windows, aiming
-cone, radius, cooldown and population gates still apply. There remain at most
-eight bullet slots; saturation can make an increase less visible.
+Faster entry vectors change routes, so the retained-fraction entrance-bin proof,
+packaged predictor/arrow fixtures and original-clock live/raster profiles must
+also cover the active settings. Configuration tests alone do not establish
+accurate warnings or acceptable hardware timing. Any new combination requires
+its own geometry and timing review.
 
-The presets open additional 16-frame quarters of the existing 64-frame phase
-schedule. They preserve coordinated aiming approximately 30 degrees either
-side of the current ship and bullet inward speeds 100–133% of native stage
-speed. They do not add multi-bullet allocations to one firing call.
-**Chance-stage enemies never fire**, regardless of this setting.
+Current measurements and package bindings are recorded in
+[RELATIVE_PROGRESSION_RESULTS.json](RELATIVE_PROGRESSION_RESULTS.json).
+The13/10 experiment already exceeded the unchanged16.5000165ms NMI deadline;
+this ramp also needs evaluation before any hardware deployment. A passing
+build/boot does not override timing or warning-geometry failures.
 
-## Editing and verification
+Historical native-profile and density-only evidence remains in
+[PROGRESSION_VALIDATION.json](PROGRESSION_VALIDATION.json),
+[BONUS_TIMING_VALIDATION.json](BONUS_TIMING_VALIDATION.json) and
+[DENSITY_TUNING_RESULTS.json](DENSITY_TUNING_RESULTS.json). Those reports do not
+validate this new percentage ramp.
 
-Edit the five settings in `progression.json`, then run the normal Nova build.
-It regenerates `progression/table.asm` and assembles. When compensation changes,
-it balances the audited native checks in source and reassembles before
-validation and packaging. Do not edit the
-generated table or binary ROM files. Keep the Markdown reference updated when
-changing the defaults.
 
-Use `-SkipDeployment` while evaluating a new ramp. Run
-`tools/test_progression.py` for selector/parameter-copy fixtures, then the
-existing movement, entrance-bin/origin/arrow, firing, chance-score and actual
-gameplay suites. Test the affected upper boards with the developer selector,
-including deaths, both player turns and adjacent loop boundaries. Recheck
-dense-scene NMI timing against the unchanged 16.5000165 ms limit. Selector
-fixtures alone do not approve a faster profile for gameplay or physical hardware.
+## Applied-ramp results
 
-The native overall-stage counter is eight bits. This table covers boards
-1–256; when that counter wraps, profile selection starts at row 1 again.
-It does not claim an unlimited monotonic loop progression. Extending the
-counter requires another audited state allocation and player-save design.
+Source `ed0be3b8a34f`, archive `7cd49b22567c`.
+Assembly, native integrity checks and exact-package boot pass. The tuning suite
+passes138,142 checks; capacity/ownership fixtures pass67,478 checks including
+1,584 renderer cases.11,008 packaged predictor/arrow cases and124 cleanup
+cases pass. The independent proof checks436,207,616 retained-fraction cases
+across the four active Entry/Bonus pairs, with maximum arrow error29.055degrees.
+All42 configuration/build/model unit tests pass.
 
-## ROM and RAM implementation
+Six15,000-frame original-clock difficulty8 runs have no unexpected resets,
+invalid bullet speeds/aim targets or writes into either helper-code allocation.
+They still fail hardware timing, and two scenarios exceed gameplay queue limits:
 
-Each loop is one byte: formation bits 0–1, autonomous movement bits 2–3,
-firing bits 4-5, bonus +50% movement bit 6, and bonus 125% waits bit 7. The eleven bytes live at `4122..412C`.
-The former 15-byte parameter record at `4122` exactly duplicated `42CD`;
-its only native parameter-pointer references now occupy `41E3/41E5` and use `42CD`.
-The original canonical source remains the evidence for the identical record.
-The parameter-pointer table now uses two distinct-phase words per row; its
-space saving holds the direction selector. All native records, integrity loops
-and failure branches remain.
+| Start | Peak NMI ms | Over-budget returns | Nested entries | Clipped gameplay pieces |
+| ----- | ----------- | ------------------- | -------------- | ----------------------- |
+| Natural | 17.856 | 109 | 3 | 0 |
+| Board 25 | 21.224 | 86 | 1 | 13 |
+| Board 49 | 21.074 | 211 | 1 | 0 |
+| Board 73 | 21.071 | 15 | 0 | 0 |
+| Board 97 | 18.890 | 216 | 1 | 122 |
+| Board 253 | 18.101 | 191 | 4 | 0 |
 
-`4171` still chooses the same parameter record using native stage/DIP/phase
-logic. Its compact copy writes the same fifteen RAM destinations in the same
-order. At `4194` it also selects `floor(9609/24)` and caches the profile in
-`9B2D`, scratch actor field +09. Forecast `26EF/4EDB` does not consume that
-field; it is separate from the neighboring warning clock at `9B2C`.
-The allocation stays within the existing 48 bytes at `9B00..9B2F`.
+The deadline is16.5000165ms. Selected-board runs include the development jump's
+initial setup: their21ms first-board peak is not a clean normal stage-transition
+measurement. Natural combat also overruns; this caveat does not remove the
+hardware failure. Native death-effect tails (2 on Board25 and32 on Board253)
+are separate from gameplay clipping. No decorative-star tails occurred.
 
-Callers `2E69`, `2EF6`, `3608` and `3618` do not consume the loader's final
-BC/HL/flags; A and the selected record's final DE address are retained.
-Death and regular-stage refresh reload the cache for the current player.
-Normal chance stages inherit the same loop's preceding regular-board cache.
-The development-only selector additionally seeds it when jumping directly
-to a different loop's chance board; the shipping ROM needs no Lua support.
+Unchanged vector refreshes now cost about124microseconds, versus about1.2-1.4ms
+when rebuilding an autonomous vector. A speed-mode change still takes about
+10.2-10.4ms for the full set. Refresh caching does not repair the13/10 engine's
+remaining frame/queue limits. Different legal RNG samples and subsequent play
+mean these tours are not a controlled before/after performance comparison.
 
-`41D0/41D3` select formation vectors. Autonomous movement at `4ECB`
-masks profile bits2-3 directly: they already equal native44A2 indices4/8/12.
-A zero preset reads the same960A index as stock; both paths share one lookup
-and fall into4EDB. The previous4AD2 helper stays intact but is no longer called
-from this hot path. Removing that per-actor detour recovers interrupt margin
-in dense combat after the bonus timing changes. The warning
-cell draw loop was shortened equivalently to recover that space, after all
-background captures. `335A` masks eligible firing quarters; its space comes
-from sharing the real and virtual chance movement tick at `0BDC`.
-The fifteen encoded parameter destinations remain inside `4194..41DE`.
-No chips, actor records, bullet slots or graphics codes are added.
+The exact package, source and raw reports are preserved under
+`src/gyruss-nova/build/relative-progression-validation/ed0be3b8a34f/`.
+The pre-cache candidate is retained under `build/before-vector-cache/` as
+negative evidence. The installed MAME archive is unchanged. Deployment and
+hardware export remain blocked; use the project launcher for local testing:
 
-Chance entry actors branch around the entire shooting attempt at `26E2`,
-before entering the same native renderer. The general `2BFC` chance veto
-remains for other callers. This removes unnecessary eligibility/window work
-without enabling fire; a prior candidate
-exceeded the late-chance NMI deadline and was rejected.
+```powershell
+.\tools\Start-Mame.ps1
+.\tools\Start-Mame.ps1 -Stage 25
+```
 
-The build's two assembly passes may update only the audited dead `0C97` byte,
-unused profile-tail byte `412D`, and discarded low-ROM-read operand at `5FB0`.
-The eleven profile bytes end at412C; no native8-bit board selects412D. Both
-former parameter pointers still alias42CD.412D restores the original1B sum
-over40A0..419F so057F's fixed ADD E5 / JP NZ4876 still permits the title logo.
-This dependency covers loader code and is enforced independently of the
-title-block XOR. See [visibility and title checks](WARNING_VISIBILITY_AND_TITLE.md).
-Other native integrity checks still fail the build if broken. Tests and
-reports must bind to the final source and exact package; observed emulation
-timing is not a complete physical-board safety claim.
+Run these from `C:\code\GyrussNova`. Board25 starts loop2;49 starts loop3;
+73 starts loop4. F1 advances a board; Shift+F1 opens the existing stage selector.
+The launch script checks the source/package binding and uses this local archive.
 
-The initial native-profile integration and installed-package comparison are
-recorded in [PROGRESSION_VALIDATION.json](PROGRESSION_VALIDATION.json).
-
-The stock loop-1 bonus settings, dense-combat timing optimization, both-clock
-geometry checks and exact installed-package comparison are recorded in
-[BONUS_TIMING_VALIDATION.json](BONUS_TIMING_VALIDATION.json).
+For later edits, geometry runners derive their active Entry/Bonus pairs from
+JSON. `tools/Find-ProgressionWarningBins.ps1` fits a reviewable bearing/bin
+proposal from the generated source-built path fixture; it never writes ROMs.
+`python tools/record_relative_progression_validation.py` records matching local
+reports and preserves the candidate without deploying it or approving hardware.

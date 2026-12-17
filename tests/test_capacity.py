@@ -28,7 +28,7 @@ class CapacityTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory,patch.object(capacity,'ASM',Path(directory)):
             capacity.balance_sub(sub)
             values=bytes(int(v,16)for v in re.findall(r'\$([0-9A-F]{2})(?=[,\s])',(Path(directory)/'checksum.asm').read_text()))
-            sub[0x1c00:0x1ff0]=values
+            sub[0x1d00:0x1ff0]=values
         with self.assertRaisesRegex(ValueError,'exactly at shared0180'):
             capacity.validate(main,sub,feature,stars)
 
@@ -65,11 +65,11 @@ class CapacityTests(unittest.TestCase):
                 self.assertTrue(capacity.balance_sub(image))
                 values = bytes(int(v, 16) for v in re.findall(
                     r'\$([0-9A-F]{2})(?=[,\s])', (target / 'checksum.asm').read_text()))
-                self.assertEqual(len(values), 1008)
-                balanced = image[:0x1c00] + values + image[0x1ff0:]
+                self.assertEqual(len(values), 752)
+                balanced = image[:0x1d00] + values + image[0x1ff0:]
                 self.assertEqual(len(balanced), 8192)
                 self.assertEqual(sum(balanced) & 65535, 0xfee8)
-                self.assertEqual(balanced[:0x1c00], image[:0x1c00])
+                self.assertEqual(balanced[:0x1d00], image[:0x1d00])
                 self.assertEqual(balanced[0x1ff0:], image[0x1ff0:])
                 self.assertFalse(capacity.balance_sub(balanced))
 

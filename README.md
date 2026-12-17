@@ -14,10 +14,14 @@ their shared state, graphics and timing limits.
 
 **Wave speed, difficulty and firepower table:**
 [Progression tuning](docs/PROGRESSION_TUNING.md) lists each loop's formation
-speed, enemy movement, firepower, bonus speed and launch spacing, followed by
+speed, enemy movement, firepower, bonus speed, launch spacing, center-attacker
+maximum, center attacks during entry, and enemy-bullet maximum, followed by
 the native wave-speed/difficulty mappings and formation-direction rules.
 The editable settings are in
 [progression.json](src/gyruss-nova/asm/progression.json).
+All table columns are now applied, using100% baselines. The explicit Markdown
+import command and supported presets are documented there; local playtesting
+remains separate from the blocked hardware release.
 
 A gameplay and graphics variant of **Konami's 1983 Gyruss**, using MAME's
 `gyruss` parent set and the development approach from `C:/code/MsPacIsBack`.

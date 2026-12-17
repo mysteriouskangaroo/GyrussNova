@@ -213,6 +213,8 @@ def check_source_layout(path, origin):
             check_source_layout(include, None)
         elif path.name=='payload.asm' and path.parent.name=='capacity' and code in ('DISP $9A00','DISP $9B68','DISP $9EB0','ENT'):
             pass # Explicit512-byte on-board bootstrap allocation, validated separately.
+        elif path.name=='runtime.asm' and path.parent.name=='progression' and code in ('DISP $A600','ENT'):
+            pass # Existing shared bootstrap staging, retained resident after page3.
         elif re.search(r"\b(ORG|DISP|ENT|PHASE|DEPHASE|DEVICE|INCBIN|OUTPUT|SAVEBIN|INCLUDE|INCLUA|LUA|ENDLUA|SHELL|MACRO|ENDM|REPT|DUP|IF|IFDEF|IFNDEF|ELSE|ENDIF|END)\b", code, re.I):
             raise ValueError(f"Unreviewed layout or external-input directive in {path.name}: {code}")
     if origins != ([] if origin is None else [origin]):
@@ -295,7 +297,8 @@ def structural(chips, manifest):
             raise ValueError("Unreviewed random spinner configuration")
         if main[0x0910:0x0917] != bytes.fromhex("afcdd24a32fda7") or main[0x4ad2:0x4ada] != bytes.fromhex("320e93320f90c900"):
             raise ValueError("Spinner life reset must preserve native power-up clear")
-        if main[0x3500:0x3509] != bytes.fromhex("3a05968103320596c9") or main[0x32d2:0x32d7] != bytes.fromhex('0605c3e232'):
+        orb_busy_scan='0605c3d09b' if 'capacity_trial_v1' in manifest['features'] else '0605c3e232'
+        if main[0x3500:0x3509] != bytes.fromhex("3a05968103320596c9") or main[0x32d2:0x32d7] != bytes.fromhex(orb_busy_scan):
             raise ValueError("Native spinner population increment/player-shot constant changed")
         if main[0x2b04:0x2b22] != bytes.fromhex('218e927e34fe0338023e02210e9386868721222bcffd7701235e1604180a'):
             raise ValueError('Four-orb awards must clamp to native hit3 before the unchanged five-row table')
@@ -339,7 +342,7 @@ def structural(chips, manifest):
             raise ValueError("Unreviewed chance stage configuration")
         if main[0xbaf:0xbb9] != bytes.fromhex("111a01ff3a7e91c3230c"):
             raise ValueError("Static bonus100x breakdown helper changed")
-        if main[0xbe9:0xbfc] != bytes.fromhex("3aae91a77ec8473a2d9b0778d0cb3fcb3f80c9"):
+        if main[0xbe9:0xbfc] != bytes.fromhex("3aae91a77ec8473aad9e8778f0cb3fcb3f80c9"):
             raise ValueError("Loop-selected bonus launch spacing changed")
         if main[0xc2a:0xc34] != bytes.fromhex("cd430e32ae913d326594"):
             raise ValueError("Challenge must clean up and retain native result hold")
@@ -415,7 +418,7 @@ def structural(chips, manifest):
             raise ValueError("Native second shadow range changed")
         if main[0x439:0x453] != bytes.fromhex("3e07"+"eda0"*8+"3d20ededa0c3ab04"):
             raise ValueError("Native57-byte shadow copy changed")
-        suffix = bytes.fromhex(("2c2c1c1ceda0eda0"*7)+("2c2c1c1cc3e09a" if 'capacity_trial_v1' in manifest['features'] else "2c2c1c1ceda0c9"))
+        suffix = bytes.fromhex(("2c2c1c1ceda0eda0"*7)+("2c2c1c1cc3bb9a" if 'capacity_trial_v1' in manifest['features'] else "2c2c1c1ceda0c9"))
         if main[0x4ab:0x4ea] != suffix:
             raise ValueError("Native strided shadow suffix changed")
         from entry_formations import flags
@@ -443,7 +446,7 @@ def structural(chips, manifest):
                 raise ValueError('Discrete entrance bin encoding differs from catalog')
         if catalog_document.get('entry_bins_per_formation')!=4 or main[0x154c]!=0x1f or main[0x154f]!=0x29:
             raise ValueError('Entrance bins must preserve borrowed native constants')
-        if main[0xbbc:0xbc4]!=bytes.fromhex('cddc0b3a00940fd0'):
+        if main[0xbbc:0xbc5]!=bytes.fromhex('cddc0b3a0094c380a6'):
             raise ValueError('Live chance movement must retain its native global frame clock')
         from formation_model import transform
         for f in catalog:
@@ -524,9 +527,9 @@ def structural(chips, manifest):
         for code,pixels in zip(codes,[f['glyph']for f in catalog]+arrows()):
             if chips['gyrussk.4'][(code+256)*16:(code+257)*16]!=encode_glyph(pixels):
                 raise ValueError("Warning artwork differs from source formation catalog")
-        if catalog_document.get('outer_warning_gate') != {'radius_parameter':40,'radius_pixels':111,'overshoot_parameter_end':45,'reference':'native ship collision orbit5921'} or sub[40]!=111:
+        if catalog_document.get('outer_warning_gate') != {'radius_parameter':40,'radius_pixels':111,'marker_radius_pixels':108,'overshoot_parameter_end':45,'reference':'native ship collision orbit5921'} or sub[40]!=111:
             raise ValueError('Outer warning must use the native ship orbit')
-        if main[0x56d0:0x56de] != bytes.fromhex('fd7e00d628fe053fd81e6fc35f52'):
+        if main[0x56d0:0x56de] != bytes.fromhex('fd7e00d628fe053fd81e6cc35f52'):
             raise ValueError('Outer forecast must wait for the actual inward orbit crossing')
         for address, expected in ((0x280,'3a039ba7cae15647cde502d2de56'),
                                   (0x292,'cade56'),(0x48f,'f5af32029b32039b320e9bf13200c0c9'),
@@ -972,7 +975,7 @@ def build(args):
                 deployment_allowed=False, hardware_timing_status='failed',
                 evidence='docs/CAPACITY_TRIAL.md', extra_movers=3, extra_enemy_bullets=2,
                 native_sprite_copy_bytes=312, appended_sprite_copy_bytes=64,
-                source_bootstrap_bytes=512, clocks_and_populated_chips_unchanged=True)
+                source_bootstrap_bytes=768, clocks_and_populated_chips_unchanged=True)
             report['entrance_warning_allocations']['capacity_override'] = 'See capacity_trial: three extra movers, two extra bullets and 64 appended output bytes'
         write(output/"structural-verification.json", report)
         write(report_path, report)

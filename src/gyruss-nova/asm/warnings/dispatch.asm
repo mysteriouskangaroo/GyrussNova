@@ -1,7 +1,9 @@
 ; Owned $549E-$54B9; source-defined warning implementation.
-; Fixed virtual reference phase; real chance movement keeps native9400.
+; Virtual phase0 matches the independent four-phase clock proof.
+; Real chance movement retains the native9400 frame counter.
 ENTRY_FORECAST_PHASE:
-    LD A,1 ; Native entry wait reaches0; state1 starts2x, then1x.
+    XOR A
+    NOP ; Preserve the owned instruction span; first virtual update is phase1.
     LD ($9B0A),A
     LD A,64
     LD ($9B0F),A

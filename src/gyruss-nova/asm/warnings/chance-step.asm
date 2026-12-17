@@ -6,14 +6,12 @@ ENTRY_FORECAST_MOTION:
     CALL $0BDC
     LD HL,$9B0A
     INC (HL)
-    BIT 0,(HL)
-    CALL Z,$0BC4 ; Same alternating virtual phase, incremented before testing.
+    LD A,(HL)
+    CALL PROG_BONUS_EXTRA ; Same four-phase clock as live movement.
     RET
+    DEFS $335A-$,0
     ASSERT $ == $335A
 NOVA_LOOP_FIRE_QUARTER:
-    LD A,($9B2D)
-    CPL
-    AND B
-    AND $30
-    RET
+    JP PROG_FIRE_GATE
+    DEFS $3362-$,0
     ASSERT $ == $3362

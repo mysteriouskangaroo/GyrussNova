@@ -7,37 +7,90 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = ROOT/'src/gyruss-nova/asm/progression.json'
 TABLE = ROOT/'src/gyruss-nova/asm/progression/table.asm'
-VECTOR_CODES = {'native': 0, '160': 1, '170': 2, '180': 3}
-FIRE_CODES = {100: 0, 120: 1, 160: 3}
-BONUS_SPEED_CODES = {0: 0, 50: 1}
+DENSITY_TABLE = TABLE.with_name('density.asm')
+DENSITY_KEYS = {'center_attack_max','center_attack_during_formations','enemy_bullet_max'}
+VECTOR_CODES = {100:0,125:1,150:2}
+FIRE_CODES = {100:0,110:1,120:2,130:3}
+BONUS_SPEED_CODES = {100:0,125:1,150:2,175:3}
 BONUS_SPACING_CODES = {100: 0, 125: 1}
+ENEMY_QUARTERS=tuple(0x4fd2+16*i for i in (3,3,4,5,0,0,6,6,6,6,6,6,7,7,7,7,7,7))
 DESTINATIONS = (0x905e,0x90ae,0x90de,0x92ae,0x911e,0x909e,0x908e,
                 0x907e,0x912e,0x91de,0x901e,0x914e,0x920e,0x92de,0x92ee)
 
 def encode(document):
     if set(document) != {'format','boards_per_loop','stage_counter_bits','loops'} or (
-            document['format'],document['boards_per_loop'],document['stage_counter_bits']) != (1,24,8):
+            document['format'],document['boards_per_loop'],document['stage_counter_bits']) != (2,24,8):
         raise ValueError('Progression requires the native24-board cycle and8-bit stage counter')
     rows = document['loops']
     if len(rows) != 11:
         raise ValueError('Exactly11 loop rows cover native boards1..256')
     values = []
     for i, row in enumerate(rows, 1):
-        if set(row) != {'loop','formation_vector','enemy_vector','enemy_fire_percent',
-                        'bonus_speed_percent','bonus_launch_spacing_percent'} or row['loop'] != i:
+        if set(row) != {'loop','formation_speed_percent','enemy_speed_percent','enemy_fire_percent',
+                        'bonus_speed_percent','bonus_launch_spacing_percent'} | DENSITY_KEYS or row['loop'] != i:
             raise ValueError('Progression loop rows must be consecutive1..11')
         try:
-            values.append(VECTOR_CODES[row['formation_vector']] |
-                          VECTOR_CODES[row['enemy_vector']] << 2 |
+            for key in ('formation_speed_percent','enemy_speed_percent','enemy_fire_percent','bonus_speed_percent','bonus_launch_spacing_percent'):
+                if type(row[key])is not int:raise TypeError('Percentage must be an integer')
+            BONUS_SPACING_CODES[row['bonus_launch_spacing_percent']]
+            values.append(VECTOR_CODES[row['formation_speed_percent']] |
+                          VECTOR_CODES[row['enemy_speed_percent']] << 2 |
                           FIRE_CODES[row['enemy_fire_percent']] << 4 |
-                          BONUS_SPEED_CODES[row['bonus_speed_percent']] << 6 |
-                          BONUS_SPACING_CODES[row['bonus_launch_spacing_percent']] << 7)
+                          BONUS_SPEED_CODES[row['bonus_speed_percent']] << 6)
         except (KeyError, TypeError) as error:
             raise ValueError('Unreviewed vector, firepower or bonus timing preset') from error
+    encode_density(document) # Reject unsupported density values before assembly.
     return bytes(values)
 
+def encode_density(document):
+    """Bounded admission masks; no per-enemy scan or new moving records.
+
+    Reserve one native slot first, then up to three private slots, then the
+    remaining nine native slots. The sum is the requested total0..13. Native
+    formation/special ownership may reduce availability further.
+    """
+    values=[]
+    for row in document['loops']:
+        total=row['center_attack_max']; during=row['center_attack_during_formations']
+        shots=row['enemy_bullet_max']
+        if type(total)is not int or not 0<=total<=13 or type(during)is not bool or type(shots)is not int or not 0<=shots<=10:
+            raise ValueError('Density controls require center_attack_max0..13, a boolean entry permission, and enemy_bullet_max0..10')
+        extra=min(max(total-1,0),3)
+        values.extend((total-extra | (0x80 if during else 0) |
+                       (0x40 if row['bonus_launch_spacing_percent']==125 else 0), extra, shots))
+    return bytes(values)
+
+def parse_table(text):
+    """Validate all eleven Markdown rows; never infer or round a preset."""
+    rows=[]
+    for line in text.splitlines():
+        cells=[v.strip()for v in line.split('|')[1:-1]]
+        if len(cells)!=10 or not cells[0].isdigit():continue
+        loop=int(cells[0]);start=(loop-1)*24+1;end=min(loop*24,256)
+        if cells[1]!=f'{start}-{end}'or cells[8]not in('Yes','No'):
+            raise ValueError('Invalid board range or center-entry switch in Markdown table')
+        rows.append(dict(loop=loop,formation_speed_percent=int(cells[2]),
+                         enemy_speed_percent=int(cells[3]),enemy_fire_percent=int(cells[4]),
+                         bonus_speed_percent=int(cells[5]),bonus_launch_spacing_percent=int(cells[6]),
+                         center_attack_max=int(cells[7]),center_attack_during_formations=cells[8]=='Yes',
+                         enemy_bullet_max=int(cells[9])))
+    document=dict(format=2,boards_per_loop=24,stage_counter_bits=8,loops=rows)
+    encode(document)
+    return document
+
+def import_table():
+    document=parse_table((ROOT/'docs/PROGRESSION_TUNING.md').read_text(encoding='utf-8'))
+    CONFIG.write_text(json.dumps(document,indent=2)+'\n',encoding='utf-8')
+    return document
+
 def generate():
-    values = encode(json.loads(CONFIG.read_text(encoding='utf-8')))
+    document=json.loads(CONFIG.read_text(encoding='utf-8'))
+    values = encode(document)
+    density=encode_density(document)
+    density_text=('; Generated by tools/progression.py; native slots|entry bit, extra slots, enemy shots.\n'+
+                  ''.join('    DB '+','.join(f'${v:02X}'for v in density[i:i+3])+f' ; Loop{i//3+1}\n'for i in range(0,len(density),3)))
+    if not DENSITY_TABLE.exists()or DENSITY_TABLE.read_text()!=density_text:
+        DENSITY_TABLE.write_text(density_text)
     previous = re.search(r'NOVA_TITLE_SUM_BALANCE:\s+DB \$([0-9A-F]{2})',
                          TABLE.read_text() if TABLE.exists() else '')
     balance = int(previous[1],16) if previous else 0
@@ -116,18 +169,27 @@ def validate_image(main):
     if main[0x417e:0x4181] != bytes.fromhex('870087') or main[0x418e:0x4194] != bytes.fromhex('3e010034ebd7'):
         raise ValueError('Compressed native parameter row/phase selector changed')
     encoded=bytes(((address & 0xf0) | ((address >> 8)-0x90)) for address in DESTINATIONS)
-    if main[0x41c1:0x41d0] != encoded:
+    if main[0x41c4:0x41d3] != encoded:
         raise ValueError('Native parameter destination order changed')
-    for address, expected in ((0x41d0,'3a2d9be603c8878721a244d7ebc9'),
+    for address, expected in ((0x41a6,'cdb0a6'),
+                              (0x0e2f,'cdd341'),
+                              (0x41d3,'d511ffffcd9441d11605ffc9'),
+                              (0x549e,'af00320a9b3e40320f9bc30756'),
                               (0x26e2,'3aae91a7c27131cdb32bc3812d'),
-                              (0x4ecb,'3a2d9be60c20033a0a9621a244d7eb00'),
-                              (0x335a,'3a2d9b2fa0e630c9'),
-                              (0xbdc,'21409dcdd041c3db4e'),
-                              (0xbc4,'3a2d9b87f0'),
-                              (0xbe9,'3aae91a77ec8473a2d9b0778d0cb3fcb3f80c9')):
+                              (0x4ecb,'21c09dc3db4e01020408102040800000'),
+                              (0x335a,'c360a60000000000'),
+                              (0xbdc,'21409d000000c3db4e'),
+                              (0xbbc,'cddc0b3a0094c380a6'),
+                              (0xbe9,'3aae91a77ec8473aad9e8778f0cb3fcb3f80c9')):
         if main[address:address+len(bytes.fromhex(expected))] != bytes.fromhex(expected):
             raise ValueError(f'Progression runtime hook changed at{address:04X}')
-    return ['Loop progression:11 source-configured profiles; shared live/forecast vector selector; native bullet slots and chance fire veto retained']
+    if main[0x44a2:0x44c6]!=b''.join(v.to_bytes(2,'little')for v in ENEMY_QUARTERS):
+        raise ValueError('Native enemy-index to quarter-ROM mapping changed')
+    return ['Relative progression:11 exact100%-baseline profiles; stage-prepared native-relative entry/enemy vectors; Nova-relative100/110/120/130 fire schedules; shared100/125/150/175 chance clock; native fixed100 vector and chance-fire veto retained']
 
 if __name__ == '__main__':
+    import argparse
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--import-table',action='store_true')
+    if parser.parse_args().import_table:import_table()
     generate()

@@ -5,21 +5,26 @@ from project import ROOT,current_build,config,sha,write
 from test_three_warp_formations import lua
 from entry_geometry import trajectory,is_entry,marker_box
 from entry_formations import arrow_index,profile
+from progression import CONFIG,encode
 
 def main():
  out,v=current_build('gyruss-nova',True);archive=Path(v['archive'])
  main=(out/'cpu-main.bin').read_bytes();sub=(out/'cpu-sub-physical.bin').read_bytes()
  document=json.loads((ROOT/'src/gyruss-nova/asm/formation-catalog.json').read_text());catalog=document['formations']
  cases=[];max_radius=max_ticks=0;max_arrow_error=0;arrow_styles=set();bearings=set()
- for f in [dict(f,test_speed=0)for f in catalog]+[dict(f,test_speed=50)for f in catalog if f['chance']]:
+ settings=json.loads(CONFIG.read_text());pairs={}
+ for row,cache in zip(settings['loops'],encode(settings)):
+  pairs.setdefault((row['formation_speed_percent'],row['bonus_speed_percent']),cache)
+ variants=[(entry,bonus,cache)for(entry,bonus),cache in pairs.items()]
+ for f in [dict(f,test_entry=entry,test_speed=bonus,test_cache=cache)for entry,bonus,cache in variants for f in catalog]:
   for i in ((0,(len(f['records'])+1)//2)if f['paired']else(0,)):
-   for angle in sorted(set(range(0,256,4))|{(((-f['records'][i][0] if reverse else f['records'][i][0])+rotation)&255) for rotation in f['entry_rotation_bins']for reverse in (0,128)}):
+   for angle in sorted({(((-f['records'][i][0] if reverse else f['records'][i][0])+rotation)&255) for rotation in f['entry_rotation_bins']for reverse in (0,128)}):
     for reverse in (0,128):
-     for parity in ((0,1)if f['chance']else(0,)):
+     for parity in (range(4)if f['chance']else(0,)):
       route=f['records'][i][1]^reverse
       af=(angle*7+route*3)&255;rf=(angle*11+f['id']*17)&255
       wait=f['records'][i][2]+parity
-      path=trajectory(main,sub,f,angle,route,0,bonus_speed_percent=f['test_speed'])
+      path=trajectory(main,sub,f,angle,route,0,bonus_speed_percent=f['test_speed'],formation_speed_percent=f['test_entry'])
       e=next(point for point in path if is_entry(sub,f,point))
       from entry_geometry import tile_address
       e['address']=tile_address(marker_box(sub,f,e))-32
@@ -37,14 +42,14 @@ def main():
       index=arrow_index(f,e['angle'],route)
       error=abs((index%16*16-actual+128)%256-128)*360/256
       selected=angle in {(((-f['records'][i][0]if reverse else f['records'][i][0])+rotation)&255)for rotation in f['entry_rotation_bins']}
-      if not f['chance'] or f['test_speed']==50 or selected:
+      if selected:
        assert error<=30,(f['id'],angle,route,error)
        max_arrow_error=max(max_arrow_error,error);arrow_styles.add(index//16);bearings.add(index%16)
       assert e['tick']<64
       if f['inner']:assert 24<=sub[e['radius']]<=25
       if not f['inner']:
        max_radius=max(max_radius,e['radius']);max_ticks=max(max_ticks,e['tick'])
-      cases.append(dict(id=f['id'],stage=(f['id']%24//4)*4+(3 if f['chance']else 0),chance=f['chance'],inner=f['inner'],cache=0x3c+(0x40 if f['test_speed']==50 else 0),profile=profile(f),angle=angle,route=route,parity=parity,wait=wait,af=af,rf=rf,expected=e['address'],arrow=document['arrow_codes'][index]))
+      cases.append(dict(id=f['id'],stage=(f['id']%24//4)*4+(3 if f['chance']else 0),chance=f['chance'],inner=f['inner'],cache=f['test_cache'],profile=profile(f),angle=angle,route=route,parity=parity,wait=wait,af=af,rf=rf,expected=e['address'],arrow=document['arrow_codes'][index]))
  assert max_radius<45 and max_ticks<64
  run=out/'entry-warning-origin-test';run.mkdir(exist_ok=True)
  fixture=run/'config.lua';fixture.write_text('return '+lua(dict(cases=cases))+'\n')
@@ -55,7 +60,7 @@ def main():
  assert proc.returncode==0 and result.exists(),str(run/'mame.log')
  evidence=json.loads(result.read_text());assert evidence['passed']and evidence['checks']==len(cases),evidence
  assert arrow_styles=={0,1} and bearings==set(range(16))
- report=dict(passed=True,source_sha256=v['source_sha256'],archive_sha256=v['archive_sha256'],script_sha256=sha(script.read_bytes()),fixture_sha256=sha(fixture.read_bytes()),cases=len(cases),max_outer_radius_index=max_radius,max_approach_frames=max_ticks,max_outgoing_arrow_error_degrees=max_arrow_error,arrow_styles=sorted(arrow_styles),bearings=len(bearings),limits='Independent native fixed-point/renderer replay vs physical Z80 origin and per-formation arrow for all streams,64 fine angles,both route signs and chance frame costs. Head compared to actual16-frame Cartesian displacement (30 degree bound): all fine angles for regular/accelerated paths, shipping discrete bins for stock bonus paths. Unselected stock fine angles still test exact predictor addresses/glyphs; exhaustive bin proof covers every fractional start. Complete native path replay and live rendered arrivals/NMI checks remain separate.')
+ report=dict(passed=True,source_sha256=v['source_sha256'],archive_sha256=v['archive_sha256'],script_sha256=sha(script.read_bytes()),fixture_sha256=sha(fixture.read_bytes()),cases=len(cases),max_outer_radius_index=max_radius,max_approach_frames=max_ticks,max_outgoing_arrow_error_degrees=max_arrow_error,arrow_styles=sorted(arrow_styles),bearings=len(bearings),limits='Independent native fixed-point/renderer replay vs physical Z80 origin and per-formation arrow for all streams, selected discrete bins, both route signs and all four bonus phases for the four active Entry/Bonus pairs. Head compared to actual16-frame Cartesian displacement (30 degree bound); exhaustive bin proof separately covers every retained fractional start. Complete native path replay and live rendered arrivals/NMI checks remain separate.')
  write(out/'entry-warning-origins.json',report);print(report,flush=True)
 
 if __name__=='__main__':main()

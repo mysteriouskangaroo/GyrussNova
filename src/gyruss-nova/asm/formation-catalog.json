@@ -219,7 +219,7 @@
       "storage_rotation": 0,
       "storage_reverse": false,
       "icon_family": "cross",
-      "arrow_offset": 48,
+      "arrow_offset": 32,
       "arrow_window_frames": 16,
       "arrow_max_error_degrees": 14.369898,
       "entry_rotation_bins": [
@@ -446,7 +446,7 @@
       "storage_rotation": 224,
       "storage_reverse": false,
       "icon_family": "cross",
-      "arrow_offset": 48,
+      "arrow_offset": 32,
       "arrow_window_frames": 16,
       "arrow_max_error_degrees": 14.369898,
       "entry_rotation_bins": [
@@ -663,7 +663,7 @@
       "storage_rotation": 0,
       "storage_reverse": false,
       "icon_family": "cross",
-      "arrow_offset": 48,
+      "arrow_offset": 32,
       "arrow_window_frames": 16,
       "arrow_max_error_degrees": 14.369898,
       "entry_rotation_bins": [
@@ -880,7 +880,7 @@
       "storage_rotation": 96,
       "storage_reverse": false,
       "icon_family": "cross",
-      "arrow_offset": 48,
+      "arrow_offset": 32,
       "arrow_window_frames": 16,
       "arrow_max_error_degrees": 14.369898,
       "entry_rotation_bins": [
@@ -1122,12 +1122,12 @@
       "arrow_window_frames": 16,
       "arrow_max_error_degrees": 10.823011,
       "entry_rotation_bins": [
-        4,
-        68,
-        132,
-        196
+        64,
+        88,
+        192,
+        216
       ],
-      "entry_bin_bias": 4,
+      "entry_bin_bias": 0,
       "direction_reference_clockwise": false
     },
     {
@@ -1360,12 +1360,12 @@
       "arrow_window_frames": 16,
       "arrow_max_error_degrees": 10.823011,
       "entry_rotation_bins": [
-        4,
-        68,
-        132,
-        196
+        64,
+        88,
+        192,
+        216
       ],
-      "entry_bin_bias": 4,
+      "entry_bin_bias": 0,
       "direction_reference_clockwise": false
     },
     {
@@ -1376,47 +1376,47 @@
       "source_address": 13126,
       "records": [
         [
-          176,
+          128,
           21,
           1
         ],
         [
-          178,
+          130,
           20,
           8
         ],
         [
-          180,
+          132,
           21,
           15
         ],
         [
-          182,
+          134,
           20,
           22
         ],
         [
-          184,
+          136,
           20,
           29
         ],
         [
-          174,
+          126,
           20,
           8
         ],
         [
-          172,
+          124,
           21,
           15
         ],
         [
-          170,
+          122,
           20,
           22
         ],
         [
-          168,
+          120,
           20,
           29
         ]
@@ -1591,20 +1591,21 @@
       "glyph_code": 4,
       "storage_id": 4,
       "storage_address": 21103,
-      "storage_rotation": 48,
+      "storage_rotation": 0,
       "storage_reverse": false,
       "icon_family": "fan",
       "arrow_offset": -96,
       "arrow_window_frames": 16,
       "arrow_max_error_degrees": 10.823011,
       "entry_rotation_bins": [
-        4,
-        68,
-        132,
-        196
+        64,
+        88,
+        192,
+        216
       ],
-      "entry_bin_bias": 4,
-      "direction_reference_clockwise": false
+      "entry_bin_bias": 0,
+      "direction_reference_clockwise": false,
+      "random_origin_normalization": "Global rotation aligns equivalent route batches before choosing shared random bins; route shape and launch waits unchanged."
     },
     {
       "id": 7,
@@ -1614,47 +1615,47 @@
       "source_address": 21159,
       "records": [
         [
-          208,
+          0,
           149,
           1
         ],
         [
-          210,
+          2,
           148,
           8
         ],
         [
-          212,
+          4,
           149,
           15
         ],
         [
-          214,
+          6,
           148,
           22
         ],
         [
-          216,
+          8,
           148,
           29
         ],
         [
-          206,
+          254,
           148,
           8
         ],
         [
-          204,
+          252,
           149,
           15
         ],
         [
-          202,
+          250,
           148,
           22
         ],
         [
-          200,
+          248,
           148,
           29
         ]
@@ -1829,20 +1830,21 @@
       "glyph_code": 4,
       "storage_id": 5,
       "storage_address": 21131,
-      "storage_rotation": 208,
+      "storage_rotation": 0,
       "storage_reverse": false,
       "icon_family": "fan",
       "arrow_offset": -96,
       "arrow_window_frames": 16,
       "arrow_max_error_degrees": 10.823011,
       "entry_rotation_bins": [
-        4,
-        68,
-        132,
-        196
+        64,
+        88,
+        192,
+        216
       ],
-      "entry_bin_bias": 4,
-      "direction_reference_clockwise": false
+      "entry_bin_bias": 0,
+      "direction_reference_clockwise": false,
+      "random_origin_normalization": "Global rotation aligns equivalent route batches before choosing shared random bins; route shape and launch waits unchanged."
     },
     {
       "id": 8,
@@ -2996,7 +2998,7 @@
       "storage_rotation": 0,
       "storage_reverse": false,
       "icon_family": "column",
-      "arrow_offset": 64,
+      "arrow_offset": 56,
       "arrow_window_frames": 16,
       "arrow_max_error_degrees": 16.789407,
       "entry_rotation_bins": [
@@ -3440,7 +3442,7 @@
       "storage_rotation": 160,
       "storage_reverse": true,
       "icon_family": "column",
-      "arrow_offset": 64,
+      "arrow_offset": 56,
       "arrow_window_frames": 16,
       "arrow_max_error_degrees": 16.789407,
       "entry_rotation_bins": [
@@ -4646,14 +4648,14 @@
       "storage_rotation": 0,
       "storage_reverse": false,
       "icon_family": "pincer",
-      "arrow_offset": 120,
+      "arrow_offset": -120,
       "arrow_window_frames": 16,
       "arrow_max_error_degrees": 12.324489,
       "entry_rotation_bins": [
-        0,
-        64,
-        128,
-        192
+        8,
+        72,
+        136,
+        200
       ],
       "entry_bin_bias": 0,
       "direction_reference_clockwise": false
@@ -5054,14 +5056,14 @@
       "storage_rotation": 128,
       "storage_reverse": false,
       "icon_family": "pincer",
-      "arrow_offset": 120,
+      "arrow_offset": -120,
       "arrow_window_frames": 16,
       "arrow_max_error_degrees": 12.324489,
       "entry_rotation_bins": [
-        0,
-        64,
-        128,
-        192
+        8,
+        72,
+        136,
+        200
       ],
       "entry_bin_bias": 0,
       "direction_reference_clockwise": false
@@ -5419,12 +5421,12 @@
       "arrow_window_frames": 16,
       "arrow_max_error_degrees": 14.444036,
       "entry_rotation_bins": [
-        4,
-        68,
-        132,
-        196
+        0,
+        72,
+        128,
+        200
       ],
-      "entry_bin_bias": 4,
+      "entry_bin_bias": 0,
       "direction_reference_clockwise": true
     },
     {
@@ -5618,12 +5620,12 @@
       "arrow_window_frames": 16,
       "arrow_max_error_degrees": 11.309932,
       "entry_rotation_bins": [
-        20,
-        108,
-        148,
-        236
+        0,
+        24,
+        128,
+        152
       ],
-      "entry_bin_bias": 4,
+      "entry_bin_bias": 0,
       "direction_reference_clockwise": false
     },
     {
@@ -5809,12 +5811,12 @@
       "arrow_window_frames": 16,
       "arrow_max_error_degrees": 14.444036,
       "entry_rotation_bins": [
-        4,
-        68,
-        132,
-        196
+        0,
+        72,
+        128,
+        200
       ],
-      "entry_bin_bias": 4,
+      "entry_bin_bias": 0,
       "direction_reference_clockwise": true
     },
     {
@@ -5825,52 +5827,52 @@
       "source_address": 5440,
       "records": [
         [
-          32,
+          128,
           137,
           1
         ],
         [
-          32,
+          128,
           137,
           11
         ],
         [
-          32,
+          128,
           137,
           21
         ],
         [
-          32,
+          128,
           137,
           31
         ],
         [
-          32,
+          128,
           137,
           41
         ],
         [
-          32,
+          128,
           137,
           51
         ],
         [
-          32,
+          128,
           137,
           61
         ],
         [
-          32,
+          128,
           137,
           71
         ],
         [
-          32,
+          128,
           137,
           81
         ],
         [
-          32,
+          128,
           137,
           91
         ]
@@ -6001,20 +6003,21 @@
       "glyph_code": 9,
       "storage_id": 25,
       "storage_address": 12323,
-      "storage_rotation": 160,
+      "storage_rotation": 0,
       "storage_reverse": true,
       "icon_family": "sweep",
       "arrow_offset": -96,
       "arrow_window_frames": 16,
       "arrow_max_error_degrees": 11.309932,
       "entry_rotation_bins": [
-        20,
-        108,
-        148,
-        236
+        0,
+        24,
+        128,
+        152
       ],
-      "entry_bin_bias": 4,
-      "direction_reference_clockwise": false
+      "entry_bin_bias": 0,
+      "direction_reference_clockwise": false,
+      "random_origin_normalization": "Global rotation aligns reflected chance batches before selecting shared random bins; route shape and launch waits unchanged."
     },
     {
       "id": 28,
@@ -6203,12 +6206,12 @@
       "arrow_window_frames": 16,
       "arrow_max_error_degrees": 11.309932,
       "entry_rotation_bins": [
-        28,
-        92,
-        156,
-        220
+        40,
+        104,
+        168,
+        232
       ],
-      "entry_bin_bias": 4,
+      "entry_bin_bias": 0,
       "direction_reference_clockwise": false
     },
     {
@@ -6390,9 +6393,9 @@
       "arrow_window_frames": 16,
       "arrow_max_error_degrees": 11.309932,
       "entry_rotation_bins": [
-        40,
+        48,
         88,
-        168,
+        176,
         216
       ],
       "entry_bin_bias": 0,
@@ -6406,52 +6409,52 @@
       "source_address": 21227,
       "records": [
         [
-          112,
+          176,
           1,
           1
         ],
         [
-          112,
+          176,
           1,
           11
         ],
         [
-          112,
+          176,
           1,
           21
         ],
         [
-          112,
+          176,
           1,
           31
         ],
         [
-          112,
+          176,
           1,
           41
         ],
         [
-          208,
+          16,
           129,
           1
         ],
         [
-          208,
+          16,
           129,
           11
         ],
         [
-          208,
+          16,
           129,
           21
         ],
         [
-          208,
+          16,
           129,
           31
         ],
         [
-          208,
+          16,
           129,
           41
         ]
@@ -6578,20 +6581,21 @@
       "glyph_code": 14,
       "storage_id": 28,
       "storage_address": 21196,
-      "storage_rotation": 192,
+      "storage_rotation": 0,
       "storage_reverse": false,
       "icon_family": "pincer",
       "arrow_offset": -96,
       "arrow_window_frames": 16,
       "arrow_max_error_degrees": 11.309932,
       "entry_rotation_bins": [
-        28,
-        92,
-        156,
-        220
+        40,
+        104,
+        168,
+        232
       ],
-      "entry_bin_bias": 4,
-      "direction_reference_clockwise": false
+      "entry_bin_bias": 0,
+      "direction_reference_clockwise": false,
+      "random_origin_normalization": "Global rotation aligns equivalent chance batches before selecting shared random bins; route shape and launch waits unchanged."
     },
     {
       "id": 31,
@@ -6772,9 +6776,9 @@
       "arrow_window_frames": 16,
       "arrow_max_error_degrees": 11.309932,
       "entry_rotation_bins": [
-        40,
+        48,
         88,
-        168,
+        176,
         216
       ],
       "entry_bin_bias": 0,
@@ -6987,14 +6991,14 @@
       "storage_rotation": 0,
       "storage_reverse": false,
       "icon_family": "cross",
-      "arrow_offset": -64,
+      "arrow_offset": -48,
       "arrow_window_frames": 16,
       "arrow_max_error_degrees": 12.528808,
       "entry_rotation_bins": [
-        0,
-        64,
-        128,
-        192
+        8,
+        56,
+        136,
+        184
       ],
       "entry_bin_bias": 0,
       "direction_reference_clockwise": false
@@ -7405,14 +7409,14 @@
       "storage_rotation": 128,
       "storage_reverse": false,
       "icon_family": "cross",
-      "arrow_offset": -64,
+      "arrow_offset": -48,
       "arrow_window_frames": 16,
       "arrow_max_error_degrees": 12.528808,
       "entry_rotation_bins": [
-        0,
-        64,
-        128,
-        192
+        8,
+        56,
+        136,
+        184
       ],
       "entry_bin_bias": 0,
       "direction_reference_clockwise": false
@@ -8090,12 +8094,12 @@
       "arrow_window_frames": 16,
       "arrow_max_error_degrees": 10.25682,
       "entry_rotation_bins": [
-        36,
-        92,
-        164,
-        220
+        56,
+        112,
+        184,
+        240
       ],
-      "entry_bin_bias": 4,
+      "entry_bin_bias": 0,
       "direction_reference_clockwise": true
     },
     {
@@ -8572,12 +8576,12 @@
       "arrow_window_frames": 16,
       "arrow_max_error_degrees": 10.25682,
       "entry_rotation_bins": [
-        36,
-        92,
-        164,
-        220
+        56,
+        112,
+        184,
+        240
       ],
-      "entry_bin_bias": 4,
+      "entry_bin_bias": 0,
       "direction_reference_clockwise": true
     },
     {
@@ -8966,12 +8970,12 @@
       "arrow_window_frames": 16,
       "arrow_max_error_degrees": 11.309932,
       "entry_rotation_bins": [
-        28,
-        92,
-        156,
-        220
+        0,
+        40,
+        128,
+        168
       ],
-      "entry_bin_bias": 4,
+      "entry_bin_bias": 0,
       "direction_reference_clockwise": false
     },
     {
@@ -9360,12 +9364,12 @@
       "arrow_window_frames": 16,
       "arrow_max_error_degrees": 11.309932,
       "entry_rotation_bins": [
-        28,
-        92,
-        156,
-        220
+        0,
+        40,
+        128,
+        168
       ],
-      "entry_bin_bias": 4,
+      "entry_bin_bias": 0,
       "direction_reference_clockwise": false
     },
     {
@@ -10555,6 +10559,7 @@
     "radius_parameter": 40,
     "radius_pixels": 111,
     "overshoot_parameter_end": 45,
-    "reference": "native ship collision orbit5921"
+    "reference": "native ship collision orbit5921",
+    "marker_radius_pixels": 108
   }
 }

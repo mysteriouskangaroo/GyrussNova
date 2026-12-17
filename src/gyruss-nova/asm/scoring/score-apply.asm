@@ -52,6 +52,11 @@ SCORE_PLAYER_START:
     LD E,$35
     RET
     ASSERT $ <= $06D4
+    ASSERT $ <= PROG_BOOT
+    DEFS PROG_BOOT-$,0
+    XOR A
+    LD ($960A),A ; Safe native enemy quarter until the first stage is selected.
+    JP $05D7
     DEFS $06D4-$,0
     DB $05 ; Native0719 borrows this byte as text command5.
     DEFS $06D7-$,0
@@ -60,5 +65,5 @@ SCORE_PLAYER_START:
     DB $03 ; Native0FAB borrows the gameplay mode3.
     DEFS $06DC-$,0
 SCORE_INTEGRITY_COMPENSATION:
-    DB $6F ; Generated XOR compensation for0500..06FF.
+    DB $7F ; Generated XOR compensation for0500..06FF.
     RET ; Native06DD remains the inactive-game return.

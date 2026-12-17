@@ -349,8 +349,8 @@ ENTRY_USE_QUEUED:
     RET
 ; Packed measured bearing offsets and emanation families (generated from source).
 ENTRY_WARNING_GLYPH_MAP:
-    DB $30,$30,$A1,$A1,$9B,$63,$CA,$42,$44,$44,$7D,$9D,$65,$A3,$A5,$A2
-    DB $C0,$9D,$8D,$5D,$A5,$A5,$9D,$9D
+    DB $20,$20,$A1,$A1,$9B,$63,$CA,$3A,$44,$44,$8D,$9D,$65,$A3,$A5,$A2
+    DB $D0,$9D,$8D,$5D,$A5,$A5,$9D,$9D
     ASSERT $ == $0410
 ENTRY_QUEUE_POINTER:
     CALL $51D2 ; Forecast and actual release select the same folded pointer row.
@@ -460,7 +460,7 @@ ENTRY_SECONDARY_WAVE_END:
     DB $2C,$1C,$1C,$ED,$A0,$ED,$A0,$2C,$2C,$1C,$1C,$ED,$A0,$ED,$A0,$2C ; $04B4
     DB $2C,$1C,$1C,$ED,$A0,$ED,$A0,$2C,$2C,$1C,$1C,$ED,$A0,$ED,$A0,$2C ; $04C4
     DB $2C,$1C,$1C,$ED,$A0,$ED,$A0,$2C,$2C,$1C,$1C,$ED,$A0,$ED,$A0,$2C ; $04D4
-    DB $2C,$1C,$1C,$C3,$E0,$9A ; $04E4
+    DB $2C,$1C,$1C,$C3,$BB,$9A ; $04E4
 
 ; Optional diagnostic signature55 at6000; sum0F10..100F must equalB3; failure JP NZ3785 remains intact.
 NATIVE_STARTUP:
@@ -568,7 +568,7 @@ ACTIVE_GAME_UPDATE:
     DB $CD,$B0,$9E,$CD,$A1,$0E,$CD,$0E,$59,$CD,$86,$16,$CD,$57,$18,$CD ; $08B3
     DB $30,$1F,$CD,$00,$9A,$CD,$90,$21,$CD,$F3,$22,$CD,$16,$45,$CD,$16 ; $08C3
     DB $48,$CD,$17,$16,$CD,$03,$22,$3A,$00,$90,$3C,$CA,$A6,$09,$3D,$C0 ; $08D3
-    DB $3A,$69,$96,$A7,$CA,$75,$0D,$CD,$98,$9B,$C0,$00,$00,$00,$00,$00 ; $08E3
+    DB $3A,$69,$96,$A7,$CA,$75,$0D,$CD,$8F,$9B,$C0,$00,$00,$00,$00,$00 ; $08E3
     DB $00,$00,$00,$00,$00,$CD,$D2,$09,$3A,$58,$94,$A7,$28,$03,$CD,$43 ; $08F3
     DB $0E,$11,$05,$01,$FF,$3A,$58,$94,$A7,$28,$02,$1C,$FF,$AF ; $0903
 ; Death: clear native power-up and the per-life spinner appearance count.
@@ -692,12 +692,9 @@ NOVA_CHALLENGE_BREAKDOWN:
 NOVA_CHALLENGE_MOTION:
     CALL NOVA_CHANCE_VECTOR_TICK
     LD A,($9400)
-    RRCA
-    RET NC ; Native alternating1x/2x clock, bit0 only.
+    JP PROG_BONUS_EXTRA
+    ASSERT $ == $0BC5
 NOVA_CHALLENGE_EXTRA_TICK:
-    LD A,($9B2D)
-    ADD A,A ; Profile bit6 selects the extra movement tick (sign after doubling).
-    RET P ; 0%: exactly one native movement/route tick per frame.
     LD A,(IX+10)
     DEC A
     JR NZ,NOVA_CHALLENGE_EXTRA_MOTION
@@ -707,10 +704,13 @@ NOVA_CHALLENGE_EXTRA_TICK:
     DEC (IX+7)
 NOVA_CHALLENGE_EXTRA_MOTION:
     JP NOVA_CHANCE_VECTOR_TICK
+    DEFS $0BDC-$,0
     ASSERT $ == $0BDC
 NOVA_CHANCE_VECTOR_TICK:
     LD HL,$9D40
-    CALL $41D0
+    NOP ; Stage-prepared entry vector is shared with the forecast.
+    NOP
+    NOP
     JP $4EDB
     DEFS $0BE7-$,$00
     ASSERT $ == $0BE7
@@ -722,10 +722,10 @@ NOVA_ENTRY_SPACING:
     LD A,(HL)
     RET Z
     LD B,A ; Both3581 callers save BC around initialization.
-    LD A,($9B2D)
-    RLCA ; Profile bit7 selects125% spacing; otherwise retain stock waits.
+    LD A,(CAP_NATIVE_MAX)
+    ADD A,A ; Cached bit6 selects125% spacing, independently of bonus speed.
     LD A,B
-    RET NC
+    RET P
     SRL A
     SRL A
     ADD A,B ; floor(5*delay/4), native challenge delays1..91.
@@ -811,7 +811,7 @@ NOVA_CHANCE_BANNER:
     JP $080B
     ASSERT $ == $0C97
 NOVA_CHALLENGE_SUM_BALANCE:
-    DB $DD ; Unreachable after JP080B; preserve native sum0BC0..0CBF=31.
+    DB $07 ; Unreachable after JP080B; preserve native sum0BC0..0CBF=31.
     ASSERT $ == $0C98
 NOVA_SCORE_MUSIC_FIRST_HALF:
     JP NOVA_SCORE_MUSIC_WAIT
@@ -912,7 +912,8 @@ NOVA_AWARD_ONES:
     DB $32,$5E,$91,$32,$03,$96,$32,$0D,$96,$32,$2E,$90,$32,$3E,$91 ; $0E14
     DB $32,$02,$96,$32,$0E,$90,$32,$9E,$91 ; $0E23
     CALL $517C ; Clear9610, then prepare the survival rings before count-in.
-    DB $16,$05,$FF,$21 ; $0E2F
+    CALL PROG_EARLY_PREP ; Prepare changed Entry vectors before READY's wait.
+    DB $21 ; $0E32
     DB $65,$94,$36,$78,$21,$2C,$94,$36,$14,$CD,$F2,$3A ; $0E33
     JP $5C9A ; Native transition cue; no survival targets during ship travel.
     RET ; $0E42
@@ -1054,13 +1055,13 @@ NOVA_AWARD_ONES:
 ; Equivalent chance27 records now use3023 with rotation160/reversal. Only
 ;1540-154B/1550-155E are reclaimed; keep borrowed154C=1F/154F=29 and both sums.
 ENTRY_BIN_TABLE_LOW:
-    DB $80,$80,$80,$80,$B4,$C6,$80,$80,$80,$80,$80,$80
+    DB $80,$80,$B8,$B8,$B4,$C6,$80,$80,$80,$80,$91,$80
     ASSERT $ == $154C
     DB $1F,$20,$89,$29 ; $154C | Native borrowed1F/29 remain exact.
 ENTRY_BIN_TABLE_HIGH:
-    DB $80,$D2,$B3,$B5,$80,$91,$E6,$B4,$C4,$B3,$91,$91
+    DB $90,$30,$D5,$B6,$71,$91,$E6,$E7,$C4,$50,$91,$91
 ENTRY_RESUME_STATE_BALANCE:
-    DB $8F ; Unreachable; preserve1FF3's sum1556..15D5=6C and native state.
+    DB $BF ; Unreachable; preserve1FF3's sum1556..15D5=6C and native state.
     DEFS $155F-$,$00
     ASSERT $ == $155F
     DB $11,$00,$01,$FF ; $155F

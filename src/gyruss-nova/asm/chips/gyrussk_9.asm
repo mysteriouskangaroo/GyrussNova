@@ -412,6 +412,7 @@ EMIT_ALTERNATE_BUFFER_SPRITES:
     INCLUDE "../capacity/payload.asm"
     DEFS $FA00-$,$FF
     INCLUDE "../capacity/konami-tail.asm"
+    INCLUDE "../progression/runtime.asm"
     INCLUDE "../capacity/checksum.asm"
     DB $F0,$00,$F2,$70,$F2,$70,$F2,$70,$F0,$B8,$F2,$70,$F2,$70 ; $FFF0
     DB $F0,$00 ; $FFFE

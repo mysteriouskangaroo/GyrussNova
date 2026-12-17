@@ -376,6 +376,10 @@
         [
           40624,
           40728
+        ],
+        [
+          42496,
+          42752
         ]
       ]
     },
@@ -389,6 +393,16 @@
       "quota_byte": 40620,
       "gameplay_before_auxiliary": true,
       "planet_travel_unchanged": true
+    },
+    "relative_progression_v2": {
+      "shared_runtime_ram": [
+        42496,
+        42752
+      ],
+      "bootstrap_bytes": 768,
+      "entry_cache": 40728,
+      "native_fixed_vector": 40000,
+      "enemy_index_cache": 40729
     }
   }
 }

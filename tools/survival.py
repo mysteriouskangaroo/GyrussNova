@@ -6,7 +6,7 @@ BASES=(0x39f7,0x4f6f,0x4fd2,0x5012,0x5052,0x5092,0x50d2,0x5112)
 RAM=0x9c00
 
 def active(main):
-    return main[0x301d:0x3023]==bytes.fromhex('3200c0c3704f')
+    return main[0x301d:0x3023]in(bytes.fromhex('3200c0c3704f'),bytes.fromhex('3200c0c3cb06'))
 
 def vector(main,base):
     if not active(main):return main[base:base+64]
@@ -87,7 +87,7 @@ def validate(main,feature):
     for i,t in enumerate(tables):
         if t['original_address']!=BASES[i]or t['ram_address']!=RAM+i*64:raise ValueError('Vector allocation changed')
         if main[0x4fd2+i*16:0x4fe2+i*16]!=b''.join(v.to_bytes(2,'little')for v in t['quarter']):raise ValueError('Vector quarter differs from assembly authoring source')
-    guards={0x301d:'3200c0c3704f',0x4171:'cd5250',0x3254:'c38050',0x3a34:'c32f51',0x3544:'7e47fe04',
+    guards={0x301d:'3200c0c3cb06',0x4171:'cd5250',0x3254:'c38050',0x3a34:'c32f51',0x3544:'7e47fe04',
             0x355e:'cdc25000',0x35ca:'cdb250',0x09ca:'cdd95000',0x35a9:'cded50',
             0x0e3f:'c39a5c',0x0da2:'cd3951',0x38ae:'cdc938',0x4ebf:'21409c',0x4ec5:'21409c',0xbdc:'21409d'}
     for a,h in guards.items():
@@ -105,7 +105,7 @@ def validate(main,feature):
     canonical=(ROOT/'src/originals/build/cpu-main.bin').read_bytes()
     collision=bytearray(canonical[0x590e:0x5bff])
     if main[0x08c5:0x08c8]==bytes.fromhex('cd009a'):
-        for a,h in ((0x5933,'0a'),(0x5939,'509e'),(0x5943,'c3889a'),(0x5b63,'c3c09a'),(0x5b76,'c3d09a')):
+        for a,h in ((0x5933,'0a'),(0x5939,'509e'),(0x5943,'c3819a'),(0x5b63,'c39b9a'),(0x5b76,'c3ab9a')):
             collision[a-0x590e:a-0x590e+len(bytes.fromhex(h))]=bytes.fromhex(h)
     if main[0x3760:0x37a8]!=canonical[0x3760:0x37a8]or main[0x590e:0x5bff]!=collision:
         raise ValueError('Native parked geometry or player-shot collision code changed')

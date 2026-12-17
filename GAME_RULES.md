@@ -242,7 +242,8 @@ streams, fans, spacing and native launch order. Regular waves retain their
 normal, left/right or top/bottom reflection before randomization.
 
 Small amber formation silhouettes and curved outgoing arrows mark the actual
-inward crossing of the ship's111px orbit or outward24px center crossing. The next group is previewed
+inward crossing of the ship's111px orbit (marker108px, centered within the
+sampled crossing band) or outward24px center crossing. The next group is previewed
 while the current entry is running, or during the stage caption. Markers stay
 until native release or cancellation and sit behind gameplay sprites. Arrows
 describe the first turn and16 movement frames from the crossing; paired sources
@@ -250,9 +251,9 @@ get separate arrows. Enemies pass through the marked source.
 
 Warnings add no launch delay. Native all-free/kill conditions release the next
 group, and appearance sound remains on that release. Very quick clears can
-shorten the preview. Regular waits stay native; chance stages keep150% movement,
-125% launch spacing and no enemy fire. Live actor fractional positions and the
-native chance movement clock remain unchanged. Discrete positions keep the
+shorten the preview. Regular waits stay native; chance movement and launch spacing follow the
+per-loop tuning table and enemies never fire. Live actor fractional positions
+remain unchanged; live/forecast movement share the four-phase bonus clock. Discrete positions keep the
 markers reliable across their rounding differences. Scores, counts and bullet
 limits remain unchanged. See [implementation and tests](docs/RANDOM_FORMATION_ENTRANCES.md).
 # Progression tuning controls
@@ -265,7 +266,12 @@ The installed game retains its earlier pools. See the
 
 See [Progression tuning](docs/PROGRESSION_TUNING.md) for the editable per-loop
 table, separate formation/enemy movement presets and enemy firing intensity.
-Initial defaults retain the current game. Chance stages remain free of enemy
+Working density controls add a center-attacker ceiling0..13, permission to
+release center attackers during formations, and an enemy-shot ceiling0..10.
+Edit progression.json and rebuild; the Markdown table alone does not change
+gameplay. All percentage columns are now implemented with100% baselines.
+The current ramp is applied exactly, including Bonus125 on loop1, Entry125/150
+on loops2-4, and the return to100% Entry/Enemy/Fire at loop5. Chance stages remain free of enemy
 fire. The document distinguishes vector magnitudes, firing opportunities and
 bullet travel speed, and records the native 256-board counter limit.
 

@@ -1,5 +1,10 @@
 # Thirteen moving slots and ten enemy bullets
 
+The measurements below bind to the original13/10 candidate. The current source
+adds [working per-loop density controls](PROGRESSION_TUNING.md#density-control-api)
+inside the same helper allocation; its separate package/results are recorded in
+[DENSITY_TUNING_RESULTS.json](DENSITY_TUNING_RESULTS.json).
+
 This candidate reduces the previous15/12 engine to13 moving records and10 enemy
 bullets while retaining adaptive combat stars. It uses the same mapped RAM,
 original CPU clocks, populated ROM chips, sprite hardware and integrity checks.
@@ -106,3 +111,12 @@ The previous final15/12 package, source and reports are preserved locally in
 Play this candidate with `.\tools\Start-Mame.ps1`; add `-Stage 17` for the
 late-wave starting point.
 The normal installed MAME archive is unchanged.
+
+
+The complete relative progression ramp is now applied in the local source
+build. See [Progression tuning](PROGRESSION_TUNING.md) and its
+[bound results](RELATIVE_PROGRESSION_RESULTS.json). Those90,000-frame runs
+still fail timing and find gameplay clipping in two upper-loop scenarios.
+The earlier no-clipping/no-nested density-only tours are historical evidence;
+they do not approve the current ramp. Installation and hardware export remain
+blocked, and the installed archive has not been overwritten.

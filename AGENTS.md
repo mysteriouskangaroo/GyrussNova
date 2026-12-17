@@ -7,8 +7,10 @@ single90A0 asteroid, eight enemy bullets and three player single/paired volleys.
 The current source contains an UNDEPLOYED13-mover/10-bullet experiment with
 three private9E00..9E2F actors, bullet views9E50..9E77 and mover views9E80..9E97.
 See docs/THIRTEEN_TEN_TRIAL.md for its measured timing and package bindings.
-Its active-gameplay peak17.050130ms still exceeds16.5000165ms;30,241 live frames
-record zero clipping/resets but31 over-budget returns including game start.
+The pre-density-API package peaked at17.050130ms. Current density-API defaults
+peak at18.024740ms against16.5000165ms;30,000 live frames record50 over-budget
+returns, no nested NMI/resets and no clipped gameplay pieces. The natural run
+also records32 native decorative-star queue tails. See docs/DENSITY_TUNING_RESULTS.json.
 The previous15/12 version reached19.206706ms against16.5000165ms; historical
 11/13 admission-only trials retained the full15/12 scans and are different builds.
 Adaptive combat stars and a corrected renderer cursor now remove all observed
@@ -26,11 +28,11 @@ the equivalent ordered-LDI restore loop fixes that scene in the ten/eight
 baseline. That optimization alone does not validate expanded capacity.
 Historical fifteen-actor candidate9B30..7F now overlaps score storage.
 
-The trial bootstraps512 Z80 helper bytes from DATA in the same physical
-Konami ROM to9A00..9AFF,9B68..9BFF and9EB0..9F17 through the two board CPUs, without
+The trial now bootstraps768 Z80 helper bytes from DATA in the same physical
+Konami ROM to9A00..9AFF,9B68..9BFF and9EB0..9F17 and sharedA600..A6FF through the two board CPUs, without
 emulator injection. Preserve warnings9B00..2F, scores9B30..67, vectors9C00..9DFF,
 both stacks and player-turn/death cleanup. Konami opcode operands and payload
-data remain raw; preserve physical16-bit sumFEE8 with FC00..FFEF compensation
+data remain raw; preserve physical16-bit sumFEE8 with FD00..FFEF compensation
 and unchanged native diagnostic loops/vectors. The added paired converter
 needs full high-page queue indices. Run test_capacity.py and the original-clock
 live/raster profile; treat remaining RAM/mode audits and lifecycle regressions
@@ -46,8 +48,10 @@ at U=0158 while their mirrored outputs reach0177: adding8 to0158 is WRONG.
 Convert all10 bullet views at0180..01A7, skip8 bytes, then all3 added movers
 at01B0..01C7 before optional stars. CAP_COPY copies40+24 bytes in two segments;
 the retired two-bullet/two-mover holes stay reserved but are never processed.
-Cleanup intentionally clears the old full15/12 storage as well. CAP_COHORT moved
-to9AF6 to fit the shorter copies in the same512-byte bootstrap allocation.
+Cleanup intentionally clears the old full15/12 storage as well. Density controls
+repack the first512 bytes of the now768-byte bootstrap: CAP_COPY9ABB, CAP_COHORT9AD1,
+table9ADB..9AFB, CAP_NATIVE_SCAN9BD0 and CAP_LOAD_PROFILE9BE6. Use labels or
+capacity.addresses(), not historical hardcoded fixture PCs.
 Only native auxiliary code26 with bank bit20 clear may yield at regional caps;
 never drop a gameplay sprite to meet a star budget. See docs/ADAPTIVE_COMBAT_STARS.md.
 Keep fixtures at9F40 above the helper and below the observed stack9FC8; protect
@@ -56,6 +60,41 @@ all308 density combinations, retired-slot exclusion, gap canaries, death fallbac
 saturated queue priority and warm
 reset. The previous448-case test covered only the first extra slot and missed
 the0160-versus0180 renderer bug. Keep that failure as evidence, not validation.
+
+Density API: progression.json now supports center_attack_max integer0..13,
+center_attack_during_formations boolean, enemy_bullet_max integer0..10 per loop.
+Defaults13/true/10 preserve the previous capacity policy. Build-time generation
+emits33 raw data bytes; board assembly selects the current9609/24 row, caches
+native/extra/shot controls at9EAD..9EAF on boot and each combat frame, and gates
+ordinary center transfer32B3 and the initial branches before32E2. Keep32E2's
+native free-slot loop intact; do not repeat the policy gate per occupied slot.
+Center eligibility reserves one native slot,
+then up to three private slots, then the other native slots; counts sum to the
+requested cap. Never reinterpret this as extra targets or guaranteed concurrency.
+The switch blocks new center transfers while9601 is nonzero, including survival;
+existing attackers, formation entries, orbs and asteroid ownership remain intact.
+CAP_SHOT_MAX narrows the existing stage/population allowance, never the updater,
+renderer or player-shot pool. Zero settings must not enter DJNZ with B=0.
+Test every256-board selection with differing data rows, all center caps and
+permissions, actual saturated shot allocation, chance veto, survival, independent
+orb spawn, cold/warm cache initialization and unchanged neighboring state.
+The format2 progression table is now applied exactly, with100% baselines for
+Entry/Enemy/Fire/Bonus/Spacing. Supported Entry/Enemy presets100/125/150 scale
+native quarter values before sign expansion; Bonus100/125/150/175 shares the
+same four-phase predicate between live and forecast movement. Fire100/110/120/130
+opens10/11/12/13 opportunities per128 actor frames. Spacing125 is cached in
+9EAD bit6, separate from bit7 center permission and low-nibble native slots.
+9C40 remains native100 for player shots/death/travel;9DC0 is now the stage's
+scaled autonomous vector. The last180 table is not an entry-vector consumer.
+9F18 caches the low Entry/Enemy nibble and9F19 the native enemy index; stage
+preparation saves IX/DE and preserves native
+parameter writes. Bootstrap prepares vectors only after A600 code is resident.
+The shared bootstrap pageA600..A6FF (Konami6600..66FF) is now runtime code:
+keep native queues/flags separate and watch writes from BOTH CPUs after boot.
+Full setup at Entry changes adds a transition cost; original-clock timing still
+fails and deployment remains blocked. See docs/PROGRESSION_TUNING.md and
+RELATIVE_PROGRESSION_RESULTS.json for current evidence. Do not quote older
+density-only timing or geometry as validation of this ramp.
 
 Eight-character scoring supersedes the old9663/9666 score storage in historical
 traces. See docs/EIGHT_CHARACTER_SCORES.md. P1/P2 use five-byte scores9B30/9B35;
@@ -573,7 +612,8 @@ The cue persists until release or cancellation, not a fixed90-frame timer.
 Outer markers preview the real inward crossing of the native ship collision
 orbit: parameter28hex at5921, radius111px in source-built E000. Forecast until
 40<=parameter<45, excluding the radiusFF central placeholder, then project the
-actual crossing angle at111px. Inner markers retain their outward24px crossing
+actual crossing angle. The marker radius is108px, centered in the sampled
+111..105px band; the native ship orbit remains111px. Inner markers retain their outward24px crossing
 (parameter<=168). This replaces the former outer first-visible screen-edge
 rule at the user's request. Never place markers by radially moving the old
 edge location: replay the path to its new crossing and recalibrate the arrow.
@@ -585,9 +625,9 @@ ownership. Restore saved tile/color while colors21/2F are still ours; on cancel,
 a later native color-only write survives while our remaining glyph is removed.
 A later changed native glyph always wins.
 
-The forecast uses zero VIRTUAL fractions and a fixed alternating chance
-reference phase. Do not zero/copy new phases into live actors or modify9400's
-native1x/2x clock. Four bins per formation are source-defined, packed into24
+The forecast uses zero VIRTUAL fractions and virtual clock phase0. Live
+movement and prediction share the configured four-phase bonus predicate. Do not
+zero/copy phases into live actors or change the native9400 frame counter. Four bins per formation are source-defined, packed into24
 bytes at1540..154B/1550..155B. IDs i/i^2 share bins; metadata bit2 adds4 units
 to both packed8-unit angles. Random bits6/7 choose angle/opposite. Prove each
 chosen bin against EVERY256x256 retained fractional pair, both chance phases,
@@ -963,10 +1003,51 @@ because091A has not saved the death marker yet.
 
 To fit existing chips, cold vector expansion now writes through HL, preserves
 it across native RST10 word reads, and increments its inner loop inline.5145
-is now scoring code, never a boot continuation. IX still advances quarter
-bases through51F2 (51FA tracks the relocated outer-loop label); all256 expanded words,9C00..9DFF ownership and pre-NMI order
+is now scoring code, never a boot continuation. The fast quarter expander advances IX16 bytes and HL64 bytes per table;
+51F2 restores the outer count and51F9 stores a word. All256 expanded words,9C00..9DFF ownership and pre-NMI order
 stay exact.5052 resets961F before the valid total-stage phase test;9609/960B
 have identical phase modulo4 across native24/256 wraps, paired player saves
 and developer selection. Require the exhaustive physical stage/vector/score
 fixtures, both players, all256 death flags and pending-death states, actual
 BCD commits, both48-type timing tours and normal lifecycle regressions.
+
+
+Relative progression warning geometry: larger vectors change entry paths.
+Calibrate the common bearing offsets and four discrete bins against ALL active
+Entry/Bonus combinations, all retained fractions, both route signs, both
+centering modes and all four bonus phases. Catalog IDs6/7 (Uranus combat),27 (Neptune chance) and30 (Uranus chance)
+have only their global origin rotations normalized to the paired batch reference
+so duplicate metadata can share safe bins; keep route bytes, per-enemy relative layout and launch waits.
+Preserve the stored direction reference when a fitted arrow bearing changes
+sign. The stage2 counterclockwise mask represents sweep policy, not the latest
+arrow fit. Do not silently loosen the30-degree arrow bound or first-gate overlap
+proof to accommodate faster speeds.
+
+Early progression preparation:0E2F calls41D3 after native new-stage cleanup and
+before READY waits. This preserves DE (including the original sound argument),
+uses DE=FFFF to enter4194 in vectors-only mode, then replays LD D,5 / RST38.
+The stage helper discards its41A9 return ONLY for the declaredFFFF sentinel;
+all native parameter records have D<60. Native parameter calls still copy all15
+bytes and advance900E normally. BC is dead before3AF2 reloads it at3AFD;
+HL is immediately reloaded at0E32. Keep the256 early-call canary tests: no
+parameter, phase or actor-identity writes are allowed. Refresh CAP_LOAD_PROFILE
+inside stage preparation too, so direct chance selection gets the correct
+spacing/caps without first executing a combat frame. PROG_INIT is A6F0. PROG_STAGE_PREP is A6B0 and PROG_BONUS_EXTRA A680.
+The firing one-hot table at4ED1 is DATA behind4ECB's direct JP4EDB. Never
+fall through it. Unchanged profile/index refreshes must skip vector expansion;
+force both cache bytes to native0 on cold/main-only warm reset.
+
+
+Current relative-ramp evidence is docs/RELATIVE_PROGRESSION_RESULTS.json:
+sourceed0be3b8a34f/archive7cd49b22567c.42 unit tests,138142 tuning checks,
+67478 capacity checks,11008 physical origins/arrows,124 cleanup cases and
+436207616 fractional geometry cases pass. All six15000-frame runs have zero
+resets/invalid bullet speeds/aims/helper writes, but timing still fails: natural
+peak17.856ms; selected runs reach21.224ms including developer setup. Nested
+entries remain, and Board25/97 raster audits find13/122 gameplay tails.
+Do not claim the older density-only no-clipping/no-nested results for this ramp.
+Keep deployment/hardware export blocked. The ignored preserved candidate at
+build/relative-progression-validation/ed0be3b8a34f contains source, chips, archive
+and raw reports; before-vector-cache retains negative evidence. Geometry test
+runners now read active pairs from JSON; future table edits must not silently
+reuse the four-pair proof recorded here.

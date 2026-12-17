@@ -12,4 +12,4 @@ foreach($entryFormation in $entryData.formations) {
  [EntryBinValidator]::Prove([int]$entryFormation.id,[int[]]$entryFormation.bins)
  Write-Output "Proved formation $($entryFormation.id)"
 }
-@{passed=$true;bins_per_formation=4;formations=$entryData.formations;accepted_phase_cases=[EntryBinValidator]::Accepted;max_arrow_error_degrees=[EntryBinValidator]::MaximumError;fraction_values_per_axis=256;chance_frame_phases=2;centering_modes=2}|ConvertTo-Json -Depth 10|Set-Content -LiteralPath $Output -Encoding utf8
+@{passed=$true;bins_per_formation=4;formations=$entryData.formations;accepted_phase_cases=[EntryBinValidator]::Accepted;max_arrow_error_degrees=[EntryBinValidator]::MaximumError;fraction_values_per_axis=256;chance_frame_phases=4;centering_modes=2}|ConvertTo-Json -Depth 10|Set-Content -LiteralPath $Output -Encoding utf8

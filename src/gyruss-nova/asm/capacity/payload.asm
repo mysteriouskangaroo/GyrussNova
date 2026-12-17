@@ -3,6 +3,7 @@
     ASSERT $ == $F800
     DISP $9A00
     ASSERT $ == CAP_SCHEDULE
+    CALL CAP_LOAD_PROFILE ; Native total-board index, including either player's loop.
     XOR A
     LD (CAP_REQUEST+1),A
     LD A,($902E)
@@ -23,7 +24,10 @@
     LD HL,$9E00
     LD DE,$9E80
 CAP_ADMISSION_LIMIT:
-    LD B,3 ; Three active extras; retired two records remain reserved.
+    LD A,(CAP_EXTRA_MAX)
+    AND A
+    RET Z ; Zero is valid; never enter DJNZ with B=0.
+    LD B,A
 CAP_FIND_EXTRA:
     LD A,(HL)
     AND A
@@ -51,6 +55,13 @@ CAP_FOUND_EXTRA:
     LD (CAP_REQUEST+1),A
     RET
     DEFS CAP_SELECT-$,0
+    LD A,($9601)
+    AND A
+    JR Z,CAP_SELECT_POLICY_READY
+    LD A,(CAP_NATIVE_MAX)
+    AND A
+    RET P ; Bit7 clear blocks NEW center transfers while entries remain.
+CAP_SELECT_POLICY_READY:
     LD A,(CAP_REQUEST+1)
     AND A
     JR Z,CAP_SELECT_NATIVE
@@ -60,7 +71,7 @@ CAP_FOUND_EXTRA:
     LD HL,(CAP_REQUEST_VIEW)
     LD DE,8
     LD B,1
-    JP $32E2 ; Native transfer, including original identity and output clearing.
+    JP CAP_NATIVE_SCAN ; Private allocation is already bounded by CAP_EXTRA_MAX.
 CAP_SELECT_NATIVE:
     LD HL,$9010
     JP $32B6
@@ -107,6 +118,8 @@ CAP_SELECT_NATIVE:
     JP NZ,$5092
     OR 1 ; A private attacker never completes the entering cohort.
     RET
+    ASSERT $ == CAP_DENSITY_TABLE
+    INCLUDE "../progression/density.asm"
     DEFS $9B00-$,0
     ENT
     ASSERT $ == $F900
@@ -121,7 +134,7 @@ CAP_CLEAN_MOVERS:
     LD (HL),A
     ADD HL,DE
     DJNZ CAP_CLEAN_MOVERS
-    LD HL,$9E50
+    ; HL already equals9E50 after clearing five retired/current actor starts.
     LD E,4
     LD B,22
 CAP_CLEAN_VIEWS:
@@ -167,9 +180,11 @@ CAP_WAIT_LOOP:
     INC A
     SRL A
     ADD A,B ; Preserve existing ceil(native stage allowance * 1.5).
-    CP 11
+    LD B,A
+    LD A,(CAP_SHOT_MAX)
+    CP B
     JR C,CAP_STAGE_LIMIT_READY
-    LD A,10 ; Hard pool cap; lower-stage allowances remain unchanged.
+    LD A,B ; min(stage allowance, configured0..10 shot ceiling).
 CAP_STAGE_LIMIT_READY:
     LD B,A
     LD A,($9605)
@@ -181,6 +196,35 @@ CAP_STAGE_LIMIT_READY:
     CP B
     RET C
     LD A,B
+    RET
+    ASSERT $ == CAP_NATIVE_SCAN
+    LD A,(CAP_REQUEST+1)
+    AND A
+    JR NZ,CAP_NATIVE_SCAN_READY ; Extra destination already selected and bounded.
+    LD A,(CAP_NATIVE_MAX)
+    AND $0F
+    RET Z
+    CP B
+    JR NC,CAP_NATIVE_SCAN_READY
+    LD B,A ; Narrow only ordinary center-allocation eligibility, never entries/orbs.
+CAP_NATIVE_SCAN_READY:
+    JP $32E2 ; Native EXX/free-slot loop; policy is checked only before the loop.
+    DEFS CAP_LOAD_PROFILE-$,0
+    ASSERT $ == CAP_LOAD_PROFILE
+    LD A,($9609)
+    LD B,$FF
+CAP_DENSITY_DIVIDE:
+    INC B
+    SUB 24
+    JR NC,CAP_DENSITY_DIVIDE
+    LD A,B
+    ADD A,A
+    ADD A,B ; Three packed controls per loop0..10.
+    LD HL,CAP_DENSITY_TABLE
+    RST $08 ; Native indexed-byte read also leaves HL at the selected row.
+    LD DE,CAP_NATIVE_MAX
+    LD BC,3
+    LDIR
     RET
     DEFS $9C00-$,0
     ENT

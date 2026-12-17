@@ -15,6 +15,7 @@ local section=nil;local sections={};local slow_sections={}
 local trace=nil;local tracefile=nil
 local min_stack=0xa000;local code_writes=0;local boot_complete=false
 local star_quotas={0,0,0,0,0}
+local preparations={};local prep_start=nil;local prep_cache=nil
 if expanded then
  taps[#taps+1]=mem:install_write_tap(0x9e00,0x9fff,'capacity-real-stack-ownership',function(a)
   local sp=cpu.state.SP.value
@@ -24,12 +25,29 @@ if expanded then
   local pc=cpu.state.PC.value
   if boot_complete and not(pc>=0x2370 and pc<0x23b0)then code_writes=code_writes+1 end
  end)
+ taps[#taps+1]=mem:install_write_tap(0xa600,0xa6ff,'progression-shared-main-ownership',function()
+  if boot_complete then code_writes=code_writes+1 end
+ end)
+ taps[#taps+1]=m.devices[':sub'].spaces.program:install_write_tap(0x6600,0x66ff,'progression-shared-sub-ownership',function()
+  if boot_complete then code_writes=code_writes+1 end
+ end)
 end
 local function tap(a,name,fn)
  taps[#taps+1]=mem:install_read_tap(a,a,name,function()
   local pc=cpu.state.PC.value;if pc==a or pc==a+1 then fn()end
  end)
 end
+tap(0x41a6,'progression-preparation-start',function()
+ prep_start=emu.time();prep_cache=mem:read_u8(0x9f18)
+end)
+local function preparation_end()
+ if prep_start then
+  preparations[#preparations+1]=string.format('{"frame":%d,"board":%d,"cache_before":%d,"profile":%d,"us":%.3f}',frame,mem:read_u8(0x9609)+1,prep_cache,mem:read_u8(0x9b2d),(emu.time()-prep_start)*1000000)
+  prep_start=nil
+ end
+end
+tap(0x41a9,'progression-preparation-end',preparation_end)
+tap(0x41da,'progression-early-preparation-end',preparation_end)
 tap(0x4541,"inventory-radial-spawn",function()launches.radial=launches.radial+1 end)
 tap(0x48b0,"inventory-wave-spawn",function()launches.endpoint_wave=launches.endpoint_wave+1 end)
 tap(0x0103,"inventory-nmi-entry",function()
@@ -141,6 +159,6 @@ emu.register_stop(function()
  f:write(table.concat(fields,','),'},"slowest_sections_us":{')
  fields={};for k,v in pairs(slow_sections)do fields[#fields+1]=string.format('"%s":%.6f',k,v)end
  f:write(table.concat(fields,','),'},"minimum_stack_address":',min_stack,',"star_code_writes_after_boot":',code_writes,
-  ',"star_quota_frames_0_through_4":[',table.concat(star_quotas,','),'],"captures":[',table.concat(rows,','),']}\n');f:close()
+  ',"progression_preparations":[',table.concat(preparations,','),'],"star_quota_frames_0_through_4":[',table.concat(star_quotas,','),'],"captures":[',table.concat(rows,','),']}\n');f:close()
 end)
 dofile(assert(os.getenv("GYRUSS_GAMEPLAY_SCRIPT")))

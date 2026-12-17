@@ -39,7 +39,7 @@ public static class EntryBinValidator {
  }
  static Point[] innerPoints=new Point[256],outerPoints=new Point[256];
  public static void SetupInner(byte[] sub) {
-  foreach(int radius in new int[]{24,111})for(int a=0;a<256;a++) {
+  foreach(int radius in new int[]{24,108})for(int a=0;a<256;a++) {
    int x=radius*sub[0x401+a*2]/256,y=radius*sub[0x601+a*2]/256;
    if(sub[0x400+a*2]>=128)x=-x;if(sub[0x600+a*2]>=128)y=-y;
    Point p=new Point{valid=true,left=((120+x)&255)-17,top=(124+y)&255,x=x,y=y};
@@ -56,6 +56,17 @@ public static class EntryBinValidator {
  static bool Check(Route c,int rotation,Cue cue) {
   // Include the final paired-stream adjustment in the HUD clearance proof.
   if(cue.address%32<3)return false;
+  // Reject bad proposals at fractional corners before the exhaustive scan.
+  // Accepted proposals still execute all65536 combinations below.
+  for(int corner=0;corner<4;corner++) {
+   int af=(corner&1)*255,rf=(corner>>1)*255,k=Gate(c,rotation,af,rf);
+   if(k<0)return false;
+   Point p=points[Index(c,rotation,af,rf,k)];
+   if(!Overlap(p,cue,c.inner,0)||!Overlap(p,cue,c.inner,4))return false;
+   Point end=points[Index(c,rotation,af,rf,k+16)];
+   double direction=Math.Atan2(end.y-p.y,end.x-p.x)*180/Math.PI;
+   if(Math.Abs(((cue.head*22.5-direction+540)%360)-180)>30)return false;
+  }
   for(int af=0;af<256;af++)for(int rf=0;rf<256;rf++) {
    Checked++;trialCount++;int k=Gate(c,rotation,af,rf);if(k<0)return false;
    Point p=points[Index(c,rotation,af,rf,k)];
@@ -80,6 +91,9 @@ public static class EntryBinValidator {
    }
    if(valid)safe.Add(rotation);
   }return safe.ToArray();
+ }
+ public static void SetOffset(int id,int offset,int previous) {
+  foreach(Route c in routes)if(c.id==id)c.offset=c.offset/previous*offset;
  }
  public static int Pick(int id) {
   for(int bias=0;bias<64;bias+=4) {

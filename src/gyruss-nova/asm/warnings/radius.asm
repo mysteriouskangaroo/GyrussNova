@@ -6,7 +6,7 @@ ENTRY_OUTER_GATE:
     CP 5 ; Accept parameters40..44; reject both earlier approach and radiusFF.
     CCF
     RET C
-    LD E,111
+    LD E,108 ; Center the marker within the sampled111..105px crossing band.
     JP ENTRY_PROJECT_RADIUS
     ASSERT $ == $56DE
 ENTRY_WARNING_CANCEL:

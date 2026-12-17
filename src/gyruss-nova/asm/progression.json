@@ -1,95 +1,128 @@
 {
-  "format": 1,
+  "format": 2,
   "boards_per_loop": 24,
   "stage_counter_bits": 8,
   "loops": [
     {
       "loop": 1,
-      "formation_vector": "native",
-      "enemy_vector": "native",
+      "formation_speed_percent": 100,
+      "enemy_speed_percent": 100,
       "enemy_fire_percent": 100,
-      "bonus_speed_percent": 0,
-      "bonus_launch_spacing_percent": 100
+      "bonus_speed_percent": 125,
+      "bonus_launch_spacing_percent": 100,
+      "center_attack_max": 13,
+      "center_attack_during_formations": true,
+      "enemy_bullet_max": 10
     },
     {
       "loop": 2,
-      "formation_vector": "native",
-      "enemy_vector": "native",
-      "enemy_fire_percent": 100,
-      "bonus_speed_percent": 50,
-      "bonus_launch_spacing_percent": 125
+      "formation_speed_percent": 125,
+      "enemy_speed_percent": 125,
+      "enemy_fire_percent": 110,
+      "bonus_speed_percent": 150,
+      "bonus_launch_spacing_percent": 125,
+      "center_attack_max": 13,
+      "center_attack_during_formations": true,
+      "enemy_bullet_max": 10
     },
     {
       "loop": 3,
-      "formation_vector": "native",
-      "enemy_vector": "native",
-      "enemy_fire_percent": 100,
-      "bonus_speed_percent": 50,
-      "bonus_launch_spacing_percent": 125
+      "formation_speed_percent": 150,
+      "enemy_speed_percent": 125,
+      "enemy_fire_percent": 120,
+      "bonus_speed_percent": 175,
+      "bonus_launch_spacing_percent": 125,
+      "center_attack_max": 13,
+      "center_attack_during_formations": true,
+      "enemy_bullet_max": 10
     },
     {
       "loop": 4,
-      "formation_vector": "native",
-      "enemy_vector": "native",
-      "enemy_fire_percent": 100,
-      "bonus_speed_percent": 50,
-      "bonus_launch_spacing_percent": 125
+      "formation_speed_percent": 150,
+      "enemy_speed_percent": 150,
+      "enemy_fire_percent": 130,
+      "bonus_speed_percent": 175,
+      "bonus_launch_spacing_percent": 125,
+      "center_attack_max": 13,
+      "center_attack_during_formations": true,
+      "enemy_bullet_max": 10
     },
     {
       "loop": 5,
-      "formation_vector": "native",
-      "enemy_vector": "native",
+      "formation_speed_percent": 100,
+      "enemy_speed_percent": 100,
       "enemy_fire_percent": 100,
-      "bonus_speed_percent": 50,
-      "bonus_launch_spacing_percent": 125
+      "bonus_speed_percent": 150,
+      "bonus_launch_spacing_percent": 125,
+      "center_attack_max": 13,
+      "center_attack_during_formations": true,
+      "enemy_bullet_max": 10
     },
     {
       "loop": 6,
-      "formation_vector": "native",
-      "enemy_vector": "native",
+      "formation_speed_percent": 100,
+      "enemy_speed_percent": 100,
       "enemy_fire_percent": 100,
-      "bonus_speed_percent": 50,
-      "bonus_launch_spacing_percent": 125
+      "bonus_speed_percent": 150,
+      "bonus_launch_spacing_percent": 125,
+      "center_attack_max": 13,
+      "center_attack_during_formations": true,
+      "enemy_bullet_max": 10
     },
     {
       "loop": 7,
-      "formation_vector": "native",
-      "enemy_vector": "native",
+      "formation_speed_percent": 100,
+      "enemy_speed_percent": 100,
       "enemy_fire_percent": 100,
-      "bonus_speed_percent": 50,
-      "bonus_launch_spacing_percent": 125
+      "bonus_speed_percent": 150,
+      "bonus_launch_spacing_percent": 125,
+      "center_attack_max": 13,
+      "center_attack_during_formations": true,
+      "enemy_bullet_max": 10
     },
     {
       "loop": 8,
-      "formation_vector": "native",
-      "enemy_vector": "native",
+      "formation_speed_percent": 100,
+      "enemy_speed_percent": 100,
       "enemy_fire_percent": 100,
-      "bonus_speed_percent": 50,
-      "bonus_launch_spacing_percent": 125
+      "bonus_speed_percent": 150,
+      "bonus_launch_spacing_percent": 125,
+      "center_attack_max": 13,
+      "center_attack_during_formations": true,
+      "enemy_bullet_max": 10
     },
     {
       "loop": 9,
-      "formation_vector": "native",
-      "enemy_vector": "native",
+      "formation_speed_percent": 100,
+      "enemy_speed_percent": 100,
       "enemy_fire_percent": 100,
-      "bonus_speed_percent": 50,
-      "bonus_launch_spacing_percent": 125
+      "bonus_speed_percent": 150,
+      "bonus_launch_spacing_percent": 125,
+      "center_attack_max": 13,
+      "center_attack_during_formations": true,
+      "enemy_bullet_max": 10
     },
     {
       "loop": 10,
-      "formation_vector": "native",
-      "enemy_vector": "native",
+      "formation_speed_percent": 100,
+      "enemy_speed_percent": 100,
       "enemy_fire_percent": 100,
-      "bonus_speed_percent": 50,
-      "bonus_launch_spacing_percent": 125
+      "bonus_speed_percent": 150,
+      "bonus_launch_spacing_percent": 125,
+      "center_attack_max": 13,
+      "center_attack_during_formations": true,
+      "enemy_bullet_max": 10
     },
     {
       "loop": 11,
-      "formation_vector": "native",
-      "enemy_vector": "native",
+      "formation_speed_percent": 100,
+      "enemy_speed_percent": 100,
       "enemy_fire_percent": 100,
-      "bonus_speed_percent": 50,
-      "bonus_launch_spacing_percent": 125
+      "bonus_speed_percent": 150,
+      "bonus_launch_spacing_percent": 125,
+      "center_attack_max": 13,
+      "center_attack_during_formations": true,
+      "enemy_bullet_max": 10
     }
   ]
 }
