@@ -113,6 +113,14 @@ class ValidationTests(unittest.TestCase):
         chips["gyrussk.3"][-1] = (chips["gyrussk.3"][-1]-whole_sum) & 255
         return chips, m
 
+    def test_attract_return_state_sum_survives_full_checksum_balancing(self):
+        chips,m=self.synthetic_chips()
+        chips['gyrussk.3'][0xcf0]^=1
+        total=chips['gyrussk.1'][0]+sum(sum(chips[name])for name in ('gyrussk.1','gyrussk.2','gyrussk.3'))
+        chips['gyrussk.3'][-1]=(chips['gyrussk.3'][-1]-total)&255
+        with self.assertRaisesRegex(ValueError,'4404'):
+            project.structural(chips,m)
+
     def test_spinner_integrity_and_borrowed_shot_count_are_required(self):
         for chip, offset, message in (("gyrussk.2",0x14a3,"Spinner-region XOR"),
                                       ("gyrussk.2",0x1504,"borrowed player-shot count"),

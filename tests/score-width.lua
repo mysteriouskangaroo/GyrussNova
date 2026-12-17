@@ -2,8 +2,8 @@
 local m=manager.machine;local cpu=m.devices[':maincpu'];local mem=cpu.spaces.program
 local cfg=dofile(assert(os.getenv('GYRUSS_SCORE_CONFIG')))
 local index,current,returned=0,nil,false;local errors={};local checks=0;local frames=0
-local taps={mem:install_read_tap(0x9e00,0x9e00,'score-width-return',function()
- local p=cpu.state.PC.value;if p==0x9e00 or p==0x9e01 then returned=true end
+local taps={mem:install_read_tap(0x9fa0,0x9fa0,'score-width-return',function()
+ local p=cpu.state.PC.value;if p==0x9fa0 or p==0x9fa1 then returned=true end
 end)}
 local function rb(a)return mem:read_u8(a)end
 local function wb(a,v)mem:write_u8(a,v)end
@@ -100,6 +100,6 @@ emu.register_frame_done(function()
   put(0x9b30+(c.player or 0)*5,c.score or 0)
   entry=c.kind=='insert'and 0x15a0 or 0x143e
  end
- wb(0x9e00,0xc3);mem:write_u16(0x9e01,0x9e00);mem:write_u16(0x9ef0,0x9e00)
- cpu.state.SP.value=0x9ef0;cpu.state.AF.value=af or 0;cpu.state.PC.value=entry
+ wb(0x9fa0,0xc3);mem:write_u16(0x9fa1,0x9fa0);mem:write_u16(0x9ff0,0x9fa0)
+ cpu.state.SP.value=0x9ff0;cpu.state.AF.value=af or 0;cpu.state.PC.value=entry
 end)

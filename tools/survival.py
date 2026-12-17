@@ -105,7 +105,8 @@ def validate(main,feature):
     canonical=(ROOT/'src/originals/build/cpu-main.bin').read_bytes()
     collision=bytearray(canonical[0x590e:0x5bff])
     if main[0x08c5:0x08c8]==bytes.fromhex('cd009a'):
-        for a,h in ((0x5933,'0a'),(0x5939,'509e'),(0x5943,'c3819a'),(0x5b63,'c39b9a'),(0x5b76,'c3ab9a')):
+        for a,h in ((0x5933,'0a'),(0x5939,'509e'),(0x5943,'c3819a'),(0x5b63,'c39b9a'),(0x5b76,'c3ab9a'),
+                    (0x5a0f,'cde65a'),(0x5a35,'cde65a'),(0x5a5b,'cde65a'),(0x5bd5,'c60ffe15')):
             collision[a-0x590e:a-0x590e+len(bytes.fromhex(h))]=bytes.fromhex(h)
     if main[0x3760:0x37a8]!=canonical[0x3760:0x37a8]or main[0x590e:0x5bff]!=collision:
         raise ValueError('Native parked geometry or player-shot collision code changed')

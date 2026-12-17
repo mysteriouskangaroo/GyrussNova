@@ -55,13 +55,8 @@ CAP_FOUND_EXTRA:
     LD (CAP_REQUEST+1),A
     RET
     DEFS CAP_SELECT-$,0
-    LD A,($9601)
-    AND A
-    JR Z,CAP_SELECT_POLICY_READY
-    LD A,(CAP_NATIVE_MAX)
-    AND A
-    RET P ; Bit7 clear blocks NEW center transfers while entries remain.
-CAP_SELECT_POLICY_READY:
+    ; Cached native/private prefixes already include the current numeric
+    ; entry cap. There is no separate permission bit or per-actor counter.
     LD A,(CAP_REQUEST+1)
     AND A
     JR Z,CAP_SELECT_NATIVE
@@ -75,6 +70,11 @@ CAP_SELECT_POLICY_READY:
 CAP_SELECT_NATIVE:
     LD HL,$9010
     JP $32B6
+    ASSERT $ == CAP_PROFILE_COPY
+    LD DE,CAP_NATIVE_MAX
+    LD BC,3
+    LDIR
+    RET
     DEFS CAP_BODY-$,0
     LD A,($91AE)
     AND A
@@ -88,12 +88,12 @@ CAP_SELECT_NATIVE:
     LD B,3
     JP $595A
     DEFS CAP_HIT_SINGLE-$,0
-    CALL $5B79
+    CALL $5BC3 ; Player-only swept radial test; ship/enemy shots retain5B79.
     RET NZ
     LD HL,$9E00
     LD B,3
     LD IY,$9E80
-    JP $5B79
+    JP $5BC3
     ASSERT $ == CAP_HIT_PAIR
     CALL $5BC3
     RET NZ
@@ -118,8 +118,32 @@ CAP_SELECT_NATIVE:
     JP NZ,$5092
     OR 1 ; A private attacker never completes the entering cohort.
     RET
-    ASSERT $ == CAP_DENSITY_TABLE
-    INCLUDE "../progression/density.asm"
+    ASSERT $ == CAP_LOAD_PROFILE
+    LD A,($9609)
+    LD C,A ; Total-board phase survives loop division and player alternation.
+    LD B,$FF
+CAP_DENSITY_DIVIDE:
+    INC B
+    SUB 24
+    JR NC,CAP_DENSITY_DIVIDE
+    LD A,B
+    ADD A,A
+    ADD A,A
+    LD B,A ; Four policies per loop: three entry phases, then settled.
+    LD A,($9601)
+    AND A
+    LD A,C
+    JR NZ,CAP_ENTRY_POLICY
+    OR 3 ; No entry groups remain: use the overall center cap.
+CAP_ENTRY_POLICY:
+    AND 3
+    OR B
+    LD B,A
+    ADD A,A
+    ADD A,B
+    LD HL,CAP_DENSITY_TABLE
+    RST $08
+    JP CAP_PROFILE_COPY
     DEFS $9B00-$,0
     ENT
     ASSERT $ == $F900
@@ -138,6 +162,7 @@ CAP_CLEAN_MOVERS:
     LD E,4
     LD B,22
 CAP_CLEAN_VIEWS:
+    ASSERT $ == CAP_SHOT_CLEAN_TAIL
     LD (HL),A
     ADD HL,DE
     DJNZ CAP_CLEAN_VIEWS
@@ -209,22 +234,15 @@ CAP_STAGE_LIMIT_READY:
     LD B,A ; Narrow only ordinary center-allocation eligibility, never entries/orbs.
 CAP_NATIVE_SCAN_READY:
     JP $32E2 ; Native EXX/free-slot loop; policy is checked only before the loop.
-    DEFS CAP_LOAD_PROFILE-$,0
-    ASSERT $ == CAP_LOAD_PROFILE
-    LD A,($9609)
-    LD B,$FF
-CAP_DENSITY_DIVIDE:
-    INC B
-    SUB 24
-    JR NC,CAP_DENSITY_DIVIDE
-    LD A,B
-    ADD A,A
-    ADD A,B ; Three packed controls per loop0..10.
-    LD HL,CAP_DENSITY_TABLE
-    RST $08 ; Native indexed-byte read also leaves HL at the selected row.
-    LD DE,CAP_NATIVE_MAX
-    LD BC,3
-    LDIR
+    DEFS CAP_BOOT_EXTRA-$,0
+    ASSERT $ == CAP_BOOT_EXTRA
+    LD A,4
+    CALL $23A0 ; CAP_LOAD_PAGE in the main-CPU source.
+    LD DE,CAP_DENSITY_TABLE
+    LD BC,132
+    LDIR ; Data only, in existing main RAM; no code crosses the stack guard.
+    LD A,3
+    CALL $23A0 ; CAP_LOAD_PAGE in the main-CPU source. ; Final request retains shared runtime code atA600.
     RET
     DEFS $9C00-$,0
     ENT

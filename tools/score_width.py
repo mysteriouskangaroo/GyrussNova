@@ -15,11 +15,11 @@ def validate(main,feature):
  guards={0x6c0:'11309b3a6296a7c81e35c9',0x755:'11a18721349b0e10',
          0x75f:'11218521399b0e10',0x769:'116186210f940e11',
          0x1631:'3a329b28033a379b',0x5f73:'cdc414',
-         0x4bc0:'3a0116',0x4cf0:'3e0600',0x1428:'21f44a11409b012800edb0c9'}
+         0x4bc0:'3a0116',0x4cf0:'3a0f07',0x1428:'21f44a11409b012800edb0c9'}
  for a,expected in guards.items():
   if main[a:a+len(bytes.fromhex(expected))]!=bytes.fromhex(expected):
    raise ValueError(f'Eight-character scoring entry/consumer changed at{a:04X}')
- for a,v in ((0x688,0x3a),(0x6d4,5),(0x6d7,7),(0x6d9,3),(0x1601,8)):
+ for a,v in ((0x688,0x3a),(0x6d4,5),(0x6d7,7),(0x6d9,3),(0x70f,6),(0x1601,8)):
   if main[a]!=v:raise ValueError(f'Borrowed scoring constant changed at{a:04X}')
  return ['Eight-character scoring: P1/P2 five-byte9B30/9B35, high940B..0F, five score+initials records9B40..67; existing RAM/chips only',
          'Eight-character scoring: native award table/extra-life tables unchanged; numeric0..9 then A..Z;359999999 wraps to zero; borrowed constants retained']

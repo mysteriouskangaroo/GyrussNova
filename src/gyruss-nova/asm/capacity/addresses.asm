@@ -6,19 +6,23 @@ CAP_HIT_SINGLE EQU $9A9B
 CAP_HIT_PAIR EQU $9AAB
 CAP_COPY EQU $9ABB
 CAP_COHORT EQU $9AD1
-CAP_DENSITY_TABLE EQU $9ADB
+CAP_DENSITY_TABLE EQU $9F1A ;132 immutable data bytes; ends9F9D, below observed stack9FC8.
 CAP_CLEAN EQU $9B68
+CAP_SHOT_CLEAN_TAIL EQU $9B79 ; Enter with A0,HL9E50,DE4,B10; retain routed enemies.
+CAP_DEATH_SHOTS EQU $2C28
 CAP_WAIT EQU $9B8F
 CAP_CAPTURE EQU $9BA7
 CAP_BULLET_LIMIT EQU $9BB0
 CAP_NATIVE_SCAN EQU $9BD0
-CAP_LOAD_PROFILE EQU $9BE6
+CAP_LOAD_PROFILE EQU $9ADB
+CAP_PROFILE_COPY EQU $9A76
+CAP_BOOT_EXTRA EQU $9BE6
 CAP_REQUEST EQU $9EA8
 CAP_REQUEST_VIEW EQU $9EAA
 CAP_STAR_QUOTA EQU $9EAC
 CAP_STAR_FRAME EQU $9EB0
 ; Three data bytes in the existing allocated9E00..9EAF block, after star quota.
-CAP_NATIVE_MAX EQU $9EAD ; Low nibble slots; bit6 chance125% waits; bit7 entry permission.
+CAP_NATIVE_MAX EQU $9EAD ; Effective native prefix; bit6 chance125% waits.
 CAP_EXTRA_MAX EQU $9EAE ; Private center-attack slots0..3.
 CAP_SHOT_MAX EQU $9EAF ; Global enemy-shot ceiling0..10.
 ; Third on-board bootstrap page remains resident in existing shared staging RAM.

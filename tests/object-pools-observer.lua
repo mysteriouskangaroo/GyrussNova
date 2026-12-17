@@ -25,6 +25,10 @@ if expanded then
   local pc=cpu.state.PC.value
   if boot_complete and not(pc>=0x2370 and pc<0x23b0)then code_writes=code_writes+1 end
  end)
+ taps[#taps+1]=mem:install_write_tap(0x9f1a,0x9f9d,'density-table-ownership',function()
+  local pc=cpu.state.PC.value
+  if boot_complete and not(pc>=0x9be6 and pc<0x9c00)then code_writes=code_writes+1 end
+ end)
  taps[#taps+1]=mem:install_write_tap(0xa600,0xa6ff,'progression-shared-main-ownership',function()
   if boot_complete then code_writes=code_writes+1 end
  end)
@@ -37,6 +41,53 @@ local function tap(a,name,fn)
   local pc=cpu.state.PC.value;if pc==a or pc==a+1 then fn()end
  end)
 end
+local entry_caps=os.getenv('GYRUSS_ENTRY_CAP_CONFIG')and dofile(os.getenv('GYRUSS_ENTRY_CAP_CONFIG'))or nil
+local center_owners={};local entry_releases=0;local entry_violations=0;local entry_peaks={0,0,0};local entry_release_counts={0,0,0}
+-- Observe actual successful parked-to-moving transfers, not route-state guesses.
+-- Normal parked/cleanup paths clear the routed record before it can be reused.
+if entry_caps then
+ for _,bounds in ipairs({{0x9010,0x90a0},{0x9e00,0x9e20}})do
+  taps[#taps+1]=mem:install_write_tap(bounds[1],bounds[2],'center-owner-retirement-'..bounds[1],function(a,d)
+   if a%16==0 and d==0 then center_owners[a]=nil end
+  end)
+ end
+ tap(0x32ee,'successful-center-transfer',function()
+  local dest=cpu.state.HL.value
+  local n=0;for a in pairs(center_owners)do if mem:read_u8(a)~=0 then n=n+1 else center_owners[a]=nil end end
+  if not center_owners[dest]then n=n+1 end
+  center_owners[dest]=true
+  if mem:read_u8(0x9601)~=0 and mem:read_u8(0x91ae)==0 then
+   local board=mem:read_u8(0x9609);local phase=board%4
+   if phase<3 then
+    entry_releases=entry_releases+1;entry_release_counts[phase+1]=entry_release_counts[phase+1]+1
+    entry_peaks[phase+1]=math.max(entry_peaks[phase+1],n)
+    local limit=entry_caps[math.floor(board/24)+1][phase+1]
+    if n>limit then entry_violations=entry_violations+1 end
+   end
+  end
+ end)
+end
+local death_cleanup={seeds=0,clears=0,stale_bullet_pictures=0,stale_ready_pictures=0,native_particle_residue=0,ready_checks=0,examples={}}
+local death_pending=false;local ready_pending=false
+local function picture_count(first,n,stride)
+ local total=0;for i=0,n-1 do if mem:read_u8(first+i*stride)~=0 then total=total+1 end end;return total
+end
+tap(0x1aec,'expanded-death-seed',function()death_pending=true;death_cleanup.seeds=death_cleanup.seeds+1 end)
+tap(0x1b85,'expanded-death-clear-complete',function()
+ if not death_pending then return end
+ death_pending=false;ready_pending=true;death_cleanup.clears=death_cleanup.clears+1
+ local shots=picture_count(0x9e50,10,4)
+ death_cleanup.stale_bullet_pictures=death_cleanup.stale_bullet_pictures+shots
+ death_cleanup.native_particle_residue=death_cleanup.native_particle_residue+picture_count(0x9900,14,4)
+ if #death_cleanup.examples<8 then
+  death_cleanup.examples[#death_cleanup.examples+1]=string.format('{"frame":%d,"board":%d,"stale_bullets":%d}',frame,mem:read_u8(0x9609)+1,shots)
+ end
+end)
+tap(0x08ad,'expanded-death-ready-resume',function()
+ if not ready_pending then return end
+ ready_pending=false;death_cleanup.ready_checks=death_cleanup.ready_checks+1
+ death_cleanup.stale_ready_pictures=death_cleanup.stale_ready_pictures+picture_count(0x9e50,10,4)+picture_count(0x9e80,3,8)
+end)
 tap(0x41a6,'progression-preparation-start',function()
  prep_start=emu.time();prep_cache=mem:read_u8(0x9f18)
 end)
@@ -159,6 +210,8 @@ emu.register_stop(function()
  f:write(table.concat(fields,','),'},"slowest_sections_us":{')
  fields={};for k,v in pairs(slow_sections)do fields[#fields+1]=string.format('"%s":%.6f',k,v)end
  f:write(table.concat(fields,','),'},"minimum_stack_address":',min_stack,',"star_code_writes_after_boot":',code_writes,
+  ',"death_cleanup_audit":',string.format('{"seeds":%d,"clears":%d,"stale_bullet_pictures":%d,"stale_ready_pictures":%d,"native_particle_residue":%d,"ready_checks":%d,"examples":[%s]}',death_cleanup.seeds,death_cleanup.clears,death_cleanup.stale_bullet_pictures,death_cleanup.stale_ready_pictures,death_cleanup.native_particle_residue,death_cleanup.ready_checks,table.concat(death_cleanup.examples,',')),
+  ',"entry_cap_audit":',string.format('{"enabled":%s,"releases":%d,"violations":%d,"peak_3_2_1_warps":[%s],"releases_3_2_1_warps":[%s]}',tostring(entry_caps~=nil),entry_releases,entry_violations,table.concat(entry_peaks,','),table.concat(entry_release_counts,',')),
   ',"progression_preparations":[',table.concat(preparations,','),'],"star_quota_frames_0_through_4":[',table.concat(star_quotas,','),'],"captures":[',table.concat(rows,','),']}\n');f:close()
 end)
 dofile(assert(os.getenv("GYRUSS_GAMEPLAY_SCRIPT")))

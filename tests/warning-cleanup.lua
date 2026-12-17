@@ -4,7 +4,7 @@ local cfg=dofile(assert(os.getenv("GYRUSS_CLEANUP_CONFIG")))
 local taps,errors,counts={},{},{};local current,index,returned=nil,0,false;local drains,reads=0,0
 local function fail(s)if #errors<12 then errors[#errors+1]=string.format("case%d %s: %s",index,current.path,s)end end
 local function readtap(a,n,fn)taps[#taps+1]=mem:install_read_tap(a,a,n,function()local pc=cpu.state.PC.value;if pc==a or pc==a+1 then fn()end end)end
-readtap(0x9f40,"cleanup-return",function()returned=true end)
+readtap(0x9fa0,"cleanup-return",function()returned=true end)
 readtap(0x5c22,"cleanup-sound-drain",function()drains=drains+1 end)
 taps[#taps+1]=mem:install_read_tap(0x9b03,0x9b03,"cleanup-ownership-read",function()reads=reads+1 end)
 local function setup(c)
@@ -21,7 +21,7 @@ local function setup(c)
   mem:write_u16(p,cell.address);mem:write_u8(p+2,cell.old);mem:write_u8(p+3,cell.oldcolor);mem:write_u8(p+4,cell.code)
   mem:write_u8(cell.address,cell.actualcode);mem:write_u8(cell.address-1024,cell.color)
  end
- mem:write_u8(0x9f40,0xc3);mem:write_u16(0x9f41,0x9f40);mem:write_u16(0x9ff0,0x9f40)
+ mem:write_u8(0x9fa0,0xc3);mem:write_u16(0x9fa1,0x9fa0);mem:write_u16(0x9ff0,0x9fa0)
  cpu.state.SP.value=0x9ff0;cpu.state.AF.value=0xa585;cpu.state.PC.value=c.entry
 end
 local function check(c)

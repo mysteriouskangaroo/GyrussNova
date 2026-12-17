@@ -56,8 +56,10 @@ rings. This broke a native collision assumption:5B00 (single shots) and5AE6
 ring's twelve fixed identities. Moving an identity into another ring made it
 visible outside the pool checked by shots passing through that ring.
 
-Keeping native identity order fixes the layout and collision together, without
-adding a collision scan or changing its timing/tolerances.5B9E retains the liveFF
+Keeping native identity order fixed that layout/collision defect without an
+additional scan. A later [collision timing correction](COLLISION_AND_ATTRACT_FIXES.md)
+updates radial tolerances for shot travel between alternating collision passes;
+angular widths and parked identity order remain native.5B9E retains the liveFF
 check, angular overlap, F0 hit state and native0401 score command (50 points).
 The actual foreground BCD award and projectile consumption are tested; neither
 forced target deaths nor kills after enemies depart prove parked shootability.
@@ -284,8 +286,10 @@ bbox-visible tail and separately identifies native26 one-pixel decorative
 stars, tracked ship-death debris, and other gameplay pieces. Native1AEC seeds
 14 harmless death particles into9900..9934, temporarily replacing the projectile
 outputs.1A94 animates them with1AE2's five codes after the initial67;1B4D clears
-them. This entire initializer/update/animation/clear path matches canonical
-source-built code. The observer tracks those real entry points and also requires
+them. Initialization/update/animation still match canonical source-built code.
+Death completion now also clears the relocated shot pictures through1B6A;
+see [Death cleanup](DEATH_CLEANUP.md). The native fourteen-particle erase and
+checksum remain intact. The observer tracks those real entry points and also requires
 ship stateB4, activeA7FD, the exact output index range40..4D, allowed codes and
 low-nibble-only attributes. A code alone cannot exempt an enemy or live bullet.
 

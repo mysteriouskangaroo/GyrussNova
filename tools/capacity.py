@@ -73,6 +73,9 @@ def generate():
     p.emit('4a', note='DECA')
     p.branch('27', 'copy', 'BEQ copy page2')
     p.emit('8e', 'fc00', 'LDX resident progression-code page3')
+    p.emit('4a', note='DECA')
+    p.branch('27', 'copy', 'BEQ copy final resident page3')
+    p.emit('8e', 'fd00', 'LDX density DATA page4; requested before final page3')
     p.label('copy')
     p.emit('5f', note='CLRB:256 bytes')
     p.label('copy_loop')
@@ -82,7 +85,7 @@ def generate():
     p.branch('26', 'copy_loop', 'BNE copy loop')
     p.emit('b6', '67f6', 'LDA completed request number')
     p.emit('7f', '67f6', 'CLR request: acknowledge only after the complete copy')
-    p.emit('81', '03', 'CMPA3: all three pages must be acknowledged')
+    p.emit('81', '03', 'CMPA3: final resident page acknowledged after pages1,2,4')
     p.branch('26', 'poll', 'BNE await next page')
     p.emit('b6', '67f7', 'LDA bootstrap call context')
     p.branch('26', 'irq_done', 'BNE continue existing IRQ after warm main reset')
@@ -90,8 +93,7 @@ def generate():
     p.emit('86', '01', 'LDA1: replay native IRQ enable after all three pages')
     p.emit('b7', '2000', 'STA native IRQ mask')
     p.emit('7e', 'f0b6', 'JMP unchanged foreground idle loop, not RTI')
-    p.label('irq_done')
-    p.emit('7e', 'f7c0', 'JMP warm IRQ/main-ready polling')
+    p.labels['irq_done']=0xf7c0 # Direct short branch preserves warm IRQ context.
     head = p.source(0xf790)
     p = Program(0xf790)
     # FAC0 passes the explicit0180 input. Native auxiliary converters finish
@@ -224,11 +226,11 @@ def generate():
         0x44a2+2*i+j:v for i,source in enumerate(ENEMY_QUARTERS)
         for j,v in enumerate(source.to_bytes(2,'little'))})
     if not (ASM / 'checksum.asm').exists():
-        checksum_source(bytes([255]) * 752)
+        checksum_source(bytes([255]) * 620)
 
 
 def checksum_source(values):
-    assert len(values) == 752
+    assert len(values) == 620
     text = '; Generated physical diagnostic compensation; never executed.\n'
     text += ''.join('    DB ' + ','.join(f'${v:02X}' for v in values[i:i+16]) + '\n'
                     for i in range(0, len(values), 16))
@@ -237,16 +239,16 @@ def checksum_source(values):
 
 
 def balance_sub(sub):
-    # Only FD00..FFEF; FC00..FCFF now stores the third raw Z80 helper page.
-    base_sum = sum(sub) - sum(sub[0x1d00:0x1ff0]) + 752 * 255
+    # FD00..FD83 is immutable density DATA. Only FD84..FFEF compensates.
+    base_sum = sum(sub) - sum(sub[0x1d84:0x1ff0]) + 620 * 255
     decrement = (base_sum - SUB_SUM) & 65535
-    values = bytearray([255]) * 752
+    values = bytearray([255]) * 620
     for i in range(len(values)):
         n = min(255, decrement)
         values[i] -= n
         decrement -= n
     assert decrement == 0
-    if values == sub[0x1d00:0x1ff0]:
+    if values == sub[0x1d84:0x1ff0]:
         return False
     checksum_source(values)
     return True
@@ -274,7 +276,11 @@ def validate(main, sub, feature, stars):
                          (0x08ea,'cd8f9b'),
                          (0x08c5, 'cd009a'), (0x4a04, 'c37023'),
                          (0x08b3, 'cdb09e'), (0x0c04, 'cdb09e'),
-                         (0x238a, '11b09e016800edb03e03cda023cdf0a6')):
+                         (0x1b6a, 'cd282c2100991101993600edb0'),
+                         (0x2c28, 'af21509e110400060acd799b0e38c9'),
+                         (0x5a0f,'cde65a'),(0x5a35,'cde65a'),(0x5a5b,'cde65a'),
+                         (0x5bd5,'c60ffe15'),
+                         (0x238a, '11b09e016800edb0cde69b0000cdf0a6')):
         if main[address:address+len(bytes.fromhex(raw))] != bytes.fromhex(raw):
             raise ValueError(f'Capacity hook changed at{address:04X}')
     # The limit must reduce actual work, not merely admission. These are raw
@@ -303,6 +309,8 @@ def validate(main, sub, feature, stars):
     if sub[0x1ac0:0x1ac0+len(raw)]!=raw:
         raise ValueError('Added-object renderer must start exactly at shared0180')
     canonical_main=(ROOT/'src/originals/build/cpu-main.bin').read_bytes()
+    if main[0x5b79:0x5b9e]!=canonical_main[0x5b79:0x5b9e]:
+        raise ValueError('Player sweep must not change enemy-bullet/ship collision')
     for lo,hi in ((0x3804,0x381c),(0x3831,0x3865),(0x38ef,0x3909),
                   (0x3938,0x396d),(0x3a37,0x3a6a)):
         if main[lo:hi]!=canonical_main[lo:hi]:
@@ -317,10 +325,11 @@ def validate(main, sub, feature, stars):
         raise ValueError('Native polar geometry or reviewed star-admission hooks changed')
     from progression import CONFIG, encode_density
     density=encode_density(json.loads(CONFIG.read_text()))
-    if sub[0x18db:0x18fc]!=density:
+    if sub[0x1d00:0x1d84]!=density:
         raise ValueError('Compiled density controls differ from progression.json')
     return ['Capacity trial:13 native movers,10 enemy bullets; same36 ordinary identities; player volleys unchanged',
-            'Density API: per-loop center cap0..13, center-entry permission, enemy-shot cap0..10; three cache bytes9EAD..9EAF; existing slot ownership and chance-fire veto retained',
-            'Konami physical sumFEE8 retained; two on-board CPUs bootstrap768 Z80 bytes including resident A600..A6FF in existing shared staging; FD00..FFEF compensation before unchanged vectors',
+            'Death completion: clear all10 relocated shot pictures and extended projectile identities before native14-particle erase; added attackers retain native return/barrier ownership',
+            'Density API: per-loop center cap0..13, three numeric entry caps0..13, enemy-shot cap0..10; three cache bytes9EAD..9EAF; existing slot ownership and chance-fire veto retained',
+            'Konami physical sumFEE8 retained; two on-board CPUs bootstrap768 Z80 bytes including resident A600..A6FF in existing shared staging; FD84..FFEF compensation before unchanged vectors',
             'Combat stars:4 to0 positions as moving records/live bullets increase; gameplay converted first; optional auxiliary pieces obey native23/41/41/23 caps; native travel star routines retained',
             'Native312 ordered sprite-copy bytes plus64 in two segments: shared0180..01A7 and01B0..01C7; resident48 hardware records and native queues retained']

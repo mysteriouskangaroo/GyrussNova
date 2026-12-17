@@ -463,7 +463,18 @@ NOVA_SCAN_SLOT:
     ADD HL,DE
     DJNZ NOVA_SCAN_SLOT
     RET
-    DEFS $2C37-$,$00 ; Unreachable after slot-scan RET; native table stays fixed.
+; Native1AEC reuses9300..93D0 as death particles, but its1B4D cleanup
+; originally knew only9900..9937. Clear the relocated ten shot pictures too.
+; Enter the existing cleanup AFTER its mover clear: the three added attackers
+; must keep their identities/views until the native death barrier returns them.
+    ASSERT $ == CAP_DEATH_SHOTS
+    XOR A
+    LD HL,$9E50
+    LD DE,4
+    LD B,10
+    CALL CAP_SHOT_CLEAN_TAIL
+    LD C,$38 ; B=0 from cleanup: replay displaced native BC0038 at1B70.
+    RET
     ASSERT $ == $2C37
     DB $0E,$6E,$1E,$1A,$6A,$38,$06,$96,$03,$03,$00,$00,$46,$00,$00
     DB $0E,$6E,$1E,$1A,$6A,$38,$06,$96,$03,$03,$70,$01,$46,$00,$00

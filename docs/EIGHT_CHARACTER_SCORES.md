@@ -89,3 +89,13 @@ EIGHT_CHARACTER_SCORES_VALIDATION.json binds them to tested/deployed payloads.
 
 These are source-build and stated emulator checks, not physical-PCB timing or
 EPROM-installation certification. Original-board review remains necessary.
+
+## Attract return dependency
+
+The subsequent [attract/reset fix](COLLISION_AND_ATTRACT_FIXES.md) restores
+4CF0's original `LD A,(070F)` and protects borrowed070F=06. Its replacement
+`LD A,6` plus NOP displayed the same six-row instruction panel but changed
+the4C09..4D08 sum used by4404 to select the next attract state. That caused
+resets after demo completion and after initials returned to attract. Builds
+now require that state-derived sum to beFE. Scoring storage and values are
+unchanged by this correction.

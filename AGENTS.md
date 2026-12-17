@@ -32,7 +32,7 @@ The trial now bootstraps768 Z80 helper bytes from DATA in the same physical
 Konami ROM to9A00..9AFF,9B68..9BFF and9EB0..9F17 and sharedA600..A6FF through the two board CPUs, without
 emulator injection. Preserve warnings9B00..2F, scores9B30..67, vectors9C00..9DFF,
 both stacks and player-turn/death cleanup. Konami opcode operands and payload
-data remain raw; preserve physical16-bit sumFEE8 with FD00..FFEF compensation
+data remain raw; preserve physical16-bit sumFEE8 with FD84..FFEF compensation
 and unchanged native diagnostic loops/vectors. The added paired converter
 needs full high-page queue indices. Run test_capacity.py and the original-clock
 live/raster profile; treat remaining RAM/mode audits and lifecycle regressions
@@ -50,40 +50,64 @@ at01B0..01C7 before optional stars. CAP_COPY copies40+24 bytes in two segments;
 the retired two-bullet/two-mover holes stay reserved but are never processed.
 Cleanup intentionally clears the old full15/12 storage as well. Density controls
 repack the first512 bytes of the now768-byte bootstrap: CAP_COPY9ABB, CAP_COHORT9AD1,
-table9ADB..9AFB, CAP_NATIVE_SCAN9BD0 and CAP_LOAD_PROFILE9BE6. Use labels or
+CAP_LOAD_PROFILE9ADB, CAP_NATIVE_SCAN9BD0 and data9F1A..9F9D. Use labels or
 capacity.addresses(), not historical hardcoded fixture PCs.
 Only native auxiliary code26 with bank bit20 clear may yield at regional caps;
 never drop a gameplay sprite to meet a star budget. See docs/ADAPTIVE_COMBAT_STARS.md.
-Keep fixtures at9F40 above the helper and below the observed stack9FC8; protect
+Keep fixtures at9FA0 above the immutable table and below the observed stack9FC8; protect
 code from writes after boot. Test all3 mover/all10 bullet views, both banks,
 all308 density combinations, retired-slot exclusion, gap canaries, death fallback,
 saturated queue priority and warm
 reset. The previous448-case test covered only the first extra slot and missed
 the0160-versus0180 renderer bug. Keep that failure as evidence, not validation.
 
-Density API: progression.json now supports center_attack_max integer0..13,
-center_attack_during_formations boolean, enemy_bullet_max integer0..10 per loop.
-Defaults13/true/10 preserve the previous capacity policy. Build-time generation
-emits33 raw data bytes; board assembly selects the current9609/24 row, caches
-native/extra/shot controls at9EAD..9EAF on boot and each combat frame, and gates
-ordinary center transfer32B3 and the initial branches before32E2. Keep32E2's
-native free-slot loop intact; do not repeat the policy gate per occupied slot.
-Center eligibility reserves one native slot,
-then up to three private slots, then the other native slots; counts sum to the
-requested cap. Never reinterpret this as extra targets or guaranteed concurrency.
-The switch blocks new center transfers while9601 is nonzero, including survival;
-existing attackers, formation entries, orbs and asteroid ownership remain intact.
-CAP_SHOT_MAX narrows the existing stage/population allowance, never the updater,
-renderer or player-shot pool. Zero settings must not enter DJNZ with B=0.
-Test every256-board selection with differing data rows, all center caps and
-permissions, actual saturated shot allocation, chance veto, survival, independent
-orb spawn, cold/warm cache initialization and unchanged neighboring state.
-The format2 progression table is now applied exactly, with100% baselines for
+Death completion must clear relocated projectile pictures, not just the native
+9900..9937 death-particle outputs. Native1AEC reuses9300..93D0 identities;
+leaving9E50..9E77 intact resurrects old shots after A7FD clears.1B6A now calls
+CAP_DEATH_SHOTS2C28 in the15 unreachable bytes after the shot allocator RET.
+It enters CAP_SHOT_CLEAN_TAIL9B79 with A0/HL9E50/DE4/B10, clearing ten bullet
+radii plus extended/retired shot identities. It does NOT clear private movers
+or their views: they must complete normal return/parking and the death barrier.
+Return BC0038 for the displaced native erase; preserve HL9900/DE9901 setup,
+all14 native explosion particles, native checksum1B77 and player-turn state.
+Run the capacity death-seed/clear/resume fixture and both renderer banks.
+Live death_cleanup_audit must report zero stale bullets at1B85 and zero added
+pictures at08AD resume, with multiple real-input deaths. See DEATH_CLEANUP.md.
+
+Density API: progression.json format3 supports center_attack_max integer0..13,
+center_attack_entry_max with integer0..13 values for3_warps/2_warps/1_warp,
+and enemy_bullet_max integer0..10 per loop. Entry caps are concurrent admission
+limits, not cumulative launch counts: replacements are allowed after retirement.
+Defaults are13 overall,0/0/2 during entry,10 bullets. The compiler emits132 raw
+DATA bytes at physicalFD00..FD83; board CPUs request pages1,2,4,3, copying the
+132-byte table to immutable9F1A..9F9D before leaving runtime code atA600.
+CAP_BOOT_EXTRA9BE6 calls the original main page-wait helper23A0. The Konami
+loader finishes only after the last request3; preserve cold and warm IRQ context.
+Diagnostic compensation is now620 bytes atFD84..FFEF; preserve sumFEE8 and
+unchanged vectors. Do not restore the old752-byte compensation over DATA.
+The table ends42 bytes below the lowest previously observed stack9FC8; watch
+both stack depth and writes into the table after boot in all live tests.
+CAP_LOAD_PROFILE9ADB selects loop and phase from9609, using the corresponding
+entry policy while9601 is nonzero and the overall policy afterward. Chance
+never releases center attackers. Cache9EAD..9EAF retains native/extra/shot
+controls. Bit7 permission is retired. Both center allocators use the same
+compiled effective cap, min(overall,entry). Eligibility reserves one native
+slot, then up to three private slots, then the other native slots; never count
+these prefixes as extra targets or guaranteed concurrency. Entries/orbs may
+occupy eligible records. Existing attackers finish; no mid-board cap editing.
+Keep32E2's native free-slot loop intact; do not repeat the gate per busy slot.
+CAP_SHOT_MAX narrows admission only; preserve bullet/player processing.
+Test all256 boards with entry active/finished and differing profiles, zero and
+nonzero caps, combined native/private admission and replacements, survival,
+orb independence, saturated bullets, both renderer banks, death/turn cleanup,
+and the exact cold/warm data/bootstrap contents. Use fixture stubs9FA0;
+9F40 is now table DATA and must never be used as fixture code or scratch.
+The format3 progression table is now applied exactly, with100% baselines for
 Entry/Enemy/Fire/Bonus/Spacing. Supported Entry/Enemy presets100/125/150 scale
 native quarter values before sign expansion; Bonus100/125/150/175 shares the
 same four-phase predicate between live and forecast movement. Fire100/110/120/130
 opens10/11/12/13 opportunities per128 actor frames. Spacing125 is cached in
-9EAD bit6, separate from bit7 center permission and low-nibble native slots.
+9EAD bit6, separate from low-nibble native slots; bit7 is unused.
 9C40 remains native100 for player shots/death/travel;9DC0 is now the stage's
 scaled autonomous vector. The last180 table is not an entry-vector consumer.
 9F18 caches the low Entry/Enemy nibble and9F19 the native enemy index; stage
@@ -93,8 +117,32 @@ The shared bootstrap pageA600..A6FF (Konami6600..66FF) is now runtime code:
 keep native queues/flags separate and watch writes from BOTH CPUs after boot.
 Full setup at Entry changes adds a transition cost; original-clock timing still
 fails and deployment remains blocked. See docs/PROGRESSION_TUNING.md and
-RELATIVE_PROGRESSION_RESULTS.json for current evidence. Do not quote older
+ENTRY_CAP_RESULTS.json for current numeric-cap evidence and
+RELATIVE_PROGRESSION_RESULTS.json for the previous ramp. Do not quote older
 density-only timing or geometry as validation of this ramp.
+
+Attract return4404 derives942C from the sum4C09..4D08, which must remainFE.
+This is a state-selection dependency, not merely a visible checksum-failure
+branch. Wrong sums can dispatch through0000 after a demo or initials entry.
+Keep4CF0 as native LD A,(070F), with borrowed070F=06 for the instruction panel;
+LD A,6/NOP changes that sum despite drawing the same panel. The build now
+checks4404's FE sum; preserve its native arithmetic and dispatch. Run prolonged
+no-input attract and real game-over/three-button initials completion; boot or
+HUD/insertion fixtures alone do not exercise this return. See
+COLLISION_AND_ATTRACT_FIXES.md and STABILITY_COLLISION_RESULTS.json.
+
+Player-shot collision590E alternates with ship collision. Shots advance5 each
+frame, hence10 between player-shot checks. Singles now call existing5AE6's
+11-unit parked radial selector at5A0F/5A35/5A5B while retaining angular DE0307.
+Both player-shot mover scans use5BC3's bounded radial target-shot window
+[-15,+5] (ADD15/CP21), covering shot travel plus current route motion between
+checks. This is a radial temporal tolerance, not a full2D history sweep.
+Keep single/paired angular widths, native parked identity order and enemy-shot
+ship collision5B79 unchanged. Do not add another per-frame pool scan or widen
+enemy bullets to fix player shots. Test actual204A traversal with590E, both
+frame phases, all3 volleys, every routed slot, all3 parked rings, fast paths,
+angular boundary misses, actual projectile consumption and native score commits.
+The static parked-position test alone previously missed temporal holes.
 
 Eight-character scoring supersedes the old9663/9666 score storage in historical
 traces. See docs/EIGHT_CHARACTER_SCORES.md. P1/P2 use five-byte scores9B30/9B35;
@@ -102,7 +150,7 @@ high uses940B..0F; five eight-byte score+initials records use9B40..67. Do not
 clear these during warning cancellation or player turns. Keep award/extra-life
 tables and initials pointers9411/9413. Compare all five bytes. AfterZ9999999
 a player wraps to zero per explicit user instruction; never saturate there.
-Preserve borrowed0688=3A,06D4=05,06D7=07,06D9=03 and relocated1601=08.
+Preserve borrowed0688=3A,06D4=05,06D7=07,06D9=03,070F=06 and relocated1601=08.
 Build compensation06DC retains XOR0500..06FF;155C first preserves resume
 sum1556..15D5=6C;1616 then preserves sum1550..164F and unchanged2E2C check.
 Keep native algorithms/failure paths. Run score-width fixtures/live two-player

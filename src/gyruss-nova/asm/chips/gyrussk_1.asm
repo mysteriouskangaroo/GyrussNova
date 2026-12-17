@@ -1182,7 +1182,13 @@ PLACE_PLAYER_SPRITE_PIECES:
     DB $32,$FD,$A7,$FD,$21,$00,$98,$FD,$36,$03,$00,$FD,$36,$07,$00,$FD ; $1B35
     DB $36,$0B,$00,$FD,$36,$0F,$00,$C9,$AF,$32,$00,$90,$FD,$36,$03,$00 ; $1B45
     DB $FD,$36,$07,$00,$FD,$36,$0B,$00,$FD,$36,$0F,$00,$32,$00,$93,$32 ; $1B55
-    DB $10,$93,$32,$20,$93,$21,$00,$99,$11,$01,$99,$01,$38,$00,$36,$00 ; $1B65
+    DB $10,$93,$32,$20,$93 ; $1B65
+; Death completion retires relocated bullet pictures before the ordinary
+; fourteen-particle erase. Helper returns A0/BC0038; native pointers follow.
+    CALL CAP_DEATH_SHOTS ; $1B6A
+    LD HL,$9900
+    LD DE,$9901
+    DB $36,$00 ; $1B73
 ; Native check1B77 sums0560..065F. Original sum9E plus operand1B81=62 returns00.
     DB $ED,$B0,$21,$60,$05,$AF,$47,$86,$23,$10,$FC,$C6 ; $1B75
     DB $6A ; Native attract checksum compensation for foreground hook.

@@ -10,15 +10,15 @@ local frames,checks,hits,misses,commits=0,0,0,0,0;local errors={};local phase='b
 local commit_mode=false;local taps={}
 taps[1]=mem:install_read_tap(0x05f4,0x05f4,'collision-commit',function()
  if commit_mode and (cpu.state.PC.value==0x05f4 or cpu.state.PC.value==0x05f5)then
-  cpu.state.PC.value=0x9e00;cpu.state.SP.value=0x9ef2;commits=commits+1
+  cpu.state.PC.value=0x9fa0;cpu.state.SP.value=0x9ff2;commits=commits+1
  end
 end)
 local function check(ok,s)checks=checks+1;if not ok then errors[#errors+1]=phase..': '..s end end
 local function invoke(a)
  mem:write_u8(0xc000,0);mem:write_u8(0xc180,0)
- mem:write_u8(0x9e00,0xc3);mem:write_u16(0x9e01,0x9e00);mem:write_u16(0x9ef0,0x9e00)
- cpu.state.SP.value=0x9ef0;cpu.state.PC.value=a;coroutine.yield()
- assert(cpu.state.PC.value==0x9e00 and cpu.state.SP.value==0x9ef2,'collision fixture return')
+ mem:write_u8(0x9fa0,0xc3);mem:write_u16(0x9fa1,0x9fa0);mem:write_u16(0x9ff0,0x9fa0)
+ cpu.state.SP.value=0x9ff0;cpu.state.PC.value=a;coroutine.yield()
+ assert(cpu.state.PC.value==0x9fa0 and cpu.state.SP.value==0x9ff2,'collision fixture return')
 end
 local function clear()
  if wide_score then for a=0x9b30,0x9b39 do mem:write_u8(a,0)end end

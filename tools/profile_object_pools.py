@@ -35,6 +35,12 @@ def main():
     env.pop('GYRUSS_INVENTORY_STAGE', None)
     if args.stage is not None:
         env['GYRUSS_INVENTORY_STAGE'] = str(args.stage)
+    from test_three_warp_formations import lua
+    from progression import CONFIG, ENTRY_PHASES
+    document=json.loads(CONFIG.read_text())
+    entry_config=runtime/'entry-caps.lua'
+    entry_config.write_text('return '+lua([[r['center_attack_entry_max'][k]for k in ENTRY_PHASES]for r in document['loops']])+'\n')
+    env['GYRUSS_ENTRY_CAP_CONFIG']=str(entry_config)
     launch_script = observer
     if args.raster:
         launch_script = ROOT / 'tests/survival-raster-audit.lua'
@@ -51,7 +57,7 @@ def main():
     report = dict(source_sha256=verified['source_sha256'], archive_sha256=verified['archive_sha256'],
                   current_source_sha256=source_digest(ROOT / 'src/gyruss-nova/asm'),
                   current_tools_sha256=tool_digest(), recorded_package=args.recorded_package,
-                  observer_sha256=sha(observer.read_bytes()), runner_sha256=sha(Path(__file__).read_bytes()),
+                  entry_config_sha256=sha(entry_config.read_bytes()), observer_sha256=sha(observer.read_bytes()), runner_sha256=sha(Path(__file__).read_bytes()),
                   gameplay_sha256=sha(gameplay.read_bytes()), controls_sha256=sha(controls.read_bytes()),
                   scenario=json.loads((runtime / 'result.json').read_text()),
                   pools=json.loads((runtime / 'object-pools.json').read_text()),

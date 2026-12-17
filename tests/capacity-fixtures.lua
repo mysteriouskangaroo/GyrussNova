@@ -8,12 +8,12 @@ local render_address=nil;local render_result=nil;local render_taps={}
 -- Declared test-only table-data substitution. No instruction/ROM patches;
 -- exercise values that differ between loops even though shipped defaults match.
 local density_variant=nil;local density_override=nil
-local density_tap=mem:install_read_tap(cap.CAP_DENSITY_TABLE,cap.CAP_DENSITY_TABLE+32,'density-fixture-table',function(a,d)
+local density_tap=mem:install_read_tap(cap.CAP_DENSITY_TABLE,cap.CAP_DENSITY_TABLE+131,'density-fixture-table',function(a,d)
  if density_override then return density_override[(a-cap.CAP_DENSITY_TABLE)%3+1]end
  if density_variant==nil then return end
  local row=math.floor((a-cap.CAP_DENSITY_TABLE)/3)
  local total=(row+density_variant)%14;local extra=math.min(math.max(total-1,0),3)
- return ({total-extra+((row+density_variant)%2==1 and 128 or 0),extra,(row+density_variant)%11})[(a-cap.CAP_DENSITY_TABLE)%3+1]
+ return ({total-extra,extra,(row+density_variant)%11})[(a-cap.CAP_DENSITY_TABLE)%3+1]
 end)
 for _,spec in ipairs({{0xf135,0x6400},{0xf202,0x6500}})do
  render_taps[#render_taps+1]=sub:install_read_tap(spec[1],spec[1],'capacity-render-complete-'..spec[1],function()
@@ -33,10 +33,10 @@ end
 local function check(ok,s)checks=checks+1;if not ok then error(phase..': '..s)end end
 local function invoke(a)
  mem:write_u8(0xc180,0)
- mem:write_u8(0x9f40,0xc3);mem:write_u16(0x9f41,0x9f40);mem:write_u16(0x9ff0,0x9f40)
+ mem:write_u8(0x9fa0,0xc3);mem:write_u16(0x9fa1,0x9fa0);mem:write_u16(0x9ff0,0x9fa0)
  cpu.state.SP.value=0x9ff0;cpu.state.PC.value=a
  coroutine.yield()
- check(cpu.state.PC.value==0x9f40 and cpu.state.SP.value==0x9ff2,string.format('main return %04X SP%04X from%04X',cpu.state.PC.value,cpu.state.SP.value,a))
+ check(cpu.state.PC.value==0x9fa0 and cpu.state.SP.value==0x9ff2,string.format('main return %04X SP%04X from%04X',cpu.state.PC.value,cpu.state.SP.value,a))
 end
 local function render(v)
  render_address=v;render_result=nil
@@ -60,7 +60,8 @@ local function bootstrap()
 end
 local co=coroutine.create(function()
  phase='self-contained-cold-bootstrap';bootstrap()
- for i=0,2 do check(mem:read_u8(cap.CAP_NATIVE_MAX+i)==mem:read_u8(cap.CAP_DENSITY_TABLE+i),'cold boot initializes density cache')end
+ for i=0,131 do check(mem:read_u8(cap.CAP_DENSITY_TABLE+i)==sub:read_u8(0xfd00+i),'cold boot copies immutable density DATA')end
+ for i=0,2 do check(mem:read_u8(cap.CAP_NATIVE_MAX+i)==mem:read_u8(cap.CAP_DENSITY_TABLE+9+i),'cold boot initializes settled density cache')end
  mem:write_u8(0xc180,0);sub:write_u8(0x2000,0)
  phase='thirteen-record-population'
  clear()
@@ -157,22 +158,23 @@ local co=coroutine.create(function()
   check(cpu.state.AF.value>>8==math.min(10,math.ceil(stage*1.5),3*(37-population)),'scaled cap')
  end end
  phase='every-board-and-density-profile-selection'
- for variant=0,13 do for stage=0,255 do
+ for variant=0,13 do for stage=0,255 do for pending=0,1 do
   density_variant=variant
-  mem:write_u8(0x9609,stage);mem:write_u8(cap.CAP_STAR_QUOTA,0xa5)
+  mem:write_u8(0x9609,stage);mem:write_u8(0x9601,pending);mem:write_u8(cap.CAP_STAR_QUOTA,0xa5)
   invoke(cap.CAP_LOAD_PROFILE)
-  local row=math.floor(stage/24);local total=(row+variant)%14
+  local row=math.floor(stage/24)*4+(pending==1 and stage%4 or 3);local total=(row+variant)%14
   local extra=math.min(math.max(total-1,0),3)
-  check(mem:read_u8(cap.CAP_NATIVE_MAX)==total-extra+((row+variant)%2==1 and 128 or 0),'native cap and entry bit selected')
+  check(mem:read_u8(cap.CAP_NATIVE_MAX)==total-extra,'numeric wave/settled policy selected')
   check(mem:read_u8(cap.CAP_EXTRA_MAX)==extra,'private cap selected')
   check(mem:read_u8(cap.CAP_SHOT_MAX)==(row+variant)%11,'shot ceiling selected')
   check(mem:read_u8(cap.CAP_STAR_QUOTA)==0xa5,'density cache preserves star quota')
- end end
+ end end end
  density_variant=nil
- phase='all-center-caps-and-entry-permissions'
+ phase='all-effective-center-caps'
  for total=0,13 do for _,during in ipairs({false,true})do for pending=0,1 do for free=0,9 do
-  clear();local extra=math.min(math.max(total-1,0),3);local native=total-extra
-  mem:write_u8(cap.CAP_NATIVE_MAX,native+(during and 128 or 0));mem:write_u8(cap.CAP_EXTRA_MAX,extra)
+  clear();local limit=(pending==1 and not during)and 0 or total
+  local extra=math.min(math.max(limit-1,0),3);local native=limit-extra
+  mem:write_u8(cap.CAP_NATIVE_MAX,native);mem:write_u8(cap.CAP_EXTRA_MAX,extra)
   mem:write_u8(0x9601,pending);mem:write_u8(0x9605,20);mem:write_u8(0x921e,1)
   mem:write_u8(0x91fe,6);mem:write_u8(0x9b30,0x77)
   for i=0,9 do mem:write_u8(0x9010+i*16,254)end
@@ -185,6 +187,38 @@ local co=coroutine.create(function()
   check(mem:read_u8(0x9010+free*16)==(allowed and 255 or 0),'only eligible free slot used')
   check(mem:read_u8(0x91fe)==6 and mem:read_u8(0x9b30)==0x77,'cohort and score untouched')
  end end end end
+ phase='two-center-attackers-during-entry-and-replacements'
+ clear();mem:write_u8(0x9609,6);mem:write_u8(0x9601,4)
+ invoke(cap.CAP_LOAD_PROFILE)
+ check(mem:read_u8(cap.CAP_NATIVE_MAX)==1 and mem:read_u8(cap.CAP_EXTRA_MAX)==1,'1-warp entry shares cap2 across both allocators')
+ local function candidate(id,private)
+  mem:write_u8(0x9605,20);mem:write_u8(0x921e,1)
+  mem:write_u16(0x946b,0x9100);mem:write_u16(0x946d,0x9874)
+  mem:write_u8(0x9100,255);mem:write_u8(0x9109,id);mem:write_u8(0x9874,0xd8)
+  if private then mem:write_u16(cap.CAP_REQUEST,0x9e00);mem:write_u16(cap.CAP_REQUEST_VIEW,0x9e80)
+  else mem:write_u8(cap.CAP_REQUEST+1,0)end
+  invoke(cap.CAP_SELECT)
+ end
+ candidate(5,false);check(mem:read_u8(0x9019)==5 and mem:read_u8(0x9100)==0,'first native attacker admitted')
+ candidate(6,true);check(mem:read_u8(0x9e09)==6 and mem:read_u8(0x9100)==0,'second private attacker admitted')
+ candidate(7,false);check(mem:read_u8(0x9100)==255 and mem:read_u8(0x9020)==0,'third cannot spill into another native slot')
+ -- Run the actual private scheduler with its first record occupied: it must
+ -- not allocate the second/third private records despite their being free.
+ mem:write_u8(0x902e,1);mem:write_u8(0x90b0,255);mem:write_u8(0x90b9,8);mem:write_u8(0x9860,0xd8)
+ invoke(cap.CAP_SCHEDULE)
+ check(mem:read_u8(0x9e10)==0 and mem:read_u8(0x9e20)==0,'private scheduler cannot exceed two combined attackers')
+ -- Simulate completed retirement, then execute the real native transfer.
+ mem:write_u8(0x9010,0);candidate(9,false)
+ check(mem:read_u8(0x9019)==9 and mem:read_u8(0x9100)==0,'replacement allowed after native slot frees')
+ mem:write_u8(0x9e00,0);candidate(10,true)
+ check(mem:read_u8(0x9e09)==10 and mem:read_u8(0x9100)==0,'replacement allowed after private slot frees')
+ for _,stage in ipairs({4,5,6,28,29,30,252,253,254})do
+  mem:write_u8(0x9609,stage);mem:write_u8(0x9601,1);invoke(cap.CAP_LOAD_PROFILE)
+  local total=mem:read_u8(cap.CAP_NATIVE_MAX)&15;total=total+mem:read_u8(cap.CAP_EXTRA_MAX)
+  check(total==(stage%4==2 and 2 or 0),'wave-specific shipped cap selected')
+  mem:write_u8(0x9601,0);invoke(cap.CAP_LOAD_PROFILE)
+  check((mem:read_u8(cap.CAP_NATIVE_MAX)&15)+mem:read_u8(cap.CAP_EXTRA_MAX)==13,'entry completion restores overall cap')
+ end
  phase='native-high-population-eligibility-preserved'
  for total=0,13 do for population=22,36 do for free=0,9 do
   clear();local extra=math.min(math.max(total-1,0),3);local native=total-extra
@@ -200,8 +234,8 @@ local co=coroutine.create(function()
  end end end
  phase='private-center-admission-in-real-scheduler'
  for total=0,13 do for _,during in ipairs({false,true})do for free=0,2 do
-  clear();local extra=math.min(math.max(total-1,0),3)
-  density_override={total-extra+(during and 128 or 0),extra,10}
+  clear();local limit=during and total or 0;local extra=math.min(math.max(limit-1,0),3)
+  density_override={limit-extra,extra,10}
   mem:write_u8(0x9601,1);mem:write_u8(0x9605,20);mem:write_u8(0x902e,1)
   for i=0,9 do mem:write_u8(0x9010+i*16,254)end
   for i=0,2 do mem:write_u8(0x9e00+i*16,254)end
@@ -216,7 +250,7 @@ local co=coroutine.create(function()
  density_override=nil
  phase='survival-policy-and-orb-independence'
  for total=0,1 do for _,during in ipairs({false,true})do
-  clear();density_override={total+(during and 128 or 0),0,0}
+  clear();density_override={during and total or 0,0,0}
   mem:write_u8(0x961f,1);mem:write_u8(0x9601,1);mem:write_u8(0x9605,20);mem:write_u8(0x913e,3)
   for i=2,7 do mem:write_u8(0x9010+i*16,254)end
   mem:write_u8(0x90b0,255);mem:write_u8(0x90b9,0);mem:write_u8(0x9860,0xd8)
@@ -249,6 +283,50 @@ local co=coroutine.create(function()
   local added=bonus==0 and occupied<ceiling and 1 or 0
   check(active==occupied+added,'actual allocation respects cap, zero and chance veto')
  end end end
+ phase='death-particle-reuse-clears-relocated-bullets'
+ clear()
+ -- Native1AEC overwrites9300..93D0 with fourteen death-particle identities.
+ -- The relocated bullet pictures must be cleared with native death cleanup,
+ -- while independently routed enemies remain alive until their normal return.
+ for i=0,9 do
+  local a=0x9330+i*16;local v=0x9e50+i*4
+  mem:write_u8(a,255);mem:write_u8(a+7,0xfe);mem:write_u8(a+5,255)
+  mem:write_u8(v,80);mem:write_u8(v+1,0x3e);mem:write_u8(v+2,8);mem:write_u8(v+3,64)
+ end
+ for i=0,2 do
+  mem:write_u8(0x9e00+i*16,255);mem:write_u8(0x9e09+i*16,5+i)
+  mem:write_u8(0x9e80+i*8,80)
+ end
+ mem:write_u8(0x9b30,0x77);cpu.state.IY.value=0x9800;cpu.state.IX.value=0x9000
+ invoke(0x1aec)
+ for i=0,13 do check(mem:read_u8(0x9900+i*4+1)==0x67,'native death particles still seeded')end
+ invoke(0x1b4d)
+ for i=0,9 do check(mem:read_u8(0x9e50+i*4)==0,'relocated bullet picture cleared at death completion '..i)end
+ for a=0x9900,0x9937 do check(mem:read_u8(a)==0,'native particle picture cleared')end
+ for i=0,2 do check(mem:read_u8(0x9e00+i*16)==255 and mem:read_u8(0x9e80+i*8)==80,'center attacker retained for native return')end
+ check(mem:read_u8(0x9b30)==0x77,'death cleanup preserves score')
+ mem:write_u8(0xa7fd,0);invoke(0x2190)
+ for i=0,9 do check(mem:read_u8(0x9330+i*16)==0 and mem:read_u8(0x9e50+i*4)==0,'no death-particle identity resurrected as bullet')end
+ phase='death-cleanup-rendered-both-banks'
+ for _,bank in ipairs({0xa000,0xa200})do
+  local shared=bank-0x4000
+  for i=0,511 do sub:write_u8(shared+i,0)end
+  sub:write_u8(0x6700,shared==0x6200 and 1 or 0)
+  sub:write_u8(0x67fc,0);sub:write_u8(0x67fd,0);sub:write_u8(0x67ff,1)
+  for i=0,2 do local v=0x9e80+i*8
+   mem:write_u8(v,80);mem:write_u8(v+1,0x40);mem:write_u8(v+2,24);mem:write_u8(v+3,64)
+   mem:write_u8(v+5,0x41);mem:write_u8(v+6,24)
+  end
+  cpu.state.HL.value=0x9000;cpu.state.DE.value=bank+0x137;cpu.state.BC.value=1
+  invoke(cap.CAP_COPY)
+  local result=render(shared+0x180);local attackers=0
+  for _,q in ipairs(result.queues)do for _,index in ipairs(q)do
+   check(index<0x60 or index>0x69,'cleared bullet not queued after death/READY')
+   if index>=0x6c and index<=0x71 then attackers=attackers+1 end
+  end end
+  check(attackers>0,'surviving added attackers still render')
+  render_cases=render_cases+1
+ end
  phase='complete-cleanup-with-score-and-code-preservation'
  clear();mem:write_u8(0x9b30,0x77)
  for a=0x9e00,0x9e40,16 do mem:write_u8(a,255)end
@@ -352,10 +430,12 @@ local co=coroutine.create(function()
   end
  end
  phase='warm-main-reset-without-konami-reset'
+ for i=0,131 do mem:write_u8(cap.CAP_DENSITY_TABLE+i,0xa5)end -- Prove reload, not retained cold data.
  sub:write_u8(0x2000,1);cpu.state.PC.value=0x04ea
  for i=1,180 do coroutine.yield()end
  bootstrap();check(mem:read_u8(0x942b)~=0,'warm restart passed startup')
- for i=0,2 do check(mem:read_u8(cap.CAP_NATIVE_MAX+i)==mem:read_u8(cap.CAP_DENSITY_TABLE+i),'warm boot reloads density cache')end
+ for i=0,131 do check(mem:read_u8(cap.CAP_DENSITY_TABLE+i)==sub:read_u8(0xfd00+i),'warm boot reloads immutable density DATA')end
+ for i=0,2 do check(mem:read_u8(cap.CAP_NATIVE_MAX+i)==mem:read_u8(cap.CAP_DENSITY_TABLE+9+i),'warm boot reloads settled density cache')end
  phase='done'
 end)
 emu.register_frame_done(function()
@@ -364,7 +444,7 @@ emu.register_frame_done(function()
  if frames<300 then return end
  local ok,err=coroutine.resume(co)
  if not ok then errors[#errors+1]=tostring(err)end
- if not ok or coroutine.status(co)=='dead'or frames>12000 then
+ if not ok or coroutine.status(co)=='dead'or frames>18000 then
   local f=assert(io.open('result.json','w'));f:write(string.format('{"passed":%s,"phase":%q,"checks":%d,"renderer_cases":%d,"frames":%d,"errors":[',tostring(ok and phase=='done'),phase,checks,render_cases,frames))
   for i,e in ipairs(errors)do if i>1 then f:write(',')end;f:write(string.format('%q',e))end
   f:write(']}\n');f:close();m:exit()

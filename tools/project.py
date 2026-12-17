@@ -47,6 +47,7 @@ INTEGRITY_REGIONS = [
     (0x0bc0, 0x100, 0x31, "258E"), (0x1550, 0x100, 0x8c, "2E2C"),
     (0x1c58, 0x100, 0xad, "3513"), (0x0071, 0x100, 0x09, "410D"),
     (0x0d50, 13, 0x40, "4C6D"),
+    (0x4c09, 0x100, 0xfe, "4404"), # State-derived attract return after demo/initials.
 ]
 # These two sums protect the copyright record and its on-screen guard.
 # Text changes may update SUB's expected byte, while every instruction,

@@ -1,4 +1,4 @@
--- Physical packaged instructions; test fixtures occupy mapped RAM9F40+.
+-- Physical packaged instructions; test fixtures occupy mapped RAM9FA0+.
 local m=manager.machine;local cpu=m.devices[':maincpu'];local mem=cpu.spaces.program
 local cfg=dofile(assert(os.getenv('GYRUSS_PROGRESSION_CONFIG')))
 local index,checks,frames=0,0,0;local errors={};local counts={};local current=nil
@@ -8,10 +8,10 @@ end)
 local function check(ok,s)checks=checks+1;if not ok then error(index..'/'..current.kind..': '..s)end end
 local function invoke(address)
  mem:write_u8(0xc000,0);mem:write_u8(0xc180,0)
- mem:write_u8(0x9f40,0xc3);mem:write_u16(0x9f41,0x9f40);mem:write_u16(0x9ff0,0x9f40)
+ mem:write_u8(0x9fa0,0xc3);mem:write_u16(0x9fa1,0x9fa0);mem:write_u16(0x9ff0,0x9fa0)
  cpu.state.SP.value=0x9ff0;cpu.state.PC.value=address
- for i=1,4 do coroutine.yield();if cpu.state.PC.value==0x9f40 then break end end
- check(cpu.state.PC.value==0x9f40 and cpu.state.SP.value==0x9ff2,string.format('return PC%04X SP%04X',cpu.state.PC.value,cpu.state.SP.value))
+ for i=1,4 do coroutine.yield();if cpu.state.PC.value==0x9fa0 then break end end
+ check(cpu.state.PC.value==0x9fa0 and cpu.state.SP.value==0x9ff2,string.format('return PC%04X SP%04X',cpu.state.PC.value,cpu.state.SP.value))
 end
 local function scaled(value,code)return value+math.floor(value/({1,4,2})[code+1])*(code==0 and 0 or 1)end
 local function vector(t,code)
@@ -68,7 +68,7 @@ local co=coroutine.create(function()
   elseif c.kind=='spacing'then
    mem:write_u8(0x91ae,c.chance and 51 or 0)
    mem:write_u8(0x9ead,c.expanded and 0xca or 0x8a)
-   mem:write_u8(0x9f60,c.wait);cpu.state.HL.value=0x9f60
+   mem:write_u8(0x9fa8,c.wait);cpu.state.HL.value=0x9fa8
    invoke(0x0be9);check(cpu.state.AF.value>>8==c.expected,'native-relative wait')
   else
    prepare(c,false)
@@ -91,7 +91,7 @@ local co=coroutine.create(function()
   end
   check(mem:read_u8(0x9b2c)==0xa5 and mem:read_u8(0x9b2e)==0xa5,'neighbor state')
   if c.kind=='early'or c.kind=='parameters'then
-   for i=0,2 do check(mem:read_u8(0x9ead+i)==cfg.density[(c.stage//24)*3+i+1],'stage density/spacing cache')end
+   for i=0,2 do check(mem:read_u8(0x9ead+i)==cfg.density[((c.stage//24)*4+(mem:read_u8(0x9601)~=0 and c.stage%4 or 3))*3+i+1],'stage density/spacing cache')end
   end
   counts[c.kind]=(counts[c.kind]or 0)+1
  end

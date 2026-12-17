@@ -38,8 +38,9 @@ CAP_BOOT:
     LD DE,CAP_STAR_FRAME
     LD BC,104 ; Remaining page2 bytes: adaptive combat-star helper.
     LDIR
-    LD A,3
-    CALL CAP_LOAD_PAGE ; This final page stays resident at A600..A6FF.
+    CALL CAP_BOOT_EXTRA ; Page4 data first, then final resident page3.
+    NOP
+    NOP ; Preserve CAP_LOAD_PAGE and the native23B0 successor addresses.
     CALL PROG_INIT ; Initialize controls and invalidate cached scaled vectors.
     LD HL,$8000 ; Replay4A04's displaced color-RAM pointer load.
     JP $4A07 ; Native startup continuation.

@@ -18,13 +18,13 @@ local function setup(c)
  mem:write_u8(0x9b04,c.profile)
  mem:write_u8(0x9b0e,1)
  mem:write_u8(0x9012,c.af);mem:write_u8(0x9013,c.rf)
- mem:write_u8(0x9f70,c.angle);mem:write_u8(0x9f71,c.route)
- mem:write_u8(0x9f72,c.wait)
- mem:write_u8(0x9f40,0xc3);mem:write_u16(0x9f41,0x9f40)
- mem:write_u16(0x9ff0,0x9f40);cpu.state["SP"].value=0x9ff0
+ mem:write_u8(0x9fc0,c.angle);mem:write_u8(0x9fc1,c.route)
+ mem:write_u8(0x9fc2,c.wait)
+ mem:write_u8(0x9fa0,0xc3);mem:write_u16(0x9fa1,0x9fa0)
+ mem:write_u16(0x9ff0,0x9fa0);cpu.state["SP"].value=0x9ff0
  -- Preserve predicted address while executing the actual shipped arrow helper.
- for i,v in ipairs({0xcd,0xb0,0xa6,0x21,0x70,0x9f,0xcd,0xeb,0x52,0xe5,0xcd,0xf8,0x54,0x32,0x80,0x9f,0xe1,0xc9})do mem:write_u8(0x9f50+i-1,v)end
- cpu.state["HL"].value=0x9f70;cpu.state["PC"].value=0x9f50
+ for i,v in ipairs({0xcd,0xb0,0xa6,0x21,0xc0,0x9f,0xcd,0xeb,0x52,0xe5,0xcd,0xf8,0x54,0x32,0xc3,0x9f,0xe1,0xc9})do mem:write_u8(0x9fa8+i-1,v)end
+ cpu.state["HL"].value=0x9fc0;cpu.state["PC"].value=0x9fa8
  cpu.state["DE"].value=0x1234 -- Ordinary stage-preparation call, not READY sentinel.
 end
 local fixture_bootframes=0
@@ -32,14 +32,14 @@ emu.register_frame_done(function()
  fixture_bootframes=fixture_bootframes+1;if fixture_bootframes<700 then return end
  assert(taps)
  if current then
-  returned=cpu.state["PC"].value==0x9f40 and cpu.state["SP"].value==0x9ff2
+  returned=cpu.state["PC"].value==0x9fa0 and cpu.state["SP"].value==0x9ff2
   wait=wait+1
   if not returned and wait<8 then return end
   local got=cpu.state["HL"].value
   if mem:read_u8(0x9b2d)~=current.cache then errors[#errors+1]="forecast changed loop profile"end
   if mem:read_u8(0x9012)~=current.af or mem:read_u8(0x9013)~=current.rf then errors[#errors+1]="forecast changed live fractions"end
-  if not returned or got~=current.expected or mem:read_u8(0x9f80)~=current.arrow then
-   errors[#errors+1]=string.format("case%d id%d angle%d route%d: got%04X expected%04X arrow%02X expected%02X returned%s",index,current.id,current.angle,current.route,got,current.expected,mem:read_u8(0x9f80),current.arrow,tostring(returned))
+  if not returned or got~=current.expected or mem:read_u8(0x9fc3)~=current.arrow then
+   errors[#errors+1]=string.format("case%d id%d angle%d route%d: got%04X expected%04X arrow%02X expected%02X returned%s",index,current.id,current.angle,current.route,got,current.expected,mem:read_u8(0x9fc3),current.arrow,tostring(returned))
   end
   checks=checks+1
  end

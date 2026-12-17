@@ -304,8 +304,7 @@
     DB $47,$3E,$04,$4F,$11,$BC,$4D,$C3,$77,$4E,$21,$E0,$06,$06,$00,$3E ; $4CC0
     DB $C0,$86,$23,$10,$FC,$47,$3A,$00,$96,$80,$32,$00,$96,$21,$EF,$85 ; $4CD0
     DB $3E,$02,$47,$4F,$11,$6F,$4E,$C3,$77,$4E,$21,$AD,$85,$11,$9D,$43 ; $4CE0
-    LD A,6
-    NOP ; Preserve the six-row instruction panel and all subsequent addresses.
+    LD A,($070F) ; Native six-row constant. Retain4404's state-derived sum FE.
     DB $47,$3A,$54,$0F,$4F,$CD,$77,$4E,$11,$18,$98,$21,$69 ; $4CF3
     DB $4D,$3E,$12,$47,$3E,$01,$32,$FC,$A7,$3A,$07,$94,$A7,$20,$13,$7E ; $4D00
     DB $12,$23,$13,$7E,$12,$23,$13,$7E,$12,$23,$13,$7E,$12,$23,$13,$10 ; $4D10
@@ -637,11 +636,14 @@ ENEMY_ROUTE_POINTERS:
     DB $3C,$CA,$04,$5A,$3C,$CA,$77,$5A,$E1,$21,$F7,$59,$E5,$3A,$10,$93 ; $59DE
     DB $3C,$CA,$2A,$5A,$3C,$CA,$9C,$5A,$E1,$3A,$20,$93,$3C,$CA,$50,$5A ; $59EE
     DB $3C,$C0,$C3,$C1,$5A,$C9,$16,$03,$1E,$07,$3A,$03,$99,$67,$3A,$00 ; $59FE
-    DB $99,$CD,$00,$5B,$20,$0E,$16,$05,$1E,$0B,$CD,$53,$5B,$C8,$D5,$11 ; $5A0E
+; Single parked shots retain angular DE0307 but share the existing11-unit
+; radial band selector. A shot advances10 units between collision passes;
+; the old7-unit radial window could be skipped for an entire firing phase.
+    DB $99,$CD,$E6,$5A,$20,$0E,$16,$05,$1E,$0B,$CD,$53,$5B,$C8,$D5,$11 ; $5A0E
     DB $02,$04,$FF,$D1,$32,$00,$93,$AF,$32,$00,$99,$C9,$16,$03,$1E,$07 ; $5A1E
-    DB $3A,$0B,$99,$67,$3A,$08,$99,$CD,$00,$5B,$20,$0E,$16,$05,$1E,$0B ; $5A2E
+    DB $3A,$0B,$99,$67,$3A,$08,$99,$CD,$E6,$5A,$20,$0E,$16,$05,$1E,$0B ; $5A2E
     DB $CD,$53,$5B,$C8,$D5,$11,$02,$04,$FF,$D1,$32,$10,$93,$AF,$32,$08 ; $5A3E
-    DB $99,$C9,$16,$03,$1E,$07,$3A,$13,$99,$67,$3A,$10,$99,$CD,$00,$5B ; $5A4E
+    DB $99,$C9,$16,$03,$1E,$07,$3A,$13,$99,$67,$3A,$10,$99,$CD,$E6,$5A ; $5A4E
     DB $C2,$6F,$5A,$16,$05,$1E,$0B,$CD,$53,$5B,$C8,$D5,$11,$02,$04,$FF ; $5A5E
     DB $D1,$32,$20,$93,$AF,$32,$10,$99,$C9,$16,$05,$1E,$10,$3A,$03,$99 ; $5A6E
     DB $67,$3A,$00,$99,$CD,$E6,$5A,$20,$0A,$CD,$66,$5B,$C8,$D5,$11,$02 ; $5A7E
@@ -665,7 +667,10 @@ ENEMY_ROUTE_POINTERS:
     DB $7E,$3C,$C2,$B9,$5B,$D9,$FD,$7E,$03,$94,$82,$BB,$30,$0E,$D9,$3E ; $5B9E
     DB $F0,$77,$D9,$D5,$11,$01,$04,$FF,$D1,$A7,$C9,$D9,$FD,$09,$D9,$19 ; $5BAE
     DB $10,$DE,$D9,$AF,$C9,$7E,$3C,$C2,$E1,$5B,$D9,$FD,$7E,$03,$94,$82 ; $5BBE
-    DB $BB,$30,$11,$FD,$7E,$00,$95,$C6,$05,$FE,$0B,$30,$07,$D9,$3E,$F0 ; $5BCE
+; Player-only radial sweep: target-shot in[-15,+5], accounting for the
+; 10-unit shot step plus route motion between alternating collision passes.
+; Angular DE is unchanged. Enemy-bullet/ship checks still use native5B79.
+    DB $BB,$30,$11,$FD,$7E,$00,$95,$C6,$0F,$FE,$15,$30,$07,$D9,$3E,$F0 ; $5BCE
     DB $77,$A7,$C9,$D9,$FD,$09,$D9,$19,$10,$DB,$AF,$C9,$7E,$3C,$C2,$16 ; $5BDE
     DB $5C,$D9,$FD,$7E,$03,$94,$82,$BB,$38,$10,$FD,$7E,$03,$94,$C6,$60 ; $5BEE
     DB $FE,$C1,$38,$15,$D9,$36,$F0,$C3,$16,$5C,$FD,$7E,$00,$95,$82,$BB ; $5BFE
@@ -750,7 +755,7 @@ PLAYER_ORIENTATION_GRAPHICS:
 ; 5FAF unused LD A,(nn), followed immediately by LD A,5A. Read an immutable
 ; low-ROM byte with the same13T instruction; address bytes balance full-ROM sum00.
 ; A and flags have no live use here. Never disable the native integrity checks.
-    DB $45,$96,$3A,$A7,$00,$3E,$5A,$32,$65,$94,$CD,$43,$0E,$CD,$F2,$3A ; $5FAD
+    DB $45,$96,$3A,$A0,$00,$3E,$5A,$32,$65,$94,$CD,$43,$0E,$CD,$F2,$3A ; $5FAD
     DB $C3,$0B,$08,$30,$31,$32,$33,$2E,$2F,$2C,$2D,$2A,$2B,$28,$29,$26 ; $5FBD
     DB $27,$24,$25,$22,$23,$20,$21,$26,$27,$24,$25,$2A,$2B,$28,$29,$2E ; $5FCD
     DB $2F,$2C,$2D,$30,$31,$32,$33,$2D,$2C,$2F,$2E,$29,$28,$2B,$2A,$25 ; $5FDD

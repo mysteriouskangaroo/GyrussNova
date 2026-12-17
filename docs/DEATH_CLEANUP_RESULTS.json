@@ -1,0 +1,1293 @@
+{
+  "created_utc": "2026-12-17T05:43:20.464666+00:00",
+  "source_sha256": "8fad117a8980528eeff85f186af11c2ace833bae907f0809b5f262ebb753588a",
+  "archive_sha256": "541d610354168b71abc5386334bc14cf441ee26443861c5d0d24ae11e1ba7073",
+  "build_verified": true,
+  "emulator_boot_verified": true,
+  "hardware_deployment_allowed": false,
+  "unchanged_chips": [
+    "gyrussk.4",
+    "gyrussk.5",
+    "gyrussk.6",
+    "gyrussk.7",
+    "gyrussk.8",
+    "gyrussk.9",
+    "gyrussk.pr1",
+    "gyrussk.pr2",
+    "gyrussk.pr3"
+  ],
+  "baseline_failure": {
+    "source_sha256": "4509b81c61a6a939fb009d4dace10bfcfbb10a98a263adb5303c17ccf1437025",
+    "archive_sha256": "30956f0284b65c1df7511de2a52e5c7921d1e2a60df057cb837fcfc82f75cbdc",
+    "script_sha256": "545ee1010d4cec69e83c4c86b47b827e5e81f54b0e26d6d4f2e3fd282162ce1b",
+    "observations": {
+      "passed": false,
+      "phase": "death-particle-reuse-clears-relocated-bullets",
+      "checks": 45866,
+      "renderer_cases": 0,
+      "frames": 11274,
+      "errors": [
+        "C:\\code\\GyrussNova\\tests\\capacity-fixtures.lua:33: death-particle-reuse-clears-relocated-bullets: relocated bullet picture cleared at death completion 0"
+      ]
+    },
+    "fixture_sha256": "421cd8fb02b31b3c48d1aa7bfd6240c0ccc4b21873eb2b247d431f071544927a",
+    "runner_sha256": "56bf5e17aca187b4ec13c4357e52b88e9631316beb95957f23fbc61ae6d05112",
+    "limits": "Declared mapped-RAM and CPU-register fixtures execute packaged Z80/Konami code. Does not validate live density or physical hardware timing."
+  },
+  "baseline_live": {
+    "source_sha256": "4509b81c61a6a939fb009d4dace10bfcfbb10a98a263adb5303c17ccf1437025",
+    "archive_sha256": "30956f0284b65c1df7511de2a52e5c7921d1e2a60df057cb837fcfc82f75cbdc",
+    "current_source_sha256": "4509b81c61a6a939fb009d4dace10bfcfbb10a98a263adb5303c17ccf1437025",
+    "current_tools_sha256": "6222fac7a8967a0bac87fa00ce7009c4a1c6534d556033db103dd222773e67a6",
+    "recorded_package": false,
+    "entry_config_sha256": "9f01972aa48c695506736f51ecaadbe94ba62fffa79b45e4d0318d1bd08b4a93",
+    "observer_sha256": "95fff1116773acf2a606fe695a27c910fe4dfeee249fb58a2e6c63cb96a70e64",
+    "runner_sha256": "037334d1f0a6a2db21e9b3fff455723ea09043be3a0c53cf84e2a8beee4112b0",
+    "gameplay_sha256": "6e7e6cecc28da1b5349041ac8cf455dda40cbfede44907828575f100eaba025e",
+    "controls_sha256": "434e4bd3b377cecb7fd90df0a04b8539228645ab9c3d34d1cc820d68486c5c79",
+    "scenario": {
+      "passed": false,
+      "difficulty": 8,
+      "frames": 15000,
+      "wave_clears": 5,
+      "stages": [
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "challenge_seen": true,
+      "round_check_returns": 4,
+      "unexpected_resets": 0,
+      "player_deaths": 7,
+      "shots": 282,
+      "max_active_bullets": 10,
+      "invalid_speeds": 0,
+      "nmi_count": 14844,
+      "max_nmi_us": 18575.521,
+      "nested_nmi_entries": 1,
+      "lives_dip": 255,
+      "aim_lane_counts": [
+        66,
+        169,
+        47
+      ],
+      "invalid_aim_targets": 0,
+      "max_play_nmi_us": 18575.521,
+      "max_dense_nmi_us": 16275.391,
+      "dense_nmi_count": 2305
+    },
+    "pools": {
+      "frames": 15000,
+      "developer_stage": 7,
+      "maxima": {
+        "player_projectiles": 3,
+        "enemy_bullets": 10,
+        "parked": 25,
+        "extra_movers": 1,
+        "primary": 10,
+        "player_volleys": 3
+      },
+      "hazard_frames": {
+        "radial": 4159,
+        "pickup": 0,
+        "endpoint_wave": 3629
+      },
+      "launches": {
+        "radial": 57,
+        "endpoint_wave": 17
+      },
+      "nmi_overruns": 4,
+      "slowest_nmi": {
+        "us": 18575.520833,
+        "radial": 0.0,
+        "pending": 0.0,
+        "frame": 13863.0,
+        "state": 7.0,
+        "board": 10.0,
+        "ship": 255.0,
+        "endpoint_wave": 0.0
+      },
+      "slowest_sections_us": {
+        "timers": 75.195313,
+        "stage_work": 814.453125,
+        "collision": 1275.390625,
+        "player_shots": 526.367187,
+        "pickup": 27.994792,
+        "epilogue": 9944.661458,
+        "misc2": 155.924479,
+        "asteroid": 38.085937,
+        "ship": 647.460938,
+        "wave": 23.4375,
+        "enemy_bullets": 375.325521,
+        "actors": 1716.796875,
+        "allocator": 199.544271,
+        "prologue": 2722.981771,
+        "misc": 31.901042
+      },
+      "minimum_stack_address": 40908,
+      "star_code_writes_after_boot": 0,
+      "death_cleanup_audit": {
+        "seeds": 7,
+        "clears": 7,
+        "stale_bullet_pictures": 9,
+        "stale_ready_pictures": 9,
+        "native_particle_residue": 0,
+        "ready_checks": 7,
+        "examples": [
+          {
+            "frame": 1982,
+            "board": 7,
+            "stale_bullets": 4
+          },
+          {
+            "frame": 4353,
+            "board": 7,
+            "stale_bullets": 1
+          },
+          {
+            "frame": 5019,
+            "board": 7,
+            "stale_bullets": 0
+          },
+          {
+            "frame": 8313,
+            "board": 9,
+            "stale_bullets": 0
+          },
+          {
+            "frame": 11864,
+            "board": 10,
+            "stale_bullets": 3
+          },
+          {
+            "frame": 13697,
+            "board": 10,
+            "stale_bullets": 0
+          },
+          {
+            "frame": 14834,
+            "board": 11,
+            "stale_bullets": 1
+          }
+        ]
+      },
+      "entry_cap_audit": {
+        "enabled": true,
+        "releases": 17,
+        "violations": 0,
+        "peak_3_2_1_warps": [
+          0,
+          0,
+          2
+        ],
+        "releases_3_2_1_warps": [
+          0,
+          0,
+          17
+        ]
+      },
+      "progression_preparations": [
+        {
+          "frame": 834,
+          "board": 1,
+          "cache_before": 0,
+          "profile": 64,
+          "us": 148.112
+        },
+        {
+          "frame": 835,
+          "board": 7,
+          "cache_before": 0,
+          "profile": 64,
+          "us": 1311.198
+        },
+        {
+          "frame": 1154,
+          "board": 7,
+          "cache_before": 0,
+          "profile": 64,
+          "us": 148.112
+        },
+        {
+          "frame": 2256,
+          "board": 7,
+          "cache_before": 0,
+          "profile": 64,
+          "us": 148.112
+        },
+        {
+          "frame": 2611,
+          "board": 7,
+          "cache_before": 0,
+          "profile": 64,
+          "us": 148.763
+        },
+        {
+          "frame": 4517,
+          "board": 7,
+          "cache_before": 0,
+          "profile": 64,
+          "us": 148.763
+        },
+        {
+          "frame": 5183,
+          "board": 7,
+          "cache_before": 0,
+          "profile": 64,
+          "us": 148.763
+        },
+        {
+          "frame": 7517,
+          "board": 9,
+          "cache_before": 0,
+          "profile": 64,
+          "us": 1311.198
+        },
+        {
+          "frame": 7836,
+          "board": 9,
+          "cache_before": 0,
+          "profile": 64,
+          "us": 148.112
+        },
+        {
+          "frame": 8532,
+          "board": 9,
+          "cache_before": 0,
+          "profile": 64,
+          "us": 148.112
+        },
+        {
+          "frame": 8998,
+          "board": 9,
+          "cache_before": 0,
+          "profile": 64,
+          "us": 148.763
+        },
+        {
+          "frame": 10543,
+          "board": 10,
+          "cache_before": 0,
+          "profile": 64,
+          "us": 1311.198
+        },
+        {
+          "frame": 10862,
+          "board": 10,
+          "cache_before": 0,
+          "profile": 64,
+          "us": 148.112
+        },
+        {
+          "frame": 12105,
+          "board": 10,
+          "cache_before": 0,
+          "profile": 64,
+          "us": 148.112
+        },
+        {
+          "frame": 12107,
+          "board": 10,
+          "cache_before": 0,
+          "profile": 64,
+          "us": 148.763
+        },
+        {
+          "frame": 13861,
+          "board": 10,
+          "cache_before": 0,
+          "profile": 64,
+          "us": 148.763
+        },
+        {
+          "frame": 13863,
+          "board": 11,
+          "cache_before": 0,
+          "profile": 64,
+          "us": 1311.198
+        },
+        {
+          "frame": 14183,
+          "board": 11,
+          "cache_before": 0,
+          "profile": 64,
+          "us": 148.112
+        }
+      ],
+      "star_quota_frames_0_through_4": [
+        3746,
+        817,
+        2572,
+        1476,
+        1262
+      ],
+      "captures": [
+        {
+          "kind": "radial",
+          "frame": 1215,
+          "board": 7,
+          "snapshot": 0,
+          "radial_state": "FF000000000000000000000000008C0A",
+          "radial_output": "4E6ED8EB006FD889",
+          "wave_pointers": [
+            {
+              "actor": "0000",
+              "view": "0000",
+              "state": "C3EA04FFFFFF044B856F3001247EC94F",
+              "output": "C3EA04FF"
+            },
+            {
+              "actor": "0000",
+              "view": "0000",
+              "state": "C3EA04FFFFFF044B856F3001247EC94F",
+              "output": "C3EA04FF"
+            },
+            {
+              "actor": "0000",
+              "view": "0000",
+              "state": "C3EA04FFFFFF044B856F3001247EC94F",
+              "output": "C3EA04FF"
+            }
+          ]
+        },
+        {
+          "kind": "endpoint_wave",
+          "frame": 4227,
+          "board": 7,
+          "snapshot": 1,
+          "radial_state": "FF000000000000000000000000008C0A",
+          "radial_output": "DE68C8460071D889",
+          "wave_pointers": [
+            {
+              "actor": "9180",
+              "view": "9894",
+              "state": "00FF405100000000000D00001EC00218",
+              "output": "500AA88C"
+            },
+            {
+              "actor": "91B0",
+              "view": "98A0",
+              "state": "000040C901000000001000001EC0001B",
+              "output": "00660000"
+            },
+            {
+              "actor": "9140",
+              "view": "9884",
+              "state": "000000000200000000090000AAF00114",
+              "output": "0015686C"
+            }
+          ]
+        }
+      ]
+    },
+    "limits": "Observed occupancy is not an exhaustive maximum or a hardware safety test. Optional --stage uses the existing development stage selector; the inventory observer itself never writes game memory.",
+    "raster": {
+      "builds": 27212,
+      "tails": 13,
+      "bounding_box_visible_tails": 13,
+      "decorative_star_tails": 0,
+      "nonstar_visible_tails": 13,
+      "native_death_effect_tails": 13,
+      "gameplay_visible_tails": 0,
+      "native_death_seeds": 7,
+      "expanded_mover_visible_tails": 0,
+      "expanded_bullet_visible_tails": 0,
+      "samples": [
+        [
+          11784,
+          1,
+          24,
+          69,
+          133,
+          216,
+          103,
+          1,
+          0
+        ],
+        [
+          11785,
+          1,
+          24,
+          69,
+          133,
+          215,
+          88,
+          1,
+          11
+        ],
+        [
+          11786,
+          1,
+          24,
+          69,
+          134,
+          214,
+          88,
+          1,
+          12
+        ],
+        [
+          11787,
+          1,
+          24,
+          69,
+          134,
+          213,
+          88,
+          1,
+          12
+        ],
+        [
+          11788,
+          1,
+          24,
+          69,
+          135,
+          212,
+          88,
+          1,
+          12
+        ],
+        [
+          11789,
+          1,
+          24,
+          69,
+          135,
+          211,
+          88,
+          1,
+          12
+        ],
+        [
+          11790,
+          1,
+          24,
+          69,
+          135,
+          210,
+          88,
+          1,
+          13
+        ],
+        [
+          11791,
+          1,
+          24,
+          69,
+          136,
+          210,
+          88,
+          1,
+          13
+        ],
+        [
+          11792,
+          1,
+          24,
+          69,
+          136,
+          209,
+          88,
+          1,
+          13
+        ],
+        [
+          11793,
+          1,
+          24,
+          69,
+          136,
+          208,
+          88,
+          1,
+          13
+        ],
+        [
+          11794,
+          1,
+          24,
+          69,
+          137,
+          207,
+          88,
+          1,
+          14
+        ],
+        [
+          11796,
+          1,
+          24,
+          69,
+          138,
+          205,
+          88,
+          1,
+          14
+        ],
+        [
+          11797,
+          1,
+          24,
+          69,
+          138,
+          204,
+          88,
+          1,
+          14
+        ]
+      ],
+      "nonstar_samples": [
+        [
+          11784,
+          1,
+          24,
+          69,
+          133,
+          216,
+          103,
+          0,
+          7,
+          180,
+          36,
+          0,
+          36
+        ],
+        [
+          11785,
+          1,
+          24,
+          69,
+          133,
+          215,
+          88,
+          11,
+          7,
+          180,
+          36,
+          0,
+          36
+        ],
+        [
+          11786,
+          1,
+          24,
+          69,
+          134,
+          214,
+          88,
+          12,
+          7,
+          180,
+          36,
+          0,
+          36
+        ],
+        [
+          11787,
+          1,
+          24,
+          69,
+          134,
+          213,
+          88,
+          12,
+          7,
+          180,
+          36,
+          0,
+          36
+        ],
+        [
+          11788,
+          1,
+          24,
+          69,
+          135,
+          212,
+          88,
+          12,
+          7,
+          180,
+          36,
+          0,
+          36
+        ],
+        [
+          11789,
+          1,
+          24,
+          69,
+          135,
+          211,
+          88,
+          12,
+          7,
+          180,
+          36,
+          0,
+          36
+        ],
+        [
+          11790,
+          1,
+          24,
+          69,
+          135,
+          210,
+          88,
+          13,
+          7,
+          180,
+          36,
+          0,
+          36
+        ],
+        [
+          11791,
+          1,
+          24,
+          69,
+          136,
+          210,
+          88,
+          13,
+          7,
+          180,
+          36,
+          0,
+          36
+        ],
+        [
+          11792,
+          1,
+          24,
+          69,
+          136,
+          209,
+          88,
+          13,
+          7,
+          180,
+          36,
+          0,
+          36
+        ],
+        [
+          11793,
+          1,
+          24,
+          69,
+          136,
+          208,
+          88,
+          13,
+          7,
+          180,
+          36,
+          0,
+          36
+        ],
+        [
+          11794,
+          1,
+          24,
+          69,
+          137,
+          207,
+          88,
+          14,
+          7,
+          180,
+          36,
+          0,
+          36
+        ],
+        [
+          11796,
+          1,
+          24,
+          69,
+          138,
+          205,
+          88,
+          14,
+          7,
+          180,
+          36,
+          0,
+          36
+        ],
+        [
+          11797,
+          1,
+          24,
+          69,
+          138,
+          204,
+          88,
+          14,
+          7,
+          180,
+          36,
+          0,
+          36
+        ]
+      ]
+    },
+    "raster_script_sha256": "ff97a912880ff20d8495cbf61c9af7ae677ac9deec522596b1617ef4dcf40778"
+  },
+  "capacity": {
+    "source_sha256": "8fad117a8980528eeff85f186af11c2ace833bae907f0809b5f262ebb753588a",
+    "archive_sha256": "541d610354168b71abc5386334bc14cf441ee26443861c5d0d24ae11e1ba7073",
+    "script_sha256": "b7bf5e60838ae53772f1a16b8a8c6b8c85b5ba9b0fb4a9d8be80f4eeeaec549d",
+    "observations": {
+      "passed": true,
+      "phase": "done",
+      "checks": 85835,
+      "renderer_cases": 1586,
+      "frames": 14943,
+      "errors": []
+    },
+    "fixture_sha256": "6e20012facd9ec9340796f423a4f946e148aa20066ff2957a0a1563702da8b46",
+    "runner_sha256": "56bf5e17aca187b4ec13c4357e52b88e9631316beb95957f23fbc61ae6d05112",
+    "limits": "Declared mapped-RAM and CPU-register fixtures execute packaged Z80/Konami code. Does not validate live density or physical hardware timing."
+  },
+  "warning_cleanup": {
+    "passed": true,
+    "source_sha256": "8fad117a8980528eeff85f186af11c2ace833bae907f0809b5f262ebb753588a",
+    "archive_sha256": "541d610354168b71abc5386334bc14cf441ee26443861c5d0d24ae11e1ba7073",
+    "script_sha256": "e7f8e1d8a189fcf454cae801cd747b24d047fa275a112366790f5e44cf4aea00",
+    "fixture_sha256": "bebedd553c4d68587d287f2fbd3a9aacd70bf5e870b641d80281d9ce7b07d3af",
+    "observations": {
+      "passed": true,
+      "cases": 124,
+      "errors": [],
+      "paths": {
+        "live-overwrite": 8,
+        "cold": 4,
+        "gate": 28,
+        "dispatch": 28,
+        "reset": 28,
+        "nmi": 28
+      }
+    },
+    "limits": "Declared RAM fixtures execute shipping reset/NMI code. Native tile-only overwrites release our color on live ticks and cancellation; changed native glyphs and later native colors survive independently. Cold initialization reads no uninitialized ownership. NMI drain exactly once; direct resets do not drain. Separate live death/READY and geometry/gameplay tests required."
+  },
+  "live": {
+    "source_sha256": "8fad117a8980528eeff85f186af11c2ace833bae907f0809b5f262ebb753588a",
+    "archive_sha256": "541d610354168b71abc5386334bc14cf441ee26443861c5d0d24ae11e1ba7073",
+    "current_source_sha256": "8fad117a8980528eeff85f186af11c2ace833bae907f0809b5f262ebb753588a",
+    "current_tools_sha256": "8077cdcce7e16a7c138776043776be24655e905d05f9168eeb91173601b393eb",
+    "recorded_package": false,
+    "entry_config_sha256": "9f01972aa48c695506736f51ecaadbe94ba62fffa79b45e4d0318d1bd08b4a93",
+    "observer_sha256": "95fff1116773acf2a606fe695a27c910fe4dfeee249fb58a2e6c63cb96a70e64",
+    "runner_sha256": "037334d1f0a6a2db21e9b3fff455723ea09043be3a0c53cf84e2a8beee4112b0",
+    "gameplay_sha256": "6e7e6cecc28da1b5349041ac8cf455dda40cbfede44907828575f100eaba025e",
+    "controls_sha256": "434e4bd3b377cecb7fd90df0a04b8539228645ab9c3d34d1cc820d68486c5c79",
+    "scenario": {
+      "passed": false,
+      "difficulty": 8,
+      "frames": 15000,
+      "wave_clears": 4,
+      "stages": [
+        6,
+        7,
+        8,
+        9
+      ],
+      "challenge_seen": true,
+      "round_check_returns": 3,
+      "unexpected_resets": 0,
+      "player_deaths": 9,
+      "shots": 247,
+      "max_active_bullets": 10,
+      "invalid_speeds": 0,
+      "nmi_count": 14843,
+      "max_nmi_us": 18112.63,
+      "nested_nmi_entries": 0,
+      "lives_dip": 255,
+      "aim_lane_counts": [
+        57,
+        140,
+        50
+      ],
+      "invalid_aim_targets": 0,
+      "max_play_nmi_us": 18112.63,
+      "max_dense_nmi_us": 16717.448,
+      "dense_nmi_count": 2247
+    },
+    "pools": {
+      "frames": 15000,
+      "developer_stage": 7,
+      "maxima": {
+        "primary": 10,
+        "enemy_bullets": 10,
+        "parked": 25,
+        "player_volleys": 3,
+        "extra_movers": 1,
+        "player_projectiles": 6
+      },
+      "hazard_frames": {
+        "pickup": 156,
+        "endpoint_wave": 3840,
+        "radial": 4172
+      },
+      "launches": {
+        "radial": 57,
+        "endpoint_wave": 18
+      },
+      "nmi_overruns": 6,
+      "slowest_nmi": {
+        "us": 18112.630208,
+        "ship": 255.0,
+        "pending": 0.0,
+        "endpoint_wave": 0.0,
+        "frame": 10795.0,
+        "board": 9.0,
+        "state": 7.0,
+        "radial": 0.0
+      },
+      "slowest_sections_us": {
+        "enemy_bullets": 375.325521,
+        "misc2": 155.924479,
+        "allocator": 199.544271,
+        "prologue": 2722.981771,
+        "pickup": 27.994792,
+        "epilogue": 9079.427083,
+        "wave": 23.4375,
+        "asteroid": 38.085937,
+        "collision": 1561.848958,
+        "actors": 1716.796875,
+        "stage_work": 814.453125,
+        "misc": 31.901042,
+        "ship": 642.578125,
+        "timers": 83.658854,
+        "player_shots": 638.671875
+      },
+      "minimum_stack_address": 40910,
+      "star_code_writes_after_boot": 0,
+      "death_cleanup_audit": {
+        "seeds": 9,
+        "clears": 9,
+        "stale_bullet_pictures": 0,
+        "stale_ready_pictures": 0,
+        "native_particle_residue": 0,
+        "ready_checks": 9,
+        "examples": [
+          {
+            "frame": 1982,
+            "board": 7,
+            "stale_bullets": 0
+          },
+          {
+            "frame": 4353,
+            "board": 7,
+            "stale_bullets": 0
+          },
+          {
+            "frame": 5019,
+            "board": 7,
+            "stale_bullets": 0
+          },
+          {
+            "frame": 10116,
+            "board": 9,
+            "stale_bullets": 0
+          },
+          {
+            "frame": 11325,
+            "board": 10,
+            "stale_bullets": 0
+          },
+          {
+            "frame": 12011,
+            "board": 10,
+            "stale_bullets": 0
+          },
+          {
+            "frame": 13253,
+            "board": 10,
+            "stale_bullets": 0
+          },
+          {
+            "frame": 14127,
+            "board": 10,
+            "stale_bullets": 0
+          }
+        ]
+      },
+      "entry_cap_audit": {
+        "enabled": true,
+        "releases": 10,
+        "violations": 0,
+        "peak_3_2_1_warps": [
+          0,
+          0,
+          2
+        ],
+        "releases_3_2_1_warps": [
+          0,
+          0,
+          10
+        ]
+      },
+      "progression_preparations": [
+        {
+          "frame": 834,
+          "board": 1,
+          "cache_before": 0,
+          "profile": 64,
+          "us": 148.112
+        },
+        {
+          "frame": 835,
+          "board": 7,
+          "cache_before": 0,
+          "profile": 64,
+          "us": 1311.198
+        },
+        {
+          "frame": 1154,
+          "board": 7,
+          "cache_before": 0,
+          "profile": 64,
+          "us": 148.112
+        },
+        {
+          "frame": 2256,
+          "board": 7,
+          "cache_before": 0,
+          "profile": 64,
+          "us": 148.112
+        },
+        {
+          "frame": 2611,
+          "board": 7,
+          "cache_before": 0,
+          "profile": 64,
+          "us": 148.763
+        },
+        {
+          "frame": 4517,
+          "board": 7,
+          "cache_before": 0,
+          "profile": 64,
+          "us": 148.763
+        },
+        {
+          "frame": 5183,
+          "board": 7,
+          "cache_before": 0,
+          "profile": 64,
+          "us": 148.763
+        },
+        {
+          "frame": 7535,
+          "board": 9,
+          "cache_before": 0,
+          "profile": 64,
+          "us": 1311.198
+        },
+        {
+          "frame": 7854,
+          "board": 9,
+          "cache_before": 0,
+          "profile": 64,
+          "us": 148.112
+        },
+        {
+          "frame": 8884,
+          "board": 9,
+          "cache_before": 0,
+          "profile": 64,
+          "us": 148.763
+        },
+        {
+          "frame": 10280,
+          "board": 9,
+          "cache_before": 0,
+          "profile": 64,
+          "us": 148.763
+        },
+        {
+          "frame": 10795,
+          "board": 10,
+          "cache_before": 0,
+          "profile": 64,
+          "us": 1311.198
+        },
+        {
+          "frame": 11115,
+          "board": 10,
+          "cache_before": 0,
+          "profile": 64,
+          "us": 148.112
+        },
+        {
+          "frame": 11583,
+          "board": 10,
+          "cache_before": 0,
+          "profile": 64,
+          "us": 148.112
+        },
+        {
+          "frame": 12255,
+          "board": 10,
+          "cache_before": 0,
+          "profile": 64,
+          "us": 148.112
+        },
+        {
+          "frame": 12511,
+          "board": 10,
+          "cache_before": 0,
+          "profile": 64,
+          "us": 148.763
+        },
+        {
+          "frame": 13423,
+          "board": 10,
+          "cache_before": 0,
+          "profile": 64,
+          "us": 148.763
+        },
+        {
+          "frame": 14291,
+          "board": 10,
+          "cache_before": 0,
+          "profile": 64,
+          "us": 148.763
+        },
+        {
+          "frame": 14765,
+          "board": 10,
+          "cache_before": 0,
+          "profile": 64,
+          "us": 148.763
+        }
+      ],
+      "star_quota_frames_0_through_4": [
+        3581,
+        756,
+        2778,
+        1699,
+        796
+      ],
+      "captures": [
+        {
+          "kind": "radial",
+          "frame": 1215,
+          "board": 7,
+          "snapshot": 0,
+          "radial_state": "FF000000000000000000000000008C0A",
+          "radial_output": "4E6ED8EB006FD889",
+          "wave_pointers": [
+            {
+              "actor": "0000",
+              "view": "0000",
+              "state": "C3EA04FFFFFF044B856F3001247EC94F",
+              "output": "C3EA04FF"
+            },
+            {
+              "actor": "0000",
+              "view": "0000",
+              "state": "C3EA04FFFFFF044B856F3001247EC94F",
+              "output": "C3EA04FF"
+            },
+            {
+              "actor": "0000",
+              "view": "0000",
+              "state": "C3EA04FFFFFF044B856F3001247EC94F",
+              "output": "C3EA04FF"
+            }
+          ]
+        },
+        {
+          "kind": "endpoint_wave",
+          "frame": 4227,
+          "board": 7,
+          "snapshot": 1,
+          "radial_state": "FF000000000000000000000000008C0A",
+          "radial_output": "DE68C8460071D889",
+          "wave_pointers": [
+            {
+              "actor": "9180",
+              "view": "9894",
+              "state": "00FF405100000000000D00001EC00218",
+              "output": "500AA88C"
+            },
+            {
+              "actor": "91B0",
+              "view": "98A0",
+              "state": "000040C901000000001000001EC0001B",
+              "output": "00660000"
+            },
+            {
+              "actor": "9140",
+              "view": "9884",
+              "state": "000000000200000000090000AAF00114",
+              "output": "0015686C"
+            }
+          ]
+        },
+        {
+          "kind": "pickup",
+          "frame": 9274,
+          "board": 9,
+          "snapshot": 2,
+          "radial_state": "0063915C0003010700270100B447910A",
+          "radial_output": "0070D81A0071D889",
+          "wave_pointers": [
+            {
+              "actor": "90E0",
+              "view": "986C",
+              "state": "0000B0E800000000000300001EC0800E",
+              "output": "00670500"
+            },
+            {
+              "actor": "90F0",
+              "view": "9870",
+              "state": "00FF20A701000000000400001EC0000F",
+              "output": "A604A820"
+            },
+            {
+              "actor": "9100",
+              "view": "9874",
+              "state": "0000000002000000000500002AF00010",
+              "output": "0011A834"
+            }
+          ]
+        }
+      ]
+    },
+    "limits": "Observed occupancy is not an exhaustive maximum or a hardware safety test. Optional --stage uses the existing development stage selector; the inventory observer itself never writes game memory.",
+    "raster": {
+      "builds": 27018,
+      "tails": 9,
+      "bounding_box_visible_tails": 2,
+      "decorative_star_tails": 2,
+      "nonstar_visible_tails": 0,
+      "native_death_effect_tails": 0,
+      "gameplay_visible_tails": 0,
+      "native_death_seeds": 9,
+      "expanded_mover_visible_tails": 0,
+      "expanded_bullet_visible_tails": 0,
+      "samples": [
+        [
+          5887,
+          1,
+          24,
+          39,
+          114,
+          231,
+          38,
+          1,
+          7
+        ],
+        [
+          5887,
+          1,
+          24,
+          39,
+          114,
+          231,
+          38,
+          1,
+          7
+        ],
+        [
+          12012,
+          1,
+          24,
+          69,
+          0,
+          241,
+          0,
+          0,
+          0
+        ],
+        [
+          12013,
+          1,
+          24,
+          69,
+          0,
+          241,
+          0,
+          0,
+          0
+        ],
+        [
+          12014,
+          1,
+          24,
+          69,
+          0,
+          241,
+          0,
+          0,
+          0
+        ],
+        [
+          12015,
+          1,
+          24,
+          69,
+          0,
+          241,
+          0,
+          0,
+          0
+        ],
+        [
+          12016,
+          1,
+          24,
+          69,
+          0,
+          241,
+          0,
+          0,
+          0
+        ],
+        [
+          12017,
+          1,
+          24,
+          69,
+          0,
+          241,
+          0,
+          0,
+          0
+        ],
+        [
+          12018,
+          1,
+          24,
+          69,
+          0,
+          241,
+          0,
+          0,
+          0
+        ]
+      ],
+      "nonstar_samples": []
+    },
+    "raster_script_sha256": "ff97a912880ff20d8495cbf61c9af7ae677ac9deec522596b1617ef4dcf40778"
+  },
+  "unit_tests": {
+    "passed": true,
+    "count": 33,
+    "patterns": [
+      "test_build.py",
+      "test_capacity.py",
+      "test_progression_config.py"
+    ]
+  },
+  "limits": "Narrow death cleanup fix. Live15k-frame original-clock test verifies9 death/READY cycles, not all hardware conditions. Timing still fails18.112630ms vs16.5000165ms;6 overruns. No installed archive replacement. Existing percentage/density settings preserved."
+}

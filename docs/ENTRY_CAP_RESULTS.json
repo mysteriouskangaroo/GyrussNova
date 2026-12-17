@@ -1,0 +1,1599 @@
+{
+  "created_utc": "2026-12-17T05:29:56.511107+00:00",
+  "source_sha256": "4509b81c61a6a939fb009d4dace10bfcfbb10a98a263adb5303c17ccf1437025",
+  "archive_sha256": "30956f0284b65c1df7511de2a52e5c7921d1e2a60df057cb837fcfc82f75cbdc",
+  "configuration": {
+    "format": 3,
+    "boards_per_loop": 24,
+    "stage_counter_bits": 8,
+    "loops": [
+      {
+        "loop": 1,
+        "formation_speed_percent": 100,
+        "enemy_speed_percent": 100,
+        "enemy_fire_percent": 100,
+        "bonus_speed_percent": 125,
+        "bonus_launch_spacing_percent": 100,
+        "center_attack_max": 13,
+        "enemy_bullet_max": 10,
+        "center_attack_entry_max": {
+          "3_warps": 0,
+          "2_warps": 0,
+          "1_warp": 2
+        }
+      },
+      {
+        "loop": 2,
+        "formation_speed_percent": 125,
+        "enemy_speed_percent": 125,
+        "enemy_fire_percent": 110,
+        "bonus_speed_percent": 150,
+        "bonus_launch_spacing_percent": 125,
+        "center_attack_max": 13,
+        "enemy_bullet_max": 10,
+        "center_attack_entry_max": {
+          "3_warps": 0,
+          "2_warps": 0,
+          "1_warp": 2
+        }
+      },
+      {
+        "loop": 3,
+        "formation_speed_percent": 150,
+        "enemy_speed_percent": 125,
+        "enemy_fire_percent": 120,
+        "bonus_speed_percent": 175,
+        "bonus_launch_spacing_percent": 125,
+        "center_attack_max": 13,
+        "enemy_bullet_max": 10,
+        "center_attack_entry_max": {
+          "3_warps": 0,
+          "2_warps": 0,
+          "1_warp": 2
+        }
+      },
+      {
+        "loop": 4,
+        "formation_speed_percent": 150,
+        "enemy_speed_percent": 150,
+        "enemy_fire_percent": 130,
+        "bonus_speed_percent": 175,
+        "bonus_launch_spacing_percent": 125,
+        "center_attack_max": 13,
+        "enemy_bullet_max": 10,
+        "center_attack_entry_max": {
+          "3_warps": 0,
+          "2_warps": 0,
+          "1_warp": 2
+        }
+      },
+      {
+        "loop": 5,
+        "formation_speed_percent": 100,
+        "enemy_speed_percent": 100,
+        "enemy_fire_percent": 100,
+        "bonus_speed_percent": 150,
+        "bonus_launch_spacing_percent": 125,
+        "center_attack_max": 13,
+        "enemy_bullet_max": 10,
+        "center_attack_entry_max": {
+          "3_warps": 0,
+          "2_warps": 0,
+          "1_warp": 2
+        }
+      },
+      {
+        "loop": 6,
+        "formation_speed_percent": 100,
+        "enemy_speed_percent": 100,
+        "enemy_fire_percent": 100,
+        "bonus_speed_percent": 150,
+        "bonus_launch_spacing_percent": 125,
+        "center_attack_max": 13,
+        "enemy_bullet_max": 10,
+        "center_attack_entry_max": {
+          "3_warps": 0,
+          "2_warps": 0,
+          "1_warp": 2
+        }
+      },
+      {
+        "loop": 7,
+        "formation_speed_percent": 100,
+        "enemy_speed_percent": 100,
+        "enemy_fire_percent": 100,
+        "bonus_speed_percent": 150,
+        "bonus_launch_spacing_percent": 125,
+        "center_attack_max": 13,
+        "enemy_bullet_max": 10,
+        "center_attack_entry_max": {
+          "3_warps": 0,
+          "2_warps": 0,
+          "1_warp": 2
+        }
+      },
+      {
+        "loop": 8,
+        "formation_speed_percent": 100,
+        "enemy_speed_percent": 100,
+        "enemy_fire_percent": 100,
+        "bonus_speed_percent": 150,
+        "bonus_launch_spacing_percent": 125,
+        "center_attack_max": 13,
+        "enemy_bullet_max": 10,
+        "center_attack_entry_max": {
+          "3_warps": 0,
+          "2_warps": 0,
+          "1_warp": 2
+        }
+      },
+      {
+        "loop": 9,
+        "formation_speed_percent": 100,
+        "enemy_speed_percent": 100,
+        "enemy_fire_percent": 100,
+        "bonus_speed_percent": 150,
+        "bonus_launch_spacing_percent": 125,
+        "center_attack_max": 13,
+        "enemy_bullet_max": 10,
+        "center_attack_entry_max": {
+          "3_warps": 0,
+          "2_warps": 0,
+          "1_warp": 2
+        }
+      },
+      {
+        "loop": 10,
+        "formation_speed_percent": 100,
+        "enemy_speed_percent": 100,
+        "enemy_fire_percent": 100,
+        "bonus_speed_percent": 150,
+        "bonus_launch_spacing_percent": 125,
+        "center_attack_max": 13,
+        "enemy_bullet_max": 10,
+        "center_attack_entry_max": {
+          "3_warps": 0,
+          "2_warps": 0,
+          "1_warp": 2
+        }
+      },
+      {
+        "loop": 11,
+        "formation_speed_percent": 100,
+        "enemy_speed_percent": 100,
+        "enemy_fire_percent": 100,
+        "bonus_speed_percent": 150,
+        "bonus_launch_spacing_percent": 125,
+        "center_attack_max": 13,
+        "enemy_bullet_max": 10,
+        "center_attack_entry_max": {
+          "3_warps": 0,
+          "2_warps": 0,
+          "1_warp": 2
+        }
+      }
+    ]
+  },
+  "semantics": "Concurrent center attackers admitted during entry; replacements allowed after retirement. Phase caps0/0/2, bounded by overall center cap. Overall policy resumes when9601=0. Chance stages have no center releases.",
+  "build": "Source-assembled 8KiB CPU chips; native integrity checks, FEE8 physical sum and vectors retained; exact packaged MAME smoke passed.",
+  "fixtures": {
+    "capacity-fixtures.json": {
+      "source_sha256": "4509b81c61a6a939fb009d4dace10bfcfbb10a98a263adb5303c17ccf1437025",
+      "archive_sha256": "30956f0284b65c1df7511de2a52e5c7921d1e2a60df057cb837fcfc82f75cbdc",
+      "script_sha256": "c58e01958b525f16c1b7c01c65f8e09a4c44b6d0df4221a513747885fe538b16",
+      "observations": {
+        "passed": true,
+        "phase": "done",
+        "checks": 85712,
+        "renderer_cases": 1584,
+        "frames": 14936,
+        "errors": []
+      },
+      "fixture_sha256": "421cd8fb02b31b3c48d1aa7bfd6240c0ccc4b21873eb2b247d431f071544927a",
+      "runner_sha256": "56bf5e17aca187b4ec13c4357e52b88e9631316beb95957f23fbc61ae6d05112",
+      "limits": "Declared mapped-RAM and CPU-register fixtures execute packaged Z80/Konami code. Does not validate live density or physical hardware timing."
+    },
+    "progression-test.json": {
+      "source_sha256": "4509b81c61a6a939fb009d4dace10bfcfbb10a98a263adb5303c17ccf1437025",
+      "archive_sha256": "30956f0284b65c1df7511de2a52e5c7921d1e2a60df057cb837fcfc82f75cbdc",
+      "script_sha256": "05aeaccf1e78fcdefafbce829640df1a1f51f968aea8e4d59b47bbab0723304a",
+      "observations": {
+        "passed": true,
+        "cases": 6238,
+        "checks": 138142,
+        "frames": 10364,
+        "errors": [],
+        "counts": {
+          "spacing": 1020,
+          "chance": 1536,
+          "fire": 512,
+          "formation": 864,
+          "early": 256,
+          "enemy": 864,
+          "vectors": 162,
+          "parameters": 1024
+        }
+      },
+      "fixture_sha256": "6f61fbe808374d4e6d7f2e706cd1d00eb347ad45b50632903d145688bc89dd03",
+      "limits": "Declared CPU/register/RAM fixtures, canonical full-vector source reference, test-only distinct profile data. All256 stage selections, native parameter writes, vector preparation/cache, motion and chance clock phases, opportunity masks and spacing. Separate live runs measure timing."
+    },
+    "entry-warning-origins.json": {
+      "passed": true,
+      "source_sha256": "4509b81c61a6a939fb009d4dace10bfcfbb10a98a263adb5303c17ccf1437025",
+      "archive_sha256": "30956f0284b65c1df7511de2a52e5c7921d1e2a60df057cb837fcfc82f75cbdc",
+      "script_sha256": "b442f8ae9e8e07afdf332559043ed1945b0ebe2638f9638cb92ba95ab43ef6ca",
+      "fixture_sha256": "8b9437ab8c947257eb256f8715b8d091229fef36caa852df342c748e88f258dd",
+      "cases": 11008,
+      "max_outer_radius_index": 43,
+      "max_approach_frames": 32,
+      "max_outgoing_arrow_error_degrees": 25.201123645475086,
+      "arrow_styles": [
+        0,
+        1
+      ],
+      "bearings": 16,
+      "limits": "Independent native fixed-point/renderer replay vs physical Z80 origin and per-formation arrow for all streams, selected discrete bins, both route signs and all four bonus phases for the four active Entry/Bonus pairs. Head compared to actual16-frame Cartesian displacement (30 degree bound); exhaustive bin proof separately covers every retained fractional start. Complete native path replay and live rendered arrivals/NMI checks remain separate."
+    },
+    "warning-cleanup.json": {
+      "passed": true,
+      "source_sha256": "4509b81c61a6a939fb009d4dace10bfcfbb10a98a263adb5303c17ccf1437025",
+      "archive_sha256": "30956f0284b65c1df7511de2a52e5c7921d1e2a60df057cb837fcfc82f75cbdc",
+      "script_sha256": "e7f8e1d8a189fcf454cae801cd747b24d047fa275a112366790f5e44cf4aea00",
+      "fixture_sha256": "bebedd553c4d68587d287f2fbd3a9aacd70bf5e870b641d80281d9ce7b07d3af",
+      "observations": {
+        "passed": true,
+        "cases": 124,
+        "errors": [],
+        "paths": {
+          "reset": 28,
+          "live-overwrite": 8,
+          "gate": 28,
+          "cold": 4,
+          "nmi": 28,
+          "dispatch": 28
+        }
+      },
+      "limits": "Declared RAM fixtures execute shipping reset/NMI code. Native tile-only overwrites release our color on live ticks and cancellation; changed native glyphs and later native colors survive independently. Cold initialization reads no uninitialized ownership. NMI drain exactly once; direct resets do not drain. Separate live death/READY and geometry/gameplay tests required."
+    }
+  },
+  "live": {
+    "object-pools-natural": {
+      "source_sha256": "4509b81c61a6a939fb009d4dace10bfcfbb10a98a263adb5303c17ccf1437025",
+      "archive_sha256": "30956f0284b65c1df7511de2a52e5c7921d1e2a60df057cb837fcfc82f75cbdc",
+      "current_source_sha256": "4509b81c61a6a939fb009d4dace10bfcfbb10a98a263adb5303c17ccf1437025",
+      "current_tools_sha256": "6222fac7a8967a0bac87fa00ce7009c4a1c6534d556033db103dd222773e67a6",
+      "recorded_package": false,
+      "entry_config_sha256": "9f01972aa48c695506736f51ecaadbe94ba62fffa79b45e4d0318d1bd08b4a93",
+      "observer_sha256": "0321823ab95a402fb26279e9b5d17060530654945972db37a0be819ddb9fd85d",
+      "runner_sha256": "037334d1f0a6a2db21e9b3fff455723ea09043be3a0c53cf84e2a8beee4112b0",
+      "gameplay_sha256": "6e7e6cecc28da1b5349041ac8cf455dda40cbfede44907828575f100eaba025e",
+      "controls_sha256": "434e4bd3b377cecb7fd90df0a04b8539228645ab9c3d34d1cc820d68486c5c79",
+      "scenario": {
+        "passed": false,
+        "difficulty": 8,
+        "frames": 15000,
+        "wave_clears": 4,
+        "stages": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "challenge_seen": true,
+        "round_check_returns": 3,
+        "unexpected_resets": 0,
+        "player_deaths": 4,
+        "shots": 266,
+        "max_active_bullets": 10,
+        "invalid_speeds": 0,
+        "nmi_count": 14829,
+        "max_nmi_us": 17588.216,
+        "nested_nmi_entries": 0,
+        "lives_dip": 255,
+        "aim_lane_counts": [
+          45,
+          150,
+          71
+        ],
+        "invalid_aim_targets": 0,
+        "max_play_nmi_us": 17588.216,
+        "max_dense_nmi_us": 17456.055,
+        "dense_nmi_count": 1208
+      },
+      "pools": {
+        "frames": 15000,
+        "developer_stage": null,
+        "maxima": {
+          "parked": 21,
+          "enemy_bullets": 10,
+          "player_volleys": 3,
+          "primary": 11,
+          "extra_movers": 1,
+          "player_projectiles": 6
+        },
+        "hazard_frames": {
+          "radial": 2539,
+          "endpoint_wave": 965,
+          "pickup": 311
+        },
+        "launches": {
+          "radial": 31,
+          "endpoint_wave": 5
+        },
+        "nmi_overruns": 20,
+        "slowest_nmi": {
+          "frame": 7425.0,
+          "ship": 255.0,
+          "pending": 0.0,
+          "state": 7.0,
+          "radial": 0.0,
+          "board": 2.0,
+          "endpoint_wave": 0.0,
+          "us": 17588.216146
+        },
+        "slowest_sections_us": {
+          "epilogue": 9074.869792,
+          "prologue": 2724.609375,
+          "pickup": 27.994792,
+          "actors": 1716.796875,
+          "misc2": 155.924479,
+          "timers": 99.934896,
+          "allocator": 199.544271,
+          "wave": 23.4375,
+          "ship": 638.671875,
+          "asteroid": 38.085938,
+          "enemy_bullets": 375.325521,
+          "misc": 31.901042,
+          "collision": 1029.622396,
+          "stage_work": 812.825521,
+          "player_shots": 638.671875
+        },
+        "minimum_stack_address": 40908,
+        "star_code_writes_after_boot": 0,
+        "entry_cap_audit": {
+          "enabled": true,
+          "releases": 4,
+          "violations": 0,
+          "peak_3_2_1_warps": [
+            0,
+            0,
+            1
+          ],
+          "releases_3_2_1_warps": [
+            0,
+            0,
+            4
+          ]
+        },
+        "progression_preparations": [
+          {
+            "frame": 834,
+            "board": 1,
+            "cache_before": 0,
+            "profile": 64,
+            "us": 148.112
+          },
+          {
+            "frame": 1895,
+            "board": 1,
+            "cache_before": 0,
+            "profile": 64,
+            "us": 148.763
+          },
+          {
+            "frame": 2384,
+            "board": 1,
+            "cache_before": 0,
+            "profile": 64,
+            "us": 148.763
+          },
+          {
+            "frame": 3214,
+            "board": 1,
+            "cache_before": 0,
+            "profile": 64,
+            "us": 148.763
+          },
+          {
+            "frame": 4416,
+            "board": 1,
+            "cache_before": 0,
+            "profile": 64,
+            "us": 148.763
+          },
+          {
+            "frame": 4418,
+            "board": 2,
+            "cache_before": 0,
+            "profile": 64,
+            "us": 1311.198
+          },
+          {
+            "frame": 4737,
+            "board": 2,
+            "cache_before": 0,
+            "profile": 64,
+            "us": 148.112
+          },
+          {
+            "frame": 5842,
+            "board": 2,
+            "cache_before": 0,
+            "profile": 64,
+            "us": 148.763
+          },
+          {
+            "frame": 6825,
+            "board": 2,
+            "cache_before": 0,
+            "profile": 64,
+            "us": 148.763
+          },
+          {
+            "frame": 7425,
+            "board": 3,
+            "cache_before": 0,
+            "profile": 64,
+            "us": 1311.198
+          },
+          {
+            "frame": 7745,
+            "board": 3,
+            "cache_before": 0,
+            "profile": 64,
+            "us": 148.112
+          },
+          {
+            "frame": 9098,
+            "board": 3,
+            "cache_before": 0,
+            "profile": 64,
+            "us": 148.763
+          },
+          {
+            "frame": 12818,
+            "board": 5,
+            "cache_before": 0,
+            "profile": 64,
+            "us": 1311.198
+          },
+          {
+            "frame": 13137,
+            "board": 5,
+            "cache_before": 0,
+            "profile": 64,
+            "us": 148.112
+          },
+          {
+            "frame": 14295,
+            "board": 5,
+            "cache_before": 0,
+            "profile": 64,
+            "us": 148.763
+          }
+        ],
+        "star_quota_frames_0_through_4": [
+          4547,
+          1622,
+          1960,
+          1447,
+          1561
+        ],
+        "captures": [
+          {
+            "kind": "radial",
+            "frame": 5907,
+            "board": 2,
+            "snapshot": 0,
+            "radial_state": "FF603BC6E6000E010013010095D86E0A",
+            "radial_output": "4F6ED890006FD889",
+            "wave_pointers": [
+              {
+                "actor": "9110",
+                "view": "9878",
+                "state": "00000000000000000000000000006A11",
+                "output": "00260764"
+              },
+              {
+                "actor": "90E0",
+                "view": "986C",
+                "state": "004000000000000000030000C0F0000E",
+                "output": "002606CA"
+              },
+              {
+                "actor": "90B0",
+                "view": "9860",
+                "state": "00400000000000000000000000F0000B",
+                "output": "00260564"
+              }
+            ]
+          },
+          {
+            "kind": "pickup",
+            "frame": 6023,
+            "board": 2,
+            "snapshot": 1,
+            "radial_state": "00603B46E6000E010013010095D86E0A",
+            "radial_output": "0070D8900071D889",
+            "wave_pointers": [
+              {
+                "actor": "9110",
+                "view": "9878",
+                "state": "00000000000000000000000000006A11",
+                "output": "00260764"
+              },
+              {
+                "actor": "90E0",
+                "view": "986C",
+                "state": "004000000000000000030000C0F0150E",
+                "output": "002606CA"
+              },
+              {
+                "actor": "90B0",
+                "view": "9860",
+                "state": "00400000000000000000000000F0000B",
+                "output": "00260564"
+              }
+            ]
+          },
+          {
+            "kind": "endpoint_wave",
+            "frame": 14015,
+            "board": 5,
+            "snapshot": 2,
+            "radial_state": "00A612E65E8909FF00270400B447820A",
+            "radial_output": "0070D8700071D882",
+            "wave_pointers": [
+              {
+                "actor": "9180",
+                "view": "9894",
+                "state": "00FF005100000000000D00001EC00218",
+                "output": "50062848"
+              },
+              {
+                "actor": "91B0",
+                "view": "98A0",
+                "state": "00FF005101000000001000001EC0001B",
+                "output": "5008A828"
+              },
+              {
+                "actor": "9170",
+                "view": "9890",
+                "state": "00FF000002000000000C000000D80017",
+                "output": "5017A838"
+              }
+            ]
+          }
+        ]
+      },
+      "limits": "Observed occupancy is not an exhaustive maximum or a hardware safety test. Optional --stage uses the existing development stage selector; the inventory observer itself never writes game memory.",
+      "raster": {
+        "builds": 27853,
+        "tails": 0,
+        "bounding_box_visible_tails": 0,
+        "decorative_star_tails": 0,
+        "nonstar_visible_tails": 0,
+        "native_death_effect_tails": 0,
+        "gameplay_visible_tails": 0,
+        "native_death_seeds": 4,
+        "expanded_mover_visible_tails": 0,
+        "expanded_bullet_visible_tails": 0,
+        "samples": [],
+        "nonstar_samples": []
+      },
+      "raster_script_sha256": "ff97a912880ff20d8495cbf61c9af7ae677ac9deec522596b1617ef4dcf40778"
+    },
+    "object-pools-stage-7": {
+      "source_sha256": "4509b81c61a6a939fb009d4dace10bfcfbb10a98a263adb5303c17ccf1437025",
+      "archive_sha256": "30956f0284b65c1df7511de2a52e5c7921d1e2a60df057cb837fcfc82f75cbdc",
+      "current_source_sha256": "4509b81c61a6a939fb009d4dace10bfcfbb10a98a263adb5303c17ccf1437025",
+      "current_tools_sha256": "6222fac7a8967a0bac87fa00ce7009c4a1c6534d556033db103dd222773e67a6",
+      "recorded_package": false,
+      "entry_config_sha256": "9f01972aa48c695506736f51ecaadbe94ba62fffa79b45e4d0318d1bd08b4a93",
+      "observer_sha256": "0321823ab95a402fb26279e9b5d17060530654945972db37a0be819ddb9fd85d",
+      "runner_sha256": "037334d1f0a6a2db21e9b3fff455723ea09043be3a0c53cf84e2a8beee4112b0",
+      "gameplay_sha256": "6e7e6cecc28da1b5349041ac8cf455dda40cbfede44907828575f100eaba025e",
+      "controls_sha256": "434e4bd3b377cecb7fd90df0a04b8539228645ab9c3d34d1cc820d68486c5c79",
+      "scenario": {
+        "passed": false,
+        "difficulty": 8,
+        "frames": 15000,
+        "wave_clears": 5,
+        "stages": [
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "challenge_seen": true,
+        "round_check_returns": 4,
+        "unexpected_resets": 0,
+        "player_deaths": 7,
+        "shots": 282,
+        "max_active_bullets": 10,
+        "invalid_speeds": 0,
+        "nmi_count": 14844,
+        "max_nmi_us": 18575.521,
+        "nested_nmi_entries": 1,
+        "lives_dip": 255,
+        "aim_lane_counts": [
+          66,
+          169,
+          47
+        ],
+        "invalid_aim_targets": 0,
+        "max_play_nmi_us": 18575.521,
+        "max_dense_nmi_us": 16275.391,
+        "dense_nmi_count": 2305
+      },
+      "pools": {
+        "frames": 15000,
+        "developer_stage": 7,
+        "maxima": {
+          "primary": 10,
+          "enemy_bullets": 10,
+          "parked": 25,
+          "extra_movers": 1,
+          "player_projectiles": 3,
+          "player_volleys": 3
+        },
+        "hazard_frames": {
+          "endpoint_wave": 3629,
+          "pickup": 0,
+          "radial": 4159
+        },
+        "launches": {
+          "radial": 57,
+          "endpoint_wave": 17
+        },
+        "nmi_overruns": 4,
+        "slowest_nmi": {
+          "us": 18575.520833,
+          "ship": 255.0,
+          "board": 10.0,
+          "radial": 0.0,
+          "endpoint_wave": 0.0,
+          "frame": 13863.0,
+          "state": 7.0,
+          "pending": 0.0
+        },
+        "slowest_sections_us": {
+          "asteroid": 38.085937,
+          "prologue": 2722.981771,
+          "epilogue": 9944.661458,
+          "allocator": 199.544271,
+          "collision": 1275.390625,
+          "player_shots": 526.367187,
+          "pickup": 27.994792,
+          "stage_work": 814.453125,
+          "enemy_bullets": 375.325521,
+          "actors": 1716.796875,
+          "timers": 75.195313,
+          "wave": 23.4375,
+          "misc": 31.901042,
+          "misc2": 155.924479,
+          "ship": 647.460938
+        },
+        "minimum_stack_address": 40908,
+        "star_code_writes_after_boot": 0,
+        "entry_cap_audit": {
+          "enabled": true,
+          "releases": 17,
+          "violations": 0,
+          "peak_3_2_1_warps": [
+            0,
+            0,
+            2
+          ],
+          "releases_3_2_1_warps": [
+            0,
+            0,
+            17
+          ]
+        },
+        "progression_preparations": [
+          {
+            "frame": 834,
+            "board": 1,
+            "cache_before": 0,
+            "profile": 64,
+            "us": 148.112
+          },
+          {
+            "frame": 835,
+            "board": 7,
+            "cache_before": 0,
+            "profile": 64,
+            "us": 1311.198
+          },
+          {
+            "frame": 1154,
+            "board": 7,
+            "cache_before": 0,
+            "profile": 64,
+            "us": 148.112
+          },
+          {
+            "frame": 2256,
+            "board": 7,
+            "cache_before": 0,
+            "profile": 64,
+            "us": 148.112
+          },
+          {
+            "frame": 2611,
+            "board": 7,
+            "cache_before": 0,
+            "profile": 64,
+            "us": 148.763
+          },
+          {
+            "frame": 4517,
+            "board": 7,
+            "cache_before": 0,
+            "profile": 64,
+            "us": 148.763
+          },
+          {
+            "frame": 5183,
+            "board": 7,
+            "cache_before": 0,
+            "profile": 64,
+            "us": 148.763
+          },
+          {
+            "frame": 7517,
+            "board": 9,
+            "cache_before": 0,
+            "profile": 64,
+            "us": 1311.198
+          },
+          {
+            "frame": 7836,
+            "board": 9,
+            "cache_before": 0,
+            "profile": 64,
+            "us": 148.112
+          },
+          {
+            "frame": 8532,
+            "board": 9,
+            "cache_before": 0,
+            "profile": 64,
+            "us": 148.112
+          },
+          {
+            "frame": 8998,
+            "board": 9,
+            "cache_before": 0,
+            "profile": 64,
+            "us": 148.763
+          },
+          {
+            "frame": 10543,
+            "board": 10,
+            "cache_before": 0,
+            "profile": 64,
+            "us": 1311.198
+          },
+          {
+            "frame": 10862,
+            "board": 10,
+            "cache_before": 0,
+            "profile": 64,
+            "us": 148.112
+          },
+          {
+            "frame": 12105,
+            "board": 10,
+            "cache_before": 0,
+            "profile": 64,
+            "us": 148.112
+          },
+          {
+            "frame": 12107,
+            "board": 10,
+            "cache_before": 0,
+            "profile": 64,
+            "us": 148.763
+          },
+          {
+            "frame": 13861,
+            "board": 10,
+            "cache_before": 0,
+            "profile": 64,
+            "us": 148.763
+          },
+          {
+            "frame": 13863,
+            "board": 11,
+            "cache_before": 0,
+            "profile": 64,
+            "us": 1311.198
+          },
+          {
+            "frame": 14183,
+            "board": 11,
+            "cache_before": 0,
+            "profile": 64,
+            "us": 148.112
+          }
+        ],
+        "star_quota_frames_0_through_4": [
+          3746,
+          817,
+          2572,
+          1476,
+          1262
+        ],
+        "captures": [
+          {
+            "kind": "radial",
+            "frame": 1215,
+            "board": 7,
+            "snapshot": 0,
+            "radial_state": "FF000000000000000000000000008C0A",
+            "radial_output": "4E6ED8EB006FD889",
+            "wave_pointers": [
+              {
+                "actor": "0000",
+                "view": "0000",
+                "state": "C3EA04FFFFFF044B856F3001247EC94F",
+                "output": "C3EA04FF"
+              },
+              {
+                "actor": "0000",
+                "view": "0000",
+                "state": "C3EA04FFFFFF044B856F3001247EC94F",
+                "output": "C3EA04FF"
+              },
+              {
+                "actor": "0000",
+                "view": "0000",
+                "state": "C3EA04FFFFFF044B856F3001247EC94F",
+                "output": "C3EA04FF"
+              }
+            ]
+          },
+          {
+            "kind": "endpoint_wave",
+            "frame": 4227,
+            "board": 7,
+            "snapshot": 1,
+            "radial_state": "FF000000000000000000000000008C0A",
+            "radial_output": "DE68C8460071D889",
+            "wave_pointers": [
+              {
+                "actor": "9180",
+                "view": "9894",
+                "state": "00FF405100000000000D00001EC00218",
+                "output": "500AA88C"
+              },
+              {
+                "actor": "91B0",
+                "view": "98A0",
+                "state": "000040C901000000001000001EC0001B",
+                "output": "00660000"
+              },
+              {
+                "actor": "9140",
+                "view": "9884",
+                "state": "000000000200000000090000AAF00114",
+                "output": "0015686C"
+              }
+            ]
+          }
+        ]
+      },
+      "limits": "Observed occupancy is not an exhaustive maximum or a hardware safety test. Optional --stage uses the existing development stage selector; the inventory observer itself never writes game memory.",
+      "raster": {
+        "builds": 27212,
+        "tails": 13,
+        "bounding_box_visible_tails": 13,
+        "decorative_star_tails": 0,
+        "nonstar_visible_tails": 13,
+        "native_death_effect_tails": 13,
+        "gameplay_visible_tails": 0,
+        "native_death_seeds": 7,
+        "expanded_mover_visible_tails": 0,
+        "expanded_bullet_visible_tails": 0,
+        "samples": [
+          [
+            11784,
+            1,
+            24,
+            69,
+            133,
+            216,
+            103,
+            1,
+            0
+          ],
+          [
+            11785,
+            1,
+            24,
+            69,
+            133,
+            215,
+            88,
+            1,
+            11
+          ],
+          [
+            11786,
+            1,
+            24,
+            69,
+            134,
+            214,
+            88,
+            1,
+            12
+          ],
+          [
+            11787,
+            1,
+            24,
+            69,
+            134,
+            213,
+            88,
+            1,
+            12
+          ],
+          [
+            11788,
+            1,
+            24,
+            69,
+            135,
+            212,
+            88,
+            1,
+            12
+          ],
+          [
+            11789,
+            1,
+            24,
+            69,
+            135,
+            211,
+            88,
+            1,
+            12
+          ],
+          [
+            11790,
+            1,
+            24,
+            69,
+            135,
+            210,
+            88,
+            1,
+            13
+          ],
+          [
+            11791,
+            1,
+            24,
+            69,
+            136,
+            210,
+            88,
+            1,
+            13
+          ],
+          [
+            11792,
+            1,
+            24,
+            69,
+            136,
+            209,
+            88,
+            1,
+            13
+          ],
+          [
+            11793,
+            1,
+            24,
+            69,
+            136,
+            208,
+            88,
+            1,
+            13
+          ],
+          [
+            11794,
+            1,
+            24,
+            69,
+            137,
+            207,
+            88,
+            1,
+            14
+          ],
+          [
+            11796,
+            1,
+            24,
+            69,
+            138,
+            205,
+            88,
+            1,
+            14
+          ],
+          [
+            11797,
+            1,
+            24,
+            69,
+            138,
+            204,
+            88,
+            1,
+            14
+          ]
+        ],
+        "nonstar_samples": [
+          [
+            11784,
+            1,
+            24,
+            69,
+            133,
+            216,
+            103,
+            0,
+            7,
+            180,
+            36,
+            0,
+            36
+          ],
+          [
+            11785,
+            1,
+            24,
+            69,
+            133,
+            215,
+            88,
+            11,
+            7,
+            180,
+            36,
+            0,
+            36
+          ],
+          [
+            11786,
+            1,
+            24,
+            69,
+            134,
+            214,
+            88,
+            12,
+            7,
+            180,
+            36,
+            0,
+            36
+          ],
+          [
+            11787,
+            1,
+            24,
+            69,
+            134,
+            213,
+            88,
+            12,
+            7,
+            180,
+            36,
+            0,
+            36
+          ],
+          [
+            11788,
+            1,
+            24,
+            69,
+            135,
+            212,
+            88,
+            12,
+            7,
+            180,
+            36,
+            0,
+            36
+          ],
+          [
+            11789,
+            1,
+            24,
+            69,
+            135,
+            211,
+            88,
+            12,
+            7,
+            180,
+            36,
+            0,
+            36
+          ],
+          [
+            11790,
+            1,
+            24,
+            69,
+            135,
+            210,
+            88,
+            13,
+            7,
+            180,
+            36,
+            0,
+            36
+          ],
+          [
+            11791,
+            1,
+            24,
+            69,
+            136,
+            210,
+            88,
+            13,
+            7,
+            180,
+            36,
+            0,
+            36
+          ],
+          [
+            11792,
+            1,
+            24,
+            69,
+            136,
+            209,
+            88,
+            13,
+            7,
+            180,
+            36,
+            0,
+            36
+          ],
+          [
+            11793,
+            1,
+            24,
+            69,
+            136,
+            208,
+            88,
+            13,
+            7,
+            180,
+            36,
+            0,
+            36
+          ],
+          [
+            11794,
+            1,
+            24,
+            69,
+            137,
+            207,
+            88,
+            14,
+            7,
+            180,
+            36,
+            0,
+            36
+          ],
+          [
+            11796,
+            1,
+            24,
+            69,
+            138,
+            205,
+            88,
+            14,
+            7,
+            180,
+            36,
+            0,
+            36
+          ],
+          [
+            11797,
+            1,
+            24,
+            69,
+            138,
+            204,
+            88,
+            14,
+            7,
+            180,
+            36,
+            0,
+            36
+          ]
+        ]
+      },
+      "raster_script_sha256": "ff97a912880ff20d8495cbf61c9af7ae677ac9deec522596b1617ef4dcf40778"
+    },
+    "object-pools-stage-75": {
+      "source_sha256": "4509b81c61a6a939fb009d4dace10bfcfbb10a98a263adb5303c17ccf1437025",
+      "archive_sha256": "30956f0284b65c1df7511de2a52e5c7921d1e2a60df057cb837fcfc82f75cbdc",
+      "current_source_sha256": "4509b81c61a6a939fb009d4dace10bfcfbb10a98a263adb5303c17ccf1437025",
+      "current_tools_sha256": "6222fac7a8967a0bac87fa00ce7009c4a1c6534d556033db103dd222773e67a6",
+      "recorded_package": false,
+      "entry_config_sha256": "9f01972aa48c695506736f51ecaadbe94ba62fffa79b45e4d0318d1bd08b4a93",
+      "observer_sha256": "0321823ab95a402fb26279e9b5d17060530654945972db37a0be819ddb9fd85d",
+      "runner_sha256": "037334d1f0a6a2db21e9b3fff455723ea09043be3a0c53cf84e2a8beee4112b0",
+      "gameplay_sha256": "6e7e6cecc28da1b5349041ac8cf455dda40cbfede44907828575f100eaba025e",
+      "controls_sha256": "434e4bd3b377cecb7fd90df0a04b8539228645ab9c3d34d1cc820d68486c5c79",
+      "scenario": {
+        "passed": false,
+        "difficulty": 8,
+        "frames": 15000,
+        "wave_clears": 6,
+        "stages": [
+          74,
+          75,
+          76,
+          77,
+          78,
+          79
+        ],
+        "challenge_seen": true,
+        "round_check_returns": 4,
+        "unexpected_resets": 0,
+        "player_deaths": 4,
+        "shots": 279,
+        "max_active_bullets": 10,
+        "invalid_speeds": 0,
+        "nmi_count": 14839,
+        "max_nmi_us": 21917.643,
+        "nested_nmi_entries": 1,
+        "lives_dip": 255,
+        "aim_lane_counts": [
+          31,
+          212,
+          36
+        ],
+        "invalid_aim_targets": 0,
+        "max_play_nmi_us": 21917.643,
+        "max_dense_nmi_us": 17528.646,
+        "dense_nmi_count": 1494
+      },
+      "pools": {
+        "frames": 15000,
+        "developer_stage": 75,
+        "maxima": {
+          "enemy_bullets": 10,
+          "player_projectiles": 6,
+          "primary": 10,
+          "player_volleys": 3,
+          "extra_movers": 1,
+          "parked": 22
+        },
+        "hazard_frames": {
+          "radial": 4569,
+          "pickup": 211,
+          "endpoint_wave": 3013
+        },
+        "launches": {
+          "radial": 59,
+          "endpoint_wave": 15
+        },
+        "nmi_overruns": 9,
+        "slowest_nmi": {
+          "radial": 0.0,
+          "state": 7.0,
+          "ship": 255.0,
+          "endpoint_wave": 0.0,
+          "us": 21917.643229,
+          "pending": 36.0,
+          "frame": 835.0,
+          "board": 1.0
+        },
+        "slowest_sections_us": {
+          "prologue": 21917.643229
+        },
+        "minimum_stack_address": 40906,
+        "star_code_writes_after_boot": 0,
+        "entry_cap_audit": {
+          "enabled": true,
+          "releases": 27,
+          "violations": 0,
+          "peak_3_2_1_warps": [
+            0,
+            0,
+            2
+          ],
+          "releases_3_2_1_warps": [
+            0,
+            0,
+            27
+          ]
+        },
+        "progression_preparations": [
+          {
+            "frame": 834,
+            "board": 1,
+            "cache_before": 0,
+            "profile": 64,
+            "us": 148.112
+          },
+          {
+            "frame": 836,
+            "board": 75,
+            "cache_before": 0,
+            "profile": 250,
+            "us": 10235.352
+          },
+          {
+            "frame": 1155,
+            "board": 75,
+            "cache_before": 10,
+            "profile": 250,
+            "us": 170.573
+          },
+          {
+            "frame": 2285,
+            "board": 75,
+            "cache_before": 10,
+            "profile": 250,
+            "us": 170.573
+          },
+          {
+            "frame": 2560,
+            "board": 75,
+            "cache_before": 10,
+            "profile": 250,
+            "us": 171.224
+          },
+          {
+            "frame": 5754,
+            "board": 77,
+            "cache_before": 10,
+            "profile": 250,
+            "us": 1518.555
+          },
+          {
+            "frame": 6074,
+            "board": 77,
+            "cache_before": 10,
+            "profile": 250,
+            "us": 170.573
+          },
+          {
+            "frame": 7139,
+            "board": 77,
+            "cache_before": 10,
+            "profile": 250,
+            "us": 171.224
+          },
+          {
+            "frame": 8189,
+            "board": 77,
+            "cache_before": 10,
+            "profile": 250,
+            "us": 171.224
+          },
+          {
+            "frame": 8535,
+            "board": 78,
+            "cache_before": 10,
+            "profile": 250,
+            "us": 1518.555
+          },
+          {
+            "frame": 8855,
+            "board": 78,
+            "cache_before": 10,
+            "profile": 250,
+            "us": 170.573
+          },
+          {
+            "frame": 9839,
+            "board": 78,
+            "cache_before": 10,
+            "profile": 250,
+            "us": 171.224
+          },
+          {
+            "frame": 10631,
+            "board": 78,
+            "cache_before": 10,
+            "profile": 250,
+            "us": 171.224
+          },
+          {
+            "frame": 11770,
+            "board": 78,
+            "cache_before": 10,
+            "profile": 250,
+            "us": 171.224
+          },
+          {
+            "frame": 11772,
+            "board": 79,
+            "cache_before": 10,
+            "profile": 250,
+            "us": 1518.555
+          },
+          {
+            "frame": 12092,
+            "board": 79,
+            "cache_before": 10,
+            "profile": 250,
+            "us": 170.573
+          },
+          {
+            "frame": 13198,
+            "board": 79,
+            "cache_before": 10,
+            "profile": 250,
+            "us": 171.224
+          }
+        ],
+        "star_quota_frames_0_through_4": [
+          4559,
+          1280,
+          1672,
+          1805,
+          1103
+        ],
+        "captures": [
+          {
+            "kind": "radial",
+            "frame": 1221,
+            "board": 75,
+            "snapshot": 0,
+            "radial_state": "FF00000000000000000000000000820A",
+            "radial_output": "4F6ED8EB006FD889",
+            "wave_pointers": [
+              {
+                "actor": "9140",
+                "view": "9884",
+                "state": "00FF00F500000000000900001EC00114",
+                "output": "F401A893"
+              },
+              {
+                "actor": "9170",
+                "view": "9890",
+                "state": "00FF00F501000000000000001EC00017",
+                "output": "F401E873"
+              },
+              {
+                "actor": "9150",
+                "view": "9888",
+                "state": "15FF000002000000000A0000D5F0FF15",
+                "output": "F411E883"
+              }
+            ]
+          },
+          {
+            "kind": "endpoint_wave",
+            "frame": 2085,
+            "board": 75,
+            "snapshot": 1,
+            "radial_state": "0000008000000000000000000000820A",
+            "radial_output": "0070D8200071D889",
+            "wave_pointers": [
+              {
+                "actor": "9140",
+                "view": "9884",
+                "state": "00FF905100000000000900001EC00114",
+                "output": "5009E8F0"
+              },
+              {
+                "actor": "9170",
+                "view": "9890",
+                "state": "00FF905101000000000000001EC00017",
+                "output": "500728D0"
+              },
+              {
+                "actor": "9150",
+                "view": "9888",
+                "state": "00FF000002000000000A0000D5F00015",
+                "output": "501728E0"
+              }
+            ]
+          },
+          {
+            "kind": "pickup",
+            "frame": 7871,
+            "board": 77,
+            "snapshot": 2,
+            "radial_state": "FFA67A03008909FF00270400B447870A",
+            "radial_output": "D968C8240071D882",
+            "wave_pointers": [
+              {
+                "actor": "9140",
+                "view": "9884",
+                "state": "00FFD06D00000000000900001EC00114",
+                "output": "6C0AA885"
+              },
+              {
+                "actor": "9150",
+                "view": "9888",
+                "state": "000020CE01000000000A00001EC0FF15",
+                "output": "00670200"
+              },
+              {
+                "actor": "91A0",
+                "view": "989C",
+                "state": "0000000002000000000F000040D8001A",
+                "output": "0014E86D"
+              }
+            ]
+          }
+        ]
+      },
+      "limits": "Observed occupancy is not an exhaustive maximum or a hardware safety test. Optional --stage uses the existing development stage selector; the inventory observer itself never writes game memory.",
+      "raster": {
+        "builds": 27840,
+        "tails": 0,
+        "bounding_box_visible_tails": 0,
+        "decorative_star_tails": 0,
+        "nonstar_visible_tails": 0,
+        "native_death_effect_tails": 0,
+        "gameplay_visible_tails": 0,
+        "native_death_seeds": 4,
+        "expanded_mover_visible_tails": 0,
+        "expanded_bullet_visible_tails": 0,
+        "samples": [],
+        "nonstar_samples": []
+      },
+      "raster_script_sha256": "ff97a912880ff20d8495cbf61c9af7ae677ac9deec522596b1617ef4dcf40778"
+    }
+  },
+  "unit_tests": {
+    "passed": true,
+    "count": 43,
+    "patterns": [
+      "test_progression_config.py",
+      "test_capacity.py",
+      "test_build.py",
+      "test_entry_formations.py",
+      "test_formation_model.py"
+    ]
+  },
+  "unchanged_graphics_proms": [
+    "gyrussk.4",
+    "gyrussk.5",
+    "gyrussk.6",
+    "gyrussk.7",
+    "gyrussk.8",
+    "gyrussk.pr1",
+    "gyrussk.pr2",
+    "gyrussk.pr3"
+  ],
+  "installed_archive_sha256": "3db90f8a10911789ecca4fd8e4014daddc677f18fbe78198a2ec40fadf268a76",
+  "hardware_deployment_allowed": false,
+  "limits": "All three15000-frame original-clock live/raster scenarios fail timing; not hardware validated. No gameplay sprite tails in these scenarios; native death-effect tails are separate. Selected board75 includes developer-jump setup peak, not a clean natural transition. Prior exhaustive fractional geometry proof remains bound to previous source; unchanged geometry is covered here by11008 current-package origin/arrow fixtures."
+}
