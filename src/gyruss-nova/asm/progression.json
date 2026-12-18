@@ -4,246 +4,268 @@
   "stage_counter_bits": 8,
   "loops": [
     {
+      "center_attack_entry_max": {
+        "3_warps": 0,
+        "2_warps": 0,
+        "1_warp": 2
+      },
       "loop": 1,
       "formation_speed_percent": 100,
       "enemy_speed_percent": 100,
       "enemy_fire_percent": 100,
-      "bonus_speed_percent": 125,
+      "bonus_speed_percent": 100,
+      "bonus_launch_spacing_percent": 100,
+      "center_attack_max": 10,
+      "enemy_bullet_max": 8,
+      "enemy_shot_speed_max_percent": 100,
+      "enemy_shot_spread_max_percent": 100,
+      "asteroid_interval_min_seconds": null,
+      "asteroid_interval_max_seconds": null,
+      "beam_interval_min_seconds": null,
+      "beam_interval_max_seconds": null,
+      "beam_width_max_percent": 125,
+      "random_formations": false,
+      "formation_launch_spacing_percent": 100
+    },
+    {
+      "center_attack_entry_max": {
+        "3_warps": 0,
+        "2_warps": 0,
+        "1_warp": 3
+      },
+      "loop": 2,
+      "formation_speed_percent": 100,
+      "enemy_speed_percent": 100,
+      "enemy_fire_percent": 110,
+      "bonus_speed_percent": 100,
+      "bonus_launch_spacing_percent": 100,
+      "center_attack_max": 11,
+      "enemy_bullet_max": 9,
+      "enemy_shot_speed_max_percent": 100,
+      "enemy_shot_spread_max_percent": 100,
+      "asteroid_interval_min_seconds": null,
+      "asteroid_interval_max_seconds": null,
+      "beam_interval_min_seconds": null,
+      "beam_interval_max_seconds": null,
+      "beam_width_max_percent": 125,
+      "random_formations": true,
+      "formation_launch_spacing_percent": 100
+    },
+    {
+      "center_attack_entry_max": {
+        "3_warps": 0,
+        "2_warps": 0,
+        "1_warp": 3
+      },
+      "loop": 3,
+      "formation_speed_percent": 100,
+      "enemy_speed_percent": 100,
+      "enemy_fire_percent": 120,
+      "bonus_speed_percent": 100,
+      "bonus_launch_spacing_percent": 100,
+      "center_attack_max": 12,
+      "enemy_bullet_max": 10,
+      "enemy_shot_speed_max_percent": 100,
+      "enemy_shot_spread_max_percent": 100,
+      "asteroid_interval_min_seconds": null,
+      "asteroid_interval_max_seconds": null,
+      "beam_interval_min_seconds": null,
+      "beam_interval_max_seconds": null,
+      "beam_width_max_percent": 125,
+      "random_formations": true,
+      "formation_launch_spacing_percent": 100
+    },
+    {
+      "center_attack_entry_max": {
+        "3_warps": 0,
+        "2_warps": 0,
+        "1_warp": 4
+      },
+      "loop": 4,
+      "formation_speed_percent": 100,
+      "enemy_speed_percent": 100,
+      "enemy_fire_percent": 130,
+      "bonus_speed_percent": 100,
       "bonus_launch_spacing_percent": 100,
       "center_attack_max": 13,
       "enemy_bullet_max": 10,
-      "center_attack_entry_max": {
-        "3_warps": 0,
-        "2_warps": 0,
-        "1_warp": 2
-      },
-      "enemy_shot_speed_max_percent": 133,
+      "enemy_shot_speed_max_percent": 100,
       "enemy_shot_spread_max_percent": 100,
       "asteroid_interval_min_seconds": null,
       "asteroid_interval_max_seconds": null,
       "beam_interval_min_seconds": null,
       "beam_interval_max_seconds": null,
-      "beam_width_max_percent": 100
+      "beam_width_max_percent": 125,
+      "random_formations": true,
+      "formation_launch_spacing_percent": 100
     },
     {
-      "loop": 2,
-      "formation_speed_percent": 125,
-      "enemy_speed_percent": 125,
-      "enemy_fire_percent": 110,
-      "bonus_speed_percent": 150,
-      "bonus_launch_spacing_percent": 125,
-      "center_attack_max": 13,
-      "enemy_bullet_max": 10,
       "center_attack_entry_max": {
         "3_warps": 0,
         "2_warps": 0,
-        "1_warp": 2
+        "1_warp": 4
       },
-      "enemy_shot_speed_max_percent": 133,
-      "enemy_shot_spread_max_percent": 100,
-      "asteroid_interval_min_seconds": null,
-      "asteroid_interval_max_seconds": null,
-      "beam_interval_min_seconds": null,
-      "beam_interval_max_seconds": null,
-      "beam_width_max_percent": 100
-    },
-    {
-      "loop": 3,
-      "formation_speed_percent": 150,
-      "enemy_speed_percent": 125,
-      "enemy_fire_percent": 120,
-      "bonus_speed_percent": 175,
-      "bonus_launch_spacing_percent": 125,
-      "center_attack_max": 13,
-      "enemy_bullet_max": 10,
-      "center_attack_entry_max": {
-        "3_warps": 0,
-        "2_warps": 0,
-        "1_warp": 2
-      },
-      "enemy_shot_speed_max_percent": 133,
-      "enemy_shot_spread_max_percent": 100,
-      "asteroid_interval_min_seconds": null,
-      "asteroid_interval_max_seconds": null,
-      "beam_interval_min_seconds": null,
-      "beam_interval_max_seconds": null,
-      "beam_width_max_percent": 100
-    },
-    {
-      "loop": 4,
-      "formation_speed_percent": 150,
-      "enemy_speed_percent": 150,
-      "enemy_fire_percent": 130,
-      "bonus_speed_percent": 175,
-      "bonus_launch_spacing_percent": 125,
-      "center_attack_max": 13,
-      "enemy_bullet_max": 10,
-      "center_attack_entry_max": {
-        "3_warps": 0,
-        "2_warps": 0,
-        "1_warp": 2
-      },
-      "enemy_shot_speed_max_percent": 133,
-      "enemy_shot_spread_max_percent": 100,
-      "asteroid_interval_min_seconds": null,
-      "asteroid_interval_max_seconds": null,
-      "beam_interval_min_seconds": null,
-      "beam_interval_max_seconds": null,
-      "beam_width_max_percent": 100
-    },
-    {
       "loop": 5,
       "formation_speed_percent": 100,
       "enemy_speed_percent": 100,
-      "enemy_fire_percent": 100,
-      "bonus_speed_percent": 150,
-      "bonus_launch_spacing_percent": 125,
+      "enemy_fire_percent": 130,
+      "bonus_speed_percent": 100,
+      "bonus_launch_spacing_percent": 100,
       "center_attack_max": 13,
       "enemy_bullet_max": 10,
-      "center_attack_entry_max": {
-        "3_warps": 0,
-        "2_warps": 0,
-        "1_warp": 2
-      },
-      "enemy_shot_speed_max_percent": 133,
+      "enemy_shot_speed_max_percent": 100,
       "enemy_shot_spread_max_percent": 100,
       "asteroid_interval_min_seconds": null,
       "asteroid_interval_max_seconds": null,
       "beam_interval_min_seconds": null,
       "beam_interval_max_seconds": null,
-      "beam_width_max_percent": 100
+      "beam_width_max_percent": 125,
+      "random_formations": true,
+      "formation_launch_spacing_percent": 100
     },
     {
+      "center_attack_entry_max": {
+        "3_warps": 0,
+        "2_warps": 0,
+        "1_warp": 4
+      },
       "loop": 6,
       "formation_speed_percent": 100,
       "enemy_speed_percent": 100,
-      "enemy_fire_percent": 100,
-      "bonus_speed_percent": 150,
-      "bonus_launch_spacing_percent": 125,
+      "enemy_fire_percent": 130,
+      "bonus_speed_percent": 100,
+      "bonus_launch_spacing_percent": 100,
       "center_attack_max": 13,
       "enemy_bullet_max": 10,
-      "center_attack_entry_max": {
-        "3_warps": 0,
-        "2_warps": 0,
-        "1_warp": 2
-      },
-      "enemy_shot_speed_max_percent": 133,
+      "enemy_shot_speed_max_percent": 100,
       "enemy_shot_spread_max_percent": 100,
       "asteroid_interval_min_seconds": null,
       "asteroid_interval_max_seconds": null,
       "beam_interval_min_seconds": null,
       "beam_interval_max_seconds": null,
-      "beam_width_max_percent": 100
+      "beam_width_max_percent": 125,
+      "random_formations": true,
+      "formation_launch_spacing_percent": 100
     },
     {
+      "center_attack_entry_max": {
+        "3_warps": 0,
+        "2_warps": 0,
+        "1_warp": 4
+      },
       "loop": 7,
       "formation_speed_percent": 100,
       "enemy_speed_percent": 100,
-      "enemy_fire_percent": 100,
-      "bonus_speed_percent": 150,
-      "bonus_launch_spacing_percent": 125,
+      "enemy_fire_percent": 130,
+      "bonus_speed_percent": 100,
+      "bonus_launch_spacing_percent": 100,
       "center_attack_max": 13,
       "enemy_bullet_max": 10,
-      "center_attack_entry_max": {
-        "3_warps": 0,
-        "2_warps": 0,
-        "1_warp": 2
-      },
-      "enemy_shot_speed_max_percent": 133,
+      "enemy_shot_speed_max_percent": 100,
       "enemy_shot_spread_max_percent": 100,
       "asteroid_interval_min_seconds": null,
       "asteroid_interval_max_seconds": null,
       "beam_interval_min_seconds": null,
       "beam_interval_max_seconds": null,
-      "beam_width_max_percent": 100
+      "beam_width_max_percent": 125,
+      "random_formations": true,
+      "formation_launch_spacing_percent": 100
     },
     {
+      "center_attack_entry_max": {
+        "3_warps": 0,
+        "2_warps": 0,
+        "1_warp": 4
+      },
       "loop": 8,
       "formation_speed_percent": 100,
       "enemy_speed_percent": 100,
-      "enemy_fire_percent": 100,
-      "bonus_speed_percent": 150,
-      "bonus_launch_spacing_percent": 125,
+      "enemy_fire_percent": 130,
+      "bonus_speed_percent": 100,
+      "bonus_launch_spacing_percent": 100,
       "center_attack_max": 13,
       "enemy_bullet_max": 10,
-      "center_attack_entry_max": {
-        "3_warps": 0,
-        "2_warps": 0,
-        "1_warp": 2
-      },
-      "enemy_shot_speed_max_percent": 133,
+      "enemy_shot_speed_max_percent": 100,
       "enemy_shot_spread_max_percent": 100,
       "asteroid_interval_min_seconds": null,
       "asteroid_interval_max_seconds": null,
       "beam_interval_min_seconds": null,
       "beam_interval_max_seconds": null,
-      "beam_width_max_percent": 100
+      "beam_width_max_percent": 125,
+      "random_formations": true,
+      "formation_launch_spacing_percent": 100
     },
     {
+      "center_attack_entry_max": {
+        "3_warps": 0,
+        "2_warps": 0,
+        "1_warp": 4
+      },
       "loop": 9,
       "formation_speed_percent": 100,
       "enemy_speed_percent": 100,
-      "enemy_fire_percent": 100,
-      "bonus_speed_percent": 150,
-      "bonus_launch_spacing_percent": 125,
+      "enemy_fire_percent": 130,
+      "bonus_speed_percent": 100,
+      "bonus_launch_spacing_percent": 100,
       "center_attack_max": 13,
       "enemy_bullet_max": 10,
-      "center_attack_entry_max": {
-        "3_warps": 0,
-        "2_warps": 0,
-        "1_warp": 2
-      },
-      "enemy_shot_speed_max_percent": 133,
+      "enemy_shot_speed_max_percent": 100,
       "enemy_shot_spread_max_percent": 100,
       "asteroid_interval_min_seconds": null,
       "asteroid_interval_max_seconds": null,
       "beam_interval_min_seconds": null,
       "beam_interval_max_seconds": null,
-      "beam_width_max_percent": 100
+      "beam_width_max_percent": 125,
+      "random_formations": true,
+      "formation_launch_spacing_percent": 100
     },
     {
+      "center_attack_entry_max": {
+        "3_warps": 0,
+        "2_warps": 0,
+        "1_warp": 4
+      },
       "loop": 10,
       "formation_speed_percent": 100,
       "enemy_speed_percent": 100,
-      "enemy_fire_percent": 100,
-      "bonus_speed_percent": 150,
-      "bonus_launch_spacing_percent": 125,
+      "enemy_fire_percent": 130,
+      "bonus_speed_percent": 100,
+      "bonus_launch_spacing_percent": 100,
       "center_attack_max": 13,
       "enemy_bullet_max": 10,
-      "center_attack_entry_max": {
-        "3_warps": 0,
-        "2_warps": 0,
-        "1_warp": 2
-      },
-      "enemy_shot_speed_max_percent": 133,
+      "enemy_shot_speed_max_percent": 100,
       "enemy_shot_spread_max_percent": 100,
       "asteroid_interval_min_seconds": null,
       "asteroid_interval_max_seconds": null,
       "beam_interval_min_seconds": null,
       "beam_interval_max_seconds": null,
-      "beam_width_max_percent": 100
+      "beam_width_max_percent": 125,
+      "random_formations": true,
+      "formation_launch_spacing_percent": 100
     },
     {
+      "center_attack_entry_max": {
+        "3_warps": 0,
+        "2_warps": 0,
+        "1_warp": 4
+      },
       "loop": 11,
       "formation_speed_percent": 100,
       "enemy_speed_percent": 100,
-      "enemy_fire_percent": 100,
-      "bonus_speed_percent": 150,
-      "bonus_launch_spacing_percent": 125,
+      "enemy_fire_percent": 130,
+      "bonus_speed_percent": 100,
+      "bonus_launch_spacing_percent": 100,
       "center_attack_max": 13,
       "enemy_bullet_max": 10,
-      "center_attack_entry_max": {
-        "3_warps": 0,
-        "2_warps": 0,
-        "1_warp": 2
-      },
-      "enemy_shot_speed_max_percent": 133,
+      "enemy_shot_speed_max_percent": 100,
       "enemy_shot_spread_max_percent": 100,
       "asteroid_interval_min_seconds": null,
       "asteroid_interval_max_seconds": null,
       "beam_interval_min_seconds": null,
       "beam_interval_max_seconds": null,
-      "beam_width_max_percent": 100
+      "beam_width_max_percent": 125,
+      "random_formations": true,
+      "formation_launch_spacing_percent": 100
     }
   ]
 }

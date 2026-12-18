@@ -1,0 +1,36 @@
+{
+  "build_created_utc": "2026-12-18T02:48:05.754241+00:00",
+  "current": {
+    "source_sha256": "2e1053a8eaafa1e420df4c6e7af514601a3ab756b2e9ef06a4304e5d930d0e58",
+    "archive_sha256": "d02dedecf581e3dc7cefbfe366d7c785f894440fcc6bfe921d2b07aeea397068",
+    "script_sha256": "1fc3f4a62d5e88b82d7cf53f7f86de78031530d28842d52fe4f0fe0b54dfd643",
+    "observations": {
+      "passed": true,
+      "frames": 1574,
+      "checks": 1758,
+      "errors": []
+    },
+    "limits": "Declared RAM/register fixtures for actual six/ten-slot entry barrier, display fallback and all18 progression indices x4 DIP values x3 parameter phases. Executes parameter loading, timer and real shot allocator, plus chance veto. Not package smoke or hardware timing validation."
+  },
+  "negative_warning_baseline": {
+    "source_sha256": "d678bea21612612a23ee589c0d3f3eec65008e39672fcdae1a244f30082e6a56",
+    "archive_sha256": "5c715acfc444e5bd5b590386996b7835e4faa0d0bf89715fe71d3178538780f4",
+    "script_sha256": "1fc3f4a62d5e88b82d7cf53f7f86de78031530d28842d52fe4f0fe0b54dfd643",
+    "observations": {
+      "passed": false,
+      "frames": 1574,
+      "checks": 1758,
+      "errors": [
+        "asteroid holds native ten-slot barrier: visible warning follows its entry barrier / rapid-clear clock",
+        "survival barrier ignores unrelated attackers: visible warning follows its entry barrier / rapid-clear clock",
+        "survival entries finished with both hazards active: visible warning follows its entry barrier / rapid-clear clock"
+      ]
+    },
+    "limits": "Declared RAM/register fixtures for actual six/ten-slot entry barrier, display fallback and all18 progression indices x4 DIP values x3 parameter phases. Executes parameter loading, timer and real shot allocator, plus chance veto. Not package smoke or hardware timing validation."
+  },
+  "baseline_scope": "Source-built prior warning fallback; already has positive regular bullet allowances.",
+  "build_checks": "Assembly, structural/native integrity and archive-member checks passed. MAME package smoke skipped at user request.",
+  "installed_archive_sha256": "3db90f8a10911789ecca4fd8e4014daddc677f18fbe78198a2ec40fadf268a76",
+  "deployed": false,
+  "remaining_timing_work": "Fixed forward clock does not forecast queued hazards or guarantee a 90-frame warning lead. Existing hardware timing release block remains active."
+}

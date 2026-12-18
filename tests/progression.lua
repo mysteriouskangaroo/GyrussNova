@@ -5,6 +5,9 @@ local index,checks,frames=0,0,0;local errors={};local counts={};local current=ni
 local tap=mem:install_read_tap(0x4122,0x412c,'distinct-loop-profile-data',function(a,d)
  if current and(current.kind=='parameters'or current.kind=='early')then return cfg.profiles[a-0x4122+1]end
 end)
+local spacing_tap=mem:install_read_tap(0x9f96,0x9f9b,'distinct-loop-spacing-data',function(a,d)
+ if current and current.kind=='spacing'then return current.data[a-0x9f96+1]end
+end)
 local function check(ok,s)checks=checks+1;if not ok then error(index..'/'..current.kind..': '..s)end end
 local function invoke(address)
  mem:write_u8(0xc000,0);mem:write_u8(0xc180,0)
@@ -54,8 +57,8 @@ local co=coroutine.create(function()
    for _,force in ipairs({true,false})do
     prepare(c,force)
     for t=0,7 do
-     local source=t==7 and cfg.enemy_indices[c.difficulty+1]or t
-     local code=t==1 and 0 or(t==7 and(c.profile>>2)&3 or c.profile&3)
+     local source=t
+     local code=0
      local expected=vector(source,code)
      for i,value in ipairs(expected)do check(mem:read_u16(0x9c00+t*64+2*(i-1))==value%65536,'scaled table '..t..' word '..i)end
     end
@@ -67,13 +70,17 @@ local co=coroutine.create(function()
    check(cpu.state.BC.value>>8==c.frame,'frame register preserved')
   elseif c.kind=='spacing'then
    mem:write_u8(0x91ae,c.chance and 51 or 0)
-   mem:write_u8(0x9ead,c.expanded and 0xca or 0x8a)
+   mem:write_u8(0x9609,c.stage);mem:write_u8(0x9ead,0xca) -- Legacy bit must not select the new spacing.
+   cpu.state.BC.value=0x6789;cpu.state.DE.value=0x4567
    mem:write_u8(0x9fa8,c.wait);cpu.state.HL.value=0x9fa8
    invoke(0x0be9);check(cpu.state.AF.value>>8==c.expected,'native-relative wait')
+   check(cpu.state.HL.value==0x9fa8 and cpu.state.BC.value==0x6789 and cpu.state.DE.value==0x4567,'spacing caller preservation')
+   check(mem:read_u8(0x9fa8)==c.wait,'immutable native wait')
   else
    prepare(c,false)
    mem:write_u8(0x960b,c.stage);mem:write_u8(0x9478,0)
    mem:write_u8(0x91ae,c.kind=='chance'and 51 or 0)
+   mem:write_u8(0x9014,math.max((c.stage&252)-1,0))
    mem:write_u8(0x9011,c.heading);mem:write_u8(0x9012,0x79);mem:write_u8(0x9013,0xb3)
    mem:write_u8(0x9813,0x6b);mem:write_u8(0x9810,0x91);mem:write_u8(0x901a,4)
    if c.kind=='chance'then mem:write_u8(0x901a,1);mem:write_u8(0x9017,10)end
@@ -81,13 +88,14 @@ local co=coroutine.create(function()
    cpu.state.IX.value=0x9010;cpu.state.IY.value=0x9810
    local address=c.kind=='enemy'and 0x4ecb or(c.kind=='chance'and(c.forecast and 0x3346 or 0x4f11)or 0x4f16)
    invoke(address)
-   local code=c.kind=='enemy'and(c.profile>>2)&3 or c.profile&3
+   local code=0
    local v=vector(c.table,code);local q=(c.heading+4)%256;local offset=(q>>2)&62
-   local angular=v[offset//2+1]*c.ticks
-   local radial=v[(offset+(q<64 and 48 or -16))//2+1]*c.ticks
+   local ticks=c.kind=='formation'and 2 or 1
+   local angular=v[offset//2+1]*ticks
+   local radial=v[(offset+(q<64 and 48 or -16))//2+1]*ticks
    check(mem:read_u8(0x9813)*256+mem:read_u8(0x9012)==(0x6b79+angular)%65536,string.format('angular motion got%04X expected%04X profile%d heading%d phase%d forecast%s',mem:read_u8(0x9813)*256+mem:read_u8(0x9012),(0x6b79+angular)%65536,c.profile,c.heading,c.phase or 0,tostring(c.forecast)))
    check(mem:read_u8(0x9810)*256+mem:read_u8(0x9013)==(0x91b3+radial)%65536,'radial motion')
-   if c.kind=='chance'then check(mem:read_u8(0x9017)==11-c.ticks,'extra route clock')end
+   if c.kind=='chance'then check(mem:read_u8(0x9017)==10,'movement primitive must not double-clock routes')end
   end
   check(mem:read_u8(0x9b2c)==0xa5 and mem:read_u8(0x9b2e)==0xa5,'neighbor state')
   if c.kind=='early'or c.kind=='parameters'then
@@ -99,7 +107,7 @@ local co=coroutine.create(function()
     cap=math.min(cap,entry)
    end
    local prefix=cfg.density[111+cap]
-   local expected={(prefix&15)|(cfg.density[row+3]&64),(prefix>>4)&3,cfg.density[row+1]>>4}
+   local expected={(prefix&15)|(cfg.density[row+3]&192),(prefix>>4)&3,cfg.density[row+1]>>4}
    for i=0,2 do check(mem:read_u8(0x9ead+i)==expected[i+1],'stage density/spacing cache')end
   end
   counts[c.kind]=(counts[c.kind]or 0)+1
@@ -107,7 +115,7 @@ local co=coroutine.create(function()
 end)
 emu.register_frame_done(function()
  frames=frames+1;if frames<700 then return end
- assert(tap)
+ assert(tap and spacing_tap)
  local ok,e=coroutine.resume(co);if not ok then errors[#errors+1]=tostring(e)end
  if not ok or coroutine.status(co)=='dead'then
   local f=assert(io.open('result.json','w'))

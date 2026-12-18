@@ -1,9 +1,14 @@
 # Random formation entrances and warnings
 
-Regular and chance groups choose one of four discrete rotations. Direction
+Current warning timing: [Formation warning schedule](FORMATION_WARNING_SCHEDULE.md).
+Historical180/90-frame descriptions below are superseded.
+
+Regular and chance groups choose one of sixteen evenly spaced rotations. Direction
 is random except at2 warps to go, where the primary outgoing sweep is
 counterclockwise. The source catalog defines the choices for all48 formation
-types. A whole group shares its transform: paired streams, spacing, launch
+types. Independent per-group route selection is separately controlled by
+`Random formations` in the workbook. See [current implementation](SIXTEEN_ENTRANCE_POSITIONS.md).
+A whole group shares its transform: paired streams, spacing, launch
 order, radial routes, counts and normal/X/Y wave reflections remain intact.
 Secondary3623 entries keep native geometry and do not get random warnings.
 
@@ -18,7 +23,8 @@ angle/route against the sampled transform and source catalog.
 
 On source build `c58083821fc6`, both runs passed:72 launches, with different
 positions on all nine waves. No late-planet exception disables randomization.
-These types choose rotations0/64/128/192 (four90-degree choices). Jupiter/Mars
+That historical build used rotations0/64/128/192 (four90-degree choices);
+the current source uses0/16/.../240 for every regular and chance type. Jupiter/Mars
 use inner entrances close to the center, making rotation less visually obvious;
 Earth rotates its paired outer streams as one formation. This check does not
 establish uniform random probabilities or replace crossing/timing validation.
@@ -27,7 +33,7 @@ Results are `build/late-planet-entrances-0.json` and `-37.json` under the varian
 ## What the player sees
 
 A small amber emanation silhouette and curved outgoing arrow mark each entry
-source. Six layout families distinguish column, sweep, fan, zigzag, pincer and
+source. Ten regular route symbols, based on six layout families, distinguish column, sweep, fan, zigzag, pincer and
 central crossing. Arrows have16 bearings and describe the first16 movement
 frames after the marked crossing, including the first turn. They do not promise
 the direction of every later loop. Paired entrances have separate arrows;
@@ -57,26 +63,28 @@ or rendering work is added. See [visibility/title fix](WARNING_VISIBILITY_AND_TI
 
 ## Earlier previews, unchanged releases
 
-The next group is chosen during the current group's entry, or the native stage
-caption for the first group. The foreground computes its cue while gameplay
-continues, but a ready result stays hidden. Each native state-0 appearance
-26CC->0461 restarts a forward display countdown in9B2C:180 frames for regular
-formations,90 for chance. After the final appearance, it counts down to the cue.
-This targets a shorter preview around1.5 seconds before release without
-forecasting the current formation's future completion. Actual lead varies with
-route holds, settling and kills. Stage captions publish directly.
+The next group is chosen during the current group's entry, or during the
+native stage caption for the first group. Foreground geometry runs while
+play continues. A separate current-cohort counter at9E98 tracks members that
+have not yet appeared. Every real26CC->0461 appearance restarts9B2C. Once the
+last member appears, the next cue publishes60 subsequent video frames later
+(about one second). Long launch gaps cannot publish between pending members.
 
-The last-enemy bonus call2A84->55FE sets the counter to1 before preserving the
-native5D86 call. A ready cue then publishes at that same NMI tail, alongside the
-clear bonus. This does not depend on a surviving trailing enemy. The913E<=2 entry-slot
-fallback also publishes before a partial clear or fast natural departure beats
-the clock, even when no all-enemies bonus is earned. Death/mode/state
-changes cancel an unpublished cue through the same eligibility helper as visible
-warnings. Once shown, the cue stays until native release or cancellation.
+The last-enemy bonus call2A84->55FE sets the clock to1 before preserving the
+native5D86 call. A ready cue publishes at the same NMI tail, alongside the
+bonus. Existing explosion/award/slot-retirement delays remain; the warning
+adds none. Missing enemies gives a longer preview, while fast clears chain
+sooner. Death/mode/state changes cancel both unpublished and visible cues.
+
+Asteroids exclusively use9E20 /9E90 and their own interval. They no longer
+hold a native entry slot or wait for a formation population. Native stage
+eligibility, chance veto, lethal collision, wave-end waiting and cleanup remain.
+The beam does not gate this warning clock. See
+[the current schedule and tests](FORMATION_WARNING_SCHEDULE.md).
 
 Native3530 still waits for the primary entry slots to become free, including
 early kills. Actual allocation reuses the queued choice, without rerolling.
-Regular launch waits are native; chance waits remain native+floor(native/4).
+Regular and chance launch waits follow their separate per-loop spacing settings.
 The former additional90-frame warning delay and pending-forecast wait gate
 are removed. Native357D->5CA6 emits appearance command6 on the allocation
 frame, never when the warning first appears. Very fast clears can reduce the
@@ -88,7 +96,7 @@ playerFF, gameplay mode3, pending native groups and caption/count-in/play
 states5..7 or15..17. The next batch pointer is computed using a temporary960D
 increment restored within the same exclusive NMI. Preview creation does not
 allocate actors, change91FE/913E/populations, or enqueue sound. Own next-group
-count9B2F keeps paired prediction separate from the currently running batch.
+catalog ID9B2F keeps paired prediction separate from the currently running batch.
 
 ## Why discrete positions make the forecast reliable
 

@@ -9,9 +9,9 @@ ROOT=Path(__file__).resolve().parents[1]
 KEYS={'enemy_shot_speed_max_percent','enemy_shot_spread_max_percent',
       'asteroid_interval_min_seconds','asteroid_interval_max_seconds',
       'beam_interval_min_seconds','beam_interval_max_seconds','beam_width_max_percent'}
-RAM_START,RAM_END=0x9680,0x971a
+RAM_START,RAM_END=0x9680,0x9780
 SHARED_START,SHARED_END=0xa720,0xa7f0
-STORE_START,STORE_END=0xfd84,0xfeee
+STORE_START,STORE_END=0xfd84,0xff54
 COMPENSATION_START=STORE_END-0xe000
 
 def interval(row,kind):

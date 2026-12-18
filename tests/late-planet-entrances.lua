@@ -2,7 +2,9 @@
 local m=manager.machine;local cpu=m.devices[':maincpu'];local mem=cpu.spaces.program
 local dev=dofile(assert(os.getenv('GYRUSS_DEV_CONTROLS')))({keyboard=false})
 local delay=tonumber(os.getenv('GYRUSS_START_DELAY')or '0')
-local stages={13,14,15,17,18,19,21,22,23};local wanted=1;local frame=0
+local random_groups=os.getenv("GYRUSS_RANDOM_GROUPS")=="1"
+local stages=random_groups and{25,26,27,28,41,45,48}or{13,14,15,17,18,19,21,22,23};local wanted=1;local frame=0
+local resets,code_writes=0,0
 local records={};local taps={};local seen={};local last=nil;local requested=false
 m.ioport.ports[':DSW2'].fields['Lives'].user_value=0
 local function rb(a)return mem:read_u8(a)end
@@ -14,13 +16,19 @@ taps[1]=mem:install_read_tap(0x35bb,0x35bb,'late-planet-actual-entrance',functio
  local batch=rb(0x960d);if batch<1 or batch>4 then return end
  local key=stages[wanted]..'/'..batch;if seen[key]then return end;seen[key]=true
  local iy=cpu.state.IY.value
- records[#records+1]={board=stages[wanted],batch=batch,rotation=rb(0x9b00),reverse=rb(0x9b01),angle=rb(iy+3),route=rb(base+5),frame=frame}
+ records[#records+1]={board=stages[wanted],batch=batch,rotation=rb(0x9b00),reverse=rb(0x9b01),angle=rb(iy+3),route=rb(base+5),frame=frame,catalog=rb(0x9b2f),count=rb(0x91fe),vector=rb(base+4),survival=rb(0x961f)==1}
  if batch==4 then last=frame end
 end)
+taps[#taps+1]=mem:install_read_tap(0x04ea,0x04ea,'entrance-gameplay-reset',function()
+ if requested and(cpu.state.PC.value==0x04ea or cpu.state.PC.value==0x04eb)then resets=resets+1 end
+end)
+taps[#taps+1]=mem:install_write_tap(0x9680,0x977f,'entrance-gameplay-helper-ownership',function()
+ if frame>700 then code_writes=code_writes+1 end
+end)
 local function report()
- local f=assert(io.open('result.json','w'));f:write('{"completed":'..tostring(wanted>#stages)..',"records":[')
+ local f=assert(io.open('result.json','w'));f:write('{"completed":'..tostring(wanted>#stages)..',"resets":'..resets..',"code_writes":'..code_writes..',"records":[')
  for i,r in ipairs(records)do if i>1 then f:write(',')end
-  f:write(string.format('{"board":%d,"batch":%d,"rotation":%d,"reverse":%d,"angle":%d,"route":%d,"frame":%d}',r.board,r.batch,r.rotation,r.reverse,r.angle,r.route,r.frame))
+  f:write(string.format('{"board":%d,"batch":%d,"rotation":%d,"reverse":%d,"angle":%d,"route":%d,"frame":%d,"catalog":%d,"count":%d,"vector":%d,"survival":%s}',r.board,r.batch,r.rotation,r.reverse,r.angle,r.route,r.frame,r.catalog,r.count,r.vector,tostring(r.survival)))
  end;f:write(']}');f:close()
 end
 emu.register_frame_done(function()

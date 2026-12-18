@@ -12,11 +12,11 @@ ENTRY_FORECAST_READY:
     LD ($9B0E),A
     JP $05F7
     ASSERT $ == $55FE
-; The last-enemy bonus overrides the clock in the same native kill update.
+; A rapid clear publishes alongside its bonus; native animation/launch gaps remain.
 ENTRY_CLEAR_CLOCK:
     LD A,1
     LD ($9B2C),A
-    JP $5D86 ; Preserve the original clear-bonus sound and its return convention.
+    JP $5D86
     DEFS $5607-$,$00 ; Preserve the bounded-loop entry.
 ENTRY_FORECAST_TICK:
     LD A,(IX+7)

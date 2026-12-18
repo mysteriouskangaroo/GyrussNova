@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "warning_frames": 90,
+  "warning_frames": 60,
   "rotation_units": 256,
   "source": "Canonical source-built launch and route definitions",
   "formations": [
@@ -224,12 +224,30 @@
       "arrow_max_error_degrees": 14.369898,
       "entry_rotation_bins": [
         0,
+        16,
+        32,
+        48,
         64,
+        80,
+        96,
+        112,
         128,
-        192
+        144,
+        160,
+        176,
+        192,
+        208,
+        224,
+        240
       ],
-      "entry_bin_bias": 0,
-      "direction_reference_clockwise": true
+      "direction_reference_clockwise": true,
+      "arrow_offset_by_speed": {
+        "100": 40,
+        "125": 32,
+        "150": 32
+      },
+      "icon_variant": 0,
+      "formation_type": "neptune_a"
     },
     {
       "id": 1,
@@ -451,12 +469,30 @@
       "arrow_max_error_degrees": 14.369898,
       "entry_rotation_bins": [
         0,
+        16,
+        32,
+        48,
         64,
+        80,
+        96,
+        112,
         128,
-        192
+        144,
+        160,
+        176,
+        192,
+        208,
+        224,
+        240
       ],
-      "entry_bin_bias": 0,
-      "direction_reference_clockwise": true
+      "direction_reference_clockwise": true,
+      "arrow_offset_by_speed": {
+        "100": 40,
+        "125": 32,
+        "150": 32
+      },
+      "icon_variant": 0,
+      "formation_type": "neptune_a"
     },
     {
       "id": 2,
@@ -668,12 +704,30 @@
       "arrow_max_error_degrees": 14.369898,
       "entry_rotation_bins": [
         0,
+        16,
+        32,
+        48,
         64,
+        80,
+        96,
+        112,
         128,
-        192
+        144,
+        160,
+        176,
+        192,
+        208,
+        224,
+        240
       ],
-      "entry_bin_bias": 0,
-      "direction_reference_clockwise": true
+      "direction_reference_clockwise": true,
+      "arrow_offset_by_speed": {
+        "100": 40,
+        "125": 32,
+        "150": 32
+      },
+      "icon_variant": 0,
+      "formation_type": "neptune_a"
     },
     {
       "id": 3,
@@ -885,12 +939,30 @@
       "arrow_max_error_degrees": 14.369898,
       "entry_rotation_bins": [
         0,
+        16,
+        32,
+        48,
         64,
+        80,
+        96,
+        112,
         128,
-        192
+        144,
+        160,
+        176,
+        192,
+        208,
+        224,
+        240
       ],
-      "entry_bin_bias": 0,
-      "direction_reference_clockwise": true
+      "direction_reference_clockwise": true,
+      "arrow_offset_by_speed": {
+        "100": 40,
+        "125": 32,
+        "150": 32
+      },
+      "icon_variant": 0,
+      "formation_type": "neptune_a"
     },
     {
       "id": 4,
@@ -1122,13 +1194,26 @@
       "arrow_window_frames": 16,
       "arrow_max_error_degrees": 10.823011,
       "entry_rotation_bins": [
+        0,
+        16,
+        32,
+        48,
         64,
-        88,
+        80,
+        96,
+        112,
+        128,
+        144,
+        160,
+        176,
         192,
-        216
+        208,
+        224,
+        240
       ],
-      "entry_bin_bias": 0,
-      "direction_reference_clockwise": false
+      "direction_reference_clockwise": false,
+      "icon_variant": 0,
+      "formation_type": "uranus_a"
     },
     {
       "id": 5,
@@ -1360,13 +1445,26 @@
       "arrow_window_frames": 16,
       "arrow_max_error_degrees": 10.823011,
       "entry_rotation_bins": [
+        0,
+        16,
+        32,
+        48,
         64,
-        88,
+        80,
+        96,
+        112,
+        128,
+        144,
+        160,
+        176,
         192,
-        216
+        208,
+        224,
+        240
       ],
-      "entry_bin_bias": 0,
-      "direction_reference_clockwise": false
+      "direction_reference_clockwise": false,
+      "icon_variant": 0,
+      "formation_type": "uranus_a"
     },
     {
       "id": 6,
@@ -1598,14 +1696,27 @@
       "arrow_window_frames": 16,
       "arrow_max_error_degrees": 10.823011,
       "entry_rotation_bins": [
+        0,
+        16,
+        32,
+        48,
         64,
-        88,
+        80,
+        96,
+        112,
+        128,
+        144,
+        160,
+        176,
         192,
-        216
+        208,
+        224,
+        240
       ],
-      "entry_bin_bias": 0,
       "direction_reference_clockwise": false,
-      "random_origin_normalization": "Global rotation aligns equivalent route batches before choosing shared random bins; route shape and launch waits unchanged."
+      "random_origin_normalization": "Global rotation aligns equivalent route batches before choosing shared random bins; route shape and launch waits unchanged.",
+      "icon_variant": 0,
+      "formation_type": "uranus_a"
     },
     {
       "id": 7,
@@ -1837,14 +1948,27 @@
       "arrow_window_frames": 16,
       "arrow_max_error_degrees": 10.823011,
       "entry_rotation_bins": [
+        0,
+        16,
+        32,
+        48,
         64,
-        88,
+        80,
+        96,
+        112,
+        128,
+        144,
+        160,
+        176,
         192,
-        216
+        208,
+        224,
+        240
       ],
-      "entry_bin_bias": 0,
       "direction_reference_clockwise": false,
-      "random_origin_normalization": "Global rotation aligns equivalent route batches before choosing shared random bins; route shape and launch waits unchanged."
+      "random_origin_normalization": "Global rotation aligns equivalent route batches before choosing shared random bins; route shape and launch waits unchanged.",
+      "icon_variant": 0,
+      "formation_type": "uranus_a"
     },
     {
       "id": 8,
@@ -2016,13 +2140,26 @@
       "arrow_window_frames": 16,
       "arrow_max_error_degrees": 12.324489,
       "entry_rotation_bins": [
-        36,
-        92,
-        164,
-        220
+        0,
+        16,
+        32,
+        48,
+        64,
+        80,
+        96,
+        112,
+        128,
+        144,
+        160,
+        176,
+        192,
+        208,
+        224,
+        240
       ],
-      "entry_bin_bias": 4,
-      "direction_reference_clockwise": false
+      "direction_reference_clockwise": false,
+      "icon_variant": 0,
+      "formation_type": "saturn_a"
     },
     {
       "id": 9,
@@ -2110,8 +2247,8 @@
         [
           0,
           0,
-          0,
-          0,
+          3,
+          3,
           3,
           3,
           0,
@@ -2120,36 +2257,6 @@
         [
           0,
           0,
-          0,
-          0,
-          3,
-          3,
-          0,
-          0
-        ],
-        [
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0
-        ],
-        [
-          0,
-          3,
-          3,
-          0,
-          0,
-          0,
-          0,
-          0
-        ],
-        [
-          0,
-          3,
           3,
           0,
           0,
@@ -2160,7 +2267,7 @@
         [
           0,
           0,
-          0,
+          3,
           0,
           0,
           0,
@@ -2172,7 +2279,27 @@
           0,
           3,
           3,
+          3,
           0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          3,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          3,
           0,
           0,
           0
@@ -2182,13 +2309,23 @@
           0,
           3,
           3,
+          3,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
           0,
           0,
           0,
           0
         ]
       ],
-      "glyph_code": 9,
+      "glyph_code": 39,
       "storage_id": 9,
       "storage_address": 21317,
       "storage_rotation": 0,
@@ -2198,13 +2335,26 @@
       "arrow_window_frames": 16,
       "arrow_max_error_degrees": 10.713123,
       "entry_rotation_bins": [
+        0,
+        16,
+        32,
         48,
+        64,
+        80,
         96,
+        112,
+        128,
+        144,
+        160,
         176,
-        224
+        192,
+        208,
+        224,
+        240
       ],
-      "entry_bin_bias": 0,
-      "direction_reference_clockwise": true
+      "direction_reference_clockwise": true,
+      "icon_variant": 1,
+      "formation_type": "saturn_b"
     },
     {
       "id": 10,
@@ -2376,13 +2526,26 @@
       "arrow_window_frames": 16,
       "arrow_max_error_degrees": 12.324489,
       "entry_rotation_bins": [
-        36,
-        92,
-        164,
-        220
+        0,
+        16,
+        32,
+        48,
+        64,
+        80,
+        96,
+        112,
+        128,
+        144,
+        160,
+        176,
+        192,
+        208,
+        224,
+        240
       ],
-      "entry_bin_bias": 4,
-      "direction_reference_clockwise": false
+      "direction_reference_clockwise": false,
+      "icon_variant": 0,
+      "formation_type": "saturn_a"
     },
     {
       "id": 11,
@@ -2470,8 +2633,8 @@
         [
           0,
           0,
-          0,
-          0,
+          3,
+          3,
           3,
           3,
           0,
@@ -2480,36 +2643,6 @@
         [
           0,
           0,
-          0,
-          0,
-          3,
-          3,
-          0,
-          0
-        ],
-        [
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0
-        ],
-        [
-          0,
-          3,
-          3,
-          0,
-          0,
-          0,
-          0,
-          0
-        ],
-        [
-          0,
-          3,
           3,
           0,
           0,
@@ -2520,7 +2653,7 @@
         [
           0,
           0,
-          0,
+          3,
           0,
           0,
           0,
@@ -2532,7 +2665,27 @@
           0,
           3,
           3,
+          3,
           0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          3,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          3,
           0,
           0,
           0
@@ -2542,13 +2695,23 @@
           0,
           3,
           3,
+          3,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
           0,
           0,
           0,
           0
         ]
       ],
-      "glyph_code": 9,
+      "glyph_code": 39,
       "storage_id": 11,
       "storage_address": 21373,
       "storage_rotation": 0,
@@ -2558,13 +2721,26 @@
       "arrow_window_frames": 16,
       "arrow_max_error_degrees": 10.713123,
       "entry_rotation_bins": [
+        0,
+        16,
+        32,
         48,
+        64,
+        80,
         96,
+        112,
+        128,
+        144,
+        160,
         176,
-        224
+        192,
+        208,
+        224,
+        240
       ],
-      "entry_bin_bias": 0,
-      "direction_reference_clockwise": true
+      "direction_reference_clockwise": true,
+      "icon_variant": 1,
+      "formation_type": "saturn_b"
     },
     {
       "id": 12,
@@ -2789,12 +2965,25 @@
       "arrow_max_error_degrees": 14.036243,
       "entry_rotation_bins": [
         0,
+        16,
+        32,
+        48,
         64,
+        80,
+        96,
+        112,
         128,
-        192
+        144,
+        160,
+        176,
+        192,
+        208,
+        224,
+        240
       ],
-      "entry_bin_bias": 0,
-      "direction_reference_clockwise": false
+      "direction_reference_clockwise": false,
+      "icon_variant": 0,
+      "formation_type": "jupiter_a"
     },
     {
       "id": 13,
@@ -2912,28 +3101,18 @@
       "low_route_clockwise": true,
       "glyph": [
         [
-          0,
-          0,
-          0,
           3,
           3,
+          0,
+          0,
+          0,
           0,
           0,
           0
         ],
         [
-          0,
-          0,
-          0,
           3,
           3,
-          0,
-          0,
-          0
-        ],
-        [
-          0,
-          0,
           0,
           0,
           0,
@@ -2968,8 +3147,18 @@
           0,
           0,
           0,
+          3,
+          3
+        ],
+        [
           0,
-          0
+          0,
+          0,
+          0,
+          0,
+          0,
+          3,
+          3
         ],
         [
           0,
@@ -2992,7 +3181,7 @@
           0
         ]
       ],
-      "glyph_code": 6,
+      "glyph_code": 16,
       "storage_id": 13,
       "storage_address": 8532,
       "storage_rotation": 0,
@@ -3003,12 +3192,25 @@
       "arrow_max_error_degrees": 16.789407,
       "entry_rotation_bins": [
         0,
+        16,
+        32,
+        48,
         64,
+        80,
+        96,
+        112,
         128,
-        192
+        144,
+        160,
+        176,
+        192,
+        208,
+        224,
+        240
       ],
-      "entry_bin_bias": 0,
-      "direction_reference_clockwise": true
+      "direction_reference_clockwise": true,
+      "icon_variant": 1,
+      "formation_type": "jupiter_b"
     },
     {
       "id": 14,
@@ -3233,12 +3435,25 @@
       "arrow_max_error_degrees": 14.036243,
       "entry_rotation_bins": [
         0,
+        16,
+        32,
+        48,
         64,
+        80,
+        96,
+        112,
         128,
-        192
+        144,
+        160,
+        176,
+        192,
+        208,
+        224,
+        240
       ],
-      "entry_bin_bias": 0,
-      "direction_reference_clockwise": false
+      "direction_reference_clockwise": false,
+      "icon_variant": 0,
+      "formation_type": "jupiter_a"
     },
     {
       "id": 15,
@@ -3356,28 +3571,18 @@
       "low_route_clockwise": true,
       "glyph": [
         [
-          0,
-          0,
-          0,
           3,
           3,
+          0,
+          0,
+          0,
           0,
           0,
           0
         ],
         [
-          0,
-          0,
-          0,
           3,
           3,
-          0,
-          0,
-          0
-        ],
-        [
-          0,
-          0,
           0,
           0,
           0,
@@ -3412,8 +3617,18 @@
           0,
           0,
           0,
+          3,
+          3
+        ],
+        [
           0,
-          0
+          0,
+          0,
+          0,
+          0,
+          0,
+          3,
+          3
         ],
         [
           0,
@@ -3436,7 +3651,7 @@
           0
         ]
       ],
-      "glyph_code": 6,
+      "glyph_code": 16,
       "storage_id": 13,
       "storage_address": 8532,
       "storage_rotation": 160,
@@ -3447,12 +3662,25 @@
       "arrow_max_error_degrees": 16.789407,
       "entry_rotation_bins": [
         0,
+        16,
+        32,
+        48,
         64,
+        80,
+        96,
+        112,
         128,
-        192
+        144,
+        160,
+        176,
+        192,
+        208,
+        224,
+        240
       ],
-      "entry_bin_bias": 0,
-      "direction_reference_clockwise": true
+      "direction_reference_clockwise": true,
+      "icon_variant": 1,
+      "formation_type": "jupiter_b"
     },
     {
       "id": 16,
@@ -3677,12 +3905,25 @@
       "arrow_max_error_degrees": 13.527373,
       "entry_rotation_bins": [
         0,
+        16,
+        32,
+        48,
         64,
+        80,
+        96,
+        112,
         128,
-        192
+        144,
+        160,
+        176,
+        192,
+        208,
+        224,
+        240
       ],
-      "entry_bin_bias": 0,
-      "direction_reference_clockwise": true
+      "direction_reference_clockwise": true,
+      "icon_variant": 0,
+      "formation_type": "mars_a"
     },
     {
       "id": 17,
@@ -3907,12 +4148,25 @@
       "arrow_max_error_degrees": 13.527373,
       "entry_rotation_bins": [
         0,
+        16,
+        32,
+        48,
         64,
+        80,
+        96,
+        112,
         128,
-        192
+        144,
+        160,
+        176,
+        192,
+        208,
+        224,
+        240
       ],
-      "entry_bin_bias": 0,
-      "direction_reference_clockwise": true
+      "direction_reference_clockwise": true,
+      "icon_variant": 0,
+      "formation_type": "mars_a"
     },
     {
       "id": 18,
@@ -4070,14 +4324,14 @@
       "low_route_clockwise": true,
       "glyph": [
         [
-          0,
           3,
           3,
           0,
           0,
           0,
           0,
-          0
+          3,
+          3
         ],
         [
           0,
@@ -4085,35 +4339,15 @@
           3,
           0,
           0,
-          0,
-          0,
+          3,
+          3,
           0
         ],
         [
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0
-        ],
-        [
-          0,
-          0,
           0,
           0,
           3,
           3,
-          0,
-          0
-        ],
-        [
-          0,
-          0,
-          0,
-          0,
           3,
           3,
           0,
@@ -4131,11 +4365,11 @@
         ],
         [
           0,
+          0,
           3,
           3,
-          0,
-          0,
-          0,
+          3,
+          3,
           0,
           0
         ],
@@ -4143,6 +4377,26 @@
           0,
           3,
           3,
+          0,
+          0,
+          3,
+          3,
+          0
+        ],
+        [
+          3,
+          3,
+          0,
+          0,
+          0,
+          0,
+          3,
+          3
+        ],
+        [
+          0,
+          0,
+          0,
           0,
           0,
           0,
@@ -4150,7 +4404,7 @@
           0
         ]
       ],
-      "glyph_code": 12,
+      "glyph_code": 52,
       "storage_id": 18,
       "storage_address": 21870,
       "storage_rotation": 0,
@@ -4161,12 +4415,25 @@
       "arrow_max_error_degrees": 13.527373,
       "entry_rotation_bins": [
         0,
+        16,
+        32,
+        48,
         64,
+        80,
+        96,
+        112,
         128,
-        192
+        144,
+        160,
+        176,
+        192,
+        208,
+        224,
+        240
       ],
-      "entry_bin_bias": 0,
-      "direction_reference_clockwise": true
+      "direction_reference_clockwise": true,
+      "icon_variant": 1,
+      "formation_type": "mars_b"
     },
     {
       "id": 19,
@@ -4324,14 +4591,14 @@
       "low_route_clockwise": true,
       "glyph": [
         [
-          0,
           3,
           3,
           0,
           0,
           0,
           0,
-          0
+          3,
+          3
         ],
         [
           0,
@@ -4339,35 +4606,15 @@
           3,
           0,
           0,
-          0,
-          0,
+          3,
+          3,
           0
         ],
         [
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0
-        ],
-        [
-          0,
-          0,
           0,
           0,
           3,
           3,
-          0,
-          0
-        ],
-        [
-          0,
-          0,
-          0,
-          0,
           3,
           3,
           0,
@@ -4385,11 +4632,11 @@
         ],
         [
           0,
+          0,
           3,
           3,
-          0,
-          0,
-          0,
+          3,
+          3,
           0,
           0
         ],
@@ -4397,6 +4644,26 @@
           0,
           3,
           3,
+          0,
+          0,
+          3,
+          3,
+          0
+        ],
+        [
+          3,
+          3,
+          0,
+          0,
+          0,
+          0,
+          3,
+          3
+        ],
+        [
+          0,
+          0,
+          0,
           0,
           0,
           0,
@@ -4404,7 +4671,7 @@
           0
         ]
       ],
-      "glyph_code": 12,
+      "glyph_code": 52,
       "storage_id": 18,
       "storage_address": 21870,
       "storage_rotation": 224,
@@ -4415,12 +4682,25 @@
       "arrow_max_error_degrees": 13.527373,
       "entry_rotation_bins": [
         0,
+        16,
+        32,
+        48,
         64,
+        80,
+        96,
+        112,
         128,
-        192
+        144,
+        160,
+        176,
+        192,
+        208,
+        224,
+        240
       ],
-      "entry_bin_bias": 0,
-      "direction_reference_clockwise": true
+      "direction_reference_clockwise": true,
+      "icon_variant": 1,
+      "formation_type": "mars_b"
     },
     {
       "id": 20,
@@ -4652,13 +4932,26 @@
       "arrow_window_frames": 16,
       "arrow_max_error_degrees": 12.324489,
       "entry_rotation_bins": [
-        8,
-        72,
-        136,
-        200
+        0,
+        16,
+        32,
+        48,
+        64,
+        80,
+        96,
+        112,
+        128,
+        144,
+        160,
+        176,
+        192,
+        208,
+        224,
+        240
       ],
-      "entry_bin_bias": 0,
-      "direction_reference_clockwise": false
+      "direction_reference_clockwise": false,
+      "icon_variant": 0,
+      "formation_type": "earth_a"
     },
     {
       "id": 21,
@@ -4734,6 +5027,46 @@
         [
           3,
           3,
+          3,
+          0,
+          0,
+          3,
+          3,
+          3
+        ],
+        [
+          3,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          3
+        ],
+        [
+          3,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          3
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          3,
+          3,
           0,
           0,
           0,
@@ -4742,26 +5075,6 @@
           3
         ],
         [
-          3,
-          3,
-          0,
-          0,
-          0,
-          0,
-          3,
-          3
-        ],
-        [
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0
-        ],
-        [
           0,
           3,
           3,
@@ -4769,26 +5082,6 @@
           0,
           3,
           3,
-          0
-        ],
-        [
-          0,
-          3,
-          3,
-          0,
-          0,
-          3,
-          3,
-          0
-        ],
-        [
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
           0
         ],
         [
@@ -4804,15 +5097,15 @@
         [
           0,
           0,
-          3,
-          3,
-          3,
-          3,
+          0,
+          0,
+          0,
+          0,
           0,
           0
         ]
       ],
-      "glyph_code": 14,
+      "glyph_code": 56,
       "storage_id": 21,
       "storage_address": 22078,
       "storage_rotation": 0,
@@ -4823,12 +5116,25 @@
       "arrow_max_error_degrees": 10.573523,
       "entry_rotation_bins": [
         0,
+        16,
+        32,
+        48,
         64,
+        80,
+        96,
+        112,
         128,
-        192
+        144,
+        160,
+        176,
+        192,
+        208,
+        224,
+        240
       ],
-      "entry_bin_bias": 0,
-      "direction_reference_clockwise": false
+      "direction_reference_clockwise": false,
+      "icon_variant": 1,
+      "formation_type": "earth_b"
     },
     {
       "id": 22,
@@ -5060,13 +5366,26 @@
       "arrow_window_frames": 16,
       "arrow_max_error_degrees": 12.324489,
       "entry_rotation_bins": [
-        8,
-        72,
-        136,
-        200
+        0,
+        16,
+        32,
+        48,
+        64,
+        80,
+        96,
+        112,
+        128,
+        144,
+        160,
+        176,
+        192,
+        208,
+        224,
+        240
       ],
-      "entry_bin_bias": 0,
-      "direction_reference_clockwise": false
+      "direction_reference_clockwise": false,
+      "icon_variant": 0,
+      "formation_type": "earth_a"
     },
     {
       "id": 23,
@@ -5142,6 +5461,46 @@
         [
           3,
           3,
+          3,
+          0,
+          0,
+          3,
+          3,
+          3
+        ],
+        [
+          3,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          3
+        ],
+        [
+          3,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          3
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          3,
+          3,
           0,
           0,
           0,
@@ -5150,26 +5509,6 @@
           3
         ],
         [
-          3,
-          3,
-          0,
-          0,
-          0,
-          0,
-          3,
-          3
-        ],
-        [
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0
-        ],
-        [
           0,
           3,
           3,
@@ -5177,26 +5516,6 @@
           0,
           3,
           3,
-          0
-        ],
-        [
-          0,
-          3,
-          3,
-          0,
-          0,
-          3,
-          3,
-          0
-        ],
-        [
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
           0
         ],
         [
@@ -5212,15 +5531,15 @@
         [
           0,
           0,
-          3,
-          3,
-          3,
-          3,
+          0,
+          0,
+          0,
+          0,
           0,
           0
         ]
       ],
-      "glyph_code": 14,
+      "glyph_code": 56,
       "storage_id": 23,
       "storage_address": 22134,
       "storage_rotation": 0,
@@ -5231,12 +5550,25 @@
       "arrow_max_error_degrees": 10.573523,
       "entry_rotation_bins": [
         0,
+        16,
+        32,
+        48,
         64,
+        80,
+        96,
+        112,
         128,
-        192
+        144,
+        160,
+        176,
+        192,
+        208,
+        224,
+        240
       ],
-      "entry_bin_bias": 0,
-      "direction_reference_clockwise": false
+      "direction_reference_clockwise": false,
+      "icon_variant": 1,
+      "formation_type": "earth_b"
     },
     {
       "id": 24,
@@ -5422,12 +5754,25 @@
       "arrow_max_error_degrees": 14.444036,
       "entry_rotation_bins": [
         0,
-        72,
+        16,
+        32,
+        48,
+        64,
+        80,
+        96,
+        112,
         128,
-        200
+        144,
+        160,
+        176,
+        192,
+        208,
+        224,
+        240
       ],
-      "entry_bin_bias": 0,
-      "direction_reference_clockwise": true
+      "direction_reference_clockwise": true,
+      "icon_variant": 0,
+      "formation_type": "chance_pincer"
     },
     {
       "id": 25,
@@ -5621,12 +5966,25 @@
       "arrow_max_error_degrees": 11.309932,
       "entry_rotation_bins": [
         0,
-        24,
+        16,
+        32,
+        48,
+        64,
+        80,
+        96,
+        112,
         128,
-        152
+        144,
+        160,
+        176,
+        192,
+        208,
+        224,
+        240
       ],
-      "entry_bin_bias": 0,
-      "direction_reference_clockwise": false
+      "direction_reference_clockwise": false,
+      "icon_variant": 0,
+      "formation_type": "chance_sweep"
     },
     {
       "id": 26,
@@ -5812,12 +6170,25 @@
       "arrow_max_error_degrees": 14.444036,
       "entry_rotation_bins": [
         0,
-        72,
+        16,
+        32,
+        48,
+        64,
+        80,
+        96,
+        112,
         128,
-        200
+        144,
+        160,
+        176,
+        192,
+        208,
+        224,
+        240
       ],
-      "entry_bin_bias": 0,
-      "direction_reference_clockwise": true
+      "direction_reference_clockwise": true,
+      "icon_variant": 0,
+      "formation_type": "chance_pincer"
     },
     {
       "id": 27,
@@ -6011,13 +6382,26 @@
       "arrow_max_error_degrees": 11.309932,
       "entry_rotation_bins": [
         0,
-        24,
+        16,
+        32,
+        48,
+        64,
+        80,
+        96,
+        112,
         128,
-        152
+        144,
+        160,
+        176,
+        192,
+        208,
+        224,
+        240
       ],
-      "entry_bin_bias": 0,
       "direction_reference_clockwise": false,
-      "random_origin_normalization": "Global rotation aligns reflected chance batches before selecting shared random bins; route shape and launch waits unchanged."
+      "random_origin_normalization": "Global rotation aligns reflected chance batches before selecting shared random bins; route shape and launch waits unchanged.",
+      "icon_variant": 0,
+      "formation_type": "chance_sweep"
     },
     {
       "id": 28,
@@ -6206,13 +6590,26 @@
       "arrow_window_frames": 16,
       "arrow_max_error_degrees": 11.309932,
       "entry_rotation_bins": [
-        40,
-        104,
-        168,
-        232
+        0,
+        16,
+        32,
+        48,
+        64,
+        80,
+        96,
+        112,
+        128,
+        144,
+        160,
+        176,
+        192,
+        208,
+        224,
+        240
       ],
-      "entry_bin_bias": 0,
-      "direction_reference_clockwise": false
+      "direction_reference_clockwise": false,
+      "icon_variant": 0,
+      "formation_type": "chance_pincer"
     },
     {
       "id": 29,
@@ -6393,13 +6790,26 @@
       "arrow_window_frames": 16,
       "arrow_max_error_degrees": 11.309932,
       "entry_rotation_bins": [
+        0,
+        16,
+        32,
         48,
-        88,
+        64,
+        80,
+        96,
+        112,
+        128,
+        144,
+        160,
         176,
-        216
+        192,
+        208,
+        224,
+        240
       ],
-      "entry_bin_bias": 0,
-      "direction_reference_clockwise": false
+      "direction_reference_clockwise": false,
+      "icon_variant": 0,
+      "formation_type": "chance_column"
     },
     {
       "id": 30,
@@ -6588,14 +6998,27 @@
       "arrow_window_frames": 16,
       "arrow_max_error_degrees": 11.309932,
       "entry_rotation_bins": [
-        40,
-        104,
-        168,
-        232
+        0,
+        16,
+        32,
+        48,
+        64,
+        80,
+        96,
+        112,
+        128,
+        144,
+        160,
+        176,
+        192,
+        208,
+        224,
+        240
       ],
-      "entry_bin_bias": 0,
       "direction_reference_clockwise": false,
-      "random_origin_normalization": "Global rotation aligns equivalent chance batches before selecting shared random bins; route shape and launch waits unchanged."
+      "random_origin_normalization": "Global rotation aligns equivalent chance batches before selecting shared random bins; route shape and launch waits unchanged.",
+      "icon_variant": 0,
+      "formation_type": "chance_pincer"
     },
     {
       "id": 31,
@@ -6776,13 +7199,26 @@
       "arrow_window_frames": 16,
       "arrow_max_error_degrees": 11.309932,
       "entry_rotation_bins": [
+        0,
+        16,
+        32,
         48,
-        88,
+        64,
+        80,
+        96,
+        112,
+        128,
+        144,
+        160,
         176,
-        216
+        192,
+        208,
+        224,
+        240
       ],
-      "entry_bin_bias": 0,
-      "direction_reference_clockwise": false
+      "direction_reference_clockwise": false,
+      "icon_variant": 0,
+      "formation_type": "chance_column"
     },
     {
       "id": 32,
@@ -6995,13 +7431,32 @@
       "arrow_window_frames": 16,
       "arrow_max_error_degrees": 12.528808,
       "entry_rotation_bins": [
-        8,
-        56,
-        136,
-        184
+        0,
+        16,
+        32,
+        48,
+        64,
+        80,
+        96,
+        112,
+        128,
+        144,
+        160,
+        176,
+        192,
+        208,
+        224,
+        240
       ],
-      "entry_bin_bias": 0,
-      "direction_reference_clockwise": false
+      "direction_reference_clockwise": false,
+      "arrow_offset_by_speed": {
+        "100": -48,
+        "125": -48,
+        "150": -48,
+        "175": -40
+      },
+      "icon_variant": 0,
+      "formation_type": "chance_cross"
     },
     {
       "id": 33,
@@ -7194,13 +7649,26 @@
       "arrow_window_frames": 16,
       "arrow_max_error_degrees": 9.659893,
       "entry_rotation_bins": [
-        12,
-        76,
-        140,
-        204
+        0,
+        16,
+        32,
+        48,
+        64,
+        80,
+        96,
+        112,
+        128,
+        144,
+        160,
+        176,
+        192,
+        208,
+        224,
+        240
       ],
-      "entry_bin_bias": 4,
-      "direction_reference_clockwise": false
+      "direction_reference_clockwise": false,
+      "icon_variant": 0,
+      "formation_type": "chance_pincer"
     },
     {
       "id": 34,
@@ -7413,13 +7881,32 @@
       "arrow_window_frames": 16,
       "arrow_max_error_degrees": 12.528808,
       "entry_rotation_bins": [
-        8,
-        56,
-        136,
-        184
+        0,
+        16,
+        32,
+        48,
+        64,
+        80,
+        96,
+        112,
+        128,
+        144,
+        160,
+        176,
+        192,
+        208,
+        224,
+        240
       ],
-      "entry_bin_bias": 0,
-      "direction_reference_clockwise": false
+      "direction_reference_clockwise": false,
+      "arrow_offset_by_speed": {
+        "100": -48,
+        "125": -48,
+        "150": -48,
+        "175": -40
+      },
+      "icon_variant": 0,
+      "formation_type": "chance_cross"
     },
     {
       "id": 35,
@@ -7612,13 +8099,26 @@
       "arrow_window_frames": 16,
       "arrow_max_error_degrees": 9.659893,
       "entry_rotation_bins": [
-        12,
-        76,
-        140,
-        204
+        0,
+        16,
+        32,
+        48,
+        64,
+        80,
+        96,
+        112,
+        128,
+        144,
+        160,
+        176,
+        192,
+        208,
+        224,
+        240
       ],
-      "entry_bin_bias": 4,
-      "direction_reference_clockwise": false
+      "direction_reference_clockwise": false,
+      "icon_variant": 0,
+      "formation_type": "chance_pincer"
     },
     {
       "id": 36,
@@ -7839,13 +8339,26 @@
       "arrow_window_frames": 16,
       "arrow_max_error_degrees": 13.288973,
       "entry_rotation_bins": [
+        0,
+        16,
+        32,
         48,
+        64,
+        80,
+        96,
         112,
+        128,
+        144,
+        160,
         176,
+        192,
+        208,
+        224,
         240
       ],
-      "entry_bin_bias": 0,
-      "direction_reference_clockwise": true
+      "direction_reference_clockwise": true,
+      "icon_variant": 0,
+      "formation_type": "chance_pincer"
     },
     {
       "id": 37,
@@ -8094,13 +8607,26 @@
       "arrow_window_frames": 16,
       "arrow_max_error_degrees": 10.25682,
       "entry_rotation_bins": [
-        56,
+        0,
+        16,
+        32,
+        48,
+        64,
+        80,
+        96,
         112,
-        184,
+        128,
+        144,
+        160,
+        176,
+        192,
+        208,
+        224,
         240
       ],
-      "entry_bin_bias": 0,
-      "direction_reference_clockwise": true
+      "direction_reference_clockwise": true,
+      "icon_variant": 0,
+      "formation_type": "chance_pincer"
     },
     {
       "id": 38,
@@ -8321,13 +8847,26 @@
       "arrow_window_frames": 16,
       "arrow_max_error_degrees": 13.288973,
       "entry_rotation_bins": [
+        0,
+        16,
+        32,
         48,
+        64,
+        80,
+        96,
         112,
+        128,
+        144,
+        160,
         176,
+        192,
+        208,
+        224,
         240
       ],
-      "entry_bin_bias": 0,
-      "direction_reference_clockwise": true
+      "direction_reference_clockwise": true,
+      "icon_variant": 0,
+      "formation_type": "chance_pincer"
     },
     {
       "id": 39,
@@ -8576,13 +9115,26 @@
       "arrow_window_frames": 16,
       "arrow_max_error_degrees": 10.25682,
       "entry_rotation_bins": [
-        56,
+        0,
+        16,
+        32,
+        48,
+        64,
+        80,
+        96,
         112,
-        184,
+        128,
+        144,
+        160,
+        176,
+        192,
+        208,
+        224,
         240
       ],
-      "entry_bin_bias": 0,
-      "direction_reference_clockwise": true
+      "direction_reference_clockwise": true,
+      "icon_variant": 0,
+      "formation_type": "chance_pincer"
     },
     {
       "id": 40,
@@ -8775,13 +9327,26 @@
       "arrow_window_frames": 16,
       "arrow_max_error_degrees": 14.156108,
       "entry_rotation_bins": [
+        0,
+        16,
         32,
+        48,
+        64,
+        80,
         96,
+        112,
+        128,
+        144,
         160,
-        224
+        176,
+        192,
+        208,
+        224,
+        240
       ],
-      "entry_bin_bias": 0,
-      "direction_reference_clockwise": false
+      "direction_reference_clockwise": false,
+      "icon_variant": 0,
+      "formation_type": "chance_pincer"
     },
     {
       "id": 41,
@@ -8971,12 +9536,25 @@
       "arrow_max_error_degrees": 11.309932,
       "entry_rotation_bins": [
         0,
-        40,
+        16,
+        32,
+        48,
+        64,
+        80,
+        96,
+        112,
         128,
-        168
+        144,
+        160,
+        176,
+        192,
+        208,
+        224,
+        240
       ],
-      "entry_bin_bias": 0,
-      "direction_reference_clockwise": false
+      "direction_reference_clockwise": false,
+      "icon_variant": 0,
+      "formation_type": "chance_pincer"
     },
     {
       "id": 42,
@@ -9169,13 +9747,26 @@
       "arrow_window_frames": 16,
       "arrow_max_error_degrees": 14.156108,
       "entry_rotation_bins": [
+        0,
+        16,
         32,
+        48,
+        64,
+        80,
         96,
+        112,
+        128,
+        144,
         160,
-        224
+        176,
+        192,
+        208,
+        224,
+        240
       ],
-      "entry_bin_bias": 0,
-      "direction_reference_clockwise": false
+      "direction_reference_clockwise": false,
+      "icon_variant": 0,
+      "formation_type": "chance_pincer"
     },
     {
       "id": 43,
@@ -9365,12 +9956,25 @@
       "arrow_max_error_degrees": 11.309932,
       "entry_rotation_bins": [
         0,
-        40,
+        16,
+        32,
+        48,
+        64,
+        80,
+        96,
+        112,
         128,
-        168
+        144,
+        160,
+        176,
+        192,
+        208,
+        224,
+        240
       ],
-      "entry_bin_bias": 0,
-      "direction_reference_clockwise": false
+      "direction_reference_clockwise": false,
+      "icon_variant": 0,
+      "formation_type": "chance_pincer"
     },
     {
       "id": 44,
@@ -9575,13 +10179,26 @@
       "arrow_window_frames": 16,
       "arrow_max_error_degrees": 9.659893,
       "entry_rotation_bins": [
-        12,
-        76,
-        140,
-        204
+        0,
+        16,
+        32,
+        48,
+        64,
+        80,
+        96,
+        112,
+        128,
+        144,
+        160,
+        176,
+        192,
+        208,
+        224,
+        240
       ],
-      "entry_bin_bias": 4,
-      "direction_reference_clockwise": false
+      "direction_reference_clockwise": false,
+      "icon_variant": 0,
+      "formation_type": "chance_pincer"
     },
     {
       "id": 45,
@@ -9834,13 +10451,26 @@
       "arrow_window_frames": 16,
       "arrow_max_error_degrees": 9.659893,
       "entry_rotation_bins": [
-        12,
-        76,
-        140,
-        204
+        0,
+        16,
+        32,
+        48,
+        64,
+        80,
+        96,
+        112,
+        128,
+        144,
+        160,
+        176,
+        192,
+        208,
+        224,
+        240
       ],
-      "entry_bin_bias": 4,
-      "direction_reference_clockwise": false
+      "direction_reference_clockwise": false,
+      "icon_variant": 0,
+      "formation_type": "chance_pincer"
     },
     {
       "id": 46,
@@ -10045,13 +10675,26 @@
       "arrow_window_frames": 16,
       "arrow_max_error_degrees": 9.659893,
       "entry_rotation_bins": [
-        12,
-        76,
-        140,
-        204
+        0,
+        16,
+        32,
+        48,
+        64,
+        80,
+        96,
+        112,
+        128,
+        144,
+        160,
+        176,
+        192,
+        208,
+        224,
+        240
       ],
-      "entry_bin_bias": 4,
-      "direction_reference_clockwise": false
+      "direction_reference_clockwise": false,
+      "icon_variant": 0,
+      "formation_type": "chance_pincer"
     },
     {
       "id": 47,
@@ -10304,13 +10947,26 @@
       "arrow_window_frames": 16,
       "arrow_max_error_degrees": 9.659893,
       "entry_rotation_bins": [
-        12,
-        76,
-        140,
-        204
+        0,
+        16,
+        32,
+        48,
+        64,
+        80,
+        96,
+        112,
+        128,
+        144,
+        160,
+        176,
+        192,
+        208,
+        224,
+        240
       ],
-      "entry_bin_bias": 4,
-      "direction_reference_clockwise": false
+      "direction_reference_clockwise": false,
+      "icon_variant": 0,
+      "formation_type": "chance_pincer"
     }
   ],
   "arrow_codes": [
@@ -10554,7 +11210,7 @@
   ],
   "arrow_directions": 16,
   "warning_policy": "one queued group; erase at native release; no added launch wait",
-  "entry_bins_per_formation": 4,
+  "entry_bins_per_formation": 16,
   "outer_warning_gate": {
     "radius_parameter": 40,
     "radius_pixels": 111,

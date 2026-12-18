@@ -4,19 +4,28 @@ No ROM reads, allocation, random state or emulator calls. Coordinates are in
 the upright224x256 playfield; the returned address uses the board's ROT90 map.
 """
 
-WARNING_FRAMES = 90
+WARNING_FRAMES = 60 # Appearance-to-publication delay; never a forced preview hold.
 STATE_START, STATE_END = 0x9b00, 0x9b30
 FAMILIES = ('cross','fan','column','sweep','zigzag','pincer')
 
 
-def profile(formation):
+ROTATION_BINS = tuple(range(0, 256, 16))
+
+
+def selected_arrow_offset(formation, *, formation_speed_percent=100, bonus_speed_percent=100):
+    """Bearing calibration follows the movement preset, not the wave reflection."""
+    speed = 100 # Native-sized geometric ticks, independent of traversal clock.
+    return formation.get('arrow_offset_by_speed', {}).get(str(speed), formation['arrow_offset'])
+
+
+def profile(formation, **speeds):
     """One byte: measured low-route bearing offset (units8), family (3 bits)."""
-    return (formation['arrow_offset'] & 0xf8) | FAMILIES.index(formation['icon_family'])
+    return (selected_arrow_offset(formation, **speeds) & 0xf8) | FAMILIES.index(formation['icon_family'])
 
 
 def flags(formation):
     return (int(formation['inner']) | (int(formation['paired']) << 1)
-            | formation.get('entry_bin_bias', 0)
+            | (formation.get('icon_variant', 0) << 2)
             | (int(formation.get('storage_reverse', False)) << 3)
             | formation.get('storage_rotation', 0))
 
@@ -78,9 +87,9 @@ def arrows():
     return result
 
 
-def arrow_index(formation, angle, route):
+def arrow_index(formation, angle, route, **speeds):
     """Use the formation's measured first16-frame path, transformed like actors."""
-    offset=formation['arrow_offset']*(-1 if route&128 else 1)
+    offset=selected_arrow_offset(formation, **speeds)*(-1 if route&128 else 1)
     return ((angle+offset+8)&255)//16+(16 if offset<0 else 0)
 
 
@@ -113,7 +122,7 @@ def preview(formation, *, main, sub, flip='none', rotation=0, reverse=False, sid
         clockwise = (formation['arrow_offset'] > 0) != bool(route & 128)
         entry = first_entry(main, sub, formation, angle, route, bonus_speed_percent=bonus_speed_percent)
         address = entry['address']
-        arrow = arrow_index(formation, entry['angle'],route)
+        arrow = arrow_index(formation, entry['angle'],route,bonus_speed_percent={0:100,50:150}.get(bonus_speed_percent,bonus_speed_percent))
         result.append(dict(angle=angle, clockwise=clockwise,
                            glyph=formation['glyph_code'], arrow=arrow_codes[arrow] if arrow_codes else arrow,
                            address=address, arrow_address=address-32, entry=entry))

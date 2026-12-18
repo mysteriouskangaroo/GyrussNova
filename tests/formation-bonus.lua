@@ -25,7 +25,7 @@ local function jump(pc)
 end
 local function setup(c)
  if wide_score then for a=0x9b30,0x9b39 do mem:write_u8(a,0)end end
- for a=0x9000,0x99ff do if a<0x9680 or a>=0x971a then mem:write_u8(a,0)end end
+ for a=0x9000,0x99ff do if a<0x9680 or a>=0x9780 then mem:write_u8(a,0)end end
  for a=0x9500,0x953f do mem:write_u8(a,255)end
  mem:write_u8(0x9fa0,0xc3);mem:write_u16(0x9fa1,0x9fa0)
  mem:write_u8(0x9669,1);mem:write_u8(0x9662,c.player);mem:write_u8(0x9407,c.flip)

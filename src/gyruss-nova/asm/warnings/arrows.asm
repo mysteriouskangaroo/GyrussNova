@@ -1,6 +1,12 @@
 ; Owned $54F8-$5535. Measured per-formation outgoing path,16 upright bearings.
 ENTRY_ARROW_CODE:
     LD A,($9B04)
+    JR ENTRY_ARROW_NORMAL
+    ASSERT $ == $54FD
+LIFE_HIDE:
+    CALL $0E43 ; Original initials setup cleanup;4C57's target keeps byte sum51.
+    JP $42DC ; Explicit erase-only HUD entry.
+ENTRY_ARROW_NORMAL:
     AND $F8
     LD B,A
     LD A,($9B29)
@@ -26,9 +32,5 @@ ENTRY_ARROW_BEARING:
     RET
 ENTRY_ARROW_BASE_CODES:
     DB $1A,$1E,$22,$31,$47,$49,$4F,$55,$68,$74,$79,$7B,$7E,$88,$8A,$99
-    ASSERT $ <= $552D
-    DEFS $552D-$,$00
-ENTRY_EMANATION_CODES:
-    DB $01,$04,$06,$09,$0C,$0E
     ASSERT $ <= $5536
     DEFS $5536-$,$00

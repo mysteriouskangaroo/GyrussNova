@@ -10,7 +10,7 @@ def main():
  targets=[('parked-inner',0x90b0,0x9860,0,240,0),('parked-middle',0x9170,0x9890,12,216,0),('parked-outer',0x9230,0x98c0,24,192,0)]
  targets += [(name,actor,view,0,160,speed)for name,actor,view in(('formation',0x9010,0x9810),('added-attacker',0x9e00,0x9e80))for speed in(-5,-4,-3,-2,-1,0,1,2)]
  targets += [(f'formation-slot{i}',0x9010+i*16,0x9810+i*8,i,160,-2)for i in range(1,10)]
- targets += [(f'private-slot{i}',0x9e00+i*16,0x9e80+i*8,i,160,-2)for i in range(1,3)]
+ targets += [(f'private-slot{i}',0x9e00+i*16,0x9e80+i*8,i,160,-2)for i in range(1,2)]
  for name,actor,output,id,radius,speed in targets:
   for phase in(0,1):
    for double in(False,True):

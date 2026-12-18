@@ -2,7 +2,8 @@
 -- No ROM writes, clock changes or extra memory; none are shipping dependencies.
 local m=manager.machine;local cpu=m.devices[':maincpu'];local mem=cpu.spaces.program
 local subcpu=m.devices[':sub'];local sub=subcpu.spaces.program
-local cap=dofile(assert(os.getenv('GYRUSS_CAPACITY_CONFIG'))).addresses
+local config=dofile(assert(os.getenv('GYRUSS_CAPACITY_CONFIG')))
+local cap=config.addresses
 local checks,frames,render_cases=0,0,0;local phase='boot';local errors={}
 local render_address=nil;local render_result=nil;local render_taps={}
 -- Declared test-only table-data substitution. No instruction/ROM patches;
@@ -59,10 +60,10 @@ local function render(v)
  return render_result
 end
 local function clear()
- for a=0x9000,0x995f do if a<0x9680 or a>=0x971a then mem:write_u8(a,0)end end
+ for a=0x9000,0x995f do if a<0x9680 or a>=0x9780 then mem:write_u8(a,0)end end
  for a=0x9e00,0x9eaf do mem:write_u8(a,0)end
  for a=0x9500,0x953f do mem:write_u8(a,255)end
- mem:write_u8(cap.CAP_NATIVE_MAX,0x8a);mem:write_u8(cap.CAP_EXTRA_MAX,3);mem:write_u8(cap.CAP_SHOT_MAX,10)
+ mem:write_u8(cap.CAP_NATIVE_MAX,0x8a);mem:write_u8(cap.CAP_EXTRA_MAX,2);mem:write_u8(cap.CAP_SHOT_MAX,10)
  mem:write_u8(0x9669,1);mem:write_u8(0x9000,255);mem:write_u8(0x942b,3);mem:write_u8(0x942c,7)
 end
 local function bootstrap()
@@ -83,9 +84,9 @@ local co=coroutine.create(function()
  clear()
  for a=0x9010,0x90a0,16 do mem:write_u8(a,254);mem:write_u8(a+10,12)end
  for a=0x9e00,0x9e20,16 do mem:write_u8(a,254);mem:write_u8(a+10,12)end
- invoke(0x2339);check(mem:read_u8(0x922e)==13,'all thirteen records counted once')
+ invoke(0x2339);check(mem:read_u8(0x922e)==12,'all twelve ordinary records counted once; dedicated asteroid excluded')
  phase='all-extra-slots-shot-and-body-collision'
- for i=0,2 do for _,paired in ipairs({false,true})do
+ for i=0,1 do for _,paired in ipairs({false,true})do
   clear();local a=0x9e00+i*16;local v=0x9e80+i*8
   mem:write_u8(a,255);mem:write_u8(v,80);mem:write_u8(v+3,64)
   cpu.state.HL.value=0x4050;cpu.state.DE.value=paired and 0x0510 or 0x0409
@@ -98,7 +99,7 @@ local co=coroutine.create(function()
   invoke(0x5943);check(mem:read_u8(a)==0xf0 and mem:read_u8(0x9000)==0xf0,'extra body collision '..i)
  end
  phase='identity-transfer-and-barrier'
- for i=0,2 do
+ for i=0,1 do
   clear();local a=0x9e00+i*16;local v=0x9e80+i*8
   mem:write_u16(0x946b,0x9100);mem:write_u16(0x946d,0x9874)
   mem:write_u8(0x9100,255);mem:write_u8(0x9109,5);mem:write_u8(0x9874,0xd8);mem:write_u8(0x9877,64)
@@ -180,7 +181,8 @@ local co=coroutine.create(function()
   invoke(cap.CAP_LOAD_PROFILE)
   local overall=math.floor(stage/24)*4+3
   local row=math.floor(stage/24)*4+(pending==1 and stage%4 or 3);local total=math.min((row+variant)%14,(overall+variant)%14)
-  local extra=math.min(math.max(total-1,0),3)
+  total=math.min(total,12)
+  local extra=math.min(math.max(total-1,0),2)
   check(mem:read_u8(cap.CAP_NATIVE_MAX)==total-extra,'numeric wave/settled policy selected')
   check(mem:read_u8(cap.CAP_EXTRA_MAX)==extra,'private cap selected')
   check(mem:read_u8(cap.CAP_SHOT_MAX)==(overall+variant)%11,'shot ceiling selected')
@@ -189,8 +191,8 @@ local co=coroutine.create(function()
  density_variant=nil
  phase='all-effective-center-caps'
  for total=0,13 do for _,during in ipairs({false,true})do for pending=0,1 do for free=0,9 do
-  clear();local limit=(pending==1 and not during)and 0 or total
-  local extra=math.min(math.max(limit-1,0),3);local native=limit-extra
+  clear();local limit=(pending==1 and not during)and 0 or math.min(total,12)
+  local extra=math.min(math.max(limit-1,0),2);local native=limit-extra
   mem:write_u8(cap.CAP_NATIVE_MAX,native);mem:write_u8(cap.CAP_EXTRA_MAX,extra)
   mem:write_u8(0x9601,pending);mem:write_u8(0x9605,20);mem:write_u8(0x921e,1)
   mem:write_u8(0x91fe,6);mem:write_u8(0x9b30,0x77)
@@ -232,13 +234,14 @@ local co=coroutine.create(function()
  for _,stage in ipairs({4,5,6,28,29,30,252,253,254})do
   mem:write_u8(0x9609,stage);mem:write_u8(0x9601,1);invoke(cap.CAP_LOAD_PROFILE)
   local total=mem:read_u8(cap.CAP_NATIVE_MAX)&15;total=total+mem:read_u8(cap.CAP_EXTRA_MAX)
-  check(total==(stage%4==2 and 2 or 0),'wave-specific shipped cap selected')
+    local row=config.loops[math.floor(stage/24)+1]
+    check(total==math.min(12,row.total,row.entry[stage%4+1]),'wave-specific workbook cap selected')
   mem:write_u8(0x9601,0);invoke(cap.CAP_LOAD_PROFILE)
-  check((mem:read_u8(cap.CAP_NATIVE_MAX)&15)+mem:read_u8(cap.CAP_EXTRA_MAX)==13,'entry completion restores overall cap')
+    check((mem:read_u8(cap.CAP_NATIVE_MAX)&15)+mem:read_u8(cap.CAP_EXTRA_MAX)==math.min(row.total,12),'entry completion restores workbook overall cap')
  end
  phase='native-high-population-eligibility-preserved'
  for total=0,13 do for population=22,36 do for free=0,9 do
-  clear();local extra=math.min(math.max(total-1,0),3);local native=total-extra
+  clear();total=math.min(total,12);local extra=math.min(math.max(total-1,0),2);local native=total-extra
   mem:write_u8(cap.CAP_NATIVE_MAX,native+128);mem:write_u8(cap.CAP_EXTRA_MAX,extra)
   mem:write_u8(0x9605,population);mem:write_u8(0x921e,1)
   for i=0,9 do mem:write_u8(0x9010+i*16,254)end
@@ -251,7 +254,7 @@ local co=coroutine.create(function()
  end end end
  phase='private-center-admission-in-real-scheduler'
  for total=0,13 do for _,during in ipairs({false,true})do for free=0,2 do
-  clear();local limit=during and total or 0;local extra=math.min(math.max(limit-1,0),3)
+  clear();local limit=during and math.min(total,12)or 0;local extra=math.min(math.max(limit-1,0),2)
   density_override={limit-extra,extra,10}
   mem:write_u8(0x9601,1);mem:write_u8(0x9605,20);mem:write_u8(0x902e,1)
   for i=0,9 do mem:write_u8(0x9010+i*16,254)end
@@ -292,7 +295,8 @@ local co=coroutine.create(function()
   mem:write_u8(0x9810,0xa0);mem:write_u8(0x9813,64);mem:write_u8(0x939e,1)
   mem:write_u8(0x91ae,bonus);mem:write_u8(0x9b2d,0);mem:write_u8(0x92ae,24);mem:write_u8(0x911e,2)
   mem:write_u8(0x908e,8);mem:write_u8(0x9605,20);mem:write_u8(0x960a,1);mem:write_u8(0x905e,14)
-  mem:write_u8(0x9444,4);mem:write_u8(0x9400,1)
+    mem:write_u8(0x9444,4);mem:write_u8(0x9400,1)
+    mem:write_u8(0x9e40,1);mem:write_u8(0x9e41,0) -- Real frame, final motion subtick.
   for i=0,occupied-1 do mem:write_u8(0x9330+i*16,255)end
   cpu.state.IX.value=0x9010;cpu.state.IY.value=0x9810
   invoke(0x2bb3)
@@ -371,7 +375,48 @@ local co=coroutine.create(function()
    end
   end
  end end end
- for _,ship in ipairs({0,0xf0,0xb4})do
+   phase='adaptive-chance-stars-and-parked-view-removal'
+   for parity=0,1 do for movers=0,13 do for shots=0,10 do
+    clear();mem:write_u8(0x9400,parity);mem:write_u8(0x922e,movers);mem:write_u8(0x91ae,51)
+    for i=0,shots-1 do mem:write_u8(0x9330+i*16,255)end
+    for i=0,35 do
+     local a=0x9860+i*4
+     mem:write_u8(a,160);mem:write_u8(a+1,0x26);mem:write_u8(a+2,4);mem:write_u8(a+3,i)
+    end
+    for i=0,7 do mem:write_u8(0x9938+i*4,160);mem:write_u8(0x9918+i*4,160)end
+    mem:write_u8(0x9810,123);mem:write_u8(0x9e80,125);mem:write_u8(0x9e50,127)
+    mem:write_u8(0x9900,129);mem:write_u8(0x9b30,0x77)
+    invoke(0x5323)
+    local quota=math.max(0,4-math.floor((movers+shots)/4))
+    check(mem:read_u8(0x9eac)==quota,'chance uses adaptive pressure quota')
+    for i=0,35 do
+     local a=0x9860+i*4
+     check(mem:read_u8(a)==0,'parked decorative star hidden '..i)
+     check(mem:read_u8(a+1)==0x26 and mem:read_u8(a+2)==4 and mem:read_u8(a+3)==i,'only decorative radius changed')
+     check(mem:read_u8(0x90b0+i*16)==0,'chance does not create parked identities')
+    end
+    for i=0,7 do
+     local radius=mem:read_u8(0x9938+i*4)
+     check(radius==(i<quota and 157 or 0),'visible chance stars move; hidden positions clear')
+     check(mem:read_u8(0x9918+i*4)==0,'chance removes idle projectile stars')
+     if i>=quota then
+      local a=(parity==0 and 0xa138 or 0xa338)+i*4
+      check(mem:read_u8(a)==0 and mem:read_u8(a+32)==0,'hidden chance pair cleared in selected bank')
+     end
+    end
+    check(mem:read_u8(0x9810)==123 and mem:read_u8(0x9e80)==125,'routed pictures retained')
+    check(mem:read_u8(0x9e50)==127 and mem:read_u8(0x9900)==129,'real shot pictures retained')
+    check(mem:read_u8(0x9b30)==0x77,'chance star helper preserves score')
+   end end end
+   phase='adaptive-stars-native-respawn-radius'
+   for _,entry in ipairs({0x9eb0,0x5323})do for parity=0,1 do
+    clear();mem:write_u8(0x9400,parity);mem:write_u8(0x922e,0)
+    for i=0,7 do mem:write_u8(0x9938+i*4,24)end
+    invoke(entry)
+    for i=0,3 do check(mem:read_u8(0x9938+i*4)>=192,'native star respawn starts at outer field')end
+   end end
+   phase='regular-death-native-stars-retained'
+   for _,ship in ipairs({0,0xf0,0xb4})do
   clear();mem:write_u8(0x9000,ship);mem:write_u8(0x9eac,0x77)
   for i=0,7 do mem:write_u8(0x9938+i*4,160)end
   invoke(0x9eb0);check(mem:read_u8(0x9eac)==0x77,'death uses native handler')
@@ -499,7 +544,8 @@ emu.register_frame_done(function()
  if frames<300 then return end
  local ok,err=coroutine.resume(co)
  if not ok then errors[#errors+1]=tostring(err)end
- if not ok or coroutine.status(co)=='dead'or frames>18000 then
+ --308 added chance-star cases extend the original17827-frame full run.
+ if not ok or coroutine.status(co)=='dead'or frames>19000 then
   local f=assert(io.open('result.json','w'));f:write(string.format('{"passed":%s,"phase":%q,"checks":%d,"renderer_cases":%d,"frames":%d,"errors":[',tostring(ok and phase=='done'),phase,checks,render_cases,frames))
   for i,e in ipairs(errors)do if i>1 then f:write(',')end;f:write(string.format('%q',e))end
   f:write(']}\n');f:close();m:exit()

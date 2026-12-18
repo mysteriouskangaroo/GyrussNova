@@ -65,5 +65,5 @@ SCORE_PLAYER_START:
     DB $03 ; Native0FAB borrows the gameplay mode3.
     DEFS $06DC-$,0
 SCORE_INTEGRITY_COMPENSATION:
-    DB $7F ; Generated XOR compensation for0500..06FF.
+    DB $4D ; Generated XOR compensation for0500..06FF.
     RET ; Native06DD remains the inactive-game return.

@@ -10,7 +10,17 @@ local function fail(s)if #errors<12 then errors[#errors+1]=string.format("case%d
 local function tap(a,n,fn)taps[#taps+1]=mem:install_read_tap(a,a,n,function()
  local p=cpu.state["PC"].value;if p==a or p==a+1 then fn()end
 end)end
-tap(0x9e00,"random-formation-return",function()returned=true end)
+taps[#taps+1]=mem:install_read_tap(0x9f96,0x9f9b,'spacing-preset-fixture-data',function(a,d)
+ if current and current.spacingdata then return current.spacingdata[a-0x9f96+1]end
+end)
+local function launch_wait(c,wait)
+ local data=c.spacingdata or cfg.spacing;local stage=c.stage or 0
+ local nibble=(data[stage//48+1]>>(4*((stage//24)%2)))&15
+ local code=(nibble>>(c.bonus and 2 or 0))&3
+ return math.min(255,math.floor(wait*({100,125,150,200})[code+1]/100))
+end
+-- Poll the return stub once per frame; a fetch tap here repeats on every
+-- idle-loop opcode and adds no execution coverage.
 tap(0x05f7,"random-forecast-idle",function()if current and current.phase=="forecast"then returned=true end end)
 tap(0x54f8,"random-outgoing-arrow",function()
  local route=mem:read_u8(0x9b29);local offset=mem:read_u8(0x9b04)&0xf8
@@ -20,7 +30,7 @@ tap(0x54f8,"random-outgoing-arrow",function()
  predicted_arrows[#predicted_arrows+1]=cfg.arrow_codes[bearing+(offset<0 and 16 or 0)+1]
 end)
 local function call(a)
- mem:write_u16(0x9ef0,0x9e00);cpu.state["SP"].value=0x9ef0;cpu.state["PC"].value=a;returned=false
+ mem:write_u16(0x9ff0,0x9fa0);cpu.state["SP"].value=0x9ff0;cpu.state["PC"].value=a;returned=false
 end
 local function transformed(a,r,c,rotation,reverse)
  local phase=c.stage%4
@@ -31,33 +41,42 @@ end
 local function setup(c)
  current=c;c.phase="init";predicted_arrows={}
  mem:write_u8(0xc180,0)
- for a=0x9000,0x9b3f do mem:write_u8(a,0)end
+ for a=0x9000,0x995f do if a<0x9680 or a>=0x9780 then mem:write_u8(a,0)end end
+ for a=0x9b00,0x9b2f do mem:write_u8(a,0)end
+ for a=0x9e00,0x9eaf do mem:write_u8(a,0)end
  for a=0x8000,0x83ff do mem:write_u8(a,((a*13+index)%16))end
  for a=0x8400,0x87ff do mem:write_u8(a,(a*7+index)%192)end
  for a=0x9500,0x953f do mem:write_u8(a,255)end
- mem:write_u8(0x9e00,0xc3);mem:write_u16(0x9e01,0x9e00)
+ mem:write_u8(0x9fa0,0xc3);mem:write_u16(0x9fa1,0x9fa0)
  if c.kind=="init"then
   mem:write_u8(0x9669,1);mem:write_u8(0x9000,255);mem:write_u8(0x9601,36);mem:write_u8(0x9605,36)
-  mem:write_u8(0x960b,c.stage);mem:write_u8(0x960d,c.batch);mem:write_u8(0x9407,c.side)
+  mem:write_u8(0x960b,c.stage%24);mem:write_u8(0x9609,c.stage);mem:write_u8(0x960d,c.batch);mem:write_u8(0x9407,c.side)
   mem:write_u8(0x91ae,c.bonus and 51 or 0);mem:write_u8(0x942b,3);mem:write_u8(0x942c,c.bonus and 17 or 7)
   c.rng=c.selector or (index*19)%256
   mem:write_u8(0x9400,c.rng)
+  if c.random_policy then
+   mem:write_u8(0x9ead,128)
+   mem:write_u8(0x94b6,(c.type_selector-c.rng)%256)
+  end
   c.phase="queued";call(0x004f)
  elseif c.kind=="transform"then
+  mem:write_u8(0x9609,c.stage);mem:write_u8(0x91ae,c.bonus and 51 or 0)
   mem:write_u8(0x960b,c.stage);mem:write_u8(0x9407,c.side);mem:write_u8(0x9478,c.secondary and 1 or 0)
   mem:write_u8(0x9b00,c.secondary and 0 or c.rotation);mem:write_u8(0x9b01,c.secondary and 0 or c.reverse)
-  mem:write_u8(0x9bc0,c.angle);mem:write_u8(0x9bc1,c.route);mem:write_u8(0x9bc2,17)
-  cpu.state["HL"].value=0x9bc0;cpu.state["IX"].value=0x9010;cpu.state["IY"].value=0x9810
-  for i,v in ipairs({0xe5,0xd5,0xcd,0xf4,0x02,0xd1,0xe1,0xc3,c.secondary and 0xf5 or 0x81,c.secondary and 0x53 or 0x35})do mem:write_u8(0x9ba0+i-1,v)end
-  call(0x9ba0)
+  mem:write_u8(0x9fb0,c.angle);mem:write_u8(0x9fb1,c.route);mem:write_u8(0x9fb2,17)
+  cpu.state["HL"].value=0x9fb0;cpu.state["IX"].value=0x9010;cpu.state["IY"].value=0x9810
+  for i,v in ipairs({0xe5,0xd5,0xcd,0xf4,0x02,0xd1,0xe1,0xc3,c.secondary and 0xf5 or 0x81,c.secondary and 0x53 or 0x35})do mem:write_u8(0x9fa3+i-1,v)end
+  call(0x9fa3)
  else
-  -- Compare every byte of the native copy, both buffer parities and arbitraryBC.
+  -- Native shadow copy plus relocated10-bullet/3-mover suffix, both banks.
   for a=0x9800,0x995f do mem:write_u8(a,(a*13+index*7)%256)end
+  for a=0x9e50,0x9e97 do mem:write_u8(a,(a*11+index*3)%256)end
   for a=0xa000,0xa3ff do mem:write_u8(a,0xa5)end
   mem:write_u8(0xa700,c.side);cpu.state["BC"].value=0x1234;call(0x244)
  end
 end
 local function finish(c)
+ if cpu.state.PC.value==0x9fa0 and cpu.state.SP.value==0x9ff2 then returned=true end
  if not returned then
   if c.phase=="forecast"or c.phase=="warning"or c.phase=="held"then c.forecast_frames=(c.forecast_frames or 0)+1;if c.forecast_frames<8 then return false end end
   fail("fixture failed to return");return
@@ -69,18 +88,21 @@ local function finish(c)
    if i>=offset and i<offset+240 then expected=mem:read_u8(0x9800+i-offset)
    elseif i>=offset+256 and i<offset+313 then expected=mem:read_u8(0x9900+i-offset-256)
    elseif i>=offset+315 and i<offset+344 and(i-offset-315)%4<2 then expected=mem:read_u8(0x993b+i-offset-315)end
+   if i>=offset+0x180 and i<offset+0x1a8 then expected=mem:read_u8(0x9e50+i-offset-0x180)
+   elseif i>=offset+0x1b0 and i<offset+0x1c8 then expected=mem:read_u8(0x9e80+i-offset-0x1b0)end
    if mem:read_u8(0xa000+i)~=expected then fail(string.format("copy destination%04X",0xa000+i));break end
   end
-  if cpu.state["BC"].value~=(0x1234-312)%65536 or cpu.state["HL"].value~=0x9958 then fail("copy registers")end
+  if cpu.state["BC"].value~=0 or cpu.state["HL"].value~=0x9e98 then fail("copy registers")end
  elseif c.kind=="transform"then
   local a,r=transformed(c.angle,c.route,c,c.secondary and 0 or c.rotation,c.secondary and 0 or c.reverse)
   if mem:read_u8(0x9813)~=a or mem:read_u8(0x9015)~=r then fail("full-angle transform")end
-  if mem:read_u8(0x9018)~=17 then fail("secondary entry delay")end
+  if mem:read_u8(0x9018)~=launch_wait(c,17) then fail("secondary entry delay")end
  else
   if c.phase=="queued"then
    if mem:read_u8(0x960d)~=c.batch or mem:read_u8(0x913e)~=0 or mem:read_u8(0x9010)~=0 or mem:read_u8(0x91fe)~=0 then fail("preview altered native scheduling or allocated actors")end
-   if mem:read_u8(0x9b02)~=128 or mem:read_u8(0x9b2f)~=#c.records then fail("queued count/flag")end
+   if mem:read_u8(0x9b02)~=128 or mem:read_u8(0x9b2f)~=c.id then fail("queued count/flag")end
    c.rotation=mem:read_u8(0x9b00);c.reverse=mem:read_u8(0x9b01)
+   if c.rotation~=(c.rng&0xf0)then fail("sixteen-position selector changed the sampled rotation")end
    rotations[c.rotation]=true;reversals[c.reverse]=true
    if c.stage%4==1 then
     if c.reverse~=c.expected_reverse then fail("2-warps direction differs from primary outgoing CCW")end
@@ -95,27 +117,21 @@ local function finish(c)
      one_directions[c.id][c.reverse]=true;one_bins[c.id][c.rotation]=true
     end
    end
+   if mem:read_u8(0x9b2f)~=c.id then fail("selected independent catalog ID")end
+   c.selected_pointer=mem:read_u16(0x9b0c)
    c.phase="forecast";call(0x53a1);return false
   elseif c.phase=="forecast"then
-   if mem:read_u8(0x9b0e)~=3 then fail("foreground prediction did not publish")end
+   if mem:read_u8(0x9b0e)~=3 then fail("foreground prediction did not finish")end
    mem:write_u8(0x9400,8)
-   cpu.state["IX"].value=0x9b24
-   c.phase="clock_started";call(0x0461);return false
-  elseif c.phase=="clock_started"then
-   if mem:read_u8(0x9b2c)~=(c.bonus and 90 or 180)then fail("native appearance clock reset")end
-   -- A ready cue stays hidden until the forward clock expires.
-   mem:write_u8(0x913e,10) -- A full current entry; no fast-departure fallback.
-   mem:write_u8(0x9b2c,2)
+   mem:write_u8(0x902e,255)
    c.phase="clock_wait";call(0x1136);return false
   elseif c.phase=="clock_wait"then
-   if mem:read_u8(0x9b03)~=0 or mem:read_u8(0x9b0e)~=3 or mem:read_u8(0x9b2c)~=1 then fail("warning published before clock expiry")end
-   -- A late rapid clear overrides an arbitrarily long outstanding delay.
-   mem:write_u8(0x9b2c,200)
-   c.phase="clock_cleared";call(0x55fe);return false
-  elseif c.phase=="clock_cleared"then
-   if mem:read_u8(0x9b2c)~=1 then fail("last-enemy bonus did not override the clock")end
-   c.phase="published";call(0x1136);return false
-  elseif c.phase=="published"then
+   if mem:read_u8(0x9b03)==0 then fail("ready cue must publish before slot retirement")end
+   -- Native completion will release on its next normal dispatch; cues do not gate it.
+   mem:write_u8(0x902e,0)
+   c.phase="published"
+  end
+  if c.phase=="published"then
    c.cells={};local n=mem:read_u8(0x9b03)
    if n~=(c.paired and 4 or 2)then fail("entry stream count")end
    local seen={};local final_codes={};local starts=c.paired and {1,math.floor((#c.records+1)/2)+1}or {1}
@@ -140,23 +156,51 @@ local function finish(c)
    end
    -- A queued warning must not expire or move the native batch counter.
    c.phase="held"
-   for i,v in ipairs({0x06,cfg.warning_frames,0xc5,0xcd,0x80,0x02,0xc1,0x10,0xf9,0xc9})do mem:write_u8(0x9be0+i-1,v)end
-   call(0x9be0);return false
+   for i,v in ipairs({0x06,(c.cancel or c.overwrite)and cfg.warning_frames or 1,0xc5,0xcd,0x80,0x02,0xc1,0x10,0xf9,0xc9})do mem:write_u8(0x9fa3+i-1,v)end
+   call(0x9fa3);return false
   elseif c.phase=="held"then
    if mem:read_u8(0x9b03)==0 or mem:read_u8(0x960d)~=c.batch then fail("queue expired or advanced native scheduling")end
    if c.cancel then
     mem:write_u8(0x9000,240);c.phase="warning";call(0x0280);return false
    end
+   -- A positive timer must never delay the native formation dispatcher.
+   mem:write_u8(0x9b2c,40)
    c.phase="released";call(0x3530);return false
   elseif c.phase=="released"then
    if mem:read_u8(0x9b00)~=c.rotation or mem:read_u8(0x9b01)~=c.reverse then fail("entrance rerolled at release")end
    if mem:read_u8(0x9b02)~=0 or mem:read_u8(0x960d)~=c.batch+1 then fail("native release/queue flag")end
-   for i,r in ipairs(c.records)do
+   local count=c.random_policy and not c.bonus and 9 or #c.records
+   if mem:read_u8(0x91fe)~=count or mem:read_u8(0x9602)~=count or mem:read_u8(0x9e98)~=count then fail("bounded released group count")end
+   if mem:read_u16(0x9b0c)~=c.selected_pointer then fail("queued pointer changed at release")end
+   for i=1,count do
+    local r=c.records[i]
     local a,route=transformed(r[1],r[2],c,c.rotation,c.reverse)
     local ptr=0x9010+(i-1)*16;local shadow=0x9810+(i-1)*8
     if mem:read_u8(shadow+3)~=a or mem:read_u8(ptr+5)~=route then fail("queued/actual angle/direction")end
-    if mem:read_u8(ptr+8)~=r[3]+(c.bonus and (mem:read_u8(0x9b2d)&128)~=0 and math.floor(r[3]/4)or 0)then fail("warning added launch delay")end
+    local vector=c.id&0xfc;if vector>0 then vector=vector-1 end
+    if mem:read_u8(ptr+4)~=vector then fail("actor did not retain source vector")end
+    if mem:read_u8(ptr+8)~=launch_wait(c,r[3])then fail("warning added launch delay")end
    end
+   cpu.state.IX.value=0x9010;cpu.state.IY.value=0x9810
+   c.phase="first_appearance";call(0x0461);return false
+  elseif c.phase=="first_appearance"then
+   if mem:read_u8(0x9b03)~=0 or cpu.state.IX.value~=0x9010 then fail("first appearance must clear the cue and preserve actor IX")end
+   -- Preparing another route must not alter this actor's source vector.
+   local vector=c.id&0xfc;if vector>0 then vector=vector-1 end
+   local base=c.bonus and 0x9d40 or mem:read_u16(0x37b9+vector*2)
+   c.vector_angular=mem:read_u16(base+6);c.vector_radial=mem:read_u16(base+54)
+   mem:write_u8(0x9b2f,(c.id+4)%24);mem:write_u8(0x9011,20)
+   cpu.state.IX.value=0x9010;cpu.state.IY.value=0x9810
+   c.phase="vector";call(0x4f16);return false
+  elseif c.phase=="vector"then
+   if cpu.state.DE.value~=c.vector_angular or cpu.state.BC.value~=c.vector_radial then fail("route vector changed with next queued type")end
+   local row=math.max(((c.stage%24)&252)-1,0)
+   local base=c.bonus and 0x9d40 or mem:read_u16(0x37b9+row*2)
+   c.vector_angular=mem:read_u16(base+6);c.vector_radial=mem:read_u16(base+54)
+   mem:write_u8(0x9014,201);mem:write_u8(0x901a,6)
+   c.phase="settling";call(0x4f16);return false
+  elseif c.phase=="settling"then
+   if cpu.state.DE.value~=c.vector_angular or cpu.state.BC.value~=c.vector_radial then fail("settling misread native target-angle field as vector")end
    c.phase="warning";call(0x0280);return false
   end
   if mem:read_u8(0x9b03)~=0 then fail("warning ownership not released")end
@@ -177,7 +221,7 @@ emu.register_frame_done(function()
   local one_types=0
   for id,ds in pairs(one_directions)do
    local nd,nb=0,0;for _ in pairs(ds)do nd=nd+1 end;for _ in pairs(one_bins[id])do nb=nb+1 end
-   if nd~=2 or nb~=4 then fail("1-warp type missing a direction or entrance bin")end
+   if not cfg.spacing_only and (nd~=2 or nb~=16)then fail("1-warp type missing a direction or entrance bin")end
    one_types=one_types+1
   end
   local nr,nv=0,0;for _ in pairs(rotations)do nr=nr+1 end;for _ in pairs(reversals)do nv=nv+1 end

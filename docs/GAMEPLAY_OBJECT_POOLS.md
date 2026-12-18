@@ -1,5 +1,12 @@
 # Gameplay objects and shared limits
 
+The current undeployed build reserves `9E20` / `9E90` for the independent
+asteroid, leaving ten native + two private ordinary movement records. Center
+max13 is a legacy accepted value with an effective ceiling of12. Bullets stay
+at10. Copy/render and death-wait paths still include all three private views.
+The installed/native inventory below is historical and uses `90A0` for the
+asteroid. See [the current scheduler and ownership map](FORMATION_WARNING_SCHEDULE.md).
+
 Inventory, 2026-12-16. This categorizes the installed/native design.
 **Ten is the main routed-enemy pool, not the limit for everything moving on
 screen.** The current source contains an undeployed13-mover/10-bullet

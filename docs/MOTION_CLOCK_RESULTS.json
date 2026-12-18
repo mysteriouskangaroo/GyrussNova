@@ -1,0 +1,4538 @@
+{
+  "build": {
+    "status": "passed",
+    "tree": "gyruss-nova",
+    "driver": "gyruss",
+    "created_utc": "2026-12-18T06:54:23.878730+00:00",
+    "source_sha256": "c5c93110000290dfedfbc79e826dffee2d0a677a25b563c474d06d88fd4cdcd5",
+    "tools_sha256": "e517dd8f02a82596347200a79b0016e3d38ab4e80b8b0e499f762ccb3a7c8793",
+    "assembler_sha256": "8ecee2fe6c1e3c34e59a5574d07f65670c000d43ca47072e79f2a6341c5b2a5f",
+    "checks": [
+      "gyrussk.1: 8192 bytes, maincpu 0000-1FFF, physical order",
+      "gyrussk.2: 8192 bytes, maincpu 2000-3FFF, physical order",
+      "gyrussk.3: 8192 bytes, maincpu 4000-5FFF, physical order",
+      "gyrussk.9: 8192 bytes, sub E000-FFFF, physical order",
+      "gyrussk.4: 8192 bytes, tiles 0000-1FFF, physical order",
+      "gyrussk.6: 8192 bytes, sprites 0000-1FFF, physical order",
+      "gyrussk.5: 8192 bytes, sprites 2000-3FFF, physical order",
+      "gyrussk.8: 8192 bytes, sprites 4000-5FFF, physical order",
+      "gyrussk.7: 8192 bytes, sprites 6000-7FFF, physical order",
+      "gyrussk.pr3: 32 bytes, proms 0000-001F, physical order",
+      "gyrussk.pr1: 256 bytes, proms 0020-011F, physical order",
+      "gyrussk.pr2: 256 bytes, proms 0120-021F, physical order",
+      "Eight-character scoring: P1/P2 five-byte9B30/9B35, high940B..0F, five score+initials records9B40..67; existing RAM/chips only",
+      "Eight-character scoring: native award table/extra-life tables unchanged; numeric0..9 then A..Z;359999999 wraps to zero; borrowed constants retained",
+      "Progressive bonus: four reserved native-sized sprite views; every unrelated sprite bit retained",
+      "Formation bonus:1000..5000 by500, independent saved961E; death reset; native935D and BCD awards retained",
+      "Enemy fire: embedded native parameter records retained; ten-slot capacity admission supersedes the original eight-slot limit",
+      "Enemy speed sampler: all 18 native velocities within FE00..FE67; discarded-read compensation confined to ROM0000..00FF",
+      "Relative progression:11 exact100%-baseline profiles; immutable native-sized vectors; complete actor clocks scale entry/turn/wait timing; Nova-relative100/110/120/130 fire schedules; multiplied100/125/150/175 chance clock; native fixed100 vector and chance-fire veto retained",
+      "Geometry-preserving motion: immutable100% native vectors; whole actor/route/turn/entry-delay clocks; Entry times Bonus for chance; one real-frame firing opportunity; retired9E40..4B state only",
+      "Historical spread-v3 metadata retained; format4 encounter controls supersede fixed aim lanes and speed cap",
+      "Spinner progression: original3/original3/random3/random4; existing9060..9090 reserved; five ordinary pending attack slots; reset900F/930E on death; borrowed3504=03 retained",
+      "Spread orbs:1500/2000/2500/3000 per-group kill order, both powers; native opening awards; six redundant formation pointer rows retired, all live pointers preserved",
+      "Guaranteed orbs: regular waves, <=17 existing enemies including0, pending request blocks completion; three/four existing actors; no new records",
+      "Chance stage v4:loop-selected100/125percent entry waits and100/150percent movement ticks; restored native planet travel then120-frame announcement; static100x kill-count breakdown; no bonus enemy fire; immediate native-value score awards; full510-frame score tune; ten actors/eight bullets; no new allocations",
+      "Three warps per planet from opening Neptune; phase0 normal,1 left/right,2 top/bottom,3 chance; original stage adapters, same actor pools and physical capacities",
+      "Life counter:8-bit0..255, saturating extra lives and zero-safe death debit; native per-player saves and threshold tables retained",
+      "Life HUD:one native ship plus left-aligned yellow spare count0..254; explicit initials erase; no new RAM/graphics; native checksum failure branch06EE still resets via42FE",
+      "Independent groups: separate10-type regular/24-source chance pools; queued ID/pointer reused at release; nine regular/ten chance/six survival entries; per-actor source vector retained; original pools/chips",
+      "Combined GYRUSS NOVA logo:196 native cells,135 custom bank1 glyphs within143 assignable reserved title codes; empty2F, clear83, renderer/counts/colors unchanged",
+      "Formation direction:2-warps primary sweep CCW;3/1/chance random; queued transform shared by warnings and release",
+      "Random entrances: sixteen evenly spaced rotations for every regular/chance formation; independent reversal; bounded foreground gate forecast and speed-calibrated16-bearing arrows;48 mapped RAM bytes; no launch delays or added actors/chips",
+      "Native 057F checksum: 40A0-419F sum=1B",
+      "Native 01C6 checksum: 37A8-38A7 sum=9F",
+      "Native 01E1 checksum: 3900-39EF sum=BE",
+      "Native 13AC checksum: 4BC7-4CC6 sum=C8",
+      "Native 1B77 checksum: 0560-065F sum=A8",
+      "Native 258E checksum: 0BC0-0CBF sum=31",
+      "Native 2E2C checksum: 1550-164F sum=95",
+      "Native 3513 checksum: 1C58-1D57 sum=AD",
+      "Native 410D checksum: 0071-0170 sum=09",
+      "Native 4C6D checksum: 0D50-0D5C sum=40",
+      "Native 4404 checksum: 4C09-4D08 sum=FE",
+      "Native1FF3 sum1556-15D5=6C; state=(mode+sum+94)&FF then native080B; routine unchanged",
+      "Native405C XOR2DED-2EEC=D9 plus expected4067=27; loop and JP NZ0192 retained",
+      "Native 0DA8 round-end sum0500-057F =C9; conditional reset retained",
+      "Native 24CD title-block XOR0500-06FF =2D; conditional failure branch retained",
+      "Native attract XOR3778-37F7 + operand057A =00; failure branch retained",
+      "Native state4569: -sum055E-05DD + operand4574 =07; state transition retained",
+      "Native 4C15 startup: XOR0100-01FF =A9; conditional failure branch retained",
+      "Native46D4: XOR34A3-35A2=ED; reset branch retained; player-shot constant3504=03",
+      "Native427A: sum4683-4782 + operand4288 =00; dispatch state preserved",
+      "Native 4FB5 full-program startup: ROM[0000] + sum0000-5FFF =00; failure loop4FCC retained",
+      "Native reset/NMI/startup bytes and 6809 vectors retained",
+      "Native 04EA startup: 8-bit sum of 0F10-100F = B3; SUB B3 / JP NZ,3785 retained",
+      "Other service/secondary-CPU integrity paths still require review before behavior changes",
+      "Native36 parked-enemy updates: identical coordinates, animation phases and writes; cached-frame private30DB; native2411 effect stack return retained",
+      "Survival:Pluto onward phase2;12 seeded targets,4x6 entries,1 concurrent center slot;36 identities in native3760 compact center positions;5000 completion award",
+      "Lossless512-byte movement vectors expanded to9C00..9DFF before NMI enable; same per-tick lookups; original geometry retained",
+      "Encounter format4: per-loop bounded radial shot speed, stock-relative random aim, native-clock hazard intervals and chord-correct beam width; exact source payload/hooks and native collision continuations guarded",
+      "Capacity trial:13 native movers,10 enemy bullets; same36 ordinary identities; player volleys unchanged",
+      "Death completion: clear all10 relocated shot pictures and extended projectile identities before native14-particle erase; added attackers retain native return/barrier ownership",
+      "Density API: per-loop center cap0..13, three numeric entry caps0..13, enemy-shot cap0..10; three cache bytes9EAD..9EAF; existing slot ownership and chance-fire veto retained",
+      "Konami physical sumFEE8 retained; two on-board CPUs bootstrap1232 Z80 bytes including A600..A6FF, A720..A7EF and9680..977F; FF54..FFEF compensation before unchanged vectors",
+      "Regular combat stars:4 to0 positions as moving records/live bullets increase; bonus uses native3831 including dead parked-view stars; gameplay converted first; optional auxiliary pieces obey native23/41/41/23 caps; native travel star routines retained",
+      "Native312 ordered sprite-copy bytes plus64 in two segments: shared0180..01A7 and01B0..01C7; resident48 hardware records and native queues retained"
+    ],
+    "sub_vectors": {
+      "FFF2": "F270",
+      "FFF4": "F270",
+      "FFF6": "F270",
+      "FFF8": "F0B8",
+      "FFFA": "F270",
+      "FFFC": "F270",
+      "FFFE": "F000"
+    },
+    "chips_sha256": {
+      "gyrussk.1": "372d2d1c36fcb261d3bc18fee5a892f9d298fede0d42b9bc32062e850c779940",
+      "gyrussk.2": "6e98428aa21610af87a78aded7bfe4797a1e797fa2ec994de20d49a73ef5a54f",
+      "gyrussk.3": "1b5031b55a12ef6db6020de539b6ee53fd1bb28886700cbaa51ebac9f2f25dd3",
+      "gyrussk.9": "cbd63460a080da4f6fe2799043d93e79686c84ad90de2a0218b1c8b983514235",
+      "gyrussk.4": "a63e75cca332c36199ee367d0a8b1a80b7fb07186609c5009e8a2a544b79d84d",
+      "gyrussk.6": "436feb52d02fdd89e5b04e26272b9c6c3c8477237f3109816aededc13a6da765",
+      "gyrussk.5": "b6b7c6e9edb74c3fdffdf0fafb8ea3d9a2ee21e1988608b4f6c1f1c6356e0832",
+      "gyrussk.8": "79fdb3945caf0f2f2ed56d1378e589bddb214e7d287017c390855a44e044c9bd",
+      "gyrussk.7": "9547797f59c521a0b8e49f13294d614e57cc8edfb591a51bc91bbc9a176e7e4f",
+      "gyrussk.pr3": "b8c0985174c022852335b02fd32a07450e74df7b92caaec437235e95ff1f94d3",
+      "gyrussk.pr1": "233438afefbd182856cb5bbddbfe28f8a61f51fdc05e85a58af1668c315157ad",
+      "gyrussk.pr2": "862d1fb6fb8ad57d3d66a1965c7b1152f5c87bbaf784cbada93796bed34eacfc"
+    },
+    "source_only_validation": true,
+    "packaged": true,
+    "emulator_validated": false,
+    "startup_integrity": "Main startup sum0F10-100F=B3 enforced; native routine and vectors preserved. Secondary diagnostic paths require further review.",
+    "physical_capacity": {
+      "main_cpu_bytes": 24576,
+      "konami1_bytes": 8192,
+      "graphics_bytes": 40960,
+      "prom_bytes": 544,
+      "extra_chips": 0,
+      "allocation_status": "Experimental mapped-RAM expansion; known frame-budget failures; not hardware-ready"
+    },
+    "entrance_warning_allocations": {
+      "main_private_ram": {
+        "start": 39680,
+        "end_exclusive": 39728,
+        "bytes": 48
+      },
+      "tile_codes": [
+        257,
+        260,
+        262,
+        265,
+        268,
+        270,
+        272,
+        282,
+        283,
+        286,
+        287,
+        290,
+        291,
+        295,
+        305,
+        306,
+        308,
+        312,
+        323,
+        327,
+        328,
+        329,
+        330,
+        331,
+        335,
+        336,
+        341,
+        342,
+        344,
+        348,
+        360,
+        361,
+        362,
+        365,
+        368,
+        372,
+        373,
+        375,
+        377,
+        378,
+        379,
+        380,
+        382,
+        383,
+        385,
+        390,
+        392,
+        393,
+        394,
+        395,
+        400,
+        405,
+        407,
+        409,
+        410,
+        411
+      ],
+      "tile_bytes": 896,
+      "reserved_title_and_blank_codes": 145,
+      "dead_launch_data_spans": [
+        [
+          21401,
+          21513
+        ],
+        [
+          22286,
+          22398
+        ],
+        [
+          19131,
+          19162
+        ],
+        [
+          4406,
+          4431
+        ],
+        [
+          13126,
+          13154
+        ],
+        [
+          21159,
+          21187
+        ],
+        [
+          21662,
+          21690
+        ],
+        [
+          21842,
+          21870
+        ],
+        [
+          21898,
+          21926
+        ],
+        [
+          22106,
+          22134
+        ],
+        [
+          21072,
+          21103
+        ],
+        [
+          5440,
+          5471
+        ],
+        [
+          21227,
+          21258
+        ],
+        [
+          21258,
+          21289
+        ],
+        [
+          21544,
+          21575
+        ],
+        [
+          21783,
+          21814
+        ],
+        [
+          21752,
+          21783
+        ],
+        [
+          21575,
+          21606
+        ],
+        [
+          21988,
+          22019
+        ],
+        [
+          22019,
+          22050
+        ],
+        [
+          22224,
+          22255
+        ],
+        [
+          22255,
+          22286
+        ]
+      ],
+      "origin_geometry": "Sixteen evenly spaced bins/type; outer inward111px orbit crossing; inner outward24px crossing; complete two-cell badge within224x256 visible field; native radius/trig and retained fractions preserved",
+      "forecast_execution": "Bounded main foreground work; mapped scratch actor9B24-9B2E; no extra actors",
+      "chance_frame_phase": "Fixed virtual alternating reference; live native9400 clock unchanged; both actual parities and every retained fraction pair proved at selected bins",
+      "warning_release": "One queued entrance; cue held until native allocation; no added waits or countdown gate; native appearance sound retained",
+      "background_ownership": "Capture all cells before any write; stagger overlapping sources into separate rows so both outgoing arrows remain visible",
+      "secondary_storage_aliases": "All32 selectors retain native geometry/waits;256 phase/cocktail fixtures",
+      "native_output_copy_bytes": 312,
+      "additional_copy_t_states": 529,
+      "additional_actors": 0,
+      "additional_projectiles": 0,
+      "evidence": "docs/RANDOM_FORMATION_ENTRANCES.md; focused static/live allocation tests; physical timing review remains required",
+      "capacity_override": "See capacity_trial: three extra movers, two extra bullets and 64 appended output bytes"
+    },
+    "capacity_trial": {
+      "moving_slots": 13,
+      "enemy_bullet_slots": 10,
+      "extra_actor_start": 40448,
+      "bullet_output_start": 40528,
+      "extra_output_start": 40576,
+      "shared_output_start": 384,
+      "copied_bytes": 376,
+      "code_ram": [
+        [
+          39424,
+          39680
+        ],
+        [
+          39784,
+          39936
+        ],
+        [
+          40624,
+          40728
+        ],
+        [
+          42496,
+          42752
+        ],
+        [
+          38528,
+          38784
+        ],
+        [
+          42784,
+          42992
+        ]
+      ],
+      "deployment_allowed": false,
+      "hardware_timing_status": "failed",
+      "evidence": "docs/CAPACITY_TRIAL.md",
+      "extra_movers": 3,
+      "extra_enemy_bullets": 2,
+      "native_sprite_copy_bytes": 312,
+      "appended_sprite_copy_bytes": 64,
+      "source_bootstrap_bytes": 1232,
+      "clocks_and_populated_chips_unchanged": true
+    },
+    "archive": "C:\\code\\GyrussNova\\src\\gyruss-nova\\build\\mame-roms\\gyruss.7z",
+    "archive_sha256": "623736680c0364343a0abdb4236b48c63d9a4942eed56ca4d70e285fd7910c2f",
+    "package": {
+      "status": "passed",
+      "archive": "C:\\code\\GyrussNova\\src\\gyruss-nova\\build\\mame-roms\\gyruss.7z",
+      "archive_sha256": "623736680c0364343a0abdb4236b48c63d9a4942eed56ca4d70e285fd7910c2f",
+      "template_sha256": "6fc365407279a0734be6c5784a5228b91b60c262a8b5a488171f533de61bd80c",
+      "original_structure_preserved": true,
+      "files": 22,
+      "directories": 3,
+      "replacements": [
+        "gyrussk.1",
+        "gyrussk.2",
+        "gyrussk.3",
+        "gyrussk.4",
+        "gyrussk.5",
+        "gyrussk.6",
+        "gyrussk.7",
+        "gyrussk.8",
+        "gyrussk.9",
+        "gyrussk.pr1",
+        "gyrussk.pr2",
+        "gyrussk.pr3"
+      ],
+      "unchanged_sound": [
+        "gyrussk.1a",
+        "gyrussk.2a",
+        "gyrussk.3a"
+      ],
+      "members": {
+        "venus/r1": {
+          "size": 8192,
+          "directory": false
+        },
+        "venus/r2": {
+          "size": 8192,
+          "directory": false
+        },
+        "venus/r3": {
+          "size": 8192,
+          "directory": false
+        },
+        "gyrussb/1.bin": {
+          "size": 8192,
+          "directory": false
+        },
+        "gyrussce/gya-1.bin": {
+          "size": 8192,
+          "directory": false
+        },
+        "gyrussce/gya-2.bin": {
+          "size": 8192,
+          "directory": false
+        },
+        "gyrussce/gya-3.bin": {
+          "size": 8192,
+          "directory": false
+        },
+        "gyrussk.1": {
+          "size": 8192,
+          "directory": false
+        },
+        "gyrussk.1a": {
+          "size": 8192,
+          "directory": false
+        },
+        "gyrussk.2": {
+          "size": 8192,
+          "directory": false
+        },
+        "gyrussk.2a": {
+          "size": 8192,
+          "directory": false
+        },
+        "gyrussk.3": {
+          "size": 8192,
+          "directory": false
+        },
+        "gyrussk.3a": {
+          "size": 4096,
+          "directory": false
+        },
+        "gyrussk.4": {
+          "size": 8192,
+          "directory": false
+        },
+        "gyrussk.5": {
+          "size": 8192,
+          "directory": false
+        },
+        "gyrussk.6": {
+          "size": 8192,
+          "directory": false
+        },
+        "gyrussk.7": {
+          "size": 8192,
+          "directory": false
+        },
+        "gyrussk.8": {
+          "size": 8192,
+          "directory": false
+        },
+        "gyrussk.9": {
+          "size": 8192,
+          "directory": false
+        },
+        "gyrussk.pr1": {
+          "size": 256,
+          "directory": false
+        },
+        "gyrussk.pr2": {
+          "size": 256,
+          "directory": false
+        },
+        "gyrussk.pr3": {
+          "size": 32,
+          "directory": false
+        },
+        "venus": {
+          "size": 0,
+          "directory": true
+        },
+        "gyrussce": {
+          "size": 0,
+          "directory": true
+        },
+        "gyrussb": {
+          "size": 0,
+          "directory": true
+        }
+      },
+      "loose_files_required": false
+    },
+    "package_checks_skipped": true
+  },
+  "proofs": {
+    "motion-clock": {
+      "passed": true,
+      "source_sha256": "c5c93110000290dfedfbc79e826dffee2d0a677a25b563c474d06d88fd4cdcd5",
+      "archive_sha256": "623736680c0364343a0abdb4236b48c63d9a4942eed56ca4d70e285fd7910c2f",
+      "script_sha256": "8010616092b31c867f2318647200b72bce80bd7fbd4e515f7fe65ddad1a1d767",
+      "fixture_sha256": "cf18af7ac888db5b771c3ea184c2749e7851e0c95b5fe41608341e10deae0a2a",
+      "observations": {
+        "passed": true,
+        "phase": "done",
+        "frames": 133163,
+        "paths": 325,
+        "samples": 42533,
+        "checks": 1329527,
+        "errors": []
+      },
+      "limits": "All native vector words; all72 clock combinations and64 phases; all48 complete entry routes, three speeds and delayed/active starts; eight attacker/return states. Compares every actor/view byte to packaged native state dispatch at logical time. Separate live/timing tests required."
+    },
+    "progression-test": {
+      "source_sha256": "c5c93110000290dfedfbc79e826dffee2d0a677a25b563c474d06d88fd4cdcd5",
+      "archive_sha256": "623736680c0364343a0abdb4236b48c63d9a4942eed56ca4d70e285fd7910c2f",
+      "script_sha256": "8db76f543e2eb34814777390fd674e204eb4aac7d9e27ba29622123484d95619",
+      "observations": {
+        "passed": true,
+        "cases": 6238,
+        "checks": 138142,
+        "frames": 10364,
+        "errors": [],
+        "counts": {
+          "fire": 512,
+          "spacing": 1020,
+          "enemy": 864,
+          "formation": 864,
+          "chance": 1536,
+          "vectors": 162,
+          "early": 256,
+          "parameters": 1024
+        }
+      },
+      "fixture_sha256": "a70a43c21596c6c2cf2c6c750e14bfa2c1d34f12ca93e0dc1c8825a093178e32",
+      "limits": "Declared CPU/register/RAM fixtures, canonical full-vector source reference, test-only distinct profile data. All256 stage selections, native parameter writes, vector preparation/cache, motion and chance clock phases, opportunity masks and spacing. Separate live runs measure timing."
+    },
+    "entry-warning-origins": {
+      "passed": true,
+      "source_sha256": "c5c93110000290dfedfbc79e826dffee2d0a677a25b563c474d06d88fd4cdcd5",
+      "archive_sha256": "623736680c0364343a0abdb4236b48c63d9a4942eed56ca4d70e285fd7910c2f",
+      "script_sha256": "c9e58f192bbece469fe269cec54a8757c4200655e8d809bf846b01ff236c1085",
+      "fixture_sha256": "fa37b7b573f6a21f8f8c38698ec330fcd470454048f0879ffe8388cf26b30354",
+      "cases": 19968,
+      "max_outer_radius_index": 41,
+      "max_approach_frames": 40,
+      "first_radial_sample_arrow_diagnostic_degrees": 28.49563861824503,
+      "arrow_styles": [
+        0,
+        1
+      ],
+      "bearings": 16,
+      "limits": "Independent native fixed-point/renderer replay vs physical Z80 origin and per-formation arrow for all streams, selected discrete bins, both route signs and all four bonus phases for every active Entry/Bonus pair. Raw first-radial-sample angle is a diagnostic; the separate exhaustive bin proof establishes the30-degree bound at the same actual sprite/cell crossing for every retained fractional start. Complete native path replay and live rendered arrivals/NMI checks remain separate."
+    },
+    "entry-bin-proof": {
+      "evaluated_fraction_classes": 91290624,
+      "max_arrow_error_degrees": 29.805759533310834,
+      "formations": [
+        {
+          "id": 0,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 1,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 2,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 3,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 4,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 5,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 6,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 7,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 8,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 9,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 10,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 11,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 12,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 13,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 14,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 15,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 16,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 17,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 18,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 19,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 20,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 21,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 22,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 23,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 24,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 25,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 26,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 27,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 28,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 29,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 30,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 31,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 32,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 33,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 34,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 35,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 36,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 37,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 38,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 39,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 40,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 41,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 42,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 43,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 44,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 45,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 46,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 47,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 48,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 49,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 50,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 51,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 52,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 53,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 54,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 55,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 56,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 57,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 58,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 59,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 60,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 61,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 62,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 63,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 64,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 65,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 66,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 67,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 68,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 69,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 70,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 71,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 72,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 73,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 74,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 75,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 76,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 77,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 78,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 79,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 80,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 81,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 82,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 83,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 84,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 85,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 86,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 87,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 88,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 89,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 90,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 91,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 92,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 93,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 94,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 95,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 96,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 97,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 98,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 99,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 100,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 101,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 102,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 103,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 104,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 105,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 106,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 107,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 108,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 109,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 110,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 111,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 112,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 113,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 114,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 115,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 116,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 117,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 118,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 119,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 120,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 121,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 122,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 123,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 124,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 125,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 126,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 127,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 128,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 129,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 130,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 131,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 132,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 133,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 134,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 135,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 136,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 137,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 138,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 139,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 140,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 141,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 142,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        },
+        {
+          "id": 143,
+          "bins": [
+            0,
+            16,
+            32,
+            48,
+            64,
+            80,
+            96,
+            112,
+            128,
+            144,
+            160,
+            176,
+            192,
+            208,
+            224,
+            240
+          ]
+        }
+      ],
+      "centering_modes": 2,
+      "passed": true,
+      "bins_per_formation": 16,
+      "chance_frame_phases": 4,
+      "max_crossing_frame_distance": 1,
+      "accepted_phase_cases": 1308622848,
+      "fraction_values_per_axis": 256,
+      "relative_profiles": [
+        [
+          100,
+          125
+        ],
+        [
+          125,
+          150
+        ],
+        [
+          150,
+          175
+        ]
+      ],
+      "source_sha256": "c5c93110000290dfedfbc79e826dffee2d0a677a25b563c474d06d88fd4cdcd5",
+      "archive_sha256": "623736680c0364343a0abdb4236b48c63d9a4942eed56ca4d70e285fd7910c2f",
+      "reference_source_sha256": "21bdc6468d0bf281068fc07ea069745a347bc02fc6b6b434b7451c973c49a8c3",
+      "catalog_sha256": "fd7eec6a36828acd684dee438b4fabbc6e2601379d8387a73bde06fed146eda5",
+      "fixture_sha256": "08cb1bbefe60c69ecd517c0b1f514d4995100e2b8e57ad10f68037ae615239e4",
+      "validator_sha256": "2b74ad8702cbae8aa2f1e868fe6c172c104479579b2715417ce98dd2618417d0",
+      "limits": "Independent source-built native vector/projection model. Every65536 retained fractional combination for all active Entry/Bonus pairs; all four bonus phases, both route signs, sixteen bins and both sprite centering modes. Cue must intersect the actual sprite within3 frames of its first gate, never a later route loop; arrow error <=30 degrees against16-frame travel from that same actual cell-crossing frame. Native execution and live timing are separate."
+    },
+    "collision-motion": {
+      "source_sha256": "c5c93110000290dfedfbc79e826dffee2d0a677a25b563c474d06d88fd4cdcd5",
+      "archive_sha256": "623736680c0364343a0abdb4236b48c63d9a4942eed56ca4d70e285fd7910c2f",
+      "script_sha256": "a1e2493d2ce602adf5dbe66530df6ae90ed9fe66bd2696577e0d12689bbac353",
+      "observations": {
+        "passed": true,
+        "cases": 350,
+        "checks": 510,
+        "hits": 160,
+        "misses": 190,
+        "errors": []
+      },
+      "fixture_sha256": "35d74d23f884824121981bee02df43c20f757c2906bf1198018e4fd4353779be",
+      "limits": "Declared straight target paths with packaged590E dispatch and204A projectile motion. Both frame phases, all3 volleys, single/paired, inner/middle/outer parked bands, native/private movers, angular misses. Separate live/timing tests required."
+    }
+  },
+  "upper_loop_runs": {
+    "49": {
+      "source_sha256": "c5c93110000290dfedfbc79e826dffee2d0a677a25b563c474d06d88fd4cdcd5",
+      "archive_sha256": "623736680c0364343a0abdb4236b48c63d9a4942eed56ca4d70e285fd7910c2f",
+      "current_source_sha256": "c5c93110000290dfedfbc79e826dffee2d0a677a25b563c474d06d88fd4cdcd5",
+      "current_tools_sha256": "e517dd8f02a82596347200a79b0016e3d38ab4e80b8b0e499f762ccb3a7c8793",
+      "recorded_package": false,
+      "entry_config_sha256": "cf74951d48cb93ad3f2daf42d3eebd8ca359a15d297043e49b3a9b9f5faf83eb",
+      "observer_sha256": "93dedfd6e71236025f31a87fbf8b5b3eeac4fd70e64ff78d268b32b3267de338",
+      "runner_sha256": "037334d1f0a6a2db21e9b3fff455723ea09043be3a0c53cf84e2a8beee4112b0",
+      "gameplay_sha256": "5807d357f842a219b777009c4566c07a3c386e5e89f255127b873c5bb8af3498",
+      "controls_sha256": "434e4bd3b377cecb7fd90df0a04b8539228645ab9c3d34d1cc820d68486c5c79",
+      "scenario": {
+        "passed": false,
+        "difficulty": 8,
+        "frames": 15000,
+        "wave_clears": 5,
+        "stages": [
+          48,
+          49,
+          50,
+          51,
+          52
+        ],
+        "challenge_seen": true,
+        "round_check_returns": 4,
+        "unexpected_resets": 0,
+        "player_deaths": 21,
+        "shots": 238,
+        "max_active_bullets": 10,
+        "invalid_speeds": 0,
+        "nmi_count": 13706,
+        "max_nmi_us": 25571.615,
+        "nested_nmi_entries": 4,
+        "lives_dip": 255,
+        "aim_lane_counts": [
+          0,
+          238,
+          0
+        ],
+        "invalid_aim_targets": 0,
+        "max_play_nmi_us": 25571.615,
+        "max_dense_nmi_us": 23809.57,
+        "dense_nmi_count": 3922
+      },
+      "pools": {
+        "frames": 15000,
+        "developer_stage": 49,
+        "maxima": {
+          "enemy_bullets": 10,
+          "player_volleys": 3,
+          "player_projectiles": 3,
+          "extra_movers": 76,
+          "parked": 16,
+          "primary": 83
+        },
+        "hazard_frames": {
+          "radial": 3070,
+          "pickup": 0,
+          "endpoint_wave": 4295
+        },
+        "launches": {
+          "radial": 42,
+          "endpoint_wave": 17
+        },
+        "nmi_overruns": 1138,
+        "slowest_nmi": {
+          "board": 52.0,
+          "radial": 0.0,
+          "pending": 51.0,
+          "ship": 255.0,
+          "us": 25571.614583,
+          "state": 17.0,
+          "frame": 12817.0,
+          "endpoint_wave": 0.0
+        },
+        "slowest_sections_us": {
+          "prologue": 25571.614583
+        },
+        "minimum_stack_address": 40898,
+        "star_code_writes_after_boot": 0,
+        "bonus_star_audit": {
+          "frames": 629,
+          "native_calls": 629,
+          "adaptive_calls": 0,
+          "moved_positions": 16354,
+          "frozen_positions": 0
+        },
+        "popup_bounds_audit": {
+          "samples": 96,
+          "violations": 0
+        },
+        "death_cleanup_audit": {
+          "seeds": 21,
+          "clears": 21,
+          "stale_bullet_pictures": 0,
+          "stale_ready_pictures": 0,
+          "native_particle_residue": 0,
+          "ready_checks": 21,
+          "examples": [
+            {
+              "frame": 1332,
+              "board": 49,
+              "stale_bullets": 0
+            },
+            {
+              "frame": 1796,
+              "board": 49,
+              "stale_bullets": 0
+            },
+            {
+              "frame": 2243,
+              "board": 49,
+              "stale_bullets": 0
+            },
+            {
+              "frame": 2824,
+              "board": 49,
+              "stale_bullets": 0
+            },
+            {
+              "frame": 3234,
+              "board": 49,
+              "stale_bullets": 0
+            },
+            {
+              "frame": 3634,
+              "board": 49,
+              "stale_bullets": 0
+            },
+            {
+              "frame": 4446,
+              "board": 49,
+              "stale_bullets": 0
+            },
+            {
+              "frame": 5116,
+              "board": 50,
+              "stale_bullets": 0
+            }
+          ]
+        },
+        "entry_cap_audit": {
+          "enabled": true,
+          "releases": 15,
+          "violations": 0,
+          "peak_3_2_1_warps": [
+            0,
+            0,
+            3
+          ],
+          "releases_3_2_1_warps": [
+            0,
+            0,
+            15
+          ]
+        },
+        "progression_preparations": [
+          {
+            "frame": 834,
+            "board": 1,
+            "cache_before": 0,
+            "profile": 64,
+            "us": 343.099
+          },
+          {
+            "frame": 835,
+            "board": 49,
+            "cache_before": 0,
+            "profile": 230,
+            "us": 356.445
+          },
+          {
+            "frame": 1154,
+            "board": 49,
+            "cache_before": 0,
+            "profile": 230,
+            "us": 228.841
+          },
+          {
+            "frame": 1496,
+            "board": 49,
+            "cache_before": 0,
+            "profile": 230,
+            "us": 228.841
+          },
+          {
+            "frame": 1960,
+            "board": 49,
+            "cache_before": 0,
+            "profile": 230,
+            "us": 228.841
+          },
+          {
+            "frame": 2425,
+            "board": 49,
+            "cache_before": 0,
+            "profile": 230,
+            "us": 228.841
+          },
+          {
+            "frame": 2988,
+            "board": 49,
+            "cache_before": 0,
+            "profile": 230,
+            "us": 228.841
+          },
+          {
+            "frame": 2990,
+            "board": 49,
+            "cache_before": 0,
+            "profile": 230,
+            "us": 198.893
+          },
+          {
+            "frame": 3398,
+            "board": 49,
+            "cache_before": 0,
+            "profile": 230,
+            "us": 198.893
+          },
+          {
+            "frame": 3798,
+            "board": 49,
+            "cache_before": 0,
+            "profile": 230,
+            "us": 198.893
+          },
+          {
+            "frame": 4610,
+            "board": 49,
+            "cache_before": 0,
+            "profile": 230,
+            "us": 198.893
+          },
+          {
+            "frame": 4612,
+            "board": 50,
+            "cache_before": 0,
+            "profile": 230,
+            "us": 359.701
+          },
+          {
+            "frame": 4931,
+            "board": 50,
+            "cache_before": 0,
+            "profile": 230,
+            "us": 232.096
+          },
+          {
+            "frame": 5303,
+            "board": 50,
+            "cache_before": 0,
+            "profile": 230,
+            "us": 232.096
+          },
+          {
+            "frame": 5959,
+            "board": 50,
+            "cache_before": 0,
+            "profile": 230,
+            "us": 232.096
+          },
+          {
+            "frame": 6471,
+            "board": 50,
+            "cache_before": 0,
+            "profile": 230,
+            "us": 232.096
+          },
+          {
+            "frame": 6473,
+            "board": 50,
+            "cache_before": 0,
+            "profile": 230,
+            "us": 198.893
+          },
+          {
+            "frame": 6989,
+            "board": 50,
+            "cache_before": 0,
+            "profile": 230,
+            "us": 198.893
+          },
+          {
+            "frame": 7381,
+            "board": 50,
+            "cache_before": 0,
+            "profile": 230,
+            "us": 198.893
+          },
+          {
+            "frame": 8060,
+            "board": 51,
+            "cache_before": 0,
+            "profile": 230,
+            "us": 356.12
+          },
+          {
+            "frame": 8380,
+            "board": 51,
+            "cache_before": 0,
+            "profile": 230,
+            "us": 228.516
+          },
+          {
+            "frame": 8773,
+            "board": 51,
+            "cache_before": 0,
+            "profile": 230,
+            "us": 228.516
+          },
+          {
+            "frame": 9488,
+            "board": 51,
+            "cache_before": 0,
+            "profile": 230,
+            "us": 228.516
+          },
+          {
+            "frame": 9916,
+            "board": 51,
+            "cache_before": 0,
+            "profile": 230,
+            "us": 228.516
+          },
+          {
+            "frame": 9918,
+            "board": 51,
+            "cache_before": 0,
+            "profile": 230,
+            "us": 198.893
+          },
+          {
+            "frame": 10338,
+            "board": 51,
+            "cache_before": 0,
+            "profile": 230,
+            "us": 198.893
+          },
+          {
+            "frame": 10706,
+            "board": 51,
+            "cache_before": 0,
+            "profile": 230,
+            "us": 198.893
+          },
+          {
+            "frame": 11086,
+            "board": 51,
+            "cache_before": 0,
+            "profile": 230,
+            "us": 198.893
+          },
+          {
+            "frame": 11862,
+            "board": 51,
+            "cache_before": 0,
+            "profile": 230,
+            "us": 198.893
+          },
+          {
+            "frame": 12328,
+            "board": 51,
+            "cache_before": 0,
+            "profile": 230,
+            "us": 198.893
+          },
+          {
+            "frame": 14297,
+            "board": 53,
+            "cache_before": 0,
+            "profile": 230,
+            "us": 356.445
+          },
+          {
+            "frame": 14616,
+            "board": 53,
+            "cache_before": 0,
+            "profile": 230,
+            "us": 228.841
+          }
+        ],
+        "star_quota_frames_0_through_4": [
+          1762,
+          1197,
+          732,
+          591,
+          2071
+        ],
+        "captures": [
+          {
+            "kind": "radial",
+            "frame": 1220,
+            "board": 49,
+            "snapshot": 0,
+            "radial_state": "FF00001800000000000000000000AF0A",
+            "radial_output": "4E6ED8EB006FD889",
+            "wave_pointers": [
+              {
+                "actor": "90D0",
+                "view": "9868",
+                "state": "00FF00EA00000000000000001EC0140D",
+                "output": "E901286D"
+              },
+              {
+                "actor": "9120",
+                "view": "987C",
+                "state": "00FF00EA01000000000000001EC00312",
+                "output": "E900E84B"
+              },
+              {
+                "actor": "90E0",
+                "view": "986C",
+                "state": "00FF0000020000000000000000008C0E",
+                "output": "E911E868"
+              }
+            ]
+          },
+          {
+            "kind": "endpoint_wave",
+            "frame": 1725,
+            "board": 49,
+            "snapshot": 1,
+            "radial_state": "FF00007800000000000000000000AF0A",
+            "radial_output": "9A6AC8320071D889",
+            "wave_pointers": [
+              {
+                "actor": "90D0",
+                "view": "9868",
+                "state": "00FF005100000000000000001EC0140D",
+                "output": "5009A895"
+              },
+              {
+                "actor": "9120",
+                "view": "987C",
+                "state": "000090C901000000000000001EC00312",
+                "output": "00660200"
+              },
+              {
+                "actor": "90E0",
+                "view": "986C",
+                "state": "0000000002000000000000000000300E",
+                "output": "0014E87D"
+              }
+            ]
+          }
+        ]
+      },
+      "limits": "Observed occupancy is not an exhaustive maximum or a hardware safety test. Optional --stage uses the existing development stage selector; the inventory observer itself never writes game memory.",
+      "raster": {
+        "builds": 23356,
+        "tails": 0,
+        "bounding_box_visible_tails": 0,
+        "decorative_star_tails": 0,
+        "nonstar_visible_tails": 0,
+        "native_death_effect_tails": 0,
+        "gameplay_visible_tails": 0,
+        "native_death_seeds": 21,
+        "expanded_mover_visible_tails": 0,
+        "expanded_bullet_visible_tails": 0,
+        "samples": [],
+        "nonstar_samples": []
+      },
+      "raster_script_sha256": "ff97a912880ff20d8495cbf61c9af7ae677ac9deec522596b1617ef4dcf40778"
+    },
+    "73": {
+      "source_sha256": "c5c93110000290dfedfbc79e826dffee2d0a677a25b563c474d06d88fd4cdcd5",
+      "archive_sha256": "623736680c0364343a0abdb4236b48c63d9a4942eed56ca4d70e285fd7910c2f",
+      "current_source_sha256": "c5c93110000290dfedfbc79e826dffee2d0a677a25b563c474d06d88fd4cdcd5",
+      "current_tools_sha256": "e517dd8f02a82596347200a79b0016e3d38ab4e80b8b0e499f762ccb3a7c8793",
+      "recorded_package": false,
+      "entry_config_sha256": "cf74951d48cb93ad3f2daf42d3eebd8ca359a15d297043e49b3a9b9f5faf83eb",
+      "observer_sha256": "93dedfd6e71236025f31a87fbf8b5b3eeac4fd70e64ff78d268b32b3267de338",
+      "runner_sha256": "037334d1f0a6a2db21e9b3fff455723ea09043be3a0c53cf84e2a8beee4112b0",
+      "gameplay_sha256": "5807d357f842a219b777009c4566c07a3c386e5e89f255127b873c5bb8af3498",
+      "controls_sha256": "434e4bd3b377cecb7fd90df0a04b8539228645ab9c3d34d1cc820d68486c5c79",
+      "scenario": {
+        "passed": false,
+        "difficulty": 8,
+        "frames": 15000,
+        "wave_clears": 6,
+        "stages": [
+          72,
+          73,
+          74,
+          75,
+          76,
+          77
+        ],
+        "challenge_seen": true,
+        "round_check_returns": 4,
+        "unexpected_resets": 0,
+        "player_deaths": 14,
+        "shots": 139,
+        "max_active_bullets": 10,
+        "invalid_speeds": 0,
+        "nmi_count": 13825,
+        "max_nmi_us": 25613.607,
+        "nested_nmi_entries": 2,
+        "lives_dip": 255,
+        "aim_lane_counts": [
+          0,
+          139,
+          0
+        ],
+        "invalid_aim_targets": 0,
+        "max_play_nmi_us": 25613.607,
+        "max_dense_nmi_us": 22666.992,
+        "dense_nmi_count": 2403
+      },
+      "pools": {
+        "frames": 15000,
+        "developer_stage": 73,
+        "maxima": {
+          "extra_movers": 76,
+          "primary": 83,
+          "enemy_bullets": 10,
+          "player_volleys": 3,
+          "parked": 14,
+          "player_projectiles": 3
+        },
+        "hazard_frames": {
+          "endpoint_wave": 2062,
+          "pickup": 0,
+          "radial": 3268
+        },
+        "launches": {
+          "radial": 36,
+          "endpoint_wave": 9
+        },
+        "nmi_overruns": 1022,
+        "slowest_nmi": {
+          "state": 17.0,
+          "us": 25613.606771,
+          "pending": 51.0,
+          "radial": 0.0,
+          "frame": 10882.0,
+          "ship": 255.0,
+          "board": 76.0,
+          "endpoint_wave": 0.0
+        },
+        "slowest_sections_us": {
+          "prologue": 25613.606771
+        },
+        "minimum_stack_address": 40900,
+        "star_code_writes_after_boot": 0,
+        "bonus_star_audit": {
+          "frames": 581,
+          "native_calls": 581,
+          "adaptive_calls": 0,
+          "moved_positions": 15106,
+          "frozen_positions": 0
+        },
+        "popup_bounds_audit": {
+          "samples": 96,
+          "violations": 0
+        },
+        "death_cleanup_audit": {
+          "seeds": 14,
+          "clears": 14,
+          "stale_bullet_pictures": 0,
+          "stale_ready_pictures": 0,
+          "native_particle_residue": 0,
+          "ready_checks": 14,
+          "examples": [
+            {
+              "frame": 1736,
+              "board": 73,
+              "stale_bullets": 0
+            },
+            {
+              "frame": 2782,
+              "board": 73,
+              "stale_bullets": 0
+            },
+            {
+              "frame": 3616,
+              "board": 73,
+              "stale_bullets": 0
+            },
+            {
+              "frame": 4694,
+              "board": 74,
+              "stale_bullets": 0
+            },
+            {
+              "frame": 6177,
+              "board": 74,
+              "stale_bullets": 0
+            },
+            {
+              "frame": 7293,
+              "board": 75,
+              "stale_bullets": 0
+            },
+            {
+              "frame": 7983,
+              "board": 75,
+              "stale_bullets": 0
+            },
+            {
+              "frame": 8414,
+              "board": 75,
+              "stale_bullets": 0
+            }
+          ]
+        },
+        "entry_cap_audit": {
+          "enabled": true,
+          "releases": 20,
+          "violations": 0,
+          "peak_3_2_1_warps": [
+            0,
+            0,
+            4
+          ],
+          "releases_3_2_1_warps": [
+            0,
+            0,
+            20
+          ]
+        },
+        "progression_preparations": [
+          {
+            "frame": 834,
+            "board": 1,
+            "cache_before": 0,
+            "profile": 64,
+            "us": 343.099
+          },
+          {
+            "frame": 835,
+            "board": 73,
+            "cache_before": 0,
+            "profile": 250,
+            "us": 363.932
+          },
+          {
+            "frame": 1154,
+            "board": 73,
+            "cache_before": 0,
+            "profile": 250,
+            "us": 236.328
+          },
+          {
+            "frame": 1940,
+            "board": 73,
+            "cache_before": 0,
+            "profile": 250,
+            "us": 236.328
+          },
+          {
+            "frame": 2219,
+            "board": 73,
+            "cache_before": 0,
+            "profile": 250,
+            "us": 206.38
+          },
+          {
+            "frame": 3013,
+            "board": 73,
+            "cache_before": 0,
+            "profile": 250,
+            "us": 206.38
+          },
+          {
+            "frame": 3780,
+            "board": 73,
+            "cache_before": 0,
+            "profile": 250,
+            "us": 206.38
+          },
+          {
+            "frame": 4101,
+            "board": 74,
+            "cache_before": 0,
+            "profile": 250,
+            "us": 367.188
+          },
+          {
+            "frame": 4421,
+            "board": 74,
+            "cache_before": 0,
+            "profile": 250,
+            "us": 239.583
+          },
+          {
+            "frame": 4858,
+            "board": 74,
+            "cache_before": 0,
+            "profile": 250,
+            "us": 239.583
+          },
+          {
+            "frame": 5612,
+            "board": 74,
+            "cache_before": 0,
+            "profile": 250,
+            "us": 206.38
+          },
+          {
+            "frame": 6381,
+            "board": 74,
+            "cache_before": 0,
+            "profile": 250,
+            "us": 206.38
+          },
+          {
+            "frame": 6669,
+            "board": 75,
+            "cache_before": 0,
+            "profile": 250,
+            "us": 363.607
+          },
+          {
+            "frame": 6989,
+            "board": 75,
+            "cache_before": 0,
+            "profile": 250,
+            "us": 236.003
+          },
+          {
+            "frame": 7457,
+            "board": 75,
+            "cache_before": 0,
+            "profile": 250,
+            "us": 236.003
+          },
+          {
+            "frame": 8162,
+            "board": 75,
+            "cache_before": 0,
+            "profile": 250,
+            "us": 236.003
+          },
+          {
+            "frame": 8578,
+            "board": 75,
+            "cache_before": 0,
+            "profile": 250,
+            "us": 236.003
+          },
+          {
+            "frame": 8580,
+            "board": 75,
+            "cache_before": 0,
+            "profile": 250,
+            "us": 206.38
+          },
+          {
+            "frame": 8952,
+            "board": 75,
+            "cache_before": 0,
+            "profile": 250,
+            "us": 206.38
+          },
+          {
+            "frame": 9330,
+            "board": 75,
+            "cache_before": 0,
+            "profile": 250,
+            "us": 206.38
+          },
+          {
+            "frame": 10082,
+            "board": 75,
+            "cache_before": 0,
+            "profile": 250,
+            "us": 206.38
+          },
+          {
+            "frame": 12238,
+            "board": 77,
+            "cache_before": 0,
+            "profile": 250,
+            "us": 363.932
+          },
+          {
+            "frame": 12557,
+            "board": 77,
+            "cache_before": 0,
+            "profile": 250,
+            "us": 236.328
+          },
+          {
+            "frame": 12926,
+            "board": 77,
+            "cache_before": 0,
+            "profile": 250,
+            "us": 236.328
+          },
+          {
+            "frame": 13639,
+            "board": 77,
+            "cache_before": 0,
+            "profile": 250,
+            "us": 236.328
+          },
+          {
+            "frame": 13830,
+            "board": 77,
+            "cache_before": 0,
+            "profile": 250,
+            "us": 206.38
+          },
+          {
+            "frame": 14340,
+            "board": 77,
+            "cache_before": 0,
+            "profile": 250,
+            "us": 206.38
+          },
+          {
+            "frame": 14945,
+            "board": 78,
+            "cache_before": 0,
+            "profile": 250,
+            "us": 367.187
+          }
+        ],
+        "star_quota_frames_0_through_4": [
+          1511,
+          1100,
+          1625,
+          1264,
+          2532
+        ],
+        "captures": [
+          {
+            "kind": "radial",
+            "frame": 2284,
+            "board": 73,
+            "snapshot": 0,
+            "radial_state": "FF000000000000000000000000006E0A",
+            "radial_output": "4F6ED8E9006FD889",
+            "wave_pointers": [
+              {
+                "actor": "90E0",
+                "view": "986C",
+                "state": "00000000000000000000000000005E0E",
+                "output": "0026055A"
+              },
+              {
+                "actor": "9130",
+                "view": "9880",
+                "state": "00000000000000000000000000000313",
+                "output": "00260772"
+              },
+              {
+                "actor": "90F0",
+                "view": "9870",
+                "state": "00000000000000000000000000005B0F",
+                "output": "00260588"
+              }
+            ]
+          },
+          {
+            "kind": "endpoint_wave",
+            "frame": 14056,
+            "board": 77,
+            "snapshot": 1,
+            "radial_state": "FF0050971708038000270100B447870A",
+            "radial_output": "B769C8BD0071D882",
+            "wave_pointers": [
+              {
+                "actor": "90D0",
+                "view": "9868",
+                "state": "00FF905100000000000200001EC01E0D",
+                "output": "5009E8FF"
+              },
+              {
+                "actor": "9100",
+                "view": "9874",
+                "state": "000040CE01000000000500001EC00010",
+                "output": "00670600"
+              },
+              {
+                "actor": "9120",
+                "view": "987C",
+                "state": "0000204402000000000700006AF00312",
+                "output": "001428F5"
+              }
+            ]
+          }
+        ]
+      },
+      "limits": "Observed occupancy is not an exhaustive maximum or a hardware safety test. Optional --stage uses the existing development stage selector; the inventory observer itself never writes game memory.",
+      "raster": {
+        "builds": 24409,
+        "tails": 0,
+        "bounding_box_visible_tails": 0,
+        "decorative_star_tails": 0,
+        "nonstar_visible_tails": 0,
+        "native_death_effect_tails": 0,
+        "gameplay_visible_tails": 0,
+        "native_death_seeds": 14,
+        "expanded_mover_visible_tails": 0,
+        "expanded_bullet_visible_tails": 0,
+        "samples": [],
+        "nonstar_samples": []
+      },
+      "raster_script_sha256": "ff97a912880ff20d8495cbf61c9af7ae677ac9deec522596b1617ef4dcf40778"
+    }
+  },
+  "units": 32,
+  "installed_archive_sha256": "3db90f8a10911789ecca4fd8e4014daddc677f18fbe78198a2ec40fadf268a76",
+  "installed_archive_unchanged": true,
+  "package_checks_skipped": true,
+  "deployment_blocked": true,
+  "notes": [
+    "Movement and firing comparisons passed; original-clock upper-loop NMI timing did not.",
+    "Previous live pool maxima read an obsolete immediate address after the dispatcher grew by3 bytes. Do not use primary/extra occupancy maxima from these two initial runs; diagnostic observer has been corrected. NMI timing and renderer-tail measurements do not use that immediate.",
+    "All48 native routes, including retained fractions and16 entrance bins, preserve native dimensions.",
+    "Source-built CPU images only; no original CPU ROM inputs."
+  ],
+  "capacity": {
+    "source_sha256": "c5c93110000290dfedfbc79e826dffee2d0a677a25b563c474d06d88fd4cdcd5",
+    "archive_sha256": "623736680c0364343a0abdb4236b48c63d9a4942eed56ca4d70e285fd7910c2f",
+    "script_sha256": "9e4df8fbe28492095d04f493f821493d4560993cc8d31b95aaf0386b14c62177",
+    "observations": {
+      "passed": true,
+      "phase": "done",
+      "checks": 103121,
+      "renderer_cases": 4466,
+      "frames": 17827,
+      "errors": []
+    },
+    "fixture_sha256": "597ca610fe5e3ed65eb811d80435b0dcf8e54dfc97551fc4e0ac62df0b41a842",
+    "runner_sha256": "ca0710c2ac2fcf2516f350897731a8886bf7aef6621cc75f454c09bdb2cacae3",
+    "limits": "Declared mapped-RAM and CPU-register fixtures execute packaged Z80/Konami code. Does not validate live density or physical hardware timing."
+  },
+  "capacity_expected_values": "Workbook-derived caps; explicitly seeded real-frame firing state. No weakened ownership, renderer or collision assertions.",
+  "graphics_prom_unchanged": [
+    "gyrussk.4",
+    "gyrussk.6",
+    "gyrussk.5",
+    "gyrussk.8",
+    "gyrussk.7",
+    "gyrussk.pr3",
+    "gyrussk.pr1",
+    "gyrussk.pr2"
+  ],
+  "budget_investigation": "MOTION_BUDGET_RESULTS.json"
+}

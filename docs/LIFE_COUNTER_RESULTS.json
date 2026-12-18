@@ -1,0 +1,2513 @@
+{
+  "passed": true,
+  "build": {
+    "status": "passed",
+    "tree": "gyruss-nova",
+    "driver": "gyruss",
+    "created_utc": "2026-12-18T06:54:23.878730+00:00",
+    "source_sha256": "c5c93110000290dfedfbc79e826dffee2d0a677a25b563c474d06d88fd4cdcd5",
+    "tools_sha256": "e517dd8f02a82596347200a79b0016e3d38ab4e80b8b0e499f762ccb3a7c8793",
+    "assembler_sha256": "8ecee2fe6c1e3c34e59a5574d07f65670c000d43ca47072e79f2a6341c5b2a5f",
+    "checks": [
+      "gyrussk.1: 8192 bytes, maincpu 0000-1FFF, physical order",
+      "gyrussk.2: 8192 bytes, maincpu 2000-3FFF, physical order",
+      "gyrussk.3: 8192 bytes, maincpu 4000-5FFF, physical order",
+      "gyrussk.9: 8192 bytes, sub E000-FFFF, physical order",
+      "gyrussk.4: 8192 bytes, tiles 0000-1FFF, physical order",
+      "gyrussk.6: 8192 bytes, sprites 0000-1FFF, physical order",
+      "gyrussk.5: 8192 bytes, sprites 2000-3FFF, physical order",
+      "gyrussk.8: 8192 bytes, sprites 4000-5FFF, physical order",
+      "gyrussk.7: 8192 bytes, sprites 6000-7FFF, physical order",
+      "gyrussk.pr3: 32 bytes, proms 0000-001F, physical order",
+      "gyrussk.pr1: 256 bytes, proms 0020-011F, physical order",
+      "gyrussk.pr2: 256 bytes, proms 0120-021F, physical order",
+      "Eight-character scoring: P1/P2 five-byte9B30/9B35, high940B..0F, five score+initials records9B40..67; existing RAM/chips only",
+      "Eight-character scoring: native award table/extra-life tables unchanged; numeric0..9 then A..Z;359999999 wraps to zero; borrowed constants retained",
+      "Progressive bonus: four reserved native-sized sprite views; every unrelated sprite bit retained",
+      "Formation bonus:1000..5000 by500, independent saved961E; death reset; native935D and BCD awards retained",
+      "Enemy fire: embedded native parameter records retained; ten-slot capacity admission supersedes the original eight-slot limit",
+      "Enemy speed sampler: all 18 native velocities within FE00..FE67; discarded-read compensation confined to ROM0000..00FF",
+      "Relative progression:11 exact100%-baseline profiles; immutable native-sized vectors; complete actor clocks scale entry/turn/wait timing; Nova-relative100/110/120/130 fire schedules; multiplied100/125/150/175 chance clock; native fixed100 vector and chance-fire veto retained",
+      "Geometry-preserving motion: immutable100% native vectors; whole actor/route/turn/entry-delay clocks; Entry times Bonus for chance; one real-frame firing opportunity; retired9E40..4B state only",
+      "Historical spread-v3 metadata retained; format4 encounter controls supersede fixed aim lanes and speed cap",
+      "Spinner progression: original3/original3/random3/random4; existing9060..9090 reserved; five ordinary pending attack slots; reset900F/930E on death; borrowed3504=03 retained",
+      "Spread orbs:1500/2000/2500/3000 per-group kill order, both powers; native opening awards; six redundant formation pointer rows retired, all live pointers preserved",
+      "Guaranteed orbs: regular waves, <=17 existing enemies including0, pending request blocks completion; three/four existing actors; no new records",
+      "Chance stage v4:loop-selected100/125percent entry waits and100/150percent movement ticks; restored native planet travel then120-frame announcement; static100x kill-count breakdown; no bonus enemy fire; immediate native-value score awards; full510-frame score tune; ten actors/eight bullets; no new allocations",
+      "Three warps per planet from opening Neptune; phase0 normal,1 left/right,2 top/bottom,3 chance; original stage adapters, same actor pools and physical capacities",
+      "Life counter:8-bit0..255, saturating extra lives and zero-safe death debit; native per-player saves and threshold tables retained",
+      "Life HUD:one native ship plus left-aligned yellow spare count0..254; explicit initials erase; no new RAM/graphics; native checksum failure branch06EE still resets via42FE",
+      "Independent groups: separate10-type regular/24-source chance pools; queued ID/pointer reused at release; nine regular/ten chance/six survival entries; per-actor source vector retained; original pools/chips",
+      "Combined GYRUSS NOVA logo:196 native cells,135 custom bank1 glyphs within143 assignable reserved title codes; empty2F, clear83, renderer/counts/colors unchanged",
+      "Formation direction:2-warps primary sweep CCW;3/1/chance random; queued transform shared by warnings and release",
+      "Random entrances: sixteen evenly spaced rotations for every regular/chance formation; independent reversal; bounded foreground gate forecast and speed-calibrated16-bearing arrows;48 mapped RAM bytes; no launch delays or added actors/chips",
+      "Native 057F checksum: 40A0-419F sum=1B",
+      "Native 01C6 checksum: 37A8-38A7 sum=9F",
+      "Native 01E1 checksum: 3900-39EF sum=BE",
+      "Native 13AC checksum: 4BC7-4CC6 sum=C8",
+      "Native 1B77 checksum: 0560-065F sum=A8",
+      "Native 258E checksum: 0BC0-0CBF sum=31",
+      "Native 2E2C checksum: 1550-164F sum=95",
+      "Native 3513 checksum: 1C58-1D57 sum=AD",
+      "Native 410D checksum: 0071-0170 sum=09",
+      "Native 4C6D checksum: 0D50-0D5C sum=40",
+      "Native 4404 checksum: 4C09-4D08 sum=FE",
+      "Native1FF3 sum1556-15D5=6C; state=(mode+sum+94)&FF then native080B; routine unchanged",
+      "Native405C XOR2DED-2EEC=D9 plus expected4067=27; loop and JP NZ0192 retained",
+      "Native 0DA8 round-end sum0500-057F =C9; conditional reset retained",
+      "Native 24CD title-block XOR0500-06FF =2D; conditional failure branch retained",
+      "Native attract XOR3778-37F7 + operand057A =00; failure branch retained",
+      "Native state4569: -sum055E-05DD + operand4574 =07; state transition retained",
+      "Native 4C15 startup: XOR0100-01FF =A9; conditional failure branch retained",
+      "Native46D4: XOR34A3-35A2=ED; reset branch retained; player-shot constant3504=03",
+      "Native427A: sum4683-4782 + operand4288 =00; dispatch state preserved",
+      "Native 4FB5 full-program startup: ROM[0000] + sum0000-5FFF =00; failure loop4FCC retained",
+      "Native reset/NMI/startup bytes and 6809 vectors retained",
+      "Native 04EA startup: 8-bit sum of 0F10-100F = B3; SUB B3 / JP NZ,3785 retained",
+      "Other service/secondary-CPU integrity paths still require review before behavior changes",
+      "Native36 parked-enemy updates: identical coordinates, animation phases and writes; cached-frame private30DB; native2411 effect stack return retained",
+      "Survival:Pluto onward phase2;12 seeded targets,4x6 entries,1 concurrent center slot;36 identities in native3760 compact center positions;5000 completion award",
+      "Lossless512-byte movement vectors expanded to9C00..9DFF before NMI enable; same per-tick lookups; original geometry retained",
+      "Encounter format4: per-loop bounded radial shot speed, stock-relative random aim, native-clock hazard intervals and chord-correct beam width; exact source payload/hooks and native collision continuations guarded",
+      "Capacity trial:13 native movers,10 enemy bullets; same36 ordinary identities; player volleys unchanged",
+      "Death completion: clear all10 relocated shot pictures and extended projectile identities before native14-particle erase; added attackers retain native return/barrier ownership",
+      "Density API: per-loop center cap0..13, three numeric entry caps0..13, enemy-shot cap0..10; three cache bytes9EAD..9EAF; existing slot ownership and chance-fire veto retained",
+      "Konami physical sumFEE8 retained; two on-board CPUs bootstrap1232 Z80 bytes including A600..A6FF, A720..A7EF and9680..977F; FF54..FFEF compensation before unchanged vectors",
+      "Regular combat stars:4 to0 positions as moving records/live bullets increase; bonus uses native3831 including dead parked-view stars; gameplay converted first; optional auxiliary pieces obey native23/41/41/23 caps; native travel star routines retained",
+      "Native312 ordered sprite-copy bytes plus64 in two segments: shared0180..01A7 and01B0..01C7; resident48 hardware records and native queues retained"
+    ],
+    "sub_vectors": {
+      "FFF2": "F270",
+      "FFF4": "F270",
+      "FFF6": "F270",
+      "FFF8": "F0B8",
+      "FFFA": "F270",
+      "FFFC": "F270",
+      "FFFE": "F000"
+    },
+    "chips_sha256": {
+      "gyrussk.1": "372d2d1c36fcb261d3bc18fee5a892f9d298fede0d42b9bc32062e850c779940",
+      "gyrussk.2": "6e98428aa21610af87a78aded7bfe4797a1e797fa2ec994de20d49a73ef5a54f",
+      "gyrussk.3": "1b5031b55a12ef6db6020de539b6ee53fd1bb28886700cbaa51ebac9f2f25dd3",
+      "gyrussk.9": "cbd63460a080da4f6fe2799043d93e79686c84ad90de2a0218b1c8b983514235",
+      "gyrussk.4": "a63e75cca332c36199ee367d0a8b1a80b7fb07186609c5009e8a2a544b79d84d",
+      "gyrussk.6": "436feb52d02fdd89e5b04e26272b9c6c3c8477237f3109816aededc13a6da765",
+      "gyrussk.5": "b6b7c6e9edb74c3fdffdf0fafb8ea3d9a2ee21e1988608b4f6c1f1c6356e0832",
+      "gyrussk.8": "79fdb3945caf0f2f2ed56d1378e589bddb214e7d287017c390855a44e044c9bd",
+      "gyrussk.7": "9547797f59c521a0b8e49f13294d614e57cc8edfb591a51bc91bbc9a176e7e4f",
+      "gyrussk.pr3": "b8c0985174c022852335b02fd32a07450e74df7b92caaec437235e95ff1f94d3",
+      "gyrussk.pr1": "233438afefbd182856cb5bbddbfe28f8a61f51fdc05e85a58af1668c315157ad",
+      "gyrussk.pr2": "862d1fb6fb8ad57d3d66a1965c7b1152f5c87bbaf784cbada93796bed34eacfc"
+    },
+    "source_only_validation": true,
+    "packaged": true,
+    "emulator_validated": false,
+    "startup_integrity": "Main startup sum0F10-100F=B3 enforced; native routine and vectors preserved. Secondary diagnostic paths require further review.",
+    "physical_capacity": {
+      "main_cpu_bytes": 24576,
+      "konami1_bytes": 8192,
+      "graphics_bytes": 40960,
+      "prom_bytes": 544,
+      "extra_chips": 0,
+      "allocation_status": "Experimental mapped-RAM expansion; known frame-budget failures; not hardware-ready"
+    },
+    "entrance_warning_allocations": {
+      "main_private_ram": {
+        "start": 39680,
+        "end_exclusive": 39728,
+        "bytes": 48
+      },
+      "tile_codes": [
+        257,
+        260,
+        262,
+        265,
+        268,
+        270,
+        272,
+        282,
+        283,
+        286,
+        287,
+        290,
+        291,
+        295,
+        305,
+        306,
+        308,
+        312,
+        323,
+        327,
+        328,
+        329,
+        330,
+        331,
+        335,
+        336,
+        341,
+        342,
+        344,
+        348,
+        360,
+        361,
+        362,
+        365,
+        368,
+        372,
+        373,
+        375,
+        377,
+        378,
+        379,
+        380,
+        382,
+        383,
+        385,
+        390,
+        392,
+        393,
+        394,
+        395,
+        400,
+        405,
+        407,
+        409,
+        410,
+        411
+      ],
+      "tile_bytes": 896,
+      "reserved_title_and_blank_codes": 145,
+      "dead_launch_data_spans": [
+        [
+          21401,
+          21513
+        ],
+        [
+          22286,
+          22398
+        ],
+        [
+          19131,
+          19162
+        ],
+        [
+          4406,
+          4431
+        ],
+        [
+          13126,
+          13154
+        ],
+        [
+          21159,
+          21187
+        ],
+        [
+          21662,
+          21690
+        ],
+        [
+          21842,
+          21870
+        ],
+        [
+          21898,
+          21926
+        ],
+        [
+          22106,
+          22134
+        ],
+        [
+          21072,
+          21103
+        ],
+        [
+          5440,
+          5471
+        ],
+        [
+          21227,
+          21258
+        ],
+        [
+          21258,
+          21289
+        ],
+        [
+          21544,
+          21575
+        ],
+        [
+          21783,
+          21814
+        ],
+        [
+          21752,
+          21783
+        ],
+        [
+          21575,
+          21606
+        ],
+        [
+          21988,
+          22019
+        ],
+        [
+          22019,
+          22050
+        ],
+        [
+          22224,
+          22255
+        ],
+        [
+          22255,
+          22286
+        ]
+      ],
+      "origin_geometry": "Sixteen evenly spaced bins/type; outer inward111px orbit crossing; inner outward24px crossing; complete two-cell badge within224x256 visible field; native radius/trig and retained fractions preserved",
+      "forecast_execution": "Bounded main foreground work; mapped scratch actor9B24-9B2E; no extra actors",
+      "chance_frame_phase": "Fixed virtual alternating reference; live native9400 clock unchanged; both actual parities and every retained fraction pair proved at selected bins",
+      "warning_release": "One queued entrance; cue held until native allocation; no added waits or countdown gate; native appearance sound retained",
+      "background_ownership": "Capture all cells before any write; stagger overlapping sources into separate rows so both outgoing arrows remain visible",
+      "secondary_storage_aliases": "All32 selectors retain native geometry/waits;256 phase/cocktail fixtures",
+      "native_output_copy_bytes": 312,
+      "additional_copy_t_states": 529,
+      "additional_actors": 0,
+      "additional_projectiles": 0,
+      "evidence": "docs/RANDOM_FORMATION_ENTRANCES.md; focused static/live allocation tests; physical timing review remains required",
+      "capacity_override": "See capacity_trial: three extra movers, two extra bullets and 64 appended output bytes"
+    },
+    "capacity_trial": {
+      "moving_slots": 13,
+      "enemy_bullet_slots": 10,
+      "extra_actor_start": 40448,
+      "bullet_output_start": 40528,
+      "extra_output_start": 40576,
+      "shared_output_start": 384,
+      "copied_bytes": 376,
+      "code_ram": [
+        [
+          39424,
+          39680
+        ],
+        [
+          39784,
+          39936
+        ],
+        [
+          40624,
+          40728
+        ],
+        [
+          42496,
+          42752
+        ],
+        [
+          38528,
+          38784
+        ],
+        [
+          42784,
+          42992
+        ]
+      ],
+      "deployment_allowed": false,
+      "hardware_timing_status": "failed",
+      "evidence": "docs/CAPACITY_TRIAL.md",
+      "extra_movers": 3,
+      "extra_enemy_bullets": 2,
+      "native_sprite_copy_bytes": 312,
+      "appended_sprite_copy_bytes": 64,
+      "source_bootstrap_bytes": 1232,
+      "clocks_and_populated_chips_unchanged": true
+    },
+    "archive": "C:\\code\\GyrussNova\\src\\gyruss-nova\\build\\mame-roms\\gyruss.7z",
+    "archive_sha256": "623736680c0364343a0abdb4236b48c63d9a4942eed56ca4d70e285fd7910c2f",
+    "package": {
+      "status": "passed",
+      "archive": "C:\\code\\GyrussNova\\src\\gyruss-nova\\build\\mame-roms\\gyruss.7z",
+      "archive_sha256": "623736680c0364343a0abdb4236b48c63d9a4942eed56ca4d70e285fd7910c2f",
+      "template_sha256": "6fc365407279a0734be6c5784a5228b91b60c262a8b5a488171f533de61bd80c",
+      "original_structure_preserved": true,
+      "files": 22,
+      "directories": 3,
+      "replacements": [
+        "gyrussk.1",
+        "gyrussk.2",
+        "gyrussk.3",
+        "gyrussk.4",
+        "gyrussk.5",
+        "gyrussk.6",
+        "gyrussk.7",
+        "gyrussk.8",
+        "gyrussk.9",
+        "gyrussk.pr1",
+        "gyrussk.pr2",
+        "gyrussk.pr3"
+      ],
+      "unchanged_sound": [
+        "gyrussk.1a",
+        "gyrussk.2a",
+        "gyrussk.3a"
+      ],
+      "members": {
+        "venus/r1": {
+          "size": 8192,
+          "directory": false
+        },
+        "venus/r2": {
+          "size": 8192,
+          "directory": false
+        },
+        "venus/r3": {
+          "size": 8192,
+          "directory": false
+        },
+        "gyrussb/1.bin": {
+          "size": 8192,
+          "directory": false
+        },
+        "gyrussce/gya-1.bin": {
+          "size": 8192,
+          "directory": false
+        },
+        "gyrussce/gya-2.bin": {
+          "size": 8192,
+          "directory": false
+        },
+        "gyrussce/gya-3.bin": {
+          "size": 8192,
+          "directory": false
+        },
+        "gyrussk.1": {
+          "size": 8192,
+          "directory": false
+        },
+        "gyrussk.1a": {
+          "size": 8192,
+          "directory": false
+        },
+        "gyrussk.2": {
+          "size": 8192,
+          "directory": false
+        },
+        "gyrussk.2a": {
+          "size": 8192,
+          "directory": false
+        },
+        "gyrussk.3": {
+          "size": 8192,
+          "directory": false
+        },
+        "gyrussk.3a": {
+          "size": 4096,
+          "directory": false
+        },
+        "gyrussk.4": {
+          "size": 8192,
+          "directory": false
+        },
+        "gyrussk.5": {
+          "size": 8192,
+          "directory": false
+        },
+        "gyrussk.6": {
+          "size": 8192,
+          "directory": false
+        },
+        "gyrussk.7": {
+          "size": 8192,
+          "directory": false
+        },
+        "gyrussk.8": {
+          "size": 8192,
+          "directory": false
+        },
+        "gyrussk.9": {
+          "size": 8192,
+          "directory": false
+        },
+        "gyrussk.pr1": {
+          "size": 256,
+          "directory": false
+        },
+        "gyrussk.pr2": {
+          "size": 256,
+          "directory": false
+        },
+        "gyrussk.pr3": {
+          "size": 32,
+          "directory": false
+        },
+        "venus": {
+          "size": 0,
+          "directory": true
+        },
+        "gyrussce": {
+          "size": 0,
+          "directory": true
+        },
+        "gyrussb": {
+          "size": 0,
+          "directory": true
+        }
+      },
+      "loose_files_required": false
+    },
+    "package_checks_skipped": true
+  },
+  "fixtures": {
+    "passed": true,
+    "source_sha256": "c5c93110000290dfedfbc79e826dffee2d0a677a25b563c474d06d88fd4cdcd5",
+    "runs": {
+      "before": {
+        "archive_sha256": "a3d93d0fb75fd770da24152c03c49a281a2dad5a72eaa99335239ab66143825f",
+        "script_sha256": "50a53f3fa34333116b084f295920cba068d7b1a972bb4db9b4463e504db54ceb",
+        "observations": {
+          "passed": true,
+          "baseline": true,
+          "phase": "done",
+          "frames": 702,
+          "cases": 2,
+          "checks": 32,
+          "gameovers": 0,
+          "errors": []
+        }
+      },
+      "after": {
+        "archive_sha256": "623736680c0364343a0abdb4236b48c63d9a4942eed56ca4d70e285fd7910c2f",
+        "script_sha256": "50a53f3fa34333116b084f295920cba068d7b1a972bb4db9b4463e504db54ceb",
+        "observations": {
+          "passed": true,
+          "baseline": false,
+          "phase": "done",
+          "frames": 4534,
+          "cases": 3651,
+          "checks": 577438,
+          "gameovers": 9,
+          "errors": []
+        }
+      }
+    },
+    "limits": "Isolated mapped-RAM/register fixtures execute the packaged Z80 routines. All256 counts, players, DIP schedules, threshold latches, death saves/turns/game-over, HUD glyphs/colors/bounds, and a continuous255-life drain. No physical-hardware timing proof; package smoke checks skipped."
+  },
+  "gameplay": {
+    "passed": true,
+    "source_sha256": "c5c93110000290dfedfbc79e826dffee2d0a677a25b563c474d06d88fd4cdcd5",
+    "archive_sha256": "623736680c0364343a0abdb4236b48c63d9a4942eed56ca4d70e285fd7910c2f",
+    "script_sha256": "dfd5b66d86d3ad078f01150317326d1614d8f937325f5dd130d5d3ac9593dc49",
+    "observations": {
+      "passed": true,
+      "initials": true,
+      "frames": 3373,
+      "deaths": 5,
+      "gameovers": 1,
+      "resets": 0,
+      "checks": 34,
+      "errors": []
+    },
+    "limits": "Real coin/start and native five-life DIP, with one declared12340 score-RAM seed to qualify initials. No forced deaths, firing, PC/ROM writes or altered clocks. Checks five natural deaths, aligned yellow spare counts including zero on the last ship, game-over and initials HUD erasure. Not a timing or physical-hardware test; package checks skipped."
+  },
+  "score_width": {
+    "source_sha256": "c5c93110000290dfedfbc79e826dffee2d0a677a25b563c474d06d88fd4cdcd5",
+    "archive_sha256": "623736680c0364343a0abdb4236b48c63d9a4942eed56ca4d70e285fd7910c2f",
+    "script_sha256": "50278302095c4fd3cb3959fa62a8f5d254b793488f6bbf695878284c4e7302b2",
+    "observations": {
+      "passed": true,
+      "cases": 361,
+      "checks": 5592,
+      "errors": []
+    },
+    "fixture_sha256": "3b9b251d4c13bf6c5b8288206576ae31743cc691728a11f4dd55270b1c81ff6d",
+    "limits": "Declared RAM/PC fixtures execute packaged Z80 score, high-score, display, insertion and new-game routines. Separate real-input play/timing tests required."
+  },
+  "initials_return": {
+    "source_sha256": "c5c93110000290dfedfbc79e826dffee2d0a677a25b563c474d06d88fd4cdcd5",
+    "archive_sha256": "623736680c0364343a0abdb4236b48c63d9a4942eed56ca4d70e285fd7910c2f",
+    "script_sha256": "68543501c6ed8bedd1609bd78a879202316604222fedfddcaf207189da5ea024",
+    "observations": {
+      "last_branches": [
+        {
+          "stack": [
+            3916,
+            402,
+            39688,
+            39716,
+            0,
+            0,
+            0,
+            24674
+          ],
+          "state": 4,
+          "frame": 3318,
+          "sp": 40934,
+          "mode": 1,
+          "af": 49300,
+          "address": 14641
+        },
+        {
+          "stack": [
+            16671,
+            3916,
+            402,
+            39688,
+            39716,
+            0,
+            0,
+            0
+          ],
+          "state": 6,
+          "frame": 3320,
+          "sp": 40932,
+          "mode": 1,
+          "af": 66,
+          "address": 493
+        },
+        {
+          "stack": [
+            2242,
+            19324,
+            402,
+            39688,
+            39716,
+            0,
+            0,
+            0
+          ],
+          "state": 7,
+          "frame": 4716,
+          "sp": 40932,
+          "mode": 3,
+          "af": 81,
+          "address": 7042
+        },
+        {
+          "stack": [
+            17412,
+            3916,
+            402,
+            39688,
+            39716,
+            0,
+            0,
+            0
+          ],
+          "state": 8,
+          "frame": 4717,
+          "sp": 40932,
+          "mode": 1,
+          "af": 66,
+          "address": 493
+        },
+        {
+          "stack": [
+            3916,
+            402,
+            39688,
+            39716,
+            0,
+            0,
+            0,
+            24674
+          ],
+          "state": 0,
+          "frame": 4744,
+          "sp": 40934,
+          "mode": 1,
+          "af": 65,
+          "address": 1403
+        },
+        {
+          "stack": [
+            3916,
+            402,
+            39688,
+            39716,
+            0,
+            0,
+            0,
+            24674
+          ],
+          "state": 1,
+          "frame": 4746,
+          "sp": 40934,
+          "mode": 1,
+          "af": 81,
+          "address": 18144
+        },
+        {
+          "stack": [
+            1524,
+            2048,
+            205,
+            2304,
+            205,
+            1536,
+            205,
+            1792
+          ],
+          "state": 2,
+          "frame": 4746,
+          "sp": 40958,
+          "mode": 1,
+          "af": 81,
+          "address": 1420
+        },
+        {
+          "stack": [
+            3916,
+            402,
+            39688,
+            39716,
+            0,
+            0,
+            0,
+            24674
+          ],
+          "state": 2,
+          "frame": 5105,
+          "sp": 40934,
+          "mode": 1,
+          "af": 81,
+          "address": 9437
+        },
+        {
+          "stack": [
+            3916,
+            402,
+            39688,
+            39716,
+            0,
+            0,
+            0,
+            24674
+          ],
+          "state": 3,
+          "frame": 5106,
+          "sp": 40934,
+          "mode": 1,
+          "af": 66,
+          "address": 13600
+        },
+        {
+          "stack": [
+            1524,
+            2048,
+            205,
+            2304,
+            205,
+            1536,
+            205,
+            1792
+          ],
+          "state": 4,
+          "frame": 5106,
+          "sp": 40958,
+          "mode": 1,
+          "af": 81,
+          "address": 1420
+        },
+        {
+          "stack": [
+            3916,
+            402,
+            39688,
+            39716,
+            0,
+            0,
+            0,
+            24674
+          ],
+          "state": 4,
+          "frame": 5362,
+          "sp": 40934,
+          "mode": 1,
+          "af": 66,
+          "address": 14624
+        },
+        {
+          "stack": [
+            3916,
+            402,
+            39688,
+            39716,
+            0,
+            0,
+            0,
+            24674
+          ],
+          "state": 4,
+          "frame": 5362,
+          "sp": 40934,
+          "mode": 1,
+          "af": 49300,
+          "address": 14641
+        },
+        {
+          "stack": [
+            16671,
+            3916,
+            402,
+            39688,
+            39716,
+            0,
+            0,
+            0
+          ],
+          "state": 6,
+          "frame": 5364,
+          "sp": 40932,
+          "mode": 1,
+          "af": 66,
+          "address": 493
+        },
+        {
+          "stack": [
+            2242,
+            19324,
+            402,
+            39688,
+            39716,
+            0,
+            0,
+            0
+          ],
+          "state": 7,
+          "frame": 5617,
+          "sp": 40932,
+          "mode": 3,
+          "af": 81,
+          "address": 7042
+        },
+        {
+          "stack": [
+            17412,
+            3916,
+            402,
+            39688,
+            39716,
+            0,
+            0,
+            0
+          ],
+          "state": 8,
+          "frame": 5618,
+          "sp": 40932,
+          "mode": 1,
+          "af": 66,
+          "address": 493
+        },
+        {
+          "stack": [
+            3916,
+            402,
+            39688,
+            39716,
+            0,
+            0,
+            0,
+            24674
+          ],
+          "state": 0,
+          "frame": 5645,
+          "sp": 40934,
+          "mode": 1,
+          "af": 65,
+          "address": 1403
+        },
+        {
+          "stack": [
+            3916,
+            402,
+            39688,
+            39716,
+            0,
+            0,
+            0,
+            24674
+          ],
+          "state": 1,
+          "frame": 5647,
+          "sp": 40934,
+          "mode": 1,
+          "af": 81,
+          "address": 18144
+        },
+        {
+          "stack": [
+            1524,
+            1792,
+            3,
+            1536,
+            3,
+            2304,
+            3,
+            2048
+          ],
+          "state": 2,
+          "frame": 5647,
+          "sp": 40958,
+          "mode": 1,
+          "af": 81,
+          "address": 1420
+        },
+        {
+          "stack": [
+            3916,
+            402,
+            39688,
+            39716,
+            0,
+            0,
+            0,
+            24674
+          ],
+          "state": 2,
+          "frame": 6006,
+          "sp": 40934,
+          "mode": 1,
+          "af": 81,
+          "address": 9437
+        },
+        {
+          "stack": [
+            3916,
+            402,
+            39688,
+            39716,
+            0,
+            0,
+            0,
+            24674
+          ],
+          "state": 3,
+          "frame": 6007,
+          "sp": 40934,
+          "mode": 1,
+          "af": 66,
+          "address": 13600
+        },
+        {
+          "stack": [
+            1524,
+            1792,
+            3,
+            1536,
+            3,
+            2304,
+            3,
+            2048
+          ],
+          "state": 4,
+          "frame": 6007,
+          "sp": 40958,
+          "mode": 1,
+          "af": 81,
+          "address": 1420
+        },
+        {
+          "stack": [
+            3916,
+            402,
+            39688,
+            39716,
+            0,
+            0,
+            0,
+            24674
+          ],
+          "state": 4,
+          "frame": 6263,
+          "sp": 40934,
+          "mode": 1,
+          "af": 66,
+          "address": 14624
+        },
+        {
+          "stack": [
+            3916,
+            402,
+            39688,
+            39716,
+            0,
+            0,
+            0,
+            24674
+          ],
+          "state": 4,
+          "frame": 6263,
+          "sp": 40934,
+          "mode": 1,
+          "af": 49300,
+          "address": 14641
+        },
+        {
+          "stack": [
+            16671,
+            3916,
+            402,
+            39688,
+            39716,
+            0,
+            0,
+            0
+          ],
+          "state": 6,
+          "frame": 6265,
+          "sp": 40932,
+          "mode": 1,
+          "af": 66,
+          "address": 493
+        }
+      ],
+      "resets": 0,
+      "immutable_writes": {},
+      "seeded": true,
+      "reset_events": {},
+      "modes": [
+        {
+          "mode": 0,
+          "frame": 1
+        },
+        {
+          "mode": 1,
+          "frame": 152
+        },
+        {
+          "mode": 256,
+          "frame": 184
+        },
+        {
+          "mode": 257,
+          "frame": 185
+        },
+        {
+          "mode": 258,
+          "frame": 186
+        },
+        {
+          "mode": 259,
+          "frame": 545
+        },
+        {
+          "mode": 260,
+          "frame": 546
+        },
+        {
+          "mode": 512,
+          "frame": 601
+        },
+        {
+          "mode": 513,
+          "frame": 602
+        },
+        {
+          "mode": 514,
+          "frame": 629
+        },
+        {
+          "mode": 515,
+          "frame": 630
+        },
+        {
+          "mode": 768,
+          "frame": 661
+        },
+        {
+          "mode": 769,
+          "frame": 663
+        },
+        {
+          "mode": 770,
+          "frame": 664
+        },
+        {
+          "mode": 771,
+          "frame": 691
+        },
+        {
+          "mode": 772,
+          "frame": 692
+        },
+        {
+          "mode": 773,
+          "frame": 693
+        },
+        {
+          "mode": 774,
+          "frame": 813
+        },
+        {
+          "mode": 775,
+          "frame": 855
+        },
+        {
+          "mode": 771,
+          "frame": 1149
+        },
+        {
+          "mode": 772,
+          "frame": 1150
+        },
+        {
+          "mode": 773,
+          "frame": 1151
+        },
+        {
+          "mode": 774,
+          "frame": 1271
+        },
+        {
+          "mode": 775,
+          "frame": 1313
+        },
+        {
+          "mode": 771,
+          "frame": 1607
+        },
+        {
+          "mode": 772,
+          "frame": 1608
+        },
+        {
+          "mode": 773,
+          "frame": 1609
+        },
+        {
+          "mode": 774,
+          "frame": 1729
+        },
+        {
+          "mode": 775,
+          "frame": 1771
+        },
+        {
+          "mode": 776,
+          "frame": 2080
+        },
+        {
+          "mode": 777,
+          "frame": 2260
+        },
+        {
+          "mode": 778,
+          "frame": 2287
+        },
+        {
+          "mode": 779,
+          "frame": 2552
+        },
+        {
+          "mode": 780,
+          "frame": 2672
+        },
+        {
+          "mode": 264,
+          "frame": 2673
+        },
+        {
+          "mode": 265,
+          "frame": 2674
+        },
+        {
+          "mode": 256,
+          "frame": 2701
+        },
+        {
+          "mode": 257,
+          "frame": 2702
+        },
+        {
+          "mode": 258,
+          "frame": 2703
+        },
+        {
+          "mode": 259,
+          "frame": 3062
+        },
+        {
+          "mode": 260,
+          "frame": 3063
+        },
+        {
+          "mode": 261,
+          "frame": 3319
+        },
+        {
+          "mode": 262,
+          "frame": 3320
+        },
+        {
+          "mode": 263,
+          "frame": 3321
+        },
+        {
+          "mode": 775,
+          "frame": 3348
+        },
+        {
+          "mode": 264,
+          "frame": 4717
+        },
+        {
+          "mode": 265,
+          "frame": 4718
+        },
+        {
+          "mode": 256,
+          "frame": 4745
+        },
+        {
+          "mode": 257,
+          "frame": 4746
+        },
+        {
+          "mode": 258,
+          "frame": 4747
+        },
+        {
+          "mode": 259,
+          "frame": 5106
+        },
+        {
+          "mode": 260,
+          "frame": 5107
+        },
+        {
+          "mode": 261,
+          "frame": 5363
+        },
+        {
+          "mode": 262,
+          "frame": 5364
+        },
+        {
+          "mode": 263,
+          "frame": 5365
+        },
+        {
+          "mode": 775,
+          "frame": 5392
+        },
+        {
+          "mode": 264,
+          "frame": 5618
+        },
+        {
+          "mode": 265,
+          "frame": 5619
+        },
+        {
+          "mode": 256,
+          "frame": 5646
+        },
+        {
+          "mode": 257,
+          "frame": 5647
+        },
+        {
+          "mode": 258,
+          "frame": 5648
+        },
+        {
+          "mode": 259,
+          "frame": 6007
+        },
+        {
+          "mode": 260,
+          "frame": 6008
+        },
+        {
+          "mode": 261,
+          "frame": 6264
+        },
+        {
+          "mode": 262,
+          "frame": 6265
+        },
+        {
+          "mode": 263,
+          "frame": 6266
+        },
+        {
+          "mode": 775,
+          "frame": 6293
+        }
+      ],
+      "initials_confirmations": 3,
+      "initials_finished": true,
+      "minimum_stack_address": 40904,
+      "initials_entered": true,
+      "scenario": "initials",
+      "deaths": 6,
+      "frames": 6500
+    }
+  },
+  "attract": {
+    "source_sha256": "c5c93110000290dfedfbc79e826dffee2d0a677a25b563c474d06d88fd4cdcd5",
+    "archive_sha256": "623736680c0364343a0abdb4236b48c63d9a4942eed56ca4d70e285fd7910c2f",
+    "script_sha256": "68543501c6ed8bedd1609bd78a879202316604222fedfddcaf207189da5ea024",
+    "observations": {
+      "reset_events": {},
+      "modes": [
+        {
+          "frame": 1,
+          "mode": 0
+        },
+        {
+          "frame": 152,
+          "mode": 1
+        },
+        {
+          "frame": 184,
+          "mode": 256
+        },
+        {
+          "frame": 185,
+          "mode": 257
+        },
+        {
+          "frame": 186,
+          "mode": 258
+        },
+        {
+          "frame": 545,
+          "mode": 259
+        },
+        {
+          "frame": 546,
+          "mode": 260
+        },
+        {
+          "frame": 802,
+          "mode": 261
+        },
+        {
+          "frame": 803,
+          "mode": 262
+        },
+        {
+          "frame": 804,
+          "mode": 263
+        },
+        {
+          "frame": 831,
+          "mode": 775
+        },
+        {
+          "frame": 1078,
+          "mode": 264
+        },
+        {
+          "frame": 1079,
+          "mode": 265
+        },
+        {
+          "frame": 1106,
+          "mode": 256
+        },
+        {
+          "frame": 1107,
+          "mode": 257
+        },
+        {
+          "frame": 1108,
+          "mode": 258
+        },
+        {
+          "frame": 1467,
+          "mode": 259
+        },
+        {
+          "frame": 1468,
+          "mode": 260
+        },
+        {
+          "frame": 1724,
+          "mode": 261
+        },
+        {
+          "frame": 1725,
+          "mode": 262
+        },
+        {
+          "frame": 1726,
+          "mode": 263
+        },
+        {
+          "frame": 1753,
+          "mode": 775
+        },
+        {
+          "frame": 3842,
+          "mode": 264
+        },
+        {
+          "frame": 3843,
+          "mode": 265
+        },
+        {
+          "frame": 3870,
+          "mode": 256
+        },
+        {
+          "frame": 3871,
+          "mode": 257
+        },
+        {
+          "frame": 3872,
+          "mode": 258
+        },
+        {
+          "frame": 4231,
+          "mode": 259
+        },
+        {
+          "frame": 4232,
+          "mode": 260
+        },
+        {
+          "frame": 4488,
+          "mode": 261
+        },
+        {
+          "frame": 4489,
+          "mode": 262
+        },
+        {
+          "frame": 4490,
+          "mode": 263
+        },
+        {
+          "frame": 4517,
+          "mode": 775
+        },
+        {
+          "frame": 5357,
+          "mode": 264
+        },
+        {
+          "frame": 5358,
+          "mode": 265
+        },
+        {
+          "frame": 5385,
+          "mode": 256
+        },
+        {
+          "frame": 5386,
+          "mode": 257
+        },
+        {
+          "frame": 5387,
+          "mode": 258
+        },
+        {
+          "frame": 5746,
+          "mode": 259
+        },
+        {
+          "frame": 5747,
+          "mode": 260
+        },
+        {
+          "frame": 6003,
+          "mode": 261
+        },
+        {
+          "frame": 6004,
+          "mode": 262
+        },
+        {
+          "frame": 6005,
+          "mode": 263
+        },
+        {
+          "frame": 6032,
+          "mode": 775
+        },
+        {
+          "frame": 6248,
+          "mode": 264
+        },
+        {
+          "frame": 6249,
+          "mode": 265
+        },
+        {
+          "frame": 6276,
+          "mode": 256
+        },
+        {
+          "frame": 6277,
+          "mode": 257
+        },
+        {
+          "frame": 6278,
+          "mode": 258
+        },
+        {
+          "frame": 6637,
+          "mode": 259
+        },
+        {
+          "frame": 6638,
+          "mode": 260
+        },
+        {
+          "frame": 6894,
+          "mode": 261
+        },
+        {
+          "frame": 6895,
+          "mode": 262
+        },
+        {
+          "frame": 6896,
+          "mode": 263
+        },
+        {
+          "frame": 6923,
+          "mode": 775
+        },
+        {
+          "frame": 7981,
+          "mode": 264
+        },
+        {
+          "frame": 7982,
+          "mode": 265
+        },
+        {
+          "frame": 8009,
+          "mode": 256
+        },
+        {
+          "frame": 8010,
+          "mode": 257
+        },
+        {
+          "frame": 8011,
+          "mode": 258
+        },
+        {
+          "frame": 8370,
+          "mode": 259
+        },
+        {
+          "frame": 8371,
+          "mode": 260
+        },
+        {
+          "frame": 8627,
+          "mode": 261
+        },
+        {
+          "frame": 8628,
+          "mode": 262
+        },
+        {
+          "frame": 8629,
+          "mode": 263
+        },
+        {
+          "frame": 8656,
+          "mode": 775
+        },
+        {
+          "frame": 9543,
+          "mode": 264
+        },
+        {
+          "frame": 9544,
+          "mode": 265
+        },
+        {
+          "frame": 9571,
+          "mode": 256
+        },
+        {
+          "frame": 9572,
+          "mode": 257
+        },
+        {
+          "frame": 9573,
+          "mode": 258
+        },
+        {
+          "frame": 9932,
+          "mode": 259
+        },
+        {
+          "frame": 9933,
+          "mode": 260
+        },
+        {
+          "frame": 10189,
+          "mode": 261
+        },
+        {
+          "frame": 10190,
+          "mode": 262
+        },
+        {
+          "frame": 10191,
+          "mode": 263
+        },
+        {
+          "frame": 10218,
+          "mode": 775
+        },
+        {
+          "frame": 10741,
+          "mode": 264
+        },
+        {
+          "frame": 10742,
+          "mode": 265
+        },
+        {
+          "frame": 10769,
+          "mode": 256
+        },
+        {
+          "frame": 10770,
+          "mode": 257
+        },
+        {
+          "frame": 10771,
+          "mode": 258
+        },
+        {
+          "frame": 11130,
+          "mode": 259
+        },
+        {
+          "frame": 11131,
+          "mode": 260
+        },
+        {
+          "frame": 11387,
+          "mode": 261
+        },
+        {
+          "frame": 11388,
+          "mode": 262
+        },
+        {
+          "frame": 11389,
+          "mode": 263
+        },
+        {
+          "frame": 11416,
+          "mode": 775
+        },
+        {
+          "frame": 11663,
+          "mode": 264
+        },
+        {
+          "frame": 11664,
+          "mode": 265
+        },
+        {
+          "frame": 11691,
+          "mode": 256
+        },
+        {
+          "frame": 11692,
+          "mode": 257
+        },
+        {
+          "frame": 11693,
+          "mode": 258
+        },
+        {
+          "frame": 12052,
+          "mode": 259
+        },
+        {
+          "frame": 12053,
+          "mode": 260
+        },
+        {
+          "frame": 12309,
+          "mode": 261
+        },
+        {
+          "frame": 12310,
+          "mode": 262
+        },
+        {
+          "frame": 12311,
+          "mode": 263
+        },
+        {
+          "frame": 12338,
+          "mode": 775
+        },
+        {
+          "frame": 12633,
+          "mode": 264
+        },
+        {
+          "frame": 12634,
+          "mode": 265
+        },
+        {
+          "frame": 12661,
+          "mode": 256
+        },
+        {
+          "frame": 12662,
+          "mode": 257
+        },
+        {
+          "frame": 12663,
+          "mode": 258
+        },
+        {
+          "frame": 13022,
+          "mode": 259
+        },
+        {
+          "frame": 13023,
+          "mode": 260
+        },
+        {
+          "frame": 13279,
+          "mode": 261
+        },
+        {
+          "frame": 13280,
+          "mode": 262
+        },
+        {
+          "frame": 13281,
+          "mode": 263
+        },
+        {
+          "frame": 13308,
+          "mode": 775
+        },
+        {
+          "frame": 13856,
+          "mode": 264
+        },
+        {
+          "frame": 13857,
+          "mode": 265
+        },
+        {
+          "frame": 13884,
+          "mode": 256
+        },
+        {
+          "frame": 13885,
+          "mode": 257
+        },
+        {
+          "frame": 13886,
+          "mode": 258
+        },
+        {
+          "frame": 14245,
+          "mode": 259
+        },
+        {
+          "frame": 14246,
+          "mode": 260
+        },
+        {
+          "frame": 14502,
+          "mode": 261
+        },
+        {
+          "frame": 14503,
+          "mode": 262
+        },
+        {
+          "frame": 14504,
+          "mode": 263
+        },
+        {
+          "frame": 14531,
+          "mode": 775
+        },
+        {
+          "frame": 15248,
+          "mode": 264
+        },
+        {
+          "frame": 15249,
+          "mode": 265
+        },
+        {
+          "frame": 15276,
+          "mode": 256
+        },
+        {
+          "frame": 15277,
+          "mode": 257
+        },
+        {
+          "frame": 15278,
+          "mode": 258
+        },
+        {
+          "frame": 15637,
+          "mode": 259
+        },
+        {
+          "frame": 15638,
+          "mode": 260
+        },
+        {
+          "frame": 15894,
+          "mode": 261
+        },
+        {
+          "frame": 15895,
+          "mode": 262
+        },
+        {
+          "frame": 15896,
+          "mode": 263
+        },
+        {
+          "frame": 15923,
+          "mode": 775
+        },
+        {
+          "frame": 16152,
+          "mode": 264
+        },
+        {
+          "frame": 16153,
+          "mode": 265
+        },
+        {
+          "frame": 16180,
+          "mode": 256
+        },
+        {
+          "frame": 16181,
+          "mode": 257
+        },
+        {
+          "frame": 16182,
+          "mode": 258
+        },
+        {
+          "frame": 16541,
+          "mode": 259
+        },
+        {
+          "frame": 16542,
+          "mode": 260
+        },
+        {
+          "frame": 16798,
+          "mode": 261
+        },
+        {
+          "frame": 16799,
+          "mode": 262
+        },
+        {
+          "frame": 16800,
+          "mode": 263
+        },
+        {
+          "frame": 16827,
+          "mode": 775
+        },
+        {
+          "frame": 17442,
+          "mode": 264
+        },
+        {
+          "frame": 17443,
+          "mode": 265
+        },
+        {
+          "frame": 17470,
+          "mode": 256
+        },
+        {
+          "frame": 17471,
+          "mode": 257
+        },
+        {
+          "frame": 17472,
+          "mode": 258
+        },
+        {
+          "frame": 17831,
+          "mode": 259
+        },
+        {
+          "frame": 17832,
+          "mode": 260
+        },
+        {
+          "frame": 18088,
+          "mode": 261
+        },
+        {
+          "frame": 18089,
+          "mode": 262
+        },
+        {
+          "frame": 18090,
+          "mode": 263
+        },
+        {
+          "frame": 18117,
+          "mode": 775
+        },
+        {
+          "frame": 18333,
+          "mode": 264
+        },
+        {
+          "frame": 18334,
+          "mode": 265
+        },
+        {
+          "frame": 18361,
+          "mode": 256
+        },
+        {
+          "frame": 18362,
+          "mode": 257
+        },
+        {
+          "frame": 18363,
+          "mode": 258
+        },
+        {
+          "frame": 18722,
+          "mode": 259
+        },
+        {
+          "frame": 18723,
+          "mode": 260
+        },
+        {
+          "frame": 18979,
+          "mode": 261
+        },
+        {
+          "frame": 18980,
+          "mode": 262
+        },
+        {
+          "frame": 18981,
+          "mode": 263
+        },
+        {
+          "frame": 19008,
+          "mode": 775
+        },
+        {
+          "frame": 19725,
+          "mode": 264
+        },
+        {
+          "frame": 19726,
+          "mode": 265
+        },
+        {
+          "frame": 19753,
+          "mode": 256
+        },
+        {
+          "frame": 19754,
+          "mode": 257
+        },
+        {
+          "frame": 19755,
+          "mode": 258
+        },
+        {
+          "frame": 20114,
+          "mode": 259
+        },
+        {
+          "frame": 20115,
+          "mode": 260
+        },
+        {
+          "frame": 20371,
+          "mode": 261
+        },
+        {
+          "frame": 20372,
+          "mode": 262
+        },
+        {
+          "frame": 20373,
+          "mode": 263
+        },
+        {
+          "frame": 20400,
+          "mode": 775
+        },
+        {
+          "frame": 20663,
+          "mode": 264
+        },
+        {
+          "frame": 20664,
+          "mode": 265
+        },
+        {
+          "frame": 20691,
+          "mode": 256
+        },
+        {
+          "frame": 20692,
+          "mode": 257
+        },
+        {
+          "frame": 20693,
+          "mode": 258
+        },
+        {
+          "frame": 21052,
+          "mode": 259
+        },
+        {
+          "frame": 21053,
+          "mode": 260
+        },
+        {
+          "frame": 21309,
+          "mode": 261
+        },
+        {
+          "frame": 21310,
+          "mode": 262
+        },
+        {
+          "frame": 21311,
+          "mode": 263
+        },
+        {
+          "frame": 21338,
+          "mode": 775
+        },
+        {
+          "frame": 21555,
+          "mode": 264
+        },
+        {
+          "frame": 21556,
+          "mode": 265
+        },
+        {
+          "frame": 21583,
+          "mode": 256
+        },
+        {
+          "frame": 21584,
+          "mode": 257
+        },
+        {
+          "frame": 21585,
+          "mode": 258
+        },
+        {
+          "frame": 21944,
+          "mode": 259
+        },
+        {
+          "frame": 21945,
+          "mode": 260
+        },
+        {
+          "frame": 22201,
+          "mode": 261
+        },
+        {
+          "frame": 22202,
+          "mode": 262
+        },
+        {
+          "frame": 22203,
+          "mode": 263
+        },
+        {
+          "frame": 22230,
+          "mode": 775
+        },
+        {
+          "frame": 22642,
+          "mode": 264
+        },
+        {
+          "frame": 22643,
+          "mode": 265
+        }
+      ],
+      "last_branches": [
+        {
+          "frame": 36576,
+          "sp": 40934,
+          "stack": [
+            3916,
+            402,
+            39688,
+            39716,
+            0,
+            0,
+            0,
+            24674
+          ],
+          "state": 4,
+          "mode": 1,
+          "address": 14641,
+          "af": 49300
+        },
+        {
+          "frame": 36578,
+          "sp": 40932,
+          "stack": [
+            16671,
+            3916,
+            402,
+            39688,
+            39716,
+            0,
+            0,
+            0
+          ],
+          "state": 6,
+          "mode": 1,
+          "address": 493,
+          "af": 66
+        },
+        {
+          "frame": 36822,
+          "sp": 40932,
+          "stack": [
+            2242,
+            19324,
+            402,
+            39688,
+            39716,
+            0,
+            0,
+            0
+          ],
+          "state": 7,
+          "mode": 3,
+          "address": 7042,
+          "af": 81
+        },
+        {
+          "frame": 36823,
+          "sp": 40932,
+          "stack": [
+            17412,
+            3916,
+            402,
+            39688,
+            39716,
+            0,
+            0,
+            0
+          ],
+          "state": 8,
+          "mode": 1,
+          "address": 493,
+          "af": 66
+        },
+        {
+          "frame": 36850,
+          "sp": 40934,
+          "stack": [
+            3916,
+            402,
+            39688,
+            39716,
+            0,
+            0,
+            0,
+            24674
+          ],
+          "state": 0,
+          "mode": 1,
+          "address": 1403,
+          "af": 65
+        },
+        {
+          "frame": 36852,
+          "sp": 40934,
+          "stack": [
+            3916,
+            402,
+            39688,
+            39716,
+            0,
+            0,
+            0,
+            24674
+          ],
+          "state": 1,
+          "mode": 1,
+          "address": 18144,
+          "af": 81
+        },
+        {
+          "frame": 36852,
+          "sp": 40958,
+          "stack": [
+            1524,
+            1024,
+            65,
+            1280,
+            65,
+            512,
+            65,
+            768
+          ],
+          "state": 2,
+          "mode": 1,
+          "address": 1420,
+          "af": 81
+        },
+        {
+          "frame": 37211,
+          "sp": 40934,
+          "stack": [
+            3916,
+            402,
+            39688,
+            39716,
+            0,
+            0,
+            0,
+            24674
+          ],
+          "state": 2,
+          "mode": 1,
+          "address": 9437,
+          "af": 81
+        },
+        {
+          "frame": 37212,
+          "sp": 40934,
+          "stack": [
+            3916,
+            402,
+            39688,
+            39716,
+            0,
+            0,
+            0,
+            24674
+          ],
+          "state": 3,
+          "mode": 1,
+          "address": 13600,
+          "af": 66
+        },
+        {
+          "frame": 37212,
+          "sp": 40958,
+          "stack": [
+            1524,
+            1024,
+            65,
+            1280,
+            65,
+            512,
+            65,
+            768
+          ],
+          "state": 4,
+          "mode": 1,
+          "address": 1420,
+          "af": 81
+        },
+        {
+          "frame": 37468,
+          "sp": 40934,
+          "stack": [
+            3916,
+            402,
+            39688,
+            39716,
+            0,
+            0,
+            0,
+            24674
+          ],
+          "state": 4,
+          "mode": 1,
+          "address": 14624,
+          "af": 66
+        },
+        {
+          "frame": 37468,
+          "sp": 40934,
+          "stack": [
+            3916,
+            402,
+            39688,
+            39716,
+            0,
+            0,
+            0,
+            24674
+          ],
+          "state": 4,
+          "mode": 1,
+          "address": 14641,
+          "af": 49300
+        },
+        {
+          "frame": 37470,
+          "sp": 40932,
+          "stack": [
+            16671,
+            3916,
+            402,
+            39688,
+            39716,
+            0,
+            0,
+            0
+          ],
+          "state": 6,
+          "mode": 1,
+          "address": 493,
+          "af": 66
+        },
+        {
+          "frame": 38973,
+          "sp": 40932,
+          "stack": [
+            2242,
+            19324,
+            402,
+            39688,
+            39716,
+            0,
+            0,
+            0
+          ],
+          "state": 7,
+          "mode": 3,
+          "address": 7042,
+          "af": 81
+        },
+        {
+          "frame": 38974,
+          "sp": 40932,
+          "stack": [
+            17412,
+            3916,
+            402,
+            39688,
+            39716,
+            0,
+            0,
+            0
+          ],
+          "state": 8,
+          "mode": 1,
+          "address": 493,
+          "af": 66
+        },
+        {
+          "frame": 39001,
+          "sp": 40934,
+          "stack": [
+            3916,
+            402,
+            39688,
+            39716,
+            0,
+            0,
+            0,
+            24674
+          ],
+          "state": 0,
+          "mode": 1,
+          "address": 1403,
+          "af": 65
+        },
+        {
+          "frame": 39003,
+          "sp": 40934,
+          "stack": [
+            3916,
+            402,
+            39688,
+            39716,
+            0,
+            0,
+            0,
+            24674
+          ],
+          "state": 1,
+          "mode": 1,
+          "address": 18144,
+          "af": 81
+        },
+        {
+          "frame": 39003,
+          "sp": 40958,
+          "stack": [
+            1524,
+            1792,
+            10,
+            1536,
+            10,
+            2304,
+            10,
+            2048
+          ],
+          "state": 2,
+          "mode": 1,
+          "address": 1420,
+          "af": 81
+        },
+        {
+          "frame": 39362,
+          "sp": 40934,
+          "stack": [
+            3916,
+            402,
+            39688,
+            39716,
+            0,
+            0,
+            0,
+            24674
+          ],
+          "state": 2,
+          "mode": 1,
+          "address": 9437,
+          "af": 81
+        },
+        {
+          "frame": 39363,
+          "sp": 40934,
+          "stack": [
+            3916,
+            402,
+            39688,
+            39716,
+            0,
+            0,
+            0,
+            24674
+          ],
+          "state": 3,
+          "mode": 1,
+          "address": 13600,
+          "af": 66
+        },
+        {
+          "frame": 39363,
+          "sp": 40958,
+          "stack": [
+            1524,
+            1792,
+            10,
+            1536,
+            10,
+            2304,
+            10,
+            2048
+          ],
+          "state": 4,
+          "mode": 1,
+          "address": 1420,
+          "af": 81
+        },
+        {
+          "frame": 39619,
+          "sp": 40934,
+          "stack": [
+            3916,
+            402,
+            39688,
+            39716,
+            0,
+            0,
+            0,
+            24674
+          ],
+          "state": 4,
+          "mode": 1,
+          "address": 14624,
+          "af": 66
+        },
+        {
+          "frame": 39619,
+          "sp": 40934,
+          "stack": [
+            3916,
+            402,
+            39688,
+            39716,
+            0,
+            0,
+            0,
+            24674
+          ],
+          "state": 4,
+          "mode": 1,
+          "address": 14641,
+          "af": 49300
+        },
+        {
+          "frame": 39621,
+          "sp": 40932,
+          "stack": [
+            16671,
+            3916,
+            402,
+            39688,
+            39716,
+            0,
+            0,
+            0
+          ],
+          "state": 6,
+          "mode": 1,
+          "address": 493,
+          "af": 66
+        }
+      ],
+      "scenario": "idle",
+      "immutable_writes": {},
+      "resets": 0,
+      "initials_confirmations": 0,
+      "deaths": 0,
+      "frames": 40000,
+      "initials_entered": false,
+      "initials_finished": false,
+      "seeded": false,
+      "minimum_stack_address": 40898
+    }
+  },
+  "units": 3,
+  "display": "spares only: max(total-1,0); internal total0..255, HUD0..254",
+  "visual_review": [
+    "0020.png: one ship and adjacent yellow0 on last life",
+    "0021.png: initials screen with no ship or count"
+  ],
+  "installed_archive_sha256": "3db90f8a10911789ecca4fd8e4014daddc677f18fbe78198a2ec40fadf268a76",
+  "installed_archive_unchanged": true,
+  "package_checks_skipped": true,
+  "deployment_blocked": true
+}

@@ -2,19 +2,16 @@
 ENTRY_CLOCK_GATE:
     CALL $02E5 ; Shared mode/player/state eligibility.
     JP NC,$56E7 ; Cancel pending state before any respawn or stage changes.
-    JP $5552
+    JP $1F00 ; Publish one second after the final actual appearance.
     DEFS $5666-$,$00
-ENTRY_BIN_NIBBLE:
-    JR Z,ENTRY_BIN_SCALE
-    RRCA
-    RRCA
-    RRCA
-    RRCA
-ENTRY_BIN_SCALE:
-    AND $0F
-    RLCA
-    RLCA
-    RLCA
-    LD B,A
-    JP $54AC
+; A=index0..23. Preserve C=random selector, D=index and E=catalog ID.
+ENTRY_SELECT_PROFILE:
+    LD HL,$03F8
+    RST $08
+    RET ; One geometric profile: speed changes time, never the route shape.
+    ASSERT $ == $566B
+BONUS_STAR_CLEAR_SETUP:
+    LD HL,$9860 ; Only parked-view radii; all36 identities remain untouched.
+    LD DE,4
+    JP $07DD
     DEFS $5676-$,$00

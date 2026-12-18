@@ -28,6 +28,9 @@ class ProgressionTests(unittest.TestCase):
 
     def test_geometry_profiles_follow_edited_configuration(self):
         from test_entry_bins import active_profiles
+        for i,row in enumerate(self.document['loops']):
+            row.update(formation_speed_percent=(100,125,150,100)[i%4],
+                       bonus_speed_percent=(125,150,175,150)[i%4])
         self.assertEqual(active_profiles(self.document),((100,125),(125,150),(150,175),(100,150)))
         self.document['loops'][0].update(formation_speed_percent=150,bonus_speed_percent=100)
         self.assertEqual(active_profiles(self.document)[0],(150,100))
@@ -43,6 +46,10 @@ class ProgressionTests(unittest.TestCase):
         with self.assertRaises(ValueError):p.encode(self.document)
 
     def test_exact_requested_table_and_independent_bonus_controls(self):
+        for i,row in enumerate(self.document['loops']):
+            values=((100,100,100,125),(125,125,110,150),(150,125,120,175),(150,150,130,175))
+            entry,enemy,fire,bonus=values[i]if i<4 else (100,100,100,150)
+            row.update(formation_speed_percent=entry,enemy_speed_percent=enemy,enemy_fire_percent=fire,bonus_speed_percent=bonus)
         self.assertEqual(p.encode(self.document),bytes.fromhex('4095e6fa80808080808080'))
         for speed,code in p.BONUS_SPEED_CODES.items():
             for spacing in (100,125):
@@ -50,6 +57,24 @@ class ProgressionTests(unittest.TestCase):
                 self.assertEqual(p.encode(self.document)[0] & 0xc0,
                                  code<<6)
                 self.assertEqual(bool(p.encode_density(self.document)[2]&64),spacing==125)
+
+    def test_spacing_presets_pack_independently_without_growing_table(self):
+        speeds=p.encode(self.document)
+        for regular,rc in p.SPACING_CODES.items():
+            for bonus,bc in p.SPACING_CODES.items():
+                for i,row in enumerate(self.document['loops']):
+                    row.update(formation_launch_spacing_percent=regular,bonus_launch_spacing_percent=bonus)
+                data=p.encode_density(self.document)
+                self.assertEqual(len(data),132)
+                self.assertEqual(p.encode(self.document),speeds)
+                for i in range(11):
+                    self.assertEqual((data[124+i//2]>>(4*(i%2)))&15,rc|(bc<<2))
+                self.assertEqual(data[129]>>4,0)
+                self.assertEqual(data[130:],bytes(2))
+        for key in ('formation_launch_spacing_percent','bonus_launch_spacing_percent'):
+            for value in (0,99,175,201,True,'125',None):
+                bad=copy.deepcopy(self.document);bad['loops'][0][key]=value
+                with self.assertRaises(ValueError):p.encode(bad)
 
     def test_native_presets_encode_no_override(self):
         for row in self.document['loops']:
@@ -63,20 +88,21 @@ class ProgressionTests(unittest.TestCase):
                     center_attack_entry_max=dict.fromkeys(p.ENTRY_PHASES,entry))
                 data=p.encode_density(self.document)
                 for phase in range(4):
-                    cap=min(total,entry)if phase<3 else total
+                    cap=min(p.CENTER_ORDINARY_MAX,min(total,entry)if phase<3 else total)
                     code=data[110+cap];native=code&15;extra=code>>4;shots=data[0]>>4
-                    self.assertEqual((native&15)+extra,min(total,entry)if phase<3 else total)
+                    self.assertEqual((native&15)+extra,min(p.CENTER_ORDINARY_MAX,min(total,entry)if phase<3 else total))
                     self.assertEqual(native&128,0)
                     self.assertLessEqual(native&15,10)
-                    self.assertLessEqual(extra,3)
-                    self.assertEqual(shots,10)
+                    self.assertLessEqual(extra,p.CENTER_PRIVATE_SLOTS)
+                    self.assertEqual(shots,self.document['loops'][0]['enemy_bullet_max'])
 
     def test_requested_wave_caps_on_every_loop(self):
         data=p.encode_density(self.document)
         for i in range(11):
             row=data[i*10:i*10+3]
             totals=[min(row[0]&15,cap)for cap in (row[1]&15,row[1]>>4,row[2]&15)]+[row[0]&15]
-            self.assertEqual(totals,[0,0,2,13])
+            configured=self.document['loops'][i]
+            self.assertEqual(totals,[min(configured['center_attack_max'],configured['center_attack_entry_max'][phase])for phase in p.ENTRY_PHASES]+[configured['center_attack_max']])
 
     def test_density_controls_reject_unsupported_counts_and_types(self):
         for key,value in (('center_attack_max',-1),('center_attack_max',14),('center_attack_max',True),
@@ -96,6 +122,9 @@ class ProgressionTests(unittest.TestCase):
     def test_encounter_values_and_timer_quantization_are_guarded(self):
         from encounter_tuning import encode,interval
         row=self.document['loops'][0]
+        row.update(enemy_shot_speed_max_percent=133,enemy_shot_spread_max_percent=100,beam_width_max_percent=100,
+                   asteroid_interval_min_seconds=None,asteroid_interval_max_seconds=None,
+                   beam_interval_min_seconds=None,beam_interval_max_seconds=None)
         self.assertEqual(encode(row),bytes((84,0,0,0,0,0,0)))
         row.update(beam_width_max_percent=200,enemy_shot_speed_max_percent=150,enemy_shot_spread_max_percent=200)
         self.assertEqual(encode(row)[:2],bytes((128,255)))
@@ -110,5 +139,16 @@ class ProgressionTests(unittest.TestCase):
                           ('asteroid_interval_max_seconds',10),('beam_interval_max_seconds',float('nan'))):
             d=copy.deepcopy(row);d[key]=value
             with self.assertRaises(ValueError):encode(d)
+
+    def test_random_policy_has_its_own_bit_and_requires_boolean(self):
+        baseline=p.encode(self.document)
+        for enabled in (False,True):
+            for row in self.document['loops']:row['random_formations']=enabled
+            density=p.encode_density(self.document)
+            self.assertEqual(p.encode(self.document),baseline)
+            for n in range(11):self.assertEqual(bool(density[n*10+2]&128),enabled)
+        for invalid in (0,1,'Yes',None):
+            self.document['loops'][0]['random_formations']=invalid
+            with self.assertRaisesRegex(ValueError,'boolean'):p.encode_density(self.document)
 
 if __name__=='__main__':unittest.main()

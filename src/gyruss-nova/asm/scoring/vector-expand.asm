@@ -1,37 +1,37 @@
-; Quarter vectors are expanded only at boot/stage preparation.
+; All eight native quarter vectors expand once at boot, at100% magnitude.
     ASSERT $ == $4F70
 VECTOR_INIT:
     LD IX,$4FD2
     LD HL,$9C00
-    LD B,8
+; PROG_INIT supplies B=8; reclaim the old continuation for runtime drawing.
 VECTOR_OUTER:
     PUSH BC
-    LD A,IXL
-    CP $E2
-    JR Z,VECTOR_FIXED
-    CP $42
-    JR Z,VECTOR_ENEMY
-    LD A,($9B2D)
-    AND 3
-    JR VECTOR_READY
-VECTOR_FIXED:
-    XOR A
-    JR VECTOR_READY
-VECTOR_ENEMY:
-    PUSH HL
-    LD A,($960A)
-    LD HL,$44A2
-    RST $10
-    PUSH DE
-    POP IX
-    POP HL
-    LD A,($9B2D)
-    RRCA
-    RRCA
-    AND 3
 VECTOR_READY:
-    LD B,A
     CALL PROG_VECTOR_LOOKUP
-    JP VECTOR_ADVANCE_OUTER
+    POP BC
+    DJNZ VECTOR_OUTER
+    RET
+    ASSERT $ <= SPEED_FRAME
+    DEFS SPEED_FRAME-$,0
+    ASSERT $ == SPEED_FRAME
+    LD A,($9400)
+    LD (SPEED_REAL),A
+    LD A,($9B2D)
+    AND 12
+    ADD A,16
+    LD (SPEED_ENEMY_RATE),A
+    CALL SPEED_ENTRY_RATE_PREP
+    LD HL,SPEED_ENTRY_FRACTION
+    LD A,(SPEED_ENTRY_RATE)
+    CALL SPEED_CLOCK
+    LD HL,SPEED_ENEMY_FRACTION
+    LD A,(SPEED_ENEMY_RATE)
+    JP SPEED_CLOCK
+    ASSERT $ <= $4FA8
+    DEFS $4FA8-$,0
+ENTRY_RELEASE_BATCH:
+    LD HL,($9B0C)
+    DEC HL
+    JP TUNE_RELEASE_BATCH
     DEFS $4FAF-$,0
     ASSERT $ == $4FAF

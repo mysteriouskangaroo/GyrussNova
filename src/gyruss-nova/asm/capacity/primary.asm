@@ -1,17 +1,16 @@
-; Native ten + three separate, fully native ordinary attacker records.
+; Native ten + two separate ordinary attackers;9E20 is dedicated to the asteroid.
     ASSERT $ == $2339
+    CALL SPEED_FRAME
     XOR A
     LD ($922E),A
     LD IX,$9010
     LD IY,$9810
-    LD B,9
+    LD B,10
     CALL CAP_UPDATE_RANGE
-    LD A,($915E)
-    AND A
-    CALL Z,$2518 ; The tenth slot remains owned by the asteroid when active.
+    DEFS $2354-$,0 ; Same fixed private-dispatch address; asteroid is never dispatched here.
     LD IX,$9E00
     LD IY,$9E80
-    LD B,3
+    LD B,2
 CAP_UPDATE_RANGE:
     PUSH BC
     CALL $2518

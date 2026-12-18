@@ -86,20 +86,20 @@ CAP_SELECT_NATIVE:
     RET NZ
     LD IX,$9E00
     LD IY,$9E80
-    LD B,3
+    LD B,2 ; Third physical record belongs to the invulnerable asteroid.
     JP $595A
     DEFS CAP_HIT_SINGLE-$,0
     CALL $5BC3 ; Player-only swept radial test; ship/enemy shots retain5B79.
     RET NZ
     LD HL,$9E00
-    LD B,3
+    LD B,2 ; Third physical record belongs to the invulnerable asteroid.
     LD IY,$9E80
     JP $5BC3
     ASSERT $ == CAP_HIT_PAIR
     CALL $5BC3
     RET NZ
     LD HL,$9E00
-    LD B,3
+    LD B,2 ; Third physical record belongs to the invulnerable asteroid.
     LD IY,$9E80
     JP $5BC3
     ASSERT $ == CAP_COPY
@@ -246,6 +246,9 @@ CAP_NATIVE_SCAN_READY:
     ASSERT $ == $F998
     DISP $9EB0
     INCLUDE "../capacity/stars.asm"
+    ASSERT $ <= PROG_FIRE_BITS
+    DEFS PROG_FIRE_BITS-$,0
+    DB 1,2,4,8,16,32,64,128 ; Shared firing one-hot table, not executable.
     DEFS $9F18-$,0
     ENT
     ASSERT $ == $FA00

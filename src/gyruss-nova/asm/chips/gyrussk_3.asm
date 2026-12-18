@@ -46,13 +46,9 @@
     DB $C3,$D1,$13,$CD,$D6,$01,$C3,$0B,$08,$F7,$86,$06,$EE,$47,$01,$83 ; $42A0
     DB $39,$6D,$A7,$83,$39,$7F,$48,$37,$83,$9D,$EE,$3A,$0F,$9E,$0F,$64 ; $42B0
     DB $1E,$14,$74,$38,$04,$64,$02,$02,$00,$00,$48,$00,$00,$0F,$64,$1E ; $42C0
-    DB $18,$6C,$38,$05,$A0,$02,$03,$00,$00,$47,$00,$00,$06,$0E,$11,$1F ; $42D0
-    DB $00,$21,$9E,$86,$36,$83,$23,$36,$83,$19,$10,$F8,$3A,$00,$96,$A7 ; $42E0
-    DB $C8,$FE,$06,$38,$03,$3A,$EA,$21,$47,$21,$2A,$43,$D7,$EB,$11,$1F ; $42F0
-    DB $00,$36,$68,$CB,$94,$36,$02,$CB,$D4,$2C,$36,$1F,$CB,$94,$36,$02 ; $4300
-    DB $CB,$D4,$19,$36,$F2,$CB,$94,$36,$02,$CB,$D4,$2C,$36,$61,$CB,$94 ; $4310
-    DB $36,$02,$CB,$D4,$19,$D6,$03,$10,$D8,$C9,$1E,$84,$DE,$87,$9E,$87 ; $4320
-    DB $5E,$87,$1E,$87,$DE,$86,$9E,$86,$0E,$78,$1E,$1C,$68,$38,$07,$8C ; $4330
+    DB $18,$6C,$38,$05,$A0,$02,$03,$00,$00,$47,$00,$00 ; $42D0
+    INCLUDE "../scoring/lives-display.asm"
+    DB $0E,$78,$1E,$1C,$68,$38,$07,$8C ; $4338
     DB $03,$04,$60,$01,$45,$00,$00,$D8,$15,$D0,$0F,$C0,$15,$B0,$0A,$A0 ; $4340
     DB $0A,$90,$0A,$80,$1A,$90,$07,$B0,$07,$D0,$0E,$E0,$20,$F0,$20,$00 ; $4350
     DB $2A,$E0,$15,$FF,$0E,$78,$1E,$1C,$68,$38,$07,$8C,$03,$04,$60,$01 ; $4360
@@ -63,7 +59,7 @@
     DB $04,$B8,$04,$83,$04,$83,$04,$0E,$04,$81,$04,$2B,$04,$5C,$04,$4D ; $43B0
     DB $04,$83,$04,$57,$04,$8A,$04,$69,$04,$1D,$04,$CE,$04,$09,$04,$EF ; $43C0
     DB $04,$83,$04,$83,$04,$83,$04,$83,$04,$83,$04,$83,$04,$83,$04,$83 ; $43D0
-    DB $04,$83,$04,$83,$04,$0B,$91,$1D,$20,$62,$38,$00,$78,$03,$04,$47 ; $43E0
+    DB $04,$83,$04,$83,$04,$0B,$91,$1D,$20,$62,$38,$08,$78,$03,$04,$47 ; $43E0
     DB $01,$43,$01,$D2,$AF,$32,$FD,$A7,$CD,$CB,$0E,$CD,$88,$5C,$CD,$D4 ; $43F0
     DB $5D,$CD,$D6,$01,$0E,$00,$21,$09,$4C,$3A,$2C,$94,$96,$23,$0D,$20 ; $4400
     DB $FB,$EE,$02,$32,$2C,$94,$C3,$0B,$08,$0A,$91,$1C,$20,$62,$38,$08 ; $4410
@@ -71,42 +67,42 @@
     DB $03,$04,$42,$01,$42,$01,$B4,$08,$AA,$14,$25,$5C,$38,$08,$5A,$03 ; $4430
     DB $05,$41,$01,$42,$01,$96,$0A,$40,$02,$01,$40,$03,$07,$40,$02,$0D ; $4440
     DB $40,$03,$13,$40,$02,$19,$40,$03,$1F,$40,$02,$25,$40,$03,$2B,$40 ; $4450
-    DB $02,$31,$40,$03,$37,$08,$AF,$14,$25,$5B,$38,$00,$50,$03,$05,$40 ; $4460
+    DB $02,$31,$40,$03,$37,$08,$AF,$14,$25,$5B,$38,$08,$50,$03,$05,$40 ; $4460
     DB $01,$41,$01,$96,$67,$FE,$67,$FE,$4D,$FE,$34,$FE,$1A,$FE,$1A,$FE ; $4470
     DB $1A,$FE,$1A,$FE,$00,$FE,$00,$FE,$00,$FE,$00,$FE,$00,$FE,$00,$FE ; $4480
     DB $00,$FE,$00,$FE,$00,$FE,$00,$FE,$5F,$85,$0D,$DC,$6D,$0F,$01,$48 ; $4490
     DB $39,$9E ; $44A0
-    DB $02,$50 ; $44A2 | Exact boot-expanded vector
-    DB $02,$50 ; $44A4 | Exact boot-expanded vector
-    DB $12,$50 ; $44A6 | Exact boot-expanded vector
-    DB $22,$50 ; $44A8 | Exact boot-expanded vector
-    DB $D2,$4F ; $44AA | Exact boot-expanded vector
-    DB $D2,$4F ; $44AC | Exact boot-expanded vector
-    DB $32,$50 ; $44AE | Exact boot-expanded vector
-    DB $32,$50 ; $44B0 | Exact boot-expanded vector
-    DB $32,$50 ; $44B2 | Exact boot-expanded vector
-    DB $32,$50 ; $44B4 | Exact boot-expanded vector
-    DB $32,$50 ; $44B6 | Exact boot-expanded vector
-    DB $32,$50 ; $44B8 | Exact boot-expanded vector
-    DB $42,$50 ; $44BA | Exact boot-expanded vector
-    DB $42,$50 ; $44BC | Exact boot-expanded vector
-    DB $42,$50 ; $44BE | Exact boot-expanded vector
-    DB $42,$50 ; $44C0 | Exact boot-expanded vector
-    DB $42,$50 ; $44C2 | Exact boot-expanded vector
-    DB $42,$50 ; $44C4 | Exact boot-expanded vector
+    DB $C0,$9C ; $44A2 | Exact boot-expanded vector
+    DB $C0,$9C ; $44A4 | Exact boot-expanded vector
+    DB $00,$9D ; $44A6 | Exact boot-expanded vector
+    DB $40,$9D ; $44A8 | Exact boot-expanded vector
+    DB $00,$9C ; $44AA | Exact boot-expanded vector
+    DB $00,$9C ; $44AC | Exact boot-expanded vector
+    DB $80,$9D ; $44AE | Exact boot-expanded vector
+    DB $80,$9D ; $44B0 | Exact boot-expanded vector
+    DB $80,$9D ; $44B2 | Exact boot-expanded vector
+    DB $80,$9D ; $44B4 | Exact boot-expanded vector
+    DB $80,$9D ; $44B6 | Exact boot-expanded vector
+    DB $80,$9D ; $44B8 | Exact boot-expanded vector
+    DB $C0,$9D ; $44BA | Exact boot-expanded vector
+    DB $C0,$9D ; $44BC | Exact boot-expanded vector
+    DB $C0,$9D ; $44BE | Exact boot-expanded vector
+    DB $C0,$9D ; $44C0 | Exact boot-expanded vector
+    DB $C0,$9D ; $44C2 | Exact boot-expanded vector
+    DB $C0,$9D ; $44C4 | Exact boot-expanded vector
     DB $40,$FD,$40,$FD,$40,$FD,$40,$FD,$40,$FD ; $44C6
     DB $00,$FD,$E0,$FC,$E0,$FC,$C0,$FC,$B0,$FC,$B0,$FC,$90,$FC,$88,$FC ; $44D0
     DB $80,$FC,$70,$FC,$70,$FC,$60,$FC,$50,$FC,$50,$FC,$3A,$00,$94,$E6 ; $44E0
     DB $0F,$FE,$02,$C0,$3A,$01,$90,$C6,$10,$32,$06,$90,$C6,$E0,$32,$07 ; $44F0
     DB $90,$C6,$30,$32,$08,$90,$C6,$C0,$32,$09,$90,$C6,$50,$32,$0A,$90 ; $4500
     DB $C6,$A0,$32,$0B,$90,$C9,$3A,$AE,$91,$A7,$C0,$3A,$4E,$91,$A7,$C8 ; $4510
-    DB $21,$5E,$91,$7E,$A7,$20,$52,$3A,$05,$96,$A7,$C8,$3A,$6E,$90,$A7 ; $4520
-    DB $C0,$3A,$A0,$90,$A7,$C0,$3A,$2E,$90,$A7,$C8,$3A,$00,$90,$3C,$C0 ; $4530
-    DB $35,$DD,$21,$A0,$90,$FD,$21,$58,$98,$DD,$35,$00,$CD,$93,$2C,$21 ; $4540
+    DB $21,$5E,$91,$7E,$A7,$20,$52,$00,$00,$00,$00,$00,$3A,$6E,$90,$A7 ; $4520
+    DB $C0,$3A,$20,$9E,$A7,$C0,$00,$00,$00,$00,$00,$3A,$00,$90,$3C,$C0 ; $4530
+    DB $35,$DD,$21,$20,$9E,$FD,$21,$90,$9E,$DD,$35,$00,$CD,$93,$2C,$21 ; $4540
     DB $06,$90,$3A,$00,$94,$07,$07,$E6,$01,$28,$01,$2C,$7E,$FD,$77,$03 ; $4550
     DB $3A,$F8,$24,$FD,$77,$00,$CD,$A3,$45,$21,$5E,$05,$AF,$06,$80,$96 ; $4560
-    DB $23,$10,$FC,$C6,$9F,$32,$2C,$94,$C9,$CD,$E6,$5C,$DD,$21,$A0,$90 ; $4570
-    DB $FD,$21,$58,$98,$DD,$36,$00,$FF,$3A,$0A,$96,$E6,$1F,$21,$C6,$44 ; $4580
+    DB $23,$10,$FC,$C6,$9F,$32,$2C,$94,$C9,$CD,$E6,$5C,$DD,$21,$20,$9E ; $4570
+    DB $FD,$21,$90,$9E,$DD,$36,$00,$FF,$3A,$0A,$96,$E6,$1F,$21,$C6,$44 ; $4580
     DB $D7,$FD,$66,$00,$DD,$6E,$03,$19,$FD,$74,$00,$DD,$75,$03,$7C,$FE ; $4590
     DB $20,$38,$4B,$21,$0A,$46,$0F,$0F,$0F,$0F,$E6,$0E,$CF,$FD,$77,$01 ; $45A0
     DB $47,$23,$7E,$FD,$77,$02,$CB,$67,$C8,$FD,$77,$06,$04,$FD,$70,$05 ; $45B0
@@ -295,7 +291,7 @@
     DB $A9,$C2,$66,$00,$CD,$55,$07,$CD,$69,$07,$AF,$32,$2C,$94,$3C,$32 ; $4C20
     DB $2B,$94,$3A,$40,$94,$A7,$20,$06,$11,$07,$01,$C3,$38,$00,$11,$0D ; $4C30
     DB $01,$C3,$38,$00,$76,$F6,$48,$82,$7E,$F7,$48,$82,$86,$F8,$48,$82 ; $4C40
-    DB $8E,$00,$00,$82,$CD,$31,$38,$CD,$43,$0E,$CD,$07,$02,$C0,$CD,$88 ; $4C50
+    DB $8E,$00,$00,$82,$CD,$31,$38,$CD,$FD,$54,$CD,$07,$02,$C0,$CD,$88 ; $4C50
     DB $5C,$11,$00,$01,$FF,$1C,$FF,$1E,$0C,$FF,$16,$07,$FF,$21,$50,$0D ; $4C60
     DB $7D,$44,$86,$23,$10,$FC,$FE,$90,$C2,$92,$01,$CD,$3E,$14,$21,$15 ; $4C70
     DB $94,$AF,$06,$05,$77,$23,$10,$FC,$36,$03,$ED,$5B,$13,$94,$3A,$19 ; $4C80
@@ -342,12 +338,13 @@
     LD HL,$9C40
     DB $C3,$37,$4F ; $4EC8
 
-; Stage preparation has already scaled this stage's native autonomous vector.
-    LD HL,$9DC0
-    JP $4EDB ; Direct hot path; retire the old selector's NOP train.
-    ASSERT $ == PROG_FIRE_BITS
-    DB 1,2,4,8,16,32,64,128 ; Constant-time firing phase lookup, never executed.
-    DEFS $4EDB-$,$00
+ ; Native autonomous stage selector: every table stays at its original size.
+    LD A,($960A)
+    LD HL,$44A2
+    RST $10
+    EX DE,HL
+    JP $4EDB
+    DEFS $4EDB-$,0
     DB $DD,$7E,$01,$C6,$04 ; $4EDB
     DB $01,$F0,$FF,$FE,$40,$30,$03,$01,$30,$00,$0F,$0F,$E6,$3E,$DF,$5E ; $4EE0
     DB $23,$56,$09,$46,$2B,$4E,$DD,$6E,$02,$FD,$66,$03,$19,$FD,$74,$03 ; $4EF0
@@ -355,8 +352,8 @@
     DB $C9 ; $4F10
 
 ; Challenge-only1.5x route/position ticks. No extra bullet updates/fire calls.
-    JP $0BBC
-    DEFS 2,$00
+    LD HL,$9D40
+    JR $4EDB
 
 ; New cycle0/1/2 is three regular waves,3 is chance. Preserve native speeds
 ; for each planet's first-wave formation across all three mirrored entries.
@@ -367,21 +364,18 @@ NOVA_ENTRY_VECTOR:
     LD A,($9478)
     AND A
     JR NZ,NOVA_SECONDARY_VECTOR
-    LD A,($960B)
-    AND $FC
-    JR Z,NOVA_BASE_VECTOR_READY
-    DEC A ; Same native index, with no Neptune underflow.
-NOVA_BASE_VECTOR_READY:
+    BIT 2,(IX+10)
+    JP NZ,$5F76 ; Return/settling states reuse+04: keep their native wave vector.
+    LD A,(IX+4) ; Captured source vector, independent of the next queued choice.
     JR NOVA_LOOKUP_ENTRY_VECTOR
+    NOP ; Preserve the shared vector lookup address.
 NOVA_SECONDARY_VECTOR:
     LD A,($9477)
 NOVA_LOOKUP_ENTRY_VECTOR:
     LD HL,$37B9
     RST $10
     EX DE,HL
-    NOP ; Native vector already scaled at stage preparation.
-    NOP
-    NOP
+
     DEFS $4F37-$,$00
     ASSERT $ == $4F37
 NOVA_DOUBLE_VECTOR_TICK:
@@ -696,8 +690,8 @@ ENEMY_ROUTE_POINTERS:
     DB $01,$C3,$4A,$5C,$FD,$7E,$00,$FE,$60,$38,$21,$FE,$B0,$38,$0B,$3A ; $5CAE
     DB $0E,$91,$B7,$C0,$3A,$58,$12,$C3,$4A,$5C,$3A,$0E,$91,$FE,$17,$D0 ; $5CBE
     DB $3A,$10,$08,$32,$0E,$91,$3A,$B5,$37,$C3,$4A,$5C,$3A,$00,$38,$32 ; $5CCE
-    DB $0E,$91,$3A,$DD,$01,$C3,$4A,$5C,$3A,$00,$94,$E6,$01,$C8,$3A,$5B ; $5CDE
-    DB $98,$21,$01,$90,$96,$C6,$18,$FE,$31,$D0,$3A,$8A,$09,$C3,$4A,$5C ; $5CEE
+    DB $0E,$91,$3A,$DD,$01,$C3,$4A,$5C,$3A,$00,$94,$E6,$01,$C8,$3A,$93 ; $5CDE
+    DB $9E,$21,$01,$90,$96,$C6,$18,$FE,$31,$D0,$3A,$8A,$09,$C3,$4A,$5C ; $5CEE
     DB $3A,$FC,$06,$C3,$4A,$5C,$3A,$2E,$93,$21,$01,$90,$96,$C6,$38,$FE ; $5CFE
     DB $71,$D0,$3A,$E1,$0D,$C3,$4A,$5C,$3A,$63,$10,$C3,$5B,$5C,$3A,$EC ; $5D0E
     DB $40,$C3,$4A,$5C,$FD,$7E,$00,$FE,$60,$38,$10,$FE,$B0,$38,$06,$3A ; $5D1E
@@ -748,7 +742,12 @@ PLAYER_ORIENTATION_GRAPHICS:
     DB $CD,$04,$38,$CD,$9A,$5C,$21,$10,$90,$11,$11,$90,$36,$00,$01,$9F ; $5F4D
     DB $03,$ED,$B0,$21,$20,$96,$11,$21,$96,$36,$00,$01,$3F,$00,$ED,$B0 ; $5F5D
     DB $AF,$32,$62,$96,$67,$6F ; $5F6D
-    CALL $14C4 ; SCORE_NEW_GAME, asserted in score-leader-row.asm.
+    JP TUNE_NEW_GAME ; Clear scores then skip the owned helper bytes.
+    ASSERT $ == $5F76
+ENTRY_NATIVE_VECTOR:
+    LD A,($960B)
+    CALL $14D5
+    JP $4F32
     DEFS $5F7F-$,0
     DB $22,$27,$96,$22,$47,$96,$3A,$41,$94,$32,$20,$96,$47,$3A ; $5F7F
     DB $58,$94,$A7,$28,$04,$78,$32,$40,$96,$11,$00,$04,$FF,$3C,$32,$2C ; $5F8D
@@ -756,7 +755,7 @@ PLAYER_ORIENTATION_GRAPHICS:
 ; 5FAF unused LD A,(nn), followed immediately by LD A,5A. Read an immutable
 ; low-ROM byte with the same13T instruction; address bytes balance full-ROM sum00.
 ; A and flags have no live use here. Never disable the native integrity checks.
-    DB $45,$96,$3A,$AF,$00,$3E,$5A,$32,$65,$94,$CD,$43,$0E,$CD,$F2,$3A ; $5FAD
+    DB $45,$96,$3A,$B0,$00,$3E,$5A,$32,$65,$94,$CD,$43,$0E,$CD,$F2,$3A ; $5FAD
     DB $C3,$0B,$08,$30,$31,$32,$33,$2E,$2F,$2C,$2D,$2A,$2B,$28,$29,$26 ; $5FBD
     DB $27,$24,$25,$22,$23,$20,$21,$26,$27,$24,$25,$2A,$2B,$28,$29,$2E ; $5FCD
     DB $2F,$2C,$2D,$30,$31,$32,$33,$2D,$2C,$2F,$2E,$29,$28,$2B,$2A,$25 ; $5FDD

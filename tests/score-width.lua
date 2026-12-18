@@ -75,7 +75,7 @@ emu.register_frame_done(function()
  end
  index=index+1;current=cfg.cases[index];returned=false;local c=current
  wb(0xc180,0)
- for a=0x9000,0x97ff do if a<0x9680 or a>=0x971a then wb(a,0)end end
+ for a=0x9000,0x97ff do if a<0x9680 or a>=0x9780 then wb(a,0)end end
  for a=0x9b30,0x9b67 do wb(a,0)end
  for a=0x8000,0x87ff do wb(a,0x55)end
  wb(0x9669,1);wb(0x9662,c.player or 0)

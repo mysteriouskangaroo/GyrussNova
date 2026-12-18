@@ -9,6 +9,7 @@ local four_orb_groups=0
 local audit_depth=0
 local function rb(a)audit_depth=audit_depth+1;local v=mem:read_u8(a);audit_depth=audit_depth-1;return v end
 local function rw(a)audit_depth=audit_depth+1;local v=mem:read_u16(a);audit_depth=audit_depth-1;return v end
+local unowned_pcs={}
 local allocated={}
 for _,f in ipairs(config.formations)do allocated[f.glyph_code]=true end
 for _,c in ipairs(config.arrow_codes)do allocated[c]=true end
@@ -40,9 +41,9 @@ end
 local function stack()min_sp=math.min(min_sp,cpu.state["SP"].value)end
 local clock_starts,clear_overrides,clear_expected=0,0,nil
 local queue_previews,release_sounds=0,0;local min_lead,max_lead=nil,0
-readtap(0x46d,"warning-forward-clock-start",function()
- local expected=rb(0x91ae)==0 and 180 or 90
- if rb(0x9b2c)~=expected then fail("appearance did not restart forward clock")end
+readtap(0x1efd,"warning-forward-clock-start",function()
+ local expected=61
+ if rb(0x9b2c)~=expected then fail("appearance did not restart the60-frame publication clock")end
  clock_starts=clock_starts+1
 end)
 readtap(0x55fe,"warning-last-enemy-clock-override",function()
@@ -113,7 +114,7 @@ end)
 readtap(0x26be,"warning-first-native-arrival",function()
  if recent and rb(0x9000)==255 and rb(cpu.state["IX"].value+8)==1 then
   arrivals=arrivals+1
-  if episode==recent and recent.release_frame<frames and rb(0x9b03)~=0 then fail("current warning remained after native release")end
+  -- The cue remains through initialization and erases at the first0461 appearance.
  end
 end)
 local function component(angle,radius,base)
@@ -213,7 +214,7 @@ readtap(0x26e2,"warning-live-outgoing-direction",function()
   if error>30 then fail(string.format("wrong live arrow stage%d id%d stream%d error%.2f",recent.stage,recent.id,stream,error))end
  end
 end)
-readtap(0x5c22,"warning-after-nmi-update",function()
+local function observe_warning_end()
  if clear_expected then
   if clear_expected~=episode or #episode.cells==0 or episode.frame~=frames then fail("last-enemy bonus did not publish the ready cue immediately")end
   clear_expected=nil
@@ -246,15 +247,21 @@ readtap(0x5c22,"warning-after-nmi-update",function()
   elseif rb(cell.address)==cell.code and(rb(cell.address-1024)==0x21 or rb(cell.address-1024)==0x2f)then fail("warning residue after expiry")end
  end
  episode=nil
+end
+readtap(0x5c22,"warning-after-nmi-update",observe_warning_end)
+readtap(0x48f,"warning-first-appearance-cleanup",function()
+ if episode and #episode.cells==0 then cancelled=cancelled+1;episode=nil;clear_expected=nil;return end
+ observe_warning_end()
 end)
+
 for _,kind in ipairs({"install_read_tap","install_write_tap"})do
  taps[#taps+1]=mem[kind](mem,0x9b00,0x9b2f,"warning-state-ownership-"..kind,function(a)
   if audit_depth>0 then return end
   local pc=cpu.state["PC"].value
   if a==0x9b2d and pc>=0xa600 and pc<0xa700 then return end -- Reviewed progression helpers own only this cache byte.
   if walk and a==0x9b2d and pc==0x0df2 then return end -- Declared developer-selector cache seed.
-  if not(pc>=0x4194 and pc<0x41df or pc>=0x422b and pc<0x4251 or pc>=0x1540 and pc<0x154c or pc>=0x4f and pc<0x60 or pc>=0x26f and pc<0x27b or pc>=0x27b and pc<0x4ab or pc>=0x1136 and pc<0x114f or pc>=0x3346 and pc<0x3362 or pc>=0x4abb and pc<0x4ada or pc>=0x53d9 and pc<0x5409 or pc>=0x5250 and pc<0x526f or pc>=0x52a7 and pc<0x52c3 or pc>=0x52eb and pc<0x5329 or pc>=0x5399 and pc<0x53d9 or pc>=0x549e and pc<0x54ba or pc>=0x54f8 and pc<0x5536 or pc>=0x5552 and pc<0x556e or pc>=0x558a and pc<0x55a6 or pc>=0x55e4 and pc<0x5622 or pc>=0x565a and pc<0x5676 or pc>=0x56d0 and pc<0x570e or (pc==0x301d or pc>=0xa6f0 and pc<0xa700)and groups==0 or pc>=0x26ef and pc<0x2735 or pc>=0x4ecb and pc<0x4f11 or pc>=0xbbc and pc<0xbe7 or pc>=0xbe9 and pc<0xbfc)then
-   native_ram_accesses=native_ram_accesses+1;fail(string.format("unowned RAM access PC%04X",pc))
+  if not(pc>=0x4f16 and pc<0x4f48 or pc>=0x4fa8 and pc<0x4fae or pc>=0x1550 and pc<0x155c or pc>=0x4f80 and pc<0x4fa8 or pc>=0x9680 and pc<0x9780 or pc>=0x1ee5 and pc<0x1f15 or pc>=0x4194 and pc<0x41df or pc>=0x422b and pc<0x4251 or pc>=0x1540 and pc<0x154c or pc>=0x4f and pc<0x60 or pc>=0x26f and pc<0x27b or pc>=0x27b and pc<0x4ab or pc>=0x1136 and pc<0x114f or pc>=0x3346 and pc<0x3362 or pc>=0x4abb and pc<0x4ada or pc>=0x53d9 and pc<0x5409 or pc>=0x5250 and pc<0x526f or pc>=0x52a7 and pc<0x52c3 or pc>=0x52eb and pc<0x5329 or pc>=0x5399 and pc<0x53d9 or pc>=0x549e and pc<0x54ba or pc>=0x54f8 and pc<0x5536 or pc>=0x5552 and pc<0x556e or pc>=0x558a and pc<0x55a6 or pc>=0x55e4 and pc<0x5622 or pc>=0x565a and pc<0x5676 or pc>=0x56d0 and pc<0x570e or (pc==0x301d or pc>=0xa6f0 and pc<0xa700)and groups==0 or pc>=0x26ef and pc<0x2735 or pc>=0x4ecb and pc<0x4f11 or pc>=0xbbc and pc<0xbe7 or pc>=0xbe9 and pc<0xbfc)then
+   native_ram_accesses=native_ram_accesses+1;if not unowned_pcs[pc]then unowned_pcs[pc]=true;fail(string.format("unowned RAM access PC%04X",pc))end
   end
  end)
 end

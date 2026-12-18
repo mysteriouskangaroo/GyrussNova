@@ -43,7 +43,7 @@ class CapacityTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory,patch.object(capacity,'ASM',Path(directory)):
             capacity.balance_sub(sub)
             values=bytes(int(v,16)for v in re.findall(r'\$([0-9A-F]{2})(?=[,\s])',(Path(directory)/'checksum.asm').read_text()))
-            sub[0x1eee:0x1ff0]=values
+            sub[0x1f54:0x1ff0]=values
         with self.assertRaisesRegex(ValueError,'exactly at shared0180'):
             capacity.validate(main,sub,feature,stars)
 
@@ -80,13 +80,19 @@ class CapacityTests(unittest.TestCase):
                 self.assertTrue(capacity.balance_sub(image))
                 values = bytes(int(v, 16) for v in re.findall(
                     r'\$([0-9A-F]{2})(?=[,\s])', (target / 'checksum.asm').read_text()))
-                self.assertEqual(len(values), 258)
-                balanced = image[:0x1eee] + values + image[0x1ff0:]
+                self.assertEqual(len(values), 156)
+                balanced = image[:0x1f54] + values + image[0x1ff0:]
                 self.assertEqual(len(balanced), 8192)
                 self.assertEqual(sum(balanced) & 65535, 0xfee8)
-                self.assertEqual(balanced[:0x1eee], image[:0x1eee])
+                self.assertEqual(balanced[:0x1f54], image[:0x1f54])
                 self.assertEqual(balanced[0x1ff0:], image[0x1ff0:])
                 self.assertFalse(capacity.balance_sub(balanced))
+
+    def test_insufficient_padding_fails_without_emitting_a_compensation(self):
+        with tempfile.TemporaryDirectory() as directory,patch.object(capacity,'ASM',Path(directory)):
+            with self.assertRaisesRegex(ValueError,'does not fit'):
+                capacity.balance_sub(bytes(8192))
+            self.assertFalse((Path(directory)/'checksum.asm').exists())
 
     def test_failed_trial_cannot_touch_installed_files(self):
         with tempfile.TemporaryDirectory() as directory:

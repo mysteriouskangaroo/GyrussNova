@@ -16,13 +16,15 @@ ENTRY_FOREGROUND:
     LD A,($9B05)
     AND 2
     JP Z,ENTRY_FORECAST_READY
-    LD A,($9B2F)
+    LD HL,($9B0C)
+    DEC HL
+    LD A,(HL) ; Source count, including both original stream origins.
     INC A
     SRL A
     LD E,A
     ADD A,A
     ADD A,E
-    LD HL,($9B0C)
+    INC HL
     RST $18
     JP ENTRY_FOREGROUND_SECOND
 

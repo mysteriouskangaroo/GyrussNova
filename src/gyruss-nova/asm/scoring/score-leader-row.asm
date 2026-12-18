@@ -60,4 +60,10 @@ SCORE_NEW_GAME:
     LD HL,0 ; Native5F7F stores this to both saved stage counters.
     RET
     ASSERT $ <= $14DB ; Also retire rank-suffix table14CC..14DA (sole reader replaced).
+    ASSERT $ == $14D5
+ENTRY_NATIVE_VECTOR_INDEX:
+    AND $FC
+    RET Z
+    DEC A
+    RET
     DEFS $14DB-$,0

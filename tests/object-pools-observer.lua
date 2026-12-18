@@ -3,7 +3,7 @@
 local m=manager.machine
 local cpu=m.devices[":maincpu"];local mem=cpu.spaces["program"]
 local expanded=mem:read_u16(0x08c6)==0x9a00
-local extra_slots=expanded and mem:read_u8(0x235a)or 0
+local extra_slots=expanded and mem:read_u8(mem:read_u8(0x2339)==0xcd and 0x235d or 0x235a)or 0
 local bullet_slots=expanded and mem:read_u8(0x21a5)or 8
 local frame=0;local taps={};local seen={};local rows={}
 local maximum={primary=0,parked=0,enemy_bullets=0,player_volleys=0,player_projectiles=0}
@@ -51,9 +51,75 @@ local function tap(a,name,fn)
   local pc=cpu.state.PC.value;if pc==a or pc==a+1 then fn()end
  end)
 end
+-- Observer-only video-frame lead times for the actual scheduled cohort.
+local warning_audit={published=0,released=0,arrivals=0,renders=0,early=0,missing=0,
+ min_release=100000,max_release=0,min_arrival=100000,max_arrival=0,min_render=100000,max_render=0,examples={}}
+local warning_episode=nil
+local last_appearance,last_clear=nil,nil
+warning_audit.short_previews=0
+warning_audit.appearance_delays={count=0,min=100000,max=0,violations=0}
+warning_audit.clear_delays={count=0,min=100000,max=0}
+local function warning_live()return mem:read_u8(0x9669)~=0 and mem:read_u8(0x942b)==3 and mem:read_u8(0x9000)==255 end
+tap(0x1ee5,'warning-current-final-appearance',function()
+ if not warning_live()then return end
+ if mem:read_u8(0x9e98)==1 then last_appearance={frame=frame,board=mem:read_u8(0x9609)+1,batch=mem:read_u8(0x960d)}end
+end)
+tap(0x48f,'warning-trigger-reset-on-death',function()
+ if mem:read_u8(0x9000)~=255 then last_appearance=nil;last_clear=nil end
+end)
+tap(0x55fe,'warning-current-clear-bonus',function()
+ if mem:read_u8(0x9669)~=0 and mem:read_u8(0x9000)==255 then last_clear={frame=frame,board=mem:read_u8(0x9609)+1,batch=mem:read_u8(0x960d)}end
+end)
+local function warning_span(kind,lead)
+ warning_audit['min_'..kind]=math.min(warning_audit['min_'..kind],lead)
+ warning_audit['max_'..kind]=math.max(warning_audit['max_'..kind],lead)
+end
+tap(0x4abb,'warning-real-publication',function()
+ if not warning_live()or mem:read_u8(0x9b02)~=128 or mem:read_u8(0x9b03)==0 then return end
+ warning_audit.published=warning_audit.published+1
+ warning_episode={frame=frame,board=mem:read_u8(0x9609)+1,batch=mem:read_u8(0x960d)}
+ local trigger=last_appearance
+ local cleared=last_clear and last_clear.batch==warning_episode.batch and last_clear.board==warning_episode.board and (not trigger or last_clear.frame>=trigger.frame)
+ if cleared then trigger=last_clear end
+ if trigger and trigger.batch==warning_episode.batch and trigger.board==warning_episode.board then
+  local metric=cleared and warning_audit.clear_delays or warning_audit.appearance_delays
+  local delay=frame-trigger.frame;metric.count=metric.count+1;metric.min=math.min(metric.min,delay);metric.max=math.max(metric.max,delay)
+  if not cleared and (delay<60 or delay>61)then metric.violations=metric.violations+1 end
+  warning_episode.trigger=cleared and 'clear_bonus' or 'last_appearance';warning_episode.trigger_delay=delay
+ end
+end)
+tap(0x3581,'warning-real-cohort-release',function()
+ local base=mem:read_u8(0x961f)==1 and 0x9030 or 0x9010
+ if not warning_live()or mem:read_u8(0x9478)~=0 or cpu.state.IX.value~=base then return end
+ warning_audit.released=warning_audit.released+1
+ if not warning_episode or warning_episode.board~=mem:read_u8(0x9609)+1 or mem:read_u8(0x9b03)==0 then warning_audit.missing=warning_audit.missing+1;return end
+ local lead=frame-warning_episode.frame;warning_episode.released=true
+ warning_span('release',lead);if lead<120 then warning_audit.short_previews=warning_audit.short_previews+1 end
+end)
+tap(0x26cc,'warning-first-actual-appearance',function()
+ if not warning_live()or not warning_episode or not warning_episode.released or warning_episode.arrived then return end
+ warning_episode.arrived=true;warning_audit.arrivals=warning_audit.arrivals+1
+ warning_span('arrival',frame-warning_episode.frame)
+end)
+tap(0x26e2,'warning-first-visible-route-render',function()
+ if not warning_live()or not warning_episode or not warning_episode.arrived or warning_episode.rendered then return end
+ local actor=cpu.state.IX.value;if actor<0x9010 or actor>0x90a0 or mem:read_u8(actor+10)~=1 then return end
+ local view=cpu.state.IY.value;local sub=m.devices[':sub'].spaces.program
+ local radius=sub:read_u8(0xe000+mem:read_u8(view));local angle=mem:read_u8(view+3)
+ local function axis(base)
+  local p=base+angle*2;local n=math.floor(radius*sub:read_u8(p+1)/256)
+  if sub:read_u8(p)>=128 then if n>128 then return nil end;return -n end
+  if n>=128 then return nil end;return n
+ end
+ local x,y=axis(0xe400),axis(0xe600);if not x or not y then return end
+ local raw_y=(120+x)%256;if raw_y<2 or raw_y>240 then return end
+ warning_episode.rendered=true;warning_audit.renders=warning_audit.renders+1
+ local lead=frame-warning_episode.frame;warning_span('render',lead)
+ if #warning_audit.examples<32 then warning_audit.examples[#warning_audit.examples+1]=string.format('{"board":%d,"batch":%d,"lead_frames":%d,"asteroid":%s,"beam":%s}',warning_episode.board,warning_episode.batch,lead,tostring(mem:read_u8(0x915e)~=0),tostring(mem:read_u8(0x92be)~=0))end
+end)
 -- Read-only before/after samples around the chance frame's star call. Native
 -- 3831 advances both eight ordinary positions and stars in dead parked views.
-local bonus_stars={frames=0,native_calls=0,adaptive_calls=0,moved=0,frozen=0,boards={}}
+local bonus_stars={frames=0,native_calls=0,adaptive_calls=0,moved=0,frozen=0,repeated_radii=0,hidden=0,parked_live=0,parked_visible=0,max_visible=0,boards={}}
 local popup_bounds={samples=0,violations=0}
 local score_codes={[0x2a]=true,[0x2b]=true,[0x2c]=true,[0x2d]=true,[0x2e]=true,[0x2f]=true,[0x56]=true,[0x57]=true,[0x81]=true,[0x95]=true}
 for _,a in ipairs({0xf334,0xfa58})do
@@ -70,28 +136,37 @@ end
 local bonus_before=nil
 tap(0x0c04,'bonus-star-before',function()
  bonus_before={}
- for i=0,7 do local a=0x9938+i*4;bonus_before[a]=mem:read_u8(a)end
+ for i=0,7 do local a=0x9938+i*4;bonus_before[a]={radius=mem:read_u8(a),angle=mem:read_u8(a+3)}end
  for i=0,35 do
   if mem:read_u8(0x90b0+i*16)==0 then
-   local a=0x9860+i*4;bonus_before[a]=mem:read_u8(a)
+   local a=0x9860+i*4;bonus_before[a]={radius=mem:read_u8(a),angle=mem:read_u8(a+3)}
+  else
+   bonus_stars.parked_live=bonus_stars.parked_live+1
   end
  end
 end)
 tap(0x3831,'bonus-native-star-call',function()
  if bonus_before then bonus_stars.native_calls=bonus_stars.native_calls+1 end
 end)
-tap(0x9eb0,'bonus-adaptive-star-call',function()
+tap(0x9eb7,'bonus-adaptive-star-call',function()
  if bonus_before then bonus_stars.adaptive_calls=bonus_stars.adaptive_calls+1 end
 end)
 tap(0x0c07,'bonus-star-after',function()
  if not bonus_before then return end
  bonus_stars.frames=bonus_stars.frames+1
  bonus_stars.boards[mem:read_u8(0x9609)+1]=true
- for a,radius in pairs(bonus_before)do
+ local visible=0
+ for i=0,7 do if mem:read_u8(0x9938+i*4)~=0 then visible=visible+1 end end
+ bonus_stars.max_visible=math.max(bonus_stars.max_visible,visible)
+ for i=0,35 do if mem:read_u8(0x9860+i*4)~=0 then bonus_stars.parked_visible=bonus_stars.parked_visible+1 end end
+ for a,previous in pairs(bonus_before)do
+  local radius=previous.radius
   local after=mem:read_u8(a)
   if radius~=0 and after~=0 then
-   local key=after==radius and 'frozen'or 'moved'
+   if after==radius then bonus_stars.repeated_radii=bonus_stars.repeated_radii+1 end
+   local key=after==radius and mem:read_u8(a+3)==previous.angle and 'frozen'or 'moved'
    bonus_stars[key]=bonus_stars[key]+1
+  elseif radius~=0 and after==0 then bonus_stars.hidden=bonus_stars.hidden+1
   end
  end
  bonus_before=nil
@@ -208,7 +283,7 @@ local function save(kind)
    actor,view,bytes(actor,16),bytes(view,4))
  end
  rows[#rows+1]=string.format('{"kind":"%s","frame":%d,"board":%d,"snapshot":%d,"radial_state":"%s","radial_output":"%s","wave_pointers":[%s]}',
-  kind,frame,mem:read_u8(0x9609)+1,#rows,bytes(0x90a0,16),bytes(0x9858,8),table.concat(values,","))
+  kind,frame,mem:read_u8(0x9609)+1,#rows,bytes(0x9e20,16),bytes(0x9e90,8),table.concat(values,","))
  m.video:snapshot()
 end
 emu.register_frame_done(function()
@@ -244,7 +319,7 @@ emu.register_frame_done(function()
  for k,v in pairs(current)do maximum[k]=math.max(maximum[k],v)end
  if mem:read_u8(0x915e)~=0 then
   hazard_frames.radial=hazard_frames.radial+1
-  if mem:read_u8(0x9858)>=45 and mem:read_u8(0x9858)<=80 then save("radial")end
+  if mem:read_u8(0x9e90)>=45 and mem:read_u8(0x9e90)<=80 then save("radial")end
  end
  if mem:read_u8(0x92be)~=0 then
   hazard_frames.endpoint_wave=hazard_frames.endpoint_wave+1
@@ -265,9 +340,11 @@ emu.register_stop(function()
  f:write(table.concat(fields,','),'},"slowest_sections_us":{')
  fields={};for k,v in pairs(slow_sections)do fields[#fields+1]=string.format('"%s":%.6f',k,v)end
  f:write(table.concat(fields,','),'},"minimum_stack_address":',min_stack,',"star_code_writes_after_boot":',code_writes,
-  ',"bonus_star_audit":',string.format('{"frames":%d,"native_calls":%d,"adaptive_calls":%d,"moved_positions":%d,"frozen_positions":%d}',bonus_stars.frames,bonus_stars.native_calls,bonus_stars.adaptive_calls,bonus_stars.moved,bonus_stars.frozen),
+  ',"bonus_star_audit":',string.format('{"frames":%d,"native_calls":%d,"adaptive_calls":%d,"moved_positions":%d,"frozen_positions":%d,"repeated_radii":%d,"hidden_positions":%d,"parked_live_identity_samples":%d,"parked_visible_samples":%d,"max_ordinary_positions":%d}',bonus_stars.frames,bonus_stars.native_calls,bonus_stars.adaptive_calls,bonus_stars.moved,bonus_stars.frozen,bonus_stars.repeated_radii,bonus_stars.hidden,bonus_stars.parked_live,bonus_stars.parked_visible,bonus_stars.max_visible),
   ',"popup_bounds_audit":',string.format('{"samples":%d,"violations":%d}',popup_bounds.samples,popup_bounds.violations),
   ',"death_cleanup_audit":',string.format('{"seeds":%d,"clears":%d,"stale_bullet_pictures":%d,"stale_ready_pictures":%d,"native_particle_residue":%d,"ready_checks":%d,"examples":[%s]}',death_cleanup.seeds,death_cleanup.clears,death_cleanup.stale_bullet_pictures,death_cleanup.stale_ready_pictures,death_cleanup.native_particle_residue,death_cleanup.ready_checks,table.concat(death_cleanup.examples,',')),
+  ',"warning_schedule_audit":',string.format('{"published":%d,"released":%d,"arrivals":%d,"visible_renders":%d,"short_previews":%d,"missing_cues":%d,"release_lead_frames":[%d,%d],"arrival_lead_frames":[%d,%d],"visible_render_lead_frames":[%d,%d],"examples":[%s]}',warning_audit.published,warning_audit.released,warning_audit.arrivals,warning_audit.renders,warning_audit.short_previews,warning_audit.missing,warning_audit.min_release,warning_audit.max_release,warning_audit.min_arrival,warning_audit.max_arrival,warning_audit.min_render,warning_audit.max_render,table.concat(warning_audit.examples,',')),
+  ',"warning_trigger_audit":',string.format('{"appearance":{"count":%d,"min_frames":%d,"max_frames":%d,"violations":%d},"clear_bonus":{"count":%d,"min_frames":%d,"max_frames":%d}}',warning_audit.appearance_delays.count,warning_audit.appearance_delays.min,warning_audit.appearance_delays.max,warning_audit.appearance_delays.violations,warning_audit.clear_delays.count,warning_audit.clear_delays.min,warning_audit.clear_delays.max),
   ',"entry_cap_audit":',string.format('{"enabled":%s,"releases":%d,"violations":%d,"peak_3_2_1_warps":[%s],"releases_3_2_1_warps":[%s]}',tostring(entry_caps~=nil),entry_releases,entry_violations,table.concat(entry_peaks,','),table.concat(entry_release_counts,',')),
   ',"progression_preparations":[',table.concat(preparations,','),'],"star_quota_frames_0_through_4":[',table.concat(star_quotas,','),'],"captures":[',table.concat(rows,','),']}\n');f:close()
 end)

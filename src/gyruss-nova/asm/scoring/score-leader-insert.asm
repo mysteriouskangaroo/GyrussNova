@@ -69,6 +69,17 @@ SCORE_COMPARE_LOOP:
     ASSERT $ <= $1601
     DEFS $1601-$,0
     DB $08 ; Native4BC0 borrowed constant, relocated from live opcode15B4.
+    ASSERT $ == $1602
+; Ten distinct regular routes; rotations/reflections supply their entrance variants.
+ENTRY_RANDOM_REGULAR_IDS:
+    DB 0,4,8,9,12,13,16,18,20,21
+ENTRY_RANDOM_COUNT:
+    LD A,($91AE)
+    AND A
+    LD A,9
+    RET Z
+    INC A
+    RET
     DEFS $1616-$,0
 SCORE_LEADER_SUM_COMPENSATION:
-    DB $F1 ; Generated1550..164F sum; unreachable after compare RET.
+    DB $B4 ; Generated1550..164F sum; unreachable after compare RET.

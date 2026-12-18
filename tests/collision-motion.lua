@@ -13,7 +13,7 @@ end
 local co=coroutine.create(function()
  for n,c in ipairs(cfg.cases)do
   index=n;phase=c.name
-  for a=0x9000,0x99ff do if a<0x9680 or a>=0x971a then mem:write_u8(a,0)end end
+  for a=0x9000,0x99ff do if a<0x9680 or a>=0x9780 then mem:write_u8(a,0)end end
   for a=0x9e00,0x9eaf do mem:write_u8(a,0)end
   for a=0x9500,0x953f do mem:write_u8(a,255)end
   mem:write_u8(0x9669,1);mem:write_u8(0x9000,255);mem:write_u8(0x9001,192)

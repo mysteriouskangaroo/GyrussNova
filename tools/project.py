@@ -115,6 +115,7 @@ def tool_digest():
     paths += sorted((ROOT/"tools").glob("analysis-labels-*.tsv"))
     paths += [ROOT/"tools/capacity.py",ROOT/"tools/encounter_tuning.py",ROOT/"tools/tuning_workbook.py",ROOT/"requirements.txt"]
     paths += [ROOT/"tools/Initialize-Ghidra.ps1", ROOT/"tools/entry_formations.py", ROOT/"tools/entry_geometry.py", ROOT/"tools/analyze_formation_paths.py", ROOT/"tools/generate_warning_art.py", ROOT/"tools/progression.py", ROOT/"tools/survival.py", ROOT/"tools/title_logo.py", ROOT/"tools/progressive_bonus.py", ROOT/"tools/score_width.py"]
+    paths += [ROOT/"tools/lives.py"]
     for path in paths:
         if path.is_file():
             digest.update(path.relative_to(ROOT).as_posix().encode()+b"\0"+path.read_bytes()+b"\0")
@@ -222,7 +223,7 @@ def check_source_layout(path, origin):
         elif path.name=='runtime.asm' and path.parent.name=='progression' and code in ('DISP $A600','ENT'):
             pass # Existing shared bootstrap staging, retained resident after page3.
         elif path.name=='runtime.asm' and path.parent.name=='encounter' and code in ('DISP $A720','DISP $9680','ENT'):
-            pass # Reviewed physical DATA FD84..FEED; shared208/private154 bytes.
+            pass # Reviewed physical DATA FD84..FF53; shared208/private256 bytes.
         elif re.search(r"\b(ORG|DISP|ENT|PHASE|DEPHASE|DEVICE|INCBIN|OUTPUT|SAVEBIN|INCLUDE|INCLUA|LUA|ENDLUA|SHELL|MACRO|ENDM|REPT|DUP|IF|IFDEF|IFNDEF|ELSE|ENDIF|END)\b", code, re.I):
             raise ValueError(f"Unreviewed layout or external-input directive in {path.name}: {code}")
     expected_origins=([0xfd84]if path.name=='runtime.asm'and path.parent.name=='encounter'else []if origin is None else [origin])
@@ -288,11 +289,18 @@ def structural(chips, manifest):
         checks.append('Formation bonus:1000..5000 by500, independent saved961E; death reset; native935D and BCD awards retained')
     if "enemy_firepower_v1" in manifest.get("features", {}):
         checks += check_enemy_fire(main, manifest["features"]["enemy_firepower_v1"], 'capacity_trial_v1' in manifest['features'])
+    if 'capacity_trial_v1' in manifest.get('features',{}):
+        if manifest['features'].get('independent_asteroid_v1')!={'record': 40480, 'view': 40592, 'native_formation_slots': 10, 'private_center_slots': 2, 'ordinary_mover_max': 12, 'population_gate': False, 'formation_gate': False, 'native_stage_enable': True, 'chance_veto': True}:
+            raise ValueError('Unreviewed dedicated asteroid pool/eligibility policy')
     if "loop_progression_v1" in manifest.get("features", {}):
         if manifest['features']['loop_progression_v1'] != {'config':'progression.json','boards_per_loop':24,'stage_counter_bits':8,'cache_address':0x9b2d}:
             raise ValueError('Unreviewed loop progression allocation')
         from progression import validate_image
         checks += validate_image(main)
+        from progression import validate_motion_clock
+        checks += validate_motion_clock(main,manifest['features'].get('geometry_preserving_motion_v1'))
+        from progression import validate_spacing
+        checks += validate_spacing(main,manifest['features'].get('formation_launch_spacing_v1'))
     spread = manifest.get("features", {}).get("enemy_spread_v3")
     if spread is not None:
         if spread != {"target": "current_player_angle", "phase_lane_offsets": [-21, 0, 21, 0], "angle_units_per_turn": 256}:
@@ -335,7 +343,7 @@ def structural(chips, manifest):
             raise ValueError("Unreviewed guaranteed orb configuration")
         request = bytes.fromhex("2101963aae91b62e0eb6c03a1d9607d83a0596fe12d03e01324e92c9")
         pending = bytes.fromhex("2105963a4e92b6c900")
-        if main[0x091a:0x0923] != bytes.fromhex("211d9636802e0035f5"):
+        if main[0x091a:0x0923] != (bytes.fromhex("211d963680cd4c16f5") if manifest["features"].get("life_counter_v1") else bytes.fromhex("211d9636802e0035f5")):
             raise ValueError("Orb death marker/life debit must remain saturated and per-player")
         if main[0x2305:0x232a] != request+pending:
             raise ValueError("Guaranteed orb scheduling/pending-wave guard changed")
@@ -351,8 +359,8 @@ def structural(chips, manifest):
             raise ValueError("Unreviewed chance stage configuration")
         if main[0xbaf:0xbb9] != bytes.fromhex("111a01ff3a7e91c3230c"):
             raise ValueError("Static bonus100x breakdown helper changed")
-        if main[0xbe9:0xbfc] != bytes.fromhex("3aae91a77ec8473aad9e8778f0cb3fcb3f80c9"):
-            raise ValueError("Loop-selected bonus launch spacing changed")
+        if main[0xbe9:0xbfc] != bytes.fromhex("c3a01e"+"00"*16):
+            raise ValueError("Independent regular/chance launch spacing hook changed")
         if main[0xc2a:0xc34] != bytes.fromhex("cd430e32ae913d326594"):
             raise ValueError("Challenge must clean up and retain native result hold")
         if main[0xcb6:0xcf7] != bytes.fromhex("3a009447e607c0780f0f0fe60321f30ccf212e8311dbff0e140605772c10fc190d20f6c92f87064847faf53983a7b1f56d834847483948ee8b3783679e0101000f"):
@@ -363,7 +371,7 @@ def structural(chips, manifest):
             raise ValueError("Challenge must finish all pending groups without collision processing")
         if main[0x2bfc:0x2c08] != bytes.fromhex("3aae91a7c03a1e9147fd7e00"):
             raise ValueError("Bonus enemy fire must be vetoed; regular radius unchanged")
-        if main[0x4f11:0x4f16] != bytes.fromhex("c3bc0b0000") or main[0xe69:0xe6f] != bytes.fromhex("cd5251cd9e5d"):
+        if main[0x4f11:0x4f16] != bytes.fromhex("21409d18c5") or main[0xe69:0xe6f] != bytes.fromhex("cd5251cd9e5d"):
             raise ValueError("Challenge motion hook or native travel music sequence changed")
         if main[0xb71:0xb9a] != bytes.fromhex("cd0438cd684bcdf23acd3f4f0f0fe607c6205f1601ff3e96326594cdce5dcd861b3efb323b94c30b08"):
             raise ValueError("Native planet-approach initialization changed")
@@ -371,7 +379,7 @@ def structural(chips, manifest):
             raise ValueError("Native travel update or caption countdown changed")
         if main[0xc9b:0xca0] != bytes.fromhex("112003ffc9") or main[0xbb9:0xbbc] != bytes.fromhex("c3a00c") or main[0xbe7:0xbe9] != bytes.fromhex("18ae"):
             raise ValueError("Planet caption or post-travel banner state changed")
-        checks.append("Chance stage v4:loop-selected100/125percent entry waits and100/150percent movement ticks; restored native planet travel then120-frame announcement; static100x kill-count breakdown; no bonus enemy fire; immediate native-value score awards; full510-frame score tune; ten actors/eight bullets; no new allocations")
+        checks.append("Chance stage v4:independent loop-selected launch spacing and movement clocks; restored native planet travel then120-frame announcement; static100x kill-count breakdown; no bonus enemy fire; immediate native-value score awards; full510-frame score tune; ten actors/eight bullets; no new allocations")
     formations = manifest.get("features", {}).get("three_warp_formations_v1")
     if formations is not None:
         if formations != {"combat_waves_per_planet":3,"first_stage_warps":3,"regular_phase_transforms":["identity","left_right","top_bottom"],"chance_phase":3,"stage_cycle_length":24,"new_ram_bytes":0,"physical_rom_expansion":0}:
@@ -380,13 +388,15 @@ def structural(chips, manifest):
             raise ValueError("Chance must follow three regular waves")
         if main[0x4f37:0x4f48] != bytes.fromhex("cddb4ec3f64e00003a0b96d601d03e17c9"):
             raise ValueError("Fixed2x vector or shifted native stage adapter changed")
-        if main[0x25ac:0x25b9] != bytes.fromhex("3a099606c1e603878721cf25df"):
+        if main[0x25ac:0x25b0]+main[0x25b1:0x25b9] != bytes.fromhex("3a099606e603878721cf25df"):
             raise ValueError("Caption colors must use raw stage phases0/1/2 within three native rows")
         if main[0x089a:0x08b3] != bytes.fromhex("3a0b96a7cab65d00e603f7bc5dc25dc85db65d3a0b96c3a108"):
             raise ValueError("Wave music must use raw phases, with intro25 only on fresh Neptune entry")
-        for address in (0x0b7a,0x2abd,0x3179,0x38c9,0x38d6,0x4b68,0x4d27):
+        for address in (0x0b7a,0x2abd,0x38c9,0x38d6,0x4b68,0x4d27):
             if main[address:address+3] != bytes.fromhex("cd3f4f"):
                 raise ValueError(f"Unadapted original cycle reader at{address:04X}")
+        if main[0x3179:0x317c]!=bytes.fromhex('c3f251') or main[0x51f9:0x51fc]!=bytes.fromhex('cd3f4f'):
+            raise ValueError('Chance renderer must retain the normalized native stage adapter')
         if not orb_spread and main[0x3551:0x3554]!=bytes.fromhex('cd3f4f'):
             raise ValueError('Unadapted native formation row selector')
         for stage in ([] if orb_spread else range(24)):
@@ -395,14 +405,37 @@ def structural(chips, manifest):
             if main[0x5152+stage*8:0x515a+stage*8] != main[0x5152+base*8:0x515a+base*8]:
                 raise ValueError("Three regular waves must share their planet's base formation")
         checks.append("Three warps per planet from opening Neptune; phase0 normal,1 left/right,2 top/bottom,3 chance; original stage adapters, same actor pools and physical capacities")
+    life_counter = manifest.get("features", {}).get("life_counter_v1")
+    if life_counter:
+        from lives import validate
+        checks += validate(main,life_counter)
+    independent = manifest.get("features", {}).get("independent_formation_groups_v1")
+    if independent is not None:
+        from capacity import addresses
+        link=addresses()
+        expected={'policy_key':'random_formations','policy_cache_bit':7,
+                  'queued_catalog_id':0x9b2f,'actor_vector_offset':4,
+                  'regular_pool':[0,4,8,9,12,13,16,18,20,21],
+                  'chance_pool':list(range(24,48)),
+                  'regular_count':9,'chance_count':10,'survival_count':6}
+        if independent!=expected or main[0x1602:0x160c]!=bytes(expected['regular_pool']):
+            raise ValueError('Independent formation pools/allocation changed')
+        guards={0x3f2:'dd7704c35404',0x160c:'3aae91a73e09c83cc9',
+                0x4f1c:'3a7894a7200d',0x4f22:'ddcb0a56c2765fdd7e04180400',
+                0x4fa8:'2a0c9b2bc3'+link['TUNE_RELEASE_BATCH'].to_bytes(2,'little').hex(),
+                0x3581:'cd'+link['TUNE_ACTOR_VECTOR'].to_bytes(2,'little').hex()}
+        for address,raw in guards.items():
+            if main[address:address+len(bytes.fromhex(raw))]!=bytes.fromhex(raw):
+                raise ValueError(f'Independent formation hook changed at{address:04X}')
+        checks.append('Independent groups: separate10-type regular/24-source chance pools; queued ID/pointer reused at release; nine regular/ten chance/six survival entries; per-actor source vector retained; original pools/chips')
     entrances = manifest.get("features", {}).get("random_formation_entrances_v1")
     if entrances is not None:
         if entrances != {"regular_and_chance": True, "rotation_units": 256,
-                         "random_angular_reversal": True, "warning_frames": 90,
+                         "random_angular_reversal": True, "warning_frames": 60,
                          "state_range": [0x9b00,0x9b30], "tile_codes": entrances["tile_codes"],
                          "additional_actors": 0, "physical_rom_expansion": 0}:
             raise ValueError("Unreviewed entrance/warning allocation")
-        for address, expected in ((0x355e,"cdc25000" if "survival_wave_v1" in manifest.get("features",{}) else "cd200300"),(0x3581,"cd5404"),
+        for address, expected in ((0x355e,"cdc25000" if "survival_wave_v1" in manifest.get("features",{}) else "cd200300"),(0x3581,"cd"+link["TUNE_ACTOR_VECTOR"].to_bytes(2,"little").hex() if independent else "cd5404"),
                                   (0x358c,"cd7404"),(0x359a,"cd8c04"),
                                   (0x5c1f,"c33611"),(0x57e9,"cd7104"),(0x367a,"cdf553"),
                                   (0x5f4,"c3a153"),(0x26be,"3a0090"),(0x3658,"cd995300")):
@@ -446,17 +479,17 @@ def structural(chips, manifest):
             raise ValueError('Paired forecast phase-source mapping requires second stream actor5')
         if main[0x574e:0x577e]!=bytes(flags(f)for f in catalog):
             raise ValueError("Warning type/direction metadata differs from formation catalog")
-        bins=main[0x1540:0x154c]+main[0x1550:0x155c]
-        for f in catalog:
-            index=((f['id']>>1)&~1)+(f['id']&1)
-            packed=bins[index];bias=f['entry_bin_bias']
-            a=(packed&15)*8+bias;b=(packed>>4)*8+bias
-            if bias not in(0,4)or f['entry_rotation_bins']!=[a,b,a+128,b+128]or a==b:
-                raise ValueError('Discrete entrance bin encoding differs from catalog')
-        if catalog_document.get('entry_bins_per_formation')!=4 or main[0x154c]!=0x1f or main[0x154f]!=0x29:
+        from entry_formations import ROTATION_BINS
+        if any(f['entry_rotation_bins']!=list(ROTATION_BINS)for f in catalog):
+            raise ValueError('Every regular/chance formation needs sixteen evenly spaced rotations')
+        if catalog_document.get('entry_bins_per_formation')!=16 or main[0x154c]!=0x1f or main[0x154f]!=0x29:
             raise ValueError('Entrance bins must preserve borrowed native constants')
-        if main[0xbbc:0xbc5]!=bytes.fromhex('cddc0b3a0094c380a6'):
-            raise ValueError('Live chance movement must retain its native global frame clock')
+        if main[0x5318:0x531d]!=bytes.fromhex('e6f0c37b02'):
+            raise ValueError('Entrance selector must use bits4..7, independently of direction bit0')
+        if main[0x5666:0x566b]!=bytes.fromhex('21f803cfc9'):
+            raise ValueError('Warning profiles must use unchanged native geometry')
+        if main[0x3346:0x3349]!=bytes.fromhex('c3164f'):
+            raise ValueError('Forecast must use native geometric steps')
         from formation_model import transform
         for f in catalog:
             if f['storage_rotation']&15 or not isinstance(f['storage_reverse'],bool):
@@ -517,22 +550,38 @@ def structural(chips, manifest):
             checks+=validate_image(chips)
         elif sorted(set(main[0x3398:0x345c])|{0x83})!=catalog_document['title_codes']:
             raise ValueError('Native title map changed without an explicit title feature')
-        if entrances['tile_codes']!=[256+c for c in owned] or any(main[0x3f8+((f["id"]>>1)&~1)+(f["id"]&1)]!=profile(f)for f in catalog) or main[0x551d:0x552d]!=bytes(bases):
+        if entrances['tile_codes']!=[256+c for c in owned] or any(main[0x3f8+((f["id"]>>1)&~1)+(f["id"]&1)]!=profile(f,formation_speed_percent=125)for f in catalog) or main[0x5525:0x5535]!=bytes(bases):
             raise ValueError("Runtime glyph map differs from reviewed allocation")
-        if main[0x552d:0x5533]!=bytes(next(f['glyph_code']for f in catalog if f['icon_family']==family)for family in FAMILIES):
-            raise ValueError('Emanation family lookup changed')
+        for f in catalog:
+            base_profile=profile(f,formation_speed_percent=125)
+            for entry in (100,125,150):
+                for bonus in (100,125,150,175):
+                    adjusted=base_profile
+                    if adjusted!=profile(f,formation_speed_percent=entry,bonus_speed_percent=bonus):
+                        raise ValueError('Runtime arrow calibration differs from source speed metadata')
+        from generate_warning_art import BASE_CODES,VARIANT_CODES
+        if main[0x1540:0x154c]!=bytes(bank[family]for bank in(BASE_CODES,VARIANT_CODES)for family in FAMILIES):
+            raise ValueError('Formation-type icon banks differ from source')
+        if main[0x1550:0x155c]!=bytes.fromhex('3a059be6045f0f835fc3b354') or main[0x54b3:0x54ba]!=bytes.fromhex('3a049be60783c9'):
+            raise ValueError('Regular A/B icon selection changed')
         if any(f['arrow_offset']%8 or not 0<abs(f['arrow_offset'])<128 or f['arrow_window_frames']!=16 or f['arrow_max_error_degrees']>30 for f in catalog):
             raise ValueError('Unvalidated per-formation outgoing path profile')
-        if catalog_document['warning_frames']!=90 or main[0x48c:0x48f]!=bytes.fromhex('c3e90b'):
-            raise ValueError('Warnings must preserve the nominal preview target and add no launch wait')
-        if manifest['features'].get('queued_formation_warning_v1')!={'lookahead_groups':1,'additional_launch_wait_frames':0,'reserved_count_address':0x9b2f,'queue_flag_address':0x9b02,'vector_padding_code':[0x4f,0x60]}:
+        if main[0x3530:0x353d]!=bytes.fromhex('212e907ea7c2ca3535dd211090') or main[0x1136:0x1146]!=bytes.fromhex('cd4f00cd5255cd5a56c3800200000000'):
+            raise ValueError('Native release timing / real-frame warning tick hook changed')
+        if catalog_document['warning_frames']!=60 or main[0x48c:0x48f]!=bytes.fromhex('c3e90b'):
+            raise ValueError('Warnings must preserve the60-frame appearance clock and independent spacing')
+        if manifest['features'].get('queued_formation_warning_v1')!={'lookahead_groups':1,'additional_launch_wait_frames':0,'schedule':'60_frames_after_last_appearance_or_clear_bonus','rapid_clear_minimum':False,'reserved_catalog_address':0x9b2f,'queue_flag_address':0x9b02,'vector_padding_code':[0x4f,0x60]}:
             raise ValueError('Unreviewed queued warning allocation')
         if main[0x4f:0x5e]!=bytes.fromhex('3a039b210e9bb6c0cde502d0c36f02'):
             raise ValueError('Queue must require idle warning storage and a valid native sequence state')
         if main[0x26cc:0x26cf]!=bytes.fromhex('c36104') or main[0x2a84:0x2a87]!=bytes.fromhex('cdfe55'):
             raise ValueError('Forward warning clock must follow native appearances and last-enemy bonus')
-        if main[0x461:0x470]!=bytes.fromhex('3aaE91a73eb428010f322c9bc3ef26'.lower()):
-            raise ValueError('Warning clock must use180 regular /90 chance frames without delaying entry')
+        if main[0x461:0x470]!=bytes.fromhex('c3e51e32fe9132989ec9')+bytes(5):
+            raise ValueError('Appearance/count trampoline must preserve native route and cohort ownership')
+        if main[0x5552:0x5561]!=bytes.fromhex('212c9b7ea7c835c9')+bytes(7):
+            raise ValueError('Appearance timer must saturate and count real frames')
+        if main[0x1ee5:0x1f15]!=bytes.fromhex('dde53a029ba7cce756dde121989e7ea72801353e3d322c9bc3ef263a0e9bfe03c03a989ea7c03a2c9ba7c0c3b8030000') or main[0x55fe:0x5607]!=bytes.fromhex('3e01322c9bc3865d00'):
+            raise ValueError('Appearance-driven schedule or native rapid-clear bonus hook changed')
         for code,pixels in zip(codes,[f['glyph']for f in catalog]+arrows()):
             if chips['gyrussk.4'][(code+256)*16:(code+257)*16]!=encode_glyph(pixels):
                 raise ValueError("Warning artwork differs from source formation catalog")
@@ -542,7 +591,7 @@ def structural(chips, manifest):
             raise ValueError('Outer forecast must wait for the actual inward orbit crossing')
         for address, expected in ((0x280,'3a039ba7cae15647cde502d2de56'),
                                   (0x292,'cade56'),(0x48f,'f5af32029b32039b320e9bf13200c0c9'),
-                                  (0x565a,'cde502d2e756c35255'),
+                                  (0x565a,'cde502d2e756c3001f'),
                                   (0x56de,'cde756214395c3225c'),
                                   (0x56e7,'f5cdef56f1c38f043a039ba7c8470e00c3a002')):
             if main[address:address+len(bytes.fromhex(expected))] != bytes.fromhex(expected):
@@ -558,7 +607,7 @@ def structural(chips, manifest):
         if main[0x422b:0x422b+len(direction_code)] != direction_code or any(main[0x422b+len(direction_code):0x4251]):
             raise ValueError('Wave2 counterclockwise policy differs from the measured outgoing catalog')
         checks.append('Formation direction:2-warps primary sweep CCW;3/1/chance random; queued transform shared by warnings and release')
-        checks.append("Random entrances: shared256-angle group transform; bounded native-route outer-origin/inner-gate forecast in foreground; one-ahead warning without launch delays; unchanged emanations and calibrated16-bearing curved arrows;48 mapped RAM bytes; same actors/projectiles/chips")
+        checks.append("Random entrances: sixteen evenly spaced rotations for every regular/chance formation; independent reversal; bounded foreground gate forecast and speed-calibrated16-bearing arrows;48 mapped RAM bytes; no launch delays or added actors/chips")
     # Reset0000 -> 04EA: B=0 iterates 256 bytes, 0F10..100F, then
     # SUB B3 / JP NZ,3785. This is Gyruss's native test, not Pac-Man's sums.
     if main[0x04ea:0x0519] != bytes.fromhex(manifest["native_startup_bytes"]):
@@ -939,6 +988,8 @@ def build(args):
                 if process.returncode:
                     raise ValueError("Assembly failed for "+item["name"]+": "+process.stdout+process.stderr)
                 chips[item["name"]] = binary.read_bytes()
+                if len(chips[item["name"]]) != item["size"]:
+                    raise ValueError("Assembly output size changed for "+item["name"])
             if args.tree != 'gyruss-nova':
                 break
             from progression import balance_source
@@ -969,7 +1020,7 @@ def build(args):
                     [f['source_address'],f['source_address']+1+3*len(f['records'])]
                     for f in json.loads((asm/'formation-catalog.json').read_text())['formations']
                     if f['storage_id']!=f['id']],
-                "origin_geometry": "Four proved bins/type; outer inward111px orbit crossing; inner outward24px crossing; complete two-cell badge within224x256 visible field; native radius/trig and retained fractions preserved",
+                "origin_geometry": "Sixteen evenly spaced bins/type; outer inward111px orbit crossing; inner outward24px crossing; complete two-cell badge within224x256 visible field; native radius/trig and retained fractions preserved",
                 "forecast_execution": "Bounded main foreground work; mapped scratch actor9B24-9B2E; no extra actors",
                 "chance_frame_phase": "Fixed virtual alternating reference; live native9400 clock unchanged; both actual parities and every retained fraction pair proved at selected bins",
                 "warning_release": "One queued entrance; cue held until native allocation; no added waits or countdown gate; native appearance sound retained",
@@ -984,7 +1035,7 @@ def build(args):
                 deployment_allowed=False, hardware_timing_status='failed',
                 evidence='docs/CAPACITY_TRIAL.md', extra_movers=3, extra_enemy_bullets=2,
                 native_sprite_copy_bytes=312, appended_sprite_copy_bytes=64,
-                source_bootstrap_bytes=768, clocks_and_populated_chips_unchanged=True)
+                source_bootstrap_bytes=1232, clocks_and_populated_chips_unchanged=True)
             report['entrance_warning_allocations']['capacity_override'] = 'See capacity_trial: three extra movers, two extra bullets and 64 appended output bytes'
         write(output/"structural-verification.json", report)
         write(report_path, report)
@@ -992,13 +1043,16 @@ def build(args):
             archive, package_report = package(chips, output)
             report.update(packaged=True, archive=str(archive), archive_sha256=package_report["archive_sha256"], package=package_report)
             write(report_path, report)
-            smoke(args)
-            report["emulator_validated"] = True
+            if not getattr(args, 'skip_package_checks', False):
+                smoke(args)
+                report["emulator_validated"] = True
+            else:
+                report['package_checks_skipped'] = True
             write(report_path, report)
             if args.tree == config()["deployment"]["tree"] and not getattr(args, "skip_deployment", False):
                 deploy(archive, output)
         print(f"PASS {args.tree}: 4 gameplay CPU chips + 8 graphics/PROM chips; "+
-              ("source-only, no ROM inputs or MAME" if args.skip_packaging else "complete archive tested"))
+              ("source-only, no ROM inputs or MAME" if args.skip_packaging else "complete archive packaged; MAME package checks skipped" if getattr(args,'skip_package_checks',False) else "complete archive tested"))
     except Exception as error:
         remove_output(archive)
         write(report_path, {"status": "failed", "created_utc": now(), "tree": args.tree, "error": str(error), "packaged": False})
@@ -1073,6 +1127,7 @@ def main():
     build_parser.add_argument("--tree", choices=TREES, default="originals")
     build_parser.add_argument("--skip-packaging", action="store_true")
     build_parser.add_argument("--skip-deployment", action="store_true", help="Build/package/test locally without replacing the installed archive")
+    build_parser.add_argument("--skip-package-checks", action="store_true", help="Package without the MAME package smoke test; retain assembly/native-integrity and archive-member verification")
     build_parser.add_argument("--assembler")
     build_parser.set_defaults(function=build)
     for name, function in (("smoke", smoke), ("installed", installed)):

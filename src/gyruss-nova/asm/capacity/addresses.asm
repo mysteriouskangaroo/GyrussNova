@@ -22,18 +22,34 @@ CAP_REQUEST_VIEW EQU $9EAA
 CAP_STAR_QUOTA EQU $9EAC
 CAP_STAR_FRAME EQU $9EB0
 ; Three data bytes in the existing allocated9E00..9EAF block, after star quota.
-CAP_NATIVE_MAX EQU $9EAD ; Effective native prefix; bit6 chance125% waits.
+CAP_NATIVE_MAX EQU $9EAD ; Low nibble native prefix; bit6 legacy chance125% flag; spacing uses9F96..9F9B; bit7 random formations.
 CAP_EXTRA_MAX EQU $9EAE ; Private center-attack slots0..3.
 CAP_SHOT_MAX EQU $9EAF ; Global enemy-shot ceiling0..10.
 ; Third on-board bootstrap page remains resident in existing shared staging RAM.
 PROG_VECTOR_LOOKUP EQU $A600
 PROG_FIRE_GATE EQU $A660
-PROG_BONUS_EXTRA EQU $A680
+PROG_BONUS_EXTRA EQU $A680 ; Retired alias; now SPEED_CLOCK, never extra displacement.
 PROG_STAGE_PREP EQU $A6B0
-PROG_INIT EQU $A6F0
-PROG_ENTRY_CACHE EQU $9F18
+PROG_INIT EQU $3349
+PROG_ENTRY_CACHE EQU $9F18 ; Retired vector caches, unused/reserved.
 PROG_ENEMY_CACHE EQU $9F19
 PROG_BOOT EQU $06CB
-PROG_STORE_WORD EQU $51F9
+SPEED_CHANCE_RENDER EQU $51F2
 PROG_EARLY_PREP EQU $41D3
-PROG_FIRE_BITS EQU $4ED1
+PROG_FIRE_BITS EQU $9F10
+
+; Geometry-preserving per-actor clocks; retired fifth private actor data.
+SPEED_REAL EQU $9E40
+SPEED_EXTRA EQU $9E41 ; Boolean intermediate-tick flag, never a tick count.
+SPEED_ENTRY_FRACTION EQU $9E42
+SPEED_ENTRY_TICKS EQU $9E43
+SPEED_ENEMY_FRACTION EQU $9E46
+SPEED_ENEMY_TICKS EQU $9E47
+SPEED_ENTRY_RATE EQU $9E4A
+SPEED_ENEMY_RATE EQU $9E4B
+SPEED_FIRE EQU $A64B
+SPEED_RESTORE EQU $A659
+SPEED_CLOCK EQU $A680
+SPEED_ACTOR EQU $A6BB
+SPEED_FRAME EQU $4F80
+SPEED_ENTRY_RATE_PREP EQU $0BBC

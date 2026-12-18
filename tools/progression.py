@@ -9,15 +9,48 @@ ROOT = Path(__file__).resolve().parents[1]
 CONFIG = ROOT/'src/gyruss-nova/asm/progression.json'
 TABLE = ROOT/'src/gyruss-nova/asm/progression/table.asm'
 DENSITY_TABLE = TABLE.with_name('density.asm')
-DENSITY_KEYS = {'center_attack_max','center_attack_entry_max','enemy_bullet_max'}
+DENSITY_KEYS = {'center_attack_max','center_attack_entry_max','enemy_bullet_max','random_formations'}
 ENTRY_PHASES = ('3_warps','2_warps','1_warp')
 VECTOR_CODES = {100:0,125:1,150:2}
 FIRE_CODES = {100:0,110:1,120:2,130:3}
 BONUS_SPEED_CODES = {100:0,125:1,150:2,175:3}
-BONUS_SPACING_CODES = {100: 0, 125: 1}
+SPACING_CODES = {100: 0, 125: 1, 150: 2, 200: 3}
+BONUS_SPACING_CODES = SPACING_CODES
+CENTER_PRIVATE_SLOTS = 2
+CENTER_ORDINARY_MAX = 12 # Ten native records plus two private; dedicated asteroid is the thirteenth.
+SPACING_TABLE_OFFSET = 124 # Six packed bytes in the existing eight-byte boot padding.
+SPACING_FEATURE={'regular_key':'formation_launch_spacing_percent','chance_key':'bonus_launch_spacing_percent',
+                 'presets':[100,125,150,200],'runtime_rom':[0x1ea0,0x1ee5],
+                 'packed_ram':[0x9f96,0x9f9c],'overflow':'saturate_255','native_zero_wait':'unchanged'}
+SPACING_RUNTIME = bytes.fromhex('c5e53a099606ff04d63030fbc6304f7821969fcf4779fe187838040f0f0f0fe60f473aae91a77828020f0fe60347e17e28114f3e039047792804cb3910fc8130023effc1c9')
+
+def validate_spacing(main,feature):
+    if feature!=SPACING_FEATURE:raise ValueError('Unreviewed launch-spacing allocation')
+    if main[0x1ea0:0x1ee5]!=SPACING_RUNTIME:
+        raise ValueError('Bounded launch-spacing helper changed')
+    return ['Independent regular/chance spacing100/125/150/200: six packed bytes in existing132-byte boot table; native paths/vectors untouched; byte waits saturate255; original zero waits unchanged']
+
 ENEMY_QUARTERS=tuple(0x4fd2+16*i for i in (3,3,4,5,0,0,6,6,6,6,6,6,7,7,7,7,7,7))
 DESTINATIONS = (0x905e,0x90ae,0x90de,0x92ae,0x911e,0x909e,0x908e,
                 0x907e,0x912e,0x91de,0x901e,0x914e,0x920e,0x92de,0x92ee)
+# Native zero bullet allowances made the first phase of these records silent.
+# Keep every other parameter; the ordinary chance-stage veto remains separate.
+REGULAR_FIRE_ALLOWANCES = {0x2330:4, 0x43eb:8, 0x446b:8}
+CLOCK_FEATURE={'vector_scale_percent':100,'entry_mode':'whole_native_updates',
+               'enemy_mode':'whole_native_updates','chance_mode':'entry_times_bonus',
+               'clock_ram':[0x9e40,0x9e4c],'fire_frame':'real','native_credit_state_sum':0xe6}
+
+def validate_motion_clock(main,feature):
+    if feature!=CLOCK_FEATURE:raise ValueError('Unreviewed motion geometry/clock allocation')
+    guards={0x2339:'cd804f',0x2525:'2816',0x253d:'c3bba6f7',
+            0x2bb3:'c34ba6',0x4f70:'dd21d24f21009cc5cd00a6c110f9c9',
+            0x4f80:'3a009432409e3a2d9be60cc610324b9ecdbc0b21429e3a4a9ecd80a621469e3a4b9ec380a6',
+            0x3346:'c3164faf322d9b0608cd704fc3db9a',0x4f11:'21409d18c5',
+            0x3171:'3a0d960fd2812d00c3f251',0x51f2:'3a419eddbe0ac8cd3f4fc37c31'}
+    for a,s in guards.items():
+        if main[a:a+len(bytes.fromhex(s))]!=bytes.fromhex(s):
+            raise ValueError(f'Motion clock/native-size guard changed at{a:04X}')
+    return ['Geometry-preserving motion: immutable100% native vectors; whole actor/route/turn/entry-delay clocks; Entry times Bonus for chance; one real-frame firing opportunity; retired9E40..4B state only']
 
 def encode(document):
     if set(document) != {'format','boards_per_loop','stage_counter_bits','loops'} or (
@@ -29,12 +62,13 @@ def encode(document):
     values = []
     for i, row in enumerate(rows, 1):
         if set(row) != {'loop','formation_speed_percent','enemy_speed_percent','enemy_fire_percent',
-                        'bonus_speed_percent','bonus_launch_spacing_percent'} | DENSITY_KEYS | ENCOUNTER_KEYS or row['loop'] != i:
+                        'bonus_speed_percent','bonus_launch_spacing_percent','formation_launch_spacing_percent'} | DENSITY_KEYS | ENCOUNTER_KEYS or row['loop'] != i:
             raise ValueError('Progression loop rows must be consecutive1..11')
         try:
-            for key in ('formation_speed_percent','enemy_speed_percent','enemy_fire_percent','bonus_speed_percent','bonus_launch_spacing_percent'):
+            for key in ('formation_speed_percent','enemy_speed_percent','enemy_fire_percent','bonus_speed_percent','bonus_launch_spacing_percent','formation_launch_spacing_percent'):
                 if type(row[key])is not int:raise TypeError('Percentage must be an integer')
-            BONUS_SPACING_CODES[row['bonus_launch_spacing_percent']]
+            SPACING_CODES[row['bonus_launch_spacing_percent']]
+            SPACING_CODES[row['formation_launch_spacing_percent']]
             values.append(VECTOR_CODES[row['formation_speed_percent']] |
                           VECTOR_CODES[row['enemy_speed_percent']] << 2 |
                           FIRE_CODES[row['enemy_fire_percent']] << 4 |
@@ -53,6 +87,8 @@ def encode_density(document):
     """
     values=[]
     for row in document['loops']:
+        if type(row['random_formations'])is not bool:
+            raise ValueError('Random formations must be a boolean')
         total=row['center_attack_max']; entry=row['center_attack_entry_max']
         shots=row['enemy_bullet_max']
         if (type(total)is not int or not 0<=total<=13 or type(entry)is not dict or
@@ -60,20 +96,33 @@ def encode_density(document):
                 type(shots)is not int or not 0<=shots<=10):
             raise ValueError('Density controls require center_attack_max0..13, three integer entry caps0..13, and enemy_bullet_max0..10')
         values.extend((total | shots<<4,entry['3_warps'] | entry['2_warps']<<4,
-                       entry['1_warp'] | (0x40 if row['bonus_launch_spacing_percent']==125 else 0)))
+                       entry['1_warp'] | (0x40 if row['bonus_launch_spacing_percent']==125 else 0) |
+                       (0x80 if row['random_formations'] else 0)))
         values.extend(encode_encounter(row))
     # Fourteen native/private prefix pairs, then existing boot-copy padding.
-    values.extend(n-min(max(n-1,0),3) | min(max(n-1,0),3)<<4 for n in range(14))
+    values.extend(min(n,CENTER_ORDINARY_MAX)-min(max(min(n,CENTER_ORDINARY_MAX)-1,0),CENTER_PRIVATE_SLOTS) | min(max(min(n,CENTER_ORDINARY_MAX)-1,0),CENTER_PRIVATE_SLOTS)<<4 for n in range(14))
+    # Each loop uses one nibble: regular spacing code0..3, chance code0..3.
+    # Eleven nibbles fit six existing padding bytes. No table/stack growth.
+    for i in range(0,11,2):
+        pair=0
+        for j,row in enumerate(document['loops'][i:i+2]):
+            code=SPACING_CODES[row['formation_launch_spacing_percent']] | SPACING_CODES[row['bonus_launch_spacing_percent']]<<2
+            pair |= code<<(4*j)
+        values.append(pair)
     return bytes(values)+bytes(132-len(values))
 
 def generate():
     from tuning_workbook import import_workbook
     document=import_workbook()
+    from survival import replace_db
+    for number in (2,3):
+        replace_db(ROOT/f'src/gyruss-nova/asm/chips/gyrussk_{number}.asm',
+                   {address:value for address,value in REGULAR_FIRE_ALLOWANCES.items() if address//0x2000+1==number})
     values = encode(document)
     density=encode_density(document)
     density_text=('; Generated format4: three packed density bytes and seven encounter bytes per loop.\n'+
                   ''.join('    DB '+','.join(f'${v:02X}'for v in density[i:i+10])+f' ; Loop{i//10+1}\n'for i in range(0,110,10))+
-                  '    DB '+','.join(f'${v:02X}'for v in density[110:])+' ; Prefix map and boot padding.\n')
+                  '    DB '+','.join(f'${v:02X}'for v in density[110:])+' ; Prefix map, six packed spacing bytes, two boot padding bytes.\n')
     if not DENSITY_TABLE.exists()or DENSITY_TABLE.read_text()!=density_text:
         DENSITY_TABLE.write_text(density_text)
     previous = re.search(r'NOVA_TITLE_SUM_BALANCE:\s+DB \$([0-9A-F]{2})',
@@ -106,7 +155,12 @@ def balance_source(chips):
         score_changed=balance(main)
     from survival import active,compensation,replace_db
     extra=compensation(main) if active(main) else {}
-    changes = {0xc97:(main[0xc97]+0x31-sum(main[0xbc0:0xcc0])) & 255}
+    #1581 derives the credit/start state from24C1..25C0.25B0 is the
+    # deliberately dead immediate of LD B,n, replacing native ADD A,1.
+    # Preserve the native arithmetic/dispatch and canonical E6 sum.
+    changes = {0x25b0:(main[0x25b0]+0xe6-sum(main[0x24c1:0x25c1]))&255,
+               0xc97:(main[0xc97]+0x31-sum(main[0xbc0:0xcc0])) & 255}
+    main[0x25b0]=changes[0x25b0]
     main[0xc97] = changes[0xc97]
     changes[0x412d] = (main[0x412d]+0x1b-sum(main[0x40a0:0x41a0])) & 255
     main[0x412d] = changes[0x412d]
@@ -115,6 +169,10 @@ def balance_source(chips):
     if changed:replace_db(ROOT/'src/gyruss-nova/asm/chips/gyrussk_2.asm',extra)
     for address, value in changes.items():
         if chips[f'gyrussk.{address//0x2000+1}'][address % 0x2000] == value:
+            continue
+        if address==0x25b0:
+            replace_db(ROOT/'src/gyruss-nova/asm/chips/gyrussk_2.asm',{address:value})
+            changed=True
             continue
         path = TABLE if address == 0x412d else ROOT/f'src/gyruss-nova/asm/chips/gyrussk_{address//0x2000+1}.asm'
         source = path.read_text()
@@ -138,6 +196,8 @@ def profile_for_board(board, document):
     return encode(document)[(board-1)//24]
 
 def validate_image(main):
+    if (sum(main[0x24c1:0x25c1])&255)!=0xe6 or main[0x25af]!=6 or main[0x1581:0x1596]!=bytes.fromhex('21c1240e003a2c9496230d20fbee1e322c94c30b08'):
+        raise ValueError('Native credit/start state arithmetic or E6 sum changed')
     values = encode(json.loads(CONFIG.read_text(encoding='utf-8')))
     if main[0x4122:0x412d] != values or main[0x412e:0x4131] != bytes(3):
         raise ValueError('Compiled loop profile differs from progression.json')
@@ -153,6 +213,10 @@ def validate_image(main):
              (0x2091,0x2091),(0x20a0,0x20a0),(0x20af,0x20af),(0x20af,0x20af))
     if main[0x41df:0x422b] != b''.join(p.to_bytes(2,'little') for row in pairs for p in row):
         raise ValueError('Compressed native parameter pointers changed')
+    if any(main[address]!=value for address,value in REGULAR_FIRE_ALLOWANCES.items()):
+        raise ValueError('Regular-wave zero-fire allowances must be replaced with4/8/8')
+    if any(not 1<=main[p+6]<=8 for row in pairs for p in row):
+        raise ValueError('Every regular parameter record must permit enemy shots')
     if main[0x417e:0x4181] != bytes.fromhex('870087') or main[0x418e:0x4194] != bytes.fromhex('3e010034ebd7'):
         raise ValueError('Compressed native parameter row/phase selector changed')
     encoded=bytes(((address & 0xf0) | ((address >> 8)-0x90)) for address in DESTINATIONS)
@@ -163,16 +227,16 @@ def validate_image(main):
                               (0x41d3,'d511ffffcd9441d11605ffc9'),
                               (0x549e,'af00320a9b3e40320f9bc30756'),
                               (0x26e2,'3aae91a7c27131cdb32bc3812d'),
-                              (0x4ecb,'21c09dc3db4e01020408102040800000'),
+                              (0x4ecb,'3a0a9621a244d7ebc3db4e0000000000'),
                               (0x335a,'c360a60000000000'),
-                              (0xbdc,'21409d000000c3db4e'),
-                              (0xbbc,'cddc0b3a0094c380a6'),
-                              (0xbe9,'3aae91a77ec8473aad9e8778f0cb3fcb3f80c9')):
+                              (0x4f11,'21409d18c5'),
+                              (0xbbc,'3aae91a73a2d9b'),
+                              (0xbe9,'c3a01e'+bytes(16).hex())):
         if main[address:address+len(bytes.fromhex(expected))] != bytes.fromhex(expected):
             raise ValueError(f'Progression runtime hook changed at{address:04X}')
-    if main[0x44a2:0x44c6]!=b''.join(v.to_bytes(2,'little')for v in ENEMY_QUARTERS):
-        raise ValueError('Native enemy-index to quarter-ROM mapping changed')
-    return ['Relative progression:11 exact100%-baseline profiles; stage-prepared native-relative entry/enemy vectors; Nova-relative100/110/120/130 fire schedules; shared100/125/150/175 chance clock; native fixed100 vector and chance-fire veto retained']
+    if main[0x44a2:0x44c6]!=b''.join((0x9c00+64*((v-0x4fd2)//16)).to_bytes(2,'little')for v in ENEMY_QUARTERS):
+        raise ValueError('Native enemy-index to fixed-vector mapping changed')
+    return ['Relative progression:11 exact100%-baseline profiles; immutable native-sized vectors; complete actor clocks scale entry/turn/wait timing; Nova-relative100/110/120/130 fire schedules; multiplied100/125/150/175 chance clock; native fixed100 vector and chance-fire veto retained']
 
 if __name__ == '__main__':
     import argparse

@@ -30,6 +30,10 @@ Extra-life1617 keeps its original tables, matching and latch behavior while
 reading relocated low-score bytes; the established schedule repeats through
 the native low six digits as before.
 
+The [numeric life counter](LIFE_COUNTER.md) now saturates extra-life awards
+at255 and prevents zero-life death underflow. Its rewritten1617 handler uses
+the same relocated player score, native tables and threshold latch.
+
 | Work RAM | Owner |
 | --- | --- |
 | 9B30..34 | Player1 score |

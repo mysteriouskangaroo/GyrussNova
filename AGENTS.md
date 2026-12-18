@@ -1,5 +1,34 @@
 # Gyruss Nova project instructions
 
+## Active warning scheduler and asteroid ownership
+
+The current warning policy supersedes historical180/90-frame clocks and the
+unreleased two-second launch-gate prototype. Native3530..353C is restored:
+previews MUST NOT delay a release after a clear or native slot retirement.
+Each real0461 appearance decrements the current cohort's pending-member count
+at9E98 and restarts9B2C. After the last member, publish the queued cue60 video
+frames later; long launch gaps cannot publish before all members appear.
+2A84/55FE publishes early alongside a formation-clear bonus. Keep the existing
+native explosion/score/slot-retirement delay. Missed groups naturally give more
+preparation time. This is an appearance-to-publication clock, NOT a guaranteed
+two-second lead or a minimum on-screen duration. Keep first-caption previews,
+queued transforms, native appearance sound and death/READY erasure intact.
+9E98 is one byte in the retired mover-view hole; graphics copy stops at9E97.
+Stage cleanup clears it. Do not reuse it as picture data or a live actor.
+The helper occupies1EE5..1F14; spacing alone now occupies1EA0..1EE4.
+
+The asteroid now exclusively owns9E20 /9E90, independently of formation
+occupancy and remaining population. Preserve its native stage-enable, chance
+veto, cooldown, ship collision, wave-end09BB wait and death barrier. All ten
+native slots remain available to real ten-member formations; only9E00/9E10
+are private ordinary attackers. Thus the unchanged13 physical records support
+at most12 ordinary movers plus one dedicated asteroid. Legacy Center max13
+remains accepted but compiles to12. Keep all three private picture copies and
+conversions; ordinary dispatch and player-shot collision scan only two private
+attackers. CAP_WAIT must still inspect all three, including the asteroid.
+This does not lift the existing timing/deployment block. See
+[the current scheduler record](docs/FORMATION_WARNING_SCHEDULE.md).
+
 Before changing enemy/obstacle/projectile counts, consult
 docs/GAMEPLAY_OBJECT_POOLS.md and docs/CAPACITY_TRIAL.md. The installed/native
 design has ten routed actors shared by entries, attackers, orbs and the
@@ -18,7 +47,12 @@ sprite clipping in those earlier two scenarios; later ramps/controls have new
 timing and clipping failures recorded below. Do not deploy/export it, raise
 CPU clocks, skip collisions or accept flicker/slowdown to make a test pass.
 project.py blocks deployment and physical releases for this experiment.
-Build it with -SkipDeployment; a smoke/fixture pass is not a timing pass.
+Routine local rebuilds use `./build.ps1 -SkipDeployment -SkipPackageChecks`,
+per the user's request to skip package checks. This retains assembly, native
+integrity and archive-member verification, but skips MAME package smoke.
+Record that omission; do not label the package emulator-validated. Targeted
+fixtures for a changed behavior are separate from routine package checks.
+A smoke/fixture pass is not a timing pass.
 The endpoint/wave hazard owns
 three indirect pairs, normally dead background records, but24FC's unchecked
 identity arithmetic can alias projectile storage for special orb IDs28/2C.
@@ -29,26 +63,32 @@ the equivalent ordered-LDI restore loop fixes that scene in the ten/eight
 baseline. That optimization alone does not validate expanded capacity.
 Historical fifteen-actor candidate9B30..7F now overlaps score storage.
 
-The trial now bootstraps1130 Z80 helper bytes from DATA in the same physical
-Konami ROM to9A00..9AFF,9B68..9BFF,9EB0..9F17,9680..9719 and sharedA600..A6FF/A720..A7EF through the two board CPUs, without
+The trial now bootstraps1232 Z80 helper bytes from DATA in the same physical
+Konami ROM to9A00..9AFF,9B68..9BFF,9EB0..9F17,9680..977F and sharedA600..A6FF/A720..A7EF through the two board CPUs, without
 emulator injection. Preserve warnings9B00..2F, scores9B30..67, vectors9C00..9DFF,
 both stacks and player-turn/death cleanup. Konami opcode operands and payload
-data remain raw; preserve physical16-bit sumFEE8 with FEEE..FFEF compensation
+data remain raw; preserve physical16-bit sumFEE8 with FF54..FFEF compensation
 and unchanged native diagnostic loops/vectors. The added paired converter
 needs full high-page queue indices. Run test_capacity.py and the original-clock
 live/raster profile; treat remaining RAM/mode audits and lifecycle regressions
 as unresolved until the timing/queue design is repaired. Historical ten/eight
 fixtures require adaptation before they can validate the expanded layout.
 
-Adaptive stars: only regular combat08B3 calls9EB0. Chance0C04 must call native
-3831, which also moves stars occupying dead parked-enemy views; the reduced
-combat helper leaves those stars frozen. Keep the native bonus animation.
-The live bonus_star_audit samples radii around0C04/0C07: require native calls,
-no adaptive calls and no frozen nonzero positions during chance frames.
+Adaptive stars: regular combat08B3 calls9EB0. The user's later chance-star
+reduction supersedes the earlier native3831 requirement: chance0C04 calls
+5323 ->566B ->07DD, clears all36 unused parked-view radii9860..98EC, then
+enters the adaptive live path9EB7. These22 bytes occupy existing padding;
+keep score writer07E4, life helper531D and profile selector5666 fixed.
+Chance must have no parked enemy identities: assert this in live audits and
+never apply this unconditional decorative-view clear to ordinary combat.
+The live bonus_star_audit around0C04/0C07 must show an adaptive call per frame,
+zero native3831 calls, zero visible parked stars, zero live parked identities,
+at most4 ordinary positions and no frozen nonzero positions. Simply changing
+the old call to9EB0 left parked stars frozen; retain that failure as history.
 Quota9EAC is
 max(0,4-floor((prior moving count922E + liveFF enemy bullets)/4)); each position
 has two native pieces. Hidden positions and retired9918..9937 star outputs are
-cleared. Death uses original3804; planet travel retains original3804/3831.
+cleared. Regular death uses original3804; planet travel retains original3804/3831.
 The extra converter must receive U=0180 explicitly. Native auxiliaries finish
 at U=0158 while their mirrored outputs reach0177: adding8 to0158 is WRONG.
 Convert all10 bullet views at0180..01A7, skip8 bytes, then all3 added movers
@@ -89,16 +129,16 @@ DATA bytes at physicalFD00..FD83; board CPUs request pages1,2,4,5,6,3, copying t
 132-byte table to immutable9F1A..9F9D and encounter code toA720/9680 before leaving runtime code atA600.
 CAP_BOOT_EXTRA9BE6 calls the original main page-wait helper23A0. The Konami
 loader finishes only after the last request3; preserve cold and warm IRQ context.
-Diagnostic compensation is now258 bytes atFEEE..FFEF; preserve sumFEE8 and
-unchanged vectors. FD84..FEED is executable Z80 payload DATA; never compensate over it.
+Diagnostic compensation is now156 bytes atFF54..FFEF; preserve sumFEE8 and
+unchanged vectors. FD84..FF53 is executable Z80 payload DATA; never compensate over it.
 The table ends42 bytes below the lowest previously observed stack9FC8; watch
 both stack depth and writes into the table after boot in all live tests.
 CAP_LOAD_PROFILE9ADB selects loop and phase from9609, using the corresponding
 entry policy while9601 is nonzero and the overall policy afterward. Chance
 never releases center attackers. Cache9EAD..9EAF retains native/extra/shot
-controls. Bit7 permission is retired. Both center allocators use the same
+controls. Bit7 is the independent formation-type policy. Both center allocators use the same
 compiled effective cap, min(overall,entry). Eligibility reserves one native
-slot, then up to three private slots, then the other native slots; never count
+slot, then up to two private slots, then the other native slots; never count
 these prefixes as extra targets or guaranteed concurrency. Entries/orbs may
 occupy eligible records. Existing attackers finish; no mid-board cap editing.
 Keep32E2's native free-slot loop intact; do not repeat the gate per busy slot.
@@ -109,23 +149,87 @@ orb independence, saturated bullets, both renderer banks, death/turn cleanup,
 and the exact cold/warm data/bootstrap contents. Use fixture stubs9FA0;
 9F40 is now table DATA and must never be used as fixture code or scratch.
 The progression table is applied exactly, with100% baselines for
-Entry/Enemy/Fire/Bonus/Spacing. Supported Entry/Enemy presets100/125/150 scale
-native quarter values before sign expansion; Bonus100/125/150/175 shares the
-same four-phase predicate between live and forecast movement. Fire100/110/120/130
-opens10/11/12/13 opportunities per128 actor frames. Spacing125 is cached in
-9EAD bit6, separate from low-nibble native slots; bit7 is unused.
-9C40 remains native100 for player shots/death/travel;9DC0 is now the stage's
-scaled autonomous vector. The last180 table is not an entry-vector consumer.
-9F18 caches the low Entry/Enemy nibble and9F19 the native enemy index; stage
-preparation saves IX/DE and preserves native
-parameter writes. Bootstrap prepares vectors only after A600 code is resident.
-The shared bootstrap pageA600..A6FF (Konami6600..66FF) is now runtime code:
-keep native queues/flags separate and watch writes from BOTH CPUs after boot.
-Full setup at Entry changes adds a transition cost; original-clock timing still
-fails and deployment remains blocked. See docs/PROGRESSION_TUNING.md and
-ENTRY_CAP_RESULTS.json for current numeric-cap evidence and
-RELATIVE_PROGRESSION_RESULTS.json for the previous ramp. Do not quote older
-density-only timing or geometry as validation of this ramp.
+Entry/Enemy/Fire/Bonus/Spacing. Permanent speed constraint: faster movement
+must NEVER enlarge formation paths or layouts. Preserve native step lengths;
+advance complete actor updates, including segment/turn/entry-delay timers.
+Entry100/125/150 and Enemy100/125/150 use fractional clocks in retired record
+9E40..9E4B, which must never be included in actor scans. Chance uses Entry
+times Bonus100/125/150/175. Count each actor only once per frame. Firing must
+run only on the final subtick with the real frame, then restore9400. Fire
+100/110/120/130 opens10/11/12/13 opportunities per128 real actor frames.
+Legacy chance-Spacing125 is still mirrored in9EAD bit6; bit7 selects
+independent formation types. Active regular/chance spacing uses six packed
+bytes9F96..9F9B inside the unchanged132-byte table. Each loop nibble contains
+two2-bit codes for100/125/150/200; byte waits use floor(native*pct/100) and
+saturate255, retaining zero waits. Spacing helper1EA0..1EE4 occupies retired ASCII
+staff-credit metadata; preserve surrounding route/text bytes and all native
+integrity checks. Both3581 and53F5 streams pass through048C/0BE9. No extra
+movement/collision/sprite work is added. Run progression and the focused
+`test_random_formations.py --spacing-only` fixtures after spacing changes;
+keep speed, path size and launch spacing independent. See FORMATION_SPACING.md
+in docs. The workbook now has21 columns (U regular spacing; G bonus spacing).
+The all-speed100 spacing build still peaks18.046549ms in regular single NMI
+returns (33.124023ms full outer latency, two nested entries) over15,000 frames.
+Functional spacing/origin passes do not lift the deployment restriction.
+Final bound evidence is docs/FORMATION_SPACING_RESULTS.json.
+All eight9C00..9DFF vector tables are expanded at native size once after A600
+is resident.4ECB selects native960A through44A2; no stage vector rebuilding.
+Prediction uses native geometric ticks and native100% arrow profiles. Keep
+PROG_INIT3349, fire one-hot DATA9F10..17, SPEED_FRAME4F80, entry rate0BBC,
+clockA680, actor wrapperA6BB and firingA64B consistent with source labels.
+SharedA600..A6FF is runtime code; watch writes from BOTH CPUs after boot.
+1581 also derives coin/start state from sum24C1..25C0=E6. Generate the
+dead LD B,n immediate25B0 to retain that sum; never bypass native arithmetic.
+Run test_motion_clock.py (all48 routes/delayed launches/13 slots), progression,
+origin/bin/arrow checks and upper-loop live/raster profiles after speed changes.
+Special chance-art3171 defers only intermediate paints while state1 remains
+active. Normal2D81 keeps every native eight-phase paint, and state transitions
+and state4 exits always paint. SPEED_EXTRA9E41 is boolean0/1;51F2 compares it
+with actor state, so do not restore the old2/1/0 tick-count encoding. Preserve
+all24 actor/view bytes at each real-frame boundary. Vector factory4F70 now
+receives B8 from PROG_INIT; old51F9 is no longer a word-store helper. Test both
+960D art modes and all six planet renderers, including intermediate route
+terminators. See docs/MOTION_RENDER_OPTIMIZATION.md for bound timing/results.
+Speed ceiling audit: docs/SPEED_BUDGET_CEILING.md records six original-clock
+trials. Combined chance100% stays below budget in those scenarios;125/150%
+fail. Regular100% still peaks19.174ms with current admissions, so there is no
+validated overall speed ceiling. Do not recommend a safe regular percentage
+from linear extrapolation or a chance-only pass. Workbook values were not
+changed by these diagnostic DATA substitutions; assemble/retest an actual
+candidate before treating it as a shipping configuration.
+The subsequent slot/speed audit is docs/POOL_SPEED_BUDGET.md/.csv and its
+RESULTS.json. Isolated12/10,13/9,12/9 and11/8 source builds shorten actual
+private scans/collisions/copies and bullet scans/conversion; native ten entry
+slots remain. None fits125/150% regular combat. Busy-actor update removal
+saves about1.05ms on seeded two-tick frames versus0.146ms per busy shot update;
+these component prices are not whole-frame safety guarantees. Do not confuse
+those builds with admission-only trials. Reproduce isolated builds with
+prepare_pool_scan_trial.py; preserve retired cleanup and all native integrity
+guards. Do not bypass the deployment block or turn the measured single-entry
+peaks into claims about nested/full NMI latency.
+See docs/GEOMETRY_PRESERVING_SPEED.md.
+The independent-speed audit in docs/INDEPENDENT_ENEMY_SPEED.md records
+Entry100/Bonus100 with Enemy125/150, including orbs, plus a narrower isolated
+center-only prototype. All regular scenarios still exceed16.5000165ms; no
+shipping settings were changed. Formation launch spacing has since been implemented (docs/FORMATION_SPACING.md).
+It changes launch delays and is not a substitute for faster travel or a shorter stage.
+Keep geometry, launch spacing and movement speed separate.
+Original-clock timing failures retain
+the deployment block; neither a route proof nor older density-only timing
+validates the current ramp. Historical vector-scaling notes below are superseded.
+Use tools/profile_motion_budget.py for original-clock attribution and declared
+lower-admission experiments. A lower Center max does not reduce formation entry
+records or compiled scans; lower bullet admission cannot help chance stages,
+which already have no shots. Bonus multiplies Entry (150x175=262.5%), so inspect
+the combined clock before blaming only pool size. Optional diagnostic DATA
+substitutions are not a validated shipping configuration; build and retest the
+actual workbook candidate before deployment. Keep full-NMI latency separate
+from individual overlapping routine timings and from nested-entry latency.
+Observer scripts must obtain the extra-slot immediate at235D for the motion
+clock dispatcher (historically235A). Never turn instruction operands into
+claimed object counts. Capacity tests must derive expected caps from the
+workbook rather than assume obsolete13/10 defaults; firing fixtures must seed
+SPEED_REAL and SPEED_EXTRA for the final real-frame shot opportunity.
 
 Attract return4404 derives942C from the sum4C09..4D08, which must remainFE.
 This is a state-selection dependency, not merely a visible checksum-failure
@@ -162,6 +266,22 @@ sum1556..15D5=6C;1616 then preserves sum1550..164F and unchanged2E2C check.
 Keep native algorithms/failure paths. Run score-width fixtures/live two-player
 play, awards, both48-type tours and presentation/death tests. Historical
 six-digit fixtures detect the format and retain canonical controls.
+
+Life accounting:9600 is the total including the current ship;9620/9640 retain
+native per-player saves. Saturate awards at255 and debit at0; never let either
+wrap. Command6 points to42EE, drawing one native ship plus left-aligned yellow
+spare count max(9600-1,0) at875E/873E/871E, color11. Show0 on the last ship.
+42DC is the bounded erase-only entry;54AC returns spares and531D suppresses
+leading digits without advancing their destination.4C57 calls54FD, which
+replays native0E43 then erases the HUD on the actual initials setup path.
+Its target preserves the4C09..4D08=FE sum (43+0E equals FD+54 modulo256).
+Keep arrow emanation helper54B3 and base table5525 consistent. Preserve native
+threshold tables1653/4BF3,9604 bit0 latch and other bits, score lookup, turn
+save/game-over, and bounded video writes.06EE's native JP NZ42FE must still
+fail:42FE is an explicit RST00 reset trap skipped by normal HUD drawing.
+Do not repurpose it as a harmless return. Run test_lives.py, test_lives_gameplay.py,
+the life structural tests and score-width regression after accounting/HUD changes.
+See docs/LIFE_COUNTER.md; an ordinary five-icon HUD previously hid higher counts.
 
 READY placement: record3042 uses destination8657 (upright x88,y184), below
 the center and above the starting ship. Keep its shared40DE pointer: native
@@ -378,6 +498,13 @@ observer-only run or a shipping dependency.
 
 ## Enemy firepower regression
 
+Regular parameter records must not silently disable fire. The source compiler
+sets only their908E fields:2330=4,43EB=8,446B=8, replacing three native zeros.
+All other record fields and native window/cooldown arithmetic remain unchanged.
+Keep the chance-stage veto and an explicitly configured zero bullet cap.
+tests/test_regular_fire.py checks all19 native rows/three parameter phases
+against canonical source-built images; never read original CPU ROM inputs.
+
 The Nova firing change is documented in docs/ENEMY_FIREPOWER.md. Preserve the
 eight-slot pool, fixed embedded parameter records2C37/2C46, AF-prime liveness
 and native EXX bank-return convention. Bullet fields+01/+02 are omitted only
@@ -500,11 +627,11 @@ before the later stage-advance event, so that flag is insufficient there.
 ## Chance stages
 
 See docs/COMBAT_CHALLENGES.md. Preserve four groups/40 targets and independently configured bonus timing in
-progression.json: loop1 uses0% extra movement and100% stock launch waits;
-loops2-11 retain+50% movement and125% waits (native+floor(native/4)).
-9B2D bit6 enables the alternate extra tick at0BC4; bit7 enables longer waits
-at0BE9. Both live and forecast use0BDC/0BC4, never different speed rules. Regular
-movement/delays stay unchanged. Bonus enemies must NEVER fire: retain the
+the workbook: Bonus% multiplies Entry% using complete native actor clocks;
+Spacing125 uses native+floor(native/4),100 retains native waits. Older fixed
+loop defaults and0BC4 extra-tick logic are superseded. Prediction uses native
+geometric ticks; actual route/turn/launch waits use the actor clock. Bonus
+enemies must NEVER fire: retain the
 91AE veto at2BFC. Keep590E in0C04: its alternate-frame59D7 branch handles
 PLAYER-shot collisions. A zero-kill run alone cannot validate this feature;
 require observed player kills as well as zero enemy shots. Retain native
@@ -539,12 +666,11 @@ Keep the30-degree arrow and individual-emanation overlap requirements. Inspect
 actual bonus play, awards, native integrity returns and dense NMI timing before
 deployment. Preserve the tested candidate and compare installed member bytes.
 
-Autonomous vector selection at4ECB must keep the direct profile mask0C ->
-native table44A2 index4/8/12, or960A for a zero preset, then fall into4EDB.
-The old CALL4AD2 path exceeded the unchanged NMI deadline in the stock-bonus
-full-fire tour (regular stage6,16627.930us). Preserve the rejected source-built
-candidate as negative evidence and retain both tours. Test all native indices,
-all vector presets and the native arithmetic before changing this selection.
+Autonomous vector selection at4ECB uses native960A through table44A2 then
+jumps4EDB. Enemy% now controls the actor clock, never the vector magnitude.
+The older direct profile-mask selector and CALL4AD2 timing measurements are
+historical negative evidence. Test all native indices, all clocks and the
+native arithmetic before changing this selection.
 
 ## Emulator developer controls
 
@@ -646,7 +772,9 @@ The spinner live runner also observes captions, music and actual bonus awards.
 
 See docs/RANDOM_FORMATION_ENTRANCES.md and the48-entry source catalog in
 src/gyruss-nova/asm/formation-catalog.json. Regular AND chance stages choose
-one of four proved discrete rotations per formation. At2 warps to go, fix
+one of sixteen evenly spaced rotations per formation (0..240 by16 angle
+units,22.5degrees). The raw sampled high nibble selects the rotation; bit0
+still independently selects direction. At2 warps to go, fix
 the primary outgoing sweep to counterclockwise;1-warp,3-warps and chance
 remain random. See docs/FORMATION_DIRECTION.md. Preserve paired choreography
 and use each stream's actual arrow. Do not equate a reversal bit with a
@@ -658,24 +786,20 @@ Forced-selector fixtures prove available choices, not live per-planet variation.
 Keep the regular normal/X/Y transform, native counts, stream spacing, radial
 routes, real actor fractions and global frame clock unchanged; use the selected bonus movement multiplier.
 
-Warnings must appear EARLIER without delaying enemies. NMI1136 queues ONE next
-group during the current group's entry or the native stage caption; foreground
-53A1 forecasts it. Keep a ready cue hidden until the forward appearance clock
-expires:26CC->0461 restarts9B2C at180 frames for regular formations,90 for
-chance, on each native appearance. Thus the countdown runs from the final
-appearance; do not predict backwards from a speculative release. Captions
-publish directly.2A84->55FE sets the counter to1 on the last-enemy bonus,
-so a ready cue appears at that NMI tail without waiting out the old timer.
-Also publish when913E<=2: a partial clear or fast natural departure can finish
-before the fixed clock without taking the last-enemy bonus path. Keep this
-fallback; missing it left a naturally released group with no visible cue.
-Native3530's all-free/kill condition still
-releases the batch.0320 reuses the queued transform and clears9B02 at allocation;
-26BE reads native player9000 with no forecast gate.048C->0BE9 returns native
-regular waits and profile-selected stock/125% chance spacing, with ZERO warning lead
-added. Native357D->5CA6 emits appearance sound at release, never at preview.
-Rapid clears can shorten the preview; never introduce a minimum hold to hide it.
-The cue persists until release or cancellation, not a fixed90-frame timer.
+Warnings must appear EARLIER without delaying enemies. NMI1136 queues ONE
+next group during current entry or caption; foreground53A1 forecasts it.
+The active policy is in the opening section of this file and
+[FORMATION_WARNING_SCHEDULE.md](docs/FORMATION_WARNING_SCHEDULE.md): publish
+60 video frames after the final native appearance, or with the clear bonus.
+Use the9E98 pending-member counter so wide launch gaps cannot start previews
+early. Never gate native3530 on warning readiness or minimum display time.
+Keep queued transforms, first-appearance erasure, appearance sound at native
+357D->5CA6, tile ownership and death/READY cancellation. 048C/0BE9 applies the
+independent regular/chance launch-spacing configuration. The asteroid now
+owns9E20 /9E90; neither it nor beam state delays this appearance clock.
+The former180/90-frame clocks,902E fallback and temporary120-frame release
+gate are superseded. Run the targeted hazard/clock, spacing/geometry, ownership
+and original-clock live fixtures. Functional passes do not lift the timing block.
 
 Outer markers preview the real inward crossing of the native ship collision
 orbit: parameter28hex at5921, radius111px in source-built E000. Forecast until
@@ -695,22 +819,33 @@ A later changed native glyph always wins.
 
 The forecast uses zero VIRTUAL fractions and virtual clock phase0. Live
 movement and prediction share the configured four-phase bonus predicate. Do not
-zero/copy phases into live actors or change the native9400 frame counter. Four bins per formation are source-defined, packed into24
-bytes at1540..154B/1550..155B. IDs i/i^2 share bins; metadata bit2 adds4 units
-to both packed8-unit angles. Random bits6/7 choose angle/opposite. Prove each
+zero/copy phases into live actors or change the native9400 frame counter.
+All48 types use sixteen rotations.5318 masks the sampled selector withF0;
+the old24 bin bytes are retired.1540..154B now holds two six-icon banks,
+1550..155B computes the regular A/B icon index; preserve154C/154F borrowers
+and155C compensation. Metadata bit2 selects regular typeB, never chance.
+5666 selects native100% geometric arrow profiles for every speed. Old
+speed-specific overrides are retired; rate does not change a route's geometry.
+The catalog retains direction references separately from fitted bearings.
+Prove each
 chosen bin against EVERY256x256 retained fractional pair, both chance phases,
 both signs, both centering modes and paired-source staggering. Enforce actual
-sprite-footprint overlap and <=30-degree error against16 native motion frames.
+sprite-footprint overlap and <=30-degree error against16 native motion frames
+from that same actual first-approach crossing. A tile has area: accept a
+joint footprint/direction crossing within3 frames of the first radial sample,
+never a later loop. Current16-bin evidence needs at most ONE frame. Exhaustive
+fraction classes must enumerate every carry boundary and verify each represented
+integer coordinate; weighted coverage must include all65536 fraction pairs.
 tools/test_entry_bins.py supplies that independent exhaustive model evidence;
 physical Z80 fixtures and live rendered crossings are separate required checks.
 
 Keep the same mapped48 bytes9B00-9B2F, pools and physical chip sizes:
 00/01 random rotation/reversal;02 queued flag;03 owned-cell count;04/05 packed
-profile/layout/storage/bin bias;06/07 composed transform;08-0B forecast state;
+profile/layout/storage/icon variant;06/07 composed transform;08-0B forecast state;
 0C-0F source pointer/pending/bound;10-23 four saved cells;24-2E scratch actor;
 2F own next-group count.9B2C (scratch actor+08, unused by forecast26EF/4EDB)
 is the forward display counter; do not overwrite it during prediction. Reversal
-uses random bit0 except the2-warps policy, independently of bin bits6/7. Preparing a cue must not alter91FE,960D on return,
+uses random bit0 except the2-warps policy, independently of rotation bits4..7. Preparing a cue must not alter91FE,960D on return,
 913E,9601,9605, live actors, sound FIFO or player saves. Cold301B clears9800-9FFF;
 0471->048F initializes ownership/pending. No new state outside this allocation.
 Copy the second stream record at ceil(actor_count/2), including8-actor pairs.
@@ -734,7 +869,10 @@ Do not borrow new space without tracing other readers and overlapping checks.
 Keep56 allocated bank1 codes (896 bytes in gyrussk.4), excluding145 native
 title/blank codes and83. Preserve unrelated art, sprites, Konami1 and PROMs.
 24 packed profiles at03F8 encode all48 IDs;551D has16 base arrow codes (base+1
-opposite curve),552D six emanations. Keep calibrated profiles and16 bearings;
+opposite curve).1540 has six base emanations and six alternate entries
+(four new regular glyphs, two aliases);552D completes the icon index helper.
+Regular types: Neptune1,second planet1,Saturn2,Jupiter2,Mars2,Earth2.
+Chance icons remain their original six families. Keep calibrated profiles and16 bearings;
 inner routes can reverse before the gate. Do not restore generic heading64.
 tools/analyze_formation_paths.py --replay executes all456 actor paths plus72
 reflected opening actors through actual26CF and compares every movement frame.
@@ -793,7 +931,7 @@ this loop and retires2C86; the target observer2CB5 remains unchanged.
 ## Loop progression tuning
 
 Edit `GyrussNova-Tuning.xlsx` for per-loop settings. Its one Tuning table
-contains all nineteen columns; preserve header comments, validation and the
+contains all twenty columns; preserve header comments, validation and the
 Field guide/How to use sheets. Normal builds validate/import the workbook
 through tools/tuning_workbook.py before generating progression assembly.
 `src/gyruss-nova/asm/progression.json` is generated; do not edit it or Markdown
@@ -803,14 +941,12 @@ packages after saved edits. Builds never regenerate/overwrite user workbooks.
 Install pinned requirements.txt on a new workstation; CI installs it too.
 The build generates `progression/table.asm`; never patch ROM binaries or
 hand-edit that generated table. Native/default profiles preserve existing
-behavior. Presets are absolute native vector magnitudes, not percentages
-above current movement; changing vectors also changes fixed-clock route
-geometry. Run origin/bin/arrow checks for each proposed speed, plus actual
-upper-board gameplay and dense NMI timing before deploying a new ramp.
-Existing geometry fixtures describe native profiles; extend them for a proposed
-override rather than using a baseline-only pass to approve its new geometry.
-Chance-stage enemy fire remains forbidden. Preserve eight bullet slots,
-100–133% bullet travel variation, native scores and stage/player state.
+behavior. Presets are rates of complete native actor updates. Speed alone
+must preserve route area and relative formation layout. Run complete motion
+clock comparisons and origin/bin/arrow checks, plus upper-board gameplay and
+dense NMI timing before deploying a new ramp. Chance-stage enemy fire remains
+forbidden. Preserve configured bullet ceilings/speeds, native scores and
+stage/player state.
 Preserve the early chance-entry branch at26E2 and the general2BFC fire veto.
 Late-only rejection exceeded the NMI deadline in the full-fire tour. Observe
 entry positions at26E2, which both regular and chance actors still execute.
@@ -838,7 +974,7 @@ must match `entry_formations.direction_reversal` using the retained
 separate from a warning arrow moved farther along a path: later turns must not
 change the actual formation direction rule when only moving its indicator.
 Keep the1-warp random bit independent of both entrance-bin bits and prove
-all24 regular types at all four bins and both random direction samples.
+all24 regular types at all sixteen bins and both random direction samples.
 Never reroll at release or change per-actor movement to enforce direction.
 
 The native19-row parameter pointer table41DF was compacted from three words
@@ -1089,8 +1225,9 @@ fixtures, both players, all256 death flags and pending-death states, actual
 BCD commits, both48-type timing tours and normal lifecycle regressions.
 
 
-Relative progression warning geometry: larger vectors change entry paths.
-Calibrate the common bearing offsets and four discrete bins against ALL active
+Relative progression warning geometry now uses fixed native-sized vectors.
+Earlier speed-specific calibration is superseded by whole actor clocks.
+Validate the common bearing offsets and sixteen discrete bins against ALL active
 Entry/Bonus combinations, all retained fractions, both route signs, both
 centering modes and all four bonus phases. Catalog IDs6/7 (Uranus combat),27 (Neptune chance) and30 (Uranus chance)
 have only their global origin rotations normalized to the paired batch reference
@@ -1102,20 +1239,20 @@ proof to accommodate faster speeds.
 
 Early progression preparation:0E2F calls41D3 after native new-stage cleanup and
 before READY waits. This preserves DE (including the original sound argument),
-uses DE=FFFF to enter4194 in vectors-only mode, then replays LD D,5 / RST38.
+uses DE=FFFF to enter4194 in profile-only mode, then replays LD D,5 / RST38.
 The stage helper discards its41A9 return ONLY for the declaredFFFF sentinel;
 all native parameter records have D<60. Native parameter calls still copy all15
 bytes and advance900E normally. BC is dead before3AF2 reloads it at3AFD;
 HL is immediately reloaded at0E32. Keep the256 early-call canary tests: no
 parameter, phase or actor-identity writes are allowed. Refresh CAP_LOAD_PROFILE
 inside stage preparation too, so direct chance selection gets the correct
-spacing/caps without first executing a combat frame. PROG_INIT is A6F0. PROG_STAGE_PREP is A6B0 and PROG_BONUS_EXTRA A680.
-The firing one-hot table at4ED1 is DATA behind4ECB's direct JP4EDB. Never
-fall through it. Unchanged profile/index refreshes must skip vector expansion;
-force both cache bytes to native0 on cold/main-only warm reset.
+spacing/caps without first executing a combat frame. PROG_INIT is3349,
+PROG_STAGE_PREP is A6B0 and SPEED_CLOCK is A680. Firing one-hot DATA is9F10;
+4ED1 is no longer its location. Stage preparation never expands vectors;
+boot expands all eight native tables once and clears retired cache9F18/19.
 
 
-Current relative-ramp evidence is docs/RELATIVE_PROGRESSION_RESULTS.json:
+Historical vector-scaling relative-ramp evidence is docs/RELATIVE_PROGRESSION_RESULTS.json:
 sourceed0be3b8a34f/archive7cd49b22567c.42 unit tests,138142 tuning checks,
 67478 capacity checks,11008 physical origins/arrows,124 cleanup cases and
 436207616 fractional geometry cases pass. All six15000-frame runs have zero
@@ -1170,13 +1307,13 @@ mask them before storing9EAD. Existing caps and thirteen/ten pools remain.
 
 tools/encounter_tuning.py assembles encounter/runtime.asm to generate link
 addresses; chip assembly includes the source itself. PhysicalFD84..FE53 maps
-208 raw Z80 bytes to sharedA720..A7EF, andFE54..FEED maps154 to9680..9719.
+208 raw Z80 bytes to sharedA720..A7EF, andFE54..FF53 maps256 to9680..977F.
 Treat both as code after boot; audited pre-allocation live scenarios found no
 postboot writes. Main and Konami boot pages1,2,4,5,6,3 load these without extra
 chips/memory/clocks. Preserve the finalA600 reload and warm IRQ context.
 Mutable cache9E30..9E3B occupies the retired fourth private actor; never add
 it to mover scans. Cleanup invalidates that cache. No tests may clear the
-new9680..9719 code while seeding game RAM. Fixture stubs remain9FA0.
+new9680..977F code while seeding game RAM. Fixture stubs remain9FA0.
 
 Run tools/test_encounter_tuning.py for all256 profiles, warm/cold contents,
 actual shot velocities/targets, timers, endpoint positions, all sweep phases,
@@ -1200,3 +1337,20 @@ encounter/progression/score-award fixtures; earlier full functional runs used
 54b3751f0c17 with identical source and all twelve identical chip images.
 Both complete archives and raw reports are preserved under
 build/encounter-tuning-validation/1a7965c1d5b2.
+
+
+Independent groups: `Random formations` in the20-column tuning workbook maps
+to strict boolean `random_formations`, row byte2/cache9EAD bit7. Defaults No on
+loop1, Yes afterward. Pick each group independently from regular catalog
+0/4/8/9/12/13/16/18/20/21 or chance24..47; retain separate rules/pools. Repeats
+are allowed. Normalize enabled regular counts to9 (36 total), chance10 (40),
+survival6 (12+24). The queued pointer/catalog9B0C/9B2F survive until
+release, which never rerolls. Do not write91FE during preview. Virtual+0A retains native route state1; real primary+04 captures its own
+source vector during entry only. Settling/return states use native wave vectors
+because4001 overwrites+04 with target angles. Secondary9477 and special/orb wave vectors remain native.
+Test next-type queueing while earlier actors are moving, all loop policies,
+all16 bins/signs, both sides, source counts and lifecycle cancellation. Boot
+page6 now256 bytes (9680..977F, physicalFE54..FF53); total bootstrap1232.
+NativeFEE8 sum is balanced only in156 bytes FF54..FFEF. Reject impossible
+compensation; never bypass diagnostics. Do not seed fixtures over helper code.
+See docs/PROGRESSION_TUNING.md for the allocation trace and unresolved timing.

@@ -31,16 +31,16 @@ def tile_address(box):
 
 
 def trajectory(main,sub,formation,angle,route,parity=0,static_parity=False, angle_fraction=0, radius_fraction=0, bonus_speed_percent=100, formation_speed_percent=100):
-    """Yield the native polar state, including the visible central launch frame."""
+    """Yield geometric native ticks; speed settings change traversal time only.
+
+    Includes the visible central launch frame. Packaged motion-clock fixtures
+    separately check real-frame time scaling and every actor/view state byte.
+    """
     planet=formation['id']%24//4
     i=max(0,planet*4-1)
     base=0x5092 if formation['chance'] else int.from_bytes(main[0x37b9+2*i:0x37bb+2*i],'little')
     from survival import vector
     movement=vector(main,base)
-    if formation_speed_percent!=100:
-        words=[int.from_bytes(movement[2*i:2*i+2],'little',signed=True)for i in range(32)]
-        divisor={125:4,150:2}[formation_speed_percent]
-        movement=b''.join(((abs(v)+abs(v)//divisor)*(-1 if v<0 else 1)&65535).to_bytes(2,'little')for v in words)
     # Historical proof runners passed increases0/50; new callers use100% baseline.
     bonus_speed_percent={0:100,50:150}.get(bonus_speed_percent,bonus_speed_percent)
     r,a=255*256+radius_fraction,angle*256+angle_fraction
@@ -59,7 +59,7 @@ def trajectory(main,sub,formation,angle,route,parity=0,static_parity=False, angl
     for tick in range(1,2049):
         phase=(parity if static_parity else tick+parity)&3
         extra={100:False,125:phase==0,150:phase%2==0,175:phase!=3}[bonus_speed_percent]
-        times=1+int(formation['chance']and extra)
+        times=1 # Geometry/forecast clock: one unscaled native step.
         for _ in range(times):
             if clock==0:
                 heading,clock=main[ptr+2*segment:ptr+2*segment+2]

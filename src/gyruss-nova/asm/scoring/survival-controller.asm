@@ -78,15 +78,15 @@ SURV_BARRIER:
     ASSERT $ == $50C2
 SURV_BATCH:
     CALL $0320
+    LD B,A
     LD A,($961F)
     AND A
-    LD A,(HL)
+    LD A,B
     RET Z
     LD IX,$9030
     LD IY,$9820
     LD A,6
-    LD ($91FE),A
-    RET
+    JP TUNE_RELEASE_COUNT
 SURV_SCORE:
     LD A,($961F)
     AND A

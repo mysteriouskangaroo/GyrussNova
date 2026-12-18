@@ -182,7 +182,7 @@ NOVA_UNFINISHED_WAVE_OBJECTS:
     DEFS $232A-$,$00
     ASSERT $ == $232A
 
-    DB $0F,$64,$01,$14,$74,$38,$00,$64,$02 ; $232A
+    DB $0F,$64,$01,$14,$74,$38,$04,$64,$02 ; $232A
     DB $02,$00,$00,$48,$00,$00 ; $2333
 
     INCLUDE "../capacity/primary.asm"
@@ -217,7 +217,7 @@ DISPATCH_ENEMY_OBJECT_STATE:
     INC A ; $2521 | 3C
     JR Z,0x253d ; $2522 | 2819
     INC A ; $2524 | 3C
-    JR Z,0x252a ; $2525 | 2803
+    JR Z,0x253d ; $2525 | 2803
     JP NZ,0x2a2b ; $2527 | C22B2A
     LD A,(IX+0xa) ; $252A | DD7E0A
     CP 0x7 ; $252D | FE07
@@ -227,7 +227,7 @@ DISPATCH_ENEMY_OBJECT_STATE:
     CP 0x0 ; $2537 | FE00
     JP Z,0x26be ; $2539 | CABE26
     RET ; $253C | C9
-    LD A,(IX+0xa) ; $253D | DD7E0A
+    JP SPEED_ACTOR ; FF and FE share a complete, native-size actor clock.
     RST 0x0030 ; $2540 | F7
 
 ; 13 little-endian targets selected by record+0A at253D/2540. Map each behavior against live waves before changing.
@@ -242,8 +242,9 @@ ENEMY_BEHAVIOR_POINTERS:
 ; gives regular phases0/1/2; the old ADD A,1 reached unrelated text at25DB.
 ; LD B,C1 leaves A unchanged with the same7T and byte sum as ADD A,1.
 ; B is dead: RST18/RST08 do not read it, and25C8 overwrites it with22.
-; This preserves the native24C1..25C0 sum used by1581 without bypassing checks.
-    DB $3E,$2A,$32,$65,$94,$CD,$82,$5C,$C3,$0B,$08,$3A,$09,$96,$06,$C1 ; $25A1
+;25B0 is a generated compensation byte preserving sum24C1..25C0=E6 for1581.
+; The native subtraction/XOR/dispatch remain unchanged.
+    DB $3E,$2A,$32,$65,$94,$CD,$82,$5C,$C3,$0B,$08,$3A,$09,$96,$06,$EF ; $25A1
     DB $E6,$03,$87,$87,$21,$CF,$25,$DF,$3A,$00,$94,$0F,$0F,$0F,$E6,$03 ; $25B1
     DB $CF,$21,$34,$83,$11,$E0,$FF,$06,$16,$77,$19,$10,$FC,$C9,$0F,$0F ; $25C1
     DB $0D,$0E,$00,$00,$0F,$0D,$01,$01,$00,$0F,$18,$87,$05,$EE,$47,$01 ; $25D1
@@ -383,7 +384,7 @@ READ_ENEMY_ROUTE_STEP:
 ; Bullet fields+01/+02 have no consumers in2190,39B1,5921/5B79; omit those dead writes.
 ; No ROM/RAM allocation. See docs/ENEMY_FIREPOWER.md for liveness and timing limits.
 NOVA_TRY_ENEMY_SHOT:
-    LD A,($9400)
+    JP SPEED_FIRE
     LD B,A
     CALL $335A ; Profile masks firing quarters; native eight-slot allocator remains.
     LD C,$0F
@@ -672,9 +673,13 @@ NOVA_STRAIGHT_SHOT:
     DB $24,$7E,$FD,$77,$01,$47,$23,$7E,$E6,$F0,$4F,$FD,$7E,$02,$E6,$0F ; $3135
     DB $81,$4F,$FD,$71,$02,$CB,$61,$C8,$04,$FD,$70,$05,$FD,$71,$06,$C9 ; $3145
     DB $FD,$36,$02,$08,$3A,$00,$94,$0F,$0F,$0F,$E6,$01,$4F,$FD,$7E,$00 ; $3155
-    DB $07,$07,$E6,$03,$87,$C6,$3E,$81,$FD,$77,$01,$C9,$3A,$0D,$96,$E6 ; $3165
-    DB $01,$CA,$81,$2D ; $3175
-    CALL $4F3F ; Native stage index=(960B-1) mod24, preserving original tables/text.
+    DB $07,$07,$E6,$03,$87,$C6,$3E,$81,$FD,$77,$01,$C9 ; $3165
+    ASSERT $ == $3171
+    LD A,($960D)
+    RRCA
+    JP NC,$2D81 ; Preserve every native normal-art phase, including subticks.
+    NOP ; Keep the six native stage pointers and dispatch at fixed addresses.
+    JP SPEED_CHANCE_RENDER ; Defer superseded special-art paints only.
     DB $0F,$0F,$E6,$1F,$F7,$0C,$2E,$6C,$2E ; $317C
     DB $72,$2E,$76,$2E,$80,$2E,$8C,$2E,$B4,$85,$01,$83,$83,$83,$3A,$EE ; $3185
     DB $6D,$37,$83,$9E,$B9,$31,$B9,$31,$B9,$31,$B9,$31,$B9,$31,$C1,$31 ; $3195
@@ -825,7 +830,7 @@ SPINNER_NEXT:
     ASSERT $ <= $34FE
     DEFS $34FE-$,$00
 SPINNER_XOR_BALANCE:
-    DB $18 ; Unreachable padding; preserve native XOR34A3-35A2=ED after3551 row folding.
+    DB $BE ; Unreachable padding; preserve native XOR34A3-35A2=ED after3551 row folding.
     DEFS $3500-$,$00
     LD A,($9605)
     ADD A,C ; C is the actual initialized group size,3 or4.
@@ -837,7 +842,15 @@ SPINNER_XOR_BALANCE:
     DB $11,$13,$01,$FF ; $3509
     DB $16,$07,$FF,$CD,$3E,$14,$21,$58,$1C,$01,$00,$00,$97,$86,$23,$10 ; $350D
     DB $FC,$D6,$AD,$C2,$FF,$07,$3A,$1B,$86,$06,$3A,$90,$3C,$32,$2B,$94 ; $351D
-    DB $C3,$0B,$08,$21,$2E,$90,$7E,$A7,$C2,$CA,$35,$35,$DD,$21,$10,$90 ; $352D
+    DB $C3,$0B,$08 ; $352D
+NOVA_NATIVE_FORMATION_RELEASE:
+    LD HL,$902E
+    LD A,(HL)
+    AND A
+    JP NZ,$35CA ; Native slot barrier; cues never add a launch wait.
+    DEC (HL)
+    LD IX,$9010
+    ASSERT $ == $353D
     DB $FD,$21,$10,$98,$21,$0D,$96 ; $353D
     LD A,(HL)
     LD B,A
@@ -856,7 +869,7 @@ SPINNER_XOR_BALANCE:
 ; Same native initializer, with two equivalent zero-store compactions making
 ; room for the bonus-only delay helper. All regular table data stay unchanged.
 NOVA_INITIALIZE_FORMATION_ACTOR:
-    CALL $0454 ; Native retained actor fractions are untouched by entrance selection.
+    CALL TUNE_ACTOR_VECTOR ; Retain each incoming group's own vector and fractions.
     LD (IY+3),A
     LD (IY+0),$FF
     INC HL

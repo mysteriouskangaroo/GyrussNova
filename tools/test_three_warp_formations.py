@@ -8,7 +8,7 @@ def lua(x):
     if isinstance(x,(int,float)):return str(x)
     if isinstance(x,str):return json.dumps(x)
     if isinstance(x,list):return '{'+','.join(lua(v)for v in x)+'}'
-    return '{'+','.join(k+'='+lua(v)for k,v in x.items())+'}'
+    return '{'+','.join('['+lua(k)+']='+lua(v)for k,v in x.items())+'}'
 
 def main():
     canonical,_=current_build('originals',True)

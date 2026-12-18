@@ -12,7 +12,7 @@ taps[#taps+1]=mem:install_read_tap(0x2cb5,0x2cb5,'encounter-actual-shot-target',
 end)
 local function check(ok,s)checks=checks+1;if not ok then error(phase..': '..s)end end
 local function clear()
- for p=0x9000,0x995f do if p<0x9680 or p>=0x971a then mem:write_u8(p,0)end end
+ for p=0x9000,0x995f do if p<0x9680 or p>=0x9780 then mem:write_u8(p,0)end end
  for p=0x9e00,0x9eaf do mem:write_u8(p,0)end
  for p=0x9500,0x953f do mem:write_u8(p,255)end
  mem:write_u8(0x9000,255);mem:write_u8(0x9669,1);mem:write_u8(0x942b,3);mem:write_u8(0x942c,7)
@@ -24,11 +24,17 @@ local function invoke(pc)
 end
 local function bootstrap()
  for i=0,207 do check(mem:read_u8(0xa720+i)==sub:read_u8(0xfd84+i),'shared source bootstrap '..i)end
- for i=0,153 do check(mem:read_u8(0x9680+i)==sub:read_u8(0xfe54+i),'private source bootstrap '..i)end
+ for i=0,255 do check(mem:read_u8(0x9680+i)==sub:read_u8(0xfe54+i),'private source bootstrap '..i)end
  for i=0,255 do check(mem:read_u8(0xa600+i)==sub:read_u8(0xfc00+i),'resident page restored '..i)end
 end
 local co=coroutine.create(function()
  bootstrap();mem:write_u8(0xc180,0);sub:write_u8(0x2000,0)
+ phase='new-game-entry-continuation'
+ clear();mem:write_u8(0x9b30,0x99);mem:write_u8(0x9b35,0x99)
+ local continuation=mem:install_read_tap(0x5f7f,0x5f7f,'stop-at-native-new-game-continuation',function()return 0xc9 end)
+ invoke(0x5f73)
+ check(mem:read_u8(0x9b30)==0 and mem:read_u8(0x9b35)==0 and cpu.state.HL.value==0,'native entry clears scores and arrives with HL0')
+ continuation:remove()
  phase='all-board-table-selection';override=cfg.variant
  for board=0,255 do for pending=0,1 do
   clear();mem:write_u8(0x9609,board);mem:write_u8(0x9601,pending)
@@ -37,8 +43,9 @@ local co=coroutine.create(function()
   for i=0,6 do check(mem:read_u8(a.TUNE_SPEED_COEF+i)==override[row+4+i],'all seven controls selected')end
   local cap=profile.total
   if pending~=0 and board%4<3 then cap=math.min(cap,profile.entry[board%4+1])end
-  local extra=math.min(math.max(cap-1,0),3)
-  check(mem:read_u8(a.CAP_NATIVE_MAX)==cap-extra+(profile.spacing==125 and 64 or 0),'effective native cap/spacing')
+  cap=math.min(cap,12)
+  local extra=math.min(math.max(cap-1,0),2)
+  check(mem:read_u8(a.CAP_NATIVE_MAX)==cap-extra+(profile.spacing==125 and 64 or 0)+(profile.random and 128 or 0),'effective native cap/spacing')
   check(mem:read_u8(a.CAP_EXTRA_MAX)==extra and mem:read_u8(a.CAP_SHOT_MAX)==profile.shots,'private/shot caps')
   check(mem:read_u8(a.TUNE_HALF)==16,'stage starts native beam width')
  end end
@@ -89,7 +96,7 @@ local co=coroutine.create(function()
  clear();mem:write_u8(a.TUNE_AST_MIN,12);mem:write_u8(a.TUNE_AST_MAX,24)
  mem:write_u8(0x914e,1);mem:write_u8(0x9605,20);mem:write_u8(0x902e,1)
  invoke(0x4516)
- check(mem:read_u8(0x915e)==255 and mem:read_u8(0x90a0)==255,'native asteroid allocates its original record')
+ check(mem:read_u8(0x915e)==255 and mem:read_u8(0x9e20)==255,'asteroid allocates its dedicated record')
  check(mem:read_u8(0x906e)>=12 and mem:read_u8(0x906e)<=24,'asteroid schedules at actual appearance')
  mem:write_u8(0x906e,2);invoke(0x1686);invoke(0x1686);check(mem:read_u8(0x906e)==0,'asteroid native one-frame timer clock')
  invoke(a.TUNE_AST_END);check(mem:read_u8(0x906e)==0,'retirement does not restart configured start-to-start interval')

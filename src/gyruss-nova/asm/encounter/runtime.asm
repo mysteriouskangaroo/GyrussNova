@@ -1,6 +1,6 @@
 ; Raw source-built Z80 DATA in the same Konami chip. Boot request5 places
 ; the first208 bytes in shared A720..A7EF, above native handshake/queues;
-; request6 stages154 bytes for main work RAM9680..9719. No added memory.
+; request6 stages256 bytes for main work RAM9680..977F. No added memory.
 TUNE_VALID EQU $9E30
 TUNE_STAGE EQU $9E31
 TUNE_ROW EQU $9E32
@@ -22,7 +22,7 @@ TUNE_BOOT:
     LD A,6
     CALL $23A0
     LD DE,$9680
-    LD BC,154
+    LD BC,256
     LDIR
     LD A,3
     CALL $23A0
@@ -105,9 +105,9 @@ TUNE_EFFECTIVE_CAP:
     INC HL
     INC HL
     LD A,(HL)
-    AND $40
+    AND $C0 ; Bit6 chance spacing; bit7 random-formation engine policy.
     OR D
-    AND $4F ; Private-prefix bits are not part of the native cache contract.
+    AND $CF ; Native prefix plus spacing/random policy; private bits stay separate.
     LD ($9EAD),A
     LD A,D
     RRCA
@@ -267,7 +267,77 @@ TUNE_SWEEP_TEST:
     ADD A,B
     LD (IY+3),A
     RET
-    ASSERT $ <= $971A
-    DEFS $971A-$,0
+    ASSERT $ == $9719
+; Independent choice: a second native random sample selects the route family;
+; the caller samples rotation/direction afterward. HL is the native pointer,
+; A/E the catalog ID. The queued ID and pointer survive until actual release.
+TUNE_PICK_FORMATION:
+    LD ($9B2F),A
+    LD A,($9EAD)
+    RLCA
+    RET NC
+    CALL $1381
+    LD E,10
+    LD B,A
+    LD A,($91AE)
+    AND A
+    LD A,B
+    JR Z,TUNE_PICK_REGULAR
+    LD E,24
+    CALL TUNE_MUL
+    LD A,H
+    ADD A,24
+    JR TUNE_PICK_SELECTED
+TUNE_PICK_REGULAR:
+    CALL TUNE_MUL
+    LD A,H
+    LD HL,$1602
+    RST $08
+TUNE_PICK_SELECTED:
+    LD ($9B2F),A
+    LD E,A
+    AND 3
+    LD B,A
+    LD A,E
+    AND $FC
+    CP 24
+    JR C,TUNE_PICK_REGULAR_ROW
+    SUB 22
+    JR TUNE_PICK_POINTER
+TUNE_PICK_REGULAR_ROW:
+    SUB 1
+    JR NC,TUNE_PICK_POINTER
+    LD A,23
+TUNE_PICK_POINTER:
+    ADD A,A
+    ADD A,A
+    ADD A,B
+    LD HL,$5152
+    RST $10
+    EX DE,HL
+    RET
+; +04 is valid only for incoming route states. Native4001 reuses it during
+; settling;4F16 must select the wave vector for states4..6.
+TUNE_ACTOR_VECTOR:
+    LD A,($9B2F)
+    CALL $14D5
+    JP $03F2
+; Called with HL already restored to the queued count byte.
+TUNE_RELEASE_BATCH:
+    XOR A
+    LD ($9B02),A
+    LD A,($9EAD)
+    RLCA
+    LD A,(HL)
+    CALL C,$160C
+TUNE_RELEASE_COUNT:
+    JP $0464 ; Native kill count plus the current cohort appearance count.
+    NOP
+; New-game path skips helpers in the retired inline padding5F76..5F7E.
+TUNE_NEW_GAME:
+    CALL $14C4
+    JP $5F7F
+    ASSERT $ <= $9780
+    DEFS $9780-$,0
     ENT
-    ASSERT $ == $FEEE
+    ASSERT $ == $FF54

@@ -9,13 +9,18 @@ ENTRY_FORECAST_PHASE:
     LD ($9B0F),A
     JP ENTRY_FORECAST_TICK
     DEFS $54AC-$,$00
-ENTRY_BIN_BIAS:
-    LD A,($9B05)
-    AND 4
-    OR B
-    LD B,A
-    LD A,C
-    AND $80
-    OR B
-    JP $027B
+ENTRY_NATIVE_CROSS_PROFILE:
+LIFE_SPARES:
+    LD A,($9600)
+    AND A
+    RET Z
+    DEC A ; Clamp total0 rather than displaying255 after game over.
+    RET
+    ASSERT $ == $54B3
+ENTRY_EMANATION_INDEX:
+    LD A,($9B04)
+    AND 7
+    ADD A,E
+    RET
+    DEFS $54BA-$,$00
     DEFS $54BA-$,$00

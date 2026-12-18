@@ -4,15 +4,21 @@ For enemy/obstacle categories, shared state pools, projectile ceilings and
 renderer/timing limits, see [Gameplay object pools](docs/GAMEPLAY_OBJECT_POOLS.md).
 
 For the current speed/firepower/bonus settings table and supported tuning
-values, see [Progression tuning](docs/PROGRESSION_TUNING.md). Its per-loop
-table is backed by [progression.json](src/gyruss-nova/asm/progression.json);
-native wave-speed/difficulty mappings appear below that table.
+values, see [Progression tuning](docs/PROGRESSION_TUNING.md). Edit
+[GyrussNova-Tuning.xlsx](GyrussNova-Tuning.xlsx); builds import its per-loop
+table into progression.json. Native difficulty mappings are explained below.
 
 Both players, HI-SCORE and the five ranked entries now use eight characters.
 After99,999,999 the first character becomes A–Z: A0000000 is100,000,000;
 Z9999999 is359,999,999. The player's next point wraps to zero; high/ranked
 records retain greater values. Award amounts and extra-life tables remain
 unchanged. See docs/EIGHT_CHARACTER_SCORES.md.
+
+Lives show as one ship and a yellow number of spare ships:0 during the last
+life. The internal total caps at255 (254 spares); extra-life awards at that
+cap do nothing and deaths cannot underflow zero. Native extra-life schedules
+and per-player saves remain. The HUD clears for initials entry.
+See [Life counter and HUD](docs/LIFE_COUNTER.md).
 
 Initial analysis, 2026-12-04. Target: Konami's 1983 `gyruss` parent.
 These are static findings from the source-built canonical main-Z80 program
@@ -22,6 +28,12 @@ documented separately in [enemy firepower](docs/ENEMY_FIREPOWER.md). This is a
 starting rules document, not a complete gameplay specification or a measured
 comparison of all eight settings. Addresses and byte constants are hexadecimal;
 level numbers, table counts and durations below are decimal.
+
+Nova removes three stock regular-wave no-fire exceptions: the bullet allowance
+fields at `2330`, `43EB` and `446B` become 4, 8 and 8 respectively. Other
+parameter fields, firing windows and cooldowns retain their existing behavior.
+Chance stages still never shoot; an explicitly configured zero bullet cap still
+disables regular shots. See [warning and firing fixes](docs/WARNING_HAZARDS_AND_REGULAR_FIRE.md).
 
 ## Nova formation-clear bonus
 
@@ -234,7 +246,7 @@ of the new life keep their original placement/power-up behavior. See
 
 ## Random formation entrances and advance warnings
 
-Each incoming group on regular and chance stages chooses one of four starting
+Each incoming group on regular and chance stages chooses one of sixteen starting
 rotations. At2 warps to go its primary outgoing sweep is counterclockwise; at1
 warp,3 warps and chance stages the direction is random. Center arrivals stay inside; outside
 arrivals stay outside. Whole groups share their transform, preserving paired
@@ -248,6 +260,11 @@ while the current entry is running, or during the stage caption. Markers stay
 until native release or cancellation and sit behind gameplay sprites. Arrows
 describe the first turn and16 movement frames from the crossing; paired sources
 get separate arrows. Enemies pass through the marked source.
+
+The next cue appears about one second after the final member of the current
+group appears, or alongside an earlier formation-clear bonus. Existing death/score
+and slot-retirement delays remain. Asteroids run independently of entries. See
+[warning scheduling](docs/FORMATION_WARNING_SCHEDULE.md).
 
 Warnings add no launch delay. Native all-free/kill conditions release the next
 group, and appearance sound remains on that release. Very quick clears can
@@ -266,14 +283,14 @@ The installed game retains its earlier pools. See the
 
 See [Progression tuning](docs/PROGRESSION_TUNING.md) for the editable per-loop
 table, separate formation/enemy movement presets and enemy firing intensity.
-Working density controls add a center-attacker ceiling0..13, permission to
-release center attackers during formations, and an enemy-shot ceiling0..10.
-Edit progression.json and rebuild; the Markdown table alone does not change
-gameplay. All percentage columns are now implemented with100% baselines.
-The current ramp is applied exactly, including Bonus125 on loop1, Entry125/150
-on loops2-4, and the return to100% Entry/Enemy/Fire at loop5. Chance stages remain free of enemy
-fire. The document distinguishes vector magnitudes, firing opportunities and
-bullet travel speed, and records the native 256-board counter limit.
+Working density controls add a center-attacker ceiling0..12 (legacy13 compiles
+to12; the thirteenth record belongs to the independent asteroid), concurrent entry
+attacker caps for each warp phase, and an enemy-shot ceiling0..10. Edit the
+workbook and rebuild. All percentages use100% baselines. Entry/Enemy speed
+advances complete native movement steps and timers faster, preserving route
+size and formation layout. Bonus multiplies the entry clock. Fire opportunities
+and bullet travel speed remain separately configured. Chance enemies never
+fire. The overall board counter retains its native256-board limit.
 
 See [Formation direction](docs/FORMATION_DIRECTION.md) for the wave-by-wave
 direction rule and reusable clockwise/counterclockwise/random option.

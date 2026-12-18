@@ -58,7 +58,7 @@
     DB $B1 ; $F7EA RTS
     DB $04,$FE,$54 ; $F7EB CMPX private tuning source
     DB $AE,$02 ; $F7EE BNE full page
-    DB $E4,$9A ; $F7F0 LDB154: private work-RAM code
+    DB $E4,$00 ; $F7F0 LDB0:256 bytes private work-RAM code
     DB $BB ; $F7F2 RTS
     DB $F8,$00,$F9,$00,$FC,$00,$FD,$00,$FD,$84,$FE,$54 ; $F7F3 Raw source addresses, never encrypted
     DEFS $F800-$,$FF

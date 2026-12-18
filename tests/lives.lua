@@ -1,0 +1,138 @@
+-- Isolated mapped-RAM fixtures executing the exact packaged Z80 routines.
+-- No original ROM inputs, shipping injection, altered clocks or collision skips.
+local m=manager.machine;local cpu=m.devices[':maincpu'];local mem=cpu.spaces.program
+local baseline=os.getenv('GYRUSS_LIVES_BASELINE')=='1'
+local frames,checks,cases=0,0,0;local phase='boot';local errors={};local gameovers=0
+local function rb(a)return mem:read_u8(a)end
+local function wb(a,v)mem:write_u8(a,v)end
+local function check(v,s)checks=checks+1;if not v then error(phase..': '..s)end end
+local taps={mem:install_read_tap(0x0989,0x0989,'lives-game-over',function()
+ local pc=cpu.state.PC.value;if pc==0x0989 or pc==0x098a then gameovers=gameovers+1 end
+end)}
+local function clear()
+ for a=0x9000,0x995f do if a<0x9680 or a>=0x9780 then wb(a,0)end end
+ for a=0x9e00,0x9eaf do wb(a,0)end
+ for a=0x9b30,0x9b67 do wb(a,0)end
+ for a=0x9500,0x953f do wb(a,255)end
+ wb(0x9669,1);wb(0x9000,255);wb(0x942b,3);wb(0x942c,7)
+end
+local function invoke(pc)
+ wb(0xc180,0);wb(0x9fa0,0xc3);mem:write_u16(0x9fa1,0x9fa0);mem:write_u16(0x9ff0,0x9fa0)
+ cpu.state.SP.value=0x9ff0;cpu.state.PC.value=pc;coroutine.yield()
+ check(cpu.state.PC.value==0x9fa0 and cpu.state.SP.value==0x9ff2,string.format('return PC%04X SP%04X from%04X',cpu.state.PC.value,cpu.state.SP.value,pc))
+ cases=cases+1
+end
+local function award(n,p,dip,latch,match,active)
+ clear();wb(0x9600,n);wb(0x9662,p);wb(0x9443,dip);wb(0x9604,0xa0+latch);wb(0x9669,active)
+ wb(0x9620,73);wb(0x9640,91)
+ for i=0,9 do wb(0x9b30+i,0x12)end
+ local top=match and rb(dip==0 and 0x1654 or 0x4bf4)or 0
+ wb(0x9b32+p*5,top)
+ local scores={};for i=0,9 do scores[i]=rb(0x9b30+i)end
+ invoke(0x1617)
+ local expected=n
+ if active~=0 and match and latch==0 then expected=baseline and(n+1)%256 or math.min(n+1,255)end
+ check(rb(0x9600)==expected,'award count '..n..' player '..p..' DIP '..dip)
+ check(rb(0x9604)==0xa0+(active==0 and latch or(match and 1 or 0)),'threshold latch/other bits')
+ check(rb(0x9620)==73 and rb(0x9640)==91,'award changed saved turns')
+ for i=0,9 do check(rb(0x9b30+i)==scores[i],'award changed player score')end
+ if not baseline and n==255 then
+  check(rb(0x9432)==0 and rb(0x9543)==0,'saturated award queued redraw/sound')
+ end
+end
+local function death(n,p,other)
+ clear();wb(0x9600,n);wb(0x9662,p);wb(0x900f,3);wb(0x930e,1);wb(0x961e,8)
+ local saved=p==0 and 0x9620 or 0x9640;local opposite=p==0 and 0x9640 or 0x9620
+ wb(opposite,other);wb(opposite+30,5)
+ for i=0,9 do wb(0x9b30+i,0x12)end
+ local before=gameovers;invoke(0x0910)
+ local expected=baseline and(n-1)%256 or math.max(n-1,0)
+ check(rb(0x9600)==expected and rb(saved)==expected,'death/save count '..n..' player '..p)
+ check(gameovers-before==(expected==0 and 1 or 0),'zero transition/game-over branch')
+ check(rb(0x961d)==128 and rb(saved+29)==128,'death marker/save')
+ check(rb(0x961e)==0 and rb(saved+30)==0 and rb(opposite+30)==5,'progressive bonus reset/player isolation')
+ check(rb(opposite)==other,'other player lives changed')
+ check(rb(0x900f)==0 and rb(0x930e)==0,'native power-up reset')
+ if expected>0 then check(rb(0x9662)==(other>0 and 1-p or p),'turn selection')end
+ for i=0,9 do check(rb(0x9b30+i)==0x12,'death changed score')end
+end
+local function display(n,active)
+ clear();wb(0x9600,n);wb(0x9669,active)
+ for a=0x8000,0x87ff do wb(a,0x55)end
+ invoke(0x42ee)
+ local glyphs={[0x877e]=0x68,[0x877f]=0x1f,[0x879e]=0xf2,[0x879f]=0x61}
+ local text=tostring(math.max(n-1,0));local positions={0x875e,0x873e,0x871e}
+ for i=1,#text do local a=positions[i]
+  glyphs[a]=text:sub(i,i)==' 'and 0x83 or rb(0x3362+tonumber(text:sub(i,i)))
+ end
+ local cleared={};for i=0,11 do cleared[0x869e+i*32]=true;cleared[0x869f+i*32]=true end
+ local colors={}
+ if active~=0 then
+  for a,_ in pairs(glyphs)do colors[a-0x400]=(a==0x875e or a==0x873e or a==0x871e)and 17 or 2 end
+ end
+ for a=0x8000,0x87ff do
+  local expected=colors[a]or(active~=0 and glyphs[a])or(cleared[a]and 0x83)or 0x55
+  check(rb(a)==expected,string.format('HUD %d active%d at%04X got%02X expected%02X',n,active,a,rb(a),expected))
+ end
+ if active~=0 and(n==5 or n==255)then
+  -- Clean the sentinel background only after checking every cell's bounds.
+  for a=0x8400,0x87ff do if not glyphs[a]then wb(a,0x83);wb(a-0x400,0)end end
+  coroutine.yield();m.video:snapshot()
+ end
+end
+local co=coroutine.create(function()
+ wb(0xc180,0);m.devices[':sub'].spaces.program:write_u8(0x2000,0)
+ if baseline then
+  phase='reproduce-award-wrap';award(255,0,0,0,true,1)
+  phase='reproduce-zero-underflow';death(0,0,0)
+ else
+  phase='awards-all-counts-players-DIPs-latches'
+  for n=0,255 do for p=0,1 do for dip=0,1 do for latch=0,1 do award(n,p,dip,latch,true,1)end end end end
+  phase='nonmatching-and-inactive-awards'
+  for _,n in ipairs({0,5,254,255})do for p=0,1 do for dip=0,1 do for latch=0,1 do
+   award(n,p,dip,latch,false,1);award(n,p,dip,latch,true,0)
+  end end end end
+  phase='death-all-counts-players-turns'
+  for n=0,255 do for p=0,1 do for _,other in ipairs({0,4})do death(n,p,other)end end end
+  phase='HUD-all-counts-and-bounds';for n=0,255 do display(n,1)end;display(0,0)
+  phase='initials-clears-HUD';display(5,1);invoke(0x54fd)
+  for i=0,11 do check(rb(0x869e+i*32)==0x83 and rb(0x869f+i*32)==0x83,'initials erases ship and count')end
+  phase='drain255-lives';clear();wb(0x9600,255)
+  for n=254,0,-1 do
+   for a=0x9500,0x953f do wb(a,255)end;wb(0x9432,0);wb(0x9543,0)
+   local before=gameovers;invoke(0x0910)
+   check(rb(0x9600)==n and rb(0x9620)==n,'continuous life drain')
+   check(gameovers-before==(n==0 and 1 or 0),'continuous last-life game-over')
+  end
+  phase='native-integrity-success-and-failure'
+  local success=mem:install_read_tap(0x080b,0x080b,'lives-checksum-good-continuation',function()
+   local pc=cpu.state.PC.value;if pc==0x080b or pc==0x080c then return 0xc9 end
+  end)
+  clear();invoke(0x06e2);success:remove()
+  local failed,resets,flipped=0,0,false
+  taps[#taps+1]=mem:install_read_tap(0x11e0,0x11e0,'lives-checksum-bad-read',function(a,d)
+   local pc=cpu.state.PC.value
+   if not flipped and(pc==0x06e8 or pc==0x06e9)then flipped=true;return d~1 end
+  end)
+  taps[#taps+1]=mem:install_read_tap(0x42fe,0x42fe,'lives-integrity-failure-target',function()
+   local pc=cpu.state.PC.value;if pc==0x42fe or pc==0x42ff then failed=failed+1 end
+  end)
+  taps[#taps+1]=mem:install_read_tap(0x04ea,0x04ea,'lives-integrity-reset',function()
+   local pc=cpu.state.PC.value;if pc==0x04ea or pc==0x04eb then resets=resets+1 end
+  end)
+  -- Test-only one-read corruption: the shipped checksum/conditional/RST execute.
+  m.devices[':sub'].spaces.program:write_u8(0x2000,1);cpu.state.PC.value=0x06e2
+  for i=1,180 do coroutine.yield()end
+  check(flipped and failed==1 and resets==1,'native bad checksum must reset through42FE')
+ end
+ phase='done'
+end)
+emu.register_frame_done(function()
+ assert(taps);frames=frames+1;if frames<700 then return end
+ local ok,err=coroutine.resume(co);if not ok then errors[#errors+1]=tostring(err)end
+ if not ok or coroutine.status(co)=='dead'or frames>10000 then
+  local f=assert(io.open('lives.json','w'));f:write(string.format('{"passed":%s,"baseline":%s,"phase":%q,"frames":%d,"cases":%d,"checks":%d,"gameovers":%d,"errors":[',tostring(ok and phase=='done'),tostring(baseline),phase,frames,cases,checks,gameovers))
+  for i,e in ipairs(errors)do if i>1 then f:write(',')end;f:write(string.format('%q',e))end
+  f:write(']}');f:close();m:exit()
+ end
+end)

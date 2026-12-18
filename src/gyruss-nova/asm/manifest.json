@@ -205,7 +205,7 @@
       "regular_and_chance": true,
       "rotation_units": 256,
       "random_angular_reversal": true,
-      "warning_frames": 90,
+      "warning_frames": 60,
       "state_range": [
         39680,
         39728
@@ -274,12 +274,14 @@
     "queued_formation_warning_v1": {
       "lookahead_groups": 1,
       "additional_launch_wait_frames": 0,
-      "reserved_count_address": 39727,
       "queue_flag_address": 39682,
       "vector_padding_code": [
         79,
         96
-      ]
+      ],
+      "reserved_catalog_address": 39727,
+      "schedule": "60_frames_after_last_appearance_or_clear_bonus",
+      "rapid_clear_minimum": false
     },
     "loop_progression_v1": {
       "config": "progression.json",
@@ -383,7 +385,7 @@
         ],
         [
           38528,
-          38682
+          38784
         ],
         [
           42784,
@@ -411,6 +413,121 @@
       "entry_cache": 40728,
       "native_fixed_vector": 40000,
       "enemy_index_cache": 40729
+    },
+    "independent_formation_groups_v1": {
+      "policy_key": "random_formations",
+      "policy_cache_bit": 7,
+      "queued_catalog_id": 39727,
+      "actor_vector_offset": 4,
+      "regular_pool": [
+        0,
+        4,
+        8,
+        9,
+        12,
+        13,
+        16,
+        18,
+        20,
+        21
+      ],
+      "chance_pool": [
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47
+      ],
+      "regular_count": 9,
+      "chance_count": 10,
+      "survival_count": 6
+    },
+    "life_counter_v1": {
+      "counter": 38400,
+      "player_saves": [
+        38432,
+        38464
+      ],
+      "maximum": 255,
+      "saturating_awards": true,
+      "saturating_debits": true,
+      "yellow_digits": 17,
+      "ship_cells": [
+        34686,
+        34687,
+        34718,
+        34719
+      ],
+      "number_cells": [
+        34654,
+        34622,
+        34590
+      ],
+      "display": "spare_ships_left_aligned",
+      "public_draw": 17134,
+      "erase": 17116
+    },
+    "geometry_preserving_motion_v1": {
+      "vector_scale_percent": 100,
+      "entry_mode": "whole_native_updates",
+      "enemy_mode": "whole_native_updates",
+      "chance_mode": "entry_times_bonus",
+      "clock_ram": [
+        40512,
+        40524
+      ],
+      "fire_frame": "real",
+      "native_credit_state_sum": 230
+    },
+    "formation_launch_spacing_v1": {
+      "regular_key": "formation_launch_spacing_percent",
+      "chance_key": "bonus_launch_spacing_percent",
+      "presets": [
+        100,
+        125,
+        150,
+        200
+      ],
+      "runtime_rom": [
+        7840,
+        7909
+      ],
+      "packed_ram": [
+        40854,
+        40860
+      ],
+      "overflow": "saturate_255",
+      "native_zero_wait": "unchanged"
+    },
+    "independent_asteroid_v1": {
+      "record": 40480,
+      "view": 40592,
+      "native_formation_slots": 10,
+      "private_center_slots": 2,
+      "ordinary_mover_max": 12,
+      "population_gate": false,
+      "formation_gate": false,
+      "native_stage_enable": true,
+      "chance_veto": true
     }
   }
 }

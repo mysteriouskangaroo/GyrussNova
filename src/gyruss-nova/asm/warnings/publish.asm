@@ -1,12 +1,10 @@
 ; Owned $1136-$114E. NMI-only queue preparation cannot race the native dispatcher.
 ENTRY_NMI_DISPATCH:
     CALL $004F
-    LD A,($9B0E)
-    CP 3
-    JR NZ,ENTRY_DISPATCH_TICK
-    CALL $565A
-ENTRY_DISPATCH_TICK:
+    CALL $5552 ; Advance the real-frame appearance clock, with saturation.
+    CALL $565A ; Eligibility plus deferred forecast publication.
     JP $0280
+    DEFS $1146-$,0
 ENTRY_QUEUE_LOOKUP:
     LD B,A
     LD HL,$960D

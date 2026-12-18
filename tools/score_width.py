@@ -12,9 +12,10 @@ def validate(main,feature):
  if feature!={'player_addresses':[P1,P2],'high_address':HIGH,'leaderboard_address':LEADERS,
              'score_bytes':5,'maximum':MAXIMUM,'overflow':'wrap_to_zero'}:
   raise ValueError('Unreviewed eight-character scoring storage/range')
+ from capacity import addresses
  guards={0x6c0:'11309b3a6296a7c81e35c9',0x755:'11a18721349b0e10',
          0x75f:'11218521399b0e10',0x769:'116186210f940e11',
-         0x1631:'3a329b28033a379b',0x5f73:'cdc414',
+         0x5f73:'c3'+addresses()['TUNE_NEW_GAME'].to_bytes(2,'little').hex(),
          0x4bc0:'3a0116',0x4cf0:'3a0f07',0x1428:'21f44a11409b012800edb0c9'}
  for a,expected in guards.items():
   if main[a:a+len(bytes.fromhex(expected))]!=bytes.fromhex(expected):
@@ -26,6 +27,13 @@ def validate(main,feature):
 
 def balance(main):
  changed=False
+ # Command6's life-HUD target is inside the native attract additive range.
+ # Retain its ADD, loop and conditional reset; update only the expected sum.
+ expected=(-sum(main[0x560:0x660]))&255
+ if main[0x1b81]!=expected:
+  from survival import replace_db
+  replace_db(ROOT/'src/gyruss-nova/asm/chips/gyrussk_1.asm',{0x1b81:expected})
+  main[0x1b81]=expected;changed=True
  sites=((0x6dc,'scoring/score-apply.asm','SCORE_INTEGRITY_COMPENSATION'),
         (0x155c,'chips/gyrussk_1.asm','ENTRY_RESUME_STATE_BALANCE'),
         (0x1616,'scoring/score-leader-insert.asm','SCORE_LEADER_SUM_COMPENSATION'))

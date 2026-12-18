@@ -21,7 +21,9 @@ def main():
  proc=subprocess.run([config()['mame'],'gyruss','-noreadconfig','-rompath',str(archive.parent),'-window','-video','none','-sound','none','-nothrottle','-skip_gameinfo','-seconds_to_run','1000'if args.walk else'410','-autoboot_delay','0','-autoboot_script',str(script),'-snapshot_directory',str(run/'snap'),'-cfg_directory',str(run/'cfg'),'-nvram_directory',str(run/'nvram')],cwd=run,env=env,capture_output=True,text=True,timeout=1000 if args.walk else 500)
  write(run/'mame.log',proc.stdout+proc.stderr)
  assert proc.returncode==0 and(run/'warning-observer.json').exists(),str(run/'mame.log')
- observed=json.loads((run/'warning-observer.json').read_text());assert observed['passed'],observed
+ observed=json.loads((run/'warning-observer.json').read_text())
+ write(out/(mode+'-attempt.json'),dict(source_sha256=v['source_sha256'],archive_sha256=v['archive_sha256'],script_sha256=script_digest,runtime=str(run),observations=observed))
+ assert observed['passed'],observed
  assert observed['direction_values']==2 and observed['palette_values']==2 and observed['rotation_values']>5,observed
  if args.walk:
   assert observed['stage_walk_completed']and observed['catalog_types']==48 and observed['opening_direction_stages']==3,observed

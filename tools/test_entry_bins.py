@@ -3,6 +3,7 @@ import itertools,json,subprocess
 from project import ROOT,current_build,sha,write
 from entry_geometry import trajectory
 from progression import CONFIG
+from entry_formations import selected_arrow_offset
 
 def active_profiles(document=None):
  rows=(document or json.loads(CONFIG.read_text()))['loops']
@@ -24,14 +25,15 @@ def main():
     for phase in(range(4)if f['chance']else(0,)):
      model=dict(f,id=f['id']%48)
      path=list(itertools.islice(trajectory(main,sub.read_bytes(),model,a,r,phase,bonus_speed_percent=f['test_speed'],formation_speed_percent=f['test_entry']),128))
-     cases.append(dict(id=f['id'],reverse=reverse,phase=phase,stream=stream,offset=f['arrow_offset']*(-1 if r&128 else 1),inner=f['inner'],angles=[e['angle_fixed']for e in path],radii=[e['radius_fixed']for e in path]))
+     offset=selected_arrow_offset(f,formation_speed_percent=f['test_entry'],bonus_speed_percent=f['test_speed'])
+     cases.append(dict(id=f['id'],reverse=reverse,phase=phase,stream=stream,offset=offset*(-1 if r&128 else 1),inner=f['inner'],angles=[e['angle_fixed']for e in path],radii=[e['radius_fixed']for e in path]))
  run=out/'entry-bin-proof';run.mkdir(exist_ok=True)
  fixture=run/'fixture.json';write(fixture,dict(cases=cases,formations=[dict(id=f['id'],bins=f['entry_rotation_bins'])for f in formations]))
  result=run/'proof.json';result.unlink(missing_ok=True)
  proc=subprocess.run(['powershell','-NoProfile','-ExecutionPolicy','Bypass','-File',str(ROOT/'tools/Test-EntryBins.ps1'),'-Fixture',str(fixture),'-SubImage',str(sub),'-Output',str(result)],capture_output=True,text=True,timeout=900)
  write(run/'proof.log',proc.stdout+proc.stderr);assert proc.returncode==0,str(run/'proof.log')
  evidence=json.loads(result.read_text(encoding='utf-8-sig'));assert evidence['passed']
- report=dict(evidence,relative_profiles=profiles,source_sha256=v['source_sha256'],archive_sha256=v['archive_sha256'],reference_source_sha256=reference['source_sha256'],catalog_sha256=sha(catalog.read_bytes()),fixture_sha256=sha(fixture.read_bytes()),validator_sha256=sha((ROOT/'tools/entry_bin_validation.cs').read_bytes()),limits='Independent source-built native vector/projection model. Every65536 retained fractional combination for all four active Entry/Bonus pairs; all four bonus phases, both route signs, four bins and both sprite centering modes; cue overlaps the actual first gate footprint and arrow error <=30 degrees. Native execution and live timing are separate.')
+ report=dict(evidence,relative_profiles=profiles,source_sha256=v['source_sha256'],archive_sha256=v['archive_sha256'],reference_source_sha256=reference['source_sha256'],catalog_sha256=sha(catalog.read_bytes()),fixture_sha256=sha(fixture.read_bytes()),validator_sha256=sha((ROOT/'tools/entry_bin_validation.cs').read_bytes()),limits='Independent source-built native vector/projection model. Every65536 retained fractional combination for all active Entry/Bonus pairs; all four bonus phases, both route signs, sixteen bins and both sprite centering modes. Cue must intersect the actual sprite within3 frames of its first gate, never a later route loop; arrow error <=30 degrees against16-frame travel from that same actual cell-crossing frame. Native execution and live timing are separate.')
  write(out/'entry-bin-proof.json',report)
  print({k:v for k,v in report.items()if k!='formations'},flush=True)
 

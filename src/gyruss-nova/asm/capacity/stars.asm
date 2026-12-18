@@ -1,11 +1,14 @@
-; Only regular combat08B3 calls here. Chance0C04 keeps native3831, which
-; also animates stars in dead parked-enemy views. Travel keeps3804/3831.
+; Regular combat08B3 enters here. Chance0C04 first clears all36 decorative
+; parked views through5323/566B/07DD, then enters STAR_LIVE at9EB7.
+; Travel keeps native3804/3831; regular death keeps native particles.
 ; Original main RAM; foreground stack is9800, native NMI stack grows fromA000.
 ; Code9EB0..9F17 is below the NMI stack; fixtures use9FA0 above density DATA.
     ASSERT $ == CAP_STAR_FRAME
     LD A,($9000)
     INC A
     JP NZ,$3804 ; Preserve the complete native ship-death particle behavior.
+STAR_LIVE:
+    ASSERT $ == $9EB7
     LD HL,$9330
     LD DE,16
     LD B,10
@@ -24,18 +27,20 @@ STAR_NEXT_SHOT:
     SRL A
     LD C,A
     CP 4
-    LD A,0
+    LD A,B ; Shot-count DJNZ left B=0; preserve the CP4 carry.
     JR NC,STAR_QUOTA_READY
     LD A,4
     SUB C ; max(0,4-floor((moving records + live bullets)/4)).
 STAR_QUOTA_READY:
     LD (CAP_STAR_QUOTA),A
+    PUSH AF
     CALL $38EF ; Native selected shared-bank IX and eight-star IY base.
-    LD A,(CAP_STAR_QUOTA)
+    POP AF
     LD B,A
     AND A
     JR Z,STAR_CLEAR_HIDDEN
     LD H,$FD
+    LD C,$C0 ; Native respawn radius192..255, not the pressure-counter remainder.
     CALL $3A37 ; Native movement/color/RNG only for visible positions.
 STAR_CLEAR_HIDDEN:
     LD A,8

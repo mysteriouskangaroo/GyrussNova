@@ -10,6 +10,7 @@ local function setup(c)
  mem:write_u8(0xc180,0)
  for a=0x9b00,0x9b2f do mem:write_u8(a,0)end
  for a=0x9b24,0x9b2e do mem:write_u8(a,0xa5)end -- Poison unconsumed scratch fields.
+ mem:write_u8(0x9b2f,c.id) -- Selected route, distinct from virtual native state.
  mem:write_u8(0x9b2d,c.cache) -- Native formation; other tuning bits nonzero to detect clearing.
  mem:write_u8(0x9000,255);mem:write_u8(0x9478,0)
  mem:write_u8(0x960b,c.stage);mem:write_u8(0x91ae,c.chance and 51 or 0)

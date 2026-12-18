@@ -1,11 +1,11 @@
 # Progression tuning
 
 Edit [GyrussNova-Tuning.xlsx](../GyrussNova-Tuning.xlsx). Its **Tuning** sheet
-combines all nineteen columns in one table, with one row per loop. Loop and
+combines all twenty-one columns in one table, with one row per loop. Loop and
 Boards stay visible while scrolling. Header notes, input hints and the
 **Field guide** tab explain every setting, baseline and allowed value.
 
-Save the workbook, then run `.\build.ps1 -SkipDeployment`. The build validates
+Save the workbook, then run `.\build.ps1 -SkipDeployment -SkipPackageChecks`. The build validates
 all eleven rows and generates
 [progression.json](../src/gyruss-nova/asm/progression.json) and assembly data.
 The workbook is the editing source; JSON is a generated build input.
@@ -20,15 +20,15 @@ eight-bit overall-board counter wraps after board256 and selects loop1 again.
 Cabinet DIP difficulty continues to work independently.
 
 - **Loop / Boards:** The overall boards using this row, including chance stages.
-- **Entry %:** Angular and radial movement per entry update, relative to each
-  planet's native formation vector. Applies to regular and chance formations,
-  secondary streams and other native callers of the entry mover. Segment
-  timers and regular launch waits retain their existing timing, so faster
-  vectors can change the shape of a route as well as its traversal speed.
-- **Enemy %:** Movement per update for independent attackers, relative to the
-  current native difficulty index. Special objects calling the same autonomous
-  mover also follow this vector. This does not scale every animation, turn,
-  idle timer or special obstacle rule.
+- **Entry %:** Rate of complete native formation updates. 150 runs the same
+  movement steps, route timers, turns and within-group launch delays in two
+  thirds of the time. Formation paths and relative layouts keep their native
+  size. Applies to regular and chance entry actors, including secondary streams.
+- **Enemy %:** Rate of complete native updates for independently moving
+  actors, including their movement, turns and state timers. Native difficulty
+  still selects the underlying movement vector. 150 traverses those steps
+  50% faster without increasing step length or the area of the route. This
+  does not speed up the player's ship, bullets or global hazard schedules.
 - **Fire %:** Opportunities to attempt enemy fire relative to current Nova.
   Nova100 already adds25% to the original eligibility schedule. Cooldowns,
   radius, DIP/stage windows, population and bullet ceilings still apply; actual
@@ -37,14 +37,23 @@ Cabinet DIP difficulty continues to work independently.
 - **Bonus %:** Chance-stage route/movement clock relative to stock.125 performs
   five native ticks over four frames;150 performs six;175 performs seven.
   This **multiplies Entry %**. For example, loop3's150 entry and175 bonus give
-  about262.5% of stock displacement per frame, before fixed-point rounding.
-- **Spacing %:** Wait between chance-stage launches relative to stock.125 adds
-  `floor(native_wait/4)`;100 retains the native wait. Higher values spread
-  successive launches farther apart. Regular launch spacing is unchanged.
-- **Center max:** Ceiling0..13 on ordinary attackers admitted from the parked
-  center enemies.0 blocks new releases. These attackers share the13 moving
-  records with formation entries, orbs and the asteroid; this does not add13
-  more enemies. Existing ownership/release rules can keep actual numbers lower.
+  262.5% of the native update rate along the same route.
+- **Formation spacing %:** Launch delays for enemies in regular formations,
+  including secondary streams. 100 keeps native gaps; 125, 150 and 200 spread
+  successive enemies farther apart along the same route. This changes launch
+  timing, not path size or travel speed. Wider spacing can lengthen a group.
+- **Bonus spacing %:** The same launch-delay control for chance stages,
+  independent of regular formations. Supported presets: 100, 125, 150 and 200.
+  For either control, the stored delay is
+  `min(255, floor(native_delay * percentage / 100))`. Native zero delays stay
+  zero, so enemies launched together remain together. Rounding can leave very
+  short delays unchanged. Entry/Bonus movement clocks still determine how
+  quickly these logical delay ticks pass; use 100% speeds to tune spacing alone.
+- **Center max:** Ceiling0..12 on ordinary attackers admitted from parked center
+  enemies.0 blocks new releases. Legacy13 is accepted but compiles to12. These
+  attackers share ten native and two private records with entries and orbs.
+  The thirteenth physical record is reserved for the independent asteroid.
+  Existing ownership/release rules can keep actual numbers lower.
 - **Entry max: 3 / 2 / 1 warps:** Maximum simultaneous ordinary center
   attackers while entry groups remain, separately for each combat wave.
   **0** blocks new center attackers; **2** allows up to two at once, with
@@ -57,8 +66,30 @@ Cabinet DIP difficulty continues to work independently.
   shots. Native stage/population limits may allow fewer. Player shots and
   bullet travel speed are unchanged; chance enemies never shoot.
 
+- **Random formations:** `No` keeps that planet's ordered groups. `Yes`
+  chooses each incoming group independently: ten distinct regular route types,
+  or the separate native chance-stage source pool. Repeats are allowed. Loop1
+  starts at No; loops2..11 at Yes. This is separate from the sixteen entrance
+  positions and clockwise/counterclockwise policy, which remain active on every
+  loop. Chance stages keep their own scoring and never fire.
+
 The workbook's eleven rows are applied exactly; the build infers no additional
 progression for later loops. Change the values there to author a new ramp.
+
+## Spacing trial starting point
+
+The spacing update sets **Entry %, Enemy %, Bonus % and Shot speed max % to
+100 on all eleven loops**. Both spacing settings also start at 100. Other
+settings retain the saved workbook values. Change **Formation spacing %** in
+column U for regular waves, and **Bonus spacing %** in column G for chance
+stages. For example, leave Entry/Enemy/Bonus at 100 and try 150 in either
+spacing column. Save and rebuild before launching.
+
+This is a launch-delay setting, not an exact pixel-distance constraint on a
+curved path. It adds no movement subticks, sprites or collision passes.
+The current expanded engine retains its documented timing/deployment block;
+a successful spacing build does not establish original-hardware timing safety.
+See [FORMATION_SPACING.md](FORMATION_SPACING.md) for implementation and tests.
 
 ## Editing
 
@@ -102,12 +133,12 @@ The JSON keys are `enemy_shot_speed_max_percent`,
 each `stock` interval cell. Both ends must be stock or both must be numbers.
 
 Format4 packs density and encounter settings into the existing 132-byte
-table: eleven ten-byte rows, fourteen native/private prefix bytes and eight
-padding bytes. It replaces the older four three-byte policies per loop.
+table: eleven ten-byte rows, fourteen native/private prefix bytes, six packed launch-spacing
+bytes and two padding bytes. It replaces the older four three-byte policies per loop.
 Source-built code
-at shared A720..A7EF and main 9680..9719 implements the controls. Boot requests
+at shared A720..A7EF and main 9680..977F implements the controls. Boot requests
 1,2,4,5,6,3 load it on the original CPUs; the final request restores A600.
-Physical FD84..FEED holds the new raw Z80 source; FEEE..FFEF (258 bytes)
+Physical FD84..FF53 holds the new raw Z80 source; FF54..FFEF (156 bytes)
 retains the original FEE8 diagnostic sum and unchanged vectors. The settings
 do not increase the 13 moving slots or 10 enemy-shot pool. The previously
 recorded timing/deployment restriction remains in force.
@@ -120,7 +151,7 @@ invalid edits never replace the generated JSON. Keep the sheet name, headers,
 eleven Loop identities and derived Boards ranges.
 
 ```powershell
-.\build.ps1 -SkipDeployment
+.\build.ps1 -SkipDeployment -SkipPackageChecks
 .\tools\Start-Mame.ps1
 ```
 
@@ -153,27 +184,28 @@ The native overall counter remains eight bits and player save/restore remains
 unchanged. The former parameter record4122 exactly duplicated42CD; its two
 pointer references still alias42CD.
 
-New-stage READY setup prepares the profile/vectors without copying native
-parameters. The regular4171 call later still copies the native record and
-refreshes the stage's autonomous vector. This avoids placing a full Entry
-rebuild in the heavier first-combat initialization frame. Stage preparation
+New-stage READY setup prepares the profile without copying native parameters.
+The regular4171 call later still copies the native record. Stage preparation
 also refreshes spacing/caps for direct chance-stage selection.
 
-Stage preparation expands the original positive vector quarters, adding
-`floor(value/4)` for125% or `floor(value/2)` for150%, then constructing the
-signed symmetric entries. Normal movement uses direct vector lookups without
-per-actor percentage multiplication.9C40 remains native100 for player shots,
-death particles and planet travel.9DC0 holds this stage's scaled autonomous
-vector. Other valid entry vectors occupy the existing9C00..9DFF allocation.
-9F18 caches the Entry/Enemy speed-mode nibble and9F19 the native enemy index.
-Identical refreshes and resumes reuse the prepared vectors. A native-index
-change rebuilds only the autonomous vector; a speed-mode change rebuilds the
-complete set.
-Boot prepares native vectors after the helper bootstrap, before gameplay.
+Three stock parameter records had a zero native bullet allowance. Nova sets
+only those fields to 4/8/8 so regular waves can shoot across progression; the
+configured bullet cap and chance-stage veto still apply. See
+[warning and firing fixes](WARNING_HAZARDS_AND_REGULAR_FIRE.md).
 
-The original native autonomous index0..17 still selects120,140,150,160,170
-or180 vectors. Enemy125 multiplies that native choice, including an enemy
-already at180. Native progression and its cyclic reset remain intact.
+Boot expands all eight native vector tables into9C00..9DFF once, after the
+helper bootstrap and before gameplay. These tables stay at their original
+magnitudes. The native autonomous index0..17 selects120,140,150,160,170 or180
+through44A2, preserving native progression and its cyclic reset.
+
+Speed uses complete actor updates instead of scaled displacement. Fractional
+clocks in retired actor bytes9E40..9E4B schedule one to three native updates
+per real frame. Entry states0/1/4/6 use Entry%; independent states use Enemy%.
+Chance actors use Entry% multiplied by Bonus%. Route segment timers, turn
+decisions and pending launch delays advance with the movement they control.
+Each actor is counted once per frame. Enemy firing is checked only on its
+final update and uses the real frame number, keeping Fire% independent of
+movement speed. The real9400 frame is restored after each actor.
 
 Fire schedules retain the native four baseline opportunities per64 actor
 frames and open extra phases over128 frames:
@@ -185,10 +217,10 @@ frames and open extra phases over128 frames:
 |120 |12 |150% |
 |130 |13 |162.5% |
 
-The same four-phase bonus predicate drives actual movement and warning
-forecasts. Bonus125 adds a tick on phase0;150 on phases0/2;175 on0/1/2.
-It advances route clocks as well as displacement. Bonus score display, awards,
-launch counts, planet travel and music remain separate.
+Warning forecasts trace native geometric steps using the same fixed vector
+tables. Speed changes traversal time rather than the predicted path or arrow
+bearing. Bonus score display, awards, launch counts, planet travel and music
+remain separate. See [geometry-preserving speed](GEOMETRY_PRESERVING_SPEED.md).
 
 The compiler emits132 bytes: eleven ten-byte rows, a fourteen-byte native/private
 prefix map and eight padding bytes. Each row packs the overall center cap,
@@ -199,7 +231,7 @@ It caches native eligible slots/spacing at9EAD, private eligible slots at9EAE
 and the bullet cap at9EAF. Bit6 of9EAD still selects125% chance launch waits.
 The former boolean permission bit is no longer used.
 
-Eligibility reserves one native slot, then up to three private slots, then
+Eligibility reserves one native slot, then up to two private slots, then
 the remaining native slots. A cap of2 therefore permits9010 plus9E00, subject
 to native ownership/timers. Entries or specials occupying either record can
 reduce availability. Existing attackers outside a newly reduced prefix are
@@ -209,21 +241,21 @@ requires the record to become free. No additional per-actor scan is added.
 
 The two board CPUs load the132-byte table from raw DATA atFD00..FD83 in the
 same physical Konami chip into9F1A..9F9D. Startup requests pages1,2,4,5,6,3; the
-last page leaves runtime code at sharedA600..A6FF. The1130 helper bytes include
-the added sharedA720..A7EF and main9680..9719 code. All ROM chip sizes remain
+last page leaves runtime code at sharedA600..A6FF. The1232 helper bytes include
+the added sharedA720..A7EF and main9680..977F code. All ROM chip sizes remain
 unchanged. The table ends42 bytes below the
 lowest previously observed NMI stack write9FC8; live tests must check stack
 clearance and immutable-table ownership for this build as well.
-Physical FEEE..FFEF compensation retains the native16-bit FEE8 diagnostic sum;
+Physical FF54..FFEF compensation retains the native16-bit FEE8 diagnostic sum;
 main integrity loops, failure branches and native vectors remain enabled.
 There is no replacement processor, extra memory, larger chip or emulator injection.
 
-Faster vectors require recalibrated warning bearings and discrete origins.
+Speed increases retain native warning bearings and discrete origins.
 The outer marker is centered at108px inside the sampled111..105px crossing
 band; the actual111px ship orbit and40..44 gate test remain unchanged. Equivalent
 combat/chance batches on Neptune and Uranus are globally rotated to their shared reference origins
 before randomization. Their internal layout, routes and launch waits remain
-unchanged. All48 types retain four discrete origins, both directions and small
+unchanged. All48 types retain sixteen discrete origins, both directions and small
 background cues. No warning adds a launch delay.
 
 Formation direction remains separately authored: random entrances with a
@@ -234,18 +266,19 @@ counterclockwise primary sweep at2 warps, and random entrances/directions at
 
 Build with `-SkipDeployment` while the capacity/timing experiment remains
 blocked. Use `python tools/test_progression.py` for profile selection, native
-parameter copying, all prepared vector words and cache paths, actual mover
-calls, all bonus clock phases, firing masks and spacing. Use
+parameter copying, native vector words, firing masks and spacing. Use
+`python tools/test_motion_clock.py` for complete accelerated routes, pending
+launches, independent actor states, all13 slots and real-frame firing. Use
 `python tools/test_capacity.py` for admission, actual shot allocation, ownership,
 collisions, both renderer banks, cleanup and cold/warm bootstrap checks.
 
-Faster entry vectors change routes, so the retained-fraction entrance-bin proof,
-packaged predictor/arrow fixtures and original-clock live/raster profiles must
-also cover the active settings. Configuration tests alone do not establish
-accurate warnings or acceptable hardware timing. Any new combination requires
-its own geometry and timing review.
+The retained-fraction entrance-bin proof and packaged predictor/arrow fixtures
+must continue to pass. Original-clock live/raster profiles must also cover the
+active settings: faster traversal costs additional CPU updates. Configuration
+tests alone do not establish accurate warnings or acceptable hardware timing.
 
-The previous percentage-ramp measurements and package bindings are recorded in
+The following older measurements describe the superseded vector-scaling
+implementation, not the current movement clocks. Its package bindings are in
 [RELATIVE_PROGRESSION_RESULTS.json](RELATIVE_PROGRESSION_RESULTS.json).
 The13/10 experiment already exceeded the unchanged16.5000165ms NMI deadline;
 this ramp also needs evaluation before any hardware deployment. A passing
@@ -373,3 +406,44 @@ JSON. `tools/Find-ProgressionWarningBins.ps1` fits a reviewable bearing/bin
 proposal from the generated source-built path fixture; it never writes ROMs.
 `python tools/record_relative_progression_validation.py` records matching local
 reports and preserves the candidate without deploying it or approving hardware.
+
+## Independent group selection
+
+`random_formations` is a strict per-loop boolean generated from the workbook's
+Yes/No column. Bit7 of row byte2 and cache9EAD controls selection; the low
+nibble still holds the native slot prefix and bit6 still controls bonus spacing.
+No table size or actor/bullet pool changes are required.
+
+At queue preparation, the engine samples the native RNG for a type, then samples
+again for entrance rotation/direction. It uses fixed-work multiply mapping,
+without rejection loops. Regular representatives are catalog0,4,8,9,12,13,16,
+18,20,21; their ten warning symbols identify the selected route. Chance selection
+uses catalog24..47. A sampled type can repeat; the engine does not enforce a bag.
+
+Random regular groups contain nine enemies each, preserving36 identities across
+four groups. The ten-record Neptune source supplies the first nine records;
+its paired second stream still begins at index5. Chance groups remain ten,
+forty total. Survival overrides the released count to six, preserving12 seeded
+plus24 incoming enemies. With the policy off, native source counts are retained.
+
+The chosen catalog ID lives in9B2F, separate from the virtual actor's native
+state at9B2E. The queued source pointer9B0C is retained until release; the
+forecast reads the source count from that saved pointer. Preview never allocates
+actors or changes91FE; release reuses the saved pointer, normalizes the count,
+and clears the queue. Each primary actor captures its source vector index in
++04 at initialization, so preparing a different next route cannot alter an
+already moving group. The same field is initialized in the virtual actor.
+Settling/return states4..6
+use the native wave vector because4001 reuses+04 for target angles.
+Secondary streams retain9477; special/orb identities retain the native wave
+selector. Chance retains the native bonus vector/clock.
+
+Boot page6 now carries256 source-built bytes instead of154, ending at977F in
+existing main work RAM. Canonical disassembly has no direct references into
+971A..977F. Native actor scans end below9400, player saves remain9620..965F,
+and cold57DC clears9000..97FF before helpers are loaded. Death/turn/stage paths
+do not clear this code. The extended payload occupies physicalFE54..FF53;
+FF54..FFEF remains diagnostic compensation. The build explicitly fails if a
+future source sum cannot fit that156-byte compensation range. Cold/warm loader
+and postboot-write tests remain necessary for each candidate. All native
+integrity algorithms and populated chip capacities are unchanged.

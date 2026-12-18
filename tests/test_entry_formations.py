@@ -79,7 +79,7 @@ class EntryFormationsTests(unittest.TestCase):
   for f in doc['formations']:
    if not f['inner']:continue
    second=(len(f['records'])+1)//2
-   for rotation in range(0,256,32):
+   for rotation in range(0,256,16):
     for reverse in (False,True):
      cues=preview(f,main=main,sub=sub,rotation=rotation,reverse=reverse)
      for j,(angle,route,wait)in enumerate(transform(f['records'],rotation=rotation,reverse=reverse)):
@@ -96,7 +96,22 @@ class EntryFormationsTests(unittest.TestCase):
         crossed=True;break
       self.assertTrue(crossed,(f['id'],j,rotation,reverse))
       checks+=1
-  self.assertEqual(checks,2048)
+  self.assertEqual(checks,4096)
+ def test_regular_types_have_distinct_symbols_and_all_stages_have_sixteen_rotations(self):
+  from entry_formations import ROTATION_BINS
+  doc=json.loads((ROOT/'src/gyruss-nova/asm/formation-catalog.json').read_text())
+  kinds={}
+  for f in doc['formations']:
+   self.assertEqual(f['entry_rotation_bins'],list(ROTATION_BINS))
+   self.assertEqual(f['entry_rotation_bins'][-1]+16,256)
+   if f['chance']:
+    self.assertEqual(f['icon_variant'],0)
+   else:
+    value=(f['glyph_code'],bytes(encode_glyph(f['glyph'])))
+    self.assertEqual(kinds.setdefault(f['formation_type'],value),value)
+  self.assertEqual(len(kinds),10)
+  self.assertEqual(len({value[0]for value in kinds.values()}),10)
+  self.assertEqual(len({value[1]for value in kinds.values()}),10)
  def test_glyph_layout_round_trip_matches_rot90_display(self):
   catalog=json.loads((ROOT/'src/gyruss-nova/asm/formation-catalog.json').read_text())['formations']
   for pixels in [f['glyph']for f in catalog]+arrows():

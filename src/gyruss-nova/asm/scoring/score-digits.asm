@@ -40,5 +40,11 @@ SCORE_DIGIT_LOOKUP:
     RST $08
     POP HL
     JP $0796
+    ASSERT $ == $07DD
+BONUS_STAR_CLEAR_LOOP:
+    LD (HL),A ; Chance stages have no parked enemies; hide their decorative views.
+    ADD HL,DE
+    DJNZ BONUS_STAR_CLEAR_LOOP
+    JP $9EB7 ; Adaptive live-star path; chance never uses ship-death particles.
     ASSERT $ <= $07E4
     DEFS $07E4-$,0

@@ -131,7 +131,7 @@ def generate():
     p.label('private_page')
     p.emit('8c','fe54','CMPX private tuning source')
     p.branch('26','page_done','BNE full page')
-    p.emit('c6','9a','LDB154: private work-RAM code')
+    p.emit('c6','00','LDB0:256 bytes private work-RAM code')
     p.label('page_done')
     p.emit('39',note='RTS')
     table=p.pc
@@ -310,17 +310,17 @@ def generate():
                 raw=bytes((op,target&255,target>>8))+bytes(length-3)
                 changes.update({site+i:v for i,v in enumerate(raw)})
         replace_db(ASM.parent/f'chips/gyrussk_{number}.asm',changes)
-    # Stage preparation selects the same native difficulty's source quarter.
+    # Preserve the native difficulty index, selecting immutable native-size RAM vectors.
     from progression import ENEMY_QUARTERS
     replace_db(ASM.parent/'chips/gyrussk_3.asm',{
         0x44a2+2*i+j:v for i,source in enumerate(ENEMY_QUARTERS)
-        for j,v in enumerate(source.to_bytes(2,'little'))})
-    if not (ASM / 'checksum.asm').exists()or len(re.findall(r'\$[0-9A-F]{2}(?=[,\s])',(ASM/'checksum.asm').read_text()))!=258:
-        checksum_source(bytes([255]) * 258)
+        for j,v in enumerate((0x9c00+64*((source-0x4fd2)//16)).to_bytes(2,'little'))})
+    if not (ASM / 'checksum.asm').exists()or len(re.findall(r'\$[0-9A-F]{2}(?=[,\s])',(ASM/'checksum.asm').read_text()))!=156:
+        checksum_source(bytes([255]) * 156)
 
 
 def checksum_source(values):
-    assert len(values) == 258
+    assert len(values) == 156
     text = '; Generated physical diagnostic compensation; never executed.\n'
     text += ''.join('    DB ' + ','.join(f'${v:02X}' for v in values[i:i+16]) + '\n'
                     for i in range(0, len(values), 16))
@@ -329,16 +329,17 @@ def checksum_source(values):
 
 
 def balance_sub(sub):
-    # FD00..FD83 is DATA; FD84..FEED is raw Z80 source. Only FEEE..FFEF balances.
-    base_sum = sum(sub) - sum(sub[0x1eee:0x1ff0]) + 258 * 255
+    # FD00..FD83 is DATA; FD84..FF53 is raw Z80 source. Only FF54..FFEF balances.
+    base_sum = sum(sub) - sum(sub[0x1f54:0x1ff0]) + 156 * 255
     decrement = (base_sum - SUB_SUM) & 65535
-    values = bytearray([255]) * 258
+    values = bytearray([255]) * 156
     for i in range(len(values)):
         n = min(255, decrement)
         values[i] -= n
         decrement -= n
-    assert decrement == 0
-    if values == sub[0x1eee:0x1ff0]:
+    if decrement:
+        raise ValueError("Physical diagnostic compensation does not fit the declared156-byte padding")
+    if values == sub[0x1f54:0x1ff0]:
         return False
     checksum_source(values)
     return True
@@ -348,7 +349,7 @@ def validate(main, sub, feature, stars):
     expected = dict(moving_slots=13, enemy_bullet_slots=10, extra_actor_start=0x9e00,
                     bullet_output_start=0x9e50, extra_output_start=0x9e80,
                     shared_output_start=0x180, copied_bytes=376,
-                    code_ram=[[0x9a00, 0x9b00], [0x9b68, 0x9c00], [0x9eb0, 0x9f18],[0xa600,0xa700],[0x9680,0x971a],[0xa720,0xa7f0]])
+                    code_ram=[[0x9a00, 0x9b00], [0x9b68, 0x9c00], [0x9eb0, 0x9f18],[0xa600,0xa700],[0x9680,0x9780],[0xa720,0xa7f0]])
     if feature != expected:
         raise ValueError('Unreviewed capacity-trial allocation')
     if stars != dict(maximum_positions=4, pressure_per_position=4,
@@ -357,26 +358,30 @@ def validate(main, sub, feature, stars):
         raise ValueError('Unreviewed adaptive-star policy or allocation')
     if sum(sub) & 65535 != SUB_SUM:
         raise ValueError('Native Konami physical diagnostic sum changed')
+    if sub[0x19cf:0x19d4]!=bytes.fromhex('0ec0cd373a'):
+        raise ValueError('Adaptive-star respawn must retain native C0 radius base')
     for address, raw in ((0x21a4, '060a'), (0x2199, 'fd21509e'),
                          (0x5932, '060a'), (0x5937, 'fd21509e'),
-                         (0x2359, '0603'), (0x2a7f, 'cdd19a'),
+                         (0x235c, '0602'), (0x2a7f, 'cdd19a'),
                          (0x32b3, 'c3589a'), (0x04e7, 'c3bb9a'),
                          (0x32cf, 'c3d09b'), (0x32d4,'c3d09b'),
                          (0x32d7,'2fc625cb3fc60347c3d09bd97ea7'),
                          (0x08ea,'cd8f9b'),
                          (0x08c5, 'cd009a'), (0x4a04, 'c37023'),
-                         (0x08b3, 'cdb09e'), (0x0c04, 'cd3138'),
+                         (0x08b3, 'cdb09e'), (0x0c04, 'cd2353'),
+                         (0x5323,'0624afc36b56'),(0x566b,'216098110400c3dd07'),
+                         (0x07dd,'771910fcc3b79e'),
                          (0x1b6a, 'cd282c2100991101993600edb0'),
                          (0x2c28, 'af21509e110400060acd799b0e38c9'),
                          (0x5a0f,'cde65a'),(0x5a35,'cde65a'),(0x5a5b,'cde65a'),
                          (0x5bd5,'c60ffe15'),
-                         (0x238a, '11b09e016800edb0cde69b0000cdf0a6')):
+                         (0x238a, '11b09e016800edb0cde69b0000cd4933')):
         if main[address:address+len(bytes.fromhex(raw))] != bytes.fromhex(raw):
             raise ValueError(f'Capacity hook changed at{address:04X}')
     # The limit must reduce actual work, not merely admission. These are raw
     # Z80 declarations stored as data in the Konami ROM, before RAM bootstrap.
-    for offset, raw in ((0x1896,'0603'), (0x18a2,'0603'),
-                        (0x18b2,'0603'), (0x1933,'0603'),
+    for offset, raw in ((0x1896,'0602'), (0x18a2,'0602'),
+                        (0x18b2,'0602'), (0x1933,'0603'),
                         (0x18bb,'eda01e8021509e012800edb01eb021809e0e18edb0c9')):
         if sub[offset:offset+len(bytes.fromhex(raw))] != bytes.fromhex(raw):
             raise ValueError(f'Reduced-pool scan/copy changed at physical{0xe000+offset:04X}')
@@ -398,6 +403,11 @@ def validate(main, sub, feature, stars):
     raw=b''.join(row[1]for row in wrapper.rows)
     if sub[0x1ac0:0x1ac0+len(raw)]!=raw:
         raise ValueError('Added-object renderer must start exactly at shared0180')
+    for address,raw in ((0x09bb,'3a209e'),(0x4527,'0000000000'),(0x4531,'3a209e'),(0x4536,'0000000000'),
+                        (0x4541,'dd21209efd21909e'),(0x457c,'dd21209efd21909e'),
+                        (0x5cec,'3a939e'),(0x2348,'060acd5e23')):
+        if main[address:address+len(bytes.fromhex(raw))]!=bytes.fromhex(raw):
+            raise ValueError(f'Dedicated asteroid ownership/controller changed at{address:04X}')
     canonical_main=(ROOT/'src/originals/build/cpu-main.bin').read_bytes()
     if main[0x5b79:0x5b9e]!=canonical_main[0x5b79:0x5b9e]:
         raise ValueError('Player sweep must not change enemy-bullet/ship collision')
@@ -424,6 +434,6 @@ def validate(main, sub, feature, stars):
     return encounter_checks+['Capacity trial:13 native movers,10 enemy bullets; same36 ordinary identities; player volleys unchanged',
             'Death completion: clear all10 relocated shot pictures and extended projectile identities before native14-particle erase; added attackers retain native return/barrier ownership',
             'Density API: per-loop center cap0..13, three numeric entry caps0..13, enemy-shot cap0..10; three cache bytes9EAD..9EAF; existing slot ownership and chance-fire veto retained',
-            'Konami physical sumFEE8 retained; two on-board CPUs bootstrap1130 Z80 bytes including A600..A6FF, A720..A7EF and9680..9719; FEEE..FFEF compensation before unchanged vectors',
-            'Regular combat stars:4 to0 positions as moving records/live bullets increase; bonus uses native3831 including dead parked-view stars; gameplay converted first; optional auxiliary pieces obey native23/41/41/23 caps; native travel star routines retained',
+            'Konami physical sumFEE8 retained; two on-board CPUs bootstrap1232 Z80 bytes including A600..A6FF, A720..A7EF and9680..977F; FF54..FFEF compensation before unchanged vectors',
+            'Combat/chance stars:4 to0 animated positions with moving-record/bullet pressure; chance clears36 unused parked-view radii; gameplay converted first; native travel and regular-death stars retained',
             'Native312 ordered sprite-copy bytes plus64 in two segments: shared0180..01A7 and01B0..01C7; resident48 hardware records and native queues retained']

@@ -1,5 +1,10 @@
 # Normal bonus-stage stars
 
+Historical correction: the later user-requested reduction is now described in
+[Adaptive chance stars](ADAPTIVE_CHANCE_STARS.md). The current code hides
+parked-view stars and animates only the adaptive ordinary field. The native
+restoration and measurements below describe the previous package.
+
 Bonus stages use the original star animation again. Regular combat retains
 its adaptive star reduction; formation speeds and launch spacing are unchanged.
 

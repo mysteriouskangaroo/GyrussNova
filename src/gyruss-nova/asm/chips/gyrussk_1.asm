@@ -217,20 +217,11 @@ ENTRY_STATE_LOW:
     RET
     ASSERT $ == $0320
 ENTRY_SETUP_BATCH:
-    LD A,(HL)
-    LD ($91FE),A
     LD A,($9B02)
     AND A
-    JP NZ,ENTRY_USE_QUEUED
+    CALL Z,ENTRY_PREPARE_BATCH
+    JP $4FA8
 ENTRY_PREPARE_BATCH:
-    LD A,(HL)
-    LD ($9B2F),A ; Own actor count: preparing the next batch never changes91FE.
-    PUSH HL
-    CALL $1381
-    LD C,A ; Bin bits6/7 and random direction bit0; no actor fractions change.
-    RRCA ; Random bit0 selects reversal; bin selection uses bits6/7.
-    AND $80
-    LD ($9B01),A
     LD A,($960B)
     AND $FC
     LD E,A
@@ -241,34 +232,39 @@ ENTRY_PREPARE_BATCH:
     LD A,($91AE)
     AND A
     LD A,E
-    JR Z,ENTRY_CATALOG_INDEX
+    JR Z,ENTRY_PICK_CATALOG
     ADD A,24
+ENTRY_PICK_CATALOG:
+    LD E,A
+    CALL TUNE_PICK_FORMATION
+    PUSH HL
+    CALL $1381
+    LD C,A
+    RRCA
+    AND $80
+    LD ($9B01),A
+    LD A,($9B2F)
 ENTRY_CATALOG_INDEX:
     LD E,A
     SRL A
     RES 0,A
     ADC A,0 ; Compress duplicate profile pairs: original IDs i and i^2 match.
-    LD D,A ; The same pair shares its four proven entrance bins.
-    LD HL,$03F8
-    RST $08
+    CALL $5666 ; Select the calibrated bearing for this movement preset.
     LD ($9B04),A
     LD A,E
     LD HL,$574E
     RST $08
     LD ($9B05),A
     CALL $422B ; Wave2 fixes the primary outgoing sweep to counterclockwise.
-    LD A,D
-    CALL $5318 ; Select a proven discrete entrance before composing wave/side/storage.
-    LD A,$FF
-    LD ($9B2C),A ; Hold until actual appearances restart the forward clock.
+    LD A,C
+    CALL $5318 ; One of sixteen evenly spaced rotations; same queued choice at release.
+    DEFS 5,0 ; Preserve the running appearance clock while queuing geometry.
     CALL ENTRY_COMPOSE_ALIAS
     POP HL
     INC HL
     LD ($9B0C),HL
-    DEC HL
     LD A,1
     LD ($9B0E),A
-    LD A,(HL)
 ENTRY_PREPARE_DONE:
     RET
 ENTRY_COMPOSE_ALIAS:
@@ -294,6 +290,7 @@ ENTRY_ALIAS_OFFSET:
     XOR (HL)
     LD (HL),A
     RET
+    ASSERT $ <= $03A5
     DEFS $03A5-$,$00
 ENTRY_OVERLAPPING_ORIGINS:
     LD DE,($9B10)
@@ -317,11 +314,12 @@ ENTRY_RENDER_READY:
     ADD A,2
     LD B,A
     LD ($9B03),A
-    LD A,($9B04)
-    AND 7
-    LD HL,$552D
+    CALL $1550 ; Combine family with regular formation type A/B.
+    LD HL,$1540
     RST $08
     LD C,A
+    NOP
+    NOP
 ENTRY_RENDER_STREAM:
     LD L,(IX+0)
     LD H,(IX+1)
@@ -343,14 +341,12 @@ ENTRY_RENDER_STREAM:
     JP $4ABB
     ASSERT $ <= $03F8
     DEFS $03F2-$,$00
-ENTRY_USE_QUEUED:
-    XOR A
-    LD ($9B02),A ; Release has happened; erase the cue at this NMI tail.
-    LD A,(HL) ; Original actor count, as required by3562.
-    RET
+ENTRY_VECTOR_STORE:
+    LD (IX+4),A
+    JP $0454
 ; Packed measured bearing offsets and emanation families (generated from source).
 ENTRY_WARNING_GLYPH_MAP:
-    DB $20,$20,$A1,$A1,$9B,$63,$CA,$3A,$44,$44,$8D,$9D,$65,$A3,$A5,$A2
+    DB $28,$28,$A1,$A1,$9B,$63,$CA,$3A,$44,$44,$8D,$9D,$65,$A3,$A5,$A2
     DB $D0,$9D,$8D,$5D,$A5,$A5,$9D,$9D
     ASSERT $ == $0410
 ENTRY_QUEUE_POINTER:
@@ -405,16 +401,13 @@ ENTRY_ROTATE_ANGLE:
 ENTRY_ANGLE_FORWARD:
     ADD A,(HL)
     RET
-; Every native appearance restarts this forward clock. No launch is held.
+; Native appearances drive the next preview; entry launch timing is untouched.
 ENTRY_APPEARANCE_CLOCK:
-    LD A,($91AE)
-    AND A
-    LD A,180 ; Regular: three seconds after the final scheduled appearance.
-    JR Z,ENTRY_APPEARANCE_CLOCK_SET
-    RRCA ; Chance: ninety frames, accounting for the faster exits.
-ENTRY_APPEARANCE_CLOCK_SET:
-    LD ($9B2C),A
-    JP $26EF ; Original state-0 route initialization, same frame.
+    JP $1EE5
+ENTRY_RELEASE_COUNT:
+    LD ($91FE),A ; Native formation-clear count, including survival's six actors.
+    LD ($9E98),A ; Unappeared members of this exact cohort; independent of kills.
+    RET
     DEFS $0471-$,$00
 ENTRY_WARNING_COLD:
     JP $048F
@@ -440,7 +433,7 @@ ENTRY_SECONDARY_FLAGS:
     RET
     DEFS $048C-$,$00
 ENTRY_WARNING_DELAY:
-    JP $0BE9 ; Native regular waits; loop-selected chance spacing.
+    JP $0BE9 ; Independent regular/chance launch spacing; no added group-warning wait.
 ENTRY_WARNING_COLD_STATE:
     ; Cold57DC calls this before301B clears9Bxx. Do not read uninitialized tiles.
     PUSH AF
@@ -506,7 +499,7 @@ NATIVE_STARTUP:
     DB $58,$67,$3A,$33,$94,$6F,$7E,$07,$DA,$F4,$05,$4E,$36,$FF,$23,$46 ; $05F9
     DB $36,$FF,$23,$7D,$E6,$3F,$32,$33,$94,$79,$E6,$0F,$21,$20,$06,$D7 ; $0609
     DB $78,$21,$F4,$05,$E5,$EB,$E9,$AF,$1F,$E4,$07,$7B,$24,$1C,$38,$85 ; $0619
-    DB $06,$27,$4E,$DC,$42,$7F,$05,$AF,$05,$D0,$20,$E0,$0C,$F0,$04,$00 ; $0629
+    DB $06,$27,$4E,$EE,$42,$7F,$05,$AF,$05,$D0,$20,$E0,$0C,$F0,$04,$00 ; $0629
     DB $0E,$10,$02,$20,$02,$30,$02,$40,$02,$50,$02,$60,$02,$70,$02,$80 ; $0639
     DB $02,$90,$02,$A0,$02,$B0,$02,$C0,$02,$D0,$02,$E0,$02,$F0,$0C,$00 ; $0649
     DB $0C,$10,$01,$20,$01,$30,$01,$40,$08,$FF,$60,$12,$50,$08,$40,$02 ; $0659
@@ -582,8 +575,7 @@ ACTIVE_GAME_UPDATE:
 ; Replace INC(HL)/LD HL,9600 with a saturated marker and LD L,0: same8 bytes.
     LD HL,$961D ; $091A
     LD (HL),$80 ; Stop all later orb groups on this player's current stage.
-    LD L,0 ; H is still96: native life counter9600.
-    DEC (HL)
+    CALL LIFE_DEBIT ; Saturating debit; Z still drives native game over.
     PUSH AF ; $0922
     DB $3A,$62,$96,$A7,$11,$20,$96,$28,$03,$11,$40,$96,$21,$00,$96,$01 ; $0923
     DB $20,$00,$ED,$B0,$F1,$28,$4F,$3A,$62,$96,$A7,$21,$40,$96,$28,$03 ; $0933
@@ -608,7 +600,7 @@ ACTIVE_GAME_UPDATE:
     LD A,(0x92f0) ; $09B6
     AND A ; $09B9
     RET NZ ; $09BA
-    LD A,(0x90a0) ; $09BB
+    LD A,($9E20) ; $09BB | Dedicated asteroid still blocks wave completion.
     AND A ; $09BE
     RET NZ ; $09BF
     LD A,(0x92be) ; $09C0
@@ -690,48 +682,13 @@ NOVA_CHALLENGE_BREAKDOWN:
     DEFS $0BB9-$,$00
     JP NOVA_CHANCE_BANNER_WAIT ; State15: plain120-frame banner after native approach.
     ASSERT $ == $0BBC
-NOVA_CHALLENGE_MOTION:
-    CALL NOVA_CHANCE_VECTOR_TICK
-    LD A,($9400)
-    JP PROG_BONUS_EXTRA
-    ASSERT $ == $0BC5
-NOVA_CHALLENGE_EXTRA_TICK:
-    LD A,(IX+10)
-    DEC A
-    JR NZ,NOVA_CHALLENGE_EXTRA_MOTION
-    LD A,(IX+7)
-    AND A
-    CALL Z,$26EF
-    DEC (IX+7)
-NOVA_CHALLENGE_EXTRA_MOTION:
-    JP NOVA_CHANCE_VECTOR_TICK
-    DEFS $0BDC-$,0
-    ASSERT $ == $0BDC
-NOVA_CHANCE_VECTOR_TICK:
-    LD HL,$9D40
-    NOP ; Stage-prepared entry vector is shared with the forecast.
-    NOP
-    NOP
-    JP $4EDB
-    DEFS $0BE7-$,$00
+    INCLUDE "../progression/entry-rate.asm"
     ASSERT $ == $0BE7
     JR $0B97 ; Reuse the existing JP080B: state16 advances after the banner.
     ASSERT $ == $0BE9
 NOVA_ENTRY_SPACING:
-    LD A,($91AE)
-    AND A
-    LD A,(HL)
-    RET Z
-    LD B,A ; Both3581 callers save BC around initialization.
-    LD A,(CAP_NATIVE_MAX)
-    ADD A,A ; Cached bit6 selects125% spacing, independently of bonus speed.
-    LD A,B
-    RET P
-    SRL A
-    SRL A
-    ADD A,B ; floor(5*delay/4), native challenge delays1..91.
-NOVA_ENTRY_SPACING_READY:
-    RET
+    JP FORMATION_LAUNCH_SPACING
+    DEFS $0BFC-$,0
     ASSERT $ == $0BFC
 NOVA_CHALLENGE_UNFINISHED:
     LD HL,$9605
@@ -741,7 +698,7 @@ NOVA_CHALLENGE_UNFINISHED:
     DEFS $0C04-$,$00
     ASSERT $ == $0C04
 NOVA_CHALLENGE_FRAME:
-    CALL $3831 ; Native bonus stars, including motion in dead parked-enemy views.
+    CALL $5323 ; Clear parked decorative stars, then animate an adaptive field.
     CALL $1686
     CALL $590E ; Shared collision pass also tests player shots on alternate frames.
     CALL $1857
@@ -812,7 +769,7 @@ NOVA_CHANCE_BANNER:
     JP $080B
     ASSERT $ == $0C97
 NOVA_CHALLENGE_SUM_BALANCE:
-    DB $EC ; Unreachable after JP080B; preserve native sum0BC0..0CBF=31.
+    DB $BE ; Unreachable after JP080B; preserve native sum0BC0..0CBF=31.
     ASSERT $ == $0C98
 NOVA_SCORE_MUSIC_FIRST_HALF:
     JP NOVA_SCORE_MUSIC_WAIT
@@ -1056,13 +1013,20 @@ NOVA_AWARD_ONES:
 ; Equivalent chance27 records now use3023 with rotation160/reversal. Only
 ;1540-154B/1550-155E are reclaimed; keep borrowed154C=1F/154F=29 and both sums.
 ENTRY_BIN_TABLE_LOW:
-    DB $80,$80,$B8,$B8,$B4,$C6,$80,$80,$80,$80,$91,$80
+    DB $01,$04,$06,$09,$0C,$0E,$01,$04,$10,$27,$34,$38
     ASSERT $ == $154C
     DB $1F,$20,$89,$29 ; $154C | Native borrowed1F/29 remain exact.
 ENTRY_BIN_TABLE_HIGH:
-    DB $90,$30,$D5,$B6,$71,$91,$E6,$E7,$C4,$50,$91,$91
+; Retired four-bin bank: six-byte A/B table offset, no added state or tiles.
+    LD A,($9B05)
+    AND 4
+    LD E,A
+    RRCA
+    ADD A,E
+    LD E,A
+    JP $54B3
 ENTRY_RESUME_STATE_BALANCE:
-    DB $BF ; Unreachable; preserve1FF3's sum1556..15D5=6C and native state.
+    DB $07 ; Unreachable; preserve1FF3's sum1556..15D5=6C and native state.
     DEFS $155F-$,$00
     ASSERT $ == $155F
     DB $11,$00,$01,$FF ; $155F
@@ -1071,13 +1035,7 @@ ENTRY_RESUME_STATE_BALANCE:
     DB $24,$0E,$00,$3A,$2C,$94,$96,$23,$0D,$20,$FB,$EE,$1E,$32,$2C,$94 ; $1583
     DB $C3,$0B,$08,$1E,$17,$FF,$3A,$E8,$05,$32,$2C,$94,$C9 ; $1593
     INCLUDE "../scoring/score-leader-insert.asm"
-    DB $3A,$69,$96,$A7,$C8,$3A,$43,$94,$E6,$01,$21,$53 ; $1617
-    DB $16,$28,$03,$21,$F3,$4B,$4E,$06,$00,$23,$3A,$62,$96,$A7,$3A ; $1623
-    DB $32,$9B ; $1632
-    DB $28,$03,$3A ; $1634
-    DB $37,$9B ; $1637
-    DB $ED,$B1,$21,$04,$96,$20,$10,$CB,$46,$C0 ; $1639
-    DB $CB,$C6,$21,$00,$96,$7E,$34,$16,$06,$FF,$C3,$A4,$5D,$CB,$86,$C9 ; $1643
+    INCLUDE "../scoring/lives-award.asm"
     DB $0E,$03,$09,$15,$21,$27,$33,$39,$45,$51,$57,$63,$69,$75,$81,$6A ; $1653
     DB $86,$06,$83,$0F,$EE,$6D,$39,$7F,$83,$9E,$08,$D0,$80,$01,$D0,$80 ; $1663
     DB $0F,$D0,$80,$1D,$D0,$80,$2B,$F0,$00,$08,$F0,$00,$16,$F0,$00,$24 ; $1673
@@ -1192,7 +1150,7 @@ PLACE_PLAYER_SPRITE_PIECES:
     DB $36,$00 ; $1B73
 ; Native check1B77 sums0560..065F. Original sum9E plus operand1B81=62 returns00.
     DB $ED,$B0,$21,$60,$05,$AF,$47,$86,$23,$10,$FC,$C6 ; $1B75
-    DB $6A ; Native attract checksum compensation for foreground hook.
+    DB $58 ; $1B81 | Native attract checksum compensation for foreground/HUD targets.
     DB $C2,$00,$00 ; $1B82
     DB $C9,$DD,$21,$00,$90,$FD,$21,$00,$98,$21,$00,$80,$DD,$56,$02,$1E ; $1B85
     DB $00,$A7,$ED,$52,$CD,$C3,$1B,$DD,$74,$06,$DD,$75,$07,$21,$00,$80 ; $1B95
@@ -1243,14 +1201,8 @@ PLACE_PLAYER_SPRITE_PIECES:
     DB $BD,$9A,$24,$62,$11,$4C,$06,$49,$03,$48,$06,$59,$05,$4A,$C1,$B8 ; $1E65
     DB $03,$57,$04,$49,$04,$49,$02,$49,$03,$54,$05,$4A,$09,$7D,$7D,$50 ; $1E75
     DB $0A,$7D,$7D,$5C,$3D,$70,$86,$0E,$9D,$EE,$3A,$0F,$83,$B1,$AE,$0F ; $1E85
-    DB $6D,$9E,$7D,$BD,$9D,$20,$50,$52,$4F,$47,$52,$41,$4D,$45,$44,$20 ; $1E95
-    DB $42,$59,$20,$54,$4F,$53,$48,$49,$4F,$20,$41,$52,$49,$4D,$41,$20 ; $1EA5
-    DB $43,$52,$45,$41,$54,$49,$56,$45,$20,$42,$59,$20,$59,$4F,$53,$48 ; $1EB5
-    DB $49,$4B,$49,$20,$4F,$4B,$41,$4D,$4F,$54,$4F,$20,$43,$48,$41,$52 ; $1EC5
-    DB $41,$43,$54,$45,$52,$20,$42,$59,$20,$48,$49,$44,$45,$4B,$49,$20 ; $1ED5
-    DB $4F,$4F,$59,$41,$4D,$41,$20,$53,$4F,$55,$4E,$44,$20,$42,$59,$20 ; $1EE5
-    DB $4D,$41,$53,$41,$48,$49,$52,$4F,$20,$49,$4E,$4F,$55,$45,$20,$57 ; $1EF5
-    DB $45,$20,$41,$52,$45,$20,$4D,$41,$4B,$45,$44,$20,$54,$49,$4D,$45 ; $1F05
+    DB $6D,$9E,$7D,$BD,$9D,$20,$50,$52,$4F,$47,$52 ; $1E95..1E9F
+    INCLUDE "../progression/spacing.asm"
     DB $20,$50,$49,$4C,$4F,$54,$20,$EE,$86,$01,$DC,$B1,$47,$9D,$6D,$EE ; $1F15
     DB $39,$F5,$8B,$EE,$39,$48,$B1,$47,$37,$67,$9E ; $1F25
 

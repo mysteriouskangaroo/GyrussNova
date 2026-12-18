@@ -3,7 +3,7 @@ import json
 from project import ROOT,current_build,sha,write
 from test_wave_music import run_mame
 from test_three_warp_formations import lua
-from progression import DESTINATIONS,ENEMY_QUARTERS,encode_density,CONFIG
+from progression import DESTINATIONS,ENEMY_QUARTERS,encode_density,CONFIG,REGULAR_FIRE_ALLOWANCES
 
 
 def main():
@@ -24,8 +24,11 @@ def main():
         for phase in (0,1,2,255):
             d=stage%8;difficulty=stage%18
             p=word(native,0x41df+(difficulty+(d>=4))*6+2*min(phase,2))
+            expected=list(native[p:p+15])
+            for address,value in REGULAR_FIRE_ALLOWANCES.items():
+                if p<=address<p+15:expected[address-p]=value
             cases.append(dict(kind='parameters',stage=stage,dip=d,difficulty=difficulty,phase=phase,
-                              profile=profiles[stage//24],expected=list(native[p:p+15])))
+                              profile=profiles[stage//24],expected=expected))
     for entry in range(3):
         for enemy in range(3):
             for difficulty in range(18):
@@ -50,11 +53,26 @@ def main():
     for code in range(4):
         for frame in range(128):
             cases.append(dict(kind='fire',profile=code<<4,frame=frame,expected=int(not(masks[code]>>(frame//16)&1))))
-    for chance in (False,True):
-        for expanded in (False,True):
-            for wait in range(1,256):
-                cases.append(dict(kind='spacing',chance=chance,expanded=expanded,wait=wait,
-                                  expected=(wait+(wait//4 if chance and expanded else 0))&255))
+    # Exhaust every byte-sized wait at each preset and both stage types.
+    # Separately cover all256 boards with distinct per-loop nibble policies.
+    spacing=[]
+    for phase in range(4):
+        codes=[(i%4)|(((i//4+phase)%4)<<2) for i in range(11)]
+        spacing.append([codes[i]|((codes[i+1] if i+1<11 else 0)<<4) for i in range(0,11,2)])
+    for code,percent in enumerate((100,125,150,200)):
+        for chance in (False,True):
+            for wait in range(256):
+                nibble=code|(code<<2)
+                cases.append(dict(kind='spacing',stage=code*24,chance=chance,wait=wait,
+                    data=[nibble|(nibble<<4)]*5+[nibble],
+                    expected=min(255,wait*percent//100)))
+    for phase,data in enumerate(spacing):
+        for stage in range(256):
+            for chance in (False,True):
+                nibble=(data[stage//48]>>(4*((stage//24)%2)))&15
+                code=(nibble>>(2 if chance else 0))&3
+                cases.append(dict(kind='spacing',stage=stage,chance=chance,wait=91,data=data,
+                    expected=min(255,91*(100,125,150,200)[code]//100)))
     runtime=out/'progression-test';runtime.mkdir(exist_ok=True)
     fixture=runtime/'config.lua'
     fixture.write_text('return '+lua(dict(cases=cases,quarters=quarters,enemy_indices=enemy_indices,
@@ -65,7 +83,7 @@ def main():
     binding=run_mame('gyruss-nova',runtime,script,{'GYRUSS_PROGRESSION_CONFIG':str(fixture)})
     result=json.loads((runtime/'result.json').read_text())
     write(out/'progression-test.json',dict(binding,observations=result,fixture_sha256=sha(fixture.read_bytes()),
-        limits='Declared CPU/register/RAM fixtures, canonical full-vector source reference, test-only distinct profile data. All256 stage selections, native parameter writes, vector preparation/cache, motion and chance clock phases, opportunity masks and spacing. Separate live runs measure timing.'))
+        limits='Declared CPU/register/RAM fixtures, canonical full-vector source reference, test-only distinct profile data. All256 stage selections, native parameter writes, vector preparation/cache, motion and chance clock phases, opportunity masks; independent regular/chance spacing, all byte-sized waits/presets, saturation and all256 board selections. Separate live runs measure timing.'))
     print(result,flush=True)
     assert result['passed'],result
 

@@ -1,12 +1,11 @@
 ; Owned $5552-$556D. Queue eligibility and native central gate.
 ENTRY_CLOCK_CAPTION:
-    CP 2 ; Shared eligibility returns2 for active7/17; captions publish directly.
-    JP NZ,$03B8
-    ; A fast natural departure/partial clear may beat the fixed countdown.
-    LD A,($913E)
-    CP 3
-    JP C,$03B8
-    JR $559E
+    LD HL,$9B2C
+    LD A,(HL)
+    AND A
+    RET Z ; Never wrap zero back to255.
+    DEC (HL) ; One tick per video NMI, including while geometry is queued.
+    RET
     DEFS $5561-$,$00
     ASSERT $ == $5561
 ENTRY_CENTRAL_GATE:

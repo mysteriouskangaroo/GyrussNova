@@ -2,8 +2,10 @@
 
 The implementation/results below describe the completed15/12 star experiment.
 The current source reduces the gameplay pools to13/10 while retaining this
-star policy during regular combat. Bonus stages now use their original star
-routine again; see [bonus-star correction](BONUS_STARS.md).
+star policy during regular combat. Chance stages now use the same reduced
+field and explicitly hide the extra parked-view stars. See
+[adaptive chance stars](ADAPTIVE_CHANCE_STARS.md); the older native-star
+correction in BONUS_STARS.md is retained as history.
 See [current trial and measurements](THIRTEEN_TEN_TRIAL.md).
 
 Combat now has fewer decorative stars as moving enemies and enemy bullets
@@ -38,9 +40,9 @@ use9E50..9E7F. Player volleys/pickup outputs and all real bullet/enemy states
 are untouched. When the ship is dying, the helper uses original3804 so it does
 not erase native death particles sharing the old projectile display space.
 
-Only regular combat call08B3 uses the reduced helper. Bonus call0C04 uses
-native3831, including animation of stars in dead parked-enemy views; replacing
-it with the combat helper left those positions frozen. The travel/approach handlers,
+Regular combat call08B3 uses the reduced helper. Chance call0C04 first clears
+the36 unused parked-view radii, then uses the helper's live path9EB7. This
+prevents frozen parked-view stars. The travel/approach handlers,
 including3804/3831/38EF/3938/3A37, remain byte-for-byte native. They restore the
 full travel effect from the current star positions; combat intentionally changes
 star positions and cosmetic random-number consumption.
