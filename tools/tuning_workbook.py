@@ -35,6 +35,101 @@ COLUMNS = (
     ('formation_launch_spacing_percent', 'Formation spacing %', 'Wait between successive regular formation enemies, including secondary streams. Wider spacing changes gaps along the path, not path size or movement speed. May lengthen a group. Delays saturate at 255 ticks; warning forecasts use the same delay.', '100 = native regular launch waits', '100,125,150,200'),
 )
 
+# Keep the original layout importable when changing the player-facing layout.
+LEGACY_HEADINGS = tuple(column[1] for column in COLUMNS)
+PLAYER_HELP = {
+    'loop': ('Trip through all planets',
+        'One trip through all six planets, with three combat stages and one chance stage per planet. Keep these row numbers.',
+        'Trip 1 covers stages 1-24; trip 2 covers stages 25-48. Each row controls that whole trip.'),
+    'boards': ('Stage numbers',
+        'The overall stage numbers that use this row. Filled in from the trip number; leave this column alone.',
+        '25-48 means the settings take effect on stage 25 and stay in effect through stage 48.'),
+    'formation_speed_percent': ('Incoming group speed %',
+        'How quickly enemies follow their entry formation paths. Higher values run the same movement, turns and launch countdowns faster, keeping the same path size. Also used on chance stages.',
+        '150 runs a route in about two-thirds of its original time. It also shortens the time between launches unless you increase the gap setting.'),
+    'enemy_speed_percent': ('Independent enemy speed %',
+        'How quickly enemies move and turn when they are outside the scripted incoming-group movement. The original difficulty setting still affects their underlying speed.',
+        '150 runs the same movement updates 50% faster. It does not speed up your ship or enemy bullets.'),
+    'enemy_fire_percent': ('Enemy firing frequency %',
+        'How often enemies get a chance to try firing. Their cooldowns, position and the on-screen bullet limit can still prevent a shot. Chance-stage enemies never fire.',
+        '100 gives 10 firing opportunities per 128 enemy frames; 130 gives 13. That is 30% more opportunities, not a guarantee of 30% more bullets. Nova 100 already exceeds original Gyruss by 25%.'),
+    'bonus_speed_percent': ('Chance-stage extra speed %',
+        'An additional speed multiplier on the bonus (chance) stage, where enemies do not shoot. Multiply this by Incoming group speed to get the total chance-stage movement rate.',
+        'Incoming 125 with Chance 150 gives 187.5% of original movement speed. Set this to 100 to use Incoming group speed without an extra multiplier.'),
+    'bonus_launch_spacing_percent': ('Within chance group: gap %',
+        'The wait between enemies launching within a chance-stage group. Higher values spread enemies out along the same path. The incoming/chance speed settings also affect how fast that wait counts down.',
+        'At 100% movement speeds, 200 doubles a 10-tick launch wait to 20 ticks. Zero waits stay zero; very long waits stop at 255 ticks.'),
+    'center_attack_max': ('Attackers from rings: max',
+        'Limit on ordinary attackers released from the parked enemy rings. Applies after entry ends and also limits all three during-entry settings. It is a ceiling, not a requested enemy count; shared slots can mean fewer attackers.',
+        '4 allows up to four ring attackers at once; 0 stops new ring attacks but incoming groups still move. 12 is the effective maximum; legacy 13 also means 12. The asteroid has its own reserved slot.'),
+    'center_attack_entry_max.3_warps': ('During entry: 3 warps max',
+        'Limit on attackers leaving the parked rings while groups are still entering on a stage showing 3 WARPS. It does not limit the incoming group itself. Also limited by Attackers from rings: max.',
+        '0 lets groups enter without new ring attacks. 2 permits up to two ring attackers at once, with replacements after they finish.'),
+    'center_attack_entry_max.2_warps': ('During entry: 2 warps max',
+        'The same during-entry ring-attacker limit for a stage showing 2 WARPS. Existing attackers finish normally; incoming groups are not counted as ring attackers.',
+        'If this is 5 but Attackers from rings: max is 3, at most three ring attackers are allowed during entry.'),
+    'center_attack_entry_max.1_warp': ('During entry: 1 warp max',
+        'The same during-entry ring-attacker limit for the 1 WARP/survival stage. When all entry groups have launched, the overall ring-attacker limit applies.',
+        '2 allows two at once. If one finishes and its slot becomes free, another may launch; this does not mean only two attacks in the whole stage.'),
+    'enemy_bullet_max': ('Enemy bullets on screen: max',
+        'Maximum number of live enemy bullets. Other game rules can keep the number lower. This does not change your shots or how fast bullets travel. Chance-stage enemies never fire.',
+        '4 allows at most four enemy bullets at once; 0 prevents new enemy shots. Increasing firing frequency cannot exceed this limit.'),
+    'enemy_shot_speed_max_percent': ('Enemy bullet speed: max %',
+        'Each enemy bullet gets a random travel speed between the original stage speed and this maximum. This changes travel speed, not how often enemies fire.',
+        '100 uses original speed every time; 150 lets individual bullets range from original speed to about 1.5 times as fast. Not every bullet uses the maximum.'),
+    'enemy_shot_spread_max_percent': ('Enemy aim variation: max %',
+        'How much random sideways variation is added to the original aim. 100 keeps original aiming, including aiming ahead of your ship. Higher values scatter aim farther to either side; they do not add bullets.',
+        'If the original firing half-angle were 10 degrees, 150 would add at most 5 degrees left or right; 200 would add at most 10. The actual original angle depends on the stage.'),
+    'asteroid_interval_min_seconds': ('Asteroid wait: min seconds',
+        'Lower end of the random wait from one asteroid appearance to the next. A new combat stage also chooses an initial wait. Use stock in both asteroid cells for original timing.',
+        'Min 2 and max 3 choose a target wait of 2-3 combat seconds. This is measured from appearance to appearance, not from when the previous asteroid disappears.'),
+    'asteroid_interval_max_seconds': ('Asteroid wait: max seconds',
+        'Upper end of the asteroid wait. Must be at least the minimum. Active hazards and other game rules can delay the actual appearance; READY and planet travel do not count as combat time.',
+        'Min 2 and max 2 target a fixed 2-second wait, rounded to a game tick. A busy game can delay it. Both cells stock restore original timing; the largest numeric wait is 4.2075 seconds.'),
+    'beam_interval_min_seconds': ('Beam wait: min seconds',
+        'Lower end of the random wait between beam-enemy appearances. A new combat stage also chooses an initial wait. Use stock in both beam cells for original timing.',
+        'Min 4 and max 6 choose a target wait of 4-6 combat seconds between appearances. A smaller pair asks for more frequent appearances when the game permits them.'),
+    'beam_interval_max_seconds': ('Beam wait: max seconds',
+        'Upper end of the beam wait. Must be at least the minimum. An active beam, occupied object slots or other game rules can delay the next appearance; the timer never forces a spawn.',
+        'Min 4 and max 4 target a fixed 4-second wait, rounded to two-frame ticks. Both cells stock restore original timing; the largest numeric wait is 8.415 seconds.'),
+    'beam_width_max_percent': ('Beam endpoint gap: max %',
+        'Maximum distance between the two beam endpoints, relative to the original gap. Each appearance randomly chooses a gap from original width up to this maximum. The sweep and collisions follow that width.',
+        '100 always keeps the original gap. 150 allows gaps up to about 1.5 times as wide; 200 up to about twice as wide. This is distance, not twice the sweep angle.'),
+    'random_formations': ('Random incoming group types',
+        'Whether each incoming group chooses its route type independently. No keeps the original planet sequence. Yes allows repeats and keeps combat/chance-stage choices separate. Entrance position and direction are separate rules.',
+        'Yes can pick the same route twice in a row; it does not promise a different route every time. No restores the ordered types, while Nova entrance-position/direction rules still apply.'),
+    'formation_launch_spacing_percent': ('Within combat group: gap %',
+        'The wait between enemies launching within a regular combat group, including both streams of a split group. Higher values spread enemies along the same route and may make the group take longer to enter.',
+        'At Incoming group speed 100, 150 turns a 10-tick launch wait into 15 ticks. At Incoming 150, that 15-tick wait takes roughly the original real time. This spaces enemies within one group, not whole formations.'),
+}
+COLUMNS = tuple((key, *PLAYER_HELP[key][:2], baseline, allowed)
+                for key, _heading, _explanation, baseline, allowed in COLUMNS)
+UNGROUPED_COLUMNS = COLUMNS
+LEGACY_BY_KEY = dict(zip((c[0] for c in UNGROUPED_COLUMNS), LEGACY_HEADINGS))
+GROUPS = (
+    ('STAGES', ('loop', 'boards')),
+    ('FORMATIONS', ('formation_speed_percent', 'formation_launch_spacing_percent',
+        'bonus_speed_percent', 'bonus_launch_spacing_percent', 'random_formations')),
+    ('RING ATTACKERS', ('enemy_speed_percent', 'center_attack_max',
+        'center_attack_entry_max.3_warps', 'center_attack_entry_max.2_warps',
+        'center_attack_entry_max.1_warp')),
+    ('ENEMY FIRING', ('enemy_fire_percent', 'enemy_bullet_max',
+        'enemy_shot_speed_max_percent', 'enemy_shot_spread_max_percent')),
+    ('ASTEROIDS', ('asteroid_interval_min_seconds', 'asteroid_interval_max_seconds')),
+    ('BEAMS', ('beam_interval_min_seconds', 'beam_interval_max_seconds', 'beam_width_max_percent')),
+)
+COLUMNS = tuple(next(c for c in UNGROUPED_COLUMNS if c[0] == key)
+                for _name, keys in GROUPS for key in keys)
+
+
+def workbook_columns(sheet):
+    """Recognize complete layouts before interpreting any numeric cells."""
+    for columns in (COLUMNS, UNGROUPED_COLUMNS):
+        if all(sheet.cell(HEADER_ROW, i).value in (heading, LEGACY_BY_KEY[key])
+               for i, (key, heading, *_rest) in enumerate(columns, 1)):
+            return columns
+    raise ValueError('Tuning column headers changed; keep a supported grouped or original layout')
+
 
 def library():
     try:
@@ -64,15 +159,14 @@ def read_workbook(path=WORKBOOK):
         if 'Tuning' not in book.sheetnames:
             raise ValueError('Workbook needs its Tuning sheet')
         sheet = book['Tuning']
-        if [sheet.cell(HEADER_ROW, i).value for i in range(1, len(COLUMNS)+1)] != [c[1] for c in COLUMNS]:
-            raise ValueError('Tuning column headers changed; keep the supported columns')
+        columns = workbook_columns(sheet)
         if sheet.max_column > len(COLUMNS) and any(cell.value is not None for line in sheet.iter_rows(min_row=HEADER_ROW, max_row=LAST_ROW, min_col=len(COLUMNS)+1) for cell in line):
             raise ValueError('Tuning has extra columns; only the supported settings are imported')
         rows = []
         for n in range(FIRST_ROW, LAST_ROW+1):
             row = {'center_attack_entry_max': {}}
             boards = None
-            for i, (key, heading, *_rest) in enumerate(COLUMNS, 1):
+            for i, (key, heading, *_rest) in enumerate(columns, 1):
                 cell = sheet.cell(n, i)
                 value = cell.value
                 if cell.data_type == 'f':
@@ -101,7 +195,7 @@ def read_workbook(path=WORKBOOK):
             if type(row['loop']) is not int or not 1 <= row['loop'] <= 11:
                 raise ValueError(f'Tuning row {n}: Loop must be 1..11')
             if boards != field_value(row, 'boards'):
-                raise ValueError(f'Tuning!B{n}: Boards is derived from Loop; expected {field_value(row, "boards")}')
+                raise ValueError(f'Tuning!B{n}: Stage numbers is derived from the trip number; expected {field_value(row, "boards")}')
             # Use the real compiler to check presets, caps and paired intervals,
             # while reporting the spreadsheet row that needs correction.
             check = dict(row, loop=1)
@@ -133,6 +227,66 @@ def import_workbook(path=WORKBOOK, destination=CONFIG):
     return document
 
 
+def set_validations(sheet, columns):
+    """Build each input rule at its current column, including timer references."""
+    from openpyxl.worksheet.datavalidation import DataValidation
+    from openpyxl.utils import get_column_letter
+    sheet.data_validations.dataValidation.clear()
+    for i, (key, heading, _explanation, baseline, allowed) in enumerate(columns, 1):
+        if key in ('loop', 'boards'):
+            continue
+        letter = get_column_letter(i)
+        if key == 'random_formations':
+            dv = DataValidation(type='list', formula1='"Yes,No"')
+        elif allowed[0].isdigit() and ',' in allowed:
+            dv = DataValidation(type='list', formula1='"'+allowed+'"')
+        elif key.endswith('_seconds'):
+            limit = 4.2075 if key.startswith('asteroid') else 8.415
+            ref = f'{letter}{FIRST_ROW}'
+            dv = DataValidation(type='custom', formula1=f'OR(LOWER({ref})="stock",AND(ISNUMBER({ref}),{ref}>0,{ref}<={limit}))')
+        else:
+            lo, hi = (100, 150 if key == 'enemy_shot_speed_max_percent' else 200) if key.endswith('_percent') else (0, 10 if key == 'enemy_bullet_max' else 13)
+            dv = DataValidation(type='whole', operator='between', formula1=lo, formula2=hi)
+        dv.allow_blank = False
+        dv.showErrorMessage = dv.showInputMessage = True
+        dv.errorStyle = 'stop'
+        dv.errorTitle = 'Unsupported setting'
+        dv.error = 'Allowed: '+allowed+'. Timer min/max pairs are checked together at build time.'
+        dv.promptTitle = heading
+        dv.prompt = (baseline+'. Allowed: '+allowed)[:255]
+        sheet.add_data_validation(dv)
+        dv.add(f'{letter}{FIRST_ROW}:{letter}{LAST_ROW}')
+
+
+def group_headings(sheet):
+    from copy import copy
+    from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
+    for area in list(sheet.merged_cells.ranges):
+        if area.min_row == area.max_row == 3:
+            sheet.unmerge_cells(str(area))
+    for cell in sheet[3]:
+        cell.value = None
+    start = 1
+    for n, (name, keys) in enumerate(GROUPS):
+        end = start+len(keys)-1
+        color = ('166B73', '385A8A')[n % 2]
+        sheet.merge_cells(start_row=3, start_column=start, end_row=3, end_column=end)
+        cell = sheet.cell(3, start, name)
+        cell.font = Font(name='Calibri', bold=True, color='FFFFFF', size=12)
+        cell.fill = PatternFill('solid', fgColor=color)
+        cell.alignment = Alignment(horizontal='center', vertical='center')
+        for row in sheet.iter_rows(min_row=HEADER_ROW, max_row=LAST_ROW, min_col=start, max_col=end):
+            for cell in row:
+                if cell.row == HEADER_ROW:
+                    cell.fill = PatternFill('solid', fgColor=color)
+                border = copy(cell.border)
+                border.left = Side(style='medium', color=color) if cell.column == start else Side()
+                border.right = Side(style='medium', color=color) if cell.column == end else Side()
+                cell.border = border
+        start = end+1
+    sheet.row_dimensions[3].height = 28
+
+
 def create_workbook(path, document):
     """Explicit one-time export; normal builds never overwrite the workbook."""
     from progression import encode
@@ -143,7 +297,6 @@ def create_workbook(path, document):
     xl = library()
     from openpyxl.comments import Comment
     from openpyxl.styles import Alignment, Font, PatternFill
-    from openpyxl.worksheet.datavalidation import DataValidation
     from openpyxl.worksheet.table import Table, TableStyleInfo
     from openpyxl.utils import get_column_letter
     book = xl.Workbook()
@@ -166,14 +319,6 @@ def create_workbook(path, document):
     sheet['A2'] = 'Edit the blue-numbered cells, save, then run .\\build.ps1 -SkipDeployment -SkipPackageChecks. Header notes and the Field guide explain each setting.'
     sheet['A2'].font = Font(name='Calibri', size=11, color=navy)
     sheet.row_dimensions[2].height = 26
-    for start, end, label in ((1,2,'BOARD RANGE'),(3,7,'MOVEMENT / FIRE'),(8,12,'ATTACKER / BULLET LIMITS'),(13,14,'SHOT BEHAVIOR'),(15,18,'HAZARD TIMING (SECONDS)'),(19,19,'BEAM WIDTH'),(20,20,'FORMATION TYPES'),(21,21,'FORMATION SPACING')):
-        if start != end:
-            sheet.merge_cells(start_row=3, start_column=start, end_row=3, end_column=end)
-        cell = sheet.cell(3, start, label)
-        cell.font = Font(name='Calibri', bold=True, color=white, size=10)
-        cell.fill = PatternFill('solid', fgColor=teal)
-        cell.alignment = Alignment(horizontal='center', vertical='center')
-    sheet.row_dimensions[3].height = 24
     for i, (key, heading, explanation, baseline, allowed) in enumerate(COLUMNS, 1):
         letter = get_column_letter(i)
         cell = sheet.cell(HEADER_ROW, i, heading)
@@ -183,27 +328,7 @@ def create_workbook(path, document):
         cell.comment = Comment(f'{explanation}\n\nBaseline: {baseline}\nAllowed: {allowed}', 'Gyruss Nova')
         cell.comment.width, cell.comment.height = 420, 210
         sheet.column_dimensions[letter].width = 10 if i == 1 else 13 if i == 2 else 18
-        if i > 2:
-            if key=='random_formations':
-                dv=DataValidation(type='list',formula1='"Yes,No"')
-            elif allowed[0].isdigit() and ',' in allowed:
-                dv = DataValidation(type='list', formula1='"'+allowed+'"')
-            elif key.endswith('_seconds'):
-                limit = 4.2075 if key.startswith('asteroid') else 8.415
-                ref = f'{letter}{FIRST_ROW}'
-                dv = DataValidation(type='custom', formula1=f'OR(LOWER({ref})="stock",AND(ISNUMBER({ref}),{ref}>0,{ref}<={limit}))')
-            else:
-                lo, hi = (100, 150 if key == 'enemy_shot_speed_max_percent' else 200) if key.endswith('_percent') else (0, 10 if key == 'enemy_bullet_max' else 13)
-                dv = DataValidation(type='whole', operator='between', formula1=lo, formula2=hi)
-            dv.allow_blank = False
-            dv.showErrorMessage = dv.showInputMessage = True
-            dv.errorStyle = 'stop'
-            dv.errorTitle = 'Unsupported setting'
-            dv.error = 'Allowed: '+allowed+'. Timer min/max pairs are checked together at build time.'
-            dv.promptTitle = heading
-            dv.prompt = (baseline+'. Allowed: '+allowed)[:255]
-            sheet.add_data_validation(dv)
-            dv.add(f'{letter}{FIRST_ROW}:{letter}{LAST_ROW}')
+    set_validations(sheet, COLUMNS)
     sheet.row_dimensions[HEADER_ROW].height = 44
     for n, row in enumerate(document['loops'], FIRST_ROW):
         sheet.row_dimensions[n].height = 29
@@ -265,9 +390,166 @@ def create_workbook(path, document):
                 cell.font = Font(name='Calibri', size=11, color=navy, bold=cell.column == 1)
                 cell.fill = PatternFill('solid', fgColor='EDF6FA' if cell.row % 2 == 0 else white)
                 cell.alignment = Alignment(wrap_text=True, vertical='center')
+    explain_workbook(book)
     book.active = 0
     book.save(path)
     book.close()
+
+
+def explain_workbook(book):
+    """Update labels/help only; never assign to a saved tuning value."""
+    from copy import copy
+    from openpyxl.comments import Comment
+    from openpyxl.styles import Alignment
+    from openpyxl.utils import get_column_letter
+
+    sheet, guide, instructions = (book[name] for name in ('Tuning', 'Field guide', 'How to use'))
+    columns = workbook_columns(sheet)
+    sheet['A2'] = 'Edit blue values. Read Field guide for gameplay examples. Enter 125 for 125%. Save, then run .\\build.ps1 -SkipDeployment -SkipPackageChecks.'
+    sheet.row_dimensions[HEADER_ROW].height = 66
+    table = sheet.tables['LoopTuning']
+    if not table.tableColumns:
+        table._initialise_columns()
+    for i, (key, heading, explanation, baseline, allowed) in enumerate(columns, 1):
+        example = PLAYER_HELP[key][2]
+        cell = sheet.cell(HEADER_ROW, i, heading)
+        cell.comment = Comment(f'{explanation}\n\nExample: {example}\n\nBaseline: {baseline}\nAllowed: {allowed}', 'Gyruss Nova')
+        cell.comment.width, cell.comment.height = 540, 340
+        sheet.column_dimensions[get_column_letter(i)].width = 20 if i <= 2 else 25
+        table.tableColumns[i-1].name = heading
+        for dv in sheet.data_validations.dataValidation:
+            if f'{get_column_letter(i)}{FIRST_ROW}' in dv:
+                dv.promptTitle = heading
+                dv.prompt = (example + ' Allowed: ' + allowed)[:255]
+        for j, value in enumerate((heading, explanation, baseline, allowed, example), 1):
+            cell = guide.cell(i+1, j, value)
+            if j == 5:
+                cell._style = copy(guide.cell(i+1, 2)._style)
+        guide.row_dimensions[i+1].height = 116
+    guide['A1'], guide['B1'], guide['C1'], guide['D1'], guide['E1'] = (
+        'Setting', 'What you will notice in gameplay', 'What 100 / stock means',
+        'Allowed values', 'Example: what the value does')
+    guide['E1']._style = copy(guide['B1']._style)
+    for letter, width in (('A', 33), ('B', 68), ('C', 44), ('D', 35), ('E', 75)):
+        guide.column_dimensions[letter].width = width
+    guide.auto_filter.ref = f'A1:E{len(COLUMNS)+1}'
+    for cell in guide[1]:
+        cell.alignment = Alignment(wrap_text=True, vertical='center')
+    guide.row_dimensions[1].height = 34
+    if columns == COLUMNS:
+        group_headings(sheet)
+    instructions['B2'] = 'Use Tuning: one row per trip through all six planets (24 stages). The first two columns identify the stages; edit the blue values in the other columns. Controls are grouped by gameplay topic in the new layout; see the column map below.'
+    instructions['B3'] = 'Read Field guide for a gameplay explanation and example of every column. Header notes also include examples. Type 125 for 125%, not 1.25. The documentation at docs/PROGRESSION_TUNING.md has examples to try one change at a time.'
+    instructions['B5'] = 'Save as .xlsx. Keep the Tuning sheet name, column headers and eleven trip rows. Leave Trip through all planets and Stage numbers unchanged. Enter values directly; formulas are rejected.'
+    extra = (
+        ('Words used here', 'Group/formation = enemies entering along a shared path. Rings = enemies parked near the center. Chance stage = the bonus round where enemies do not shoot. Original/stock = original Gyruss behavior at that stage/difficulty. Warps = the 3 WARPS, 2 WARPS or 1 WARP combat-stage caption, not the trip number.'),
+        ('Speed versus enemy gaps', 'Speed is how fast enemies travel along their route. Within-group gap is the wait before the next enemy in that SAME formation launches, not a fixed pixel distance. At Incoming 150, Within combat group: gap 150 roughly preserves the original real-time launch wait. The route stays the same size.'),
+        ('Between whole formations', 'There is no spreadsheet control for the wait between whole formations. The native release rules and available slots determine when the next group launches. Warnings overlap the outgoing group and add no launch wait; about two seconds is a preview target, not a guaranteed pause. Within-group gaps can affect how long a formation takes to enter.'),
+        ('Chance speed multiplies', 'Chance-stage total speed = Incoming group speed x Chance-stage extra speed / 100. Example: 125 x 150 / 100 = 187.5%. The within-group launch waits count down on that faster clock too; music, points and planet travel do not use this multiplier.'),
+        ('Firing has three controls', 'Frequency controls chances to fire; Enemy bullets on screen limits how many can exist; Enemy bullet speed controls travel speed. Aim variation scatters the aim of each shot. A higher percentage is not automatically harder: scattered aim can miss your current position.'),
+        ('Example values are not presets', 'Examples explain individual controls; they have not changed your saved settings. Try one cell at a time, save, rebuild and compare the same stage. A supported value is not a hardware-performance approval.'),
+    )
+    for title, text in extra:
+        row = next((n for n in range(2, instructions.max_row+1) if instructions.cell(n, 1).value == title), instructions.max_row+1)
+        for j, value in enumerate((title, text), 1):
+            instructions.cell(row, j, value)._style = copy(instructions.cell(3, j)._style)
+        instructions.row_dimensions[row].height = 80
+    if columns == COLUMNS:
+        row = next((n for n in range(2, instructions.max_row+1) if instructions.cell(n, 1).value == 'Grouped column map'), instructions.max_row+1)
+        instructions.cell(row, 1, 'Grouped column map')._style = copy(instructions.cell(3, 1)._style)
+        instructions.cell(row, 2, 'A-B Stages; C-G Formations (C incoming speed, D combat gap, E chance extra speed, F chance gap, G random types); H-L Ring attackers; M-P Enemy firing; Q-R Asteroids; S-U Beams. Earlier copies used a different column order; all saved values are preserved by setting name.')._style = copy(instructions.cell(3, 2)._style)
+        instructions.row_dimensions[row].height = 80
+
+
+def clarify_workbook(source=WORKBOOK, destination=None):
+    """Preserve all tuning cells while refreshing the player-facing wording."""
+    import shutil
+    source = Path(source)
+    destination = Path(destination or source)
+    expected = read_workbook(source)
+    book = library().load_workbook(source)
+    pending = destination.with_suffix('.pending.xlsx')
+    try:
+        before = [[c.value for c in row] for row in book['Tuning'].iter_rows(
+            min_row=FIRST_ROW, max_row=LAST_ROW, max_col=len(COLUMNS))]
+        explain_workbook(book)
+        after = [[c.value for c in row] for row in book['Tuning'].iter_rows(
+            min_row=FIRST_ROW, max_row=LAST_ROW, max_col=len(COLUMNS))]
+        if after != before:
+            raise ValueError('Help update changed a saved tuning cell')
+        book.save(pending)
+        if read_workbook(pending) != expected:
+            raise ValueError('Help update changed the imported settings')
+        if destination.resolve() == source.resolve():
+            backup = ROOT / 'build/workbook-migrations/before-plain-language-labels.xlsx'
+            backup.parent.mkdir(parents=True, exist_ok=True)
+            if not backup.exists():
+                shutil.copy2(source, backup)
+        pending.replace(destination)
+    finally:
+        book.close()
+        if pending.exists():
+            pending.unlink()
+
+
+def group_workbook(source=WORKBOOK, destination=None):
+    """Move entire setting columns together; verify their imported meaning."""
+    from copy import copy
+    import shutil
+    from openpyxl.formula.translate import Translator
+    from openpyxl.utils import get_column_letter
+    source, destination = Path(source), Path(destination or source)
+    expected = read_workbook(source)
+    book = library().load_workbook(source)
+    pending = destination.with_suffix('.pending.xlsx')
+    try:
+        sheet = book['Tuning']
+        old_columns = workbook_columns(sheet)
+        old_positions = {column[0]: i for i, column in enumerate(old_columns, 1)}
+        saved = {key: [copy(sheet.cell(n, i)) for n in range(HEADER_ROW, LAST_ROW+1)]
+                 for key, i in old_positions.items()}
+        table = sheet.tables['LoopTuning']
+        old_table_columns = {column[0]: copy(table.tableColumns[i]) for i, column in enumerate(old_columns)}
+        positions = {old_positions[column[0]]: i for i, column in enumerate(COLUMNS, 1)}
+        if table.autoFilter:
+            for rule in table.autoFilter.filterColumn:
+                rule.colId = positions[rule.colId+1]-1
+        for sort_state in (table.sortState, table.autoFilter.sortState if table.autoFilter else None):
+            if sort_state:
+                for condition in sort_state.sortCondition:
+                    from openpyxl.worksheet.cell_range import CellRange
+                    span = CellRange(condition.ref)
+                    if span.min_col != span.max_col:
+                        raise ValueError('Cannot move a sort spanning multiple setting columns')
+                    old = f'{get_column_letter(span.min_col)}{span.min_row}'
+                    new = f'{get_column_letter(positions[span.min_col])}{span.min_row}'
+                    condition.ref = Translator('='+condition.ref, origin=old).translate_formula(new)[1:]
+        table.tableColumns = []
+        for i, (key, heading, *_rest) in enumerate(COLUMNS, 1):
+            for n, original in enumerate(saved[key], HEADER_ROW):
+                cell = sheet.cell(n, i, original.value)
+                cell._style = copy(original._style)
+                cell.comment = copy(original.comment)
+                cell.hyperlink = copy(original.hyperlink)
+            column = old_table_columns[key]
+            column.id, column.name = i, heading
+            table.tableColumns.append(column)
+            sheet.cell(HEADER_ROW, i, heading)
+        set_validations(sheet, COLUMNS)
+        explain_workbook(book)
+        book.save(pending)
+        if read_workbook(pending) != expected:
+            raise ValueError('Grouping changed a saved tuning value')
+        if destination.resolve() == source.resolve():
+            backup = ROOT / 'build/workbook-migrations/before-grouped-controls.xlsx'
+            backup.parent.mkdir(parents=True, exist_ok=True)
+            if not backup.exists():
+                shutil.copy2(source, backup)
+        pending.replace(destination)
+    finally:
+        book.close()
+        if pending.exists():
+            pending.unlink()
 
 
 def add_random_formations_column(source=WORKBOOK, destination=None):
@@ -280,12 +562,12 @@ def add_random_formations_column(source=WORKBOOK, destination=None):
     book=library().load_workbook(source)
     try:
         sheet=book['Tuning']
-        if [sheet.cell(HEADER_ROW,i).value for i in range(1,20)]!=[('Spacing %' if c[0]=='bonus_launch_spacing_percent' else c[1])for c in COLUMNS[:19]]:
+        if [sheet.cell(HEADER_ROW,i).value for i in range(1,20)]!=[('Spacing %' if i==7 else name) for i,name in enumerate(LEGACY_HEADINGS[:19],1)]:
             raise ValueError('Cannot migrate an unrecognized tuning layout')
         if sheet['T4'].value is not None:
             raise ValueError('Random-formation column already exists or T is occupied')
         preserved=[[cell.value for cell in row]for row in sheet.iter_rows(min_row=4,max_row=15,max_col=19)]
-        key,heading,explanation,baseline,allowed=COLUMNS[19]
+        key,heading,explanation,baseline,allowed=UNGROUPED_COLUMNS[19]
         for n in range(3,16):sheet.cell(n,20)._style=copy.copy(sheet.cell(n,19)._style)
         sheet['T3']='FORMATION TYPES';sheet['T4']=heading
         sheet['T4'].comment=Comment(explanation+'\n\nBaseline: '+baseline+'\nAllowed: '+allowed,'Gyruss Nova')
@@ -329,14 +611,15 @@ def add_spacing_column(source=WORKBOOK, destination=None):
     book=library().load_workbook(source)
     try:
         sheet=book['Tuning']
-        old=[c[1] for c in COLUMNS[:-1]];old[6]='Spacing %'
-        if [sheet.cell(4,i).value for i in range(1,21)]!=old or sheet['U4'].value is not None:
+        old=list(LEGACY_HEADINGS[:-1]);old[6]='Spacing %'
+        if (any(sheet.cell(4,i).value not in (old[i-1], UNGROUPED_COLUMNS[i-1][1]) for i in range(1,21))
+                or sheet['U4'].value is not None):
             raise ValueError('Cannot migrate an unrecognized spacing layout')
         preserved=[[c.value for c in row]for row in sheet.iter_rows(min_row=5,max_row=15,max_col=20)]
         for n in range(3,16):sheet.cell(n,21)._style=copy.copy(sheet.cell(n,20)._style)
         sheet['U3']='FORMATION SPACING';sheet.column_dimensions['U'].width=21
         for index in (7,21):
-            key,heading,explanation,baseline,allowed=COLUMNS[index-1]
+            key,heading,explanation,baseline,allowed=UNGROUPED_COLUMNS[index-1]
             sheet.cell(4,index,heading)
             sheet.cell(4,index).comment=Comment(explanation+'\n\nBaseline: '+baseline+'\nAllowed: '+allowed,'Gyruss Nova')
             sheet.cell(4,index).comment.width=420;sheet.cell(4,index).comment.height=210
@@ -355,8 +638,8 @@ def add_spacing_column(source=WORKBOOK, destination=None):
         for n in range(5,16):
             sheet.cell(n,21,100);sheet.cell(n,21).number_format='0"%"'
         table=sheet.tables['LoopTuning'];table.ref='A4:U15';table.autoFilter.ref=table.ref
-        table.tableColumns[6].name=COLUMNS[6][1]
-        table.tableColumns.append(TableColumn(id=21,name=COLUMNS[20][1]))
+        table.tableColumns[6].name=UNGROUPED_COLUMNS[6][1]
+        table.tableColumns.append(TableColumn(id=21,name=UNGROUPED_COLUMNS[20][1]))
         sheet.print_area='A1:U15';book['Field guide'].auto_filter.ref='A1:D22'
         for area in('A1:T1','A2:T2'):
             if area in sheet.merged_cells:sheet.unmerge_cells(area);sheet.merge_cells(area.replace('T','U'))
@@ -365,6 +648,7 @@ def add_spacing_column(source=WORKBOOK, destination=None):
                 if isinstance(cell.value,str):cell.value=cell.value.replace('All twenty columns','All twenty-one columns')
         if preserved!=[[c.value for c in row]for row in sheet.iter_rows(min_row=5,max_row=15,max_col=20)]:
             raise ValueError('Spacing migration changed an existing tuning value')
+        explain_workbook(book)
         pending=destination.with_suffix('.pending.xlsx');book.save(pending)
         read_workbook(pending)
         pending.replace(destination)
@@ -378,8 +662,16 @@ def main():
     group.add_argument('--import-settings', action='store_true', help='Validate workbook and generate JSON without building')
     group.add_argument('--add-random-column', type=Path, metavar='OUTPUT', help='Append the random-formation column to a saved copy, preserving existing tuning cells')
     group.add_argument('--add-spacing-column', type=Path, metavar='OUTPUT', help='Append regular formation spacing and expand chance spacing presets, preserving saved values')
+    group.add_argument('--clarify-labels', type=Path, metavar='OUTPUT', help='Update labels and gameplay examples without changing saved settings; use the workbook path to update in place')
+    group.add_argument('--group-settings', type=Path, metavar='OUTPUT', help='Group related setting columns, preserving saved values; use the workbook path to update in place')
     args = parser.parse_args()
-    if args.add_spacing_column:
+    if args.group_settings:
+        group_workbook(destination=args.group_settings)
+        print('Grouped controls without changing settings:', args.group_settings)
+    elif args.clarify_labels:
+        clarify_workbook(destination=args.clarify_labels)
+        print('Updated player-facing labels and gameplay examples:', args.clarify_labels)
+    elif args.add_spacing_column:
         add_spacing_column(destination=args.add_spacing_column)
         print('Added Formation spacing column:',args.add_spacing_column)
     elif args.add_random_column:

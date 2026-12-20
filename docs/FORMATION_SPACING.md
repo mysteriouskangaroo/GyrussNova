@@ -4,8 +4,17 @@ Edit [GyrussNova-Tuning.xlsx](../GyrussNova-Tuning.xlsx):
 
 | Control | Column | Applies to | Supported percentages |
 | --- | --- | --- | --- |
-| Formation spacing % | U | Regular formations, both launch streams | 100, 125, 150, 200 |
-| Bonus spacing % | G | Chance-stage formations, both launch streams | 100, 125, 150, 200 |
+| Within combat group: gap % (formerly Formation spacing %) | D | Enemies within regular formations, both launch streams | 100, 125, 150, 200 |
+| Within chance group: gap % (formerly Bonus spacing %) | F | Enemies within chance-stage formations, both launch streams | 100, 125, 150, 200 |
+
+Both controls are together in the **FORMATIONS** block (C-G). These settings
+space out **enemies inside one formation**. They do not set the pause between
+whole formations. Native release rules and available slots determine that
+transition. The current warnings overlap the outgoing group and never add a
+launch wait; about two seconds is a preview target, not a guaranteed pause.
+There is currently no spreadsheet control for a between-group pause. See the
+[speed and spacing examples](PROGRESSION_TUNING.md#speed-space-between-enemies-and-space-between-whole-formations)
+and the [current warning policy](FORMATION_WARNING_SCHEDULE.md#current-overlapping-warning-policy).
 
 100 retains native launch delays. Higher values widen gaps along the same
 path. They do not increase enemy travel speed or enlarge paths. Each actor's
@@ -15,12 +24,14 @@ For example, a native17-tick delay becomes17/21/25/34 at the four presets.
 Long delays saturate instead of wrapping to an unexpectedly short delay.
 A wider-spaced group can take longer to finish and leave easier gaps to shoot.
 
-All eleven loops start with Entry, Enemy, Bonus and enemy shot speed at100%,
+The spacing trial started all eleven trips with Incoming group speed,
+Independent enemy speed, Chance-stage extra speed and enemy bullet speed at100%,
 and both spacing settings at100%. Other saved tuning values are preserved.
 A recoverable pre-migration workbook is at
 `build/workbook-migrations/before-formation-spacing.xlsx`.
-Entry/Enemy/Bonus clocks remain independent; faster clocks also consume launch
-delays faster. Keep those clocks at100% when evaluating spacing alone.
+Movement clocks remain separate from the gap setting; faster movement clocks
+also consume launch delays faster. Keep those speeds at100% when evaluating
+spacing alone. See the current workbook for your saved settings.
 
 Save the workbook and run:
 

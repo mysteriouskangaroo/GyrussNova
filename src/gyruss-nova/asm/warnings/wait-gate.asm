@@ -2,7 +2,7 @@
 ENTRY_CLOCK_GATE:
     CALL $02E5 ; Shared mode/player/state eligibility.
     JP NC,$56E7 ; Cancel pending state before any respawn or stage changes.
-    JP $1F00 ; Publish one second after the final actual appearance.
+    JP $559E ; Penultimate appearance admits publication, independent of slot barrier.
     DEFS $5666-$,$00
 ; A=index0..23. Preserve C=random selector, D=index and E=catalog ID.
 ENTRY_SELECT_PROFILE:

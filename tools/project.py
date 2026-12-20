@@ -433,7 +433,7 @@ def structural(chips, manifest):
     entrances = manifest.get("features", {}).get("random_formation_entrances_v1")
     if entrances is not None:
         if entrances != {"regular_and_chance": True, "rotation_units": 256,
-                         "random_angular_reversal": True, "warning_frames": 60,
+                         "random_angular_reversal": True, "warning_frames": 151,
                          "state_range": [0x9b00,0x9b30], "tile_codes": entrances["tile_codes"],
                          "additional_actors": 0, "physical_rom_expansion": 0}:
             raise ValueError("Unreviewed entrance/warning allocation")
@@ -570,20 +570,24 @@ def structural(chips, manifest):
             raise ValueError('Unvalidated per-formation outgoing path profile')
         if main[0x3530:0x353d]!=bytes.fromhex('212e907ea7c2ca3535dd211090') or main[0x1136:0x1146]!=bytes.fromhex('cd4f00cd5255cd5a56c3800200000000'):
             raise ValueError('Native release timing / real-frame warning tick hook changed')
-        if catalog_document['warning_frames']!=60 or main[0x48c:0x48f]!=bytes.fromhex('c3e90b'):
-            raise ValueError('Warnings must preserve the60-frame appearance clock and independent spacing')
-        if manifest['features'].get('queued_formation_warning_v1')!={'lookahead_groups':1,'additional_launch_wait_frames':0,'schedule':'60_frames_after_last_appearance_or_clear_bonus','rapid_clear_minimum':False,'reserved_catalog_address':0x9b2f,'queue_flag_address':0x9b02,'vector_padding_code':[0x4f,0x60]}:
+        if catalog_document['warning_frames']!=151 or main[0x48c:0x48f]!=bytes.fromhex('c3e90b'):
+            raise ValueError('Warnings must preserve maximum lifetime metadata and independent member spacing')
+        if manifest['features'].get('queued_formation_warning_v1')!={'lookahead_groups':1,'additional_launch_wait_frames':0,'schedule':'penultimate_appearance_max151_video_frames_100_updates_native_release','rapid_clear_minimum':False,'reserved_catalog_address':0x9b2f,'queue_flag_address':0x9b02,'vector_padding_code':[0x4f,0x60]}:
             raise ValueError('Unreviewed queued warning allocation')
         if main[0x4f:0x5e]!=bytes.fromhex('3a039b210e9bb6c0cde502d0c36f02'):
             raise ValueError('Queue must require idle warning storage and a valid native sequence state')
         if main[0x26cc:0x26cf]!=bytes.fromhex('c36104') or main[0x2a84:0x2a87]!=bytes.fromhex('cdfe55'):
             raise ValueError('Forward warning clock must follow native appearances and last-enemy bonus')
-        if main[0x461:0x470]!=bytes.fromhex('c3e51e32fe9132989ec9')+bytes(5):
+        if main[0x461:0x471]!=bytes.fromhex('c3e51e32fe9132989ec9')+bytes(6):
             raise ValueError('Appearance/count trampoline must preserve native route and cohort ownership')
-        if main[0x5552:0x5561]!=bytes.fromhex('212c9b7ea7c835c9')+bytes(7):
-            raise ValueError('Appearance timer must saturate and count real frames')
-        if main[0x1ee5:0x1f15]!=bytes.fromhex('dde53a029ba7cce756dde121989e7ea72801353e3d322c9bc3ef263a0e9bfe03c03a989ea7c03a2c9ba7c0c3b8030000') or main[0x55fe:0x5607]!=bytes.fromhex('3e01322c9bc3865d00'):
-            raise ValueError('Appearance-driven schedule or native rapid-clear bonus hook changed')
+        if main[0x5552:0x5561]!=bytes.fromhex('3a039ba7c8212c9b35c0c3ef56')+bytes(2):
+            raise ValueError('Visible-warning lifetime must erase artwork without forgetting the queued formation')
+        schedule=bytes.fromhex('dde53a029ba7cce756dde121989e7ea7280135c3ef26')+bytes(7)
+        schedule+=bytes.fromhex('af322c9bc9003e64322c9bc3bb4a')+bytes(12)
+        if main[0x1ee5:0x1f1c]!=schedule or main[0x55fe:0x5607]!=bytes.fromhex('c3865d')+bytes(6):
+            raise ValueError('Penultimate-appearance schedule or native clear-bonus sound hook changed')
+        if main[0x3e9:0x3f2]!=bytes.fromhex('3e02320e9bc3081f00'):
+            raise ValueError('A published cue must arm its lifetime once and retain published-state2 after expiry')
         for code,pixels in zip(codes,[f['glyph']for f in catalog]+arrows()):
             if chips['gyrussk.4'][(code+256)*16:(code+257)*16]!=encode_glyph(pixels):
                 raise ValueError("Warning artwork differs from source formation catalog")
@@ -593,7 +597,8 @@ def structural(chips, manifest):
             raise ValueError('Outer forecast must wait for the actual inward orbit crossing')
         for address, expected in ((0x280,'3a039ba7cae15647cde502d2de56'),
                                   (0x292,'cade56'),(0x48f,'f5af32029b32039b320e9bf13200c0c9'),
-                                  (0x565a,'cde502d2e756c3001f'),
+                                  (0x565a,'cde502d2e756c39e55'),
+                                  (0x559e,'cdab9ad0c3b80300'),
                                   (0x56de,'cde756214395c3225c'),
                                   (0x56e7,'f5cdef56f1c38f043a039ba7c8470e00c3a002')):
             if main[address:address+len(bytes.fromhex(expected))] != bytes.fromhex(expected):
@@ -1025,7 +1030,7 @@ def build(args):
                 "origin_geometry": "Sixteen evenly spaced bins/type; outer inward111px orbit crossing; inner outward24px crossing; complete two-cell badge within224x256 visible field; native radius/trig and retained fractions preserved",
                 "forecast_execution": "Bounded main foreground work; mapped scratch actor9B24-9B2E; no extra actors",
                 "chance_frame_phase": "Fixed virtual alternating reference; live native9400 clock unchanged; both actual parities and every retained fraction pair proved at selected bins",
-                "warning_release": "One queued entrance; cue held until native allocation; no added waits or countdown gate; native appearance sound retained",
+                "warning_release": "One queued entrance; regular forward clock and early chance previews overlap active cohorts; native launch timing is never gated",
                 "background_ownership": "Capture all cells before any write; stagger overlapping sources into separate rows so both outgoing arrows remain visible",
                 "secondary_storage_aliases": "All32 selectors retain native geometry/waits;256 phase/cocktail fixtures",
                 "native_output_copy_bytes": 312, "additional_copy_t_states": 529,

@@ -649,9 +649,23 @@ ENEMY_ROUTE_POINTERS:
     DB $5A,$20,$0A,$CD,$66,$5B,$C8,$D5,$11,$02,$04,$FF,$D1,$32,$20,$93 ; $5ACE
     DB $AF,$32,$10,$99,$32,$14,$99,$C9 ; $5ADE
     INCLUDE "../scoring/parked-collision.asm"
-    DB $01,$08,$00,$D9,$11,$10,$00,$06,$0A,$21,$10 ; $5B53
-    DB $90,$FD,$21,$10,$98,$C3,$9B,$9A,$01,$08,$00,$D9,$11,$10,$00,$06 ; $5B5E
-    DB $0A,$21,$10,$90,$FD,$21,$10,$98,$C3,$AB,$9A,$7E,$3C,$C2,$95,$5B ; $5B6E
+    LD BC,8
+    EXX
+    LD DE,16
+    LD B,10
+    LD HL,$9010
+    LD IY,$9810
+    JP CAP_HIT_SINGLE
+    ASSERT $ == $5B66
+    LD BC,8
+    EXX
+    LD DE,16
+    LD B,10
+    LD HL,$9010
+    LD IY,$9810
+    JP CAP_HIT_PAIR
+    ASSERT $ == $5B79
+    DB $7E,$3C,$C2,$95,$5B
     DB $D9,$FD,$7E,$03,$94,$82,$BB,$30,$0F,$FD,$7E,$00,$95,$82,$BB,$30 ; $5B7E
     DB $07,$D9,$3E,$F0,$77,$A7,$C9,$D9,$FD,$09,$D9,$19,$10,$DD,$AF,$C9 ; $5B8E
     DB $7E,$3C,$C2,$B9,$5B,$D9,$FD,$7E,$03,$94,$82,$BB,$30,$0E,$D9,$3E ; $5B9E

@@ -53,7 +53,8 @@ def calibrate():
         f['arrow_window_frames']=WINDOW
         f['arrow_max_error_degrees']=round(maximum,6)
         results.append(dict(id=f['id'],offset=offset,cases=len(measurements),max_error_degrees=maximum))
-    doc['warning_frames']=90;doc['arrow_directions']=16
+    # Direction calibration must retain the independently owned scheduler setting.
+    doc['arrow_directions']=16
     doc['arrow_codes']=BASE_CODES+[c+1 for c in BASE_CODES]
     path.write_text(json.dumps(doc,indent=2)+'\n')
     write(ROOT/'build/formation-arrow-calibration.json',dict(reference_source_sha256=v['source_sha256'],window=WINDOW,formations=results))

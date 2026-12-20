@@ -3,7 +3,8 @@ CAP_SCHEDULE EQU $9A00
 CAP_SELECT EQU $9A58
 CAP_BODY EQU $9A81
 CAP_HIT_SINGLE EQU $9A9B
-CAP_HIT_PAIR EQU $9AAB
+CAP_HIT_PAIR EQU $9A9B ; Identical native single/paired suffix scan shares one body.
+CAP_WARNING_RAPID EQU $9AAB ; Reuses the former duplicate16-byte scan, same bootstrap.
 CAP_COPY EQU $9ABB
 CAP_COHORT EQU $9AD1
 CAP_DENSITY_TABLE EQU $9F1A ;132 immutable data bytes; ends9F9D, below observed stack9FC8.

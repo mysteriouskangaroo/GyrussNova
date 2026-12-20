@@ -1,11 +1,12 @@
 ; Owned $5552-$556D. Queue eligibility and native central gate.
 ENTRY_CLOCK_CAPTION:
-    LD HL,$9B2C
-    LD A,(HL)
+    LD A,($9B03)
     AND A
-    RET Z ; Never wrap zero back to255.
-    DEC (HL) ; One tick per video NMI, including while geometry is queued.
-    RET
+    RET Z ; Only visible cues own a running lifetime.
+    LD HL,$9B2C
+    DEC (HL) ; One tick per real video NMI, independent of enemy motion speed.
+    RET NZ
+    JP $56EF ; Erase artwork only; retain queued geometry and published-state2.
     DEFS $5561-$,$00
     ASSERT $ == $5561
 ENTRY_CENTRAL_GATE:

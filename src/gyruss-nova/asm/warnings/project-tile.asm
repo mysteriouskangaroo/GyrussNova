@@ -16,9 +16,8 @@ ENTRY_PROJECT_COLUMN:
 
     ASSERT $ == $559E
 ENTRY_CLOCK_TICK:
-    LD HL,$9B2C
-    DEC (HL)
-    RET NZ
-    JP $03B8
+    CALL CAP_WARNING_RAPID
+    RET NC
+    JP $03B8 ; Draw the queued cue while the preceding formation is still active.
     ASSERT $ <= $55A6
     DEFS $55A6-$,$00

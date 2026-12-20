@@ -1,5 +1,5 @@
-; Existing retired staff-credit metadata; no new ROM/RAM pages.
-;0461 forwards every actual native appearance here, once per entering actor.
+; Existing retired ASCII staff-credit metadata, ending before the native text
+; record at1F1C. No new ROM/RAM pages.0461 removes only the appearing group's cue.
     ASSERT $ == $1EE5
 ENTRY_APPEARANCE_FORWARD:
     PUSH IX
@@ -7,25 +7,24 @@ ENTRY_APPEARANCE_FORWARD:
     AND A
     CALL Z,$56E7 ; Remove this group's cue, never the next queued group's cue.
     POP IX
-    LD HL,$9E98 ; Retired mover-view hole, outside all graphics copies/scans.
+    LD HL,$9E98
     LD A,(HL)
     AND A
-    JR Z,ENTRY_APPEARANCE_COUNTED
-    DEC (HL) ; Saturate: native secondary entries do not own this counter.
-ENTRY_APPEARANCE_COUNTED:
-    LD A,61
-    LD ($9B2C),A ; This NMI consumes one tick;60 subsequent video frames = ~0.99s.
+    JR Z,ENTRY_APPEARANCE_DONE
+    DEC (HL)
+ENTRY_APPEARANCE_DONE:
     JP $26EF ; Original route initialization, on the original appearance frame.
-    ASSERT $ == $1F00
-ENTRY_PUBLISH_FORWARD:
-    LD A,($9B0E)
-    CP 3
-    RET NZ ; Deferred geometry must finish first.
-    LD A,($9E98)
-    AND A
-    RET NZ ; No cue between widely spaced launches; wait for the last member.
-    LD A,($9B2C)
-    AND A
-    RET NZ
-    JP $03B8
-    ASSERT $ <= $1F15
+    DEFS $1F02-$,$00
+    ASSERT $ == $1F02
+; One lifetime per queued preview. Eligibility uses the actual unappeared count;
+; no route-duration prediction, pending-delay sentinel or rapid-clear override.
+ENTRY_QUEUE_TIMER:
+    XOR A
+    LD ($9B2C),A
+    RET
+    DEFS $1F08-$,$00
+ENTRY_START_LIFETIME:
+    LD A,100 ; Conservative update budget; live tests enforce <=151 video frames.
+    LD ($9B2C),A
+    JP $4ABB ; First draw; later NMIs decrement the one shared lifetime.
+    ASSERT $ <= $1F1C

@@ -21,8 +21,8 @@ def main():
      cases.append(dict(path=name,entry=entry,drains=drains,mode=mode,state=state,player=player,count=count,pending=3,cells=cells,preserve_af=name=='reset'))
  for poisoned in (0,2,4,255):
   cases.append(dict(path='cold',entry=0x471,drains=0,mode=0,state=0,player=0,count=poisoned,pending=3,cells=[],preserve_af=True))
- # READY's native tile-only erase writes83 over a live warning. Its warning
- # bank/color must be released even before the queued formation is released.
+ # Native tile/color writes beneath a live paired cue must not erase half the
+ # cue. Capture the new underlay, repaint all parts, then restore it on cancel.
  for count in (2,4):
   for blink in (0x21,0x2f):
    for recolor in (False,True):
@@ -30,15 +30,28 @@ def main():
     for i in range(count):
      address=0x85f3+32*i;code=(1,0x74,4,0x9a)[i]
      cells.append(dict(address=address,old=0x55,oldcolor=i,code=code,actualcode=0x83,
-                       color=6 if recolor else blink,expectedcode=0x83,expectedcolor=6 if recolor else i))
+                       color=6 if recolor else blink,expectedcode=code,expectedcolor=0x21,
+                       cancelcode=0x83,cancelcolor=6 if recolor else i))
     cases.append(dict(path='live-overwrite',entry=0x280,drains=1,mode=3,state=7,player=255,
                       count=count,pending=0,cells=cells,preserve_af=False,live=True))
+ # Reproduce one disappearing part: a tile-only erase of the last cell, a
+ # color-only write to the first cell, and untouched middle cells in a pair.
+ for count in (2,4):
+  cells=[]
+  for i in range(count):
+   code=(1,0x74,4,0x9a)[i];erased=i==count-1;recolored=i==0
+   cells.append(dict(address=0x85f3+32*i,old=0x55,oldcolor=i,code=code,
+                     actualcode=0x83 if erased else code,color=6 if recolored else 0x2f,
+                     expectedcode=code,expectedcolor=0x21,
+                     cancelcode=0x83 if erased else 0x55,cancelcolor=6 if recolored else i))
+  cases.append(dict(path='live-mixed-writes',entry=0x280,drains=1,mode=3,state=7,player=255,
+                    count=count,pending=0,cells=cells,preserve_af=False,live=True))
  run=out/'warning-cleanup';run.mkdir(exist_ok=True);fixture=run/'config.lua';fixture.write_text('return '+lua(dict(cases=cases))+'\n')
  result=run/'result.json';result.unlink(missing_ok=True);script=ROOT/'tests/warning-cleanup.lua'
  p=subprocess.run([config()['mame'],'gyruss','-noreadconfig','-rompath',str(archive.parent),'-window','-video','none','-sound','none','-nothrottle','-skip_gameinfo','-seconds_to_run','100','-autoboot_delay','0','-autoboot_script',str(script),'-cfg_directory',str(run/'cfg'),'-nvram_directory',str(run/'nvram')],cwd=run,env=dict(os.environ,GYRUSS_CLEANUP_CONFIG=str(fixture)),capture_output=True,text=True,timeout=120)
  write(run/'mame.log',p.stdout+p.stderr);assert p.returncode==0 and result.exists(),str(run/'mame.log')
  evidence=json.loads(result.read_text());assert evidence['passed']and evidence['cases']==len(cases),evidence
  assert sha(archive.read_bytes())==v['archive_sha256']
- report=dict(passed=True,source_sha256=v['source_sha256'],archive_sha256=v['archive_sha256'],script_sha256=sha(script.read_bytes()),fixture_sha256=sha(fixture.read_bytes()),observations=evidence,limits='Declared RAM fixtures execute shipping reset/NMI code. Native tile-only overwrites release our color on live ticks and cancellation; changed native glyphs and later native colors survive independently. Cold initialization reads no uninitialized ownership. NMI drain exactly once; direct resets do not drain. Separate live death/READY and geometry/gameplay tests required.')
+ report=dict(passed=True,source_sha256=v['source_sha256'],archive_sha256=v['archive_sha256'],script_sha256=sha(script.read_bytes()),fixture_sha256=sha(fixture.read_bytes()),observations=evidence,limits='Declared RAM fixtures execute shipping reset/NMI code. Live tile/color overwrites are retained beneath a fully repainted cue, then restored on cancellation. Cold initialization reads no uninitialized ownership. NMI drain exactly once; direct resets do not drain. Separate live death/READY and geometry/gameplay tests required.')
  write(out/'warning-cleanup.json',report);print(report,flush=True)
 if __name__=='__main__':main()

@@ -59,20 +59,55 @@ are in [NATIVE_SPEED_FAST_PATH.md](docs/NATIVE_SPEED_FAST_PATH.md).
 
 ## Active warning scheduler and asteroid ownership
 
-The current warning policy supersedes historical180/90-frame clocks and the
-unreleased two-second launch-gate prototype. Native3530..353C is restored:
-previews MUST NOT delay a release after a clear or native slot retirement.
-Each real0461 appearance decrements the current cohort's pending-member count
-at9E98 and restarts9B2C. After the last member, publish the queued cue60 video
-frames later; long launch gaps cannot publish before all members appear.
-2A84/55FE publishes early alongside a formation-clear bonus. Keep the existing
-native explosion/score/slot-retirement delay. Missed groups naturally give more
-preparation time. This is an appearance-to-publication clock, NOT a guaranteed
-two-second lead or a minimum on-screen duration. Keep first-caption previews,
-queued transforms, native appearance sound and death/READY erasure intact.
-9E98 is one byte in the retired mover-view hole; graphics copy stops at9E97.
-Stage cleanup clears it. Do not reuse it as picture data or a live actor.
-The helper occupies1EE5..1F14; spacing alone now occupies1EA0..1EE4.
+The current policy replaces lead-time prediction with a capped visible lifetime.
+Show the next queued cue when the outgoing group's penultimate enemy appears;
+remove it within the tested151-video-frame budget(2.4915s), or sooner
+when the next group appears, death/READY or a mode change cancels it. Regular
+and chance stages use the same rule. There MUST be no release hold:3530..353C
+stays native regardless of geometry, warning visibility or timer state.
+
+0464 initializes91FE(kills) and9E98(unappeared members).0461 preserves IX,
+erases only its own cue after native release, and decrements9E98 with saturation.
+CAP_WARNING_RAPID at9AAB admits ready forecast-state3 when9E98<=1; no prediction
+of kills or route retirement is required.1F02 clears the previous lifetime on a
+fresh queue. First draw at03B8 sets9B0E=2(already published);1F08 starts9B2C=100.
+5552 ticks only visible artwork once per main-CPU update and jumps to56EF at zero. This
+erases all cells WITHOUT clearing9B02, forecast-state2, queued pointer, transform
+or arrow geometry. State2 prevents queue preparation/foreground prediction and
+republishing after expiry while the old enemies linger. Native first-appearance
+cleanup eventually clears that state.55FE only preserves the native clear-bonus
+sound; it must not restart an existing cue's lifetime. An early clear already
+has9E98=0 and remains eligible immediately. The counter never gates allocation.
+The100-update budget deliberately leaves headroom: this experimental engine
+misses some display-frame interrupts. A151-update trial lasted207 video frames
+and failed the requested maximum; preserve that negative evidence under
+build/warning-lifetime-validation/3e77b49d3243.100 updates are1.65s at full rate;
+live tests must enforce <=151 actual display frames, including busy scenes.
+This empirical cap does not repair timing or prove arbitrary future loads safe.
+All launch waits, native retirement and appearance sound stay unchanged.
+Helpers occupy1EE5..1F1B; encoded credit text1F1C and spacing1EA0..1EE4 stay
+intact. No added scans, RAM, bootstrap bytes, chips, actors or collision work.
+
+Live overlays retain newer native tile/color writes underneath and repaint ALL
+parts together. Restore the latest underlay on cancellation; never leave native
+blank83 in warning bank/color21/2F. Test active two-stream overwrites followed by
+death/READY cancellation. Run cleanup, hazard/window and capacity fixtures plus
+`python tools/test_formation_warning_gameplay.py --walk --no-fire`. Normal
+non-opening previews queued while a preceding cohort is live must overlap it;
+READY/resumption queues created after death erased that cohort are exempt.
+Verify3530 launches
+immediately regardless of clock0/42/121/FE/FF. Require a maximum151-frame visible
+lifetime, expiry without reroll/reappearance, paired-cell cleanup, and earlier
+removal on fast entry. Keep the
+existing hardware/deployment block; report functional and deadline results
+separately without weakening deadline checks.
+The historical post-retirement-window48-definition tour recorded100 releases at121
+frames and no partial overlay residue. It still fails the hardware deadline
+(17.438ms/two nested NMIs) and three Earth direction probes(30.62..31.03deg vs30).
+Keep those failures visible in docs/WARNING_WINDOW_RESULTS.json; overlap-policy
+evidence belongs in docs/WARNING_OVERLAP_RESULTS.json. The current capped-lifetime
+evidence belongs in docs/WARNING_LIFETIME_RESULTS.json; older trim reports remain
+historical and do not define the active policy.
 
 The asteroid now exclusively owns9E20 /9E90, independently of formation
 occupancy and remaining population. Preserve its native stage-enable, chance
@@ -224,7 +259,10 @@ integrity checks. Both3581 and53F5 streams pass through048C/0BE9. No extra
 movement/collision/sprite work is added. Run progression and the focused
 `test_random_formations.py --spacing-only` fixtures after spacing changes;
 keep speed, path size and launch spacing independent. See FORMATION_SPACING.md
-in docs. The workbook now has21 columns (U regular spacing; G bonus spacing).
+in docs. The workbook has21 columns grouped by gameplay topic: C-G formations
+(C incoming speed, D regular spacing, E chance extra speed, F chance spacing,
+G random types), H-L ring attackers, M-P firing, Q-R asteroids, S-U beams.
+Legacy ungrouped workbooks remain importable; preserve values by setting key.
 The all-speed100 spacing build still peaks18.046549ms in regular single NMI
 returns (33.124023ms full outer latency, two nested entries) over15,000 frames.
 Functional spacing/origin passes do not lift the deployment restriction.

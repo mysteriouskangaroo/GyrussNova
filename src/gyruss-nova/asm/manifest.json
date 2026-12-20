@@ -205,7 +205,7 @@
       "regular_and_chance": true,
       "rotation_units": 256,
       "random_angular_reversal": true,
-      "warning_frames": 60,
+      "warning_frames": 151,
       "state_range": [
         39680,
         39728
@@ -280,7 +280,7 @@
         96
       ],
       "reserved_catalog_address": 39727,
-      "schedule": "60_frames_after_last_appearance_or_clear_bonus",
+      "schedule": "penultimate_appearance_max151_video_frames_100_updates_native_release",
       "rapid_clear_minimum": false
     },
     "loop_progression_v1": {
@@ -483,7 +483,12 @@
         34591
       ],
       "ship_bank": 1,
-      "ship_codes": [242, 244, 238, 243],
+      "ship_codes": [
+        242,
+        244,
+        238,
+        243
+      ],
       "ship_y_offset_pixels": 4,
       "display": "spare_ships_left_aligned",
       "public_draw": 17134,

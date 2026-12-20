@@ -847,9 +847,9 @@ NOVA_NATIVE_FORMATION_RELEASE:
     LD HL,$902E
     LD A,(HL)
     AND A
-    JP NZ,$35CA ; Native slot barrier; cues never add a launch wait.
+    JP NZ,$35CA ; Unchanged native cohort barrier, independent of both hazards.
     DEC (HL)
-    LD IX,$9010
+    LD IX,$9010 ; Native release cadence: previews never hold this allocator.
     ASSERT $ == $353D
     DB $FD,$21,$10,$98,$21,$0D,$96 ; $353D
     LD A,(HL)
@@ -879,7 +879,7 @@ NOVA_INITIALIZE_FORMATION_ACTOR:
     LD (IX+6),A
     LD (IX+7),A
     INC HL
-    CALL $048C ; Native launch waits: warnings never add time to the sequence.
+    CALL $048C ; Per-member launch spacing, separate from the shared group window.
     LD (IX+8),A
     XOR A
     LD (IY+1),A

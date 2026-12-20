@@ -5,6 +5,7 @@ local m=manager.machine;local cpu=m.devices[":maincpu"];local mem=cpu.spaces["pr
 local config=dofile(assert(os.getenv("GYRUSS_WARNING_CONFIG")))
 local walk=os.getenv("GYRUSS_WARNING_WALK")=="1"
 local full_fire=os.getenv("GYRUSS_WARNING_FULL_FIRE")=="1"
+local no_fire=os.getenv("GYRUSS_WARNING_NO_FIRE")=="1"
 local four_orb_groups=0
 local audit_depth=0
 local function rb(a)audit_depth=audit_depth+1;local v=mem:read_u8(a);audit_depth=audit_depth-1;return v end
@@ -41,12 +42,9 @@ end
 local function stack()min_sp=math.min(min_sp,cpu.state["SP"].value)end
 local clock_starts,clear_overrides,clear_expected=0,0,nil
 local queue_previews,release_sounds=0,0;local min_lead,max_lead=nil,0
-readtap(0x1efd,"warning-forward-clock-start",function()
- local expected=61
- if rb(0x9b2c)~=expected then fail("appearance did not restart the60-frame publication clock")end
- clock_starts=clock_starts+1
-end)
+local lifetime_expiries,max_visible_frames=0,0
 readtap(0x55fe,"warning-last-enemy-clock-override",function()
+ if episode then episode.rapid_clear=true end
  if episode and #episode.cells==0 and rb(0x9b0e)==3 and rb(0x9000)==255 then
   clear_expected=episode;clear_overrides=clear_overrides+1
  end
@@ -59,6 +57,11 @@ readtap(config.prepare_done_address,"warning-queued-preview",function()
  local f=config.formations[id+1]
  if episode then fail("new preview before previous warning cleared")end
  episode={base=rb(0x961f)==1 and 0x9030 or 0x9010,limit=rb(0x961f)==1 and 6 or #f.records,stage=stage,batch=batch,id=id,formation=f,rotation=rb(0x9b00),reverse=rb(0x9b01),side=rb(0x9407),cells={},frame=frames,entered={}}
+ episode.queue_actor_count=0
+ for p=episode.base,episode.base+((rb(0x961f)==1 and 6 or 10)-1)*16,16 do
+  if rb(p)~=0 then episode.queue_actor_count=episode.queue_actor_count+1 end
+ end
+ episode.queue_state=rb(0x942c)
  local bin_found=false;for _,bin in ipairs(f.entry_rotation_bins)do if bin==episode.rotation then bin_found=true end end
  if not bin_found then fail("queued entrance outside the formation bins")end
  queue_previews=queue_previews+1
@@ -72,6 +75,7 @@ readtap(0x3581,"warning-native-group-release",function()
  if #episode.cells==0 then fail("native release had no visible warning")end
  recent=episode;recent.release_frame=frames
  local lead=frames-recent.frame;min_lead=math.min(min_lead or lead,lead);max_lead=math.max(max_lead,lead)
+ if lead<1 then fail("native release had no readable preview frame")end
  if rb(0x9b02)~=0 then fail("release kept warning hold flag")end
  groups=groups+1;angles[recent.rotation]=true;directions[recent.reverse]=true;types[recent.id]=true
  per_stage[stage]=per_stage[stage]or {};per_stage[stage][batch]=true
@@ -97,10 +101,29 @@ readtap(0x280,"warning-published-cells",function()
   if rb(address)~=code or rb(address-1024)~=0x21 then fail("live preview/background priority")end
  end
  episode.frame=frames
+ episode.lifetime_ticks=0
+ if rb(0x9b2c)~=100 or rb(0x9b0e)~=2 then fail("first draw did not arm a single100-update lifetime")end
+ -- READY can queue a non-opening batch after death has already erased every
+ -- routed actor. Test overlap where the preview was queued during a live cohort;
+ -- the separate native death/READY suite checks those resumption previews.
+ if episode.batch>0 and not episode.rapid_clear and episode.queue_actor_count>0 then
+  local overlapping=0
+  for p=episode.base,episode.base+((rb(0x961f)==1 and 6 or 10)-1)*16,16 do
+   if rb(p)~=0 then overlapping=overlapping+1 end
+  end
+  episode.overlap_count=overlapping
+  if overlapping==0 then fail(string.format("late overlap stage%d batch%d queue_state%d publish_state%d",episode.stage,episode.batch,episode.queue_state,rb(0x942c)))end
+ end
+ if not episode.rapid_clear then clock_starts=clock_starts+1 end
  stack()
 end)
 readtap(0x53d0,"warning-shared-source-badge",function()
  if episode then episode.shared_badge=true end
+end)
+readtap(0x5552,"warning-visible-lifetime-update",function()
+ if episode and #episode.cells>0 and rb(0x9b03)>0 then
+  episode.lifetime_ticks=(episode.lifetime_ticks or 0)+1
+ end
 end)
 readtap(0x35c8,"warning-native-actor-ready",function()
  if not recent or rb(0x9478)~=0 then return end
@@ -229,11 +252,12 @@ local function observe_warning_end()
   return
  end
  if count~=0 then
+  if episode.expire_frame then fail("expired warning reappeared before the queued formation entered")end
   for _,cell in ipairs(episode.cells)do
    if rb(cell.address)==cell.code then
     local attr=rb(cell.address-1024)
     palettes[attr]=true;if attr~=0x21 and attr~=0x2f then fail("foreground or unrecognized warning attribute")end
-   end
+   else fail("one part of a live formation warning disappeared")end
   end
   local key=(episode.stage%4==3 and "chance-"or "combat-")..episode.formation.planet.."-"..episode.batch
   if not snapshots[key]then
@@ -241,11 +265,24 @@ local function observe_warning_end()
   end
   return
  end
- if episode.release_frame then expired=expired+1 else cancelled=cancelled+1;episode.cancelled=true end
+ if not episode.restoration_checked then
+  local duration=frames-episode.frame
+  max_visible_frames=math.max(max_visible_frames,duration)
+  if duration>151 then fail("warning exceeded its151-frame maximum lifetime")end
+  if rb(0x9b02)==128 and rb(0x9b0e)==2 and rb(0x9b2c)==0 then
+   if episode.lifetime_ticks~=100 then fail("timer expiry did not occur100 updates after first draw")end
+   episode.expire_frame=frames;lifetime_expiries=lifetime_expiries+1
+  end
  for _,cell in ipairs(episode.cells)do
   if rb(cell.address)==cell.old and rb(cell.address-1024)==cell.color then restored=restored+1
   elseif rb(cell.address)==cell.code and(rb(cell.address-1024)==0x21 or rb(cell.address-1024)==0x2f)then fail("warning residue after expiry")end
  end
+  episode.restoration_checked=true
+ end
+ -- Artwork may expire while its formation is still queued. Keep tracking that
+ -- same choice through native release; expiry must neither reroll nor rearm it.
+ if episode.expire_frame and not episode.release_frame and rb(0x9b02)==128 and rb(0x9b0e)==2 then return end
+ if episode.release_frame then expired=expired+1 else cancelled=cancelled+1;episode.cancelled=true end
  episode=nil
 end
 readtap(0x5c22,"warning-after-nmi-update",observe_warning_end)
@@ -260,7 +297,7 @@ for _,kind in ipairs({"install_read_tap","install_write_tap"})do
   local pc=cpu.state["PC"].value
   if a==0x9b2d and pc>=0xa600 and pc<0xa700 then return end -- Reviewed progression helpers own only this cache byte.
   if walk and a==0x9b2d and pc==0x0df2 then return end -- Declared developer-selector cache seed.
-  if not(pc>=0x4f16 and pc<0x4f48 or pc>=0x4fa8 and pc<0x4fae or pc>=0x1550 and pc<0x155c or pc>=0x4f80 and pc<0x4fa8 or pc>=0x9680 and pc<0x9780 or pc>=0x1ee5 and pc<0x1f15 or pc>=0x4194 and pc<0x41df or pc>=0x422b and pc<0x4251 or pc>=0x1540 and pc<0x154c or pc>=0x4f and pc<0x60 or pc>=0x26f and pc<0x27b or pc>=0x27b and pc<0x4ab or pc>=0x1136 and pc<0x114f or pc>=0x3346 and pc<0x3362 or pc>=0x4abb and pc<0x4ada or pc>=0x53d9 and pc<0x5409 or pc>=0x5250 and pc<0x526f or pc>=0x52a7 and pc<0x52c3 or pc>=0x52eb and pc<0x5329 or pc>=0x5399 and pc<0x53d9 or pc>=0x549e and pc<0x54ba or pc>=0x54f8 and pc<0x5536 or pc>=0x5552 and pc<0x556e or pc>=0x558a and pc<0x55a6 or pc>=0x55e4 and pc<0x5622 or pc>=0x565a and pc<0x5676 or pc>=0x56d0 and pc<0x570e or (pc==0x301d or pc>=0xa6f0 and pc<0xa700)and groups==0 or pc>=0x26ef and pc<0x2735 or pc>=0x4ecb and pc<0x4f11 or pc>=0xbbc and pc<0xbe7 or pc>=0xbe9 and pc<0xbfc)then
+  if not(pc>=0x5b68 and pc<0x5b79 or pc>=0x9aab and pc<0x9abb or pc>=0x4f16 and pc<0x4f48 or pc>=0x4fa8 and pc<0x4fae or pc>=0x1550 and pc<0x155c or pc>=0x4f80 and pc<0x4fa8 or pc>=0x9680 and pc<0x9780 or pc>=0x1ee5 and pc<0x1f1c or pc>=0x4194 and pc<0x41df or pc>=0x422b and pc<0x4251 or pc>=0x1540 and pc<0x154c or pc>=0x4f and pc<0x60 or pc>=0x26f and pc<0x27b or pc>=0x27b and pc<0x4ab or pc>=0x1136 and pc<0x114f or pc>=0x3346 and pc<0x3362 or pc>=0x4abb and pc<0x4ada or pc>=0x53d9 and pc<0x5409 or pc>=0x5250 and pc<0x526f or pc>=0x52a7 and pc<0x52c3 or pc>=0x52eb and pc<0x5329 or pc>=0x5399 and pc<0x53d9 or pc>=0x549e and pc<0x54ba or pc>=0x54f8 and pc<0x5536 or pc>=0x5552 and pc<0x556e or pc>=0x558a and pc<0x55a6 or pc>=0x55e4 and pc<0x5622 or pc>=0x565a and pc<0x5676 or pc>=0x56d0 and pc<0x570e or (pc==0x301d or pc>=0xa6f0 and pc<0xa700)and groups==0 or pc>=0x26ef and pc<0x2735 or pc>=0x4ecb and pc<0x4f11 or pc>=0xbbc and pc<0xbe7 or pc>=0xbe9 and pc<0xbfc)then
    native_ram_accesses=native_ram_accesses+1;if not unowned_pcs[pc]then unowned_pcs[pc]=true;fail(string.format("unowned RAM access PC%04X",pc))end
   end
  end)
@@ -303,7 +340,7 @@ local function report()
  local valid=#errors==0 and resets==0 and nested==0 and max_nmi<1/60.606 and native_ram_accesses==0
  local f=assert(io.open("warning-observer.json","w"))
  f:write(string.format('{"four_orb_groups":%d,',four_orb_groups))
- f:write(string.format('"passed":%s,"frames":%d,"groups":%d,"actors":%d,"expired":%d,"cancelled":%d,"restored_cells":%d,"arrivals":%d,"rotation_values":%d,"direction_values":%d,"catalog_types":%d,"palette_values":%d,"snapshots":%d,"min_observed_sp":%d,"unowned_ram_accesses":%d,"resets":%d,"nested_nmi":%d,"max_nmi_us":%.3f,"stage_walk_completed":%s,"errors":[',tostring(valid),frames,groups,actors,expired,cancelled,restored,arrivals,count(angles),count(directions),count(types),count(palettes),snapshot_count,min_sp,native_ram_accesses,resets,nested,max_nmi*1000000,tostring(walk and wanted>24)))
+ f:write(string.format('"passed":%s,"frames":%d,"groups":%d,"actors":%d,"expired":%d,"cancelled":%d,"restored_cells":%d,"arrivals":%d,"rotation_values":%d,"direction_values":%d,"catalog_types":%d,"palette_values":%d,"snapshots":%d,"min_observed_sp":%d,"unowned_ram_accesses":%d,"resets":%d,"nested_nmi":%d,"max_nmi_us":%.3f,"stage_walk_completed":%s,"lifetime_expiries":%d,"max_visible_frames":%d,"errors":[',tostring(valid),frames,groups,actors,expired,cancelled,restored,arrivals,count(angles),count(directions),count(types),count(palettes),snapshot_count,min_sp,native_ram_accesses,resets,nested,max_nmi*1000000,tostring(walk and wanted>24),lifetime_expiries,max_visible_frames))
  for i,e in ipairs(errors)do if i>1 then f:write(',')end;f:write(string.format('%q',e))end
  f:write(string.format(' ],"missing_leader_stage_retries":%d,"forward_clock_starts":%d,"clear_clock_overrides":%d,"queue_previews":%d,"release_sounds":%d,"min_warning_lead_frames":%d,"max_warning_lead_frames":%d,"origin_checks":%d,"origin_catalog_types":%d,"max_origin_dx":%.3f,"max_origin_dy":%.3f,"direction_checks":%d,"direction_catalog_types":%d,"opening_direction_stages":%d,"max_direction_error_degrees":%.3f,"slowest_context":[',leader_retry_count,clock_starts,clear_overrides,queue_previews,release_sounds,min_lead or 0,max_lead,origin_checks,count(origin_types),max_origin_dx,max_origin_dy,direction_checks,count(direction_types),count(opening_directions),max_direction_error)..table.concat(slowest,',')..'],"overruns":['..table.concat(overruns,',')..']}');f:close()
 end
@@ -329,7 +366,7 @@ emu.register_frame_done(function()
   local direction_complete=recent and recent.probes and recent.probes[1]and recent.probes[1].count>=16
     and(not recent.formation.paired or recent.probes[2]and recent.probes[2].count>=16)
   local waiting_inner=not full_fire and(episode~=nil and episode~=recent or recent and not recent.cancelled and not direction_complete)
-  p["P1 Button 1"]:set_value(not waiting_inner and frames%6<3 and 1 or 0)
+  p["P1 Button 1"]:set_value(not no_fire and not waiting_inner and frames%6<3 and 1 or 0)
   local stage=rb(0x960b)
   local batch_count=4
   local entered=recent and(recent.cancelled or recent.entered[1]and(not recent.formation.paired or recent.entered[2])and recent.last_entry_frame and frames-recent.last_entry_frame>=20)
@@ -351,7 +388,9 @@ emu.register_frame_done(function()
    wanted=wanted+1;stage_started=frames
    if wanted<=24 then dev.request(wanted)end
   end
-  if wanted>24 or frames>60000 or frames-stage_started>6000 and wanted>1 or #errors>0 then
+  -- Keep collecting the complete no-fire timing tour after a direction failure.
+  -- Errors and the original30-degree/deadline assertions still fail the report.
+  if wanted>24 or frames>60000 or frames-stage_started>6000 and wanted>1 or not no_fire and #errors>0 then
    report();m:exit();return
   end
  end

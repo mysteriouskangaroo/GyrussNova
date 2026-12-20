@@ -1,0 +1,113 @@
+{
+  "source_sha256": "6fb064ddc34122ce96a583b3e7c7c68248755134298bdc1154ac6c78b8b21a43",
+  "archive_sha256": "4e1f3da70bdf547ffbdcb4713fe4443fd7de980a3244d59361f0c539b7c4985b",
+  "tools_sha256": "3903b23af915ed343708f0093f82b6348efcba3d8ab06c2cef9b21acc2d3376b",
+  "previous_source_sha256": "61262b79f0b75a8569435d4014836fca20dd9682c3fda99aae5fdfe6ad8e9ff0",
+  "build_status": "passed",
+  "package_checks_skipped": true,
+  "change": "Delay normal uncleared regular-wave warning publication another60 video frames (~0.99s), without holding formation launches",
+  "before_delay_frames": 60,
+  "after_delay_frames": 120,
+  "additional_launch_wait_frames": 0,
+  "unchanged": [
+    "Native formation launch cadence",
+    "Immediate rapid-clear publication",
+    "Chance-stage early previews",
+    "Warning cleanup"
+  ],
+  "cpu_main_changes": [
+    {
+      "address": "0x1efb",
+      "before": 61,
+      "after": 121
+    },
+    {
+      "address": "0x5fb0",
+      "before": 135,
+      "after": 75
+    }
+  ],
+  "tests": {
+    "hazard-warning-fire.json": {
+      "source_sha256": "6fb064ddc34122ce96a583b3e7c7c68248755134298bdc1154ac6c78b8b21a43",
+      "archive_sha256": "4e1f3da70bdf547ffbdcb4713fe4443fd7de980a3244d59361f0c539b7c4985b",
+      "script_sha256": "895118c389505d9f0b83e3265b62d587c39b5272dd3cb7e29e74fe9a6f88006f",
+      "observations": {
+        "passed": true,
+        "frames": 4643,
+        "checks": 7485,
+        "errors": []
+      },
+      "limits": "Declared RAM/register fixtures for actual six/ten-slot entry barrier, display fallback and all18 progression indices x4 DIP values x3 parameter phases. Executes parameter loading, timer and real shot allocator, plus chance veto. Not package smoke or hardware timing validation."
+    },
+    "warning-native-cadence.json": {
+      "passed": true,
+      "runs": {
+        "candidate": {
+          "source_sha256": "6fb064ddc34122ce96a583b3e7c7c68248755134298bdc1154ac6c78b8b21a43",
+          "archive_sha256": "4e1f3da70bdf547ffbdcb4713fe4443fd7de980a3244d59361f0c539b7c4985b",
+          "script_sha256": "a5b1fcf0361cf1923e46965339f7631da92a0ca9852109d4958360500803882a",
+          "observations": {
+            "passed": true,
+            "cases": [
+              {
+                "clock": 0,
+                "batch": 1,
+                "returned": true
+              },
+              {
+                "clock": 42,
+                "batch": 1,
+                "returned": true
+              },
+              {
+                "clock": 121,
+                "batch": 1,
+                "returned": true
+              },
+              {
+                "clock": 254,
+                "batch": 1,
+                "returned": true
+              },
+              {
+                "clock": 255,
+                "batch": 1,
+                "returned": true
+              }
+            ]
+          }
+        }
+      },
+      "limits": "Declared RAM/CPU fixtures call native3530 once per case. All five clocks must allocate batch1 immediately. Prior source-built gate must return without allocation. Separate live overlap, geometry, cleanup and hardware timing checks remain required."
+    },
+    "warning-cleanup.json": {
+      "passed": true,
+      "source_sha256": "6fb064ddc34122ce96a583b3e7c7c68248755134298bdc1154ac6c78b8b21a43",
+      "archive_sha256": "4e1f3da70bdf547ffbdcb4713fe4443fd7de980a3244d59361f0c539b7c4985b",
+      "script_sha256": "4d0c81dda4e5dc461a26cbb14302e809996c55aaa98a66557731518c3225d570",
+      "fixture_sha256": "477e313057c4215f9b8a65d17c2d2e374dddf97549ff64469f59c5296b64be3d",
+      "observations": {
+        "passed": true,
+        "cases": 126,
+        "errors": [],
+        "paths": {
+          "nmi": 28,
+          "dispatch": 28,
+          "live-mixed-writes": 2,
+          "live-overwrite": 8,
+          "cold": 4,
+          "reset": 28,
+          "gate": 28
+        }
+      },
+      "limits": "Declared RAM fixtures execute shipping reset/NMI code. Live tile/color overwrites are retained beneath a fully repainted cue, then restored on cancellation. Cold initialization reads no uninitialized ownership. NMI drain exactly once; direct resets do not drain. Separate live death/READY and geometry/gameplay tests required."
+    }
+  },
+  "limitations": [
+    "Focused fixtures only; no new full gameplay tour or hardware timing acceptance run",
+    "Normal lead still varies with routes and occupancy; player kills are handled by the existing rapid-clear event",
+    "Prior hardware timing and arrow-direction failures remain in WARNING_OVERLAP_RESULTS.json",
+    "Installed MAME archive untouched; test the local rebuilt archive with tools/Start-Mame.ps1"
+  ]
+}

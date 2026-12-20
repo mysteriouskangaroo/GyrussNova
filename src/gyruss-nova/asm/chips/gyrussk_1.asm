@@ -134,36 +134,30 @@ ENTRY_WARNING_CELL:
     LD L,(IX+0)
     LD H,(IX+1)
     LD A,(HL)
-    XOR (IX+4)
-    LD E,A ; Zero only while our warning glyph still occupies this cell.
+    CP (IX+4)
+    JR Z,ENTRY_WARNING_TILE_SAVED
+    LD (IX+2),A ; Retain a newer native tile underneath the whole live overlay.
+ENTRY_WARNING_TILE_SAVED:
+    LD A,C
+    AND A
+    LD A,(IX+4)
+    JR NZ,ENTRY_WARNING_WRITE_TILE
+    LD A,(IX+2)
+ENTRY_WARNING_WRITE_TILE:
+    LD (HL),A ; Refresh every part together; cancellation restores the latest tile.
     RES 2,H
     LD A,(HL)
     CP $21
     JR Z,ENTRY_WARNING_OWNED
     CP $2F
-    JR NZ,ENTRY_WARNING_MAY_ERASE
+    JR Z,ENTRY_WARNING_OWNED
+    LD (IX+3),A ; New native colors also survive eventual cancellation.
 ENTRY_WARNING_OWNED:
-    ; READY382C erases glyphs without writing colors. Release our bank/color
-    ; on a changed native glyph too: bank1's83 is visible gold artwork.
-    ; A newer native color always wins, independently of the glyph's owner.
-    LD A,E
-    AND A
     LD A,C
-    JR Z,ENTRY_WARNING_COLOR_CHOICE
-    XOR A ; Changed glyph: restore the captured color instead of blinking it.
-ENTRY_WARNING_COLOR_CHOICE:
     AND A
     JR NZ,ENTRY_WARNING_WRITE_COLOR
     LD A,(IX+3)
 ENTRY_WARNING_WRITE_COLOR:
-    LD (HL),A
-ENTRY_WARNING_MAY_ERASE:
-    LD A,E
-    OR C ; Erase only our unchanged glyph, and only during cancellation.
-    JR NZ,ENTRY_WARNING_NEXT
-ENTRY_WARNING_RESTORE_TILE:
-    SET 2,H
-    LD A,(IX+2)
     LD (HL),A
 ENTRY_WARNING_NEXT:
     LD DE,5
@@ -258,7 +252,9 @@ ENTRY_CATALOG_INDEX:
     CALL $422B ; Wave2 fixes the primary outgoing sweep to counterclockwise.
     LD A,C
     CALL $5318 ; One of sixteen evenly spaced rotations; same queued choice at release.
-    DEFS 5,0 ; Preserve the running appearance clock while queuing geometry.
+    CALL $1F02 ; Reset this queued preview's single lifetime.
+    NOP
+    NOP
     CALL ENTRY_COMPOSE_ALIAS
     POP HL
     INC HL
@@ -318,8 +314,6 @@ ENTRY_RENDER_READY:
     LD HL,$1540
     RST $08
     LD C,A
-    NOP
-    NOP
 ENTRY_RENDER_STREAM:
     LD L,(IX+0)
     LD H,(IX+1)
@@ -336,9 +330,9 @@ ENTRY_RENDER_STREAM:
     POP BC
     DEC B
     DJNZ ENTRY_RENDER_STREAM
-    XOR A
+    LD A,2 ; Published, including after artwork expiry. Never queue/reroll it again.
     LD ($9B0E),A
-    JP $4ABB
+    JP $1F08 ; Arm the bounded lifetime at the first draw, never beforehand.
     ASSERT $ <= $03F8
     DEFS $03F2-$,$00
 ENTRY_VECTOR_STORE:
@@ -401,12 +395,12 @@ ENTRY_ROTATE_ANGLE:
 ENTRY_ANGLE_FORWARD:
     ADD A,(HL)
     RET
-; Native appearances drive the next preview; entry launch timing is untouched.
+; Native appearances remove their own preview; the next group's clock is separate.
 ENTRY_APPEARANCE_CLOCK:
     JP $1EE5
 ENTRY_RELEASE_COUNT:
     LD ($91FE),A ; Native formation-clear count, including survival's six actors.
-    LD ($9E98),A ; Unappeared members of this exact cohort; independent of kills.
+    LD ($9E98),A ; Appearance count is independent of kills and parked survivors.
     RET
     DEFS $0471-$,$00
 ENTRY_WARNING_COLD:
@@ -433,7 +427,7 @@ ENTRY_SECONDARY_FLAGS:
     RET
     DEFS $048C-$,$00
 ENTRY_WARNING_DELAY:
-    JP $0BE9 ; Independent regular/chance launch spacing; no added group-warning wait.
+    JP $0BE9 ; Independent member spacing; the group warning window lives at1EF3.
 ENTRY_WARNING_COLD_STATE:
     ; Cold57DC calls this before301B clears9Bxx. Do not read uninitialized tiles.
     PUSH AF
@@ -1213,7 +1207,7 @@ PLACE_PLAYER_SPRITE_PIECES:
     DB $0A,$7D,$7D,$5C,$3D,$70,$86,$0E,$9D,$EE,$3A,$0F,$83,$B1,$AE,$0F ; $1E85
     DB $6D,$9E,$7D,$BD,$9D,$20,$50,$52,$4F,$47,$52 ; $1E95..1E9F
     INCLUDE "../progression/spacing.asm"
-    DB $20,$50,$49,$4C,$4F,$54,$20,$EE,$86,$01,$DC,$B1,$47,$9D,$6D,$EE ; $1F15
+    DB $EE,$86,$01,$DC,$B1,$47,$9D,$6D,$EE ; $1F1C: native tile-text record unchanged.
     DB $39,$F5,$8B,$EE,$39,$48,$B1,$47,$37,$67,$9E ; $1F25
 
 ; A7FD gate;9669 selects live input or attract timer. Four RLCA put firebit4 in carry; RL90CE retains edge history.

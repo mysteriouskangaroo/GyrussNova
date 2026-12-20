@@ -12,10 +12,9 @@ ENTRY_FORECAST_READY:
     LD ($9B0E),A
     JP $05F7
     ASSERT $ == $55FE
-; A rapid clear publishes alongside its bonus; native animation/launch gaps remain.
+; Preserve the native clear-bonus sound. Appearance count already admits an early
+; clear, so this event must never restart an already-visible warning lifetime.
 ENTRY_CLEAR_CLOCK:
-    LD A,1
-    LD ($9B2C),A
     JP $5D86
     DEFS $5607-$,$00 ; Preserve the bounded-loop entry.
 ENTRY_FORECAST_TICK:

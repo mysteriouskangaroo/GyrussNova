@@ -286,8 +286,7 @@ def generate():
     hooks={0x04e7:(0xc3,'CAP_COPY'),0x08ea:(0xcd,'CAP_WAIT'),
            0x32b3:(0xc3,'CAP_SELECT'),0x32cf:(0xc3,'CAP_NATIVE_SCAN'),
            0x32d4:(0xc3,'CAP_NATIVE_SCAN'),
-           0x2b56:(0xdc,'CAP_CAPTURE'),0x5943:(0xc3,'CAP_BODY'),
-           0x5b63:(0xc3,'CAP_HIT_SINGLE'),0x5b76:(0xc3,'CAP_HIT_PAIR')}
+           0x2b56:(0xdc,'CAP_CAPTURE'),0x5943:(0xc3,'CAP_BODY')}
     for number in (1,2,3):
         changes={}
         for site,(op,name)in hooks.items():
@@ -384,7 +383,7 @@ def validate(main, sub, feature, stars):
     # The limit must reduce actual work, not merely admission. These are raw
     # Z80 declarations stored as data in the Konami ROM, before RAM bootstrap.
     for offset, raw in ((0x1896,'0602'), (0x18a2,'0602'),
-                        (0x18b2,'0602'), (0x1933,'0603'),
+                        (0x18ab,'3a0e9bfe033fd03a989efe02c9000000'), (0x1933,'0603'),
                         (0x18bb,'eda01e8021509e012800edb01eb021809e0e18edb0c9')):
         if sub[offset:offset+len(bytes.fromhex(raw))] != bytes.fromhex(raw):
             raise ValueError(f'Reduced-pool scan/copy changed at physical{0xe000+offset:04X}')

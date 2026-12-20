@@ -1,4 +1,4 @@
-; Reclaim ASCII staff-credit metadata1EA0..1F14, not executable native code,
+; Reclaim ASCII staff-credit metadata1EA0..1F1B, not executable native code,
 ; route data or on-screen text (the game uses encoded glyph records).
 ; The source-built ROM retains its full native additive/XOR integrity checks.
     ASSERT $ == $1EA0
@@ -58,5 +58,5 @@ SPACING_DONE:
     RET
     ASSERT $ == $1EE5
     INCLUDE "../warnings/schedule.asm"
-    ASSERT $ <= $1F15
-    DEFS $1F15-$,0
+    ASSERT $ <= $1F1C
+    DEFS $1F1C-$,0

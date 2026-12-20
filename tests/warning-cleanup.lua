@@ -15,6 +15,7 @@ local function setup(c)
  mem:write_u8(0x942b,c.mode);mem:write_u8(0x942c,c.state);mem:write_u8(0x9000,c.player)
  mem:write_u8(0x9b03,c.count);mem:write_u8(0x9b02,128);mem:write_u8(0x9b0e,c.pending)
  mem:write_u8(0x9b2c,180);mem:write_u8(0x9b2d,0x3c)
+ mem:write_u8(0x9400,8) -- Deterministic yellow phase for complete-overlay checks.
  mem:write_u8(0x9543,2);mem:write_u8(0x9544,0x20);mem:write_u8(0x9545,0x21)
  for i,cell in ipairs(c.cells)do
   local p=0x9b10+(i-1)*5
@@ -43,6 +44,16 @@ local function check(c)
  if mem:read_u8(0x9b2d)~=0x3c then fail("cleanup changed progression cache")end
  if drains~=c.drains or mem:read_u8(0x9543)~=2-c.drains then fail("missing or duplicate sound FIFO drain")end
  if c.preserve_af and cpu.state.AF.value~=0xa585 then fail("reset clobbered AF")end
+ if c.live and not c.cancel_phase and #errors==0 then
+  -- A second real update in a dead-player state must erase ALL parts and
+  -- restore the newer native blank/color, not the original pre-warning tile.
+  c.cancel_phase=true;c.live=false;c.player=0xf0;c.wait=0
+  for _,cell in ipairs(c.cells)do cell.expectedcode=cell.cancelcode;cell.expectedcolor=cell.cancelcolor end
+  mem:write_u8(0x9000,c.player)
+  returned=false;drains=0;mem:write_u8(0x9543,2)
+  mem:write_u16(0x9ff0,0x9fa0);cpu.state.SP.value=0x9ff0;cpu.state.PC.value=c.entry
+  return false
+ end
  counts[c.path]=(counts[c.path]or 0)+1
 end
 local fixture_bootframes=0

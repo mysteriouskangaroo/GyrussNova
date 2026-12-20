@@ -1,88 +1,173 @@
-# Progression tuning
+# Gameplay tuning: what the spreadsheet changes
 
-Edit [GyrussNova-Tuning.xlsx](../GyrussNova-Tuning.xlsx). Its **Tuning** sheet
-combines all twenty-one columns in one table, with one row per loop. Loop and
-Boards stay visible while scrolling. Header notes, input hints and the
-**Field guide** tab explain every setting, baseline and allowed value.
+Edit [GyrussNova-Tuning.xlsx](../GyrussNova-Tuning.xlsx). The **Tuning** tab is
+where you change values; **Field guide** explains every column with a gameplay
+example. Related controls sit together under colored group headings. Saved values are
+preserved; column positions have changed. Older workbooks still import with
+their original meanings.
 
-Save the workbook, then run `.\build.ps1 -SkipDeployment -SkipPackageChecks`. The build validates
-all eleven rows and generates
-[progression.json](../src/gyruss-nova/asm/progression.json) and assembly data.
-The workbook is the editing source; JSON is a generated build input.
-Markdown retains the implementation notes and historical measurements.
+| Columns | Gameplay group | Controls kept together |
+| --- | --- | --- |
+| A-B | Stages | Trip number and stage range |
+| C-G | **Formations** | Incoming speed, combat gap, chance extra speed, chance gap, random group types |
+| H-L | Ring attackers | Independent enemy speed, overall ring-attacker limit and the three during-entry limits |
+| M-P | Enemy firing | Frequency, simultaneous bullets, bullet speed and aim variation |
+| Q-R | Asteroids | Minimum and maximum appearance waits |
+| S-U | Beams | Minimum and maximum appearance waits and endpoint gap |
 
-All percentages use **100% as the baseline**, relative to the native stage or
-Nova behavior explained below. Enter `125` for 125%, rather than `1.25`.
+**Formation controls are now adjacent:** C = Incoming group speed %, D = Within
+combat group: gap %, E = Chance-stage extra speed %, F = Within chance group:
+gap %, G = Random incoming group types. The Field guide follows the same order.
 
-A loop visits Neptune, Uranus, Saturn, Jupiter, Mars and Earth. Each planet
-has three combat boards and one chance stage: 24 boards per loop. The native
-eight-bit overall-board counter wraps after board256 and selects loop1 again.
-Cabinet DIP difficulty continues to work independently.
+One row applies to a **trip through all six planets** (a **loop** in the code).
+Each planet has three combat stages and a **chance stage**, the bonus round
+where enemies do not shoot. That is 24 stages per trip. **Stage numbers** means
+overall progress, including chance stages. The final row covers 241-256; after
+stage 256 the original counter wraps and uses the first row again.
 
-- **Loop / Boards:** The overall boards using this row, including chance stages.
-- **Entry %:** Rate of complete native formation updates. 150 runs the same
-  movement steps, route timers, turns and within-group launch delays in two
-  thirds of the time. Formation paths and relative layouts keep their native
-  size. Applies to regular and chance entry actors, including secondary streams.
-- **Enemy %:** Rate of complete native updates for independently moving
-  actors, including their movement, turns and state timers. Native difficulty
-  still selects the underlying movement vector. 150 traverses those steps
-  50% faster without increasing step length or the area of the route. This
-  does not speed up the player's ship, bullets or global hazard schedules.
-- **Fire %:** Opportunities to attempt enemy fire relative to current Nova.
-  Nova100 already adds25% to the original eligibility schedule. Cooldowns,
-  radius, DIP/stage windows, population and bullet ceilings still apply; actual
-  bullet counts need not rise by exactly the listed percentage. Bullet travel
-  speed and the existing aiming spread are separate. Chance enemies never fire.
-- **Bonus %:** Chance-stage route/movement clock relative to stock.125 performs
-  five native ticks over four frames;150 performs six;175 performs seven.
-  This **multiplies Entry %**. For example, loop3's150 entry and175 bonus give
-  262.5% of the native update rate along the same route.
-- **Formation spacing %:** Launch delays for enemies in regular formations,
-  including secondary streams. 100 keeps native gaps; 125, 150 and 200 spread
-  successive enemies farther apart along the same route. This changes launch
-  timing, not path size or travel speed. Wider spacing can lengthen a group.
-- **Bonus spacing %:** The same launch-delay control for chance stages,
-  independent of regular formations. Supported presets: 100, 125, 150 and 200.
-  For either control, the stored delay is
-  `min(255, floor(native_delay * percentage / 100))`. Native zero delays stay
-  zero, so enemies launched together remain together. Rounding can leave very
-  short delays unchanged. Entry/Bonus movement clocks still determine how
-  quickly these logical delay ticks pass; use 100% speeds to tune spacing alone.
-- **Center max:** Ceiling0..12 on ordinary attackers admitted from parked center
-  enemies.0 blocks new releases. Legacy13 is accepted but compiles to12. These
-  attackers share ten native and two private records with entries and orbs.
-  The thirteenth physical record is reserved for the independent asteroid.
-  Existing ownership/release rules can keep actual numbers lower.
-- **Entry max: 3 / 2 / 1 warps:** Maximum simultaneous ordinary center
-  attackers while entry groups remain, separately for each combat wave.
-  **0** blocks new center attackers; **2** allows up to two at once, with
-  replacements after their records become free. This is not a lifetime total
-  of two launches. The effective cap is the smaller of this value and Center
-  max. Once all entry groups have launched (`9601=0`), Center max applies.
-  Existing attackers finish normally. Formation members, orbs, the asteroid
-  and bullets are not new center attackers. Chance stages have no center releases.
-- **Bullets max:** Ceiling0..10 on live enemy bullets;0 disables new enemy
-  shots. Native stage/population limits may allow fewer. Player shots and
-  bullet travel speed are unchanged; chance enemies never shoot.
+A **formation/group** is a batch of enemies entering along a shared route.
+**Parked rings** are the enemies waiting near the center; a **ring attacker**
+is an enemy released from those rings. **3 WARPS / 2 WARPS / 1 WARP** identify
+the combat stage shown on screen, not your trip number. **Original/stock**
+means original Gyruss behavior for that stage and cabinet difficulty.
 
-- **Random formations:** `No` keeps that planet's ordered groups. `Yes`
-  chooses each incoming group independently: ten distinct regular route types,
-  or the separate native chance-stage source pool. Repeats are allowed. Loop1
-  starts at No; loops2..11 at Yes. This is separate from the sixteen entrance
-  positions and clockwise/counterclockwise policy, which remain active on every
-  loop. Chance stages keep their own scoring and never fire.
+Enter `125` for 125%, not `1.25`. Percentages compare against the baseline
+specified for that control; they are not pixel distances or points.
 
-The workbook's eleven rows are applied exactly; the build infers no additional
-progression for later loops. Change the values there to author a new ramp.
+## Speed, space between enemies, and space between whole formations
+
+These are three different things:
+
+| What you want to change | Control | What you see |
+| --- | --- | --- |
+| How fast an incoming formation moves | C: **Incoming group speed %** | The same route and formation layout play out faster. 150% takes about two-thirds of the original time. Paths do not get larger. |
+| How far apart successive enemies are within one formation | D: **Within combat group: gap %**, or F: **Within chance group: gap %** | A longer wait before the next member launches generally spreads that formation out along its route. 200% doubles an ordinary launch wait. It is not an exact pixel gap on a curved path. |
+| The pause between one whole formation and the next | **No spreadsheet control currently**; native group-release rules | Warnings overlap the outgoing group and add no launch pause. Route progress, available slots, kills and off-screen approach affect the visible gap. About two seconds is a warning-preview target, not a guaranteed wait. |
+
+For example, in **formation A: enemy 1, enemy 2, enemy 3**, the spreadsheet's
+within-group gap changes the launch waits between those three enemies. The
+transition to **formation B** follows separate release rules. Changing the gap
+to 200 does **not** request twice as much time between whole formations. The
+current warning preview overlaps play and never holds the next group back.
+
+See [the current warning policy](FORMATION_WARNING_SCHEDULE.md#current-overlapping-warning-policy)
+for the release rules. The visible empty space between groups is not a fixed
+number of pixels: enemies keep moving, paths curve, and some approaches start
+off screen. Wider within-group gaps can make a formation take longer to enter
+and indirectly change when the next group becomes eligible.
+
+**Speed and within-group gap interact.** The wait between launches counts down
+on the movement clock. Suppose the original launch wait is 10 ticks:
+
+| Incoming group speed % | Within combat group: gap % | Launch wait | Approximate time compared with the original wait |
+| ---: | ---: | --- | --- |
+| 100 | 100 | 10 ordinary-speed ticks | Same |
+| 100 | 200 | 20 ordinary-speed ticks | Twice as long; enemies in the group are more spread out |
+| 150 | 100 | 10 faster ticks | Two-thirds as long; the whole procession runs faster, keeping its original layout |
+| 150 | 150 | 15 faster ticks | About the original time between launches, with faster-moving enemies |
+
+These examples explain the controls; they are not your saved settings. Very
+short waits round down, zero waits remain zero, and long waits stop at 255 ticks.
+
+**Chance-stage speed has two multipliers.** Incoming group speed 125 and
+Chance-stage extra speed 150 give `125 x 150 / 100 = 187.5%` of original
+movement speed. That faster clock also consumes the chance group's launch
+waits faster. The multiplier does not change music, points or planet travel.
+
+## Every column, with examples
+
+The old labels are shown in parentheses so existing notes still make sense.
+All examples below are illustrative; edit the workbook to choose actual values.
+
+### Stages
+
+| Column and setting (old label) | What it changes | Example | Allowed values |
+| --- | --- | --- | --- |
+| A: **Trip through all planets** (Loop) | One trip through all six planets, with three combat stages and one chance stage per planet. Keep these row numbers. | Trip 1 covers stages 1-24; trip 2 covers stages 25-48. Each row controls that whole trip. | 1..11, each exactly once |
+| B: **Stage numbers** (Boards) | The overall stage numbers that use this row. Filled in from the trip number; leave this column alone. | 25-48 means the settings take effect on stage 25 and stay in effect through stage 48. | Derived from Loop |
+
+### Formations
+
+| Column and setting (old label) | What it changes | Example | Allowed values |
+| --- | --- | --- | --- |
+| C: **Incoming group speed %** (Entry %) | How quickly enemies follow their entry formation paths. Higher values run the same movement, turns and launch countdowns faster, keeping the same path size. Also used on chance stages. | 150 runs a route in about two-thirds of its original time. It also shortens the time between launches unless you increase the gap setting. | 100,125,150 |
+| D: **Within combat group: gap %** (Formation spacing %) | The wait between enemies launching within a regular combat group, including both streams of a split group. Higher values spread enemies along the same route and may make the group take longer to enter. | At Incoming group speed 100, 150 turns a 10-tick launch wait into 15 ticks. At Incoming 150, that 15-tick wait takes roughly the original real time. This spaces enemies within one group, not whole formations. | 100,125,150,200 |
+| E: **Chance-stage extra speed %** (Bonus %) | An additional speed multiplier on the bonus (chance) stage, where enemies do not shoot. Multiply this by Incoming group speed to get the total chance-stage movement rate. | Incoming 125 with Chance 150 gives 187.5% of original movement speed. Set this to 100 to use Incoming group speed without an extra multiplier. | 100,125,150,175 |
+| F: **Within chance group: gap %** (Bonus spacing %) | The wait between enemies launching within a chance-stage group. Higher values spread enemies out along the same path. The incoming/chance speed settings also affect how fast that wait counts down. | At 100% movement speeds, 200 doubles a 10-tick launch wait to 20 ticks. Zero waits stay zero; very long waits stop at 255 ticks. | 100,125,150,200 |
+| G: **Random incoming group types** (Random formations) | Whether each incoming group chooses its route type independently. No keeps the original planet sequence. Yes allows repeats and keeps combat/chance-stage choices separate. Entrance position and direction are separate rules. | Yes can pick the same route twice in a row; it does not promise a different route every time. No restores the ordered types, while Nova entrance-position/direction rules still apply. | Yes,No |
+
+### Ring Attackers
+
+| Column and setting (old label) | What it changes | Example | Allowed values |
+| --- | --- | --- | --- |
+| H: **Independent enemy speed %** (Enemy %) | How quickly enemies move and turn when they are outside the scripted incoming-group movement. The original difficulty setting still affects their underlying speed. | 150 runs the same movement updates 50% faster. It does not speed up your ship or enemy bullets. | 100,125,150 |
+| I: **Attackers from rings: max** (Center max) | Limit on ordinary attackers released from the parked enemy rings. Applies after entry ends and also limits all three during-entry settings. It is a ceiling, not a requested enemy count; shared slots can mean fewer attackers. | 4 allows up to four ring attackers at once; 0 stops new ring attacks but incoming groups still move. 12 is the effective maximum; legacy 13 also means 12. The asteroid has its own reserved slot. | Integer 0..13 |
+| J: **During entry: 3 warps max** (Entry max: 3 warps) | Limit on attackers leaving the parked rings while groups are still entering on a stage showing 3 WARPS. It does not limit the incoming group itself. Also limited by Attackers from rings: max. | 0 lets groups enter without new ring attacks. 2 permits up to two ring attackers at once, with replacements after they finish. | Integer 0..13 |
+| K: **During entry: 2 warps max** (Entry max: 2 warps) | The same during-entry ring-attacker limit for a stage showing 2 WARPS. Existing attackers finish normally; incoming groups are not counted as ring attackers. | If this is 5 but Attackers from rings: max is 3, at most three ring attackers are allowed during entry. | Integer 0..13 |
+| L: **During entry: 1 warp max** (Entry max: 1 warp) | The same during-entry ring-attacker limit for the 1 WARP/survival stage. When all entry groups have launched, the overall ring-attacker limit applies. | 2 allows two at once. If one finishes and its slot becomes free, another may launch; this does not mean only two attacks in the whole stage. | Integer 0..13 |
+
+### Enemy Firing
+
+| Column and setting (old label) | What it changes | Example | Allowed values |
+| --- | --- | --- | --- |
+| M: **Enemy firing frequency %** (Fire %) | How often enemies get a chance to try firing. Their cooldowns, position and the on-screen bullet limit can still prevent a shot. Chance-stage enemies never fire. | 100 gives 10 firing opportunities per 128 enemy frames; 130 gives 13. That is 30% more opportunities, not a guarantee of 30% more bullets. Nova 100 already exceeds original Gyruss by 25%. | 100,110,120,130 |
+| N: **Enemy bullets on screen: max** (Bullets max) | Maximum number of live enemy bullets. Other game rules can keep the number lower. This does not change your shots or how fast bullets travel. Chance-stage enemies never fire. | 4 allows at most four enemy bullets at once; 0 prevents new enemy shots. Increasing firing frequency cannot exceed this limit. | Integer 0..10 |
+| O: **Enemy bullet speed: max %** (Shot speed max %) | Each enemy bullet gets a random travel speed between the original stage speed and this maximum. This changes travel speed, not how often enemies fire. | 100 uses original speed every time; 150 lets individual bullets range from original speed to about 1.5 times as fast. Not every bullet uses the maximum. | Integer 100..150 |
+| P: **Enemy aim variation: max %** (Shot spread max %) | How much random sideways variation is added to the original aim. 100 keeps original aiming, including aiming ahead of your ship. Higher values scatter aim farther to either side; they do not add bullets. | If the original firing half-angle were 10 degrees, 150 would add at most 5 degrees left or right; 200 would add at most 10. The actual original angle depends on the stage. | Integer 100..200 |
+
+### Asteroids
+
+| Column and setting (old label) | What it changes | Example | Allowed values |
+| --- | --- | --- | --- |
+| Q: **Asteroid wait: min seconds** (Asteroid min s) | Lower end of the random wait from one asteroid appearance to the next. A new combat stage also chooses an initial wait. Use stock in both asteroid cells for original timing. | Min 2 and max 3 choose a target wait of 2-3 combat seconds. This is measured from appearance to appearance, not from when the previous asteroid disappears. | stock, or seconds > 0 and <= 4.2075 |
+| R: **Asteroid wait: max seconds** (Asteroid max s) | Upper end of the asteroid wait. Must be at least the minimum. Active hazards and other game rules can delay the actual appearance; READY and planet travel do not count as combat time. | Min 2 and max 2 target a fixed 2-second wait, rounded to a game tick. A busy game can delay it. Both cells stock restore original timing; the largest numeric wait is 4.2075 seconds. | stock, or seconds > 0 and <= 4.2075 |
+
+### Beams
+
+| Column and setting (old label) | What it changes | Example | Allowed values |
+| --- | --- | --- | --- |
+| S: **Beam wait: min seconds** (Beam min s) | Lower end of the random wait between beam-enemy appearances. A new combat stage also chooses an initial wait. Use stock in both beam cells for original timing. | Min 4 and max 6 choose a target wait of 4-6 combat seconds between appearances. A smaller pair asks for more frequent appearances when the game permits them. | stock, or seconds > 0 and <= 8.415 |
+| T: **Beam wait: max seconds** (Beam max s) | Upper end of the beam wait. Must be at least the minimum. An active beam, occupied object slots or other game rules can delay the next appearance; the timer never forces a spawn. | Min 4 and max 4 target a fixed 4-second wait, rounded to two-frame ticks. Both cells stock restore original timing; the largest numeric wait is 8.415 seconds. | stock, or seconds > 0 and <= 8.415 |
+| U: **Beam endpoint gap: max %** (Beam width max %) | Maximum distance between the two beam endpoints, relative to the original gap. Each appearance randomly chooses a gap from original width up to this maximum. The sweep and collisions follow that width. | 100 always keeps the original gap. 150 allows gaps up to about 1.5 times as wide; 200 up to about twice as wide. This is distance, not twice the sweep angle. | Integer 100..200 |
+
+## Try one change at a time
+
+Save the starting workbook first. Use the same stage and cabinet difficulty
+for comparisons, and rebuild after every saved change.
+
+- **Spread out enemies within a combat formation:** leave C (Incoming group speed) at 100 and try D (Within combat group: gap) at 150, then 200. Use F separately for chance groups. This changes gaps within that formation; warnings add no pause between whole groups.
+- **Make the incoming procession faster:** try C at 125 with its gap at 100. The route stays the same size and the procession takes less time. Leave E (Chance-stage extra speed) at 100 to avoid adding another multiplier on chance stages.
+- **Allow fewer enemy bullets at once:** try N (Enemy bullets on screen: max) at 4. This limits simultaneous bullets; M (firing frequency) changes opportunities to fire and O (bullet speed) changes how fast they reach you.
+- **Delay ring attacks until entry ends:** set J, K and L to 0. I still controls new ring attacks afterward. This does not stop incoming formations or their shooting.
+- **Compare asteroid frequency:** Q=2 and R=3 request a 2-3-second appearance interval. Both cells `stock` restore original timing. Game eligibility can make the actual wait longer.
+
+Higher numbers do not all mean the same kind of difficulty. Faster bullets
+reduce reaction time; a wider launch gap often gives more room; more aim
+variation can cause a shot to miss your current position. Keep changes small
+enough to tell which control caused the difference.
+
+The workbook is the only editing source. Builds validate all eleven rows and
+generate [progression.json](../src/gyruss-nova/asm/progression.json) and assembly
+data. JSON and the examples here are not separate settings to maintain. Save,
+then run:
+
+```powershell
+.\build.ps1 -SkipDeployment -SkipPackageChecks
+.\tools\Start-Mame.ps1
+```
+
+The build is required even after changing workbook labels or formatting,
+because the launcher checks the saved workbook against the local package.
+The expanded engine's existing timing/deployment restriction remains; a build
+pass does not approve arbitrary settings for physical hardware.
 
 ## Spacing trial starting point
 
-The spacing update sets **Entry %, Enemy %, Bonus % and Shot speed max % to
+The spacing update sets **Incoming group speed %, Independent enemy speed %, Chance-stage extra speed % and Enemy bullet speed: max % to
 100 on all eleven loops**. Both spacing settings also start at 100. Other
-settings retain the saved workbook values. Change **Formation spacing %** in
-column U for regular waves, and **Bonus spacing %** in column G for chance
-stages. For example, leave Entry/Enemy/Bonus at 100 and try 150 in either
+settings retain the saved workbook values. Change **Within combat group: gap %** in
+column D for regular waves, and **Within chance group: gap %** in column F for chance
+stages. For example, leave movement speeds at 100 and try 150 in either
 spacing column. Save and rebuild before launching.
 
 This is a launch-delay setting, not an exact pixel-distance constraint on a
@@ -93,19 +178,19 @@ See [FORMATION_SPACING.md](FORMATION_SPACING.md) for implementation and tests.
 
 ## Editing
 
-Shot and hazard controls are also per loop. **Shot speed max %** is relative
+Shot and hazard controls are also per loop. **Enemy bullet speed: max %** is relative
 to that stage's original radial bullet speed: 100 removes speed randomization;
 133 samples from stock through at most 133%. Supported integers are 100..150.
 Fixed-point rounding can leave the fastest sample slightly below the cap.
 
-**Shot spread max %** uses stock aiming at 100%, including the original
+**Enemy aim variation: max %** uses stock aiming at 100%, including the original
 current-position/lead selection. Above 100%, each shot gets a random signed
 offset of at most `(percentage-100)%` of the original stage firing half-cone.
 For example, 150 adds up to half that native angle to either side. Supported
 integers are 100..200. This replaces Nova's former fixed left/center/right
 lanes; it is not a percentage of the old 30-degree Nova fan.
 
-**Asteroid min/max s** and **Beam min/max s** choose the next start-to-start
+**Asteroid wait: min/max seconds** and **Beam wait: min/max seconds** choose the next start-to-start
 interval at actual appearance. `stock` in both cells preserves original
 timers. A new regular stage also chooses its initial wait. A busy object pool,
 an active hazard or another native eligibility gate can delay an appearance;
@@ -116,15 +201,16 @@ game frame for asteroids, two for beams. Countdown pauses outside the native
 combat timer path, including READY/travel. Stage/turn cleanup resets the new
 schedule; a same-stage death retains the native timer behavior.
 
-**Beam width max %** is endpoint distance relative to stock, at the same
+**Beam endpoint gap: max %** is endpoint distance relative to stock, at the same
 radius. 100 retains the original width; higher values randomly select a
 width from stock up to the cap. Supported integers are 100..200. Selection
 uses whole angular units, so the cap is rounded down to a realizable width.
 The same selection drives both endpoint angles and the eight sweep phases;
 collision continues to follow those positions. No extra sprites are added.
 
-The initial workbook retains the previous 133% shot-speed cap, stock aiming
-and width, and native hazard timing. These are starting values you can edit.
+The original workbook started with a 133% bullet-speed cap. The later spacing
+trial reset that cap to 100%. Read your saved workbook for current values; the
+examples in this guide do not replace them.
 
 The JSON keys are `enemy_shot_speed_max_percent`,
 `enemy_shot_spread_max_percent`, `asteroid_interval_min_seconds`,
@@ -210,7 +296,7 @@ movement speed. The real9400 frame is restored after each actor.
 Fire schedules retain the native four baseline opportunities per64 actor
 frames and open extra phases over128 frames:
 
-| Fire % | Eligible opportunities /128 frames | Relative to original Gyruss |
+| Enemy firing frequency % | Eligible opportunities /128 frames | Relative to original Gyruss |
 | ------ | --------------------------------- | --------------------------- |
 |100 |10 |125% |
 |110 |11 |137.5% |
@@ -256,7 +342,9 @@ band; the actual111px ship orbit and40..44 gate test remain unchanged. Equivalen
 combat/chance batches on Neptune and Uranus are globally rotated to their shared reference origins
 before randomization. Their internal layout, routes and launch waits remain
 unchanged. All48 types retain sixteen discrete origins, both directions and small
-background cues. No warning adds a launch delay.
+background cues. Warning geometry does not change the within-group launch
+gaps. The current scheduler overlaps previews with the outgoing formation and
+adds no launch hold. See the current warning policy linked above.
 
 Formation direction remains separately authored: random entrances with a
 counterclockwise primary sweep at2 warps, and random entrances/directions at

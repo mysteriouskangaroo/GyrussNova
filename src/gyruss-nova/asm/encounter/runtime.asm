@@ -331,7 +331,7 @@ TUNE_RELEASE_BATCH:
     LD A,(HL)
     CALL C,$160C
 TUNE_RELEASE_COUNT:
-    JP $0464 ; Native kill count plus the current cohort appearance count.
+    JP $0464 ; Native kill count plus a separate unappeared-member count.
     NOP
 ; New-game path skips helpers in the retired inline padding5F76..5F7E.
 TUNE_NEW_GAME:

@@ -20,7 +20,7 @@ local co=coroutine.create(function()
   {name='asteroid independent',survival=0,asteroid=true,beam=false,attackers=false,chance=false},
   {name='beam independent',survival=0,asteroid=false,beam=true,attackers=false,chance=false},
   {name='survival attackers and both hazards',survival=1,asteroid=true,beam=true,attackers=true,chance=false},
-  {name='chance preview uses same real-frame duration',survival=0,asteroid=false,beam=false,attackers=false,chance=true},
+  {name='chance preview uses penultimate trigger and capped lifetime',survival=0,asteroid=false,beam=false,attackers=false,chance=true},
  })do
   phase=c.name;clear()
   mem:write_u8(0x91ae,c.chance and 51 or 0);mem:write_u8(0x942c,c.chance and 17 or 7)
@@ -31,49 +31,105 @@ local co=coroutine.create(function()
   invoke(0x35ca);check(mem:read_u8(0x902e)==0,'only actual formation slots hold the native barrier')
   mem:write_u8(0x9b02,128);mem:write_u8(0x9b0e,3)
   mem:write_u16(0x9b10,0x85e0);mem:write_u8(0x9b19,0x74)
+  mem:write_u8(0x9b05,c.beam and 2 or 0)
+  mem:write_u16(0x9b1a,0x85a0);mem:write_u8(0x9b23,0x9a)
+  mem:write_u16(0x9b0c,0x5213)
+  local base=c.survival==1 and 0x9030 or 0x9010
+  mem:write_u8(0x902e,255);mem:write_u8(base,255)
   cpu.state.AF.value=3*256;invoke(0x0464)
-  check(mem:read_u8(0x91fe)==3 and mem:read_u8(0x9e98)==3,'kill count and unappeared count initialized separately')
-  for member=1,3 do
-   cpu.state.IX.value=0x9010;cpu.state.IY.value=0x9810;invoke(0x0461)
-   check(cpu.state.IX.value==0x9010 and mem:read_u8(0x9e98)==3-member,'appearance preserves actor IX and retires one pending member')
-   check(mem:read_u8(0x9b2c)==61,'actual appearance restarts one-second clock')
-   if member<3 then
+  invoke(0x1f02)
+  invoke(0x1136)
+  check(mem:read_u8(0x9b03)==0 and mem:read_u8(0x9b2c)==0,'no lifetime before penultimate appearance')
+  for member=1,2 do
+   cpu.state.IX.value=base;cpu.state.IY.value=0x9810+(base-0x9010)//2;invoke(0x0461)
+   check(mem:read_u8(0x9e98)==3-member,'actual appearance retires one pending member')
+   if member==1 then
     for tick=1,65 do invoke(0x1136)end
-    check(mem:read_u8(0x9b03)==0,'large launch gaps never publish before the last member appears')
+    check(mem:read_u8(0x9b03)==0 and mem:read_u8(0x9b2c)==0,'launch gaps cannot start the lifetime before the penultimate enemy')
    end
   end
-  invoke(0x1136) -- Tail of the final member's own NMI.
-  check(mem:read_u8(0x9b2c)==60,'same-frame tail consumes its initial tick')
-  for tick=1,59 do
+  invoke(0x1136)
+  local count=c.beam and 4 or 2
+  check(mem:read_u8(0x9b03)==count and mem:read_u8(0x9b2c)==100 and mem:read_u8(0x9b0e)==2,'penultimate appearance draws all streams and starts a single100-update lifetime')
+  check(mem:read_u8(base)==255 and mem:read_u8(0x902e)==255,'warning overlaps an active preceding cohort')
+  local cells={}
+  for i=0,count-1 do local p=0x9b10+i*5
+   cells[#cells+1]={a=mem:read_u16(p),tile=mem:read_u8(p+2),color=mem:read_u8(p+3)}
+  end
+  local pointer=mem:read_u16(0x9b0c);local rotation=mem:read_u8(0x9b00)
+  invoke(0x55fe)
+  check(mem:read_u8(0x9b2c)==100,'bonus events cannot restart or extend an already-visible cue')
+  cpu.state.IX.value=base;cpu.state.IY.value=0x9810+(base-0x9010)//2;invoke(0x0461)
+  check(mem:read_u8(0x9e98)==0 and mem:read_u8(0x9b2c)==100,'last appearance cannot restart the lifetime')
+  for tick=1,99 do
    invoke(0x1136)
-   check(mem:read_u8(0x9b2c)==60-tick and mem:read_u8(0x9b03)==0,'one-second clock follows final appearance exactly')
+   invoke(0x3530)
+   check(mem:read_u8(0x9b2c)==100-tick and mem:read_u8(0x9b03)==count,'all warning parts share one update lifetime')
+   check(mem:read_u8(0x960d)==0,'the native occupied-slot barrier is still respected')
   end
   invoke(0x1136)
-  check(mem:read_u8(0x9b03)==2 and mem:read_u8(0x9b2c)==0,'cue published60 video frames after last appearance')
-  for i=1,3 do invoke(0x1136);check(mem:read_u8(0x9b2c)==0,'zero countdown saturates')end
+  check(mem:read_u8(0x9b03)==0 and mem:read_u8(0x9b2c)==0,'all streams disappear exactly100 updates after first draw')
+  check(mem:read_u8(0x9b02)==128 and mem:read_u8(0x9b0e)==2,'expiry retains the queued formation and remembers this preview was already shown')
+  for _,cell in ipairs(cells)do
+   check(mem:read_u8(cell.a)==cell.tile and mem:read_u8(cell.a-1024)==cell.color,'expiry restores tile and color without gold residue')
+  end
+  for i=1,20 do invoke(0x1136)end
+  check(mem:read_u8(0x9b03)==0 and mem:read_u8(0x9b2c)==0 and mem:read_u16(0x9b0c)==pointer and mem:read_u8(0x9b00)==rotation,'expired preview never reappears or rerolls while the last enemy lingers')
   cpu.state.IX.value=0x9010;cpu.state.IY.value=0x9810;invoke(0x0461)
-  check(mem:read_u8(0x9b03)==2 and mem:read_u8(0x9e98)==0,'secondary appearance cannot erase queued next cue or underflow counter')
+  check(mem:read_u8(0x9b03)==0 and cpu.state.IX.value==0x9010 and mem:read_u8(0x9b2c)==0,'secondary appearance cannot restart an expired preview')
+  -- Survival's two center attackers are deliberately outside the six-slot barrier.
+  for actor=base,base+(c.survival==1 and 5 or 9)*16,16 do mem:write_u8(actor,0)end
+  invoke(0x3530) -- Native barrier retirement, unchanged one-frame boundary.
+  invoke(0x3530)
+  check(mem:read_u8(0x960d)==1 and mem:read_u8(0x9b02)==0,'elapsed warning admits exactly the next native group')
   check(mem:read_u8(0x915e)==(c.asteroid and 255 or 0)and mem:read_u8(0x92be)==(c.beam and 255 or 0),'warning does not alter hazard ownership')
   mem:write_u8(0x9000,0xf0);invoke(0x1136)
   check(mem:read_u8(0x9b03)==0 and mem:read_u8(0x9b02)==0,'death clears visible and queued cues before READY')
  end
- phase='rapid clear publishes with bonus and adds no launch wait'
- clear();mem:write_u8(0x9b02,128);mem:write_u8(0x9b0e,3);mem:write_u8(0x9b2c,55)
+ phase='fast clear publishes immediately and native entry removes the cue early'
+ clear();mem:write_u8(0x9b02,128);mem:write_u8(0x9b0e,3);mem:write_u8(0x9e98,0)
  mem:write_u16(0x9b10,0x85e0);mem:write_u8(0x9b19,0x74)
- invoke(0x55fe);check(mem:read_u8(0x9b2c)==1,'clear bonus advances pending warning')
+ invoke(0x55fe)
  invoke(0x1136);check(mem:read_u8(0x9b03)==2,'cue visible at the bonus NMI tail')
- phase='cue can publish while formation slots remain occupied'
+ check(mem:read_u8(0x9b2c)==100,'lifetime begins when drawn, not when queued or cleared')
+ mem:write_u16(0x9b0c,0x5213);invoke(0x3530)
+ check(mem:read_u8(0x960d)==1,'rapid-clear release has no added warning hold')
+ cpu.state.IX.value=0x9010;cpu.state.IY.value=0x9810;invoke(0x0461)
+ check(mem:read_u8(0x9b03)==0 and mem:read_u8(0x9b0e)==0,'next formation appearance removes a cue before its maximum lifetime')
+ phase='deferred geometry starts its lifetime only after complete publication'
+ clear();mem:write_u8(0x9b02,128);mem:write_u8(0x9b0e,1);mem:write_u8(0x9e98,1);mem:write_u16(0x9b0c,0x5213)
+ mem:write_u16(0x9b10,0x85e0);mem:write_u8(0x9b19,0x74)
+ invoke(0x55fe);invoke(0x5552)
+ check(mem:read_u8(0x9b2c)==0 and mem:read_u8(0x960d)==0,'geometry calculation does not consume visible lifetime')
+ mem:write_u8(0x9b0e,3);invoke(0x565a)
+ check(mem:read_u8(0x9b2c)==100 and mem:read_u8(0x9b03)==2,'late geometry receives a full capped lifetime')
+ invoke(0x3530)
+ check(mem:read_u8(0x960d)==1,'late geometry publishes immediately without a121-frame hold')
+ phase='native launch cadence is independent of every warning-clock state'
+ for _,clock in ipairs({0,42,121,254,255})do
+  clear();mem:write_u8(0x9b02,128);mem:write_u8(0x9b0e,3);mem:write_u16(0x9b0c,0x5213)
+  mem:write_u8(0x9b2c,clock);invoke(0x3530)
+  check(mem:read_u8(0x960d)==1,'no warning-clock value can delay native allocation')
+ end
+ phase='ordinary cue publishes while formation slots remain occupied'
  clear();mem:write_u8(0x902e,255);mem:write_u8(0x9010,255)
  mem:write_u8(0x9b02,128);mem:write_u8(0x9b0e,3)
  mem:write_u16(0x9b10,0x85e0);mem:write_u8(0x9b19,0x74)
  invoke(0x1136)
- check(mem:read_u8(0x9b03)==2 and mem:read_u8(0x902e)==255,'preview precedes retirement without changing native barrier')
+ check(mem:read_u8(0x9b03)==2 and mem:read_u8(0x902e)==255,'warning starts independently of native cohort retirement')
+ phase='post-final-group native dispatch is not gated by a nonexistent preview'
+ clear();mem:write_u8(0x960d,4);invoke(0x3530)
+ check(mem:read_u8(0x9601)==0,'native post-entry continuation still executes')
  phase='dedicated asteroid blocks wave-end transition and is cleaned on setup'
  clear();mem:write_u8(0x9400,1);mem:write_u8(0x918e,1);mem:write_u8(0x9e20,255)
  invoke(0x09a6);check(mem:read_u8(0x918e)==1,'wave cannot finish before dedicated asteroid retires')
  mem:write_u8(0x9e90,123);mem:write_u8(0x9e98,7)
  invoke(0x0e43)
- check(mem:read_u8(0x9e20)==0 and mem:read_u8(0x9e90)==0 and mem:read_u8(0x9e98)==0,'native setup cleans dedicated asteroid and pending appearance counter')
+ check(mem:read_u8(0x9e20)==0 and mem:read_u8(0x9e90)==0 and mem:read_u8(0x9e98)==0,'native setup cleans hazards and appearance count')
+ mem:write_u8(0x9b2c,254);invoke(0x1f02)
+ check(mem:read_u8(0x9b2c)==0,'first regular queue clears an interrupted cohort clock')
+ mem:write_u8(0x91ae,51);mem:write_u8(0x9e98,10);mem:write_u8(0x9b2c,254);invoke(0x1f02)
+ check(mem:read_u8(0x9b2c)==0,'chance queue previews early even while launches remain')
  phase='asteroid admits independently while all formation slots occupied'
  for _,population in ipairs({0,20})do for _,entry_flag in ipairs({0,255})do
   clear();mem:write_u8(0x914e,1);mem:write_u8(0x9605,population);mem:write_u8(0x902e,entry_flag);mem:write_u8(0x92be,255)

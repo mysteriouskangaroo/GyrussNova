@@ -1,0 +1,271 @@
+{
+  "source_sha256": "e343e84c8aa0ea5623a1c19ac85ba62c35dac6496c86c74d596d6a8d2d8689ba",
+  "archive_sha256": "6a234fb0fa23f8b395ec76ed2b5951c29d057b075b1ec4ed29786154aade914f",
+  "tools_sha256": "99c0f43b0ceb27077e23711cc3594257a3d2b8121c67f3fc0ef88664270c15bf",
+  "build_status": "passed",
+  "package_checks_skipped": true,
+  "policy": {
+    "trigger": "Actual unappeared-member count <=1 after penultimate appearance; opening/cleared queues are immediately eligible",
+    "regular_and_chance": true,
+    "update_lifetime": 100,
+    "nominal_seconds": 1.6500016500016499,
+    "maximum_tested_video_frame_budget": 151,
+    "maximum_budget_seconds": 2.4915024915024913,
+    "additional_launch_wait_frames": 0,
+    "expiry": "Erase artwork only; retain queued transform/pointer and published-state2",
+    "early_removal": "Native next-entry/death/READY/mode cancellation",
+    "republish_after_expiry": false
+  },
+  "focused": {
+    "hazard-warning-fire.json": {
+      "path": "src/gyruss-nova/build/hazard-warning-fire.json",
+      "sha256": "79813ce8570d7495ba49e4fbc8a627658a125d9c64c698d74740d0567e0f9100",
+      "report": {
+        "source_sha256": "e343e84c8aa0ea5623a1c19ac85ba62c35dac6496c86c74d596d6a8d2d8689ba",
+        "archive_sha256": "6a234fb0fa23f8b395ec76ed2b5951c29d057b075b1ec4ed29786154aade914f",
+        "script_sha256": "3c6cd7f5b96339a9596ccf8737d86c033b37d0cb6ba41c20edd722d1973af799",
+        "observations": {
+          "passed": true,
+          "frames": 3804,
+          "checks": 6479,
+          "errors": []
+        },
+        "limits": "Declared RAM/register fixtures for actual six/ten-slot entry barrier, display fallback and all18 progression indices x4 DIP values x3 parameter phases. Executes parameter loading, timer and real shot allocator, plus chance veto. Not package smoke or hardware timing validation."
+      }
+    },
+    "warning-cleanup.json": {
+      "path": "src/gyruss-nova/build/warning-cleanup.json",
+      "sha256": "694e6ea6d443b907daffcc58e700b7bd335410254dc04055736b91ba8ce16347",
+      "report": {
+        "passed": true,
+        "source_sha256": "e343e84c8aa0ea5623a1c19ac85ba62c35dac6496c86c74d596d6a8d2d8689ba",
+        "archive_sha256": "6a234fb0fa23f8b395ec76ed2b5951c29d057b075b1ec4ed29786154aade914f",
+        "script_sha256": "4d0c81dda4e5dc461a26cbb14302e809996c55aaa98a66557731518c3225d570",
+        "fixture_sha256": "477e313057c4215f9b8a65d17c2d2e374dddf97549ff64469f59c5296b64be3d",
+        "observations": {
+          "passed": true,
+          "cases": 126,
+          "errors": [],
+          "paths": {
+            "cold": 4,
+            "nmi": 28,
+            "live-mixed-writes": 2,
+            "dispatch": 28,
+            "live-overwrite": 8,
+            "reset": 28,
+            "gate": 28
+          }
+        },
+        "limits": "Declared RAM fixtures execute shipping reset/NMI code. Live tile/color overwrites are retained beneath a fully repainted cue, then restored on cancellation. Cold initialization reads no uninitialized ownership. NMI drain exactly once; direct resets do not drain. Separate live death/READY and geometry/gameplay tests required."
+      }
+    },
+    "warning-native-cadence.json": {
+      "path": "src/gyruss-nova/build/warning-native-cadence.json",
+      "sha256": "443e5d221f868f6697124043323899246dd68a2e2d96b32bd934898b84be09b9",
+      "report": {
+        "passed": true,
+        "runs": {
+          "candidate": {
+            "source_sha256": "e343e84c8aa0ea5623a1c19ac85ba62c35dac6496c86c74d596d6a8d2d8689ba",
+            "archive_sha256": "6a234fb0fa23f8b395ec76ed2b5951c29d057b075b1ec4ed29786154aade914f",
+            "script_sha256": "a5b1fcf0361cf1923e46965339f7631da92a0ca9852109d4958360500803882a",
+            "observations": {
+              "passed": true,
+              "cases": [
+                {
+                  "clock": 0,
+                  "batch": 1,
+                  "returned": true
+                },
+                {
+                  "clock": 42,
+                  "batch": 1,
+                  "returned": true
+                },
+                {
+                  "clock": 121,
+                  "batch": 1,
+                  "returned": true
+                },
+                {
+                  "clock": 254,
+                  "batch": 1,
+                  "returned": true
+                },
+                {
+                  "clock": 255,
+                  "batch": 1,
+                  "returned": true
+                }
+              ]
+            }
+          }
+        },
+        "limits": "Declared RAM/CPU fixtures call native3530 once per case. All five clocks must allocate batch1 immediately. Prior source-built gate must return without allocation. Separate live overlap, geometry, cleanup and hardware timing checks remain required."
+      }
+    },
+    "capacity-fixtures.json": {
+      "path": "src/gyruss-nova/build/capacity-fixtures.json",
+      "sha256": "fc39b3628ead8cd2f255e661c818ada5109433379fe26782f6b47a83bb1553c4",
+      "report": {
+        "source_sha256": "e343e84c8aa0ea5623a1c19ac85ba62c35dac6496c86c74d596d6a8d2d8689ba",
+        "archive_sha256": "6a234fb0fa23f8b395ec76ed2b5951c29d057b075b1ec4ed29786154aade914f",
+        "script_sha256": "5310abaffc6bb66afd44c76d41e141439e56b3fab632f18be8fc24b2b07965bf",
+        "observations": {
+          "passed": true,
+          "phase": "done",
+          "checks": 144844,
+          "renderer_cases": 4466,
+          "frames": 18134,
+          "errors": []
+        },
+        "fixture_sha256": "f2fac6cb64e4690efe6ca04993cbc2e1ec844fe45d35d0d5d3f593e12ac4f2ba",
+        "runner_sha256": "ca0710c2ac2fcf2516f350897731a8886bf7aef6621cc75f454c09bdb2cacae3",
+        "limits": "Declared mapped-RAM and CPU-register fixtures execute packaged Z80/Konami code. Does not validate live density or physical hardware timing."
+      }
+    }
+  },
+  "live_tour": {
+    "path": "src/gyruss-nova/build/formation-warning-no-fire-walk-attempt.json",
+    "sha256": "6aab37c0458665411a8e832de6c84ae4e9d3f82bea7f4e754b789e357e20ba68",
+    "report": {
+      "source_sha256": "e343e84c8aa0ea5623a1c19ac85ba62c35dac6496c86c74d596d6a8d2d8689ba",
+      "archive_sha256": "6a234fb0fa23f8b395ec76ed2b5951c29d057b075b1ec4ed29786154aade914f",
+      "script_sha256": "448ecbcf5ab0bfb027f9ce973e26c938fb311122e75875127f2b01f6fcd8830b",
+      "runtime": "C:\\code\\GyrussNova\\src\\gyruss-nova\\build\\formation-warning-no-fire-walk\\e343e84c-448ecbcf",
+      "observations": {
+        "four_orb_groups": 0,
+        "passed": false,
+        "frames": 41027,
+        "groups": 104,
+        "actors": 900,
+        "expired": 104,
+        "cancelled": 38,
+        "restored_cells": 392,
+        "arrivals": 846,
+        "rotation_values": 16,
+        "direction_values": 2,
+        "catalog_types": 48,
+        "palette_values": 2,
+        "snapshots": 48,
+        "min_observed_sp": 40920,
+        "unowned_ram_accesses": 0,
+        "resets": 0,
+        "nested_nmi": 1,
+        "max_nmi_us": 17948.568,
+        "stage_walk_completed": true,
+        "lifetime_expiries": 125,
+        "max_visible_frames": 139,
+        "errors": [],
+        "missing_leader_stage_retries": 2,
+        "forward_clock_starts": 139,
+        "clear_clock_overrides": 0,
+        "queue_previews": 142,
+        "release_sounds": 104,
+        "min_warning_lead_frames": 110,
+        "max_warning_lead_frames": 430,
+        "origin_checks": 145,
+        "origin_catalog_types": 48,
+        "max_origin_dx": 0.0,
+        "max_origin_dy": 0.0,
+        "direction_checks": 145,
+        "direction_catalog_types": 48,
+        "opening_direction_stages": 3,
+        "max_direction_error_degrees": 28.509,
+        "slowest_context": [
+          32018,
+          17,
+          7,
+          2,
+          79,
+          3,
+          79,
+          3,
+          2
+        ],
+        "overruns": [
+          {
+            "elapsed_us": 16501.302,
+            "frame": 32034,
+            "stage": 17,
+            "state": 7,
+            "owned": 2,
+            "sp": 40954,
+            "interrupted_pc": 423
+          }
+        ]
+      }
+    }
+  },
+  "death_ready": {
+    "path": "src/gyruss-nova/build/warning-death-gameplay.json",
+    "sha256": "1e8573027f4c44451f6c6b321a81dcf9530c2618aa22b6d8c725f2f389ebbcb8",
+    "report": {
+      "passed": false,
+      "runs": [
+        {
+          "source_sha256": "e343e84c8aa0ea5623a1c19ac85ba62c35dac6496c86c74d596d6a8d2d8689ba",
+          "archive_sha256": "6a234fb0fa23f8b395ec76ed2b5951c29d057b075b1ec4ed29786154aade914f",
+          "observations": {
+            "passed": false,
+            "recolor_fixture": false,
+            "frames": 1145,
+            "death_seed_frame": 892,
+            "warning_cells": 4,
+            "cleared_first_nmi": true,
+            "ready_seen": true,
+            "respawn_seen": true,
+            "ready_snapshot": true,
+            "nested_nmi": 0,
+            "max_nmi_us": 17202.474,
+            "errors": []
+          },
+          "runtime": "C:\\code\\GyrussNova\\src\\gyruss-nova\\build\\warning-death-visible"
+        },
+        {
+          "source_sha256": "e343e84c8aa0ea5623a1c19ac85ba62c35dac6496c86c74d596d6a8d2d8689ba",
+          "archive_sha256": "6a234fb0fa23f8b395ec76ed2b5951c29d057b075b1ec4ed29786154aade914f",
+          "observations": {
+            "passed": false,
+            "recolor_fixture": true,
+            "frames": 1145,
+            "death_seed_frame": 892,
+            "warning_cells": 4,
+            "cleared_first_nmi": true,
+            "ready_seen": true,
+            "respawn_seen": true,
+            "ready_snapshot": true,
+            "nested_nmi": 0,
+            "max_nmi_us": 17202.474,
+            "errors": []
+          },
+          "runtime": "C:\\code\\GyrussNova\\src\\gyruss-nova\\build\\warning-death-recolor"
+        }
+      ],
+      "script_sha256": "d22d4c8900bc6597870b41acc500558a285f8fb9d30ae0fe7f1e2a0cb66ab6fe",
+      "limits": "Real coin/start/joystick/fire inputs with one declared9000=F0 seed per scenario, only while a cue is visible. Recolor scenario additionally writes one owned color to6. Native death animation, READY and respawn then run normally; first-NMI erasure, absence of unowned residue, screenshots and measured NMI deadline are checked. Ordinary gameplay deaths are covered by the separate unseeded suites."
+    }
+  },
+  "negative_control": {
+    "source_sha256": "3e77b49d32433b9d9b2ceecff2d2b8f42b894dbb64dd4d44d123ca1c0d1d58ad",
+    "archive_sha256": "a6eadaa04141ee42d816581b9bc0ea8cf6d2a79d383ff3922a859f29f23f305d",
+    "lifetime_updates": 151,
+    "max_visible_frames": 207,
+    "path": "src/gyruss-nova/build/warning-lifetime-validation/3e77b49d3243/formation-warning-no-fire-walk-attempt.json",
+    "finding": "Main-CPU updates can skip display frames under current load; a151-update timer exceeded the requested2.5s maximum"
+  },
+  "warning_lifetime_checks_passed": true,
+  "full_acceptance_passed": false,
+  "max_observed_visible_frames": 139,
+  "max_observed_visible_seconds": 2.2935022935022933,
+  "deployed": false,
+  "physical_hardware_approved": false,
+  "limitations": [
+    "100 updates deliberately expire earlier than2.5s at full frame rate to leave headroom for current skipped updates",
+    "Screen-frame cap is empirical for the tested workload; repeat after timing/load changes",
+    "Tour uses developer-selected first-loop stages and no-fire input, not every later-loop configuration",
+    "Full acceptance retains unchanged hardware deadline and arrow/leader checks; see embedded failures",
+    "No installed MAME archive replacement; routine package smoke skipped; targeted tests use the exact complete local archive"
+  ],
+  "preserved_build": "src/gyruss-nova/build/warning-lifetime-validation/e343e84c8aa0"
+}

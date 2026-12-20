@@ -29,6 +29,20 @@ class WorkbookTests(unittest.TestCase):
         book.save(self.path)
         book.close()
 
+    def use_ungrouped_layout(self, legacy_labels=False):
+        document = w.read_workbook(self.path)
+        book = load_workbook(self.path)
+        sheet = book['Tuning']
+        for i, (key, heading, *_rest) in enumerate(w.UNGROUPED_COLUMNS, 1):
+            heading = w.LEGACY_BY_KEY[key] if legacy_labels else heading
+            sheet.cell(4, i, heading)
+            sheet.tables['LoopTuning'].tableColumns[i-1].name = heading
+            for n, row in enumerate(document['loops'], 5):
+                sheet.cell(n, i, w.field_value(row, key))
+        w.set_validations(sheet, w.UNGROUPED_COLUMNS)
+        book.save(self.path)
+        book.close()
+
     def test_shipped_workbook_keeps_all_settings_and_explanations(self):
         self.assertEqual(w.read_workbook(self.path), self.document)
         book = load_workbook(self.path)
@@ -42,9 +56,9 @@ class WorkbookTests(unittest.TestCase):
             self.assertTrue(book['Field guide'].cell(i+1, 2).value)
 
     def test_edited_cells_reach_actual_profile_and_encounter_bytes(self):
-        self.edit(C5=125, D5=150, E5=130, F5=175, G5=125, H5=7,
-                  I5=1, J5=2, K5=3, L5=8, M5=150, N5=200,
-                  O5=1, P5=2, Q5=2, R5=4, S5=200, T5='Yes', U5=200)
+        self.edit(C5=125, D5=200, E5=175, F5=125, G5='Yes', H5=150,
+                  I5=7, J5=1, K5=2, L5=3, M5=130, N5=8,
+                  O5=150, P5=200, Q5=1, R5=2, S5=2, T5=4, U5=200)
         destination = Path(self.temp.name)/'config.json'
         edited = w.import_workbook(self.path, destination)
         expected = copy.deepcopy(self.document)
@@ -65,10 +79,10 @@ class WorkbookTests(unittest.TestCase):
     def test_bad_edits_never_replace_generated_config(self):
         destination = Path(self.temp.name)/'config.json'
         destination.write_bytes(b'preserve this config')
-        for cells in ({'C5':120},{'L5':11},{'O5':1},{'O5':2,'P5':1},
-                      {'Q5':1,'R5':9},{'M5':'=100+25'},{'M5':1.25},
-                      {'N5':True},{'B5':'1-25'},{'A6':1},{'C5':None},
-                      {'A16':12},{'V4':'Extra field'},{'T5':'Maybe'},{'T5':True},{'U5':175},{'G5':175},{'U5':True}):
+        for cells in ({'C5':120},{'N5':11},{'Q5':1},{'Q5':2,'R5':1},
+                      {'S5':1,'T5':9},{'O5':'=100+25'},{'O5':1.25},
+                      {'P5':True},{'B5':'1-25'},{'A6':1},{'C5':None},
+                      {'A16':12},{'V4':'Extra field'},{'G5':'Maybe'},{'G5':True},{'D5':175},{'F5':175},{'D5':True}):
             with self.subTest(cells=cells):
                 shutil.copy2(w.WORKBOOK,self.path)
                 self.edit(**cells)
@@ -103,6 +117,81 @@ class WorkbookTests(unittest.TestCase):
         exported=Path(self.temp.name)/'export.xlsx'
         w.create_workbook(exported,self.document)
         self.assertEqual(w.read_workbook(exported),self.document)
+
+    def test_legacy_labels_still_import_but_misplaced_columns_fail(self):
+        self.use_ungrouped_layout(legacy_labels=True)
+        self.assertEqual(w.read_workbook(self.path), self.document)
+        self.edit(C4=w.UNGROUPED_COLUMNS[3][1], D4=w.UNGROUPED_COLUMNS[2][1])
+        with self.assertRaisesRegex(ValueError, 'headers changed'):
+            w.read_workbook(self.path)
+
+    def test_clarifying_saved_workbook_preserves_edited_settings_and_table(self):
+        self.edit(C5=125, E5=150, I5=4, Q5=2, R5=3, D5=200)
+        expected = w.read_workbook(self.path)
+        before_book = load_workbook(self.path)
+        before = list(before_book['Tuning'].iter_rows(min_row=5, max_row=15, values_only=True))
+        before_book.close()
+        output = Path(self.temp.name)/'clearer.xlsx'
+        w.clarify_workbook(self.path, output)
+        self.assertEqual(w.read_workbook(output), expected)
+        self.assertEqual(p.encode(w.read_workbook(output)), p.encode(expected))
+        self.assertEqual(p.encode_density(w.read_workbook(output)), p.encode_density(expected))
+        book = load_workbook(output)
+        self.addCleanup(book.close)
+        sheet = book['Tuning']
+        self.assertEqual(list(sheet.iter_rows(min_row=5, max_row=15, values_only=True)), before)
+        self.assertEqual([c.value for c in sheet[4]], [c[1] for c in w.COLUMNS])
+        self.assertEqual([c.name for c in sheet.tables['LoopTuning'].tableColumns], [c[1] for c in w.COLUMNS])
+        self.assertEqual(len(sheet.data_validations.dataValidation), 19)
+        for i in range(1, 22):
+            self.assertIn('Example:', sheet.cell(4, i).comment.text)
+            self.assertTrue(book['Field guide'].cell(i+1, 5).value)
+        self.assertIn('Between whole formations', [row[0].value for row in book['How to use']])
+
+    def test_grouping_preserves_saved_meanings_notes_filters_and_timer_rules(self):
+        from openpyxl.comments import Comment
+        from openpyxl.worksheet.filters import SortCondition, SortState
+        self.use_ungrouped_layout()
+        self.edit(C5=125, D5=150, E5=130, F5=175, G5=125, H5=7,
+                  I5=1, J5=2, K5=3, L5=8, M5=150, N5=200,
+                  O5=1, P5=2, Q5=2, R5=4, S5=200, T5='Yes', U5=200)
+        expected = w.read_workbook(self.path)
+        book = load_workbook(self.path)
+        sheet = book['Tuning']
+        sheet['U5'].comment = Comment('My combat spacing choice', 'Player')
+        sheet.tables['LoopTuning'].autoFilter.add_filter_column(3, ['150'])
+        sheet.tables['LoopTuning'].sortState = SortState(ref='A4:U15',
+            sortCondition=[SortCondition(ref='D5:D15')])
+        book.save(self.path)
+        book.close()
+        output = Path(self.temp.name)/'grouped.xlsx'
+        w.group_workbook(self.path, output)
+        actual = w.read_workbook(output)
+        self.assertEqual(actual, expected)
+        self.assertEqual(p.encode(actual), p.encode(expected))
+        self.assertEqual(p.encode_density(actual), p.encode_density(expected))
+        book = load_workbook(output)
+        self.addCleanup(book.close)
+        sheet = book['Tuning']
+        self.assertEqual(sheet['D5'].comment.text, 'My combat spacing choice')
+        self.assertEqual(sheet.tables['LoopTuning'].autoFilter.filterColumn[0].colId, 7)
+        self.assertEqual(sheet.tables['LoopTuning'].sortState.sortCondition[0].ref, 'H5:H15')
+        self.assertEqual([sheet.cell(3, i).value for i in (1, 3, 8, 13, 17, 19)], [g[0] for g in w.GROUPS])
+        rules = {str(dv.sqref): dv for dv in sheet.data_validations.dataValidation}
+        self.assertEqual(rules['D5:D15'].formula1, '"100,125,150,200"')
+        self.assertEqual(rules['G5:G15'].formula1, '"Yes,No"')
+        self.assertIn('LOWER(Q5)', rules['Q5:Q15'].formula1)
+        self.assertIn('LOWER(S5)', rules['S5:S15'].formula1)
+        self.assertIn('8.415', rules['S5:S15'].formula1)
+        repeated = Path(self.temp.name)/'regrouped.xlsx'
+        w.group_workbook(output, repeated)
+        self.assertEqual(w.read_workbook(repeated), expected)
+
+    def test_grouping_legacy_labels_preserves_settings(self):
+        self.use_ungrouped_layout(legacy_labels=True)
+        output = Path(self.temp.name)/'grouped.xlsx'
+        w.group_workbook(self.path, output)
+        self.assertEqual(w.read_workbook(output), self.document)
 
     def test_export_will_not_overwrite_user_workbook(self):
         with self.assertRaisesRegex(ValueError,'Refusing to overwrite'):

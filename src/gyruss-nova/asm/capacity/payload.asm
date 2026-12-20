@@ -95,13 +95,15 @@ CAP_SELECT_NATIVE:
     LD B,2 ; Third physical record belongs to the invulnerable asteroid.
     LD IY,$9E80
     JP $5BC3
-    ASSERT $ == CAP_HIT_PAIR
-    CALL $5BC3
-    RET NZ
-    LD HL,$9E00
-    LD B,2 ; Third physical record belongs to the invulnerable asteroid.
-    LD IY,$9E80
-    JP $5BC3
+    ASSERT $ == CAP_WARNING_RAPID
+    LD A,($9B0E)
+    CP 3
+    CCF
+    RET NC ; States0 idle,1 computing,2 already published,3 ready.
+    LD A,($9E98)
+    CP 2 ; Publish at the penultimate actual appearance, or immediately if cleared.
+    RET ; Preserves HL/IX/IY/BC/DE; no actor or hazard writes.
+    DEFS CAP_COPY-$,0
     ASSERT $ == CAP_COPY
     LDI ; Last native strided suffix byte, redirected at04E7.
     LD E,$80 ; D is already A1/A3: selected shared bank +0180.
