@@ -14,7 +14,11 @@ local funcs={{0x2339,'routed_actors'},{0x2518,'actor'},{0xa6bb,'clock_wrapper'},
  {0x324b,'center_allocator'},{0x9a00,'expanded_allocator'},{0x22f3,'all_enemies'},
  {0x4516,'asteroid'},{0x4816,'beam'},{0x3831,'native_stars'},{0x9eb7,'adaptive_stars'},
  {0x4edb,'vector'},{0x2d81,'actor_view'},{0x26cf,'entry_route'},
- {0x3171,'chance_view'},{0x52eb,'warning_forecast'},{0x0ea1,'misc_frame'}}
+ {0x3171,'chance_view'},{0x52eb,'warning_forecast'},{0x0ea1,'misc_frame'},
+ {0x09a6,'wave_completion'},{0x0dba,'wave_advance'},{0x0e43,'stage_cleanup'},
+ {0x09d2,'save_parked'},{0x41d3,'early_profile'},{0x3349,'prog_init'},
+ {0x35af,'ring_destinations'},{0x4b7c,'stage_tail'},{0x1136,'warning_tail'},
+ {0x9b68,'private_cleanup'},{0x9adb,'profile_load'}}
 for _,v in ipairs(funcs)do
  local address,name=v[1],v[2]
  tap(address,'budget-start-'..name,function()

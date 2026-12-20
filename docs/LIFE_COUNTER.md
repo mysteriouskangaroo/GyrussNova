@@ -37,13 +37,20 @@ cannot award again after a subsequent death. A new eligible threshold can.
 Other latch bits, score awards, turn saves, player switching, power-up reset
 and game-over behavior remain native.
 
-The ship uses its four original glyphs at `877E/F` and `879E/F`, with native
-color `02`. Left-aligned digit cells at `875E`, `873E`, `871E` occupy
-upright x24/32/40, y240, immediately beside the ship's upper tile row.
+The ship uses four private copies of its original artwork at `877E/F` and
+`879E/F`, with native palette `02`. Bank1 codes `EE/F2/F3/F4` come from four
+unassigned cells in the existing reserved title allocation. The source graphics
+compiler shifts the copied artwork down4 pixels inside its existing16-pixel
+box; the original bank0 artwork stays unchanged. Left-aligned digit cells at
+`875F`, `873F`, `871F` occupy
+upright x24/32/40, y248. The digits sit immediately to the right of the ship
+and align with its visible center. Screenshot pixel bounds are ship247..255
+and digit248..254: both centers are y251. Moving only the digit by a whole
+tile would leave a four-pixel center offset.
 Color `11` is the native yellow score palette, with
 the foreground priority bit. Stock numeric glyphs and the existing digit
-writer are reused. No extra work RAM, graphic characters, sprite records or
-chip capacity is needed. Inactive/attract drawing clears the life area.
+writer are reused. Four reserved glyphs are repurposed, with no extra work RAM,
+sprite records, draw operations or chip capacity. Inactive/attract drawing clears the life area.
 The bounded twelve-column erase remains inside the mapped video RAM.
 
 Actual initials setup at `4C57` calls `54FD`, replaying the displaced native
@@ -90,3 +97,6 @@ to the exact source-built package. Routine package checks were skipped as
 requested. These targeted tests do not establish physical-board timing; the
 existing 13-mover/10-bullet deployment block remains. The installed MAME
 archive was not overwritten.
+
+The later pixel-alignment and asteroid-shot changes are bound to their rebuilt
+package in [HUD_ALIGNMENT_AND_ASTEROIDS_RESULTS.json](HUD_ALIGNMENT_AND_ASTEROIDS_RESULTS.json).

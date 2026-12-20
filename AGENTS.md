@@ -1,5 +1,62 @@
 # Gyruss Nova project instructions
 
+## Hovering-ring collision coordinates
+
+590E's six single/paired callers share5AE6. Parked views from23B0 use
+native3760 radius plus9476; select the twelve-identity ring after subtracting
+that SAME displayed radial displacement from the shot. Preserve H=bearing,
+L=raw shot radius and DE=angular bounds: a parked miss falls through to
+5B53/5B66, where routed-target collision still needs raw L. Keep ring identity
+order, single/paired angular tolerances and enemy-shot/ship collision unchanged.
+The13-unit parked band[-6,+6] covers5-unit shots against1-unit opposing ring
+motion between alternating checks. The fixed11-unit selector missed visible
+targets and could cross an entire band between checks.5AE6..5B52 now contains
+the selector, asteroid interception and shared native ring setup;5B53/5B66
+stay fixed.
+
+Run `python tools/test_hovering_collision.py`, not only static-target fixtures.
+It executes the real full mover/parked update before collisions, all36 parked
+identities, native oscillator phases, fixed-bearing projectile travel, real
+score commits and nearby angular/radial misses. Its `--before` option must
+reproduce missed hits in the preserved source-built faulty image under
+src/gyruss-nova/build/collision-hover-before/2b09876855ff. That bug also
+reproduces before native-speed dispatch; actor-only equality did not test it.
+Run formation/private collision and capacity fixtures as well. No extra scans,
+actors, clocks or RAM are required, and hardware deployment remains blocked.
+
+Asteroids absorb player shots before the parked/routed enemy checks.5B0A
+tests the dedicated9E20/9E90 object in constant time, preserving both register
+banks and IX/IY. Only FF activity blocks. Return F0/NZ to the six existing
+single/paired callers so normal projectile cleanup consumes the volley; never
+mark the asteroid dead or enqueue an enemy score/formation kill. A paired
+volley loses both pieces, as with an ordinary hit. Keep native asteroid motion,
+spawn/cooldown, ship collision and ownership unchanged. Run
+`python tools/test_asteroid_shots.py` for hit/miss bounds, all three volleys,
+native asteroid/projectile travel, enemy shielding and actual score isolation.
+
+## Native-speed fast dispatch
+
+When Entry, Enemy and Bonus are all100%, SPEED_ACTOR atA6BB masks out Fire
+bits withCF and takes native FF/FE dispatch directly through0BEC..0BFB.
+It still clears SPEED_EXTRA; SPEED_FRAME still computes every reference
+clock, and9400 remains the real frame. Fire presets must not disable this path.
+Scaled settings retain complete native actor updates, all route/turn/entry
+timers, one real-frame fire opportunity and restored9400/EXTRA. The shared
+helper returns for activity belowFE, uses252A for FE startup/orb state, and
+2540 for FF state. Do not bypass FE7/8 or assume every FF/FE actor is an entry.
+These16 bytes reclaim padding after0BE9's unchanged JP1EA0 spacing trampoline;
+no extra physical ROM/RAM, actors, shots, clocks or per-frame scans.
+
+Run benchmark_native_speed.py against a preserved source-built archive,
+test_motion_clock.py (including valid FE orb shape/countdown fields),
+test_capacity.py, collision, warning/fire/spacing fixtures and original-clock
+live profiles. At100% identical entry fixtures save about80us regular/53us
+chance per actor. Scaled settings add roughly15..24us per actor; this is NOT
+an acceleration fix. The measured live100% over-budget returns fell37->24
+(loop1) and105->39 (loop4), but peaks/nesting still fail the hardware target.
+Do not deploy/export or claim every frame faster. Exact evidence and limits
+are in [NATIVE_SPEED_FAST_PATH.md](docs/NATIVE_SPEED_FAST_PATH.md).
+
 ## Active warning scheduler and asteroid ownership
 
 The current warning policy supersedes historical180/90-frame clocks and the
@@ -242,8 +299,10 @@ HUD/insertion fixtures alone do not exercise this return. See
 COLLISION_AND_ATTRACT_FIXES.md and STABILITY_COLLISION_RESULTS.json.
 
 Player-shot collision590E alternates with ship collision. Shots advance5 each
-frame, hence10 between player-shot checks. Singles now call existing5AE6's
-11-unit parked radial selector at5A0F/5A35/5A5B while retaining angular DE0307.
+frame, hence10 between player-shot checks. Singles call5AE6 at5A0F/5A35/5A5B
+while retaining angular DE0307; all pairs share the same selector. The active
+13-unit,9476-relative parked selector is documented above and supersedes the
+historical fixed11-unit band.
 Both player-shot mover scans use5BC3's bounded radial target-shot window
 [-15,+5] (ADD15/CP21), covering shot travel plus current route motion between
 checks. This is a radial temporal tolerance, not a full2D history sweep.
@@ -270,7 +329,15 @@ six-digit fixtures detect the format and retain canonical controls.
 Life accounting:9600 is the total including the current ship;9620/9640 retain
 native per-player saves. Saturate awards at255 and debit at0; never let either
 wrap. Command6 points to42EE, drawing one native ship plus left-aligned yellow
-spare count max(9600-1,0) at875E/873E/871E, color11. Show0 on the last ship.
+spare count max(9600-1,0) at875F/873F/871F, color11. These lower-row cells
+put the digits beside the ship's visible center,8px below the former row.
+Show0 on the last ship; keep both rows inside the bounded erase area.
+The HUD ship uses four private bank1 glyphs (EE/F2/F3/F4) with palette02;
+title_logo.py copies native bank0 artwork and shifts it down4px inside the
+same16px box. Color22 selects that bank. This puts icon and digit centers at
+y251 without new sprites or draw work. These four codes must remain disjoint
+from the135 logo glyphs within the143-code reserved title allocation; native
+bank0 graphics stay byte-identical. Preserve the build's glyph ownership guard.
 42DC is the bounded erase-only entry;54AC returns spares and531D suppresses
 leading digits without advancing their destination.4C57 calls54FD, which
 replays native0E43 then erases the HUD on the actual initials setup path.

@@ -45,6 +45,7 @@ def validate_motion_clock(main,feature):
     guards={0x2339:'cd804f',0x2525:'2816',0x253d:'c3bba6f7',
             0x2bb3:'c34ba6',0x4f70:'dd21d24f21009cc5cd00a6c110f9c9',
             0x4f80:'3a009432409e3a2d9be60cc610324b9ecdbc0b21429e3a4a9ecd80a621469e3a4b9ec380a6',
+            0x0bec:'dd7e00fefed83cc22a25dd7e0ac34025',
             0x3346:'c3164faf322d9b0608cd704fc3db9a',0x4f11:'21409d18c5',
             0x3171:'3a0d960fd2812d00c3f251',0x51f2:'3a419eddbe0ac8cd3f4fc37c31'}
     for a,s in guards.items():
@@ -231,7 +232,7 @@ def validate_image(main):
                               (0x335a,'c360a60000000000'),
                               (0x4f11,'21409d18c5'),
                               (0xbbc,'3aae91a73a2d9b'),
-                              (0xbe9,'c3a01e'+bytes(16).hex())):
+                              (0xbe9,'c3a01e')):
         if main[address:address+len(bytes.fromhex(expected))] != bytes.fromhex(expected):
             raise ValueError(f'Progression runtime hook changed at{address:04X}')
     if main[0x44a2:0x44c6]!=b''.join((0x9c00+64*((v-0x4fd2)//16)).to_bytes(2,'little')for v in ENEMY_QUARTERS):

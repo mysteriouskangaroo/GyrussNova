@@ -299,6 +299,8 @@ def structural(chips, manifest):
         checks += validate_image(main)
         from progression import validate_motion_clock
         checks += validate_motion_clock(main,manifest['features'].get('geometry_preserving_motion_v1'))
+        if chips['gyrussk.9'][0x1cbb:0x1cc9]!=bytes.fromhex('3a2d9be6cf2007af32419ec3ec0b'):
+            raise ValueError('Native-speed fast path must ignore Fire bits and retain the scaled fallback')
         from progression import validate_spacing
         checks += validate_spacing(main,manifest['features'].get('formation_launch_spacing_v1'))
     spread = manifest.get("features", {}).get("enemy_spread_v3")
@@ -359,7 +361,7 @@ def structural(chips, manifest):
             raise ValueError("Unreviewed chance stage configuration")
         if main[0xbaf:0xbb9] != bytes.fromhex("111a01ff3a7e91c3230c"):
             raise ValueError("Static bonus100x breakdown helper changed")
-        if main[0xbe9:0xbfc] != bytes.fromhex("c3a01e"+"00"*16):
+        if main[0xbe9:0xbec] != bytes.fromhex("c3a01e"):
             raise ValueError("Independent regular/chance launch spacing hook changed")
         if main[0xc2a:0xc34] != bytes.fromhex("cd430e32ae913d326594"):
             raise ValueError("Challenge must clean up and retain native result hold")

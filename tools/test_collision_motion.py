@@ -17,9 +17,19 @@ def main():
     for offset in ((0,30,(4 if name.startswith('parked')else 6))if not double and speed==0 else (0,30)):
      for slot in (range(3)if speed==0 else (0,)):
       cases.append(dict(name=f'{name}/speed{speed}/phase{phase}/double{double}/offset{offset}/slot{slot}',actor=actor,output=output,id=id,radius=radius,speed=speed,phase=phase,double=double,offset=offset,slot=slot))
+ # A parked miss must leave the original shot radius in L for the mover
+ # sweep, even when the ring selector subtracts a nonzero oscillator offset.
+ for actor,output in ((0x9010,0x9810),(0x9e00,0x9e80),(0x9e10,0x9e88)):
+  for ring_offset in (233,245,1):
+   for phase in (0,1):
+    for double in (False,True):
+     for offset in (0,30):
+      cases.append(dict(name=f'routed-fallback/{actor:04x}/ring{ring_offset}/phase{phase}/double{double}/offset{offset}',
+                        actor=actor,output=output,id=0,radius=160,speed=-2,phase=phase,double=double,offset=offset,slot=0,ring_offset=ring_offset))
+ assert len(cases)==414
  fixture=run/'config.lua';fixture.write_text('return '+lua(dict(cases=cases))+'\n')
  script=ROOT/'tests/collision-motion.lua';digest=sha(script.read_bytes());(run/'result.json').unlink(missing_ok=True)
- binding=run_mame('gyruss-nova',run,script,{'GYRUSS_COLLISION_MOTION_CONFIG':str(fixture)})
+ binding=run_mame('gyruss-nova',run,script,{'GYRUSS_COLLISION_MOTION_CONFIG':str(fixture)},seconds=700)
  observed=json.loads((run/'result.json').read_text())
  assert sha(script.read_bytes())==digest
  write(out/'collision-motion.json',dict(binding,observations=observed,fixture_sha256=sha(fixture.read_bytes()),limits='Declared straight target paths with packaged590E dispatch and204A projectile motion. Both frame phases, all3 volleys, single/paired, inner/middle/outer parked bands, native/private movers, angular misses. Separate live/timing tests required.'))

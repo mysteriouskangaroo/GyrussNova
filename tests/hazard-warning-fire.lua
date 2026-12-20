@@ -116,6 +116,27 @@ local co=coroutine.create(function()
   cpu.state.IX.value=0x9010;cpu.state.IY.value=0x9810
   invoke(0x2bb3);check(mem:read_u8(0x9330)==0,'chance stages still never shoot')
  end end end
+ phase='native-speed actor keeps real-frame fire for all Fire presets'
+ local opportunities,expected_frame=0,0
+ local fire_tap=mem:install_read_tap(0x2bb6,0x2bb6,'native-speed-real-fire',function()
+  if cpu.state.PC.value~=0x2bb6 and cpu.state.PC.value~=0x2bb7 then return end
+  opportunities=opportunities+1
+  check((cpu.state.AF.value>>8)==expected_frame,'native fast-path fire sees the real video frame')
+ end)
+ for _,profile in ipairs({0,16,32,48})do
+  clear();mem:write_u8(0x9b2d,profile)
+  for frame=0,127 do
+   expected_frame=frame;mem:write_u8(0x9400,frame);invoke(0x4f80)
+   mem:write_u8(0x9010,255);mem:write_u8(0x9014,0);mem:write_u8(0x901a,1)
+   mem:write_u8(0x9017,200);mem:write_u8(0x9011,64)
+   cpu.state.IX.value=0x9010;cpu.state.IY.value=0x9810
+   local before=opportunities;invoke(0x2518)
+   check(opportunities==before+1,'exactly one enemy fire opportunity per native actor update')
+   check(mem:read_u8(0x9400)==frame and mem:read_u8(0x9e41)==0,'native fast path preserves real frame and final-subtick flag')
+  end
+ end
+ fire_tap:remove()
+
 end)
 emu.register_frame_done(function()
  frames=frames+1;if frames<700 then return end

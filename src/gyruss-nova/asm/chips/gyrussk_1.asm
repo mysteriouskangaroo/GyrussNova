@@ -688,6 +688,16 @@ NOVA_CHALLENGE_BREAKDOWN:
     ASSERT $ == $0BE9
 NOVA_ENTRY_SPACING:
     JP FORMATION_LAUNCH_SPACING
+    ASSERT $ == $0BEC
+; Retired spacing padding. Caller has already counted this actor exactly once.
+SPEED_NATIVE_DISPATCH:
+    LD A,(IX+0)
+    CP $FE
+    RET C ; Inactive/explosion states leave the clock wrapper without AI work.
+    INC A
+    JP NZ,$252A ; FE startup/orb wait uses its native special dispatch.
+    LD A,(IX+10)
+    JP $2540 ; FF executes the same native state table, with the real frame.
     DEFS $0BFC-$,0
     ASSERT $ == $0BFC
 NOVA_CHALLENGE_UNFINISHED:
@@ -769,7 +779,7 @@ NOVA_CHANCE_BANNER:
     JP $080B
     ASSERT $ == $0C97
 NOVA_CHALLENGE_SUM_BALANCE:
-    DB $BE ; Unreachable after JP080B; preserve native sum0BC0..0CBF=31.
+    DB $B5 ; Unreachable after JP080B; preserve native sum0BC0..0CBF=31.
     ASSERT $ == $0C98
 NOVA_SCORE_MUSIC_FIRST_HALF:
     JP NOVA_SCORE_MUSIC_WAIT

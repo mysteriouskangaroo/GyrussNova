@@ -44,8 +44,8 @@ emu.register_frame_done(function()
  end
  if hud_at and frames>hud_at and rb(0x9669)~=0 then
   local n=rb(0x9600);local text=tostring(math.max(n-1,0))
-  check(rb(0x877e)==0x68 and rb(0x877f)==0x1f and rb(0x879e)==0xf2 and rb(0x879f)==0x61,'native HUD ship')
-  local positions={0x875e,0x873e,0x871e}
+  check(rb(0x877e)==0xf2 and rb(0x877f)==0xf4 and rb(0x879e)==0xee and rb(0x879f)==0xf3,'aligned HUD ship')
+  local positions={0x875f,0x873f,0x871f}
   for i=1,#text do local a=positions[i]
    local c=text:sub(i,i);local g=c==' 'and 0x83 or rb(0x3362+tonumber(c))
    check(rb(a)==g and rb(a-0x400)==17,'yellow live HUD count '..n)

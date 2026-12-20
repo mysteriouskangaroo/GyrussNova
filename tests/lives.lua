@@ -60,21 +60,21 @@ local function display(n,active)
  clear();wb(0x9600,n);wb(0x9669,active)
  for a=0x8000,0x87ff do wb(a,0x55)end
  invoke(0x42ee)
- local glyphs={[0x877e]=0x68,[0x877f]=0x1f,[0x879e]=0xf2,[0x879f]=0x61}
- local text=tostring(math.max(n-1,0));local positions={0x875e,0x873e,0x871e}
+ local glyphs={[0x877e]=0xf2,[0x877f]=0xf4,[0x879e]=0xee,[0x879f]=0xf3}
+ local text=tostring(math.max(n-1,0));local positions={0x875f,0x873f,0x871f}
  for i=1,#text do local a=positions[i]
   glyphs[a]=text:sub(i,i)==' 'and 0x83 or rb(0x3362+tonumber(text:sub(i,i)))
  end
  local cleared={};for i=0,11 do cleared[0x869e+i*32]=true;cleared[0x869f+i*32]=true end
  local colors={}
  if active~=0 then
-  for a,_ in pairs(glyphs)do colors[a-0x400]=(a==0x875e or a==0x873e or a==0x871e)and 17 or 2 end
+  for a,_ in pairs(glyphs)do colors[a-0x400]=(a==0x875f or a==0x873f or a==0x871f)and 17 or 0x22 end
  end
  for a=0x8000,0x87ff do
   local expected=colors[a]or(active~=0 and glyphs[a])or(cleared[a]and 0x83)or 0x55
   check(rb(a)==expected,string.format('HUD %d active%d at%04X got%02X expected%02X',n,active,a,rb(a),expected))
  end
- if active~=0 and(n==5 or n==255)then
+ if active~=0 and(n==4 or n==5 or n==255)then
   -- Clean the sentinel background only after checking every cell's bounds.
   for a=0x8400,0x87ff do if not glyphs[a]then wb(a,0x83);wb(a-0x400,0)end end
   coroutine.yield();m.video:snapshot()

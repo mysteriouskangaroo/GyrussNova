@@ -378,6 +378,9 @@ def validate(main, sub, feature, stars):
                          (0x238a, '11b09e016800edb0cde69b0000cd4933')):
         if main[address:address+len(bytes.fromhex(raw))] != bytes.fromhex(raw):
             raise ValueError(f'Capacity hook changed at{address:04X}')
+    from survival import PARKED_SHOT_SELECTOR
+    if main[0x5ae6:0x5b53]!=PARKED_SHOT_SELECTOR:
+        raise ValueError('Asteroid-block/parked-shot selector changed')
     # The limit must reduce actual work, not merely admission. These are raw
     # Z80 declarations stored as data in the Konami ROM, before RAM bootstrap.
     for offset, raw in ((0x1896,'0602'), (0x18a2,'0602'),

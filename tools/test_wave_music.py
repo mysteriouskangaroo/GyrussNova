@@ -8,13 +8,13 @@ from project import ROOT, config, current_build, sha, write
 from test_three_warp_formations import lua
 
 
-def run_mame(tree, runtime, script, extra_env):
+def run_mame(tree, runtime, script, extra_env, *, seconds=410):
     out, v = current_build(tree, True)
     runtime.mkdir(parents=True, exist_ok=True)
     env = dict(os.environ, **extra_env)
     command = [config()["mame"], "gyruss", "-noreadconfig", "-rompath", str(Path(v["archive"]).parent),
                "-window", "-video", "none", "-sound", "none", "-nothrottle", "-skip_gameinfo",
-               "-seconds_to_run", "410", "-autoboot_delay", "0", "-autoboot_script", str(script),
+               "-seconds_to_run", str(seconds), "-autoboot_delay", "0", "-autoboot_script", str(script),
                "-cfg_directory", str(runtime / "cfg"), "-nvram_directory", str(runtime / "nvram")]
     p = subprocess.run(command, cwd=runtime, env=env, capture_output=True, text=True, timeout=240)
     write(runtime / "mame.log", p.stdout + p.stderr)

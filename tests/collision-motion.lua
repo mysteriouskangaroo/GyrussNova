@@ -18,6 +18,7 @@ local co=coroutine.create(function()
   for a=0x9500,0x953f do mem:write_u8(a,255)end
   mem:write_u8(0x9669,1);mem:write_u8(0x9000,255);mem:write_u8(0x9001,192)
   mem:write_u8(0x942b,3);mem:write_u8(0x942c,7)
+  mem:write_u8(0x9476,c.ring_offset or 0)
   local actor=c.actor;local output=c.output;local shot=0x9300+c.slot*16;local view=0x9900+c.slot*8
   mem:write_u8(actor,255);mem:write_u8(actor+9,c.id);mem:write_u8(actor+10,3)
   mem:write_u8(output,c.radius);mem:write_u8(output+3,64)

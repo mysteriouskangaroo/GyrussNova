@@ -1,4 +1,4 @@
-"""Compile the source-defined combined logo into the existing title map/tiles.
+"""Compile the combined logo and private HUD ship into existing reserved tiles.
 
 No supplied ROM or generated image is an input. The224x56 pen matrix is the
 authoring source. Reuse only the original title's reserved bank1 codes.
@@ -32,16 +32,36 @@ def compile_logo():
    table.append(seen[glyph])
  return bytes(table),glyphs
 
-def original_title_glyphs():
- """Restore unused reserved art from canonical assembly declarations, not ROMs."""
+def original_tile_data():
+ """Read canonical graphics assembly declarations, never supplied ROMs."""
  source=ROOT/'src/originals/asm/graphics/gyrussk_4.asm';data={}
  for line in source.read_text().splitlines():
   m=re.match(r'\s*DB ((?:\$[0-9A-F]{2},?)+)\s*; \$([0-9A-F]{4})',line)
   if m:
    start=int(m[2],16)
    for i,v in enumerate(m[1].split(',')):data[start+i]=int(v[1:],16)
- codes=json.loads((ASM/'formation-catalog.json').read_text())['title_codes']
- return {c:bytes(data[(256+c)*16+i]for i in range(16))for c in codes}
+ return bytes(data[i]for i in range(8192))
+
+def original_title_glyphs():
+ raw=original_tile_data();codes=json.loads((ASM/'formation-catalog.json').read_text())['title_codes']
+ return {c:raw[(256+c)*16:(257+c)*16]for c in codes}
+
+def life_ship_glyphs():
+ """Move a private copy of the native HUD ship down4px within its16px box."""
+ from export_graphics import tile
+ raw=original_tile_data();pixels=[[0]*16 for _ in range(16)]
+ for row,col,code in ((0,0,0xf2),(0,1,0x68),(1,0,0x61),(1,1,0x1f)):
+  native=tile(raw,code)
+  for y in range(8):
+   for x in range(8):pixels[row*8+x][col*8+7-y]=native[y][x]
+ if any(any(row)for row in pixels[12:]):raise ValueError('HUD ship shift would clip native pixels')
+ pixels=[[0]*16 for _ in range(4)]+pixels[:12]
+ # Four unassigned codes within the existing reserved bank1 title allocation.
+ _,logo=compile_logo();codes=(0xee,0xf2,0xf3,0xf4)
+ owned=json.loads((ASM/'formation-catalog.json').read_text())['title_codes']
+ if not set(codes)<=set(owned) or set(codes)&set(logo):raise ValueError('HUD ship overlaps combined logo art')
+ return {code:encode_glyph([r[col*8:col*8+8]for r in pixels[row*8:row*8+8]])
+         for code,row,col in ((0xee,0,0),(0xf2,0,1),(0xf3,1,0),(0xf4,1,1))}
 
 def replace_source_bytes(path,changes):
  consumed=set();out=[]
@@ -59,7 +79,7 @@ def replace_source_bytes(path,changes):
 def generate():
  table,glyphs=compile_logo()
  replace_source_bytes(ASM/'chips/gyrussk_2.asm',{0x3398+i:v for i,v in enumerate(table)})
- art=original_title_glyphs();art.update(glyphs)
+ art=original_title_glyphs();art.update(glyphs);art.update(life_ship_glyphs())
  replace_source_bytes(ASM/'graphics/gyrussk_4.asm',{
   (256+c)*16+i:v for c,glyph in art.items()for i,v in enumerate(glyph)})
 
@@ -68,8 +88,12 @@ def validate_image(chips):
  if main[0x1398:0x145c]!=table:raise ValueError('Combined title map differs from source pixels')
  for code,glyph in glyphs.items():
   if graphics[(256+code)*16:(257+code)*16]!=glyph:raise ValueError('Combined title glyph differs from source pixels')
+ hud=life_ship_glyphs()
+ for code,glyph in hud.items():
+  if graphics[(256+code)*16:(257+code)*16]!=glyph:raise ValueError('Aligned HUD ship differs from canonical source pixels')
  for code,glyph in original_title_glyphs().items():
-  if code not in glyphs and graphics[(256+code)*16:(257+code)*16]!=glyph:raise ValueError('Unassigned native title/clear artwork changed')
- return ['Combined GYRUSS NOVA logo:196 native cells,135 custom bank1 glyphs within143 assignable reserved title codes; empty2F, clear83, renderer/counts/colors unchanged']
+  if code not in glyphs and code not in hud and graphics[(256+code)*16:(257+code)*16]!=glyph:raise ValueError('Unassigned native title/clear artwork changed')
+ if graphics[:4096]!=original_tile_data()[:4096]:raise ValueError('Native bank0 font/ship artwork changed')
+ return ['Combined GYRUSS NOVA logo:196 native cells,135 logo plus4 private HUD-ship glyphs within143 assignable reserved title codes; empty2F, clear83 and native bank0 art unchanged']
 
 if __name__=='__main__':generate()

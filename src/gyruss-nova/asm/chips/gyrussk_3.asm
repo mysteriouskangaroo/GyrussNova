@@ -647,14 +647,9 @@ ENEMY_ROUTE_POINTERS:
     DB $5B,$C8,$D5,$11,$02,$04,$FF,$D1,$32,$10,$93,$AF,$32,$08,$99,$32 ; $5AAE
     DB $0C,$99,$C9,$16,$05,$1E,$10,$3A,$13,$99,$67,$3A,$10,$99,$CD,$E6 ; $5ABE
     DB $5A,$20,$0A,$CD,$66,$5B,$C8,$D5,$11,$02,$04,$FF,$D1,$32,$20,$93 ; $5ACE
-    DB $AF,$32,$10,$99,$32,$14,$99,$C9,$6F,$D6,$EB,$FE,$0B,$DA,$1A,$5B ; $5ADE
-    DB $7D,$D6,$D3,$FE,$0B,$DA,$2D,$5B,$7D,$D6,$BB,$FE,$0B,$DA,$40,$5B ; $5AEE
-    DB $AF,$C9,$6F,$D6,$F0,$82,$BB,$DA,$1A,$5B,$7D,$D6,$D8,$82,$BB,$DA ; $5AFE
-    DB $2D,$5B,$7D,$D6,$C0,$82,$BB,$DA,$40,$5B,$AF,$C9,$01,$04,$00,$D9 ; $5B0E
-    DB $21,$B0,$90,$11,$10,$00,$06,$0C,$FD,$21,$60,$98,$C3,$9E,$5B,$01 ; $5B1E
-    DB $04,$00,$D9,$21,$70,$91,$11,$10,$00,$06,$0C,$FD,$21,$90,$98,$C3 ; $5B2E
-    DB $9E,$5B,$01,$04,$00,$D9,$21,$30,$92,$11,$10,$00,$06,$0C,$FD,$21 ; $5B3E
-    DB $C0,$98,$C3,$9E,$5B,$01,$08,$00,$D9,$11,$10,$00,$06,$0A,$21,$10 ; $5B4E
+    DB $AF,$32,$10,$99,$32,$14,$99,$C9 ; $5ADE
+    INCLUDE "../scoring/parked-collision.asm"
+    DB $01,$08,$00,$D9,$11,$10,$00,$06,$0A,$21,$10 ; $5B53
     DB $90,$FD,$21,$10,$98,$C3,$9B,$9A,$01,$08,$00,$D9,$11,$10,$00,$06 ; $5B5E
     DB $0A,$21,$10,$90,$FD,$21,$10,$98,$C3,$AB,$9A,$7E,$3C,$C2,$95,$5B ; $5B6E
     DB $D9,$FD,$7E,$03,$94,$82,$BB,$30,$0F,$FD,$7E,$00,$95,$82,$BB,$30 ; $5B7E
@@ -755,7 +750,7 @@ ENTRY_NATIVE_VECTOR:
 ; 5FAF unused LD A,(nn), followed immediately by LD A,5A. Read an immutable
 ; low-ROM byte with the same13T instruction; address bytes balance full-ROM sum00.
 ; A and flags have no live use here. Never disable the native integrity checks.
-    DB $45,$96,$3A,$B0,$00,$3E,$5A,$32,$65,$94,$CD,$43,$0E,$CD,$F2,$3A ; $5FAD
+    DB $45,$96,$3A,$76,$00,$3E,$5A,$32,$65,$94,$CD,$43,$0E,$CD,$F2,$3A ; $5FAD
     DB $C3,$0B,$08,$30,$31,$32,$33,$2E,$2F,$2C,$2D,$2A,$2B,$28,$29,$26 ; $5FBD
     DB $27,$24,$25,$22,$23,$20,$21,$26,$27,$24,$25,$2A,$2B,$28,$29,$2E ; $5FCD
     DB $2F,$2C,$2D,$30,$31,$32,$33,$2D,$2C,$2F,$2E,$29,$28,$2B,$2A,$25 ; $5FDD

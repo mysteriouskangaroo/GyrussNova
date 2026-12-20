@@ -269,6 +269,13 @@ awards. Require432 hits and432 misses, no repeat award and unchanged cohort
 counter. The same fixture with `--baseline` must reproduce the cross-ring
 identity bug in the preserved b41af3e964d8 source-built package. Keep ring
 identity order0..35: native collision scans a fixed twelve-record pool per ring.
+Also run `python tools/test_hovering_collision.py`: static coordinates alone
+miss the9476 ring displacement and alternating-check traversal gap. This test
+executes the full enemy update, all36 actual parking destinations, single and
+paired shots,64 firing phases, actual score commits and angular/radial misses.
+`--before src/gyruss-nova/build/collision-hover-before/2b09876855ff` must fail
+the hit assertions in that preserved source-built image; the runner succeeds
+only when that negative control reproduces the defect.
 Run
 `python tools/test_background_update.py` for34 physical before/after parked
 enemy cases. The latter consumes only a declared variable/output RAM fixture

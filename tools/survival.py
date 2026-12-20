@@ -4,6 +4,13 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 BASES=(0x39f7,0x4f6f,0x4fd2,0x5012,0x5052,0x5092,0x50d2,0x5112)
 RAM=0x9c00
+# Reviewed5AE6..5B52: asteroid precheck, moving-ring selector, shared native
+# twelve-identity setup. Every branch/operand and the retired padding is guarded.
+PARKED_SHOT_SELECTOR=bytes.fromhex(
+    '6fcd0a5b30043ef0b7c93a7694ed4485d6eafe0d3825c618fe0d382cc618fe0d3833afc9'
+    '3a209efeff3fd03a939e9482bbd03a909e95c60ffe15c9'
+    '010400d921b090fd2160981818010400d9217091fd219098180b'
+    '010400d9213092fd21c098111000060cc39e5b0000000000')
 
 def active(main):
     return main[0x301d:0x3023]in(bytes.fromhex('3200c0c3704f'),bytes.fromhex('3200c0c3cb06'))
@@ -108,6 +115,10 @@ def validate(main,feature):
         for a,h in ((0x5933,'0a'),(0x5939,'509e'),(0x5943,'c3819a'),(0x5b63,'c39b9a'),(0x5b76,'c3ab9a'),
                     (0x5a0f,'cde65a'),(0x5a35,'cde65a'),(0x5a5b,'cde65a'),(0x5bd5,'c60ffe15')):
             collision[a-0x590e:a-0x590e+len(bytes.fromhex(h))]=bytes.fromhex(h)
+        # Same twelve identities per native ring and unchanged angular tests.
+        # Select against the rendered9476 displacement, preserving raw L for
+        # the routed-target fallback. Retire unused5B00, not another scan.
+        collision[0x5ae6-0x590e:0x5b53-0x590e]=PARKED_SHOT_SELECTOR
     if main[0x3760:0x37a8]!=canonical[0x3760:0x37a8]or main[0x590e:0x5bff]!=collision:
         raise ValueError('Native parked geometry or player-shot collision code changed')
     if main[0x09e7]!=36 or main[0x23b8:0x23c1]!=bytes.fromhex('06243a00944f0fe61f'):

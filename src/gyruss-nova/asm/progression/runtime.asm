@@ -159,6 +159,13 @@ SPEED_STATE_TABLE:
     ASSERT $ <= SPEED_ACTOR
     DEFS SPEED_ACTOR-$,0
     ASSERT $ == SPEED_ACTOR
+    LD A,($9B2D)
+    AND $CF ; Ignore Fire bits; Entry/Enemy/Bonus must all be100%.
+    JR NZ,SPEED_ACTOR_SCALED
+    XOR A
+    LD (SPEED_EXTRA),A
+    JP $0BEC ; Native real-frame dispatch; no virtual clock or save/restore loop.
+SPEED_ACTOR_SCALED:
     LD HL,SPEED_ENTRY_TICKS
     LD A,($91AE)
     AND A
@@ -181,23 +188,10 @@ SPEED_ACTOR_LOOP:
     LD A,C
     LD ($9400),A
     PUSH BC
-    LD A,(IX+0)
-    INC A
-    JR Z,SPEED_ACTOR_FF
-    INC A
-    JR NZ,SPEED_ACTOR_DONE_POP
-    CALL $252A ; Native FE startup/entry wait dispatch, without recounting.
-    JR SPEED_ACTOR_NEXT
-SPEED_ACTOR_FF:
-    LD A,(IX+10)
-    CALL $2540 ; Native state table dispatch, without recounting.
-SPEED_ACTOR_NEXT:
+    CALL $0BEC ; Same FF/FE/inactive behavior, shared by native and scaled paths.
     POP BC
     INC C
     DJNZ SPEED_ACTOR_LOOP
-    JR SPEED_ACTOR_DONE
-SPEED_ACTOR_DONE_POP:
-    POP BC
 SPEED_ACTOR_DONE:
     XOR A
     LD (SPEED_EXTRA),A

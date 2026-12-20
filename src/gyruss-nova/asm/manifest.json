@@ -478,10 +478,13 @@
         34719
       ],
       "number_cells": [
-        34654,
-        34622,
-        34590
+        34655,
+        34623,
+        34591
       ],
+      "ship_bank": 1,
+      "ship_codes": [242, 244, 238, 243],
+      "ship_y_offset_pixels": 4,
       "display": "spare_ships_left_aligned",
       "public_draw": 17134,
       "erase": 17116

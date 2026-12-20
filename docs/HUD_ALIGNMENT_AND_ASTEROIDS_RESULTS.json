@@ -1,0 +1,173 @@
+{
+  "source_sha256": "b1ca22097952407fbd0e53e72abbfa2d146754a6f5ac319c6ed5c0a6751135ae",
+  "archive_sha256": "de1bb5ca695e3e380d226c924a67c0e9af6118b34a37fd04078e3f97465c0c7a",
+  "build_status": "passed",
+  "structural_checks": 67,
+  "package_smoke": "skipped as requested",
+  "deployment": "not deployed; existing hardware timing block remains",
+  "lives": {
+    "passed": true,
+    "source_sha256": "b1ca22097952407fbd0e53e72abbfa2d146754a6f5ac319c6ed5c0a6751135ae",
+    "runs": {
+      "before": {
+        "archive_sha256": "a3d93d0fb75fd770da24152c03c49a281a2dad5a72eaa99335239ab66143825f",
+        "script_sha256": "dc929c167f0886ce4351dacf0b6315d711b9ec7f7af0baeed04f4dd5c01cd325",
+        "observations": {
+          "passed": true,
+          "baseline": true,
+          "phase": "done",
+          "frames": 702,
+          "cases": 2,
+          "checks": 32,
+          "gameovers": 0,
+          "errors": []
+        }
+      },
+      "after": {
+        "archive_sha256": "de1bb5ca695e3e380d226c924a67c0e9af6118b34a37fd04078e3f97465c0c7a",
+        "script_sha256": "dc929c167f0886ce4351dacf0b6315d711b9ec7f7af0baeed04f4dd5c01cd325",
+        "observations": {
+          "passed": true,
+          "baseline": false,
+          "phase": "done",
+          "frames": 4535,
+          "cases": 3651,
+          "checks": 577438,
+          "gameovers": 9,
+          "errors": []
+        }
+      }
+    },
+    "limits": "Isolated mapped-RAM/register fixtures execute the packaged Z80 routines. All256 counts, players, DIP schedules, threshold latches, death saves/turns/game-over, HUD glyphs/colors/bounds, and a continuous255-life drain. No physical-hardware timing proof; package smoke checks skipped."
+  },
+  "live_hud": {
+    "passed": true,
+    "source_sha256": "b1ca22097952407fbd0e53e72abbfa2d146754a6f5ac319c6ed5c0a6751135ae",
+    "archive_sha256": "de1bb5ca695e3e380d226c924a67c0e9af6118b34a37fd04078e3f97465c0c7a",
+    "script_sha256": "ea2b62424dd4a7a0eb6caecc7b158f9d88d767beb873691edcad6657fffbf16e",
+    "observations": {
+      "passed": true,
+      "initials": true,
+      "frames": 3296,
+      "deaths": 5,
+      "gameovers": 1,
+      "resets": 0,
+      "checks": 34,
+      "errors": []
+    },
+    "limits": "Real coin/start and native five-life DIP, with one declared12340 score-RAM seed to qualify initials. No forced deaths, firing, PC/ROM writes or altered clocks. Checks five natural deaths, aligned yellow spare counts including zero on the last ship, game-over and initials HUD erasure. Not a timing or physical-hardware test; package checks skipped."
+  },
+  "title_cold_boot": {
+    "source_sha256": "b1ca22097952407fbd0e53e72abbfa2d146754a6f5ac319c6ed5c0a6751135ae",
+    "archive_sha256": "de1bb5ca695e3e380d226c924a67c0e9af6118b34a37fd04078e3f97465c0c7a",
+    "script_sha256": "53ba8700a7de31ba3891c487fa162d877a6fbbac30b2d0d12e63848716cbc6df",
+    "observations": {
+      "passed": true,
+      "frames": 600,
+      "logo_cells": 196,
+      "checksum_entries": 2,
+      "draw_entries": 2,
+      "failure_entries": 0,
+      "errors": []
+    }
+  },
+  "asteroid_shots": {
+    "source_sha256": "b1ca22097952407fbd0e53e72abbfa2d146754a6f5ac319c6ed5c0a6751135ae",
+    "archive_sha256": "de1bb5ca695e3e380d226c924a67c0e9af6118b34a37fd04078e3f97465c0c7a",
+    "script_sha256": "9f0a3add0fc381c9abd2db0791bf78b41d732401fc23da9e974c38948ae116c6",
+    "observations": {
+      "passed": true,
+      "cases": 840,
+      "checks": 10962,
+      "blocked": 162,
+      "failures": 0,
+      "errors": []
+    },
+    "limits": "Declared RAM/PC fixtures execute packaged590E collisions,204A projectile motion,457C native asteroid movement and05F7 score commits. All3 single/paired volleys, angular/radial hit/miss bounds, inactive states, aligned protected enemy, actual outward/inward movement and score isolation. No physical hardware timing approval."
+  },
+  "routed_collision": {
+    "source_sha256": "b1ca22097952407fbd0e53e72abbfa2d146754a6f5ac319c6ed5c0a6751135ae",
+    "archive_sha256": "de1bb5ca695e3e380d226c924a67c0e9af6118b34a37fd04078e3f97465c0c7a",
+    "script_sha256": "3da64086658acb1522af3f16dd9f891f77fefed5e92785d55c1c0c32106f18fc",
+    "observations": {
+      "passed": true,
+      "cases": 414,
+      "checks": 606,
+      "hits": 192,
+      "misses": 222,
+      "errors": []
+    },
+    "fixture_sha256": "c57662a50af4cbcbc6d5dae442f31df696e9137c57e629ae083754e944a24271",
+    "limits": "Declared straight target paths with packaged590E dispatch and204A projectile motion. Both frame phases, all3 volleys, single/paired, inner/middle/outer parked bands, native/private movers, angular misses. Separate live/timing tests required."
+  },
+  "asteroid_negative_control": {
+    "source_sha256": "0505e122b2fffd5c4c400eff0de191ca6cfb6ecc67e6beefda5d452e8815b820",
+    "archive_sha256": "f875e386873da7929afdc494e865de2bd50b92c01eebc219dbb6f444b0f54164",
+    "script_sha256": "9f0a3add0fc381c9abd2db0791bf78b41d732401fc23da9e974c38948ae116c6",
+    "observations": {
+      "passed": false,
+      "cases": 840,
+      "checks": 10962,
+      "blocked": 108,
+      "failures": 192,
+      "errors": [
+        "direct/state255/pairfalse/slot0/angle0/radial-15/offset0: shot blocking/hit bounds",
+        "direct/state255/pairfalse/slot0/angle0/radial-15/offset0: blocked volley graphics cleared",
+        "direct/state255/pairfalse/slot0/angle0/radial0/offset0: shot blocking/hit bounds",
+        "direct/state255/pairfalse/slot0/angle0/radial0/offset0: blocked volley graphics cleared",
+        "direct/state255/pairfalse/slot0/angle0/radial5/offset0: shot blocking/hit bounds",
+        "direct/state255/pairfalse/slot0/angle0/radial5/offset0: blocked volley graphics cleared",
+        "direct/state255/pairfalse/slot0/angle64/radial-15/offset0: shot blocking/hit bounds",
+        "direct/state255/pairfalse/slot0/angle64/radial-15/offset0: blocked volley graphics cleared",
+        "direct/state255/pairfalse/slot0/angle64/radial0/offset0: shot blocking/hit bounds",
+        "direct/state255/pairfalse/slot0/angle64/radial0/offset0: blocked volley graphics cleared",
+        "direct/state255/pairfalse/slot0/angle64/radial5/offset0: shot blocking/hit bounds",
+        "direct/state255/pairfalse/slot0/angle64/radial5/offset0: blocked volley graphics cleared",
+        "direct/state255/pairfalse/slot0/angle255/radial-15/offset0: shot blocking/hit bounds",
+        "direct/state255/pairfalse/slot0/angle255/radial-15/offset0: blocked volley graphics cleared",
+        "direct/state255/pairfalse/slot0/angle255/radial0/offset0: shot blocking/hit bounds",
+        "direct/state255/pairfalse/slot0/angle255/radial0/offset0: blocked volley graphics cleared",
+        "direct/state255/pairfalse/slot0/angle255/radial5/offset0: shot blocking/hit bounds",
+        "direct/state255/pairfalse/slot0/angle255/radial5/offset0: blocked volley graphics cleared",
+        "direct/state255/pairfalse/slot1/angle0/radial-15/offset0: shot blocking/hit bounds",
+        "direct/state255/pairfalse/slot1/angle0/radial-15/offset0: blocked volley graphics cleared",
+        "direct/state255/pairfalse/slot1/angle0/radial0/offset0: shot blocking/hit bounds",
+        "direct/state255/pairfalse/slot1/angle0/radial0/offset0: blocked volley graphics cleared",
+        "direct/state255/pairfalse/slot1/angle0/radial5/offset0: shot blocking/hit bounds",
+        "direct/state255/pairfalse/slot1/angle0/radial5/offset0: blocked volley graphics cleared",
+        "direct/state255/pairfalse/slot1/angle64/radial-15/offset0: shot blocking/hit bounds"
+      ]
+    },
+    "limits": "Declared RAM/PC fixtures execute packaged590E collisions,204A projectile motion,457C native asteroid movement and05F7 score commits. All3 single/paired volleys, angular/radial hit/miss bounds, inactive states, aligned protected enemy, actual outward/inward movement and score isolation. No physical hardware timing approval."
+  },
+  "pixel_review": {
+    "snapshot": "src\\gyruss-nova\\build\\hud-alignment-validation\\b1ca22097952\\three-spares-aligned.png",
+    "sha256": "31d0588ec988e8a7a014de070fd860a390255672a28c66326dc7360400f66df6",
+    "ship_bounds_y": [
+      247,
+      255
+    ],
+    "digit_bounds_y": [
+      248,
+      254
+    ],
+    "ship_center_y": 251,
+    "digit_center_y": 251,
+    "method": "Rendered exact-package MAME PNG; Windows System.Drawing non-black bounds in x8..23 and24..31, y240..255; image visually inspected. Final screenshot byte-identical to measured screenshot."
+  },
+  "hud_art_allocation": {
+    "bank": 1,
+    "codes": [
+      "EE",
+      "F2",
+      "F3",
+      "F4"
+    ],
+    "palette": 2,
+    "native_bank0_unchanged": true,
+    "additional_ram_or_sprites": 0,
+    "additional_draw_operations": 0
+  },
+  "preserved_source_built_evidence": "src\\gyruss-nova\\build\\hud-alignment-validation\\b1ca22097952",
+  "limits": "Mapped-RAM fixtures plus real coin/start five-life gameplay and cold title boot. Functional evidence, not physical-board timing approval. Prior deadline failures remain; installed ROM archive unchanged."
+}

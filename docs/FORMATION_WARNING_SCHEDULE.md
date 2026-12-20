@@ -59,6 +59,10 @@ Death waiting must still include all three. Enemy bullet capacity stays10.
 
 ## Verification
 
+The results below bind the warning-only package. The subsequent
+[native-speed optimization](NATIVE_SPEED_FAST_PATH.md) preserves these rules
+and records its own exact package and regression results.
+
 The bound fixture/live results are recorded in
 [FORMATION_WARNING_SCHEDULE_RESULTS.json](FORMATION_WARNING_SCHEDULE_RESULTS.json).
 The build uses `-SkipDeployment -SkipPackageChecks`: assembly, native integrity,

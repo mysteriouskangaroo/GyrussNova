@@ -1,0 +1,4103 @@
+{
+  "created_utc": "2026-12-18T19:39:27.702063+00:00",
+  "build": {
+    "status": "passed",
+    "tree": "gyruss-nova",
+    "driver": "gyruss",
+    "created_utc": "2026-12-18T19:22:01.936716+00:00",
+    "source_sha256": "2b09876855ffe20351b43f9eb83bb8c134ff936afa72347ccabad9b5da9c6699",
+    "tools_sha256": "d9e75a04a75b3a9048418556d6cde44563b2df1300a9dae9d0d44497f2db8846",
+    "assembler_sha256": "8ecee2fe6c1e3c34e59a5574d07f65670c000d43ca47072e79f2a6341c5b2a5f",
+    "checks": [
+      "gyrussk.1: 8192 bytes, maincpu 0000-1FFF, physical order",
+      "gyrussk.2: 8192 bytes, maincpu 2000-3FFF, physical order",
+      "gyrussk.3: 8192 bytes, maincpu 4000-5FFF, physical order",
+      "gyrussk.9: 8192 bytes, sub E000-FFFF, physical order",
+      "gyrussk.4: 8192 bytes, tiles 0000-1FFF, physical order",
+      "gyrussk.6: 8192 bytes, sprites 0000-1FFF, physical order",
+      "gyrussk.5: 8192 bytes, sprites 2000-3FFF, physical order",
+      "gyrussk.8: 8192 bytes, sprites 4000-5FFF, physical order",
+      "gyrussk.7: 8192 bytes, sprites 6000-7FFF, physical order",
+      "gyrussk.pr3: 32 bytes, proms 0000-001F, physical order",
+      "gyrussk.pr1: 256 bytes, proms 0020-011F, physical order",
+      "gyrussk.pr2: 256 bytes, proms 0120-021F, physical order",
+      "Eight-character scoring: P1/P2 five-byte9B30/9B35, high940B..0F, five score+initials records9B40..67; existing RAM/chips only",
+      "Eight-character scoring: native award table/extra-life tables unchanged; numeric0..9 then A..Z;359999999 wraps to zero; borrowed constants retained",
+      "Progressive bonus: four reserved native-sized sprite views; every unrelated sprite bit retained",
+      "Formation bonus:1000..5000 by500, independent saved961E; death reset; native935D and BCD awards retained",
+      "Enemy fire: embedded native parameter records retained; ten-slot capacity admission supersedes the original eight-slot limit",
+      "Enemy speed sampler: all 18 native velocities within FE00..FE67; discarded-read compensation confined to ROM0000..00FF",
+      "Relative progression:11 exact100%-baseline profiles; immutable native-sized vectors; complete actor clocks scale entry/turn/wait timing; Nova-relative100/110/120/130 fire schedules; multiplied100/125/150/175 chance clock; native fixed100 vector and chance-fire veto retained",
+      "Geometry-preserving motion: immutable100% native vectors; whole actor/route/turn/entry-delay clocks; Entry times Bonus for chance; one real-frame firing opportunity; retired9E40..4B state only",
+      "Independent regular/chance spacing100/125/150/200: six packed bytes in existing132-byte boot table; native paths/vectors untouched; byte waits saturate255; original zero waits unchanged",
+      "Historical spread-v3 metadata retained; format4 encounter controls supersede fixed aim lanes and speed cap",
+      "Spinner progression: original3/original3/random3/random4; existing9060..9090 reserved; five ordinary pending attack slots; reset900F/930E on death; borrowed3504=03 retained",
+      "Spread orbs:1500/2000/2500/3000 per-group kill order, both powers; native opening awards; six redundant formation pointer rows retired, all live pointers preserved",
+      "Guaranteed orbs: regular waves, <=17 existing enemies including0, pending request blocks completion; three/four existing actors; no new records",
+      "Chance stage v4:independent loop-selected launch spacing and movement clocks; restored native planet travel then120-frame announcement; static100x kill-count breakdown; no bonus enemy fire; immediate native-value score awards; full510-frame score tune; ten actors/eight bullets; no new allocations",
+      "Three warps per planet from opening Neptune; phase0 normal,1 left/right,2 top/bottom,3 chance; original stage adapters, same actor pools and physical capacities",
+      "Life counter:8-bit0..255, saturating extra lives and zero-safe death debit; native per-player saves and threshold tables retained",
+      "Life HUD:one native ship plus left-aligned yellow spare count0..254; explicit initials erase; no new RAM/graphics; native checksum failure branch06EE still resets via42FE",
+      "Independent groups: separate10-type regular/24-source chance pools; queued ID/pointer reused at release; nine regular/ten chance/six survival entries; per-actor source vector retained; original pools/chips",
+      "Combined GYRUSS NOVA logo:196 native cells,135 custom bank1 glyphs within143 assignable reserved title codes; empty2F, clear83, renderer/counts/colors unchanged",
+      "Formation direction:2-warps primary sweep CCW;3/1/chance random; queued transform shared by warnings and release",
+      "Random entrances: sixteen evenly spaced rotations for every regular/chance formation; independent reversal; bounded foreground gate forecast and speed-calibrated16-bearing arrows;48 mapped RAM bytes; no launch delays or added actors/chips",
+      "Native 057F checksum: 40A0-419F sum=1B",
+      "Native 01C6 checksum: 37A8-38A7 sum=9F",
+      "Native 01E1 checksum: 3900-39EF sum=BE",
+      "Native 13AC checksum: 4BC7-4CC6 sum=C8",
+      "Native 1B77 checksum: 0560-065F sum=A8",
+      "Native 258E checksum: 0BC0-0CBF sum=31",
+      "Native 2E2C checksum: 1550-164F sum=95",
+      "Native 3513 checksum: 1C58-1D57 sum=AD",
+      "Native 410D checksum: 0071-0170 sum=09",
+      "Native 4C6D checksum: 0D50-0D5C sum=40",
+      "Native 4404 checksum: 4C09-4D08 sum=FE",
+      "Native1FF3 sum1556-15D5=6C; state=(mode+sum+94)&FF then native080B; routine unchanged",
+      "Native405C XOR2DED-2EEC=D9 plus expected4067=27; loop and JP NZ0192 retained",
+      "Native 0DA8 round-end sum0500-057F =C9; conditional reset retained",
+      "Native 24CD title-block XOR0500-06FF =2D; conditional failure branch retained",
+      "Native attract XOR3778-37F7 + operand057A =00; failure branch retained",
+      "Native state4569: -sum055E-05DD + operand4574 =07; state transition retained",
+      "Native 4C15 startup: XOR0100-01FF =A9; conditional failure branch retained",
+      "Native46D4: XOR34A3-35A2=ED; reset branch retained; player-shot constant3504=03",
+      "Native427A: sum4683-4782 + operand4288 =00; dispatch state preserved",
+      "Native 4FB5 full-program startup: ROM[0000] + sum0000-5FFF =00; failure loop4FCC retained",
+      "Native reset/NMI/startup bytes and 6809 vectors retained",
+      "Native 04EA startup: 8-bit sum of 0F10-100F = B3; SUB B3 / JP NZ,3785 retained",
+      "Other service/secondary-CPU integrity paths still require review before behavior changes",
+      "Native36 parked-enemy updates: identical coordinates, animation phases and writes; cached-frame private30DB; native2411 effect stack return retained",
+      "Survival:Pluto onward phase2;12 seeded targets,4x6 entries,1 concurrent center slot;36 identities in native3760 compact center positions;5000 completion award",
+      "Lossless512-byte movement vectors expanded to9C00..9DFF before NMI enable; same per-tick lookups; original geometry retained",
+      "Encounter format4: per-loop bounded radial shot speed, stock-relative random aim, native-clock hazard intervals and chord-correct beam width; exact source payload/hooks and native collision continuations guarded",
+      "Capacity trial:13 native movers,10 enemy bullets; same36 ordinary identities; player volleys unchanged",
+      "Death completion: clear all10 relocated shot pictures and extended projectile identities before native14-particle erase; added attackers retain native return/barrier ownership",
+      "Density API: per-loop center cap0..13, three numeric entry caps0..13, enemy-shot cap0..10; three cache bytes9EAD..9EAF; existing slot ownership and chance-fire veto retained",
+      "Konami physical sumFEE8 retained; two on-board CPUs bootstrap1232 Z80 bytes including A600..A6FF, A720..A7EF and9680..977F; FF54..FFEF compensation before unchanged vectors",
+      "Combat/chance stars:4 to0 animated positions with moving-record/bullet pressure; chance clears36 unused parked-view radii; gameplay converted first; native travel and regular-death stars retained",
+      "Native312 ordered sprite-copy bytes plus64 in two segments: shared0180..01A7 and01B0..01C7; resident48 hardware records and native queues retained"
+    ],
+    "sub_vectors": {
+      "FFF2": "F270",
+      "FFF4": "F270",
+      "FFF6": "F270",
+      "FFF8": "F0B8",
+      "FFFA": "F270",
+      "FFFC": "F270",
+      "FFFE": "F000"
+    },
+    "chips_sha256": {
+      "gyrussk.1": "f19da087de2d022e1da253512fca47a981d8cdf5207aa21945999af736af1926",
+      "gyrussk.2": "47c01766fc783248d891c273173f1f58213dbe244ddba8555ba080c9f01bf7dc",
+      "gyrussk.3": "4928c00c0852bca995d59853ebf7d74c0e48090d93f26fe8699e1393a870a9ae",
+      "gyrussk.9": "6c3fe58a429dbd8006a655fb734ebdb3cdcf3be4b03149d9d7bc6cf5577a0ebd",
+      "gyrussk.4": "a63e75cca332c36199ee367d0a8b1a80b7fb07186609c5009e8a2a544b79d84d",
+      "gyrussk.6": "436feb52d02fdd89e5b04e26272b9c6c3c8477237f3109816aededc13a6da765",
+      "gyrussk.5": "b6b7c6e9edb74c3fdffdf0fafb8ea3d9a2ee21e1988608b4f6c1f1c6356e0832",
+      "gyrussk.8": "79fdb3945caf0f2f2ed56d1378e589bddb214e7d287017c390855a44e044c9bd",
+      "gyrussk.7": "9547797f59c521a0b8e49f13294d614e57cc8edfb591a51bc91bbc9a176e7e4f",
+      "gyrussk.pr3": "b8c0985174c022852335b02fd32a07450e74df7b92caaec437235e95ff1f94d3",
+      "gyrussk.pr1": "233438afefbd182856cb5bbddbfe28f8a61f51fdc05e85a58af1668c315157ad",
+      "gyrussk.pr2": "862d1fb6fb8ad57d3d66a1965c7b1152f5c87bbaf784cbada93796bed34eacfc"
+    },
+    "source_only_validation": true,
+    "packaged": true,
+    "emulator_validated": false,
+    "startup_integrity": "Main startup sum0F10-100F=B3 enforced; native routine and vectors preserved. Secondary diagnostic paths require further review.",
+    "physical_capacity": {
+      "main_cpu_bytes": 24576,
+      "konami1_bytes": 8192,
+      "graphics_bytes": 40960,
+      "prom_bytes": 544,
+      "extra_chips": 0,
+      "allocation_status": "Experimental mapped-RAM expansion; known frame-budget failures; not hardware-ready"
+    },
+    "entrance_warning_allocations": {
+      "main_private_ram": {
+        "start": 39680,
+        "end_exclusive": 39728,
+        "bytes": 48
+      },
+      "tile_codes": [
+        257,
+        260,
+        262,
+        265,
+        268,
+        270,
+        272,
+        282,
+        283,
+        286,
+        287,
+        290,
+        291,
+        295,
+        305,
+        306,
+        308,
+        312,
+        323,
+        327,
+        328,
+        329,
+        330,
+        331,
+        335,
+        336,
+        341,
+        342,
+        344,
+        348,
+        360,
+        361,
+        362,
+        365,
+        368,
+        372,
+        373,
+        375,
+        377,
+        378,
+        379,
+        380,
+        382,
+        383,
+        385,
+        390,
+        392,
+        393,
+        394,
+        395,
+        400,
+        405,
+        407,
+        409,
+        410,
+        411
+      ],
+      "tile_bytes": 896,
+      "reserved_title_and_blank_codes": 145,
+      "dead_launch_data_spans": [
+        [
+          21401,
+          21513
+        ],
+        [
+          22286,
+          22398
+        ],
+        [
+          19131,
+          19162
+        ],
+        [
+          4406,
+          4431
+        ],
+        [
+          13126,
+          13154
+        ],
+        [
+          21159,
+          21187
+        ],
+        [
+          21662,
+          21690
+        ],
+        [
+          21842,
+          21870
+        ],
+        [
+          21898,
+          21926
+        ],
+        [
+          22106,
+          22134
+        ],
+        [
+          21072,
+          21103
+        ],
+        [
+          5440,
+          5471
+        ],
+        [
+          21227,
+          21258
+        ],
+        [
+          21258,
+          21289
+        ],
+        [
+          21544,
+          21575
+        ],
+        [
+          21783,
+          21814
+        ],
+        [
+          21752,
+          21783
+        ],
+        [
+          21575,
+          21606
+        ],
+        [
+          21988,
+          22019
+        ],
+        [
+          22019,
+          22050
+        ],
+        [
+          22224,
+          22255
+        ],
+        [
+          22255,
+          22286
+        ]
+      ],
+      "origin_geometry": "Sixteen evenly spaced bins/type; outer inward111px orbit crossing; inner outward24px crossing; complete two-cell badge within224x256 visible field; native radius/trig and retained fractions preserved",
+      "forecast_execution": "Bounded main foreground work; mapped scratch actor9B24-9B2E; no extra actors",
+      "chance_frame_phase": "Fixed virtual alternating reference; live native9400 clock unchanged; both actual parities and every retained fraction pair proved at selected bins",
+      "warning_release": "One queued entrance; cue held until native allocation; no added waits or countdown gate; native appearance sound retained",
+      "background_ownership": "Capture all cells before any write; stagger overlapping sources into separate rows so both outgoing arrows remain visible",
+      "secondary_storage_aliases": "All32 selectors retain native geometry/waits;256 phase/cocktail fixtures",
+      "native_output_copy_bytes": 312,
+      "additional_copy_t_states": 529,
+      "additional_actors": 0,
+      "additional_projectiles": 0,
+      "evidence": "docs/RANDOM_FORMATION_ENTRANCES.md; focused static/live allocation tests; physical timing review remains required",
+      "capacity_override": "See capacity_trial: three extra movers, two extra bullets and 64 appended output bytes"
+    },
+    "capacity_trial": {
+      "moving_slots": 13,
+      "enemy_bullet_slots": 10,
+      "extra_actor_start": 40448,
+      "bullet_output_start": 40528,
+      "extra_output_start": 40576,
+      "shared_output_start": 384,
+      "copied_bytes": 376,
+      "code_ram": [
+        [
+          39424,
+          39680
+        ],
+        [
+          39784,
+          39936
+        ],
+        [
+          40624,
+          40728
+        ],
+        [
+          42496,
+          42752
+        ],
+        [
+          38528,
+          38784
+        ],
+        [
+          42784,
+          42992
+        ]
+      ],
+      "deployment_allowed": false,
+      "hardware_timing_status": "failed",
+      "evidence": "docs/CAPACITY_TRIAL.md",
+      "extra_movers": 3,
+      "extra_enemy_bullets": 2,
+      "native_sprite_copy_bytes": 312,
+      "appended_sprite_copy_bytes": 64,
+      "source_bootstrap_bytes": 1232,
+      "clocks_and_populated_chips_unchanged": true
+    },
+    "archive": "C:\\code\\GyrussNova\\src\\gyruss-nova\\build\\mame-roms\\gyruss.7z",
+    "archive_sha256": "796d62b25db63fef3335ea007fd90838b0994de385e665dd55f6b8d0a503a50f",
+    "package": {
+      "status": "passed",
+      "archive": "C:\\code\\GyrussNova\\src\\gyruss-nova\\build\\mame-roms\\gyruss.7z",
+      "archive_sha256": "796d62b25db63fef3335ea007fd90838b0994de385e665dd55f6b8d0a503a50f",
+      "template_sha256": "6fc365407279a0734be6c5784a5228b91b60c262a8b5a488171f533de61bd80c",
+      "original_structure_preserved": true,
+      "files": 22,
+      "directories": 3,
+      "replacements": [
+        "gyrussk.1",
+        "gyrussk.2",
+        "gyrussk.3",
+        "gyrussk.4",
+        "gyrussk.5",
+        "gyrussk.6",
+        "gyrussk.7",
+        "gyrussk.8",
+        "gyrussk.9",
+        "gyrussk.pr1",
+        "gyrussk.pr2",
+        "gyrussk.pr3"
+      ],
+      "unchanged_sound": [
+        "gyrussk.1a",
+        "gyrussk.2a",
+        "gyrussk.3a"
+      ],
+      "members": {
+        "venus/r1": {
+          "size": 8192,
+          "directory": false
+        },
+        "venus/r2": {
+          "size": 8192,
+          "directory": false
+        },
+        "venus/r3": {
+          "size": 8192,
+          "directory": false
+        },
+        "gyrussb/1.bin": {
+          "size": 8192,
+          "directory": false
+        },
+        "gyrussce/gya-1.bin": {
+          "size": 8192,
+          "directory": false
+        },
+        "gyrussce/gya-2.bin": {
+          "size": 8192,
+          "directory": false
+        },
+        "gyrussce/gya-3.bin": {
+          "size": 8192,
+          "directory": false
+        },
+        "gyrussk.1": {
+          "size": 8192,
+          "directory": false
+        },
+        "gyrussk.1a": {
+          "size": 8192,
+          "directory": false
+        },
+        "gyrussk.2": {
+          "size": 8192,
+          "directory": false
+        },
+        "gyrussk.2a": {
+          "size": 8192,
+          "directory": false
+        },
+        "gyrussk.3": {
+          "size": 8192,
+          "directory": false
+        },
+        "gyrussk.3a": {
+          "size": 4096,
+          "directory": false
+        },
+        "gyrussk.4": {
+          "size": 8192,
+          "directory": false
+        },
+        "gyrussk.5": {
+          "size": 8192,
+          "directory": false
+        },
+        "gyrussk.6": {
+          "size": 8192,
+          "directory": false
+        },
+        "gyrussk.7": {
+          "size": 8192,
+          "directory": false
+        },
+        "gyrussk.8": {
+          "size": 8192,
+          "directory": false
+        },
+        "gyrussk.9": {
+          "size": 8192,
+          "directory": false
+        },
+        "gyrussk.pr1": {
+          "size": 256,
+          "directory": false
+        },
+        "gyrussk.pr2": {
+          "size": 256,
+          "directory": false
+        },
+        "gyrussk.pr3": {
+          "size": 32,
+          "directory": false
+        },
+        "venus": {
+          "size": 0,
+          "directory": true
+        },
+        "gyrussce": {
+          "size": 0,
+          "directory": true
+        },
+        "gyrussb": {
+          "size": 0,
+          "directory": true
+        }
+      },
+      "loose_files_required": false
+    },
+    "package_checks_skipped": true
+  },
+  "before_source_sha256": "f5d38c74477077c2123ed23a6651a22f3031fcede62cb96dc6df1fd40a3478c0",
+  "before_archive_sha256": "2512011bf99932bc459605cc4447565f800b27e3be98ab606b5505c8f69ddccd",
+  "behavior_regressions_passed": true,
+  "hardware_timing_passed": false,
+  "deployed": false,
+  "package_smoke": "skipped at user request",
+  "workbook_settings_unchanged": true,
+  "formation_geometry_catalog_unchanged": true,
+  "fixtures": {
+    "native-speed-benchmark": {
+      "report": "src\\gyruss-nova\\build\\native-speed-benchmark.json",
+      "sha256": "71439a887d56cf0eb210cc9bd6336efb5857986fead6f70c32eecd310228bbd8",
+      "evidence": {
+        "passed": true,
+        "source_sha256": "2b09876855ffe20351b43f9eb83bb8c134ff936afa72347ccabad9b5da9c6699",
+        "archive_sha256": "796d62b25db63fef3335ea007fd90838b0994de385e665dd55f6b8d0a503a50f",
+        "before_source_sha256": "f5d38c74477077c2123ed23a6651a22f3031fcede62cb96dc6df1fd40a3478c0",
+        "before_archive_sha256": "2512011bf99932bc459605cc4447565f800b27e3be98ab606b5505c8f69ddccd",
+        "script_sha256": "141405db3c82dc8c6eb56194267fd75ed1c48db5c8c6e19055e2780b68be7d6d",
+        "cases": 2304,
+        "groups": [
+          {
+            "chance": false,
+            "art": 0,
+            "profile": 0,
+            "before_mean_us": 607.0353190100469,
+            "before_max_us": 779.622395832,
+            "after_mean_us": 527.282714842974,
+            "after_max_us": 699.869791667,
+            "saved_mean_us": 79.75260416707295
+          },
+          {
+            "chance": false,
+            "art": 0,
+            "profile": 129,
+            "before_mean_us": 715.9016927076874,
+            "before_max_us": 1183.59375,
+            "after_mean_us": 730.5501302074999,
+            "after_max_us": 1203.125,
+            "saved_mean_us": -14.64843749981253
+          },
+          {
+            "chance": false,
+            "art": 0,
+            "profile": 194,
+            "before_mean_us": 824.7680664055678,
+            "before_max_us": 1184.244791666,
+            "after_mean_us": 841.0441080714376,
+            "after_max_us": 1203.77604167,
+            "saved_mean_us": -16.276041665869798
+          },
+          {
+            "chance": false,
+            "art": 1,
+            "profile": 0,
+            "before_mean_us": 607.0353190099271,
+            "before_max_us": 779.622395832,
+            "after_mean_us": 527.2827148433594,
+            "after_max_us": 699.869791667,
+            "saved_mean_us": 79.75260416656772
+          },
+          {
+            "chance": false,
+            "art": 1,
+            "profile": 129,
+            "before_mean_us": 715.9016927077083,
+            "before_max_us": 1183.59375,
+            "after_mean_us": 730.5501302075833,
+            "after_max_us": 1203.125000004,
+            "saved_mean_us": -14.648437499874944
+          },
+          {
+            "chance": false,
+            "art": 1,
+            "profile": 194,
+            "before_mean_us": 824.7680664053022,
+            "before_max_us": 1184.244791666,
+            "after_mean_us": 841.0441080721666,
+            "after_max_us": 1203.77604167,
+            "saved_mean_us": -16.276041666864444
+          },
+          {
+            "chance": true,
+            "art": 0,
+            "profile": 0,
+            "before_mean_us": 349.8535156249896,
+            "before_max_us": 515.625000006,
+            "after_mean_us": 297.1191406243385,
+            "after_max_us": 462.890625002,
+            "saved_mean_us": 52.734375000651085
+          },
+          {
+            "chance": true,
+            "art": 0,
+            "profile": 129,
+            "before_mean_us": 613.4236653643854,
+            "before_max_us": 796.549479176,
+            "after_mean_us": 632.1411132803438,
+            "after_max_us": 816.080729166,
+            "saved_mean_us": -18.71744791595836
+          },
+          {
+            "chance": true,
+            "art": 0,
+            "profile": 194,
+            "before_mean_us": 841.8782552059739,
+            "before_max_us": 1077.473958333,
+            "after_mean_us": 865.4785156232032,
+            "after_max_us": 1103.515625005,
+            "saved_mean_us": -23.600260417229265
+          },
+          {
+            "chance": true,
+            "art": 1,
+            "profile": 0,
+            "before_mean_us": 488.68815104103646,
+            "before_max_us": 499.674479173,
+            "after_mean_us": 435.9537760411927,
+            "after_max_us": 446.940104169,
+            "saved_mean_us": 52.73437499984374
+          },
+          {
+            "chance": true,
+            "art": 1,
+            "profile": 129,
+            "before_mean_us": 732.2184244788958,
+            "before_max_us": 777.994791676,
+            "after_mean_us": 750.9358723949948,
+            "after_max_us": 797.526041666,
+            "saved_mean_us": -18.71744791609899
+          },
+          {
+            "chance": true,
+            "art": 1,
+            "profile": 194,
+            "before_mean_us": 940.9586588532552,
+            "before_max_us": 1056.315104179,
+            "after_mean_us": 964.5589192704948,
+            "after_max_us": 1082.356770837,
+            "saved_mean_us": -23.60026041723961
+          }
+        ],
+        "limits": "Identical actor-only fixtures; all24 actor/view bytes and restored real frame/subtick state agree. Six planets, regular/chance, both art modes, native and two accelerated speed combinations. No frame-budget or hardware approval implied."
+      }
+    },
+    "motion-clock": {
+      "report": "src\\gyruss-nova\\build\\motion-clock.json",
+      "sha256": "ac3074b903fcfe27b522b489e7f16a5e66674c3efb04c07774ccd497f01a2127",
+      "evidence": {
+        "passed": true,
+        "source_sha256": "2b09876855ffe20351b43f9eb83bb8c134ff936afa72347ccabad9b5da9c6699",
+        "archive_sha256": "796d62b25db63fef3335ea007fd90838b0994de385e665dd55f6b8d0a503a50f",
+        "script_sha256": "c6d42c02624b2fc0f4a3e2518c6ecb90c4634bdaefebe45c411cf54ff8afc1e7",
+        "fixture_sha256": "0d89988a9007627640f7640ffe4d95a1039299e710a670dafe3e08c71da3e871",
+        "observations": {
+          "passed": true,
+          "phase": "done",
+          "frames": 216953,
+          "paths": 513,
+          "samples": 70463,
+          "checks": 2181218,
+          "errors": []
+        },
+        "limits": "All native vector words; all72 clock combinations and64 phases; all48 complete entry routes, three speeds and delayed/active starts; both chance art modes and all six planet exit renderers; eight attacker/return states. Compares every actor/view byte to packaged native state dispatch at logical time. Separate live/timing tests required."
+      }
+    },
+    "motion-clock-fe": {
+      "report": "src\\gyruss-nova\\build\\motion-clock-fe.json",
+      "sha256": "286bcdc0fd7ebe2dfb91b677e0d743c0ae3720374bca5138b3c8af60817d2fae",
+      "evidence": {
+        "passed": true,
+        "source_sha256": "2b09876855ffe20351b43f9eb83bb8c134ff936afa72347ccabad9b5da9c6699",
+        "archive_sha256": "796d62b25db63fef3335ea007fd90838b0994de385e665dd55f6b8d0a503a50f",
+        "script_sha256": "c6d42c02624b2fc0f4a3e2518c6ecb90c4634bdaefebe45c411cf54ff8afc1e7",
+        "fixture_sha256": "08c149ad64a33a43516a93b7fb1df25d791096f60b692ad5df91373740475813",
+        "observations": {
+          "passed": true,
+          "phase": "done",
+          "frames": 7319,
+          "paths": 9,
+          "samples": 585,
+          "checks": 50769,
+          "errors": []
+        },
+        "limits": "All native vector words; all72 clock combinations and64 phases; all48 complete entry routes, three speeds and delayed/active starts; both chance art modes and all six planet exit renderers; eight attacker/return states. Compares every actor/view byte to packaged native state dispatch at logical time. Separate live/timing tests required."
+      }
+    },
+    "capacity-fixtures": {
+      "report": "src\\gyruss-nova\\build\\capacity-fixtures.json",
+      "sha256": "3505213541cce2230f12f9e2f6c7259637a4cdc909ce55214b5640427614f9db",
+      "evidence": {
+        "source_sha256": "2b09876855ffe20351b43f9eb83bb8c134ff936afa72347ccabad9b5da9c6699",
+        "archive_sha256": "796d62b25db63fef3335ea007fd90838b0994de385e665dd55f6b8d0a503a50f",
+        "script_sha256": "5310abaffc6bb66afd44c76d41e141439e56b3fab632f18be8fc24b2b07965bf",
+        "observations": {
+          "passed": true,
+          "phase": "done",
+          "checks": 144844,
+          "renderer_cases": 4466,
+          "frames": 18134,
+          "errors": []
+        },
+        "fixture_sha256": "a56fc7390e87793f990599435bd384d1f1bae6835024b7be67974e53c8808e65",
+        "runner_sha256": "ca0710c2ac2fcf2516f350897731a8886bf7aef6621cc75f454c09bdb2cacae3",
+        "limits": "Declared mapped-RAM and CPU-register fixtures execute packaged Z80/Konami code. Does not validate live density or physical hardware timing."
+      }
+    },
+    "collision-motion": {
+      "report": "src\\gyruss-nova\\build\\collision-motion.json",
+      "sha256": "b4c19c65f61fb452574db4f992124ccbe082f014bc658a1aa54752347e7574cb",
+      "evidence": {
+        "source_sha256": "2b09876855ffe20351b43f9eb83bb8c134ff936afa72347ccabad9b5da9c6699",
+        "archive_sha256": "796d62b25db63fef3335ea007fd90838b0994de385e665dd55f6b8d0a503a50f",
+        "script_sha256": "a1e2493d2ce602adf5dbe66530df6ae90ed9fe66bd2696577e0d12689bbac353",
+        "observations": {
+          "passed": true,
+          "cases": 342,
+          "checks": 498,
+          "hits": 156,
+          "misses": 186,
+          "errors": []
+        },
+        "fixture_sha256": "5cc3cc3da227f671ca0da81db31e0198e236309a927061dfcdd6619cf0e7d039",
+        "limits": "Declared straight target paths with packaged590E dispatch and204A projectile motion. Both frame phases, all3 volleys, single/paired, inner/middle/outer parked bands, native/private movers, angular misses. Separate live/timing tests required."
+      }
+    },
+    "hazard-warning-fire": {
+      "report": "src\\gyruss-nova\\build\\hazard-warning-fire.json",
+      "sha256": "8de4aa5986d1df0651a41413d847dc05e4827b06485397425239dbb5474242ec",
+      "evidence": {
+        "source_sha256": "2b09876855ffe20351b43f9eb83bb8c134ff936afa72347ccabad9b5da9c6699",
+        "archive_sha256": "796d62b25db63fef3335ea007fd90838b0994de385e665dd55f6b8d0a503a50f",
+        "script_sha256": "725e4cd3d6c4216a6643f7360fccb4d94243695d03e18bb9e8dd0e2853eb4f8a",
+        "observations": {
+          "passed": true,
+          "frames": 3406,
+          "checks": 5508,
+          "errors": []
+        },
+        "limits": "Declared RAM/register fixtures for actual six/ten-slot entry barrier, display fallback and all18 progression indices x4 DIP values x3 parameter phases. Executes parameter loading, timer and real shot allocator, plus chance veto. Not package smoke or hardware timing validation."
+      }
+    },
+    "formation-spacing-test": {
+      "report": "src\\gyruss-nova\\build\\formation-spacing-test.json",
+      "sha256": "008418a8765cedf2783d09585a84fc02b84c1212e9c1508252d06c8b0d2db687",
+      "evidence": {
+        "passed": true,
+        "source_sha256": "2b09876855ffe20351b43f9eb83bb8c134ff936afa72347ccabad9b5da9c6699",
+        "archive_sha256": "796d62b25db63fef3335ea007fd90838b0994de385e665dd55f6b8d0a503a50f",
+        "script_sha256": "62333cd84485240e1d8f1bd76de91644fb03e46eac7ac23e985e0bcebfd2f480",
+        "fixture_sha256": "6adc940c595a5b0d0de21e4056b1ff407506a0dd5da37958a7a4d2d13e96a249",
+        "scenario": {
+          "passed": true,
+          "checks": 208,
+          "rotation_values": 16,
+          "reversal_values": 2,
+          "errors": [],
+          "forced_ccw_groups": 0,
+          "random_one_warp_groups": 0,
+          "one_warp_types_all_bins_both_directions": 0
+        },
+        "limits": "Declared source-built mapped-RAM fixtures, all24 stages/four batches/both cocktail sides, fine angular transforms, background ownership/expiry and native copy layout. Separate real-input gameplay and interrupt observations required."
+      }
+    }
+  },
+  "live_comparisons": [
+    {
+      "stage": 17,
+      "before": {
+        "source_sha256": "f5d38c74477077c2123ed23a6651a22f3031fcede62cb96dc6df1fd40a3478c0",
+        "archive_sha256": "2512011bf99932bc459605cc4447565f800b27e3be98ab606b5505c8f69ddccd",
+        "stage": 17,
+        "center_cap": null,
+        "bullet_cap": null,
+        "entry_percent": null,
+        "enemy_percent": null,
+        "bonus_percent": null,
+        "diagnostic_data_substitution": false,
+        "entry_center_cap": null,
+        "script_sha256": "2cb7fe6257eceb3db9dfee8df634c08acd199a725d9d405b0d4c67150c187383",
+        "fixture_sha256": "91d968cb191d306da58f037c6d77a34080f0b07153b96c0a10a10e0033591859",
+        "timing": {
+          "pending": 0,
+          "completed": {
+            "chance": {
+              "peak_us": 15061.197916651,
+              "enemy_ticks": 1,
+              "count": 1782,
+              "entry_ticks": 1,
+              "over": 0,
+              "sections": {
+                "asteroid": 0.0,
+                "entry_route": 3694.9869792419,
+                "vector": 1098.6328126118,
+                "actor_view": 0.0,
+                "warning_forecast": 0.0,
+                "chance_view": 2026.6927084264,
+                "clock_wrapper": 4997.0703124702,
+                "adaptive_stars": 707.03124998789,
+                "enemy_bullets": 0.0,
+                "clock_frame": 225.26041667,
+                "routed_actors": 5923.1770833321,
+                "actor": 5263.3463541828,
+                "expanded_allocator": 0.0,
+                "all_enemies": 7052.4088541493,
+                "collisions": 2198.5677083191,
+                "center_allocator": 82.682291662204,
+                "native_stars": 0.0,
+                "misc_frame": 0.0,
+                "beam": 0.0
+              },
+              "board": 20,
+              "frame": 10176
+            },
+            "regular": {
+              "peak_us": 17747.070312481,
+              "enemy_ticks": 1,
+              "count": 12281,
+              "entry_ticks": 1,
+              "over": 37,
+              "sections": {
+                "asteroid": 39.062499993772,
+                "entry_route": 0.0,
+                "vector": 0.0,
+                "actor_view": 0.0,
+                "warning_forecast": 0.0,
+                "clock_wrapper": 0.0,
+                "adaptive_stars": 802.40885417024,
+                "enemy_bullets": 369.79166667117,
+                "clock_frame": 195.96354167117,
+                "routed_actors": 763.34635417722,
+                "misc_frame": 26.367187501819,
+                "expanded_allocator": 265.29947916744,
+                "all_enemies": 1899.7395833358,
+                "collisions": 996.09375000373,
+                "center_allocator": 51.432291670062,
+                "native_stars": 0.0,
+                "beam": 17.90364584059,
+                "actor": 132.8125000149
+              },
+              "board": 18,
+              "frame": 7004
+            },
+            "regular_single": {
+              "peak_us": 17747.070312481,
+              "enemy_ticks": 1,
+              "count": 12281,
+              "entry_ticks": 1,
+              "over": 37,
+              "sections": {
+                "asteroid": 39.062499993772,
+                "entry_route": 0.0,
+                "vector": 0.0,
+                "actor_view": 0.0,
+                "warning_forecast": 0.0,
+                "clock_wrapper": 0.0,
+                "adaptive_stars": 802.40885417024,
+                "enemy_bullets": 369.79166667117,
+                "clock_frame": 195.96354167117,
+                "routed_actors": 763.34635417722,
+                "misc_frame": 26.367187501819,
+                "expanded_allocator": 265.29947916744,
+                "all_enemies": 1899.7395833358,
+                "collisions": 996.09375000373,
+                "center_allocator": 51.432291670062,
+                "native_stars": 0.0,
+                "beam": 17.90364584059,
+                "actor": 132.8125000149
+              },
+              "board": 18,
+              "frame": 7004
+            },
+            "chance_single": {
+              "peak_us": 15061.197916651,
+              "enemy_ticks": 1,
+              "count": 1782,
+              "entry_ticks": 1,
+              "over": 0,
+              "sections": {
+                "asteroid": 0.0,
+                "entry_route": 3694.9869792419,
+                "vector": 1098.6328126118,
+                "actor_view": 0.0,
+                "warning_forecast": 0.0,
+                "chance_view": 2026.6927084264,
+                "clock_wrapper": 4997.0703124702,
+                "adaptive_stars": 707.03124998789,
+                "enemy_bullets": 0.0,
+                "clock_frame": 225.26041667,
+                "routed_actors": 5923.1770833321,
+                "actor": 5263.3463541828,
+                "expanded_allocator": 0.0,
+                "all_enemies": 7052.4088541493,
+                "collisions": 2198.5677083191,
+                "center_allocator": 82.682291662204,
+                "native_stars": 0.0,
+                "misc_frame": 0.0,
+                "beam": 0.0
+              },
+              "board": 20,
+              "frame": 10176
+            }
+          },
+          "function_total_us": {
+            "asteroid": 936052.40885254,
+            "entry_route": 6064303.7109291,
+            "vector": 6648143.8802039,
+            "actor_view": 1157856.1197907,
+            "warning_forecast": 893572.26562415,
+            "chance_view": 1000483.7239567,
+            "clock_wrapper": 18795656.24998,
+            "beam": 1849272.7864561,
+            "enemy_bullets": 3865759.1145791,
+            "clock_frame": 2512638.0208314,
+            "routed_actors": 29804630.859344,
+            "actor": 21809019.205707,
+            "expanded_allocator": 2575337.2395799,
+            "all_enemies": 49049041.015574,
+            "collisions": 11128673.177072,
+            "adaptive_stars": 5011683.9192671,
+            "misc_frame": 210821.94010364,
+            "native_stars": 4451104.8177045,
+            "center_allocator": 891320.31249908
+          },
+          "nested": 0,
+          "function_counts": {
+            "asteroid": 7777,
+            "entry_route": 15512,
+            "vector": 59084,
+            "actor_view": 25642,
+            "warning_forecast": 42,
+            "chance_view": 7901,
+            "clock_wrapper": 38050,
+            "beam": 7777,
+            "enemy_bullets": 7777,
+            "clock_frame": 12617,
+            "routed_actors": 12617,
+            "actor": 151404,
+            "expanded_allocator": 7777,
+            "all_enemies": 12617,
+            "collisions": 12579,
+            "adaptive_stars": 7100,
+            "misc_frame": 7777,
+            "native_stars": 1577,
+            "center_allocator": 9148
+          },
+          "frames": 15000,
+          "function_max_us": {
+            "asteroid": 1362.630208348,
+            "entry_route": 1716.1458333312,
+            "vector": 14100.911458314,
+            "actor_view": 215.49479168925,
+            "warning_forecast": 64530.924479101,
+            "chance_view": 224.28385418038,
+            "clock_wrapper": 2074.5442708403,
+            "beam": 1002.2786458279,
+            "enemy_bullets": 1536.7838541636,
+            "clock_frame": 225.26041666993,
+            "routed_actors": 7336.588541655,
+            "actor": 2098.9583333346,
+            "expanded_allocator": 3652.0182291611,
+            "all_enemies": 9022.4609374872,
+            "collisions": 2212.8906250032,
+            "adaptive_stars": 1129.8828125064,
+            "misc_frame": 97.330729175837,
+            "native_stars": 5648.111979184,
+            "center_allocator": 3776.3671874984
+          },
+          "effective_bullet_center_caps": {
+            "8/0": 6010,
+            "8/2": 1770,
+            "8/10": 6320
+          }
+        },
+        "scenario": {
+          "passed": false,
+          "difficulty": 8,
+          "frames": 15000,
+          "wave_clears": 5,
+          "stages": [
+            16,
+            17,
+            18,
+            19,
+            20
+          ],
+          "challenge_seen": true,
+          "round_check_returns": 4,
+          "unexpected_resets": 0,
+          "player_deaths": 18,
+          "shots": 214,
+          "max_active_bullets": 10,
+          "invalid_speeds": 0,
+          "nmi_count": 14811,
+          "max_nmi_us": 17747.07,
+          "nested_nmi_entries": 0,
+          "lives_dip": 255,
+          "aim_lane_counts": [
+            0,
+            214,
+            0
+          ],
+          "invalid_aim_targets": 0,
+          "max_play_nmi_us": 17747.07,
+          "max_dense_nmi_us": 17557.292,
+          "dense_nmi_count": 3696
+        },
+        "pools": {
+          "frames": 15000,
+          "developer_stage": 17,
+          "maxima": {
+            "primary": 10,
+            "player_projectiles": 3,
+            "extra_movers": 1,
+            "player_volleys": 3,
+            "parked": 16,
+            "enemy_bullets": 10
+          },
+          "hazard_frames": {
+            "radial": 3199,
+            "pickup": 0,
+            "endpoint_wave": 3753
+          },
+          "launches": {
+            "radial": 50,
+            "endpoint_wave": 20
+          },
+          "nmi_overruns": 38,
+          "slowest_nmi": {
+            "pending": 0.0,
+            "ship": 255.0,
+            "board": 18.0,
+            "radial": 0.0,
+            "us": 17747.070312,
+            "state": 7.0,
+            "frame": 7003.0,
+            "endpoint_wave": 0.0
+          },
+          "slowest_sections_us": {
+            "epilogue": 9084.960937,
+            "ship": 646.158854,
+            "asteroid": 44.596354,
+            "collision": 1001.627604,
+            "actors": 1905.273438,
+            "prologue": 2724.609375,
+            "allocator": 270.833333,
+            "pickup": 27.994792,
+            "misc": 31.901042,
+            "wave": 23.4375,
+            "timers": 101.888021,
+            "misc2": 165.364583,
+            "stage_work": 816.731771,
+            "player_shots": 526.367188,
+            "enemy_bullets": 375.325521
+          },
+          "minimum_stack_address": 40904,
+          "star_code_writes_after_boot": 0,
+          "bonus_star_audit": {
+            "frames": 1371,
+            "native_calls": 0,
+            "adaptive_calls": 1371,
+            "moved_positions": 3570,
+            "frozen_positions": 0,
+            "repeated_radii": 0,
+            "hidden_positions": 30,
+            "parked_live_identity_samples": 0,
+            "parked_visible_samples": 0,
+            "max_ordinary_positions": 4
+          },
+          "popup_bounds_audit": {
+            "samples": 96,
+            "violations": 0
+          },
+          "death_cleanup_audit": {
+            "seeds": 18,
+            "clears": 17,
+            "stale_bullet_pictures": 0,
+            "stale_ready_pictures": 0,
+            "native_particle_residue": 0,
+            "ready_checks": 17,
+            "examples": [
+              {
+                "frame": 1498,
+                "board": 17,
+                "stale_bullets": 0
+              },
+              {
+                "frame": 1918,
+                "board": 17,
+                "stale_bullets": 0
+              },
+              {
+                "frame": 2372,
+                "board": 17,
+                "stale_bullets": 0
+              },
+              {
+                "frame": 3200,
+                "board": 17,
+                "stale_bullets": 0
+              },
+              {
+                "frame": 3626,
+                "board": 17,
+                "stale_bullets": 0
+              },
+              {
+                "frame": 4361,
+                "board": 18,
+                "stale_bullets": 0
+              },
+              {
+                "frame": 4747,
+                "board": 18,
+                "stale_bullets": 0
+              },
+              {
+                "frame": 5185,
+                "board": 18,
+                "stale_bullets": 0
+              }
+            ]
+          },
+          "warning_schedule_audit": {
+            "published": 29,
+            "released": 20,
+            "arrivals": 20,
+            "visible_renders": 20,
+            "short_previews": 16,
+            "missing_cues": 0,
+            "release_lead_frames": [
+              110,
+              238
+            ],
+            "arrival_lead_frames": [
+              110,
+              238
+            ],
+            "visible_render_lead_frames": [
+              111,
+              261
+            ],
+            "examples": [
+              {
+                "board": 17,
+                "batch": 0,
+                "lead_frames": 114,
+                "asteroid": true,
+                "beam": false
+              },
+              {
+                "board": 17,
+                "batch": 1,
+                "lead_frames": 114,
+                "asteroid": true,
+                "beam": true
+              },
+              {
+                "board": 17,
+                "batch": 2,
+                "lead_frames": 113,
+                "asteroid": true,
+                "beam": false
+              },
+              {
+                "board": 17,
+                "batch": 3,
+                "lead_frames": 114,
+                "asteroid": true,
+                "beam": true
+              },
+              {
+                "board": 18,
+                "batch": 0,
+                "lead_frames": 113,
+                "asteroid": false,
+                "beam": false
+              },
+              {
+                "board": 18,
+                "batch": 1,
+                "lead_frames": 114,
+                "asteroid": true,
+                "beam": true
+              },
+              {
+                "board": 18,
+                "batch": 2,
+                "lead_frames": 113,
+                "asteroid": true,
+                "beam": false
+              },
+              {
+                "board": 18,
+                "batch": 3,
+                "lead_frames": 114,
+                "asteroid": true,
+                "beam": true
+              },
+              {
+                "board": 19,
+                "batch": 0,
+                "lead_frames": 112,
+                "asteroid": false,
+                "beam": false
+              },
+              {
+                "board": 19,
+                "batch": 1,
+                "lead_frames": 111,
+                "asteroid": true,
+                "beam": false
+              },
+              {
+                "board": 19,
+                "batch": 2,
+                "lead_frames": 114,
+                "asteroid": true,
+                "beam": true
+              },
+              {
+                "board": 19,
+                "batch": 3,
+                "lead_frames": 114,
+                "asteroid": true,
+                "beam": false
+              },
+              {
+                "board": 20,
+                "batch": 0,
+                "lead_frames": 133,
+                "asteroid": false,
+                "beam": false
+              },
+              {
+                "board": 20,
+                "batch": 1,
+                "lead_frames": 177,
+                "asteroid": false,
+                "beam": false
+              },
+              {
+                "board": 20,
+                "batch": 2,
+                "lead_frames": 261,
+                "asteroid": false,
+                "beam": false
+              },
+              {
+                "board": 20,
+                "batch": 3,
+                "lead_frames": 226,
+                "asteroid": false,
+                "beam": false
+              },
+              {
+                "board": 21,
+                "batch": 0,
+                "lead_frames": 122,
+                "asteroid": true,
+                "beam": false
+              },
+              {
+                "board": 21,
+                "batch": 1,
+                "lead_frames": 127,
+                "asteroid": true,
+                "beam": true
+              },
+              {
+                "board": 21,
+                "batch": 2,
+                "lead_frames": 126,
+                "asteroid": true,
+                "beam": false
+              },
+              {
+                "board": 21,
+                "batch": 3,
+                "lead_frames": 118,
+                "asteroid": true,
+                "beam": false
+              }
+            ]
+          },
+          "warning_trigger_audit": {
+            "appearance": {
+              "count": 12,
+              "min_frames": 60,
+              "max_frames": 61,
+              "violations": 2
+            },
+            "clear_bonus": {
+              "count": 0,
+              "min_frames": 100000,
+              "max_frames": 0
+            }
+          },
+          "entry_cap_audit": {
+            "enabled": true,
+            "releases": 12,
+            "violations": 0,
+            "peak_3_2_1_warps": [
+              0,
+              0,
+              2
+            ],
+            "releases_3_2_1_warps": [
+              0,
+              0,
+              12
+            ]
+          },
+          "progression_preparations": [
+            {
+              "frame": 834,
+              "board": 1,
+              "cache_before": 0,
+              "profile": 0,
+              "us": 343.099
+            },
+            {
+              "frame": 835,
+              "board": 17,
+              "cache_before": 0,
+              "profile": 0,
+              "us": 341.471
+            },
+            {
+              "frame": 1154,
+              "board": 17,
+              "cache_before": 0,
+              "profile": 0,
+              "us": 213.867
+            },
+            {
+              "frame": 1662,
+              "board": 17,
+              "cache_before": 0,
+              "profile": 0,
+              "us": 213.867
+            },
+            {
+              "frame": 2118,
+              "board": 17,
+              "cache_before": 0,
+              "profile": 0,
+              "us": 213.867
+            },
+            {
+              "frame": 2544,
+              "board": 17,
+              "cache_before": 0,
+              "profile": 0,
+              "us": 213.867
+            },
+            {
+              "frame": 2901,
+              "board": 17,
+              "cache_before": 0,
+              "profile": 0,
+              "us": 183.919
+            },
+            {
+              "frame": 3384,
+              "board": 17,
+              "cache_before": 0,
+              "profile": 0,
+              "us": 183.919
+            },
+            {
+              "frame": 3790,
+              "board": 17,
+              "cache_before": 0,
+              "profile": 0,
+              "us": 183.919
+            },
+            {
+              "frame": 3792,
+              "board": 18,
+              "cache_before": 0,
+              "profile": 0,
+              "us": 344.727
+            },
+            {
+              "frame": 4112,
+              "board": 18,
+              "cache_before": 0,
+              "profile": 0,
+              "us": 217.122
+            },
+            {
+              "frame": 4537,
+              "board": 18,
+              "cache_before": 0,
+              "profile": 0,
+              "us": 217.122
+            },
+            {
+              "frame": 4945,
+              "board": 18,
+              "cache_before": 0,
+              "profile": 0,
+              "us": 217.122
+            },
+            {
+              "frame": 5389,
+              "board": 18,
+              "cache_before": 0,
+              "profile": 0,
+              "us": 217.122
+            },
+            {
+              "frame": 5829,
+              "board": 18,
+              "cache_before": 0,
+              "profile": 0,
+              "us": 217.122
+            },
+            {
+              "frame": 5831,
+              "board": 18,
+              "cache_before": 0,
+              "profile": 0,
+              "us": 183.919
+            },
+            {
+              "frame": 7003,
+              "board": 19,
+              "cache_before": 0,
+              "profile": 0,
+              "us": 341.146
+            },
+            {
+              "frame": 7322,
+              "board": 19,
+              "cache_before": 0,
+              "profile": 0,
+              "us": 213.542
+            },
+            {
+              "frame": 7953,
+              "board": 19,
+              "cache_before": 0,
+              "profile": 0,
+              "us": 213.542
+            },
+            {
+              "frame": 8361,
+              "board": 19,
+              "cache_before": 0,
+              "profile": 0,
+              "us": 213.542
+            },
+            {
+              "frame": 8771,
+              "board": 19,
+              "cache_before": 0,
+              "profile": 0,
+              "us": 213.542
+            },
+            {
+              "frame": 8773,
+              "board": 19,
+              "cache_before": 0,
+              "profile": 0,
+              "us": 183.919
+            },
+            {
+              "frame": 11935,
+              "board": 21,
+              "cache_before": 0,
+              "profile": 0,
+              "us": 341.471
+            },
+            {
+              "frame": 12254,
+              "board": 21,
+              "cache_before": 0,
+              "profile": 0,
+              "us": 213.867
+            },
+            {
+              "frame": 12637,
+              "board": 21,
+              "cache_before": 0,
+              "profile": 0,
+              "us": 213.867
+            },
+            {
+              "frame": 13105,
+              "board": 21,
+              "cache_before": 0,
+              "profile": 0,
+              "us": 213.867
+            },
+            {
+              "frame": 13490,
+              "board": 21,
+              "cache_before": 0,
+              "profile": 0,
+              "us": 213.867
+            },
+            {
+              "frame": 13903,
+              "board": 21,
+              "cache_before": 0,
+              "profile": 0,
+              "us": 213.867
+            },
+            {
+              "frame": 13905,
+              "board": 21,
+              "cache_before": 0,
+              "profile": 0,
+              "us": 183.919
+            },
+            {
+              "frame": 14605,
+              "board": 21,
+              "cache_before": 0,
+              "profile": 0,
+              "us": 183.919
+            }
+          ],
+          "star_quota_frames_0_through_4": [
+            1445,
+            1152,
+            1911,
+            1349,
+            1279
+          ],
+          "captures": [
+            {
+              "kind": "radial",
+              "frame": 1208,
+              "board": 17,
+              "snapshot": 0,
+              "radial_state": "FF000018000000000000000000000000",
+              "radial_output": "4E6ED8EB006FD800",
+              "wave_pointers": [
+                {
+                  "actor": "90B0",
+                  "view": "9860",
+                  "state": "0000000000000000000000000000000B",
+                  "output": "00260577"
+                },
+                {
+                  "actor": "0000",
+                  "view": "0000",
+                  "state": "C3EA04FFFFFF044B856F3001247EC94F",
+                  "output": "C3EA04FF"
+                },
+                {
+                  "actor": "0000",
+                  "view": "0000",
+                  "state": "C3EA04FFFFFF044B856F3001247EC94F",
+                  "output": "C3EA04FF"
+                }
+              ]
+            },
+            {
+              "kind": "endpoint_wave",
+              "frame": 3184,
+              "board": 17,
+              "snapshot": 1,
+              "radial_state": "000000C8000000000000000000000000",
+              "radial_output": "0070D88F0071D800",
+              "wave_pointers": [
+                {
+                  "actor": "90B0",
+                  "view": "9860",
+                  "state": "00FF205100000000000000001EC0000B",
+                  "output": "500A680F"
+                },
+                {
+                  "actor": "90D0",
+                  "view": "9868",
+                  "state": "000090CA01000000000000001EC0140D",
+                  "output": "00670600"
+                },
+                {
+                  "actor": "9120",
+                  "view": "987C",
+                  "state": "00000000020000000000000000000312",
+                  "output": "0015A805"
+                }
+              ]
+            }
+          ]
+        },
+        "limits": "Diagnostic only. Optional caps substitute compiled table DATA reads; no ROM/PC/clock changes or skipped collision work. Candidate must be assembled and retested before deployment. Function timings overlap and must not be added."
+      },
+      "after": {
+        "source_sha256": "2b09876855ffe20351b43f9eb83bb8c134ff936afa72347ccabad9b5da9c6699",
+        "archive_sha256": "796d62b25db63fef3335ea007fd90838b0994de385e665dd55f6b8d0a503a50f",
+        "stage": 17,
+        "center_cap": null,
+        "bullet_cap": null,
+        "entry_percent": null,
+        "enemy_percent": null,
+        "bonus_percent": null,
+        "diagnostic_data_substitution": false,
+        "entry_center_cap": null,
+        "script_sha256": "8803bfb0659e620eebaebafbbae1ce9d9aee98bbd4b94bc658d98af3b7e90be8",
+        "fixture_sha256": "91d968cb191d306da58f037c6d77a34080f0b07153b96c0a10a10e0033591859",
+        "timing": {
+          "function_max_us": {
+            "early_profile": 445.31250000546,
+            "warning_forecast": 50662.434895798,
+            "chance_view": 224.28385418038,
+            "misc_frame": 97.330729175837,
+            "clock_frame": 225.26041666993,
+            "profile_load": 319.01041666593,
+            "ring_destinations": 857.74739582689,
+            "stage_tail": 104.81770834758,
+            "entry_route": 1677.7343749936,
+            "clock_wrapper": 2054.0364583042,
+            "all_enemies": 8346.0286458319,
+            "beam": 982.74739582394,
+            "wave_completion": 8736.6536458262,
+            "asteroid": 1362.630208348,
+            "private_cleanup": 341.14583334599,
+            "routed_actors": 6499.3489583287,
+            "actor_view": 215.49479168925,
+            "expanded_allocator": 3652.0182291611,
+            "enemy_bullets": 1536.7838541671,
+            "center_allocator": 3776.3671874984,
+            "save_parked": 1202.1484374998,
+            "actor": 2078.4505208269,
+            "adaptive_stars": 1131.5104166698,
+            "collisions": 2240.5598958528,
+            "stage_cleanup": 1691.4062500177,
+            "warning_tail": 1068.0338541533,
+            "native_stars": 5648.1119791556,
+            "vector": 13671.549479142,
+            "wave_advance": 8640.6249999982
+          },
+          "pending": 0,
+          "function_counts": {
+            "early_profile": 4,
+            "warning_forecast": 41,
+            "chance_view": 7472,
+            "misc_frame": 7301,
+            "clock_frame": 12630,
+            "profile_load": 7334,
+            "ring_destinations": 9,
+            "stage_tail": 14176,
+            "entry_route": 15432,
+            "clock_wrapper": 35243,
+            "all_enemies": 12630,
+            "beam": 7301,
+            "wave_completion": 4978,
+            "asteroid": 7301,
+            "private_cleanup": 6,
+            "routed_actors": 12630,
+            "actor_view": 23406,
+            "expanded_allocator": 7301,
+            "enemy_bullets": 7301,
+            "center_allocator": 8667,
+            "save_parked": 25,
+            "actor": 151560,
+            "adaptive_stars": 6364,
+            "collisions": 12586,
+            "stage_cleanup": 6,
+            "warning_tail": 14176,
+            "native_stars": 1583,
+            "vector": 60040,
+            "wave_advance": 5
+          },
+          "effective_bullet_center_caps": {
+            "8/0": 5687,
+            "8/2": 2066,
+            "8/10": 6347
+          },
+          "nested": 1,
+          "completed": {
+            "chance_single": {
+              "enemy_ticks": 1,
+              "count": 1777,
+              "board": 20,
+              "sections": {
+                "early_profile": 0.0,
+                "warning_forecast": 0.0,
+                "chance_view": 2007.1614583513,
+                "misc_frame": 0.0,
+                "clock_frame": 225.26041667,
+                "profile_load": 0.0,
+                "wave_advance": 0.0,
+                "stage_tail": 20.182291649457,
+                "wave_completion": 0.0,
+                "native_stars": 0.0,
+                "all_enemies": 6505.5338541493,
+                "beam": 0.0,
+                "warning_tail": 144.85677081672,
+                "stage_cleanup": 0.0,
+                "private_cleanup": 0.0,
+                "routed_actors": 5376.3020833358,
+                "actor_view": 0.0,
+                "collisions": 2184.2447916642,
+                "enemy_bullets": 0.0,
+                "adaptive_stars": 707.0312500163,
+                "save_parked": 0.0,
+                "actor": 4716.4713541549,
+                "center_allocator": 82.682291662204,
+                "expanded_allocator": 0.0,
+                "entry_route": 3675.4557291372,
+                "ring_destinations": 0.0,
+                "asteroid": 0.0,
+                "vector": 1098.6328125,
+                "clock_wrapper": 4450.1953124702
+              },
+              "over": 0,
+              "peak_us": 14499.999999998,
+              "entry_ticks": 1,
+              "frame": 12270
+            },
+            "chance": {
+              "enemy_ticks": 1,
+              "count": 1777,
+              "board": 20,
+              "sections": {
+                "early_profile": 0.0,
+                "warning_forecast": 0.0,
+                "chance_view": 2007.1614583513,
+                "misc_frame": 0.0,
+                "clock_frame": 225.26041667,
+                "profile_load": 0.0,
+                "wave_advance": 0.0,
+                "stage_tail": 20.182291649457,
+                "wave_completion": 0.0,
+                "native_stars": 0.0,
+                "all_enemies": 6505.5338541493,
+                "beam": 0.0,
+                "warning_tail": 144.85677081672,
+                "stage_cleanup": 0.0,
+                "private_cleanup": 0.0,
+                "routed_actors": 5376.3020833358,
+                "actor_view": 0.0,
+                "collisions": 2184.2447916642,
+                "enemy_bullets": 0.0,
+                "adaptive_stars": 707.0312500163,
+                "save_parked": 0.0,
+                "actor": 4716.4713541549,
+                "center_allocator": 82.682291662204,
+                "expanded_allocator": 0.0,
+                "entry_route": 3675.4557291372,
+                "ring_destinations": 0.0,
+                "asteroid": 0.0,
+                "vector": 1098.6328125,
+                "clock_wrapper": 4450.1953124702
+              },
+              "over": 0,
+              "peak_us": 14499.999999998,
+              "entry_ticks": 1,
+              "frame": 12270
+            },
+            "regular_single": {
+              "enemy_ticks": 1,
+              "count": 12298,
+              "board": 18,
+              "sections": {
+                "early_profile": 441.7317708203,
+                "warning_forecast": 0.0,
+                "misc_frame": 26.367187501819,
+                "clock_frame": 195.96354164253,
+                "profile_load": 472.33072916698,
+                "wave_advance": 8640.6249999982,
+                "stage_tail": 20.182291677891,
+                "wave_completion": 8736.6536458262,
+                "native_stars": 0.0,
+                "all_enemies": 1899.7395833358,
+                "beam": 17.903645840473,
+                "warning_tail": 273.11197916907,
+                "stage_cleanup": 1691.4062499893,
+                "private_cleanup": 341.14583331757,
+                "routed_actors": 763.34635414742,
+                "actor_view": 0.0,
+                "collisions": 996.09374998976,
+                "enemy_bullets": 369.79166665673,
+                "adaptive_stars": 802.40885415627,
+                "save_parked": 1202.1484374998,
+                "actor": 132.81249999627,
+                "center_allocator": 51.432291684265,
+                "expanded_allocator": 265.29947916744,
+                "entry_route": 0.0,
+                "ring_destinations": 857.74739582689,
+                "asteroid": 39.062500007916,
+                "vector": 0.0,
+                "clock_wrapper": 0.0
+              },
+              "over": 24,
+              "peak_us": 17911.132812486,
+              "entry_ticks": 1,
+              "frame": 7963
+            },
+            "regular": {
+              "enemy_ticks": 1,
+              "count": 12299,
+              "board": 21,
+              "sections": {
+                "early_profile": 0.0,
+                "warning_forecast": 0.0,
+                "chance_view": 0.0,
+                "misc_frame": 52.734375003609,
+                "clock_frame": 391.92708334234,
+                "profile_load": 379.55729169445,
+                "wave_advance": 0.0,
+                "stage_tail": 40.364583298913,
+                "wave_completion": 27.343750019762,
+                "native_stars": 0.0,
+                "all_enemies": 16080.078124985,
+                "beam": 64.453124991618,
+                "warning_tail": 288.41145831347,
+                "stage_cleanup": 0.0,
+                "private_cleanup": 0.0,
+                "routed_actors": 12104.16666666,
+                "actor_view": 871.41927079426,
+                "collisions": 3263.0208333153,
+                "enemy_bullets": 739.58333334187,
+                "adaptive_stars": 1183.2682291977,
+                "save_parked": 0.0,
+                "actor": 10843.098958336,
+                "center_allocator": 165.36458332441,
+                "expanded_allocator": 680.3385416558,
+                "entry_route": 7317.7083332893,
+                "ring_destinations": 0.0,
+                "asteroid": 444.33593751583,
+                "vector": 1979.1666666437,
+                "clock_wrapper": 10337.239583265
+              },
+              "over": 25,
+              "peak_us": 31805.013020801,
+              "entry_ticks": 1,
+              "frame": 14329
+            }
+          },
+          "frames": 15000,
+          "function_total_us": {
+            "early_profile": 1771.1588541705,
+            "warning_forecast": 982102.53906151,
+            "chance_view": 945636.71874768,
+            "misc_frame": 197916.99218679,
+            "clock_frame": 2515039.0624973,
+            "profile_load": 1303249.9999994,
+            "ring_destinations": 7719.726562442,
+            "stage_tail": 322711.58854,
+            "entry_route": 6118837.8906168,
+            "clock_wrapper": 14909207.682276,
+            "all_enemies": 45018023.762975,
+            "beam": 2032733.7239562,
+            "wave_completion": 151703.45052098,
+            "asteroid": 874779.94791512,
+            "private_cleanup": 2046.8749999925,
+            "routed_actors": 25887173.502577,
+            "actor_view": 1057851.8880201,
+            "expanded_allocator": 2399254.8828111,
+            "enemy_bullets": 3696296.2239528,
+            "center_allocator": 816664.38801959,
+            "save_parked": 29487.955729161,
+            "actor": 17883511.3932,
+            "adaptive_stars": 4458654.6223908,
+            "collisions": 10669252.604156,
+            "stage_cleanup": 10148.437499989,
+            "warning_tail": 3207041.9921852,
+            "native_stars": 4465900.7161419,
+            "vector": 6728214.8437495,
+            "wave_advance": 35163.41145831
+          }
+        },
+        "scenario": {
+          "passed": false,
+          "difficulty": 8,
+          "frames": 15000,
+          "wave_clears": 5,
+          "stages": [
+            16,
+            17,
+            18,
+            19,
+            20
+          ],
+          "challenge_seen": true,
+          "round_check_returns": 4,
+          "unexpected_resets": 0,
+          "player_deaths": 20,
+          "shots": 219,
+          "max_active_bullets": 10,
+          "invalid_speeds": 0,
+          "nmi_count": 14823,
+          "max_nmi_us": 17911.133,
+          "nested_nmi_entries": 1,
+          "lives_dip": 255,
+          "aim_lane_counts": [
+            0,
+            219,
+            0
+          ],
+          "invalid_aim_targets": 0,
+          "max_play_nmi_us": 17911.133,
+          "max_dense_nmi_us": 17091.797,
+          "dense_nmi_count": 4299
+        },
+        "pools": {
+          "frames": 15000,
+          "developer_stage": 17,
+          "maxima": {
+            "extra_movers": 1,
+            "enemy_bullets": 10,
+            "player_volleys": 3,
+            "parked": 16,
+            "player_projectiles": 3,
+            "primary": 10
+          },
+          "hazard_frames": {
+            "radial": 3015,
+            "pickup": 0,
+            "endpoint_wave": 4821
+          },
+          "launches": {
+            "radial": 47,
+            "endpoint_wave": 23
+          },
+          "nmi_overruns": 25,
+          "slowest_nmi": {
+            "board": 18.0,
+            "frame": 7962.0,
+            "state": 7.0,
+            "pending": 0.0,
+            "radial": 0.0,
+            "endpoint_wave": 0.0,
+            "us": 17911.132812,
+            "ship": 255.0
+          },
+          "slowest_sections_us": {
+            "misc": 31.901042,
+            "epilogue": 9091.796875,
+            "pickup": 27.994792,
+            "misc2": 165.364583,
+            "collision": 1001.627604,
+            "wave": 23.4375,
+            "asteroid": 44.596354,
+            "actors": 1905.273438,
+            "enemy_bullets": 375.325521,
+            "prologue": 2724.609375,
+            "ship": 647.135417,
+            "timers": 101.888021,
+            "stage_work": 816.731771,
+            "player_shots": 682.617187,
+            "allocator": 270.833333
+          },
+          "minimum_stack_address": 40908,
+          "star_code_writes_after_boot": 0,
+          "bonus_star_audit": {
+            "frames": 1366,
+            "native_calls": 0,
+            "adaptive_calls": 1366,
+            "moved_positions": 3656,
+            "frozen_positions": 0,
+            "repeated_radii": 0,
+            "hidden_positions": 30,
+            "parked_live_identity_samples": 0,
+            "parked_visible_samples": 0,
+            "max_ordinary_positions": 4
+          },
+          "popup_bounds_audit": {
+            "samples": 64,
+            "violations": 0
+          },
+          "death_cleanup_audit": {
+            "seeds": 20,
+            "clears": 20,
+            "stale_bullet_pictures": 0,
+            "stale_ready_pictures": 0,
+            "native_particle_residue": 0,
+            "ready_checks": 20,
+            "examples": [
+              {
+                "frame": 1496,
+                "board": 17,
+                "stale_bullets": 0
+              },
+              {
+                "frame": 1917,
+                "board": 17,
+                "stale_bullets": 0
+              },
+              {
+                "frame": 2360,
+                "board": 17,
+                "stale_bullets": 0
+              },
+              {
+                "frame": 2779,
+                "board": 17,
+                "stale_bullets": 0
+              },
+              {
+                "frame": 3203,
+                "board": 17,
+                "stale_bullets": 0
+              },
+              {
+                "frame": 3627,
+                "board": 17,
+                "stale_bullets": 0
+              },
+              {
+                "frame": 5056,
+                "board": 18,
+                "stale_bullets": 0
+              },
+              {
+                "frame": 5492,
+                "board": 18,
+                "stale_bullets": 0
+              }
+            ]
+          },
+          "warning_schedule_audit": {
+            "published": 29,
+            "released": 20,
+            "arrivals": 20,
+            "visible_renders": 20,
+            "short_previews": 16,
+            "missing_cues": 0,
+            "release_lead_frames": [
+              85,
+              201
+            ],
+            "arrival_lead_frames": [
+              85,
+              201
+            ],
+            "visible_render_lead_frames": [
+              95,
+              226
+            ],
+            "examples": [
+              {
+                "board": 17,
+                "batch": 0,
+                "lead_frames": 113,
+                "asteroid": true,
+                "beam": false
+              },
+              {
+                "board": 17,
+                "batch": 1,
+                "lead_frames": 114,
+                "asteroid": true,
+                "beam": true
+              },
+              {
+                "board": 17,
+                "batch": 2,
+                "lead_frames": 113,
+                "asteroid": true,
+                "beam": false
+              },
+              {
+                "board": 17,
+                "batch": 3,
+                "lead_frames": 114,
+                "asteroid": true,
+                "beam": true
+              },
+              {
+                "board": 18,
+                "batch": 0,
+                "lead_frames": 113,
+                "asteroid": false,
+                "beam": false
+              },
+              {
+                "board": 18,
+                "batch": 1,
+                "lead_frames": 114,
+                "asteroid": true,
+                "beam": true
+              },
+              {
+                "board": 18,
+                "batch": 2,
+                "lead_frames": 114,
+                "asteroid": false,
+                "beam": false
+              },
+              {
+                "board": 18,
+                "batch": 3,
+                "lead_frames": 114,
+                "asteroid": false,
+                "beam": true
+              },
+              {
+                "board": 19,
+                "batch": 0,
+                "lead_frames": 112,
+                "asteroid": false,
+                "beam": false
+              },
+              {
+                "board": 19,
+                "batch": 1,
+                "lead_frames": 114,
+                "asteroid": true,
+                "beam": true
+              },
+              {
+                "board": 19,
+                "batch": 2,
+                "lead_frames": 114,
+                "asteroid": true,
+                "beam": false
+              },
+              {
+                "board": 19,
+                "batch": 3,
+                "lead_frames": 114,
+                "asteroid": false,
+                "beam": true
+              },
+              {
+                "board": 20,
+                "batch": 0,
+                "lead_frames": 136,
+                "asteroid": false,
+                "beam": false
+              },
+              {
+                "board": 20,
+                "batch": 1,
+                "lead_frames": 226,
+                "asteroid": false,
+                "beam": false
+              },
+              {
+                "board": 20,
+                "batch": 2,
+                "lead_frames": 211,
+                "asteroid": false,
+                "beam": false
+              },
+              {
+                "board": 20,
+                "batch": 3,
+                "lead_frames": 219,
+                "asteroid": false,
+                "beam": false
+              },
+              {
+                "board": 21,
+                "batch": 0,
+                "lead_frames": 123,
+                "asteroid": true,
+                "beam": false
+              },
+              {
+                "board": 21,
+                "batch": 1,
+                "lead_frames": 95,
+                "asteroid": true,
+                "beam": false
+              },
+              {
+                "board": 21,
+                "batch": 2,
+                "lead_frames": 118,
+                "asteroid": true,
+                "beam": false
+              },
+              {
+                "board": 21,
+                "batch": 3,
+                "lead_frames": 119,
+                "asteroid": true,
+                "beam": true
+              }
+            ]
+          },
+          "warning_trigger_audit": {
+            "appearance": {
+              "count": 12,
+              "min_frames": 60,
+              "max_frames": 62,
+              "violations": 2
+            },
+            "clear_bonus": {
+              "count": 0,
+              "min_frames": 100000,
+              "max_frames": 0
+            }
+          },
+          "entry_cap_audit": {
+            "enabled": true,
+            "releases": 14,
+            "violations": 0,
+            "peak_3_2_1_warps": [
+              0,
+              0,
+              2
+            ],
+            "releases_3_2_1_warps": [
+              0,
+              0,
+              14
+            ]
+          },
+          "progression_preparations": [
+            {
+              "frame": 834,
+              "board": 1,
+              "cache_before": 0,
+              "profile": 0,
+              "us": 343.099
+            },
+            {
+              "frame": 835,
+              "board": 17,
+              "cache_before": 0,
+              "profile": 0,
+              "us": 341.471
+            },
+            {
+              "frame": 1154,
+              "board": 17,
+              "cache_before": 0,
+              "profile": 0,
+              "us": 213.867
+            },
+            {
+              "frame": 1660,
+              "board": 17,
+              "cache_before": 0,
+              "profile": 0,
+              "us": 213.867
+            },
+            {
+              "frame": 2113,
+              "board": 17,
+              "cache_before": 0,
+              "profile": 0,
+              "us": 213.867
+            },
+            {
+              "frame": 2530,
+              "board": 17,
+              "cache_before": 0,
+              "profile": 0,
+              "us": 213.867
+            },
+            {
+              "frame": 2982,
+              "board": 17,
+              "cache_before": 0,
+              "profile": 0,
+              "us": 213.867
+            },
+            {
+              "frame": 2984,
+              "board": 17,
+              "cache_before": 0,
+              "profile": 0,
+              "us": 183.919
+            },
+            {
+              "frame": 3407,
+              "board": 17,
+              "cache_before": 0,
+              "profile": 0,
+              "us": 183.919
+            },
+            {
+              "frame": 3847,
+              "board": 17,
+              "cache_before": 0,
+              "profile": 0,
+              "us": 183.919
+            },
+            {
+              "frame": 4508,
+              "board": 18,
+              "cache_before": 0,
+              "profile": 0,
+              "us": 344.727
+            },
+            {
+              "frame": 4828,
+              "board": 18,
+              "cache_before": 0,
+              "profile": 0,
+              "us": 217.122
+            },
+            {
+              "frame": 5239,
+              "board": 18,
+              "cache_before": 0,
+              "profile": 0,
+              "us": 217.122
+            },
+            {
+              "frame": 5656,
+              "board": 18,
+              "cache_before": 0,
+              "profile": 0,
+              "us": 217.122
+            },
+            {
+              "frame": 6086,
+              "board": 18,
+              "cache_before": 0,
+              "profile": 0,
+              "us": 217.122
+            },
+            {
+              "frame": 6576,
+              "board": 18,
+              "cache_before": 0,
+              "profile": 0,
+              "us": 217.122
+            },
+            {
+              "frame": 6578,
+              "board": 18,
+              "cache_before": 0,
+              "profile": 0,
+              "us": 183.919
+            },
+            {
+              "frame": 7178,
+              "board": 18,
+              "cache_before": 0,
+              "profile": 0,
+              "us": 183.919
+            },
+            {
+              "frame": 7610,
+              "board": 18,
+              "cache_before": 0,
+              "profile": 0,
+              "us": 183.919
+            },
+            {
+              "frame": 7962,
+              "board": 19,
+              "cache_before": 0,
+              "profile": 0,
+              "us": 341.146
+            },
+            {
+              "frame": 8281,
+              "board": 19,
+              "cache_before": 0,
+              "profile": 0,
+              "us": 213.542
+            },
+            {
+              "frame": 8739,
+              "board": 19,
+              "cache_before": 0,
+              "profile": 0,
+              "us": 213.542
+            },
+            {
+              "frame": 9173,
+              "board": 19,
+              "cache_before": 0,
+              "profile": 0,
+              "us": 213.542
+            },
+            {
+              "frame": 9591,
+              "board": 19,
+              "cache_before": 0,
+              "profile": 0,
+              "us": 213.542
+            },
+            {
+              "frame": 10026,
+              "board": 19,
+              "cache_before": 0,
+              "profile": 0,
+              "us": 213.542
+            },
+            {
+              "frame": 10028,
+              "board": 19,
+              "cache_before": 0,
+              "profile": 0,
+              "us": 183.919
+            },
+            {
+              "frame": 10425,
+              "board": 19,
+              "cache_before": 0,
+              "profile": 0,
+              "us": 183.919
+            },
+            {
+              "frame": 10891,
+              "board": 19,
+              "cache_before": 0,
+              "profile": 0,
+              "us": 183.919
+            },
+            {
+              "frame": 13377,
+              "board": 21,
+              "cache_before": 0,
+              "profile": 0,
+              "us": 341.471
+            },
+            {
+              "frame": 13695,
+              "board": 21,
+              "cache_before": 0,
+              "profile": 0,
+              "us": 213.867
+            },
+            {
+              "frame": 14275,
+              "board": 21,
+              "cache_before": 0,
+              "profile": 0,
+              "us": 213.867
+            },
+            {
+              "frame": 14637,
+              "board": 21,
+              "cache_before": 0,
+              "profile": 0,
+              "us": 213.867
+            },
+            {
+              "frame": 14910,
+              "board": 21,
+              "cache_before": 0,
+              "profile": 0,
+              "us": 183.919
+            }
+          ],
+          "star_quota_frames_0_through_4": [
+            1682,
+            946,
+            1418,
+            1019,
+            1323
+          ],
+          "captures": [
+            {
+              "kind": "radial",
+              "frame": 1207,
+              "board": 17,
+              "snapshot": 0,
+              "radial_state": "FF000018000000000000000000000000",
+              "radial_output": "4E6ED8EB006FD800",
+              "wave_pointers": [
+                {
+                  "actor": "90B0",
+                  "view": "9860",
+                  "state": "0000000000000000000000000000000B",
+                  "output": "00260577"
+                },
+                {
+                  "actor": "0000",
+                  "view": "0000",
+                  "state": "C3EA04FFFFFF044B856F3001247EC94F",
+                  "output": "C3EA04FF"
+                },
+                {
+                  "actor": "0000",
+                  "view": "0000",
+                  "state": "C3EA04FFFFFF044B856F3001247EC94F",
+                  "output": "C3EA04FF"
+                }
+              ]
+            },
+            {
+              "kind": "endpoint_wave",
+              "frame": 3584,
+              "board": 17,
+              "snapshot": 1,
+              "radial_state": "000000C8000000000000000000000000",
+              "radial_output": "0070D80B0071D800",
+              "wave_pointers": [
+                {
+                  "actor": "90B0",
+                  "view": "9860",
+                  "state": "00FF205100000000000000001EC0000B",
+                  "output": "5007683F"
+                },
+                {
+                  "actor": "90D0",
+                  "view": "9868",
+                  "state": "000020CD01000000000000001EC0140D",
+                  "output": "00670400"
+                },
+                {
+                  "actor": "9120",
+                  "view": "987C",
+                  "state": "00000000020000000000000000000312",
+                  "output": "0014A82B"
+                }
+              ]
+            }
+          ]
+        },
+        "limits": "Diagnostic only. Optional caps substitute compiled table DATA reads; no ROM/PC/clock changes or skipped collision work. Candidate must be assembled and retested before deployment. Function timings overlap and must not be added."
+      }
+    },
+    {
+      "stage": 73,
+      "before": {
+        "source_sha256": "f5d38c74477077c2123ed23a6651a22f3031fcede62cb96dc6df1fd40a3478c0",
+        "archive_sha256": "2512011bf99932bc459605cc4447565f800b27e3be98ab606b5505c8f69ddccd",
+        "stage": 73,
+        "center_cap": null,
+        "bullet_cap": null,
+        "entry_percent": null,
+        "enemy_percent": null,
+        "bonus_percent": null,
+        "diagnostic_data_substitution": false,
+        "entry_center_cap": null,
+        "script_sha256": "2cb7fe6257eceb3db9dfee8df634c08acd199a725d9d405b0d4c67150c187383",
+        "fixture_sha256": "91d968cb191d306da58f037c6d77a34080f0b07153b96c0a10a10e0033591859",
+        "timing": {
+          "pending": 0,
+          "completed": {
+            "regular": {
+              "over": 107,
+              "sections": {
+                "chance_view": 0.0,
+                "adaptive_stars": 1176.7578124879,
+                "routed_actors": 12786.458333325,
+                "expanded_allocator": 725.26041665813,
+                "warning_forecast": 0.0,
+                "center_allocator": 165.36458335281,
+                "clock_wrapper": 11019.531250078,
+                "collisions": 2951.4973958284,
+                "beam": 64.453124991618,
+                "asteroid": 369.46614579856,
+                "enemy_bullets": 3039.3880208521,
+                "actor_view": 679.68749999674,
+                "vector": 1972.6562500186,
+                "entry_route": 6606.1197916837,
+                "actor": 11525.390624993,
+                "all_enemies": 16107.421874978,
+                "misc_frame": 52.734375003609,
+                "clock_frame": 391.92708334234,
+                "native_stars": 0.0
+              },
+              "entry_ticks": 1,
+              "frame": 13386,
+              "enemy_ticks": 1,
+              "peak_us": 33443.359374957,
+              "count": 12276,
+              "board": 77
+            },
+            "regular_single": {
+              "over": 105,
+              "sections": {
+                "chance_view": 0.0,
+                "adaptive_stars": 588.54166667257,
+                "routed_actors": 7266.2760416605,
+                "expanded_allocator": 362.63020834327,
+                "warning_forecast": 0.0,
+                "center_allocator": 82.682291662204,
+                "clock_wrapper": 6382.8124999665,
+                "collisions": 1326.822916666,
+                "beam": 32.226562495809,
+                "asteroid": 1362.3046875182,
+                "enemy_bullets": 1209.6354166432,
+                "actor_view": 339.84374999837,
+                "vector": 983.07291668281,
+                "entry_route": 4186.8489583693,
+                "actor": 6635.7421874814,
+                "all_enemies": 8926.7578124776,
+                "misc_frame": 26.367187501804,
+                "clock_frame": 195.96354167117,
+                "native_stars": 0.0
+              },
+              "entry_ticks": 1,
+              "frame": 13357,
+              "enemy_ticks": 1,
+              "peak_us": 18521.158854156,
+              "count": 12274,
+              "board": 77
+            },
+            "chance": {
+              "over": 0,
+              "sections": {
+                "chance_view": 0.0,
+                "adaptive_stars": 804.03645833395,
+                "routed_actors": 3207.6822916754,
+                "expanded_allocator": 0.0,
+                "warning_forecast": 0.0,
+                "center_allocator": 3875.9765624831,
+                "clock_wrapper": 2281.5755208172,
+                "collisions": 1200.5208333228,
+                "beam": 0.0,
+                "asteroid": 0.0,
+                "enemy_bullets": 0.0,
+                "actor_view": 0.0,
+                "vector": 0.0,
+                "entry_route": 0.0,
+                "actor": 2547.8515625261,
+                "all_enemies": 4336.9140624925,
+                "misc_frame": 0.0,
+                "clock_frame": 225.26041667,
+                "native_stars": 0.0
+              },
+              "entry_ticks": 1,
+              "frame": 10717,
+              "enemy_ticks": 1,
+              "peak_us": 16119.466145824,
+              "count": 1719,
+              "board": 76
+            },
+            "chance_single": {
+              "over": 0,
+              "sections": {
+                "chance_view": 0.0,
+                "adaptive_stars": 804.03645833395,
+                "routed_actors": 3207.6822916754,
+                "expanded_allocator": 0.0,
+                "warning_forecast": 0.0,
+                "center_allocator": 3875.9765624831,
+                "clock_wrapper": 2281.5755208172,
+                "collisions": 1200.5208333228,
+                "beam": 0.0,
+                "asteroid": 0.0,
+                "enemy_bullets": 0.0,
+                "actor_view": 0.0,
+                "vector": 0.0,
+                "entry_route": 0.0,
+                "actor": 2547.8515625261,
+                "all_enemies": 4336.9140624925,
+                "misc_frame": 0.0,
+                "clock_frame": 225.26041667,
+                "native_stars": 0.0
+              },
+              "entry_ticks": 1,
+              "frame": 10717,
+              "enemy_ticks": 1,
+              "peak_us": 16119.466145824,
+              "count": 1719,
+              "board": 76
+            }
+          },
+          "nested": 2,
+          "function_counts": {
+            "chance_view": 8104,
+            "adaptive_stars": 8849,
+            "routed_actors": 12549,
+            "expanded_allocator": 8914,
+            "warning_forecast": 35,
+            "center_allocator": 10222,
+            "clock_wrapper": 43433,
+            "collisions": 12525,
+            "beam": 8914,
+            "asteroid": 8914,
+            "enemy_bullets": 8914,
+            "actor_view": 32175,
+            "vector": 56086,
+            "all_enemies": 12549,
+            "actor": 150588,
+            "entry_route": 19395,
+            "misc_frame": 8914,
+            "clock_frame": 12549,
+            "native_stars": 1563
+          },
+          "frames": 15000,
+          "function_total_us": {
+            "chance_view": 1059958.0078111,
+            "adaptive_stars": 6264169.5963476,
+            "routed_actors": 33942990.885381,
+            "expanded_allocator": 3209982.0963505,
+            "warning_forecast": 864189.45312405,
+            "center_allocator": 1000001.3020815,
+            "clock_wrapper": 22899958.98435,
+            "collisions": 12504250.65103,
+            "beam": 1313740.8854152,
+            "asteroid": 918837.23958222,
+            "enemy_bullets": 4499885.4166636,
+            "actor_view": 1451414.3880196,
+            "vector": 6304386.067705,
+            "all_enemies": 52267507.812446,
+            "actor": 25992101.236953,
+            "entry_route": 7939333.9843657,
+            "misc_frame": 241642.57812456,
+            "clock_frame": 2497466.7968735,
+            "native_stars": 4420634.4400996
+          },
+          "effective_bullet_center_caps": {
+            "10/12": 6590,
+            "10/0": 5631,
+            "10/4": 1879
+          },
+          "function_max_us": {
+            "chance_view": 224.28385418038,
+            "adaptive_stars": 1131.510416684,
+            "routed_actors": 7927.0833333283,
+            "expanded_allocator": 3787.7604166852,
+            "warning_forecast": 66100.911458264,
+            "center_allocator": 3903.3203124745,
+            "clock_wrapper": 2376.3020833201,
+            "collisions": 2254.2317708343,
+            "beam": 990.23437500989,
+            "asteroid": 1362.630208348,
+            "enemy_bullets": 1653.971354159,
+            "actor_view": 215.49479168925,
+            "vector": 14273.111979151,
+            "all_enemies": 9679.3619791598,
+            "actor": 2400.7161458144,
+            "entry_route": 1716.1458333419,
+            "misc_frame": 97.330729175837,
+            "clock_frame": 225.26041666993,
+            "native_stars": 5646.4843749779
+          }
+        },
+        "scenario": {
+          "passed": false,
+          "difficulty": 8,
+          "frames": 15000,
+          "wave_clears": 5,
+          "stages": [
+            72,
+            73,
+            74,
+            75,
+            76
+          ],
+          "challenge_seen": true,
+          "round_check_returns": 4,
+          "unexpected_resets": 0,
+          "player_deaths": 10,
+          "shots": 182,
+          "max_active_bullets": 10,
+          "invalid_speeds": 0,
+          "nmi_count": 14741,
+          "max_nmi_us": 18521.159,
+          "nested_nmi_entries": 2,
+          "lives_dip": 255,
+          "aim_lane_counts": [
+            0,
+            182,
+            0
+          ],
+          "invalid_aim_targets": 0,
+          "max_play_nmi_us": 18521.159,
+          "max_dense_nmi_us": 18521.159,
+          "dense_nmi_count": 2377
+        },
+        "pools": {
+          "frames": 15000,
+          "developer_stage": 73,
+          "maxima": {
+            "player_volleys": 3,
+            "extra_movers": 2,
+            "player_projectiles": 3,
+            "enemy_bullets": 10,
+            "primary": 10,
+            "parked": 15
+          },
+          "hazard_frames": {
+            "pickup": 0,
+            "endpoint_wave": 2044,
+            "radial": 3268
+          },
+          "launches": {
+            "radial": 39,
+            "endpoint_wave": 10
+          },
+          "nmi_overruns": 106,
+          "slowest_nmi": {
+            "us": 18521.158854,
+            "endpoint_wave": 0.0,
+            "board": 77.0,
+            "frame": 13356.0,
+            "radial": 0.0,
+            "ship": 255.0,
+            "pending": 36.0,
+            "state": 7.0
+          },
+          "slowest_sections_us": {
+            "actors": 8932.291667,
+            "asteroid": 1367.838542,
+            "player_shots": 675.455729,
+            "epilogue": 292.96875,
+            "ship": 642.578125,
+            "prologue": 2724.609375,
+            "misc2": 165.364583,
+            "pickup": 27.994792,
+            "enemy_bullets": 1215.169271,
+            "collision": 1332.356771,
+            "misc": 31.901042,
+            "allocator": 368.164063,
+            "timers": 103.841146,
+            "wave": 37.760417,
+            "stage_work": 602.864583
+          },
+          "minimum_stack_address": 40904,
+          "star_code_writes_after_boot": 0,
+          "bonus_star_audit": {
+            "frames": 1308,
+            "native_calls": 0,
+            "adaptive_calls": 1308,
+            "moved_positions": 3369,
+            "frozen_positions": 0,
+            "repeated_radii": 0,
+            "hidden_positions": 30,
+            "parked_live_identity_samples": 0,
+            "parked_visible_samples": 0,
+            "max_ordinary_positions": 4
+          },
+          "popup_bounds_audit": {
+            "samples": 64,
+            "violations": 0
+          },
+          "death_cleanup_audit": {
+            "seeds": 10,
+            "clears": 10,
+            "stale_bullet_pictures": 0,
+            "stale_ready_pictures": 0,
+            "native_particle_residue": 0,
+            "ready_checks": 10,
+            "examples": [
+              {
+                "frame": 1704,
+                "board": 73,
+                "stale_bullets": 0
+              },
+              {
+                "frame": 3813,
+                "board": 74,
+                "stale_bullets": 0
+              },
+              {
+                "frame": 4599,
+                "board": 74,
+                "stale_bullets": 0
+              },
+              {
+                "frame": 5031,
+                "board": 74,
+                "stale_bullets": 0
+              },
+              {
+                "frame": 5831,
+                "board": 74,
+                "stale_bullets": 0
+              },
+              {
+                "frame": 7914,
+                "board": 75,
+                "stale_bullets": 0
+              },
+              {
+                "frame": 8648,
+                "board": 75,
+                "stale_bullets": 0
+              },
+              {
+                "frame": 9276,
+                "board": 75,
+                "stale_bullets": 0
+              }
+            ]
+          },
+          "warning_schedule_audit": {
+            "published": 25,
+            "released": 20,
+            "arrivals": 20,
+            "visible_renders": 20,
+            "early_releases": 0,
+            "missing_cues": 0,
+            "release_lead_frames": [
+              111,
+              297
+            ],
+            "arrival_lead_frames": [
+              111,
+              297
+            ],
+            "visible_render_lead_frames": [
+              112,
+              306
+            ],
+            "examples": [
+              {
+                "board": 73,
+                "batch": 0,
+                "lead_frames": 122,
+                "asteroid": false,
+                "beam": false
+              },
+              {
+                "board": 73,
+                "batch": 1,
+                "lead_frames": 144,
+                "asteroid": false,
+                "beam": false
+              },
+              {
+                "board": 73,
+                "batch": 2,
+                "lead_frames": 119,
+                "asteroid": false,
+                "beam": false
+              },
+              {
+                "board": 73,
+                "batch": 3,
+                "lead_frames": 178,
+                "asteroid": false,
+                "beam": false
+              },
+              {
+                "board": 74,
+                "batch": 0,
+                "lead_frames": 126,
+                "asteroid": false,
+                "beam": false
+              },
+              {
+                "board": 74,
+                "batch": 1,
+                "lead_frames": 112,
+                "asteroid": false,
+                "beam": false
+              },
+              {
+                "board": 74,
+                "batch": 2,
+                "lead_frames": 178,
+                "asteroid": true,
+                "beam": false
+              },
+              {
+                "board": 74,
+                "batch": 3,
+                "lead_frames": 115,
+                "asteroid": true,
+                "beam": false
+              },
+              {
+                "board": 75,
+                "batch": 0,
+                "lead_frames": 112,
+                "asteroid": false,
+                "beam": false
+              },
+              {
+                "board": 75,
+                "batch": 1,
+                "lead_frames": 237,
+                "asteroid": false,
+                "beam": false
+              },
+              {
+                "board": 75,
+                "batch": 2,
+                "lead_frames": 114,
+                "asteroid": true,
+                "beam": true
+              },
+              {
+                "board": 75,
+                "batch": 3,
+                "lead_frames": 258,
+                "asteroid": true,
+                "beam": false
+              },
+              {
+                "board": 76,
+                "batch": 0,
+                "lead_frames": 120,
+                "asteroid": false,
+                "beam": false
+              },
+              {
+                "board": 76,
+                "batch": 1,
+                "lead_frames": 244,
+                "asteroid": false,
+                "beam": false
+              },
+              {
+                "board": 76,
+                "batch": 2,
+                "lead_frames": 263,
+                "asteroid": false,
+                "beam": false
+              },
+              {
+                "board": 76,
+                "batch": 3,
+                "lead_frames": 229,
+                "asteroid": false,
+                "beam": false
+              },
+              {
+                "board": 77,
+                "batch": 0,
+                "lead_frames": 126,
+                "asteroid": true,
+                "beam": false
+              },
+              {
+                "board": 77,
+                "batch": 1,
+                "lead_frames": 113,
+                "asteroid": true,
+                "beam": false
+              },
+              {
+                "board": 77,
+                "batch": 2,
+                "lead_frames": 151,
+                "asteroid": false,
+                "beam": false
+              },
+              {
+                "board": 77,
+                "batch": 3,
+                "lead_frames": 306,
+                "asteroid": false,
+                "beam": false
+              }
+            ]
+          },
+          "entry_cap_audit": {
+            "enabled": true,
+            "releases": 17,
+            "violations": 0,
+            "peak_3_2_1_warps": [
+              0,
+              0,
+              3
+            ],
+            "releases_3_2_1_warps": [
+              0,
+              0,
+              17
+            ]
+          },
+          "progression_preparations": [
+            {
+              "frame": 834,
+              "board": 1,
+              "cache_before": 0,
+              "profile": 0,
+              "us": 343.099
+            },
+            {
+              "frame": 835,
+              "board": 73,
+              "cache_before": 0,
+              "profile": 48,
+              "us": 363.932
+            },
+            {
+              "frame": 1154,
+              "board": 73,
+              "cache_before": 0,
+              "profile": 48,
+              "us": 236.328
+            },
+            {
+              "frame": 1895,
+              "board": 73,
+              "cache_before": 0,
+              "profile": 48,
+              "us": 236.328
+            },
+            {
+              "frame": 2495,
+              "board": 73,
+              "cache_before": 0,
+              "profile": 48,
+              "us": 206.38
+            },
+            {
+              "frame": 3208,
+              "board": 74,
+              "cache_before": 0,
+              "profile": 48,
+              "us": 367.187
+            },
+            {
+              "frame": 3528,
+              "board": 74,
+              "cache_before": 0,
+              "profile": 48,
+              "us": 239.583
+            },
+            {
+              "frame": 3977,
+              "board": 74,
+              "cache_before": 0,
+              "profile": 48,
+              "us": 239.583
+            },
+            {
+              "frame": 4774,
+              "board": 74,
+              "cache_before": 0,
+              "profile": 48,
+              "us": 239.583
+            },
+            {
+              "frame": 5288,
+              "board": 74,
+              "cache_before": 0,
+              "profile": 48,
+              "us": 239.583
+            },
+            {
+              "frame": 5290,
+              "board": 74,
+              "cache_before": 0,
+              "profile": 48,
+              "us": 206.38
+            },
+            {
+              "frame": 6059,
+              "board": 74,
+              "cache_before": 0,
+              "profile": 48,
+              "us": 206.38
+            },
+            {
+              "frame": 6998,
+              "board": 75,
+              "cache_before": 0,
+              "profile": 48,
+              "us": 363.607
+            },
+            {
+              "frame": 7318,
+              "board": 75,
+              "cache_before": 0,
+              "profile": 48,
+              "us": 236.003
+            },
+            {
+              "frame": 8078,
+              "board": 75,
+              "cache_before": 0,
+              "profile": 48,
+              "us": 236.003
+            },
+            {
+              "frame": 8875,
+              "board": 75,
+              "cache_before": 0,
+              "profile": 48,
+              "us": 236.003
+            },
+            {
+              "frame": 8877,
+              "board": 75,
+              "cache_before": 0,
+              "profile": 48,
+              "us": 206.38
+            },
+            {
+              "frame": 9440,
+              "board": 75,
+              "cache_before": 0,
+              "profile": 48,
+              "us": 206.38
+            },
+            {
+              "frame": 12199,
+              "board": 77,
+              "cache_before": 0,
+              "profile": 48,
+              "us": 363.932
+            },
+            {
+              "frame": 12518,
+              "board": 77,
+              "cache_before": 0,
+              "profile": 48,
+              "us": 236.328
+            },
+            {
+              "frame": 12989,
+              "board": 77,
+              "cache_before": 0,
+              "profile": 48,
+              "us": 236.328
+            },
+            {
+              "frame": 14151,
+              "board": 77,
+              "cache_before": 0,
+              "profile": 48,
+              "us": 236.328
+            },
+            {
+              "frame": 14153,
+              "board": 77,
+              "cache_before": 0,
+              "profile": 48,
+              "us": 206.38
+            }
+          ],
+          "star_quota_frames_0_through_4": [
+            1707,
+            1677,
+            2289,
+            1500,
+            1781
+          ],
+          "captures": [
+            {
+              "kind": "radial",
+              "frame": 2560,
+              "board": 73,
+              "snapshot": 0,
+              "radial_state": "FF000000000000000000000000000000",
+              "radial_output": "4F6ED8A4006FD800",
+              "wave_pointers": [
+                {
+                  "actor": "90C0",
+                  "view": "9864",
+                  "state": "00000000000000000000000000008E0C",
+                  "output": "002604B3"
+                },
+                {
+                  "actor": "9100",
+                  "view": "9874",
+                  "state": "00000000000000000000000000000010",
+                  "output": "0026059A"
+                },
+                {
+                  "actor": "9110",
+                  "view": "9878",
+                  "state": "00000000000000000000000000006A11",
+                  "output": "00260714"
+                }
+              ]
+            },
+            {
+              "kind": "endpoint_wave",
+              "frame": 12778,
+              "board": 77,
+              "snapshot": 1,
+              "radial_state": "00000080000000000000000000000000",
+              "radial_output": "0070D80B0071D800",
+              "wave_pointers": [
+                {
+                  "actor": "90B0",
+                  "view": "9860",
+                  "state": "00FF905100000000000000001EC0000B",
+                  "output": "50082860"
+                },
+                {
+                  "actor": "90C0",
+                  "view": "9864",
+                  "state": "000090A001000000000100001EC01C0C",
+                  "output": "00660400"
+                },
+                {
+                  "actor": "90F0",
+                  "view": "9870",
+                  "state": "00000000020000000004000015F0000F",
+                  "output": "0013E850"
+                }
+              ]
+            }
+          ]
+        },
+        "limits": "Diagnostic only. Optional caps substitute compiled table DATA reads; no ROM/PC/clock changes or skipped collision work. Candidate must be assembled and retested before deployment. Function timings overlap and must not be added."
+      },
+      "after": {
+        "source_sha256": "2b09876855ffe20351b43f9eb83bb8c134ff936afa72347ccabad9b5da9c6699",
+        "archive_sha256": "796d62b25db63fef3335ea007fd90838b0994de385e665dd55f6b8d0a503a50f",
+        "stage": 73,
+        "center_cap": null,
+        "bullet_cap": null,
+        "entry_percent": null,
+        "enemy_percent": null,
+        "bonus_percent": null,
+        "diagnostic_data_substitution": false,
+        "entry_center_cap": null,
+        "script_sha256": "2cb7fe6257eceb3db9dfee8df634c08acd199a725d9d405b0d4c67150c187383",
+        "fixture_sha256": "91d968cb191d306da58f037c6d77a34080f0b07153b96c0a10a10e0033591859",
+        "timing": {
+          "pending": 0,
+          "function_max_us": {
+            "actor_view": 215.49479167504,
+            "enemy_bullets": 1541.6666666681,
+            "expanded_allocator": 3797.200520836,
+            "collisions": 2296.5494791833,
+            "asteroid": 1362.630208348,
+            "clock_wrapper": 2055.9895833401,
+            "native_stars": 5646.4843750064,
+            "clock_frame": 225.26041666993,
+            "warning_forecast": 81381.184895747,
+            "vector": 13708.333333312,
+            "adaptive_stars": 1129.8828125064,
+            "center_allocator": 3919.5963541658,
+            "beam": 994.14062501069,
+            "actor": 2080.4036458344,
+            "chance_view": 221.67968751319,
+            "routed_actors": 7209.3098958206,
+            "entry_route": 1827.7994791731,
+            "misc_frame": 97.330729161627,
+            "all_enemies": 9242.1874999786
+          },
+          "nested": 2,
+          "function_total_us": {
+            "actor_view": 1319450.8463529,
+            "enemy_bullets": 3666355.7942661,
+            "expanded_allocator": 2945599.2838513,
+            "collisions": 11916734.374989,
+            "asteroid": 826972.33072729,
+            "clock_wrapper": 18385266.276021,
+            "native_stars": 4430872.0703083,
+            "clock_frame": 2518896.4843722,
+            "warning_forecast": 939095.37760319,
+            "vector": 6583998.6979148,
+            "adaptive_stars": 5868110.0260361,
+            "center_allocator": 928107.09635336,
+            "beam": 1236440.4296863,
+            "actor": 21434188.802063,
+            "chance_view": 1258181.9661444,
+            "routed_actors": 29435189.778615,
+            "entry_route": 7887038.0859293,
+            "misc_frame": 222337.89062485,
+            "all_enemies": 48205321.289011
+          },
+          "completed": {
+            "chance_single": {
+              "enemy_ticks": 1,
+              "frame": 10955,
+              "sections": {
+                "actor_view": 0.0,
+                "enemy_bullets": 0.0,
+                "expanded_allocator": 0.0,
+                "collisions": 567.70833333582,
+                "asteroid": 0.0,
+                "clock_wrapper": 1754.2317708079,
+                "native_stars": 0.0,
+                "clock_frame": 225.26041667,
+                "warning_forecast": 0.0,
+                "vector": 0.0,
+                "adaptive_stars": 802.4088541558,
+                "center_allocator": 3892.2526041744,
+                "beam": 0.0,
+                "actor": 2020.5078125205,
+                "all_enemies": 3809.5703124851,
+                "routed_actors": 2680.3385416642,
+                "entry_route": 0.0,
+                "misc_frame": 0.0,
+                "chance_view": 0.0
+              },
+              "entry_ticks": 1,
+              "over": 0,
+              "peak_us": 14895.182291639,
+              "count": 2009,
+              "board": 76
+            },
+            "regular": {
+              "enemy_ticks": 1,
+              "frame": 13885,
+              "sections": {
+                "actor_view": 759.76562502002,
+                "enemy_bullets": 964.19270835258,
+                "expanded_allocator": 725.26041665813,
+                "collisions": 3043.2942708097,
+                "asteroid": 444.33593751583,
+                "clock_wrapper": 9916.9921875205,
+                "native_stars": 0.0,
+                "clock_frame": 391.92708334234,
+                "warning_forecast": 0.0,
+                "vector": 1985.6770832967,
+                "adaptive_stars": 1182.6171875102,
+                "center_allocator": 165.36458332441,
+                "beam": 734.37499997905,
+                "actor": 10422.851562489,
+                "all_enemies": 15886.393229157,
+                "routed_actors": 11683.91927081,
+                "entry_route": 8522.460937459,
+                "misc_frame": 52.734374975204,
+                "chance_view": 0.0
+              },
+              "entry_ticks": 1,
+              "over": 41,
+              "peak_us": 32150.716145793,
+              "count": 12052,
+              "board": 77
+            },
+            "regular_single": {
+              "enemy_ticks": 1,
+              "frame": 7200,
+              "sections": {
+                "actor_view": 0.0,
+                "enemy_bullets": 369.79166665673,
+                "expanded_allocator": 287.76041666837,
+                "collisions": 996.09374998976,
+                "asteroid": 39.062500007974,
+                "clock_wrapper": 0.0,
+                "native_stars": 0.0,
+                "clock_frame": 195.96354167117,
+                "warning_forecast": 0.0,
+                "vector": 0.0,
+                "adaptive_stars": 802.40885415627,
+                "center_allocator": 51.432291655801,
+                "beam": 17.903645840532,
+                "actor": 132.8125,
+                "routed_actors": 763.34635416232,
+                "all_enemies": 1899.7395833209,
+                "misc_frame": 26.367187487602,
+                "entry_route": 0.0
+              },
+              "entry_ticks": 1,
+              "over": 39,
+              "peak_us": 17814.45312497,
+              "count": 12050,
+              "board": 74
+            },
+            "chance": {
+              "enemy_ticks": 1,
+              "frame": 10955,
+              "sections": {
+                "actor_view": 0.0,
+                "enemy_bullets": 0.0,
+                "expanded_allocator": 0.0,
+                "collisions": 567.70833333582,
+                "asteroid": 0.0,
+                "clock_wrapper": 1754.2317708079,
+                "native_stars": 0.0,
+                "clock_frame": 225.26041667,
+                "warning_forecast": 0.0,
+                "vector": 0.0,
+                "adaptive_stars": 802.4088541558,
+                "center_allocator": 3892.2526041744,
+                "beam": 0.0,
+                "actor": 2020.5078125205,
+                "all_enemies": 3809.5703124851,
+                "routed_actors": 2680.3385416642,
+                "entry_route": 0.0,
+                "misc_frame": 0.0,
+                "chance_view": 0.0
+              },
+              "entry_ticks": 1,
+              "over": 0,
+              "peak_us": 14895.182291639,
+              "count": 2009,
+              "board": 76
+            }
+          },
+          "effective_bullet_center_caps": {
+            "10/4": 1666,
+            "10/12": 6669,
+            "10/0": 5765
+          },
+          "frames": 15000,
+          "function_counts": {
+            "actor_view": 29247,
+            "enemy_bullets": 8202,
+            "expanded_allocator": 8202,
+            "collisions": 12585,
+            "asteroid": 8202,
+            "clock_wrapper": 41722,
+            "native_stars": 1569,
+            "clock_frame": 12615,
+            "warning_forecast": 33,
+            "vector": 57985,
+            "adaptive_stars": 8198,
+            "center_allocator": 9800,
+            "beam": 8202,
+            "actor": 151380,
+            "chance_view": 9101,
+            "routed_actors": 12615,
+            "entry_route": 19798,
+            "misc_frame": 8202,
+            "all_enemies": 12615
+          }
+        },
+        "scenario": {
+          "passed": false,
+          "difficulty": 8,
+          "frames": 15000,
+          "wave_clears": 5,
+          "stages": [
+            72,
+            73,
+            74,
+            75,
+            76
+          ],
+          "challenge_seen": true,
+          "round_check_returns": 4,
+          "unexpected_resets": 0,
+          "player_deaths": 13,
+          "shots": 136,
+          "max_active_bullets": 10,
+          "invalid_speeds": 0,
+          "nmi_count": 14807,
+          "max_nmi_us": 17814.453,
+          "nested_nmi_entries": 2,
+          "lives_dip": 255,
+          "aim_lane_counts": [
+            0,
+            136,
+            0
+          ],
+          "invalid_aim_targets": 0,
+          "max_play_nmi_us": 17814.453,
+          "max_dense_nmi_us": 17671.875,
+          "dense_nmi_count": 2529
+        },
+        "pools": {
+          "frames": 15000,
+          "developer_stage": 73,
+          "maxima": {
+            "extra_movers": 2,
+            "primary": 10,
+            "enemy_bullets": 10,
+            "parked": 20,
+            "player_volleys": 3,
+            "player_projectiles": 3
+          },
+          "hazard_frames": {
+            "endpoint_wave": 2181,
+            "radial": 2844,
+            "pickup": 0
+          },
+          "launches": {
+            "radial": 35,
+            "endpoint_wave": 10
+          },
+          "nmi_overruns": 40,
+          "slowest_nmi": {
+            "us": 17814.453125,
+            "pending": 0.0,
+            "frame": 7199.0,
+            "ship": 255.0,
+            "endpoint_wave": 0.0,
+            "state": 7.0,
+            "radial": 0.0,
+            "board": 74.0
+          },
+          "slowest_sections_us": {
+            "player_shots": 526.367188,
+            "epilogue": 9129.882812,
+            "enemy_bullets": 375.325521,
+            "pickup": 27.994792,
+            "misc2": 165.364583,
+            "wave": 23.4375,
+            "stage_work": 816.731771,
+            "collision": 1001.627604,
+            "timers": 101.888021,
+            "prologue": 2724.609375,
+            "actors": 1905.273438,
+            "allocator": 293.294271,
+            "asteroid": 44.596354,
+            "ship": 646.158854,
+            "misc": 31.901042
+          },
+          "minimum_stack_address": 40906,
+          "star_code_writes_after_boot": 0,
+          "bonus_star_audit": {
+            "frames": 1598,
+            "native_calls": 0,
+            "adaptive_calls": 1598,
+            "moved_positions": 4193,
+            "frozen_positions": 0,
+            "repeated_radii": 0,
+            "hidden_positions": 30,
+            "parked_live_identity_samples": 0,
+            "parked_visible_samples": 0,
+            "max_ordinary_positions": 4
+          },
+          "popup_bounds_audit": {
+            "samples": 96,
+            "violations": 0
+          },
+          "death_cleanup_audit": {
+            "seeds": 13,
+            "clears": 13,
+            "stale_bullet_pictures": 0,
+            "stale_ready_pictures": 0,
+            "native_particle_residue": 0,
+            "ready_checks": 13,
+            "examples": [
+              {
+                "frame": 1704,
+                "board": 73,
+                "stale_bullets": 0
+              },
+              {
+                "frame": 3208,
+                "board": 73,
+                "stale_bullets": 0
+              },
+              {
+                "frame": 4201,
+                "board": 74,
+                "stale_bullets": 0
+              },
+              {
+                "frame": 4617,
+                "board": 74,
+                "stale_bullets": 0
+              },
+              {
+                "frame": 5787,
+                "board": 74,
+                "stale_bullets": 0
+              },
+              {
+                "frame": 8144,
+                "board": 75,
+                "stale_bullets": 0
+              },
+              {
+                "frame": 8699,
+                "board": 75,
+                "stale_bullets": 0
+              },
+              {
+                "frame": 9217,
+                "board": 75,
+                "stale_bullets": 0
+              }
+            ]
+          },
+          "warning_schedule_audit": {
+            "published": 26,
+            "released": 20,
+            "arrivals": 20,
+            "visible_renders": 20,
+            "short_previews": 12,
+            "missing_cues": 0,
+            "release_lead_frames": [
+              98,
+              328
+            ],
+            "arrival_lead_frames": [
+              98,
+              328
+            ],
+            "visible_render_lead_frames": [
+              99,
+              338
+            ],
+            "examples": [
+              {
+                "board": 73,
+                "batch": 0,
+                "lead_frames": 122,
+                "asteroid": false,
+                "beam": false
+              },
+              {
+                "board": 73,
+                "batch": 1,
+                "lead_frames": 144,
+                "asteroid": false,
+                "beam": false
+              },
+              {
+                "board": 73,
+                "batch": 2,
+                "lead_frames": 118,
+                "asteroid": false,
+                "beam": false
+              },
+              {
+                "board": 73,
+                "batch": 3,
+                "lead_frames": 178,
+                "asteroid": false,
+                "beam": false
+              },
+              {
+                "board": 74,
+                "batch": 0,
+                "lead_frames": 112,
+                "asteroid": false,
+                "beam": false
+              },
+              {
+                "board": 74,
+                "batch": 1,
+                "lead_frames": 116,
+                "asteroid": true,
+                "beam": false
+              },
+              {
+                "board": 74,
+                "batch": 2,
+                "lead_frames": 113,
+                "asteroid": true,
+                "beam": false
+              },
+              {
+                "board": 74,
+                "batch": 3,
+                "lead_frames": 295,
+                "asteroid": true,
+                "beam": false
+              },
+              {
+                "board": 75,
+                "batch": 0,
+                "lead_frames": 121,
+                "asteroid": false,
+                "beam": false
+              },
+              {
+                "board": 75,
+                "batch": 1,
+                "lead_frames": 198,
+                "asteroid": false,
+                "beam": false
+              },
+              {
+                "board": 75,
+                "batch": 2,
+                "lead_frames": 114,
+                "asteroid": false,
+                "beam": true
+              },
+              {
+                "board": 75,
+                "batch": 3,
+                "lead_frames": 99,
+                "asteroid": true,
+                "beam": true
+              },
+              {
+                "board": 76,
+                "batch": 0,
+                "lead_frames": 135,
+                "asteroid": false,
+                "beam": false
+              },
+              {
+                "board": 76,
+                "batch": 1,
+                "lead_frames": 338,
+                "asteroid": false,
+                "beam": false
+              },
+              {
+                "board": 76,
+                "batch": 2,
+                "lead_frames": 335,
+                "asteroid": false,
+                "beam": false
+              },
+              {
+                "board": 76,
+                "batch": 3,
+                "lead_frames": 274,
+                "asteroid": false,
+                "beam": false
+              },
+              {
+                "board": 77,
+                "batch": 0,
+                "lead_frames": 121,
+                "asteroid": true,
+                "beam": false
+              },
+              {
+                "board": 77,
+                "batch": 1,
+                "lead_frames": 114,
+                "asteroid": true,
+                "beam": false
+              },
+              {
+                "board": 77,
+                "batch": 2,
+                "lead_frames": 126,
+                "asteroid": true,
+                "beam": true
+              },
+              {
+                "board": 77,
+                "batch": 3,
+                "lead_frames": 114,
+                "asteroid": true,
+                "beam": false
+              }
+            ]
+          },
+          "warning_trigger_audit": {
+            "appearance": {
+              "count": 13,
+              "min_frames": 60,
+              "max_frames": 73,
+              "violations": 1
+            },
+            "clear_bonus": {
+              "count": 0,
+              "min_frames": 100000,
+              "max_frames": 0
+            }
+          },
+          "entry_cap_audit": {
+            "enabled": true,
+            "releases": 18,
+            "violations": 0,
+            "peak_3_2_1_warps": [
+              0,
+              0,
+              3
+            ],
+            "releases_3_2_1_warps": [
+              0,
+              0,
+              18
+            ]
+          },
+          "progression_preparations": [
+            {
+              "frame": 834,
+              "board": 1,
+              "cache_before": 0,
+              "profile": 0,
+              "us": 343.099
+            },
+            {
+              "frame": 835,
+              "board": 73,
+              "cache_before": 0,
+              "profile": 48,
+              "us": 363.932
+            },
+            {
+              "frame": 1154,
+              "board": 73,
+              "cache_before": 0,
+              "profile": 48,
+              "us": 236.328
+            },
+            {
+              "frame": 1895,
+              "board": 73,
+              "cache_before": 0,
+              "profile": 48,
+              "us": 236.328
+            },
+            {
+              "frame": 2484,
+              "board": 73,
+              "cache_before": 0,
+              "profile": 48,
+              "us": 206.38
+            },
+            {
+              "frame": 3404,
+              "board": 73,
+              "cache_before": 0,
+              "profile": 48,
+              "us": 206.38
+            },
+            {
+              "frame": 3514,
+              "board": 74,
+              "cache_before": 0,
+              "profile": 48,
+              "us": 367.188
+            },
+            {
+              "frame": 3833,
+              "board": 74,
+              "cache_before": 0,
+              "profile": 48,
+              "us": 239.583
+            },
+            {
+              "frame": 4365,
+              "board": 74,
+              "cache_before": 0,
+              "profile": 48,
+              "us": 239.583
+            },
+            {
+              "frame": 4795,
+              "board": 74,
+              "cache_before": 0,
+              "profile": 48,
+              "us": 239.583
+            },
+            {
+              "frame": 5549,
+              "board": 74,
+              "cache_before": 0,
+              "profile": 48,
+              "us": 206.38
+            },
+            {
+              "frame": 5951,
+              "board": 74,
+              "cache_before": 0,
+              "profile": 48,
+              "us": 206.38
+            },
+            {
+              "frame": 7199,
+              "board": 75,
+              "cache_before": 0,
+              "profile": 48,
+              "us": 363.607
+            },
+            {
+              "frame": 7518,
+              "board": 75,
+              "cache_before": 0,
+              "profile": 48,
+              "us": 236.003
+            },
+            {
+              "frame": 8308,
+              "board": 75,
+              "cache_before": 0,
+              "profile": 48,
+              "us": 236.003
+            },
+            {
+              "frame": 8863,
+              "board": 75,
+              "cache_before": 0,
+              "profile": 48,
+              "us": 236.003
+            },
+            {
+              "frame": 8865,
+              "board": 75,
+              "cache_before": 0,
+              "profile": 48,
+              "us": 206.38
+            },
+            {
+              "frame": 9381,
+              "board": 75,
+              "cache_before": 0,
+              "profile": 48,
+              "us": 206.38
+            },
+            {
+              "frame": 9979,
+              "board": 75,
+              "cache_before": 0,
+              "profile": 48,
+              "us": 206.38
+            },
+            {
+              "frame": 12618,
+              "board": 77,
+              "cache_before": 0,
+              "profile": 48,
+              "us": 363.932
+            },
+            {
+              "frame": 12937,
+              "board": 77,
+              "cache_before": 0,
+              "profile": 48,
+              "us": 236.328
+            },
+            {
+              "frame": 13377,
+              "board": 77,
+              "cache_before": 0,
+              "profile": 48,
+              "us": 236.328
+            },
+            {
+              "frame": 13820,
+              "board": 77,
+              "cache_before": 0,
+              "profile": 48,
+              "us": 236.328
+            },
+            {
+              "frame": 14247,
+              "board": 77,
+              "cache_before": 0,
+              "profile": 48,
+              "us": 236.328
+            },
+            {
+              "frame": 14762,
+              "board": 77,
+              "cache_before": 0,
+              "profile": 48,
+              "us": 236.328
+            },
+            {
+              "frame": 14764,
+              "board": 77,
+              "cache_before": 0,
+              "profile": 48,
+              "us": 206.38
+            }
+          ],
+          "star_quota_frames_0_through_4": [
+            1242,
+            1479,
+            1944,
+            1944,
+            1628
+          ],
+          "captures": [
+            {
+              "kind": "radial",
+              "frame": 2549,
+              "board": 73,
+              "snapshot": 0,
+              "radial_state": "FF000000000000000000000000000000",
+              "radial_output": "4F6ED890006FD800",
+              "wave_pointers": [
+                {
+                  "actor": "90C0",
+                  "view": "9864",
+                  "state": "00000000000000000000000000001C0C",
+                  "output": "002604B3"
+                },
+                {
+                  "actor": "9100",
+                  "view": "9874",
+                  "state": "00000000000000000000000000000010",
+                  "output": "0026059A"
+                },
+                {
+                  "actor": "9110",
+                  "view": "9878",
+                  "state": "00000000000000000000000000006A11",
+                  "output": "00260714"
+                }
+              ]
+            },
+            {
+              "kind": "endpoint_wave",
+              "frame": 9558,
+              "board": 75,
+              "snapshot": 1,
+              "radial_state": "00000000000000000000000000000000",
+              "radial_output": "0070D8B10071D800",
+              "wave_pointers": [
+                {
+                  "actor": "9140",
+                  "view": "9884",
+                  "state": "00FF905100000000000900001EC00114",
+                  "output": "5007E8DE"
+                },
+                {
+                  "actor": "9150",
+                  "view": "9888",
+                  "state": "000090CB01000000000A00001EC00015",
+                  "output": "00670000"
+                },
+                {
+                  "actor": "9180",
+                  "view": "9894",
+                  "state": "0000000002000000000D000015D80218",
+                  "output": "001428BE"
+                }
+              ]
+            }
+          ]
+        },
+        "limits": "Diagnostic only. Optional caps substitute compiled table DATA reads; no ROM/PC/clock changes or skipped collision work. Candidate must be assembled and retested before deployment. Function timings overlap and must not be added."
+      }
+    }
+  ],
+  "death_ready": {
+    "passed": false,
+    "runs": [
+      {
+        "source_sha256": "2b09876855ffe20351b43f9eb83bb8c134ff936afa72347ccabad9b5da9c6699",
+        "archive_sha256": "796d62b25db63fef3335ea007fd90838b0994de385e665dd55f6b8d0a503a50f",
+        "observations": {
+          "passed": false,
+          "recolor_fixture": false,
+          "frames": 1279,
+          "death_seed_frame": 959,
+          "warning_cells": 4,
+          "cleared_first_nmi": true,
+          "ready_seen": true,
+          "respawn_seen": true,
+          "ready_snapshot": true,
+          "nested_nmi": 0,
+          "max_nmi_us": 17203.776,
+          "errors": []
+        },
+        "runtime": "C:\\code\\GyrussNova\\src\\gyruss-nova\\build\\warning-death-visible"
+      },
+      {
+        "source_sha256": "2b09876855ffe20351b43f9eb83bb8c134ff936afa72347ccabad9b5da9c6699",
+        "archive_sha256": "796d62b25db63fef3335ea007fd90838b0994de385e665dd55f6b8d0a503a50f",
+        "observations": {
+          "passed": false,
+          "recolor_fixture": true,
+          "frames": 1279,
+          "death_seed_frame": 959,
+          "warning_cells": 4,
+          "cleared_first_nmi": true,
+          "ready_seen": true,
+          "respawn_seen": true,
+          "ready_snapshot": true,
+          "nested_nmi": 0,
+          "max_nmi_us": 17203.776,
+          "errors": []
+        },
+        "runtime": "C:\\code\\GyrussNova\\src\\gyruss-nova\\build\\warning-death-recolor"
+      }
+    ],
+    "script_sha256": "d22d4c8900bc6597870b41acc500558a285f8fb9d30ae0fe7f1e2a0cb66ab6fe",
+    "limits": "Real coin/start/joystick/fire inputs with one declared9000=F0 seed per scenario, only while a cue is visible. Recolor scenario additionally writes one owned color to6. Native death animation, READY and respawn then run normally; first-NMI erasure, absence of unowned residue, screenshots and measured NMI deadline are checked. Ordinary gameplay deaths are covered by the separate unseeded suites."
+  },
+  "unit_tests": {
+    "test_motion_clock.py": 3,
+    "test_progression_config.py": 13
+  },
+  "installed_archive": {
+    "path": "C:\\games\\mame\\MAME 0.158 ROMs\\gyruss.7z",
+    "sha256": "3db90f8a10911789ecca4fd8e4014daddc677f18fbe78198a2ec40fadf268a76",
+    "unchanged": true
+  },
+  "limits": [
+    "Controlled actor benchmarks establish component CPU savings; natural live workloads diverge through native refresh-register/random timing. Live overrun changes are observations, not controlled per-frame savings.",
+    "All native movement, collision, firing, sprite-copy and conversion work remains; no slot/bullet reduction, clock change or runtime instruction patch.",
+    "100% fast path saves79.75us per tested regular entry actor and52.73us per chance actor. Scaled fallback costs14.65..23.60us more per tested actor.",
+    "Both live profiles and death/READY suites still fail their original timing conditions. Nested/full outer latency is retained separately; no hardware-ready claim or deployment.",
+    "The real-video warning audit retains delayed publications up to73 frames while NMI deadlines fail. No missing cues were observed in40 live releases.",
+    "An added FE7 fixture initially used invalid shape90; it failed both old and new packages. Correct native FE7 shape/countdown and FE8 step/countdown fields pass in9 focused paths and the full513-path suite. Invalid-fixture observations remain in the preserved baseline directory."
+  ]
+}

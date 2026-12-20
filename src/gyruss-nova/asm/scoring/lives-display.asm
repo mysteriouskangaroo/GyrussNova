@@ -18,7 +18,7 @@ LIFE_DRAW:
     LD A,($9669)
     AND A
     RET Z ; Attract: clear the old HUD without adding a counter.
-    LD HL,$1F68
+    LD HL,$F4F2 ; Private bank1 copy of native ship artwork, shifted down4px.
     LD ($877E),HL
     JR LIFE_DRAW_CONTINUE
     ASSERT $ <= $42FE
@@ -29,12 +29,12 @@ LIFE_CHECKSUM_FAILURE:
     RST $00 ; Reset vector04EA resets SP and reruns the unchanged startup checks.
     ASSERT $ == $42FF
 LIFE_DRAW_CONTINUE:
-    LD HL,$61F2
+    LD HL,$F3EE
     LD ($879E),HL
-    LD HL,$0202 ; Original ship glyph bank/color, both columns and both rows.
+    LD HL,$2222 ; Bank1; original ship palette02, both columns and both rows.
     LD ($837E),HL
     LD ($839E),HL
-    LD DE,$875E ; Start x24,y240, immediately beside and level with the ship.
+    LD DE,$875F ; x24,y248: beside the ship, centered on its visible artwork.
     CALL $54AC ; max(total lives-1,0): only spare ships are displayed.
     LD H,$FF
 LIFE_HUNDREDS:

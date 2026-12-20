@@ -45,7 +45,7 @@ local function run_path(c)
  view=slot<10 and 0x9810+slot*8 or 0x9e80+(slot-10)*8
  clear();wb(0x9b2d,c.profile);wb(0x91ae,c.chance and 51 or 0)
  wb(0x960d,c.art or 0);wb(0x960b,c.stage or 0);wb(0x960a,c.difficulty or 5);wb(0x9478,0)
- wb(0x9010,255);wb(0x9011,c.heading or 64)
+ wb(0x9010,c.activity or 255);wb(0x9011,c.heading or 64)
  wb(0x9012,0x79);wb(0x9013,0xb3);wb(0x9014,c.source or 0)
  wb(0x9015,c.route or 0);wb(0x9016,0);wb(0x9017,c.timer or 0)
  wb(0x9018,c.wait or 1);wb(0x9019,c.identity or 0);wb(0x901a,c.state or 1)
