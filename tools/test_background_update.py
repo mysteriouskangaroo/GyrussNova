@@ -28,6 +28,26 @@ def main():
   write(run/'mame.log',p.stdout+p.stderr);assert p.returncode==0 and(run/'result.json').exists(),str(run/'mame.log')
   runs[name]=dict(source_sha256=source,archive_sha256=sha(archive.read_bytes()),cases=json.loads((run/'result.json').read_text())['cases'])
  assert len(runs['before']['cases'])==len(runs['after']['cases'])==34
+ def check_cursor(before,after):
+  # 22FC consumes only RAM. 23B0 now returns the cursor bank selected.
+  # Derive the last occupied slot from the fixture input, including
+  # effects that expire while being processed. Check both banks.
+  regs=data['registers']
+  mode=before['mode']
+  initial=bytes.fromhex(data['memory'])
+  if mode=='captured':
+   last=max(i for i in range(36) if initial[0xb0+i*16])
+  else:
+   last=None if mode=='empty' else 35
+  r=before['registers']
+  # 36 advances end at 92F0 and 98F0. The final EC + 4 sets
+  # sign, half carry and flag bit 5, leaving AF at F0B0.
+  expected=dict(r,BC=0xf0,HL=0x92f0,DE=16,HL2=r['HL'],DE2=r['DE'],
+                BC2=(regs['BC']&0xff00)|before['phase'],
+                AF=0xf0b0,
+                IX=regs['IX'] if last is None else 0x90b0+16*last,
+                IY=(0x9800|(regs['IY']&255)) if last is None else 0x9860+4*last)
+  assert expected==after['registers'],(mode,before['phase'],expected,after['registers'])
  savings=[]
  for a,b in zip(runs['before']['cases'],runs['after']['cases']):
   assert a['mode']==b['mode']and a['phase']==b['phase']
@@ -41,7 +61,9 @@ def main():
   assert len(a['memory'])==len(b['memory'])==0xb40*2 and not diff,(a['mode'],a['phase'],'RAM differs',diff[:12])
   assert a['writes']==b['writes'],(a['mode'],a['phase'],'write order differs')
   if a['mode']!='full-nmi':
-   assert a['registers']==b['registers'] and b['registers']['BC']==b['phase']
+   check_cursor(a,b)
+  else:
+   assert a['registers']==b['registers']
   savings.append(a['cycles']-b['cycles'])
  # Retain the historical budget check and exact ordered writes for all 33
  # isolated calls. Only the two resident code pages differ in their inputs.
@@ -54,10 +76,10 @@ def main():
  for a,b in zip(old,new):
   assert (a['mode'],a['phase'],a['writes'])==(b['mode'],b['phase'],b['writes'])
   assert state(a)==state(b) and a['registers']['BC']==((a['phase']>>1)&31)
-  assert dict(a['registers'],BC=a['phase'])==b['registers']
+  check_cursor(a,b)
  saved=old[0]['cycles']-new[0]['cycles']
  projected=16831.380-saved/3.072
  assert projected<1e6/60.606,(saved,projected)
- report=dict(passed=True,source_sha256=v['source_sha256'],archive_sha256=v['archive_sha256'],script_sha256=script_sha,fixture_sha256=sha(fixture.read_bytes()),baseline_source_sha256=previous['source_sha256'],cases=34,historical_cases=33,historical_cycles_saved=saved,captured_background_cycles_saved=savings[0],captured_frame_projection_us=projected,minimum_cycles_saved=min(savings),maximum_cycles_saved=max(savings),full_nmi_refresh_seed=27,limits='Declared source-built RAM/PC fixtures: exact RAM and ordered writes across captured background state, full-NMI continuation, all animation phases, live/empty/mixed/effect pools. The full-NMI case normalizes R=27 once at2C86 to isolate the background comparison from intentionally changed controller instruction history; native retries and sampler execute. BC low byte is the private cached-frame contract; callers traced dead. Frame projection is a cost comparison, not a replacement for complete live NMI tours.')
+ report=dict(passed=True,source_sha256=v['source_sha256'],archive_sha256=v['archive_sha256'],script_sha256=script_sha,fixture_sha256=sha(fixture.read_bytes()),baseline_source_sha256=previous['source_sha256'],cases=34,historical_cases=33,historical_cycles_saved=saved,captured_background_cycles_saved=savings[0],captured_frame_projection_us=projected,minimum_cycles_saved=min(savings),maximum_cycles_saved=max(savings),full_nmi_refresh_seed=27,limits='Declared source-built RAM/PC fixtures: exact RAM and ordered writes across captured background state, full-NMI continuation, all animation phases, live/empty/mixed/effect pools. The full-NMI case normalizes R=27 once at2C86 to isolate the background comparison from intentionally changed controller instruction history; native retries and sampler execute. Alternate C holds the frame after the cursor loop; callers traced dead. Frame projection is a cost comparison, not a replacement for complete live NMI tours.')
  write(out/'background-update.json',report);print(report,flush=True);assert sha(script.read_bytes())==script_sha
 if __name__=='__main__':main()

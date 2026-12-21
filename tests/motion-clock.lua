@@ -2,6 +2,9 @@
 -- updates at the same logical time; native vector values never change.
 local m=manager.machine;local cpu=m.devices[':maincpu'];local mem=cpu.spaces.program
 local cfg=dofile(assert(os.getenv('GYRUSS_MOTION_CONFIG')))
+local fast_clock=cfg.flight and mem:read_u16(0x233a)==0xa6a3
+local frame_clock=fast_clock and 0xa6a3 or 0x4f80
+local actor_entry=(cfg.native or cfg.flight) and 0x4905 or 0x2518
 local frames,checks,paths,samples=0,0,0,0;local phase='boot';local errors={};local record,view=0x9010,0x9810
 local function rb(a)return mem:read_u8(a)end
 local function wb(a,v)mem:write_u8(a,v)end
@@ -39,6 +42,25 @@ local function native_ticks(n,start)
  for i,v in ipairs(code)do wb(0x9fa7+i,v)end
  invoke(0x9fa8,0,n*256+start)
 end
+-- The single-pass engine clocks only FF waits and scripted flight.
+-- Replay its constituent steps through the ordinary state handlers.
+-- Use a non-paint phase for the intermediate position and the actual
+-- display phase for the final one. Compare all 24 bytes, including art.
+local function flight_reference(r,n,frame)
+ if r[1]~=255 or r[11]>1 then n=1 end
+ if n==2 and r[11]==1 and r[8]==0 then
+  local base=mem:read_u16(0x577e+2*(r[6]&127))
+  if rb(base+2*r[7])>=254 then n=1 end -- stop when the path ends
+ end
+ if n==2 then
+  local quiet=(r[16]+1)%256
+  wb(0x9e40,quiet);wb(0x9e41,1)
+  native_ticks(1,quiet)
+  wb(0x9e41,0);wb(0x9e40,frame)
+  cpu.state.IX.value=record;cpu.state.IY.value=view
+ end
+ native_ticks(1,frame)
+end
 local function run_path(c)
  local slot=c.slot or 0
  record=slot<10 and 0x9010+slot*16 or 0x9e00+(slot-10)*16
@@ -62,7 +84,7 @@ local function run_path(c)
  local ended=false
  for f=0,c.maximum or 500 do
   phase=c.key..'/frame'..f
-  load(actual);wb(0x9400,f%256);invoke(0x4f80)
+  load(actual);wb(0x9400,f%256);invoke(frame_clock)
   local routeclock=c.chance or actual[11]==0 or actual[11]==1 or actual[11]==4 or actual[11]==6
   local rate=routeclock and(entry*(c.chance and bonus or 4))or(enemy*4)
   -- Clock allocation is independent; read the scheduled start only for phase
@@ -70,13 +92,20 @@ local function run_path(c)
   local p=routeclock and 0x9e42 or 0x9e46
   -- Reverse the known remainder transition to recover the previous fraction.
   local expected_count=((rb(p)-rate)%16+rate)//16
-  local n=rb(p+1);check(n==expected_count and n>=1 and n<=3,'native tick budget')
+  local n=rb(p+1)
+  if fast_clock then
+   expected_count=((f+1)*entry)//4-(f*entry)//4
+   n=rb(0x9e43)
+  end
+  check(n==expected_count and n>=1 and n<=3,'native tick budget')
   local start=rb(p+3)+1;start=start%256
-  if rate==16 then check(start==f%256,'100 percent keeps native AI phase')end
-  load(actual);wb(0x922e,0);invoke(cfg.native and 0x4905 or 0x2518);actual=state()
+  if not cfg.flight and rate==16 then check(start==f%256,'100 percent keeps native AI phase')end
+  load(actual);wb(0x922e,0);invoke(actor_entry);actual=state()
   check(rb(0x922e)==1,'count routed actor once per real frame')
   check(rb(0x9400)==f%256 and rb(0x9e41)==0,'restore global frame/subtick state')
-  load(reference);wb(0x922e,1);native_ticks(n,start);reference=state()
+  load(reference);wb(0x922e,1)
+  if cfg.flight then flight_reference(reference,n,f%256) else native_ticks(n,start) end
+  reference=state()
   samples=samples+1;same(actual,reference)
   if c.route_case and actual[11]~=0 and actual[11]~=1 then ended=true;break end
   if actual[1]<254 then ended=true;break end
@@ -88,6 +117,24 @@ local co=coroutine.create(function()
  wb(0xc180,0);m.devices[':sub'].spaces.program:write_u8(0x2000,0)
  phase='all-native-vector-words'
  for i,v in ipairs(cfg.vectors)do check(mem:read_u16(0x9bfe+2*i)==v,'vectors must be100 percent')end
+ if fast_clock then
+  phase='formation-frame-clock'
+  clear()
+  wb(0x9e47,0x55)
+  local quarters=0
+  for i=0,47 do
+   local speed=(i//5)%3
+   wb(0x9400,(252+i)%256)
+   wb(0x91ae,i%2)
+   wb(0x9b2d,0x30+speed)
+   invoke(0x2339)
+   quarters=quarters+speed
+   check(rb(0x9e40)==(252+i)%256,'real firing frame')
+   check(rb(0x9e43)==1+quarters//4 and rb(0x9e42)==64*(quarters%4),'quarter-step carry')
+   check(rb(0x9e47)==0x55,'unused independent clock')
+   quarters=quarters%4
+  end
+ end
  phase='all-rate-combinations'
  for entry=0,2 do for enemy=0,2 do for bonus=0,3 do for _,chance in ipairs({false,true})do
   clear();wb(0x9b2d,entry+4*enemy+64*bonus);wb(0x91ae,chance and 51 or 0)
@@ -114,10 +161,10 @@ local co=coroutine.create(function()
   end
  end)
  for f=0,127 do
-  expected=f;wb(0x9400,f);invoke(0x4f80)
+  expected=f;wb(0x9400,f);invoke(frame_clock)
   wb(record,255);wb(record+4,0);wb(record+10,1);wb(record+7,200);wb(record+1,64)
   cpu.state.IX.value=record;cpu.state.IY.value=view
-  local before=shots;invoke(cfg.native and 0x4905 or 0x2518);check(shots-before==1,'speed must not multiply firing opportunities')
+  local before=shots;invoke(actor_entry);check(shots-before==1,'speed must not multiply firing opportunities')
  end
  fire:remove()
  phase='done'

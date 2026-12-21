@@ -43,13 +43,12 @@ header notes give the reason and the evidence file.
 
 | Column | Marked setting | Recorded evidence |
 | --- | --- | --- |
-| C | Incoming group speed % | Above 100%, enemies receive extra complete movement updates. At 125% there is an extra update every fourth frame; at 150%, every second frame. Controlled actor benchmarks and original-clock trials show the cost. See [movement workload measurements](POOL_SPEED_BUDGET.md#controlled-cost-of-one-slot). |
+| C | Incoming group speed % | Keep E and H at 100 throughout the workbook to use [single-pass formation movement](FORMATION_FLIGHT.md). A straight segment travels farther in one update. Some busy frames still exceed the deadline. |
 | E | Chance-stage extra speed % | With incoming speed at 100%, chance peaks rose from 15.087 ms at 100% to 18.666 ms at 125% and 19.335 ms at 150%, exceeding the 16.500 ms budget. It multiplies incoming speed. See [measured speed ceiling](SPEED_BUDGET_CEILING.md#original-clock-trials). |
 | H | Independent enemy speed % | Recorded regular peaks were 19.621 ms at 125% and 21.321 ms at 150%; reduced attacker/bullet admission still exceeded the budget. See [independent-enemy trials](INDEPENDENT_ENEMY_SPEED.md#attackers-and-spinning-orbs). |
 
-These are retained measurements from the documented test builds, not new
-timing measurements of this label-only rebuild. A warning means **higher
-values can cause slowdown under load**, not that every scene slows down.
+Each measurement applies to the build linked in its row. Higher values can
+cause slowdown under load.
 Even 100% movement already misses some regular-combat deadlines in the
 expanded engine; it is not a guaranteed safe setting.
 

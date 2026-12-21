@@ -98,6 +98,25 @@ local co=coroutine.create(function()
   mem:write_u8(v,0x28);mem:write_u8(v+3,64)
   invoke(0x5943);check(mem:read_u8(a)==0xf0 and mem:read_u8(0x9000)==0xf0,'extra body collision '..i)
  end
+ phase='native-ship-body-bounds'
+ -- The ship spans 24..30 hex radially and -5..+7 angularly.
+ -- Straddle angle zero and keep incoming state 1 immune on contact.
+ for i=0,9 do
+  for _,c in ipairs({{0x24,-5,3,true},{0x30,7,3,true},{0x23,0,3,false},
+                    {0x31,0,3,false},{0x28,-6,3,false},{0x28,8,3,false},
+                    {0x28,0,1,false},{0x28,0,3,false,0xfe}})do
+   clear()
+   local a,v=0x9010+i*16,0x9810+i*8
+   mem:write_u8(0x9001,2)
+   mem:write_u8(a,c[5] or 255)
+   mem:write_u8(a+10,c[3])
+   mem:write_u8(v,c[1])
+   mem:write_u8(v+3,(2+c[2])%256)
+   invoke(0x5943)
+   check(mem:read_u8(a)==(c[4] and 0xf0 or c[5] or 255) and
+         mem:read_u8(0x9000)==(c[4] and 0xf0 or 255),'body collision slot '..i)
+  end
+ end
  phase='identity-transfer-and-barrier'
  for i=0,1 do
   clear();local a=0x9e00+i*16;local v=0x9e80+i*8
@@ -357,7 +376,18 @@ local co=coroutine.create(function()
  for a=0x9e00,0x9e40,16 do mem:write_u8(a,255)end
  for a=0x93b0,0x93e0,16 do mem:write_u8(a,255)end
  for a=0x9e50,0x9ea4,4 do mem:write_u8(a,80)end
+ local banks={{0x9010,61,16},{0x9810,56,4},{0x9900,14,4}}
+ for _,bank in ipairs(banks)do
+  for i=0,bank[2]*bank[3]-1 do mem:write_u8(bank[1]+i,0xa5)end
+  if bank[1]~=0x9010 then mem:write_u8(bank[1]+bank[2]*bank[3],0x69)end
+ end
  invoke(0x0e43)
+ for _,bank in ipairs(banks)do
+  for i=0,bank[2]*bank[3]-1 do
+   check(mem:read_u8(bank[1]+i)==(i%bank[3]==0 and 0 or 0xa5),'cleanup stride')
+  end
+  check(mem:read_u8(bank[1]+bank[2]*bank[3])==(bank[1]==0x9010 and 0 or 0x69),'cleanup end')
+ end
  for a=0x9e00,0x9e40,16 do check(mem:read_u8(a)==0,'mover cleanup')end
  for a=0x93b0,0x93e0,16 do check(mem:read_u8(a)==0,'extended bullet cleanup')end
  for a=0x9e50,0x9ea4,4 do check(mem:read_u8(a)==0,'extended view cleanup')end

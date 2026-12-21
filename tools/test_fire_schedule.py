@@ -33,7 +33,7 @@ def main():
         assert result.returncode == 0 and target.exists(), folder/'mame.log'
         observed = json.loads(target.read_text())
         print(name, observed, flush=True)
-        native = binding['capacity_trial']['actor_dispatch'] == 'native'
+        native = binding['capacity_trial']['actor_dispatch'] != 'general'
         assert observed['passed'] and observed['cases'] == 16384 + (0 if native else 512)
         assert observed['shots'] == 2*16*(10+11+12+13)
         assert observed['poses'] == 1024

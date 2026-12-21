@@ -134,8 +134,8 @@ readtap(0x35c8,"warning-native-actor-ready",function()
  if rb(s+3)~=a or rb(p+5)~=route then fail("live preview/actor transform mismatch")end
  actors=actors+1
 end)
-readtap(0x26be,"warning-first-native-arrival",function()
- if recent and rb(0x9000)==255 and rb(cpu.state["IX"].value+8)==1 then
+readtap(0x26c8,"warning-first-native-arrival",function()
+ if recent and rb(0x9000)==255 and rb(cpu.state["IX"].value+8)==0 then
   arrivals=arrivals+1
   -- The cue remains through initialization and erases at the first0461 appearance.
  end
@@ -185,8 +185,12 @@ local function native_point(shadow)
  end
  return axis(0xe400),axis(0xe600)
 end
--- Common post-movement entry point: chance entries now skip the firing call.
-readtap(0x26e2,"warning-rendered-origin",function()
+-- Both ordinary and combined movement reach these final pose decisions.
+local function after_flight(name,callback)
+ readtap(0x26e9,name.."-regular",callback)
+ readtap(0x3171,name.."-chance",callback)
+end
+after_flight("warning-rendered-origin",function()
  if not recent or #recent.cells==0 or recent.stage~=rb(0x960b)then return end
  local actor=cpu.state["IX"].value
  local index=math.floor((actor-(recent.base or 0x9010))/16)+1
@@ -216,7 +220,7 @@ readtap(0x26e2,"warning-rendered-origin",function()
  origin_checks=origin_checks+1;origin_types[f.id]=true
  if dx>0 or dy>0 then fail(string.format("warning missed rendered origin id%d dx%.1f dy%.1f",f.id,dx,dy))end
 end)
-readtap(0x26e2,"warning-live-outgoing-direction",function()
+after_flight("warning-live-outgoing-direction",function()
  local actor=cpu.state["IX"].value;local stream=stream_for_actor(actor)
  if not stream or not recent.entered[stream]or recent.cancelled or rb(actor+10)~=1 then return end
  recent.probes=recent.probes or {};local probe=recent.probes[stream]

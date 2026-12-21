@@ -65,7 +65,9 @@ local function setup(c)
   mem:write_u8(0x9b00,c.secondary and 0 or c.rotation);mem:write_u8(0x9b01,c.secondary and 0 or c.reverse)
   mem:write_u8(0x9fb0,c.angle);mem:write_u8(0x9fb1,c.route);mem:write_u8(0x9fb2,17)
   cpu.state["HL"].value=0x9fb0;cpu.state["IX"].value=0x9010;cpu.state["IY"].value=0x9810
-  for i,v in ipairs({0xe5,0xd5,0xcd,0xf4,0x02,0xd1,0xe1,0xc3,c.secondary and 0xf5 or 0x81,c.secondary and 0x53 or 0x35})do mem:write_u8(0x9fa3+i-1,v)end
+  -- Direct transform calls have no group cache. Request a fresh spacing
+  -- lookup after 02F4 uses C for the stage, as in three-warp-formations.
+  for i,v in ipairs({0xe5,0xd5,0xcd,0xf4,0x02,0xd1,0xe1,0x0e,0x80,0xc3,c.secondary and 0xf5 or 0x81,c.secondary and 0x53 or 0x35})do mem:write_u8(0x9fa3+i-1,v)end
   call(0x9fa3)
  else
   -- Native shadow copy plus relocated10-bullet/3-mover suffix, both banks.

@@ -1,10 +1,5 @@
-; Native parked enemies: same36 records, animation phases and coordinate writes.
-; Keep IX/IY traversal, population accounting and native effect return2411.
-; Only effects need the outer BC save.30DB now saves BC on its art-update path.
+; Keep the 36 identities in order. Only occupied records need IX/IY.
     ASSERT $ == $23B0
-    LD IX,$90B0
-    LD IY,$9860
-    LD B,36 ; Same immutable09E7 count; build guard retains09E7=24hex.
     LD A,($9400)
     LD C,A ; Cache the frame for30DB; C is dead outside this native update.
     RRCA
@@ -30,12 +25,21 @@
     LD A,($91AE)
     AND A
     RET NZ
+    ; All views fit in 9860..98EF. The alternate bank walks
+    ; records in HL and carries only the low byte of each view.
+    LD IYH,$98
+    EXX
+    LD B,36
     CALL PARKED_STRIDES
-    ASSERT $ == $23E9
+    ASSERT $ == $23E5
 PARKED_NEXT:
-    LD A,(IX+0)
+    LD A,(HL)
     AND A
-    JR Z,PARKED_ADVANCE
+    JR Z,PARKED_EMPTY
+    PUSH HL
+    POP IX
+    LD IYL,C
+    EXX
     LD HL,$922E
     INC (HL)
     INC A
@@ -56,9 +60,11 @@ PARKED_LIVE:
     POP BC ; Native2464's manual effect return; no save on other paths.
 PARKED_ADVANCE:
     EXX
-    ADD IX,DE
-    ADD IY,BC
-    EXX
+PARKED_EMPTY:
+    ADD HL,DE
+    LD A,C
+    ADD A,4
+    LD C,A
     DJNZ PARKED_NEXT
     RET
     ASSERT $ == $241B

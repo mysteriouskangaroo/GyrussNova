@@ -1,5 +1,9 @@
 # Accelerated formation movement
 
+For the current compiler policy and faster incoming-only settings, see
+[single-pass formation movement](FORMATION_FLIGHT.md). The general
+clock described below still handles extra Chance or independent speed.
+
 See [enemy firing schedule](FIRE_SCHEDULE.md) for subsequent changes
 to shot timing checks and their measured cost.
 

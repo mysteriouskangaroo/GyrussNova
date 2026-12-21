@@ -79,18 +79,31 @@ def fire_min_rates():
     return bytes(rates)
 
 
-def compiled_actor_target(document=None):
-    """No runtime policy lookup for FF movers when *all* workbook clocks are native."""
+def movement_policy(document=None):
+    """Select one engine for the whole cartridge. Fire bits never change it."""
     if document is None:
         document=json.loads(CONFIG.read_text())
-    return 0x4905 if all(not profile & 0xcf for profile in encode(document)) else 0x2518
+    profiles=encode(document)
+    if any(profile & 0xcc for profile in profiles):  # Independent or extra Chance speed
+        return 'general'
+    return 'formation' if any(profile & 3 for profile in profiles) else 'native'
+
+def compiled_actor_target(document=None):
+    return 0x2518 if movement_policy(document)=='general' else 0x4905
+
+def count_code(policy):
+    return {'native':'212e9234c3f60b000000000000',
+            'formation':'212e92343a00903cc3bba60000',
+            'general':'3200943aae91a7c29849c30549'}[policy]
 
 def validate_motion_clock(main,feature):
     if feature!=CLOCK_FEATURE:raise ValueError('Unreviewed motion geometry/clock allocation')
-    native=compiled_actor_target()==0x4905
-    guards={0x2339:('3a009432409e' if native else 'cd804f')+'af322e9232419e',
+    policy=movement_policy()
+    native=policy!='general'
+    frame={'native':'3a009432409e','formation':'cd804f000000','general':'cd804f'}
+    guards={0x2339:frame[policy]+'af322e9232419e',
             0x235e:'c5cd'+compiled_actor_target().to_bytes(2,'little').hex(),
-            0x1efb:'212e9234c3f60b' if native else '3200943aae91a7c29849c30549',0x2525:'2816',0x253d:'c3bba6f7',
+            0x1efb:count_code(policy),0x2525:'2816',0x253d:'c3ec0bf7' if policy=='formation' else 'c3bba6f7',
             0x2bb3:('3a409e' if native else 'c34ba6')+'47ddae0f4fe60bc0cb512804cd5a33c0',
             0x2622:'3a409ecdc80b' if native else 'cdb32bcd812d',
             0x267d:'3a409ec3c80b' if native else 'cdb32bc3812d',
@@ -103,7 +116,7 @@ def validate_motion_clock(main,feature):
                     if native else '3a0090dda6003cc2e9a6dd7e0afe06cae0273dc2e9a6c3a93c000000000000'),
             0x275b:('3a0094ddae0f47e603c2164fcb50cc8a2dcdb32bcd164f' if native else
                     '3a0094ddae0fe607f5cc8a2dcdb32bcd164ff1e603c0'),
-            0x27e0:'78fe02c2e9a6dd7e0fa9e603cae9a6c5cd164fc10c79320094cd5b27c359a6',
+            0x27e0:'dd7e084721439e96dd7708cac826d078a7c8dd3408cdc826c3cf2600000000' if policy=='formation' else '78fe02c2e9a6dd7e0fa9e603cae9a6c5cd164fc10c79320094cd5b27c359a6',
             0x26d5:'dd7e07a7ccef26dd3507cd164f',
             0x3ca9:('29300119'*6+'d1c9' if native else 'dd7e07a7200ec5cdef26c1dd7e0a3d'),
             (0x3d02 if native else 0x3cfe):('4fcb78200afd9603f20f3ded44bad0d921449ed9c3ef2b' if native else '3e0132419e79320094c5cddc26c10c05c3e9a6'),
@@ -117,6 +130,8 @@ def validate_motion_clock(main,feature):
     for a,s in guards.items():
         if main[a:a+len(bytes.fromhex(s))]!=bytes.fromhex(s):
             raise ValueError(f'Motion clock/native-size guard changed at{a:04X}')
+    if policy=='formation':
+        return ['Single-pass formations: timed steps through turns, native independent movement, poses and fire once per real frame']
     return ['Geometry-preserving motion: immutable100% native vectors; combined straight entry steps with exact timer, turn and paint boundaries; Entry times Bonus for chance; one real-frame firing opportunity; retired9E40..4B state only']
 
 def encode(document):

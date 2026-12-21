@@ -101,7 +101,7 @@ tap(0x26cc,'warning-first-actual-appearance',function()
  warning_episode.arrived=true;warning_audit.arrivals=warning_audit.arrivals+1
  warning_span('arrival',frame-warning_episode.frame)
 end)
-tap(0x26e2,'warning-first-visible-route-render',function()
+local function visible_route_render()
  if not warning_live()or not warning_episode or not warning_episode.arrived or warning_episode.rendered then return end
  local actor=cpu.state.IX.value;if actor<0x9010 or actor>0x90a0 or mem:read_u8(actor+10)~=1 then return end
  local view=cpu.state.IY.value;local sub=m.devices[':sub'].spaces.program
@@ -116,7 +116,9 @@ tap(0x26e2,'warning-first-visible-route-render',function()
  warning_episode.rendered=true;warning_audit.renders=warning_audit.renders+1
  local lead=frame-warning_episode.frame;warning_span('render',lead)
  if #warning_audit.examples<32 then warning_audit.examples[#warning_audit.examples+1]=string.format('{"board":%d,"batch":%d,"lead_frames":%d,"asteroid":%s,"beam":%s}',warning_episode.board,warning_episode.batch,lead,tostring(mem:read_u8(0x915e)~=0),tostring(mem:read_u8(0x92be)~=0))end
-end)
+end
+tap(0x26e9,'warning-first-visible-regular-render',visible_route_render)
+tap(0x3171,'warning-first-visible-chance-render',visible_route_render)
 -- Read-only before/after samples around the chance frame's star call. Native
 -- 3831 advances both eight ordinary positions and stars in dead parked views.
 local bonus_stars={frames=0,native_calls=0,adaptive_calls=0,moved=0,frozen=0,repeated_radii=0,hidden=0,parked_live=0,parked_visible=0,max_visible=0,boards={}}

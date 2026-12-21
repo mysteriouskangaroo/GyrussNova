@@ -923,10 +923,31 @@ NOVA_AWARD_ONES:
     DB $65,$94,$36,$78,$21,$2C,$94,$36,$14,$CD,$F2,$3A ; $0E33
     JP $5C9A ; Native transition cue; no survival targets during ship travel.
     RET ; $0E42
-    DB $CD,$68,$9B,$AF,$11,$10,$00,$06,$3D,$77,$19,$10,$FC,$21,$10,$98 ; $0E43
-    DB $11,$04,$00,$06,$38,$77,$19,$10,$FC,$21,$00,$99,$11,$04,$00,$06 ; $0E53
-    DB $0E,$77,$19,$10,$FC,$C9 ; $0E63
-
+    ASSERT $ == $0E43
+    ; Clear the first activity byte and 30 pairs. The two view
+    ; banks share the same pair loop with a four-byte stride.
+    CALL $9B68
+    XOR A
+    LD DE,16
+    LD B,30
+    LD (HL),A
+    ADD HL,DE
+    CALL CLEAR_OBJECT_PAIRS
+    LD HL,$9810
+    LD E,4
+    LD B,28
+    CALL CLEAR_OBJECT_PAIRS
+    LD HL,$9900
+    LD B,7
+CLEAR_OBJECT_PAIRS:
+    LD (HL),A
+    ADD HL,DE
+    LD (HL),A
+    ADD HL,DE
+    DJNZ CLEAR_OBJECT_PAIRS
+    RET
+    DEFS $0E69-$,0
+    ASSERT $ == $0E69
 ; Restore native special-stage preparation and planet travel music.
     CALL $5152 ; Clear survival mode; replay native special-stage preparation.
     CALL $5D9E ; Native travel cue15; approach starts full tune29.

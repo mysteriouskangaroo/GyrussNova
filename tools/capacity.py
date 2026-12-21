@@ -82,14 +82,15 @@ class Program:
 def generate():
     from progression import slot_limits
     movers,bullets=slot_limits()
-    from progression import compiled_actor_target, movement_rates
+    from progression import compiled_actor_target, movement_rates, movement_policy
     folder=ASM.parent/'progression'
     (folder/'rates.asm').write_text(
         '; Generated sixteenths per frame, indexed by Entry then Bonus.\n'
         '    DB '+','.join(f'${v:02X}' for v in movement_rates())+'\n')
-    native=compiled_actor_target()==0x4905
-    # Share the dead multi-tick region only when every actor clock
-    # is native. The general build retains both movement shortcuts.
+    mode=movement_policy()
+    # Both single-dispatch modes leave 3CA9 free for projectile arithmetic.
+    single=mode!='general'
+    native=mode=="native"
     shots=ASM.parent/'encounter'
     bits='    ADD HL,HL\n    JR NC,$+3\n    ADD HL,DE\n'
     (shots/'product-bits.asm').write_text(
@@ -97,18 +98,18 @@ def generate():
     (shots/'multiply-policy.asm').write_text(
         '; Generated unsigned 8-bit product.\n'+(
         '    PUSH DE\n    LD H,A\n    LD L,0\n    LD D,L\n'+bits*2+
-        '    JP SHOT_PRODUCT_TAIL\n    DEFS $2C93-$,0\n' if native else
+        '    JP SHOT_PRODUCT_TAIL\n    DEFS $2C93-$,0\n' if single else
         '    INCLUDE "../encounter/compact-multiply.asm"\n'))
     (shots/'shot-targets.asm').write_text(
         '; Generated shot dispatch for this movement configuration.\n'+(
-        'SHOT_AIM EQU $3CC3\nSHOT_SPEED EQU $3CD6\n' if native else
+        'SHOT_AIM EQU $3CC3\nSHOT_SPEED EQU $3CD6\n' if single else
         'SHOT_AIM EQU TUNE_AIM\nSHOT_SPEED EQU TUNE_SHOT_SPEED\n'))
     (shots/'cone-policy.asm').write_text(
         '; Native builds can reject unreachable targets before sampling.\n'+(
-        '    JP SHOT_CHECK_REACH\n    NOP\n    LD A,C\n' if native else
+        '    JP SHOT_CHECK_REACH\n    NOP\n    LD A,C\n' if single else
         '    EXX\n    LD HL,$9E44\n    EXX\n'))
     (shots/'launch-policy.asm').write_text(
-        '    INCLUDE "../encounter/fast-launch.asm"\n' if native else
+        '    INCLUDE "../encounter/fast-launch.asm"\n' if single else
         '    INCLUDE "../progression/entry-pair.asm"\n')
     from progression import fire_min_rates
     (folder/'fire-rates.asm').write_text(
@@ -118,7 +119,8 @@ def generate():
     compile_routes(folder)
     generate_vectors(folder)
     for component in ('angle','radius','delta','return','schedule'):
-        variant='native' if native else 'scaled'
+        use_native=single if component in ('return','schedule') else native
+        variant='native' if use_native else 'scaled'
         (folder/f'{component}-policy.asm').write_text(
             f'    INCLUDE "../progression/{variant}-{component}.asm"\n')
     # Native movement has no fractional clock or paired steps.
@@ -127,30 +129,41 @@ def generate():
                              ('pair-count',''), ('pair-delta','DEFS 8,0'),
                              ('pair-chance','DEFS 12,0')]:
         target = 'read-route' if region == 'route' else 'scaled-'+region
+        if mode=='formation' and region=='pair-chance':
+            target='flight-chance'
         directive = baseline if native else f'INCLUDE "../progression/{target}.asm"'
         (folder/f'{region}-policy.asm').write_text(
             '; Generated from workbook movement clocks.\n'+('    '+directive+'\n' if directive else ''))
-    policy='native-vector' if native else 'scaled-actor'
+    policy={'native':'native-vector','formation':'flight','general':'scaled-actor'}[mode]
+    count={'native':'native-count','formation':'flight-count','general':'step-commit'}[mode]
+    landing='flight-wait' if mode=='formation' else 'return-pair'
+    (folder/'landing-policy.asm').write_text(f'    INCLUDE "../progression/{landing}.asm"\n')
     (folder/'commit-policy.asm').write_text(
         '; Generated live actor continuation.\n'
-        f'    INCLUDE "../progression/{"native-count" if native else "step-commit"}.asm"\n')
+        f'    INCLUDE "../progression/{count}.asm"\n')
     (folder/'straight-policy.asm').write_text(
         '; Generated regular or accelerated actor continuation.\n'
-        f'    INCLUDE "../progression/{"native-actor" if native else "step-tail"}.asm"\n')
+        f'    INCLUDE "../progression/{"native-actor" if single else "step-tail"}.asm"\n')
     (ASM.parent/'progression/actor-policy.asm').write_text(
         '; Generated from all eleven movement profiles.\n'
         f'    INCLUDE "../progression/{policy}.asm"\n')
-    # Omit fractional scheduling and the intermediate firing veto only
-    # when the build cannot produce any intermediate motion updates.
+    # The quarter-step experiment lost the full-frame comparison.
+    # Keep the shared clock in both accelerated modes.
+    clock='general'
+    for component in ('frame-clock','tick'):
+        (folder/f'{component}-policy.asm').write_text(
+            f'    INCLUDE "../progression/{clock}-{component}.asm"\n')
+    # A formation frame still publishes its distance and launch countdown.
+    # It never fires or paints between increments.
     for name,fast,general in (
-            ('frame','LD A,($9400)\n    LD (SPEED_REAL),A','CALL SPEED_FRAME'),
+            ('frame','LD A,($9400)\n    LD (SPEED_REAL),A' if native else 'CALL SPEED_FRAME\n    DEFS 3,0','CALL SPEED_FRAME'),
             ('fire','LD A,(SPEED_REAL)','JP SPEED_FIRE')):
         (ASM.parent/f'progression/{name}-policy.asm').write_text(
-            '; Generated from all eleven movement profiles.\n    '+(fast if native else general)+'\n')
+            '; Generated from all eleven movement profiles.\n    '+(fast if single else general)+'\n')
     # At native speed the pose and fire checks use the same phase.
     # Accelerated poses use the virtual clock and must stay independent.
     for name,op in (('call','CALL'),('tail','JP')):
-        first,second = (('LD A,(SPEED_REAL)', '$0BC8') if native else
+        first,second = (('LD A,(SPEED_REAL)', '$0BC8') if single else
                         ('CALL $2BB3', '$2D81'))
         (folder/f'fire-{name}-policy.asm').write_text(
             '; Generated from workbook movement clocks.\n'
@@ -160,6 +173,7 @@ def generate():
     (ASM/'slots.asm').write_text(
         '; Generated from capacity/slots.json. The asteroid retains its own slot.\n'
         f'CAP_ACTOR_UPDATE EQU ${compiled_actor_target():04X} ; Whole workbook movement policy\n'
+        f'CAP_SECONDARY_ACTOR EQU ${0x0bec if mode == "formation" else 0xa6bb:04X}\n'
         f'CAP_DOUBLE_VECTOR EQU ${0xa6c8 if native else 0x3c41:04X}\n'
         f'CAP_PRIVATE_COUNT EQU ${movers-10:02X}\n'
         f'CAP_BULLET_COUNT EQU ${bullets:02X}\n'
@@ -547,7 +561,7 @@ def validate(main, sub, feature, stars):
                          (0x32d7,'2fc625cb3fc60347c3d09bd97ea7'),
                          (0x08ea,'cd8f9b'),
                          (0x08c5, 'cd009a'), (0x4a04, 'c37023'),
-                         (0x23e1,'3aae91a7c0cd782d'),(0x2d78,'d9111000010400d9c9'),
+                         (0x23d7,'3aae91a7c0fd2698d90624cd782d'),(0x2d78,'21b0901110000e60c9'),
                          (0x2d65,'3823'),(0x2d81,'3a0094ddae0fe607c0cdb73d'),
                          (0x2d9c,'cb5b28013c21713bcfebdf'),
                          (0x3db7,'fd7e000f0f0f0fe60fc9'),

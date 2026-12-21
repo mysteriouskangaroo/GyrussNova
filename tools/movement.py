@@ -103,7 +103,7 @@ def generate_vectors(folder=FOLDER):
             f'    JR Z,{label}\n'+op*extra+label+':\n'+op*one)
 
 
-def validate_movement(main, native):
+def validate_movement(main, native, formation=False):
     """Protect pointer sharing, the three code joins and diagnostic paths."""
     pointers, streams = route_tables()
     original = (FOLDER.parents[2]/'originals/build/cpu-main.bin').read_bytes()
@@ -126,7 +126,7 @@ def validate_movement(main, native):
                 'dd7701237edd7707dd3406c90000280e3aae91a73e0228023e04dd770ac9dd360a05dd360bc0c9',
         0x4f37: 'cddb4ec3f64e',
         0x3c41: 'c5cd2419f1c36d46',
-        0x4998: 'c5cd114ff10fdcf64ec36631',
+        0x4998: 'c5cd114ff1a7c4f64ec37131' if formation else 'c5cd114ff10fdcf64ec36631',
     }
     if native:
         guards.update({0x26ef: original[0x26ef:0x2735].hex(), 0x3c41: '00'*8, 0x4998: '00'*12})

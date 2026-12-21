@@ -32,8 +32,14 @@ local function row(kind,speed,active,frame)
 end
 local co=coroutine.create(function()
  wb(0xc180,0);m.devices[':sub'].spaces.program:write_u8(0x2000,0)
- for code=0,(mem:read_u16(0x2360)==0x4905 and 0 or 2) do for active=0,1 do for frame=0,31 do
-  clear(frame);wb(0x9b2d,code*5)
+ -- For an entry-only workbook, seed just the incoming percentage
+ -- even on older builds with the general dispatcher.
+ local scale=1
+ for i=0,10 do
+  if (mem:read_u8(0x4122+i)&12)~=0 then scale=5 end
+ end
+ for code=0,(mem:read_u8(0x2339)==0x3a and 0 or 2) do for active=0,1 do for frame=0,31 do
+  clear(frame);wb(0x9b2d,code*scale)
   local rate=16+code*4
   wb(0x9e42,(frame*rate)%16);wb(0x9e46,(frame*rate)%16)
   wb(0x9e44,(frame*rate//16)%256);wb(0x9e48,(frame*rate//16)%256)

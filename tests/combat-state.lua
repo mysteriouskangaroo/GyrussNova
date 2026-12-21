@@ -19,7 +19,7 @@ local function compare(invoke,wb,mem,cpu)
    wb(0x9011,h);wb(0x9012,(h*13)%256);wb(0x9013,255-h)
    wb(0x9810,(h*83)%256);wb(0x9813,(h*19)%256)
    cpu.state.IX.value=0x9010;cpu.state.IY.value=0x9810;cpu.state.HL.value=base
-   invoke(native and 0xa6c8 or 0x4f37)
+   invoke(mem:read_u8(0x2339)==0x3a and 0xa6c8 or 0x4f37)
    local s=cpu.state
    emit('vector',0x9012,0x9013,string.format('%02x%02x %04x %04x %04x %04x',
     mem:read_u8(0x9810),mem:read_u8(0x9813),s.AF.value&0xffd7,s.BC.value,s.DE.value,s.HL.value))

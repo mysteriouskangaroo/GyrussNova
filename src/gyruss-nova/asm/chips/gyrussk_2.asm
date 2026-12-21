@@ -295,7 +295,7 @@ DISPATCH_ENEMY_OBJECT_STATE:
     CP 0x0 ; $2537 | FE00
     JP Z,0x26be ; $2539 | CABE26
     RET ; $253C | C9
-    JP SPEED_ACTOR ; FF and FE share a complete, native-size actor clock.
+    JP CAP_SECONDARY_ACTOR ; FE startup and direct callers.
     RST 0x0030 ; $2540 | F7
 
 ; 13 little-endian targets selected by record+0A at253D/2540. Map each behavior against live waves before changing.
@@ -672,10 +672,9 @@ NOVA_ART_PHASE:
     JP NOVA_ORIENT
     ASSERT $ == $2D78
 PARKED_STRIDES:
-    EXX
+    LD HL,$90B0
     LD DE,16
-    LD BC,4
-    EXX
+    LD C,$60
     RET
     ASSERT $ == $2D81
     ; Inline the test on the common path. Pay for the radius lookup only

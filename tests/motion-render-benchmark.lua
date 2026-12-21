@@ -14,20 +14,22 @@ end)
 local finish=mem:install_read_tap(0x9fa0,0x9fa0,'benchmark-end',function()
  if measured then elapsed=(emu.time()-measured)*1000000;measured=nil end
 end)
+local actor=mem:read_u16(0x2360)==0x4905 and mem:read_u8(0x2339)==0xcd and 0x1eff or 0xa6bb
+local frame_clock=mem:read_u16(0x233a)==0xa6a3 and 0xa6a3 or 0x4f80
 local co=coroutine.create(function()
  wb(0xc180,0);m.devices[':sub'].spaces.program:write_u8(0x2000,0)
- for stage=3,23,4 do for art=0,1 do for _,profile in ipairs({0,129,194})do
+ for stage=3,23,4 do for art=0,1 do for _,profile in ipairs(os.getenv('NATIVE_ONLY')=='1' and {0} or {0,129,194})do
   for a=0x9000,0x995f do if a<0x9680 or a>=0x9780 then wb(a,0)end end
   for a=0x9e00,0x9eaf do wb(a,0)end
   wb(0x9000,255);wb(0x9669,1);wb(0x960b,stage);wb(0x960d,art)
   wb(0x91ae,51);wb(0x9b2d,profile)
   for f=0,31 do
-   phase='clock';wb(0x9400,f);invoke(0x4f80)
+   phase='clock';wb(0x9400,f);invoke(frame_clock)
    for a=0x9010,0x901f do wb(a,0)end;for a=0x9810,0x9817 do wb(a,0)end
    wb(0x9010,255);wb(0x9011,64);wb(0x9012,121);wb(0x9013,179)
    wb(0x9017,200);wb(0x901a,1);wb(0x9810,145);wb(0x9813,67)
    cpu.state.IX.value=0x9010;cpu.state.IY.value=0x9810
-   phase='actor';elapsed=nil;invoke(0xa6bb);assert(elapsed,'missing duration')
+   phase='actor';elapsed=nil;invoke(actor);assert(elapsed,'missing duration')
    local bytes={};for a=0x9010,0x901f do bytes[#bytes+1]=string.format('%02x',mem:read_u8(a))end
    for a=0x9810,0x9817 do bytes[#bytes+1]=string.format('%02x',mem:read_u8(a))end
    rows[#rows+1]=string.format('{"stage":%d,"art":%d,"profile":%d,"frame":%d,"us":%.9f,"state":"%s"}',stage,art,profile,f,elapsed,table.concat(bytes))

@@ -70,15 +70,7 @@ PROG_VECTOR_SCALED:
     ASSERT $ <= SPEED_FIRE
     DEFS SPEED_FIRE-$,0
     ASSERT $ == SPEED_FIRE
-    ; Fetch both bytes at once. Only the final tick can enter the
-    ; real-frame schedule, regardless of the current virtual art phase.
-    ASSERT SPEED_EXTRA == SPEED_REAL+1
-    LD HL,(SPEED_REAL)
-    LD A,H
-    AND A
-    RET NZ
-    LD A,L
-    JP $2BB6
+    INCLUDE "../progression/tick-policy.asm"
     ASSERT $ <= SPEED_RESTORE
     DEFS SPEED_RESTORE-$,0
     ASSERT $ == SPEED_RESTORE
@@ -148,7 +140,7 @@ SPEED_CLOCK_PREVIOUS:
     INC HL ; Next clock, if any. D preserves the packed profile.
     RET
 SPEED_STATE_TABLE:
-    DB $43,$43,$47,$47,$43,$47,$43,$47,$47,$47,$47,$47,$47
+    INCLUDE "../progression/frame-clock-policy.asm"
     ASSERT $ <= PROG_STAGE_PREP
     DEFS PROG_STAGE_PREP-$,0
 ; Stage parameters refresh policy only. All eight native vectors were expanded

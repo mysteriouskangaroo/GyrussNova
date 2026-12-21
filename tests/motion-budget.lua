@@ -31,7 +31,7 @@ local funcs={{0x2339,'routed_actors'},{0x2518,'actor'},{0xa6bb,'clock_wrapper'},
  {0x2c0f,'shot_scan'},{0x2c55,'shot_launch'},{mem:read_u16(0x2c7d),'shot_speed'},
  {0x2df7,'shot_divide'},{0x2c82,'tuning_multiply'},{0x5cac,'shot_sound'},
  {0x2bb3,'fire_attempt'},{0x335a,'fire_mask'},{0x23b0,'parked'},{0x3155,'bullet_art'},
- {0x4f80,'clock_frame'},{0x2190,'enemy_bullets'},{0x590e,'collisions'},
+ {mem:read_u8(0x233a)==0xa3 and 0xa6a3 or 0x4f80,'clock_frame'},{0x2190,'enemy_bullets'},{0x590e,'collisions'},
  {0x324b,'center_allocator'},{0x9a00,'expanded_allocator'},{0x22f3,'all_enemies'},
  {0x4516,'asteroid'},{0x4816,'beam'},{0x3831,'native_stars'},{0x9eb7,'adaptive_stars'},
  {0x4edb,'vector'},{0x2d81,'actor_view'},{0x26cf,'entry_route'},
@@ -42,7 +42,8 @@ local funcs={{0x2339,'routed_actors'},{0x2518,'actor'},{0xa6bb,'clock_wrapper'},
  {0x9b68,'private_cleanup'},{0x9adb,'profile_load'}}
 if mem:read_u16(0x2360)==0x4905 then
  funcs[#funcs+1]={0x4905,'compiled_actor'}
- funcs[#funcs+1]={0xa6c8,'double_vector'}
+ local vector=mem:read_u8(0x2339)==0x3a and 0xa6c8 or 0x3c41
+ funcs[#funcs+1]={vector,'double_vector'}
 end
 for _,v in ipairs(funcs)do
  local address,name=v[1],v[2]
@@ -95,9 +96,9 @@ tap(0x01a8,'budget-nmi-end',function()
   if not r.peak_us or us>r.peak_us then
    r.peak_us=us;r.board=n.board;r.frame=frames;r.sections={}
    for k,v in pairs(totals)do r.sections[k]=v-(n.totals[k]or 0)end
-   local native=mem:read_u16(0x2360)==0x4905
+   local native=mem:read_u8(0x2339)==0x3a
    r.entry_ticks=native and 1 or mem:read_u8(0x9e43)
-   r.enemy_ticks=native and 1 or mem:read_u8(0x9e47)
+   r.enemy_ticks=(native or mem:read_u8(0x233a)==0xa3) and 1 or mem:read_u8(0x9e47)
   end
  end
  record(completed[kind]);if not n.nested then record(completed[kind..'_single'])end

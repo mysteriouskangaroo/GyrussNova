@@ -14,11 +14,18 @@ end)
 local finish=mem:install_read_tap(0x9fa0,0x9fa0,'benchmark-end',function()
  if measured then elapsed=(emu.time()-measured)*1000000;measured=nil end
 end)
+-- In a formation build A6BB consumes Z from the live-player test.
+-- Enter at 1EFF to supply it. Keep the timed start at A6BB.
+local flight=mem:read_u16(0x2360)==0x4905 and mem:read_u8(0x2339)==0xcd
+local actor=flight and 0x1eff or 0xa6bb
 -- Count only live vector selections and firing gates within each timed call.
 local lookups,fire,fire_frame,eligible
 -- Both the earlier and fused builds select one vector per straight batch.
 local vector=mem:install_read_tap(0x4f16,0x4f16,'step-vector',function()
- if measured then lookups=lookups+1 end
+ if measured and not flight then lookups=lookups+1 end
+end)
+local flight_vectors=mem:install_read_tap(0x4f11,0x4f1d,'flight-vector',function(a)
+ if measured and flight and (a==0x4f11 or a==0x4f1d)then lookups=lookups+1 end
 end)
 local batch=mem:install_read_tap(0x1efb,0x1efb,'combined-step',function()
  if measured and mem:read_u8(0x1efe)==0x3a then lookups=lookups+1 end
@@ -44,6 +51,7 @@ if mem:read_u8(0x26e9)==0x3a then
   end
  end)
 end
+local frame_clock=mem:read_u16(0x233a)==0xa6a3 and 0xa6a3 or 0x4f80
 local co=coroutine.create(function()
  wb(0xc180,0);m.devices[':sub'].spaces.program:write_u8(0x2000,0)
  for _,chance in ipairs({false,true})do for stage=3,23,4 do for art=0,1 do for _,profile in ipairs(os.getenv('NATIVE_ONLY')=='1' and {0} or {0,129,194})do
@@ -52,13 +60,13 @@ local co=coroutine.create(function()
   wb(0x9000,255);wb(0x9669,1);wb(0x960b,stage-(chance and 0 or 3));wb(0x960d,art)
   wb(0x91ae,chance and 51 or 0);wb(0x9b2d,profile)
   for f=0,31 do
-   phase='clock';wb(0x9400,f);invoke(0x4f80)
+   phase='clock';wb(0x9400,f);invoke(frame_clock)
    for a=0x9010,0x901f do wb(a,0)end;for a=0x9810,0x9817 do wb(a,0)end
    wb(0x9010,255);wb(0x9011,64);wb(0x9012,121);wb(0x9013,179)
    wb(0x9017,200);wb(0x901a,1);wb(0x9810,145);wb(0x9813,67)
    cpu.state.IX.value=0x9010;cpu.state.IY.value=0x9810
    lookups,fire,fire_frame,eligible=0,0,nil,0
-   phase='actor';elapsed=nil;invoke(0xa6bb);assert(elapsed,'missing duration')
+   phase='actor';elapsed=nil;invoke(actor);assert(elapsed,'missing duration')
    assert(fire==(chance and 0 or 1) and (chance or fire_frame==f),'real firing phase')
    local ticks=200-mem:read_u8(0x9017)
    assert(ticks>=1 and ticks<=3 and lookups>=1 and lookups<=ticks,'vector budget')
@@ -80,8 +88,8 @@ local co=coroutine.create(function()
    for a=0x9810,0x98ef do wb(a,0)end
    for a=0x9e40,0x9e4b do wb(a,0)end
    wb(0x939e,0);wb(0x9000,255);wb(0x9669,1);wb(0x960a,5);wb(0x9477,0);wb(0x9478,0)
-   wb(0x9400,f);wb(0x9b2d,scaled and 2 or 0);wb(0x9e42,scaled and 8 or 0);wb(0x9e44,f)
-   phase='clock';invoke(0x4f80)
+   wb(0x9400,f);wb(0x9b2d,scaled and 2 or 0);wb(0x9e42,scaled and (frame_clock==0xa6a3 and 128 or 8) or 0);wb(0x9e44,f)
+   phase='clock';invoke(frame_clock)
    local id=f%36;local parked=0x90b0+id*16;local parked_view=0x9860+id*4
    local returning=kind=='return'or kind=='landing'
    wb(0x9010,255);wb(0x9011,(f*13)%256);wb(0x9012,f*3);wb(0x9013,255-f)
@@ -95,7 +103,7 @@ local co=coroutine.create(function()
    wb(0x9813,kind=='landing'and (126+f*3)%256 or 67)
    cpu.state.IX.value=0x9010;cpu.state.IY.value=0x9810
    phase='actor';elapsed=nil;lookups,fire,fire_frame,eligible=0,0,nil,0
-   invoke(0xa6bb);assert(elapsed,'missing comparison duration')
+   invoke(actor);assert(elapsed,'missing comparison duration')
    local bytes={}
    local function copy(addr,size)
     for i=addr,addr+size-1 do bytes[#bytes+1]=string.format('%02x',mem:read_u8(i))end
@@ -116,7 +124,7 @@ local co=coroutine.create(function()
  phase='done'
 end)
 emu.register_frame_done(function()
- assert(start and finish and vector and batch and shot and due and ((joint and returning_phase) or mem:read_u8(0x26e9)~=0x3a));frames=frames+1;if frames<700 then return end
+ assert(start and finish and vector and flight_vectors and batch and shot and due and ((joint and returning_phase) or mem:read_u8(0x26e9)~=0x3a));frames=frames+1;if frames<700 then return end
  local ok,e=coroutine.resume(co)
  if not ok or coroutine.status(co)=='dead'then
   local out=assert(io.open('result.json','w'))

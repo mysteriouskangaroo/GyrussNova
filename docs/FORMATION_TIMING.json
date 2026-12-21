@@ -1,0 +1,302 @@
+{
+  "deadline_ms": 16.5000165,
+  "frames_per_start": 15000,
+  "difficulty": 8,
+  "method": "MAME beam audit on source-built packages. Regular and Chance counts exclude nested updates and parents. Mean call times overlap. Instruction changes can alter encounter sequences.",
+  "workbook": "Unchanged C, E and H at 100. Accelerated copy repeats C at 100, 125 and 150 starting in row 5. E and H at 100. Both use 12 movers and 10 enemy bullets.",
+  "unchanged_before": [
+    {
+      "start_stage": 25,
+      "source_sha256": "32b35b5c707f99c802c978b7b2aad9567427df7a26111ade5b93ede2e8d22cfc",
+      "archive_sha256": "2f8c1f30b1e730157d59bfd9b2af5474b196c1f422d3123903a1bdb8e239d7fa",
+      "regular": {
+        "updates": 12175,
+        "late": 0,
+        "peak_ms": 15.8516
+      }
+    },
+    {
+      "start_stage": 49,
+      "source_sha256": "32b35b5c707f99c802c978b7b2aad9567427df7a26111ade5b93ede2e8d22cfc",
+      "archive_sha256": "2f8c1f30b1e730157d59bfd9b2af5474b196c1f422d3123903a1bdb8e239d7fa",
+      "regular": {
+        "updates": 12158,
+        "late": 0,
+        "peak_ms": 16.3268
+      }
+    }
+  ],
+  "unchanged_after": [
+    {
+      "start_stage": 25,
+      "source_sha256": "c4762f33fd7e512dc926a2a96f2257009270973ef027fd7c81fd76c1a7f19f61",
+      "archive_sha256": "421d405018e837b597ade4fb4f4435989515f4186aa966dab35ef0510fc94bfd",
+      "observer_sha256": "029f748ee32f44bca528a5c8eb511a96499458c8858661d706b8de523e2e1934",
+      "regular": {
+        "updates": 11853,
+        "late": 0,
+        "peak_ms": 16.3942
+      },
+      "chance": {
+        "updates": 2247,
+        "late": 0,
+        "peak_ms": 12.891
+      },
+      "nested": 0,
+      "unexpected_resets": 0,
+      "beam_combat_updates": 2304,
+      "beam_combat_p99_ms": 14.9665,
+      "beam_combat_late": 0,
+      "mean_call_us": {
+        "stage_cleanup": 1425.456,
+        "parked": 1168.534,
+        "collisions": 909.848
+      },
+      "scenario_passed": true
+    },
+    {
+      "start_stage": 49,
+      "source_sha256": "c4762f33fd7e512dc926a2a96f2257009270973ef027fd7c81fd76c1a7f19f61",
+      "archive_sha256": "421d405018e837b597ade4fb4f4435989515f4186aa966dab35ef0510fc94bfd",
+      "observer_sha256": "029f748ee32f44bca528a5c8eb511a96499458c8858661d706b8de523e2e1934",
+      "regular": {
+        "updates": 12214,
+        "late": 0,
+        "peak_ms": 16.1491
+      },
+      "chance": {
+        "updates": 1886,
+        "late": 0,
+        "peak_ms": 12.306
+      },
+      "nested": 0,
+      "unexpected_resets": 0,
+      "beam_combat_updates": 2308,
+      "beam_combat_p99_ms": 14.5068,
+      "beam_combat_late": 0,
+      "mean_call_us": {
+        "stage_cleanup": 1425.456,
+        "parked": 1162.422,
+        "collisions": 896.751
+      },
+      "scenario_passed": true
+    }
+  ],
+  "unchanged_rebuild": {
+    "source_sha256": "b0ccea6c594ee6cb815af19e3d2b1a2942217f9530e0985f87806c10cda2cee0",
+    "archive_sha256": "ea717aee7af2a151e139b870a38b74a7850624b874b9a35b2ee6bb01329091ea",
+    "gameplay_images_equal_to_timed_build": true
+  },
+  "accelerated_before": [
+    {
+      "start_stage": 25,
+      "source_sha256": "3e6e30c0429a86e678b6231a9e55bb0b022934c63e0d60bb0db1df22da5cba3b",
+      "archive_sha256": "ee9ed96a46f78c72d45e9a1d7e3c311243e1301e53e4fcf08bfb044736cee807",
+      "observer_sha256": "e47f88d75d55b7bffd0e0aa319d1309609ed3a9a8b072410351063783855626a",
+      "regular": {
+        "updates": 12363,
+        "late": 1,
+        "peak_ms": 16.6901
+      },
+      "chance": {
+        "updates": 1736,
+        "late": 0,
+        "peak_ms": 13.208
+      },
+      "nested": 0,
+      "unexpected_resets": 0,
+      "beam_combat_updates": 2407,
+      "beam_combat_p99_ms": 15.4489,
+      "beam_combat_late": 0,
+      "mean_call_us": {
+        "clock_frame": 178.982,
+        "stage_cleanup": 1691.406,
+        "parked": 1451.803,
+        "collisions": 893.754
+      },
+      "scenario_passed": false
+    },
+    {
+      "start_stage": 49,
+      "source_sha256": "3e6e30c0429a86e678b6231a9e55bb0b022934c63e0d60bb0db1df22da5cba3b",
+      "archive_sha256": "ee9ed96a46f78c72d45e9a1d7e3c311243e1301e53e4fcf08bfb044736cee807",
+      "observer_sha256": "e47f88d75d55b7bffd0e0aa319d1309609ed3a9a8b072410351063783855626a",
+      "regular": {
+        "updates": 12617,
+        "late": 5,
+        "peak_ms": 17.6126
+      },
+      "chance": {
+        "updates": 1478,
+        "late": 0,
+        "peak_ms": 13.5498
+      },
+      "nested": 0,
+      "unexpected_resets": 0,
+      "beam_combat_updates": 2217,
+      "beam_combat_p99_ms": 15.6748,
+      "beam_combat_late": 2,
+      "mean_call_us": {
+        "clock_frame": 178.995,
+        "stage_cleanup": 1691.406,
+        "parked": 1525.657,
+        "collisions": 842.096
+      },
+      "scenario_passed": false
+    }
+  ],
+  "accelerated_after": [
+    {
+      "start_stage": 25,
+      "source_sha256": "cf50379688fd01592d7ee8a209f63af57fd193140dfc767560cede2dc8dcdc79",
+      "archive_sha256": "17a22c723b263b59cd58a5348bd17a17974a12760b5b8e3c2b151d17886610ba",
+      "observer_sha256": "e47f88d75d55b7bffd0e0aa319d1309609ed3a9a8b072410351063783855626a",
+      "regular": {
+        "updates": 12531,
+        "late": 0,
+        "peak_ms": 16.0208
+      },
+      "chance": {
+        "updates": 1569,
+        "late": 0,
+        "peak_ms": 13.5833
+      },
+      "nested": 0,
+      "unexpected_resets": 0,
+      "beam_combat_updates": 2424,
+      "beam_combat_p99_ms": 15.0967,
+      "beam_combat_late": 0,
+      "mean_call_us": {
+        "clock_frame": 178.991,
+        "stage_cleanup": 1425.456,
+        "parked": 1299.191,
+        "collisions": 870.365
+      },
+      "scenario_passed": true
+    },
+    {
+      "start_stage": 49,
+      "source_sha256": "cf50379688fd01592d7ee8a209f63af57fd193140dfc767560cede2dc8dcdc79",
+      "archive_sha256": "17a22c723b263b59cd58a5348bd17a17974a12760b5b8e3c2b151d17886610ba",
+      "observer_sha256": "e47f88d75d55b7bffd0e0aa319d1309609ed3a9a8b072410351063783855626a",
+      "regular": {
+        "updates": 12673,
+        "late": 0,
+        "peak_ms": 16.3503
+      },
+      "chance": {
+        "updates": 1427,
+        "late": 0,
+        "peak_ms": 13.2451
+      },
+      "nested": 0,
+      "unexpected_resets": 0,
+      "beam_combat_updates": 2420,
+      "beam_combat_p99_ms": 15.042,
+      "beam_combat_late": 0,
+      "mean_call_us": {
+        "clock_frame": 178.998,
+        "stage_cleanup": 1425.456,
+        "parked": 1172.656,
+        "collisions": 887.724
+      },
+      "scenario_passed": true
+    }
+  ],
+  "accelerated_rebuild": {
+    "source_sha256": "2bc2d1632f2720d9b7ba13fe6495a6edc90ea185a250b4afd7a4c000908929c3",
+    "archive_sha256": "c6115c7f576f1d396ff04f1ce74de753ec64611e553e2ea6dd6fb4fcdcc87c32",
+    "gameplay_images_equal_to_timed_build": true
+  },
+  "trials": [
+    {
+      "change": "Quarter-step clock only in addition to retained changes",
+      "regular": [
+        {
+          "updates": 12627,
+          "late": 20,
+          "peak_ms": 17.4004
+        }
+      ],
+      "starts": [
+        49
+      ]
+    },
+    {
+      "change": "Quarter-step clock plus precomputed group shifts",
+      "regular": [
+        {
+          "updates": 12475,
+          "late": 0,
+          "peak_ms": 16.3568
+        },
+        {
+          "updates": 12351,
+          "late": 1,
+          "peak_ms": 16.5404
+        }
+      ],
+      "starts": [
+        25,
+        49
+      ]
+    },
+    {
+      "change": "All changes with the view address calculated on demand",
+      "regular": [
+        {
+          "updates": 12538,
+          "late": 0,
+          "peak_ms": 16.0605
+        },
+        {
+          "updates": 12536,
+          "late": 1,
+          "peak_ms": 16.877
+        }
+      ],
+      "starts": [
+        25,
+        49
+      ]
+    },
+    {
+      "change": "All changes plus direct independent state dispatch",
+      "regular": [
+        {
+          "updates": 12393,
+          "late": 0,
+          "peak_ms": 16.0361
+        },
+        {
+          "updates": 12488,
+          "late": 5,
+          "peak_ms": 17.1709
+        }
+      ],
+      "starts": [
+        25,
+        49
+      ]
+    },
+    {
+      "change": "Precomputed group shifts on the unchanged workbook",
+      "regular": [
+        {
+          "updates": 12181,
+          "late": 0,
+          "peak_ms": 15.9316
+        },
+        {
+          "updates": 12079,
+          "late": 1,
+          "peak_ms": 17.2516
+        }
+      ],
+      "starts": [
+        25,
+        49
+      ]
+    }
+  ]
+}

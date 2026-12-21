@@ -682,9 +682,28 @@ ENTRY_SECONDARY_STORAGE_WAVE:
     DB $D9,$11,$10,$00,$06,$0A,$21,$30,$93,$FD,$21,$50,$9E,$CD,$79,$5B ; $592E
     DB $C8,$32,$00,$90,$C9,$C3,$81,$9A,$A7,$C0,$DD,$21,$10,$90,$FD,$21 ; $593E
     DB $10,$98,$06,$0A,$3A,$5E,$91,$A7,$28,$02,$06,$09,$D9,$11,$08,$00 ; $594E
-    DB $01,$10,$00,$D9,$26,$24,$2E,$0D,$3A,$01,$90,$D6,$05,$57,$DD,$7E ; $595E
-    DB $00,$3C,$20,$22,$DD,$7E,$0A,$3D,$28,$1C,$FD,$7E,$00,$94,$BD,$30 ; $596E
-    DB $15,$FD,$7E,$03,$92,$BD,$30,$0E,$3E,$F0,$DD,$77,$00,$32,$00,$90 ; $597E
+    DB $01,$10,$00,$D9,$26,$24,$2E,$0D,$3A,$01,$90,$D6,$05,$57 ; $595E
+    ; Most live movers miss the ship's radial band. Only read the
+    ; state for overlaps, still excluding every incoming state 1.
+    ASSERT $ == $596C
+    LD A,(IX+0)
+    INC A
+    JR NZ,$5994
+    LD A,(IY+0)
+    SUB H
+    CP L
+    JR NC,$5994
+    LD A,(IY+3)
+    SUB D
+    CP L
+    JR NC,$5994
+    LD A,(IX+10)
+    DEC A
+    JR Z,$5994
+    LD A,$F0
+    LD (IX+0),A
+    LD ($9000),A
+    ASSERT $ == $598E
     DB $11,$02,$04,$C3,$38,$00,$D9,$DD,$09,$FD,$19,$D9,$10,$D0,$C9,$3A ; $598E
     DB $00,$C0,$2F,$4F,$E6,$03,$C6,$03,$FE,$06,$20,$02,$3E,$FF,$32,$41 ; $599E
     DB $94,$79,$0F,$0F,$4F,$E6,$01,$32,$42,$94,$79,$0F,$4F,$E6,$01,$32 ; $59AE
@@ -826,7 +845,7 @@ ENTRY_NATIVE_VECTOR:
 ; 5FAF unused LD A,(nn), followed immediately by LD A,5A. Read an immutable
 ; low-ROM byte with the same13T instruction; address bytes balance full-ROM sum00.
 ; A and flags have no live use here. Never disable the native integrity checks.
-    DB $45,$96,$3A,$8A,$00,$3E,$5A,$32,$65,$94,$CD,$43,$0E,$CD,$F2,$3A ; $5FAD
+    DB $45,$96,$3A,$44,$00,$3E,$5A,$32,$65,$94,$CD,$43,$0E,$CD,$F2,$3A ; $5FAD
     DB $C3,$0B,$08,$30,$31,$32,$33,$2E,$2F,$2C,$2D,$2A,$2B,$28,$29,$26 ; $5FBD
     DB $27,$24,$25,$22,$23,$20,$21,$26,$27,$24,$25,$2A,$2B,$28,$29,$2E ; $5FCD
     DB $2F,$2C,$2D,$30,$31,$32,$33,$2D,$2C,$2F,$2E,$29,$28,$2B,$2A,$25 ; $5FDD

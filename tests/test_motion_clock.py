@@ -3,7 +3,7 @@ import copy,json,sys,unittest
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'tools'))
-from progression import CLOCK_FEATURE,CONFIG,compiled_actor_target,validate_motion_clock,movement_rates,fire_min_rates
+from progression import CLOCK_FEATURE,CONFIG,compiled_actor_target,movement_policy,validate_motion_clock,movement_rates,fire_min_rates
 
 class MotionClockGuards(unittest.TestCase):
     @classmethod
@@ -19,8 +19,17 @@ class MotionClockGuards(unittest.TestCase):
             self.assertEqual(compiled_actor_target(doc),0x4905)
             for key in keys:
                 row[key]=125
-                self.assertEqual(compiled_actor_target(doc),0x2518)
+                flight=key=='formation_speed_percent'
+                self.assertEqual(movement_policy(doc),'formation' if flight else 'general')
+                self.assertEqual(compiled_actor_target(doc),0x4905 if flight else 0x2518)
                 row[key]=100
+        doc['loops'][1]['formation_speed_percent']=125
+        doc['loops'][2]['formation_speed_percent']=150
+        self.assertEqual(movement_policy(doc),'formation')
+        for key in keys[1:]:
+            doc['loops'][-1][key]=150
+            self.assertEqual(movement_policy(doc),'general')
+            doc['loops'][-1][key]=100
     def test_extra_fire_schedule(self):
         rates=fire_min_rates()
         for code,mask in enumerate((0x11,0x13,0x33,0x37)):

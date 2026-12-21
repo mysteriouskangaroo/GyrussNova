@@ -1,0 +1,207 @@
+{
+  "deadline_ms": 16.5000165,
+  "frames_per_run": 15000,
+  "difficulty": 8,
+  "profiles": "Repeat 100, 125, 150 in Tuning C5:C15. E and H stay at 100. All other cells unchanged.",
+  "scope": "Source-built packages. Regular and Chance timings exclude nested updates and their parents. Encounters can vary with instruction timing. Matched 12-actor batches exclude other frame work.",
+  "before": {
+    "source_sha256": "bb660cd5bd9fafdf3ca46592270dc98435d17691e6f4e4b00760456451e6bfca",
+    "archive_sha256": "7ec8ef364927cc00d046c2e025ef30d8de1ad2a84020c19890ce8b7a780ad0e1",
+    "tools_sha256": "0631125ddb54ed2c5f224328f23c2060e78f2830bd768bce8f4e41107fff4a79",
+    "batch_script_sha256": "c70650cdf2b28018bf9176df75b945f3456c79863a1d066c9620fd93b38fdcbf",
+    "straight_batch_us": [
+      {
+        "speed": 100,
+        "mean": 6010.742,
+        "peak": 6140.299
+      },
+      {
+        "speed": 125,
+        "mean": 6589.762,
+        "peak": 7775.716
+      },
+      {
+        "speed": 150,
+        "mean": 6861.491,
+        "peak": 7775.716
+      }
+    ],
+    "tours": [
+      {
+        "start": 25,
+        "script_sha256": "83d6080554818a98a31e4481c1a8eaeafe6b23adc11266df8472659c81eb9056",
+        "passed": false,
+        "nested": 1,
+        "resets": 0,
+        "regular": {
+          "count": 12473,
+          "late": 79,
+          "peak_ms": 18.707682,
+          "peak_frame": 1401
+        },
+        "chance": {
+          "count": 1547,
+          "late": 0,
+          "peak_ms": 15.35612,
+          "peak_frame": 11730
+        }
+      },
+      {
+        "start": 49,
+        "script_sha256": "83d6080554818a98a31e4481c1a8eaeafe6b23adc11266df8472659c81eb9056",
+        "passed": false,
+        "nested": 2,
+        "resets": 0,
+        "regular": {
+          "count": 12510,
+          "late": 150,
+          "peak_ms": 19.076497,
+          "peak_frame": 14632
+        },
+        "chance": {
+          "count": 1438,
+          "late": 0,
+          "peak_ms": 15.007812,
+          "peak_frame": 12033
+        }
+      }
+    ]
+  },
+  "formation": {
+    "source_sha256": "3e6e30c0429a86e678b6231a9e55bb0b022934c63e0d60bb0db1df22da5cba3b",
+    "archive_sha256": "ee9ed96a46f78c72d45e9a1d7e3c311243e1301e53e4fcf08bfb044736cee807",
+    "tools_sha256": "44d7fb4e0c2b3258588afaea7f816ed6d41f424220b816ab94394abdfd88f006",
+    "batch_script_sha256": "c70650cdf2b28018bf9176df75b945f3456c79863a1d066c9620fd93b38fdcbf",
+    "straight_batch_us": [
+      {
+        "speed": 100,
+        "mean": 4960.449,
+        "peak": 5088.867
+      },
+      {
+        "speed": 125,
+        "mean": 4988.444,
+        "peak": 5216.471
+      },
+      {
+        "speed": 150,
+        "mean": 5021.647,
+        "peak": 5216.471
+      }
+    ],
+    "tours": [
+      {
+        "start": 1,
+        "script_sha256": "83d6080554818a98a31e4481c1a8eaeafe6b23adc11266df8472659c81eb9056",
+        "passed": true,
+        "nested": 0,
+        "resets": 0,
+        "regular": {
+          "count": 12188,
+          "late": 0,
+          "peak_ms": 16.136393,
+          "peak_frame": 7318
+        },
+        "chance": {
+          "count": 1912,
+          "late": 0,
+          "peak_ms": 13.136068,
+          "peak_frame": 10572
+        }
+      },
+      {
+        "start": 25,
+        "script_sha256": "e47f88d75d55b7bffd0e0aa319d1309609ed3a9a8b072410351063783855626a",
+        "passed": false,
+        "nested": 0,
+        "resets": 0,
+        "regular": {
+          "count": 12363,
+          "late": 1,
+          "peak_ms": 16.690104,
+          "peak_frame": 8153
+        },
+        "chance": {
+          "count": 1736,
+          "late": 0,
+          "peak_ms": 13.208008,
+          "peak_frame": 12295
+        }
+      },
+      {
+        "start": 49,
+        "script_sha256": "e47f88d75d55b7bffd0e0aa319d1309609ed3a9a8b072410351063783855626a",
+        "passed": false,
+        "nested": 0,
+        "resets": 0,
+        "regular": {
+          "count": 12617,
+          "late": 5,
+          "peak_ms": 17.61263,
+          "peak_frame": 4841
+        },
+        "chance": {
+          "count": 1478,
+          "late": 0,
+          "peak_ms": 13.549805,
+          "peak_frame": 10469
+        }
+      }
+    ]
+  },
+  "motion-clock": {
+    "passed": true,
+    "frames": 281201,
+    "paths": 513,
+    "samples": 86055,
+    "checks": 2668263,
+    "errors": []
+  },
+  "random-formation-routes": {
+    "passed": true,
+    "complete_paths": 816,
+    "matched_samples": 10720
+  },
+  "formation-warning-gameplay": {
+    "passed": true,
+    "frames": 15000,
+    "groups": 22,
+    "actors": 202,
+    "restored_cells": 78,
+    "arrivals": 202,
+    "errors": [],
+    "origin_checks": 36,
+    "direction_checks": 33,
+    "max_direction_error_degrees": 18.924
+  },
+  "entry-bin-proof": {
+    "max_arrow_error_degrees": 29.805759533310834,
+    "passed": true,
+    "accepted_phase_cases": 1308622848
+  },
+  "entry-warning-origins": {
+    "passed": true,
+    "cases": 19968
+  },
+  "fire-schedule": {
+    "passed": true,
+    "cases": 16384,
+    "shots": 1472,
+    "poses": 1024
+  },
+  "progression-test": {
+    "passed": true,
+    "cases": 9314,
+    "checks": 155562,
+    "frames": 13440,
+    "errors": []
+  },
+  "flight-waits": {
+    "passed": true,
+    "frames": 10436,
+    "paths": 168,
+    "samples": 1512,
+    "checks": 79224,
+    "errors": []
+  }
+}

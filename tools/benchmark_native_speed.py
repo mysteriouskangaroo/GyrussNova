@@ -7,7 +7,9 @@ def main():
  p=argparse.ArgumentParser();p.add_argument('--before',type=Path,required=True);args=p.parse_args()
  out,v=current_build('gyruss-nova',True);before=args.before.resolve()
  binding=json.loads((before/'verification.json').read_text());script=ROOT/'tests/native-speed-benchmark.lua'
- native=any(r.get('capacity_trial',{}).get('actor_dispatch')=='native' for r in (binding,v))
+ # Formation-only builds share the 100% reference with both other modes.
+ # Accelerated comparisons additionally require matching pose clocks.
+ native=any(r.get('capacity_trial',{}).get('actor_dispatch') in ('native','formation') for r in (binding,v))
  profiles=(0,) if native else (0,129,194)
  cases=768*len(profiles)
  extra=ROOT/'tests/combat-state.lua'

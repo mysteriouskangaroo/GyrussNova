@@ -302,10 +302,22 @@ def structural(chips, manifest):
         checks += validate_image(main)
         from progression import validate_motion_clock
         checks += validate_motion_clock(main,manifest['features'].get('geometry_preserving_motion_v1'))
-        from progression import compiled_actor_target
+        from progression import count_code, movement_policy
         from movement import validate_movement
-        checks += validate_movement(main, compiled_actor_target()==0x4905)
-        if compiled_actor_target()==0x4905:
+        policy=movement_policy()
+        checks += validate_movement(main, policy=='native', policy=='formation')
+        if policy=='formation':
+            sub=chips['gyrussk.9']
+            if (sub[0x1ca3:0x1cb0]!=bytes.fromhex('43434747434743474747474747') or
+                sub[0x1c4b:0x1c59]!=bytes.fromhex('2a409e7ca7c07dc3b62b00000000')):
+                raise ValueError('Shared clock table or fire gate changed')
+            flight=bytes.fromhex(
+                'c2f60bdd7e0aa7cae0273dc2f60bdd7e07a7200dcdef26dd7e0a3dc2dc26'
+                'dd7e0721439e963812dd770746053aae91a7c29849cd1d4fc3e926'
+                'dd3507cd164fc3d526000000')
+            if chips['gyrussk.9'][0x1cbb:0x1d00]!=flight:
+                raise ValueError('Formation dispatch or turn boundary changed')
+        elif policy=='native':
             native=bytes.fromhex('af32419ec3ec0b')+bytes(6)
             # Compare instructions to the reconstructed canonical source build.
             original=(ROOT/'src/originals/build/cpu-main.bin').read_bytes()
@@ -443,7 +455,7 @@ def structural(chips, manifest):
                   'regular_count':9,'chance_count':10,'survival_count':6}
         if independent!=expected or main[0x1602:0x160c]!=bytes(expected['regular_pool']):
             raise ValueError('Independent formation pools/allocation changed')
-        native_dispatch = compiled_actor_target()==0x4905
+        native_dispatch = policy=='native'
         guards={0x3f2:'dd7704c35404',0x160c:'3aae91a73e09c83cc9',
                 0x4f16:'3aae91a720f5'+('' if native_dispatch else '47')+'2a77947ca77d200addcb0a56c2765fdd7e04',
                 (0x4f2e if native_dispatch else 0x4f2f):'21b937d7ebc3'+('c8a600' if native_dispatch else '413c'),
@@ -607,7 +619,7 @@ def structural(chips, manifest):
         if main[0x5552:0x5561]!=bytes.fromhex('3a039ba7c8212c9b35c0c3ef56')+bytes(2):
             raise ValueError('Visible-warning lifetime must erase artwork without forgetting the queued formation')
         schedule=bytes.fromhex('dde53a029ba7cce756dde121989e7ea7280135c3ef26')
-        schedule+=bytes.fromhex('212e9234c3f60b000000000000' if compiled_actor_target()==0x4905 else '3200943aae91a7c29849c30549')
+        schedule+=bytes.fromhex(count_code(policy))
         schedule+=bytes.fromhex('3e64322c9bc3bb4a3a00940f0f0fe601c63e4fc9')
         if main[0x1ee5:0x1f1c]!=schedule or main[0x55fe:0x5607]!=bytes.fromhex('c3865d')+bytes(6):
             raise ValueError('Penultimate-appearance schedule or native clear-bonus sound hook changed')
@@ -1067,10 +1079,11 @@ def build(args):
             report['physical_capacity']['allocation_status'] = 'Experimental mapped-RAM expansion; known frame-budget failures; not hardware-ready'
             from progression import slot_limits
             movers,bullets=slot_limits()
-            from progression import compiled_actor_target
+            from progression import movement_policy
+            policy=movement_policy()
             report['capacity_trial'] = dict(manifest['features']['capacity_trial_v1'],
-                actor_dispatch='native' if compiled_actor_target()==0x4905 else 'general',
-                combined_entry_steps=compiled_actor_target()!=0x4905,
+                actor_dispatch=policy,
+                combined_entry_steps=policy!='native',
                 ordinary_movers=movers, moving_slots=movers+1, enemy_bullet_slots=bullets,
                 copied_bytes=312+24+4*bullets,
                 deployment_allowed=False, hardware_timing_status='failed',

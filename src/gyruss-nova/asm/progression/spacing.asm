@@ -30,7 +30,7 @@ SPACING_SHIFT:
 SPACING_ADD:
     ADD A,C
     JR NC,SPACING_DONE
-    SBC A,A ; Carry saturates the wait at FF.
+    SBC A,A ; Saturate at FF.
 SPACING_DONE:
     POP BC
     RET
