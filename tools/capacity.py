@@ -82,9 +82,19 @@ class Program:
 def generate():
     from progression import slot_limits
     movers,bullets=slot_limits()
-    from progression import compiled_actor_target
+    from progression import compiled_actor_target, movement_rates
+    folder=ASM.parent/'progression'
+    (folder/'rates.asm').write_text(
+        '; Generated sixteenths per frame, indexed by Entry then Bonus.\n'
+        '    DB '+','.join(f'${v:02X}' for v in movement_rates())+'\n')
     native=compiled_actor_target()==0x4905
     policy='native-vector' if native else 'scaled-actor'
+    (folder/'commit-policy.asm').write_text(
+        '; Generated live actor continuation.\n'
+        f'    INCLUDE "../progression/{"native-count" if native else "step-commit"}.asm"\n')
+    (folder/'straight-policy.asm').write_text(
+        '; Generated regular or accelerated actor continuation.\n'
+        f'    INCLUDE "../progression/{"native-actor" if native else "step-tail"}.asm"\n')
     (ASM.parent/'progression/actor-policy.asm').write_text(
         '; Generated from all eleven movement profiles.\n'
         f'    INCLUDE "../progression/{policy}.asm"\n')
@@ -467,6 +477,8 @@ def validate(main, sub, feature, stars):
                          (0x32d7,'2fc625cb3fc60347c3d09bd97ea7'),
                          (0x08ea,'cd8f9b'),
                          (0x08c5, 'cd009a'), (0x4a04, 'c37023'),
+                         (0x23e1,'3aae91a7c0cd782d'),(0x2d78,'d9111000010400d9c9'),
+                         (0x2d65,'3823'),(0x2d8a,'fd7e00'),
                          (0x08b3, 'cdb09e'), (0x0c04, 'cd2353'),
                          (0x5323,'0624afc36b56'),(0x566b,'216098110400c3dd07'),
                          (0x07dd,'771910fcc3b79e'),

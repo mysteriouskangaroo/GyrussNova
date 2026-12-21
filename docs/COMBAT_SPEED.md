@@ -1,5 +1,10 @@
 # Formation speed and combat timing
 
+[Frame budget and slot trials](COMBAT_BUDGET.md) cover the later settings cache, shot arithmetic and Chance update.
+
+[Accelerated entry measurements](ENTRY_STEPS.md) cover the subsequent
+optimization for workbooks with movement rates above 100%.
+
 Nova keeps the original board clocks. A faster flight path can cost the same
 CPU time as a slower one. The original Z80 routine at 4F37 looks up the two
 components of a movement vector once, adds each component twice, then stores

@@ -5,25 +5,27 @@ local taps,errors={},{},{};local current,index,returned=nil,0,false;local starte
 local function fail(s)if #errors<12 then errors[#errors+1]=string.format('case%d r%d d%d: %s',index,current.radius,current.delta,s)end end
 local function tap(a,name,fn)taps[#taps+1]=mem:install_read_tap(a,a,name,function()local p=cpu.state.PC.value;if p==a or p==a+1 then fn()end end)end
 tap(0x2c55,'shot-arithmetic-start',function()started=emu.time()end)
-tap(0x9e00,'shot-arithmetic-return',function()if not returned then returned=true;if started then max_cycles=math.max(max_cycles,math.floor((emu.time()-started)*3072000+0.5))end end end)
+tap(0x9fa0,'shot-arithmetic-return',function()if not returned then returned=true;if started then max_cycles=math.max(max_cycles,math.floor((emu.time()-started)*3072000+0.5))end end end)
 local function setup(c)
  current=c;returned=false;started=nil;c.wait=0
  mem:write_u8(0xc180,0)
- for a=0x9000,0x9b3f do mem:write_u8(a,0)end
+ -- Keep the bootstrapped tuning and capacity routines intact.
+ for a=0x9000,0x995f do if a<0x9680 or a>=0x9780 then mem:write_u8(a,0)end end
+ mem:write_u8(0x9e35,84) -- 133 percent preset for the tunable velocity sampler.
  for a=0x9330,0x933f do mem:write_u8(a,0xa5)end
  mem:write_u8(0x9000,255);mem:write_u8(0x905e,14);mem:write_u8(0x9444,4);mem:write_u8(0x960a,c.stage)
  mem:write_u8(0x9810,c.radius);mem:write_u8(0x9813,c.angle);mem:write_u8(0x9013,c.fraction)
  mem:write_u8(0x9543,0)
  -- Prime bank contains the chosen shadow slot, matching the native allocator.
- local b={0x21,0x18,0x99,0xd9,0x21,0x30,0x93,0x0e,c.target,0xcd,0x55,0x2c,0xc3,0x00,0x9e}
- for i,v in ipairs(b)do mem:write_u8(0x9ba0+i-1,v)end
- mem:write_u8(0x9e00,0xc3);mem:write_u16(0x9e01,0x9e00)
- cpu.state.SP.value=0x9ef0;cpu.state.IX.value=0x9010;cpu.state.IY.value=0x9810;cpu.state.PC.value=0x9ba0
+ local b={0x21,0x18,0x99,0xd9,0x21,0x30,0x93,0x0e,c.target,0xcd,0x55,0x2c,0xc3,0xa0,0x9f}
+ for i,v in ipairs(b)do mem:write_u8(0x9fa8+i-1,v)end
+ mem:write_u8(0x9fa0,0xc3);mem:write_u16(0x9fa1,0x9fa0)
+ cpu.state.SP.value=0x9ff0;cpu.state.IX.value=0x9010;cpu.state.IY.value=0x9810;cpu.state.PC.value=0x9fa8
 end
 local function check(c)
  c.wait=c.wait+1;if not returned and c.wait<8 then return false end
  if not returned then fail('initializer did not return');return end
- if cpu.state.IX.value~=0x9010 or cpu.state.IY.value~=0x9810 or cpu.state.SP.value~=0x9ef0 then fail('actor pointer/stack convention changed')end
+ if cpu.state.IX.value~=0x9010 or cpu.state.IY.value~=0x9810 or cpu.state.SP.value~=0x9ff0 then fail('actor pointer/stack convention changed')end
  for off,want in pairs(c.expected)do if mem:read_u8(0x9330+off)~=want then fail('field'..off..' got'..mem:read_u8(0x9330+off)..' expected'..want)end end
  if mem:read_u8(0x9918)~=c.radius or mem:read_u8(0x991b)~=c.angle or mem:read_u8(0x9333)~=c.fraction then fail('initial position/fraction changed')end
  if mem:read_u8(0x9331)~=0xa5 or mem:read_u8(0x9332)~=0xa5 then fail('unused bullet fields acquired writes')end
@@ -34,6 +36,7 @@ local fixture_bootframes=0
 emu.register_frame_done(function()
  fixture_bootframes=fixture_bootframes+1;if fixture_bootframes<700 then return end
  assert(taps)
+ m.devices[':sub'].spaces.program:write_u8(0x2000,0)
  if current and check(current)==false then return end
  if #errors>0 or index==#cfg.cases then
   local f=assert(io.open('result.json','w'));f:write(string.format('{"passed":%s,"cases":%d,"max_initializer_cycles":%d,"errors":[',tostring(#errors==0),index,max_cycles))

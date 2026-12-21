@@ -1,0 +1,765 @@
+{
+  "deadline_ms": 16.5000165,
+  "regular_single_and_chance_single": [
+    "count",
+    "late",
+    "peak_ms",
+    "parked_at_peak_ms"
+  ],
+  "combat_and_beam": [
+    "count",
+    "p50_ms",
+    "p95_ms",
+    "p99_ms",
+    "max_ms",
+    "mean_ms"
+  ],
+  "runs": [
+    {
+      "name": "pre-budget",
+      "stage": 25,
+      "source": "1430356a8293f84fb7fc8bc9d204d443c3180bb99542ea3f54e46da4c92238b4",
+      "archive": "c7a870fe23495bff361e884f7391c7b5e26218c89bda643050a3187f3dffb1ed",
+      "nested": 0,
+      "resets": 0,
+      "regular_single": [
+        12269,
+        5,
+        18.1452,
+        1.6315
+      ],
+      "chance_single": [
+        1826,
+        0,
+        14.1976,
+        1.0833
+      ],
+      "combat": [
+        5674,
+        11.2454,
+        14.473,
+        15.4408,
+        18.1452,
+        11.5052
+      ],
+      "beam": [
+        2381,
+        11.4277,
+        14.8991,
+        15.709,
+        17.7933,
+        11.7955
+      ],
+      "regular_peak_profile_us": 200.521,
+      "wave_clears": 5,
+      "observer": "0003ca3ad0afee6935e3ec6cf6cd1730d8bea3ab3035416edb34586d9a80f707",
+      "chance_audit": {
+        "frames": 1416,
+        "native_calls": 0,
+        "adaptive_calls": 1416,
+        "moved_positions": 3547,
+        "frozen_positions": 0,
+        "repeated_radii": 0,
+        "hidden_positions": 30,
+        "parked_live_identity_samples": 0,
+        "parked_visible_samples": 0,
+        "max_ordinary_positions": 4
+      }
+    },
+    {
+      "name": "current",
+      "stage": 25,
+      "source": "f59168beffc189373496732280bf63a96356974bcd8d626c18d65988a8626ba7",
+      "archive": "1ac3bf5faa680165a2faa5169b7ef8c3531c0d087e9c965804e34ad3b42e3d88",
+      "nested": 0,
+      "resets": 0,
+      "regular_single": [
+        12107,
+        3,
+        17.082,
+        1.2985
+      ],
+      "chance_single": [
+        1990,
+        0,
+        13.4766,
+        0.0739
+      ],
+      "combat": [
+        5355,
+        11.3421,
+        14.3099,
+        15.2119,
+        17.082,
+        11.5706
+      ],
+      "beam": [
+        2318,
+        11.6777,
+        14.6654,
+        15.5101,
+        16.7617,
+        11.8638
+      ],
+      "regular_peak_profile_us": 24.414,
+      "wave_clears": 5,
+      "observer": "0003ca3ad0afee6935e3ec6cf6cd1730d8bea3ab3035416edb34586d9a80f707",
+      "chance_audit": {
+        "frames": 1579,
+        "native_calls": 0,
+        "adaptive_calls": 1579,
+        "moved_positions": 4142,
+        "frozen_positions": 0,
+        "repeated_radii": 0,
+        "hidden_positions": 30,
+        "parked_live_identity_samples": 0,
+        "parked_visible_samples": 0,
+        "max_ordinary_positions": 4
+      }
+    },
+    {
+      "name": "fast-steps-final",
+      "stage": 25,
+      "source": "f08e986748942c0dba30de637c93c199998bd447f8523ca6ad909793b6480efa",
+      "archive": "6b118cb2e9274f4e0cf025300f7c6b64ade82ab913ff996489af0c3073170243",
+      "nested": 6,
+      "resets": 0,
+      "regular_single": [
+        12549,
+        484,
+        22.0404,
+        1.3743
+      ],
+      "chance_single": [
+        1002,
+        57,
+        19.9385,
+        1.0833
+      ],
+      "combat": [
+        5136,
+        12.071,
+        17.2751,
+        19.0518,
+        22.0404,
+        12.8086
+      ],
+      "beam": [
+        2033,
+        12.583,
+        17.6471,
+        20.0762,
+        22.0404,
+        13.371
+      ],
+      "regular_peak_profile_us": 200.521,
+      "wave_clears": 6,
+      "observer": "0003ca3ad0afee6935e3ec6cf6cd1730d8bea3ab3035416edb34586d9a80f707",
+      "chance_audit": {
+        "frames": 592,
+        "native_calls": 0,
+        "adaptive_calls": 592,
+        "moved_positions": 1441,
+        "frozen_positions": 0,
+        "repeated_radii": 0,
+        "hidden_positions": 30,
+        "parked_live_identity_samples": 0,
+        "parked_visible_samples": 0,
+        "max_ordinary_positions": 4
+      }
+    },
+    {
+      "name": "fast-steps-final",
+      "stage": 49,
+      "source": "f08e986748942c0dba30de637c93c199998bd447f8523ca6ad909793b6480efa",
+      "archive": "6b118cb2e9274f4e0cf025300f7c6b64ade82ab913ff996489af0c3073170243",
+      "nested": 1,
+      "resets": 0,
+      "regular_single": [
+        12551,
+        316,
+        21.057,
+        1.6855
+      ],
+      "chance_single": [
+        1226,
+        6,
+        17.389,
+        1.0833
+      ],
+      "combat": [
+        4819,
+        12.2168,
+        16.7409,
+        18.265,
+        21.057,
+        12.5281
+      ],
+      "beam": [
+        2221,
+        13.1029,
+        17.4134,
+        19.0091,
+        21.057,
+        13.2635
+      ],
+      "regular_peak_profile_us": 204.427,
+      "wave_clears": 5,
+      "observer": "0003ca3ad0afee6935e3ec6cf6cd1730d8bea3ab3035416edb34586d9a80f707",
+      "chance_audit": {
+        "frames": 815,
+        "native_calls": 0,
+        "adaptive_calls": 815,
+        "moved_positions": 1900,
+        "frozen_positions": 0,
+        "repeated_radii": 0,
+        "hidden_positions": 30,
+        "parked_live_identity_samples": 0,
+        "parked_visible_samples": 0,
+        "max_ordinary_positions": 4
+      }
+    },
+    {
+      "name": "final-full",
+      "stage": 25,
+      "source": "1c61cc11beb5cf548c1320faacceded1a0f2a664cecd85d6c6b182d499fa12d6",
+      "archive": "55d7309d99d3d20b0ad79589d973679cd1740637f257a636d9512f1177ce2acc",
+      "nested": 2,
+      "resets": 0,
+      "regular_single": [
+        12669,
+        399,
+        20.4902,
+        1.0993
+      ],
+      "chance_single": [
+        973,
+        56,
+        18.6735,
+        0.0739
+      ],
+      "combat": [
+        6577,
+        11.5267,
+        16.6572,
+        18.4287,
+        20.4902,
+        12.1867
+      ],
+      "beam": [
+        2812,
+        11.998,
+        17.0153,
+        18.5495,
+        20.4801,
+        12.5578
+      ],
+      "regular_peak_profile_us": 24.414,
+      "wave_clears": 5,
+      "observer": "0003ca3ad0afee6935e3ec6cf6cd1730d8bea3ab3035416edb34586d9a80f707",
+      "chance_audit": {
+        "frames": 563,
+        "native_calls": 0,
+        "adaptive_calls": 563,
+        "moved_positions": 1291,
+        "frozen_positions": 0,
+        "repeated_radii": 0,
+        "hidden_positions": 30,
+        "parked_live_identity_samples": 0,
+        "parked_visible_samples": 0,
+        "max_ordinary_positions": 4
+      }
+    },
+    {
+      "name": "final-full",
+      "stage": 49,
+      "source": "1c61cc11beb5cf548c1320faacceded1a0f2a664cecd85d6c6b182d499fa12d6",
+      "archive": "55d7309d99d3d20b0ad79589d973679cd1740637f257a636d9512f1177ce2acc",
+      "nested": 0,
+      "resets": 0,
+      "regular_single": [
+        12674,
+        256,
+        21.6289,
+        1.889
+      ],
+      "chance_single": [
+        1169,
+        1,
+        17.1299,
+        0.0739
+      ],
+      "combat": [
+        5638,
+        11.6527,
+        16.3952,
+        17.9447,
+        21.6289,
+        12.2909
+      ],
+      "beam": [
+        2594,
+        12.2982,
+        16.75,
+        18.3161,
+        21.6289,
+        12.8566
+      ],
+      "regular_peak_profile_us": 24.414,
+      "wave_clears": 5,
+      "observer": "0003ca3ad0afee6935e3ec6cf6cd1730d8bea3ab3035416edb34586d9a80f707",
+      "chance_audit": {
+        "frames": 758,
+        "native_calls": 0,
+        "adaptive_calls": 758,
+        "moved_positions": 1877,
+        "frozen_positions": 0,
+        "repeated_radii": 0,
+        "hidden_positions": 30,
+        "parked_live_identity_samples": 0,
+        "parked_visible_samples": 0,
+        "max_ordinary_positions": 4
+      }
+    },
+    {
+      "name": "final-mover11",
+      "stage": 25,
+      "source": "9dd29562387ddabea3038082b2b43b84d1bf58aec0cd9c7153ceb6ef59730cc6",
+      "archive": "b5a29e47cb548406059ed05eb21972962dccc075e120a339c40d1af166990411",
+      "nested": 5,
+      "resets": 0,
+      "regular_single": [
+        12515,
+        465,
+        20.6885,
+        1.4977
+      ],
+      "chance_single": [
+        1081,
+        34,
+        18.8577,
+        0.0739
+      ],
+      "combat": [
+        5984,
+        11.5827,
+        17.1172,
+        18.6104,
+        20.6885,
+        12.3137
+      ],
+      "beam": [
+        2601,
+        11.986,
+        17.6143,
+        18.9743,
+        20.6885,
+        12.7443
+      ],
+      "regular_peak_profile_us": 24.414,
+      "wave_clears": 6,
+      "observer": "0003ca3ad0afee6935e3ec6cf6cd1730d8bea3ab3035416edb34586d9a80f707",
+      "chance_audit": {
+        "frames": 671,
+        "native_calls": 0,
+        "adaptive_calls": 671,
+        "moved_positions": 1667,
+        "frozen_positions": 0,
+        "repeated_radii": 0,
+        "hidden_positions": 30,
+        "parked_live_identity_samples": 0,
+        "parked_visible_samples": 0,
+        "max_ordinary_positions": 4
+      }
+    },
+    {
+      "name": "final-mover11",
+      "stage": 49,
+      "source": "9dd29562387ddabea3038082b2b43b84d1bf58aec0cd9c7153ceb6ef59730cc6",
+      "archive": "b5a29e47cb548406059ed05eb21972962dccc075e120a339c40d1af166990411",
+      "nested": 3,
+      "resets": 0,
+      "regular_single": [
+        12683,
+        343,
+        22.4365,
+        1.6064
+      ],
+      "chance_single": [
+        1070,
+        1,
+        17.0817,
+        0.0739
+      ],
+      "combat": [
+        5168,
+        12.3519,
+        16.8411,
+        18.6068,
+        22.4365,
+        12.6444
+      ],
+      "beam": [
+        2086,
+        12.7773,
+        17.5029,
+        19.7773,
+        22.4365,
+        13.2025
+      ],
+      "regular_peak_profile_us": 24.414,
+      "wave_clears": 5,
+      "observer": "0003ca3ad0afee6935e3ec6cf6cd1730d8bea3ab3035416edb34586d9a80f707",
+      "chance_audit": {
+        "frames": 659,
+        "native_calls": 0,
+        "adaptive_calls": 659,
+        "moved_positions": 1552,
+        "frozen_positions": 0,
+        "repeated_radii": 0,
+        "hidden_positions": 30,
+        "parked_live_identity_samples": 0,
+        "parked_visible_samples": 0,
+        "max_ordinary_positions": 4
+      }
+    },
+    {
+      "name": "final-shot9",
+      "stage": 25,
+      "source": "ef1d673fa24d21723ddcfb2bb374b77e85450ba478afe080629b7039f078c290",
+      "archive": "215982414e3d4013cb2861967d6555304cb096483c9c606956bd83a3cf9a1a2a",
+      "nested": 1,
+      "resets": 0,
+      "regular_single": [
+        12632,
+        449,
+        20.8268,
+        1.8701
+      ],
+      "chance_single": [
+        990,
+        28,
+        19.5404,
+        0.0739
+      ],
+      "combat": [
+        5437,
+        11.5804,
+        17.1742,
+        18.6836,
+        20.8268,
+        12.3368
+      ],
+      "beam": [
+        2370,
+        12.2738,
+        17.2907,
+        18.8581,
+        20.2028,
+        12.8222
+      ],
+      "regular_peak_profile_us": 24.414,
+      "wave_clears": 5,
+      "observer": "0003ca3ad0afee6935e3ec6cf6cd1730d8bea3ab3035416edb34586d9a80f707",
+      "chance_audit": {
+        "frames": 579,
+        "native_calls": 0,
+        "adaptive_calls": 579,
+        "moved_positions": 1337,
+        "frozen_positions": 0,
+        "repeated_radii": 0,
+        "hidden_positions": 30,
+        "parked_live_identity_samples": 0,
+        "parked_visible_samples": 0,
+        "max_ordinary_positions": 4
+      }
+    },
+    {
+      "name": "final-shot9",
+      "stage": 49,
+      "source": "ef1d673fa24d21723ddcfb2bb374b77e85450ba478afe080629b7039f078c290",
+      "archive": "215982414e3d4013cb2861967d6555304cb096483c9c606956bd83a3cf9a1a2a",
+      "nested": 2,
+      "resets": 0,
+      "regular_single": [
+        12768,
+        162,
+        20.3324,
+        2.0049
+      ],
+      "chance_single": [
+        1167,
+        1,
+        17.4368,
+        0.0739
+      ],
+      "combat": [
+        5922,
+        10.6009,
+        15.8444,
+        17.348,
+        20.3324,
+        11.5091
+      ],
+      "beam": [
+        2688,
+        11.0404,
+        16.3128,
+        17.7773,
+        20.3324,
+        12.0963
+      ],
+      "regular_peak_profile_us": 24.414,
+      "wave_clears": 5,
+      "observer": "0003ca3ad0afee6935e3ec6cf6cd1730d8bea3ab3035416edb34586d9a80f707",
+      "chance_audit": {
+        "frames": 756,
+        "native_calls": 0,
+        "adaptive_calls": 756,
+        "moved_positions": 1870,
+        "frozen_positions": 0,
+        "repeated_radii": 0,
+        "hidden_positions": 30,
+        "parked_live_identity_samples": 0,
+        "parked_visible_samples": 0,
+        "max_ordinary_positions": 4
+      }
+    }
+  ],
+  "pool_costs": {
+    "final-full": [
+      {
+        "kind": "actors",
+        "speed": 100,
+        "active": 0,
+        "mean_us": 751.9531,
+        "max_us": 751.9531
+      },
+      {
+        "kind": "actors",
+        "speed": 100,
+        "active": 1,
+        "mean_us": 5925.0488,
+        "max_us": 6049.4792
+      },
+      {
+        "kind": "actors",
+        "speed": 125,
+        "active": 0,
+        "mean_us": 741.5365,
+        "max_us": 741.5365
+      },
+      {
+        "kind": "actors",
+        "speed": 125,
+        "active": 1,
+        "mean_us": 7741.5365,
+        "max_us": 9981.7708
+      },
+      {
+        "kind": "actors",
+        "speed": 150,
+        "active": 0,
+        "mean_us": 741.5365,
+        "max_us": 741.5365
+      },
+      {
+        "kind": "actors",
+        "speed": 150,
+        "active": 1,
+        "mean_us": 8365.3158,
+        "max_us": 9981.7708
+      },
+      {
+        "kind": "bullets",
+        "speed": 100,
+        "active": 0,
+        "mean_us": 330.7292,
+        "max_us": 330.7292
+      },
+      {
+        "kind": "bullets",
+        "speed": 100,
+        "active": 1,
+        "mean_us": 1287.7604,
+        "max_us": 1287.7604
+      }
+    ],
+    "final-mover11": [
+      {
+        "kind": "actors",
+        "speed": 100,
+        "active": 0,
+        "mean_us": 708.9844,
+        "max_us": 708.9844
+      },
+      {
+        "kind": "actors",
+        "speed": 100,
+        "active": 1,
+        "mean_us": 5450.9888,
+        "max_us": 5605.4687
+      },
+      {
+        "kind": "actors",
+        "speed": 125,
+        "active": 0,
+        "mean_us": 698.5677,
+        "max_us": 698.5677
+      },
+      {
+        "kind": "actors",
+        "speed": 125,
+        "active": 1,
+        "mean_us": 7115.2344,
+        "max_us": 9290.6901
+      },
+      {
+        "kind": "actors",
+        "speed": 150,
+        "active": 0,
+        "mean_us": 698.5677,
+        "max_us": 698.5677
+      },
+      {
+        "kind": "actors",
+        "speed": 150,
+        "active": 1,
+        "mean_us": 7687.0321,
+        "max_us": 9290.6901
+      },
+      {
+        "kind": "bullets",
+        "speed": 100,
+        "active": 0,
+        "mean_us": 330.7292,
+        "max_us": 330.7292
+      },
+      {
+        "kind": "bullets",
+        "speed": 100,
+        "active": 1,
+        "mean_us": 1287.7604,
+        "max_us": 1287.7604
+      }
+    ],
+    "final-shot9": [
+      {
+        "kind": "actors",
+        "speed": 100,
+        "active": 0,
+        "mean_us": 751.9531,
+        "max_us": 751.9531
+      },
+      {
+        "kind": "actors",
+        "speed": 100,
+        "active": 1,
+        "mean_us": 5925.0488,
+        "max_us": 6049.4792
+      },
+      {
+        "kind": "actors",
+        "speed": 125,
+        "active": 0,
+        "mean_us": 741.5365,
+        "max_us": 741.5365
+      },
+      {
+        "kind": "actors",
+        "speed": 125,
+        "active": 1,
+        "mean_us": 7741.5365,
+        "max_us": 9981.7708
+      },
+      {
+        "kind": "actors",
+        "speed": 150,
+        "active": 0,
+        "mean_us": 741.5365,
+        "max_us": 741.5365
+      },
+      {
+        "kind": "actors",
+        "speed": 150,
+        "active": 1,
+        "mean_us": 8365.3158,
+        "max_us": 9981.7708
+      },
+      {
+        "kind": "bullets",
+        "speed": 100,
+        "active": 0,
+        "mean_us": 302.7344,
+        "max_us": 302.7344
+      },
+      {
+        "kind": "bullets",
+        "speed": 100,
+        "active": 1,
+        "mean_us": 1164.0625,
+        "max_us": 1164.0625
+      }
+    ]
+  },
+  "background": {
+    "passed": true,
+    "source_sha256": "f59168beffc189373496732280bf63a96356974bcd8d626c18d65988a8626ba7",
+    "archive_sha256": "1ac3bf5faa680165a2faa5169b7ef8c3531c0d087e9c965804e34ad3b42e3d88",
+    "script_sha256": "bc55a0d4eec97b92223b55473737217556653423e6576a58b2caa6826c15e7ba",
+    "fixture_sha256": "ca23212ada19300bfce5279dc6e433f4ffb57a9376503fbfe13fb7a795421d4b",
+    "baseline_source_sha256": "0c4458c9c68f822683bc26e884a2ea46fbda896c13aa466432f23c96ab8e9248",
+    "cases": 34,
+    "historical_cases": 33,
+    "historical_cycles_saved": 1088,
+    "captured_background_cycles_saved": -49,
+    "captured_frame_projection_us": 16477.213333333333,
+    "minimum_cycles_saved": -49,
+    "maximum_cycles_saved": -49,
+    "full_nmi_refresh_seed": 27,
+    "limits": "Declared source-built RAM/PC fixtures: exact RAM and ordered writes across captured background state, full-NMI continuation, all animation phases, live/empty/mixed/effect pools. The full-NMI case normalizes R=27 once at2C86 to isolate the background comparison from intentionally changed controller instruction history; native retries and sampler execute. BC low byte is the private cached-frame contract; callers traced dead. Frame projection is a cost comparison, not a replacement for complete live NMI tours."
+  },
+  "shot_arithmetic": {
+    "passed": true,
+    "runs": [
+      {
+        "source_sha256": "1430356a8293f84fb7fc8bc9d204d443c3180bb99542ea3f54e46da4c92238b4",
+        "archive_sha256": "c7a870fe23495bff361e884f7391c7b5e26218c89bda643050a3187f3dffb1ed",
+        "observations": {
+          "passed": true,
+          "cases": 4096,
+          "max_initializer_cycles": 4407,
+          "errors": []
+        },
+        "fixture_sha256": "0b35a2f863be3ece104381503a3e97e42e2fd0b5548fb9557d56d23a5ec7961a"
+      },
+      {
+        "source_sha256": "f59168beffc189373496732280bf63a96356974bcd8d626c18d65988a8626ba7",
+        "archive_sha256": "1ac3bf5faa680165a2faa5169b7ef8c3531c0d087e9c965804e34ad3b42e3d88",
+        "observations": {
+          "passed": true,
+          "cases": 4096,
+          "max_initializer_cycles": 3204,
+          "errors": []
+        },
+        "fixture_sha256": "0b35a2f863be3ece104381503a3e97e42e2fd0b5548fb9557d56d23a5ec7961a"
+      }
+    ],
+    "script_sha256": "6a62804ca300e84236d85b2569fca44df03b2f152babe3d29cef17fc717b3660",
+    "limits": "4096 physical2C55 calls per package. Source-built prior Nova and current code independently match the native failed-subtraction arithmetic, all position/turn/fraction fields, pointer/stack convention and100..133percent speed bounds. Refresh randomness may change individual velocities. Complete gameplay/NMI checks remain separate."
+  },
+  "raster": {
+    "builds": 25669,
+    "tails": 0,
+    "bounding_box_visible_tails": 0,
+    "decorative_star_tails": 0,
+    "nonstar_visible_tails": 0,
+    "native_death_effect_tails": 0,
+    "gameplay_visible_tails": 0,
+    "native_death_seeds": 17,
+    "expanded_mover_visible_tails": 0,
+    "expanded_bullet_visible_tails": 0,
+    "samples": [],
+    "nonstar_samples": []
+  }
+}

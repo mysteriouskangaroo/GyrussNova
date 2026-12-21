@@ -37,7 +37,7 @@ local co=coroutine.create(function()
   local base=c.survival==1 and 0x9030 or 0x9010
   mem:write_u8(0x902e,255);mem:write_u8(base,255)
   cpu.state.AF.value=3*256;invoke(0x0464)
-  invoke(0x1f02)
+  invoke(0x335d)
   invoke(0x1136)
   check(mem:read_u8(0x9b03)==0 and mem:read_u8(0x9b2c)==0,'no lifetime before penultimate appearance')
   for member=1,2 do
@@ -126,9 +126,9 @@ local co=coroutine.create(function()
  mem:write_u8(0x9e90,123);mem:write_u8(0x9e98,7)
  invoke(0x0e43)
  check(mem:read_u8(0x9e20)==0 and mem:read_u8(0x9e90)==0 and mem:read_u8(0x9e98)==0,'native setup cleans hazards and appearance count')
- mem:write_u8(0x9b2c,254);invoke(0x1f02)
+ mem:write_u8(0x9b2c,254);invoke(0x335d)
  check(mem:read_u8(0x9b2c)==0,'first regular queue clears an interrupted cohort clock')
- mem:write_u8(0x91ae,51);mem:write_u8(0x9e98,10);mem:write_u8(0x9b2c,254);invoke(0x1f02)
+ mem:write_u8(0x91ae,51);mem:write_u8(0x9e98,10);mem:write_u8(0x9b2c,254);invoke(0x335d)
  check(mem:read_u8(0x9b2c)==0,'chance queue previews early even while launches remain')
  phase='asteroid admits independently while all formation slots occupied'
  for _,population in ipairs({0,20})do for _,entry_flag in ipairs({0,255})do

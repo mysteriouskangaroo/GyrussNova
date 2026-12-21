@@ -3,7 +3,7 @@ import copy,json,sys,unittest
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'tools'))
-from progression import CLOCK_FEATURE,CONFIG,compiled_actor_target,validate_motion_clock
+from progression import CLOCK_FEATURE,CONFIG,compiled_actor_target,validate_motion_clock,movement_rates
 
 class MotionClockGuards(unittest.TestCase):
     @classmethod
@@ -21,8 +21,21 @@ class MotionClockGuards(unittest.TestCase):
                 row[key]=125
                 self.assertEqual(compiled_actor_target(doc),0x2518)
                 row[key]=100
+    def test_entry_and_bonus_rates(self):
+        rates=movement_rates()
+        self.assertEqual(list(rates),[16,20,24,28,20,25,30,35,24,30,36,42])
+        self.assertEqual(self.image[0xbbc:0xbc8],rates)
+        for rate in rates:
+            for carry in range(16):
+                total=0
+                for frame in range(1,257):
+                    steps,carry_out=divmod((carry+(frame-1)*rate)%16+rate,16)
+                    self.assertIn(steps,(1,2,3))
+                    total+=steps
+                    self.assertEqual(16*total+carry_out,carry+frame*rate)
+
     def test_all_sensitive_hooks(self):
-        for a in (0x2339,0x2360,0x1efb,0x2526,0x253d,0x2543,0x08f0,0x08f5,0x21a6,0x2d01,0x3155,0x2bb3,0x2bbd,0x2bc2,0x4f70,0x4f80,0x3346,0x4f11,0x3171,0x3179,0x51f2,0x0bec,0x0bf2,0x0bf9):
+        for a in (0x036e,0x335e,0x0bbc,0x0bc7,0x0bc8,0x0bd7,0x0be5,0x3166,0x316b,0x2339,0x2360,0x1efb,0x2526,0x253d,0x2543,0x08f0,0x08f5,0x21a6,0x2d01,0x3155,0x2bb3,0x2bbd,0x2bc2,0x4f70,0x4f80,0x3346,0x4f11,0x3171,0x3179,0x51f2,0x0bec,0x0bf2,0x0bf9):
             with self.subTest(address=hex(a)):
                 b=bytearray(self.image);b[a]^=1
                 with self.assertRaises(ValueError):validate_motion_clock(b,CLOCK_FEATURE)

@@ -51,6 +51,19 @@ CLOCK_FEATURE={'vector_scale_percent':100,'entry_mode':'whole_native_updates',
                'enemy_mode':'whole_native_updates','chance_mode':'entry_times_bonus',
                'clock_ram':[0x9e40,0x9e4c],'fire_frame':'real','native_credit_state_sum':0xe6}
 
+def movement_rates():
+    # Entry code occupies bits 1..0, Bonus code bits 7..6. Two rotates
+    # put both into a single index. Regular play uses the 100% Bonus column.
+    # A whole route tick costs 16 units. All supported products are exact.
+    table=bytearray(12)
+    for entry,i in VECTOR_CODES.items():
+        for bonus,j in BONUS_SPEED_CODES.items():
+            rate,left=divmod(16*entry*bonus,100*100)
+            if left or rate>48:
+                raise ValueError('Movement rate must fit three exact ticks per video frame')
+            table[4*i+j]=rate
+    return bytes(table)
+
 def compiled_actor_target(document=None):
     """No runtime policy lookup for FF movers when *all* workbook clocks are native."""
     if document is None:
@@ -62,9 +75,13 @@ def validate_motion_clock(main,feature):
     native=compiled_actor_target()==0x4905
     guards={0x2339:('3a009432409e' if native else 'cd804f')+'af322e9232419e',
             0x235e:'c5cd'+compiled_actor_target().to_bytes(2,'little').hex(),
-            0x1efb:'212e9234c3f60b',0x2525:'2816',0x253d:'c3bba6f7',
+            0x1efb:'212e9234c3f60b' if native else '320094c5cd164ff10f3fc30549',0x2525:'2816',0x253d:'c3bba6f7',
             0x2bb3:('3a409e' if native else 'c34ba6')+'47ddae0fe60f2808fe04c0cd5a33c000',0x4f70:'dd21d24f21009cc5cd00a6c110f9c9',
-            0x4f80:'3a009432409e3a2d9be60cc610324b9ecdbc0b21429e3a4a9ecd80a621469e3a4b9ec380a6',
+            0x4f80:'3a009432409e3aae91a73a2d9b572002e6030707e60f21bc0bcf21429ecd80a67ae60cc610c380a6',
+            0x036d:'cd5d33',0x335d:'af322c9bc9',
+            0x0bbc:movement_rates().hex(),
+            0x0bc8:'3a0090dda6003cc0dd7e0a3dc0dd7e0790d857dd7e0f91e6073cb8d8c3f5a6',
+            0x3166:'cdf64ecde226c359a6',
             0x0bec:'dd7e00fefed83cc22a25dd7e0ac3f008',
             0x08ed:'c01808fe01cacf26c34025cdd209',0x2543:'cf26',
             0x21a6:'cd101f',0x2d01:'cd101fcd5531',
@@ -74,7 +91,7 @@ def validate_motion_clock(main,feature):
     for a,s in guards.items():
         if main[a:a+len(bytes.fromhex(s))]!=bytes.fromhex(s):
             raise ValueError(f'Motion clock/native-size guard changed at{a:04X}')
-    return ['Geometry-preserving motion: immutable100% native vectors; whole actor/route/turn/entry-delay clocks; Entry times Bonus for chance; one real-frame firing opportunity; retired9E40..4B state only']
+    return ['Geometry-preserving motion: immutable100% native vectors; combined straight entry steps with exact timer, turn and paint boundaries; Entry times Bonus for chance; one real-frame firing opportunity; retired9E40..4B state only']
 
 def encode(document):
     if set(document) != {'format','boards_per_loop','stage_counter_bits','loops'} or (
@@ -259,9 +276,8 @@ def validate_image(main):
                               (0x549e,'af00320a9b3e40320f9bc30756'),
                               (0x26e2,'3aae91a7c27131cdb32bc3812d'),
                               (0x4ecb,'3a0a9621a244d7ebc3db4e0000000000'),
-                              (0x335a,'c360a60000000000'),
+                              (0x335a,'c360a6af322c9bc9'),
                               (0x4f11,'21409d18c5'),
-                              (0xbbc,'3aae91a73a2d9b'),
                               (0xbe9,'c3a01e')):
         if main[address:address+len(bytes.fromhex(expected))] != bytes.fromhex(expected):
             raise ValueError(f'Progression runtime hook changed at{address:04X}')

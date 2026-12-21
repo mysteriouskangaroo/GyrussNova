@@ -11,5 +11,11 @@ ENTRY_FORECAST_MOTION:
     ASSERT $ == $335A
 NOVA_LOOP_FIRE_QUARTER:
     JP PROG_FIRE_GATE
-    DEFS $3362-$,0
+    ASSERT $ == $335D
+; One lifetime per queued preview. Eligibility uses the actual unappeared count;
+; no route-duration prediction, pending-delay sentinel or rapid-clear override.
+ENTRY_QUEUE_TIMER:
+    XOR A
+    LD ($9B2C),A
+    RET
     ASSERT $ == $3362

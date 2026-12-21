@@ -5,8 +5,8 @@ from pathlib import Path
 from project import ROOT,config,sha,write
 
 
-def run(name):
-    root=ROOT if name=='13-10'else ROOT/'build/pool-scan-trials'/name
+def run(name=None):
+    root=ROOT if name in (None,'13-10')else ROOT/'build/pool-scan-trials'/name
     subprocess.run([sys.executable,'tools/check_current.py','gyruss-nova'],cwd=root,check=True)
     out=root/'src/gyruss-nova/build';v=json.loads((out/'verification.json').read_text())
     run=out/'pool-cost-benchmark';run.mkdir(exist_ok=True);target=run/'result.json';target.unlink(missing_ok=True)
@@ -27,6 +27,9 @@ def run(name):
         for active in (0,1):
             values=[x['us']for x in r['rows']if(x['kind'],x['speed'],x['active'])==(kind,speed,active)]
             groups.append(dict(kind=kind,speed=speed,active=active,mean_us=sum(values)/len(values),max_us=max(values)))
+    if name is None:
+        caps=v['capacity_trial']
+        name=f"{caps['ordinary_movers']+1}-{caps['enemy_bullet_slots']}"
     result=dict(pool=name,source_sha256=v['source_sha256'],archive_sha256=v['archive_sha256'],
         script_sha256=sha(script.read_bytes()),cases=cases,groups=groups,
         limits='Same32 declared phases/seeds per workload and actual compiled scans; actor and bullet routine times only. No collision/copy/ship/obstacle/NMI overhead included. Does not establish hardware-safe configurations.')
@@ -34,6 +37,9 @@ def run(name):
 
 
 def main():
+    if sys.argv[1:]==['--current']:
+        print(json.dumps(run()))
+        return
     with ThreadPoolExecutor(max_workers=2)as executor:
         results=list(executor.map(run,('13-10','12-10','13-9','12-9','11-8')))
     write(ROOT/'build/pool-cost-benchmark.json',dict(results=results))

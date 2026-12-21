@@ -48,6 +48,18 @@ local co=coroutine.create(function()
   check(mem:read_u8(a.CAP_NATIVE_MAX)==cap-extra+(profile.spacing==125 and 64 or 0)+(profile.random and 128 or 0),'effective native cap/spacing')
   check(mem:read_u8(a.CAP_EXTRA_MAX)==extra and mem:read_u8(a.CAP_SHOT_MAX)==profile.shots,'private/shot caps')
   check(mem:read_u8(a.TUNE_HALF)==16,'stage starts native beam width')
+  mem:write_u8(a.TUNE_HALF,11)
+  for _,value in ipairs({pending,1-pending,pending})do
+   mem:write_u8(0x9601,value);invoke(a.CAP_LOAD_PROFILE)
+   local expected=math.min(profile.total,12)
+   if value~=0 and board%4<3 then expected=math.min(expected,profile.entry[board%4+1])end
+   local private=math.min(math.max(expected-1,0),2)
+   check(mem:read_u8(a.CAP_NATIVE_MAX)==expected-private+(profile.spacing==125 and 64 or 0)+(profile.random and 128 or 0),'cached native cap')
+   check(mem:read_u8(a.CAP_EXTRA_MAX)==private and mem:read_u8(a.CAP_SHOT_MAX)==profile.shots,'cached private/shot caps')
+   check(mem:read_u8(a.TUNE_HALF)==11,'same stage keeps live beam width')
+  end
+  mem:write_u8(0x9e30,0);invoke(a.CAP_LOAD_PROFILE)
+  check(mem:read_u8(a.TUNE_HALF)==16,'invalid cache reloads stage')
  end end
  override=nil
  phase='actual-speed-fields';local fast=0;local slow=1000

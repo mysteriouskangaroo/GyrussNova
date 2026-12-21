@@ -593,55 +593,45 @@ NOVA_TUNING_MULTIPLY_NEXT:
     NOP ; Keep the accepted-target observation point at2CB5.
     EX AF,AF'
 NOVA_TARGET_FOR_TRAJECTORY:
-    LD B,A
     SUB D
     ADD A,3
     CP 7
     JR C,NOVA_STRAIGHT_SHOT
-    LD A,B
+    SUB 3
     LD B,1
-    SUB D
-    CP $80
-    JR C,NOVA_TURN_READY
+    JP P,NOVA_TURN_READY
     NEG
     LD B,$FF
 NOVA_TURN_READY:
     LD (IX+4),B
     LD D,A
-    ; DE is a whole angular unit (E=0). Only H changes when subtracting it.
-    ; Count in B, preserving L and the native failed-subtraction remainder.
-    LD A,H
+    ADD A,A
+    ADD A,A
+    ADD A,A
+    LD E,A ; 8*angle, only consumed for D<32.
     LD B,0
-NOVA_DIVIDE_ANGLE:
-    SUB D
-    INC B
-    JR NC,NOVA_DIVIDE_ANGLE
-    LD H,A
+    CALL NOVA_DIVIDE
     LD (IX+5),B
     LD (IX+9),B
     ADD HL,HL
     ADD HL,HL
     ADD HL,HL
     ADD HL,HL
-    LD A,H
     LD B,0
-NOVA_DIVIDE_FRACTION:
-    SUB D
-    INC B
-    JR NC,NOVA_DIVIDE_FRACTION
-    LD H,A
+    CALL NOVA_DIVIDE
     LD (IX+6),B
     LD (IX+10),B
-    LD A,($905E)
-    LD B,A
     LD A,($9444)
     ADD A,A
-    SUB 6
-    NEG
-    ADD A,B
+    LD B,A
+    LD A,($905E)
+    ADD A,6
+    SUB B
     LD ($90BE),A
 NOVA_ACTIVATE_SHOT:
     LD (IX+0),$FF
+    JR $2D01
+    DEFS $2D01-$,0
     CALL $1F10 ; Same frame base when painting a newly allocated shot.
     CALL $3155
     POP IY
@@ -653,24 +643,169 @@ NOVA_ACTIVATE_SHOT:
 NOVA_STRAIGHT_SHOT:
     LD (IX+5),0
     JR NOVA_ACTIVATE_SHOT
-    DEFS $2D1A-$,$00
     ASSERT $ == $2D1A
-    DB $3A,$00,$94,$E6,$07,$47,$DD,$7E,$0F,$E6,$07 ; $2D1A
-    DB $B8,$C0,$FD,$7E,$03,$C6,$08,$07,$07,$4F,$E6,$03,$21,$1F,$32,$CF ; $2D25
-    DB $FD,$77,$02,$FD,$7E,$00,$07,$07,$07,$E6,$07,$21,$0D,$32,$D7,$79 ; $2D35
-    DB $07,$07,$E6,$07,$EB,$CF,$FD,$77,$01,$C9,$20,$28,$00,$11,$10,$16 ; $2D45
-    DB $20,$15,$30,$0B,$40,$0B,$FF,$3A,$00,$94,$E6,$07,$47,$DD,$7E,$0F ; $2D55
-    DB $E6,$07,$B8,$C0,$DD,$7E,$01,$FE,$80,$38,$1E,$FD,$7E,$00,$0F,$0F ; $2D65
-    DB $0F,$0F,$E6,$0F,$21,$E1,$31,$D7,$EB,$C3,$B4,$2D,$3A,$00,$94,$E6 ; $2D75
-    DB $07,$47,$DD,$7E,$0F,$E6,$07,$B8,$C0,$FD,$7E,$00,$0F,$0F,$0F,$0F ; $2D85
-    DB $E6,$0F,$21,$51,$3B,$D7,$D5,$DD,$7E,$01,$C6,$08,$0F,$0F,$0F,$0F ; $2D95
-    DB $E6,$0E,$21,$71,$3B,$85,$6F,$30,$01,$24,$5E,$23,$56,$E1,$19,$FD ; $2DA5
-    DB $7E,$03,$C6,$08,$4F,$07,$07,$07,$07,$E6,$07,$47,$87,$80,$DF,$79 ; $2DB5
-    DB $FE,$80,$D2,$EA,$2D,$7E,$FD,$77,$01,$23,$7E,$FD,$77,$05,$23,$7E ; $2DC5
-    DB $47,$DD,$7E,$09,$0F,$0F,$E6,$0F,$21,$01,$32,$DF,$78,$86,$FD,$77 ; $2DD5
-    DB $02,$FD,$77,$06,$C9,$7E,$FD,$77,$05,$23,$7E,$FD,$77,$01,$23,$7E ; $2DE5
-    DB $EE,$C0,$47,$DD,$7E,$09,$0F,$0F,$E6,$0F,$21,$01,$32,$DF,$78,$86 ; $2DF5
-    DB $FD,$77,$02,$FD,$77,$06,$C9,$CD,$D9,$2F,$C9,$CD,$0E,$59,$CD,$04 ; $2E05
+    CALL NOVA_ART_PHASE
+    RET NZ
+    LD A,(IY+3)
+    ADD A,8
+    RLCA
+    RLCA
+    LD C,A
+    AND 3
+    LD HL,$321F
+    RST $08
+    LD (IY+2),A
+    LD A,(IY+0)
+    RLCA
+    RLCA
+    RLCA
+    AND 7
+    LD HL,$320D
+    RST $10
+    LD A,C
+    RLCA
+    RLCA
+    AND 7
+    EX DE,HL
+    RST $08
+    LD (IY+1),A
+    RET
+NOVA_ART_PHASE:
+    LD A,($9400)
+    XOR (IX+15)
+    AND 7
+    RET
+    ASSERT $ == $2D4F
+    DB $20,$28,$00,$11,$10,$16,$20,$15,$30,$0B,$40,$0B,$FF
+    ASSERT $ == $2D5C
+    CALL NOVA_ART_PHASE
+    RET NZ
+    LD A,(IX+1)
+    CP $80
+    JR C,NOVA_DEFAULT_ART
+    LD A,(IY+0)
+    RRCA
+    RRCA
+    RRCA
+    RRCA
+    AND 15
+    LD HL,$31E1
+    RST $10
+    EX DE,HL
+    JP NOVA_ORIENT
+    ASSERT $ == $2D78
+PARKED_STRIDES:
+    EXX
+    LD DE,16
+    LD BC,4
+    EXX
+    RET
+    ASSERT $ == $2D81
+    LD A,($9400)
+    XOR (IX+15)
+    AND 7
+    RET NZ
+NOVA_DEFAULT_ART:
+    LD A,(IY+0)
+    RRCA
+    RRCA
+    RRCA
+    RRCA
+    AND 15
+    LD HL,$3B51
+    RST $10
+    PUSH DE
+    LD A,(IX+1)
+    ADD A,8
+    RRCA
+    RRCA
+    RRCA
+    RRCA
+    AND 14
+    LD HL,$3B71
+    RST $18
+    LD E,(HL)
+    INC HL
+    LD D,(HL)
+    POP HL
+    ADD HL,DE
+    JR NOVA_ORIENT
+NOVA_DIVIDE_FINAL:
+    SUB D
+    INC B
+    JR NC,NOVA_DIVIDE_FINAL
+    LD H,A
+    RET
+    ASSERT $ == $2DB4
+NOVA_ORIENT:
+    LD A,(IY+3)
+    ADD A,8
+    LD C,A
+    RLCA
+    RLCA
+    RLCA
+    RLCA
+    AND 7
+    LD B,A
+    ADD A,A
+    ADD A,B
+    RST $18
+    BIT 7,C
+    JR NZ,NOVA_MIRROR
+    LD A,(HL)
+    LD (IY+1),A
+    INC HL
+    LD A,(HL)
+    LD (IY+5),A
+    INC HL
+    LD A,(HL)
+    JR NOVA_COLOR
+NOVA_MIRROR:
+    LD A,(HL)
+    LD (IY+5),A
+    INC HL
+    LD A,(HL)
+    LD (IY+1),A
+    INC HL
+    LD A,(HL)
+    XOR $C0
+NOVA_COLOR:
+    LD B,A
+    LD A,(IX+9)
+    RRCA
+    RRCA
+    AND $0F
+    LD HL,$3201
+    RST $18
+    LD A,B
+    ADD A,(HL)
+    LD (IY+2),A
+    LD (IY+6),A
+    RET
+; A small angular divisor formerly took up to 64 iterations per quotient.
+; For D<32, subtract exact groups of eight, then keep the native failed
+; subtraction and the low fraction in L. No large-divisor wraparound.
+NOVA_DIVIDE:
+    LD A,D
+    CP 32
+    LD A,H
+    JR NC,NOVA_DIVIDE_FINAL
+NOVA_DIVIDE_EIGHT:
+    SUB E
+    JR C,NOVA_DIVIDE_RESTORE
+    LD C,A
+    LD A,B
+    ADD A,8
+    LD B,A
+    LD A,C
+    JR NOVA_DIVIDE_EIGHT
+NOVA_DIVIDE_RESTORE:
+    ADD A,E
+    JR NOVA_DIVIDE_FINAL
+    ASSERT $ == $2E0B
+    DB $5E ; Unreachable after JR. Preserve the 405C region XOR.
+    ASSERT $ == $2E0C
+    DB $CD,$D9,$2F,$C9,$CD,$0E,$59,$CD,$04 ; $2E0C
     DB $38,$CD,$57,$18,$CD,$30,$1F,$CD,$F3,$22,$21,$65,$94,$35,$C0,$21 ; $2E15
     DB $8E,$91,$36,$02,$CD,$5D,$2E,$21,$50,$15,$06,$00,$AF,$86,$23,$10 ; $2E25
     DB $FC,$D6,$95,$C2,$00,$00,$AF,$32,$AD,$93,$32,$4E,$92,$32,$BE,$92 ; $2E35
@@ -736,6 +871,11 @@ NOVA_STRAIGHT_SHOT:
     ADD A,C
     LD (IY+1),A
     RET
+    ASSERT $ == $3166
+; Last increment, then the original chance veto, firing and art selection.
+    CALL $4EF6
+    CALL $26E2
+    JP SPEED_RESTORE
     DEFS $3171-$,0
     ASSERT $ == $3171
     LD A,($960D)

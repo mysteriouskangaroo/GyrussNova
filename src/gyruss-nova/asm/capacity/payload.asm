@@ -126,20 +126,21 @@ CAP_SELECT_NATIVE:
     OR 1 ; A private attacker never completes the entering cohort.
     RET
     ASSERT $ == CAP_LOAD_PROFILE
+; The workbook row only changes with the stage. A change in the pending
+; formation count only affects admission. Zero valid byte forces a cold load.
+    LD HL,(TUNE_VALID)
     LD A,($9609)
-    LD B,$FF
-CAP_DENSITY_DIVIDE:
-    INC B
-    SUB 24
-    JR NC,CAP_DENSITY_DIVIDE
-    LD A,B
-    ADD A,A
-    ADD A,A
-    ADD A,B
-    ADD A,A ; Ten packed bytes per loop, including encounter controls.
-    LD HL,CAP_DENSITY_TABLE
-    RST $08
-    JP TUNE_POLICY
+    CP H
+    JR NZ,CAP_RELOAD_STAGE
+    LD A,($9601)
+    OR $80
+    CP L
+    RET Z
+    LD A,L
+    AND A
+    JP NZ,TUNE_POLICY_READY
+CAP_RELOAD_STAGE:
+    JP TUNE_NEW_STAGE
     DEFS $9AF3-$,0
     LD B,A
     LD A,($9E34)

@@ -310,8 +310,16 @@ def structural(chips, manifest):
             native+=original[0x4f37:0x4f6f]
             if chips['gyrussk.9'][0x1cbb:0x1d00]!=native:
                 raise ValueError('Native movement build must use canonical double-add arithmetic')
-        elif chips['gyrussk.9'][0x1cbb:0x1cc9]!=bytes.fromhex('3a2d9be6cf2007af32419ec3ec0b'):
-            raise ValueError('Scaled build must ignore Fire bits when selecting movement clocks')
+        else:
+            scaled=bytes.fromhex(
+                '3a2d9be6cfcaec0b21439e3aae91a7200add7e0a21a3a6cf6f269e'
+                '4623234e0c783dc4c80b78cb3f32419e79320094c5cdec0bc10c10eec359a6'
+                'e1dd720778813dc3fb1e00')
+            if chips['gyrussk.9'][0x1cbb:0x1d00]!=scaled:
+                raise ValueError('Combined movement must retain fallback and the final virtual phase')
+        if chips['gyrussk.9'][0x1c80:0x1ca3]!=bytes.fromhex(
+                '4f8647e60f77780f0f0f0fe60323772346f579fe1020053a00943d47f18077237023c9'):
+            raise ValueError('Movement clocks must retain frame phase and the next accumulator')
         from progression import validate_spacing
         checks += validate_spacing(main,manifest['features'].get('formation_launch_spacing_v1'))
     spread = manifest.get("features", {}).get("enemy_spread_v3")
@@ -595,8 +603,9 @@ def structural(chips, manifest):
             raise ValueError('Appearance/count trampoline must preserve native route and cohort ownership')
         if main[0x5552:0x5561]!=bytes.fromhex('3a039ba7c8212c9b35c0c3ef56')+bytes(2):
             raise ValueError('Visible-warning lifetime must erase artwork without forgetting the queued formation')
-        schedule=bytes.fromhex('dde53a029ba7cce756dde121989e7ea7280135c3ef26212e9234c3f60b')
-        schedule+=bytes.fromhex('af322c9bc9003e64322c9bc3bb4a3a00940f0f0fe601c63e4fc9')
+        schedule=bytes.fromhex('dde53a029ba7cce756dde121989e7ea7280135c3ef26')
+        schedule+=bytes.fromhex('212e9234c3f60b000000000000' if compiled_actor_target()==0x4905 else '320094c5cd164ff10f3fc30549')
+        schedule+=bytes.fromhex('3e64322c9bc3bb4a3a00940f0f0fe601c63e4fc9')
         if main[0x1ee5:0x1f1c]!=schedule or main[0x55fe:0x5607]!=bytes.fromhex('c3865d')+bytes(6):
             raise ValueError('Penultimate-appearance schedule or native clear-bonus sound hook changed')
         if main[0x3e9:0x3f2]!=bytes.fromhex('3e02320e9bc3081f00'):
@@ -1058,6 +1067,7 @@ def build(args):
             from progression import compiled_actor_target
             report['capacity_trial'] = dict(manifest['features']['capacity_trial_v1'],
                 actor_dispatch='native' if compiled_actor_target()==0x4905 else 'general',
+                combined_entry_steps=compiled_actor_target()!=0x4905,
                 ordinary_movers=movers, moving_slots=movers+1, enemy_bullet_slots=bullets,
                 copied_bytes=312+24+4*bullets,
                 deployment_allowed=False, hardware_timing_status='failed',

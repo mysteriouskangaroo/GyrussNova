@@ -1,32 +1,27 @@
-; Reclaimed chance-only extra-movement helper0BBC..0BE6. Route movement is
-; now native-sized and the complete actor clock supplies all speed changes.
     ASSERT $ == SPEED_ENTRY_RATE_PREP
-    LD A,($91AE)
-    AND A
-    LD A,($9B2D)
-    JR NZ,SPEED_CHANCE_RATE
-    AND 3
-    ADD A,4
-    ADD A,A
-    ADD A,A
-    JR SPEED_ENTRY_RATE_STORE
-SPEED_CHANCE_RATE:
-    LD B,A
-    AND 3
-    ADD A,4
-    LD C,A
-    LD A,B
-    RLCA
-    RLCA
-    AND 3
-    ADD A,4
-    LD B,A
-    XOR A
-SPEED_RATE_PRODUCT:
-    ADD A,C
-    DJNZ SPEED_RATE_PRODUCT
-SPEED_ENTRY_RATE_STORE:
-    LD (SPEED_ENTRY_RATE),A
-    RET
-    ASSERT $ <= $0BE7
-    DEFS $0BE7-$,0
+    INCLUDE "../progression/rates.asm"
+    ASSERT $ == $0BC8
+; B is the step count, C the first virtual frame. Only enter the combined
+; step on a live ship and a normal, straight formation segment. A turn or
+; transition when the timer runs out belongs to the FOLLOWING step.
+TRY_STRAIGHT:
+    LD A,($9000)
+    AND (IX+0)
+    INC A
+    RET NZ
+    LD A,(IX+10)
+    DEC A
+    RET NZ
+    LD A,(IX+7)
+    SUB B
+    RET C
+    LD D,A
+; Normal art repaints on slot phase. Never skip an intermediate paint.
+    LD A,(IX+15)
+    SUB C
+    AND 7
+    INC A
+    CP B
+    RET C
+    JP $A6F5
+    ASSERT $ == $0BE7

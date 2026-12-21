@@ -15,19 +15,7 @@ ENTRY_APPEARANCE_FORWARD:
 ENTRY_APPEARANCE_DONE:
     JP $26EF ; Original route initialization, on the original appearance frame.
     ASSERT $ == $1EFB
-; Native-only live actor continuation from 4905, after testing FF.
-; Count the actor once, then enter 0BEC after its duplicate activity test.
-    LD HL,$922E
-    INC (HL)
-    JP $0BF6
-    ASSERT $ == $1F02
-    ASSERT $ == $1F02
-; One lifetime per queued preview. Eligibility uses the actual unappeared count;
-; no route-duration prediction, pending-delay sentinel or rapid-clear override.
-ENTRY_QUEUE_TIMER:
-    XOR A
-    LD ($9B2C),A
-    RET
+    INCLUDE "../progression/commit-policy.asm"
     DEFS $1F08-$,$00
 ENTRY_START_LIFETIME:
     LD A,100 ; Conservative update budget; live tests enforce <=151 video frames.

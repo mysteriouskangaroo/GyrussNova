@@ -32,14 +32,26 @@ def main():
     for name,result in results.items():
      values=[r['us']for r in result['rows']if(r['chance'],r['art'],r['profile'])==(chance,art,profile)]
      row[name+'_mean_us']=sum(values)/len(values);row[name+'_max_us']=max(values)
+     row[name+'_lookups']=sum(r['vectors'] for r in result['rows'] if
+         (r['chance'],r['art'],r['profile'])==(chance,art,profile))
     row['saved_mean_us']=row['before_mean_us']-row['after_mean_us'];groups.append(row)
  report=dict(passed=True,source_sha256=v['source_sha256'],archive_sha256=v['archive_sha256'],before_source_sha256=binding['source_sha256'],before_archive_sha256=binding['archive_sha256'],script_sha256=sha(script.read_bytes()),cases=cases,profiles=profiles,groups=groups,limits='Identical actor-only fixtures; all24 actor/view bytes and restored real frame/subtick state agree. Six planets, regular/chance, both art modes, shared movement profiles. No frame-budget or hardware approval implied.')
+ if not native and v['capacity_trial'].get('combined_entry_steps'):
+  # This fixture starts on a live straight, timer 200, animation phase 0.
+  # The first virtual frame is previous phase plus one, even across wrap.
+  for row in results['after']['rows']:
+   n=row['ticks'];rate=(4+(row['profile']&3))*(4+(row['profile']>>6) if row['chance'] else 4)
+   first=row['frame']*rate//16+1
+   due=any((first+k)%8==0 for k in range(n-1))
+   assert row['vectors']==(n if due else 1),row
+  report['combined']={str(n):sum(x['ticks']==n and x['vectors']==1 for x in results['after']['rows']) for n in (2,3)}
+  assert all(report['combined'].values())
  if compare:
   a,b=[(out/f'native-speed-{key}'/'comparisons.txt').read_text().splitlines() for key in ('before','after')]
-  assert len(a)==len(b)==2037
+  assert len(a)==len(b)==2805
   for i,(x,y) in enumerate(zip(a,b)):
    assert x==y,(i,x,y)
   report['combat_state']=dict(script_sha256=sha(extra.read_bytes()),matched_lines=len(a),
-      vector_cases=1536,actor_batches=96,bullet_batches=32,parked_saves=4,travel_initializations=4,star_quotas=41)
+      vector_cases=1536,appearance_cases=768,actor_batches=96,bullet_batches=32,parked_saves=4,travel_initializations=4,star_quotas=41)
  write(out/'native-speed-benchmark.json',report);print(json.dumps(report,indent=2),flush=True)
 if __name__=='__main__':main()

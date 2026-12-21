@@ -252,7 +252,7 @@ ENTRY_CATALOG_INDEX:
     CALL $422B ; Wave2 fixes the primary outgoing sweep to counterclockwise.
     LD A,C
     CALL $5318 ; One of sixteen evenly spaced rotations; same queued choice at release.
-    CALL $1F02 ; Reset this queued preview's single lifetime.
+    CALL $335D ; Reset this queued preview's single lifetime.
     NOP
     NOP
     CALL ENTRY_COMPOSE_ALIAS
@@ -815,7 +815,7 @@ NOVA_CHANCE_BANNER:
     JP $080B
     ASSERT $ == $0C97
 NOVA_CHALLENGE_SUM_BALANCE:
-    DB $22 ; Unreachable after JP080B; preserve native sum0BC0..0CBF=31.
+    DB $50 ; Unreachable after JP080B; preserve native sum0BC0..0CBF=31.
     ASSERT $ == $0C98
 NOVA_SCORE_MUSIC_FIRST_HALF:
     JP NOVA_SCORE_MUSIC_WAIT

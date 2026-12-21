@@ -140,6 +140,7 @@ SPEED_CLOCK_PREVIOUS:
     LD (HL),A ; Virtual last frame.
     INC HL
     LD (HL),B ; Virtual frame immediately before the first tick.
+    INC HL ; Next clock, if any. D preserves the packed profile.
     RET
 SPEED_STATE_TABLE:
     DB $43,$43,$47,$47,$43,$47,$43,$47,$47,$47,$47,$47,$47

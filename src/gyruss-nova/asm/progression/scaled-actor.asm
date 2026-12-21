@@ -1,10 +1,7 @@
-; Any workbook with accelerated movement retains every complete actor subtick.
+; Mixed workbooks retain the cheap dispatch on unaccelerated boards.
     LD A,($9B2D)
-    AND $CF ; Ignore Fire bits; Entry/Enemy/Bonus must all be100%.
-    JR NZ,SPEED_ACTOR_SCALED
-    XOR A
-    LD (SPEED_EXTRA),A
-    JP $0BEC ; Native real-frame dispatch; no virtual clock or save/restore loop.
+    AND $CF
+    JP Z,$0BEC
 SPEED_ACTOR_SCALED:
     LD HL,SPEED_ENTRY_TICKS
     LD A,($91AE)
@@ -21,6 +18,9 @@ SPEED_ACTOR_SELECTED:
     INC HL
     LD C,(HL)
     INC C
+    LD A,B
+    DEC A
+    CALL NZ,$0BC8
 SPEED_ACTOR_LOOP:
     LD A,B
     SRL A ; Boolean: counts2/3 are intermediate; count1 is the final tick.
@@ -32,7 +32,14 @@ SPEED_ACTOR_LOOP:
     POP BC
     INC C
     DJNZ SPEED_ACTOR_LOOP
-SPEED_ACTOR_DONE:
-    XOR A
-    LD (SPEED_EXTRA),A
-    JP SPEED_RESTORE
+    JP SPEED_RESTORE ; Final iteration already cleared SPEED_EXTRA.
+    ASSERT $ == $A6F5
+; The guard left the remaining route duration in D. Dispatch fire and
+; paint exactly once at the last virtual phase. Both use the real fire gate.
+STRAIGHT_ENTRY:
+    POP HL ; Discard TRY_STRAIGHT's return address.
+    LD (IX+7),D
+    LD A,B
+    ADD A,C
+    DEC A
+    JP $1EFB

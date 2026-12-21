@@ -1,5 +1,5 @@
 """Full physical bullet-field equivalence against source-built prior Nova and math."""
-import json,os,subprocess
+import argparse,json,os,subprocess
 from pathlib import Path
 from project import ROOT,current_build,config,sha,write
 def lua(x):
@@ -23,8 +23,12 @@ def main():
     fq=((remainder*16)&65535)//divisor+1
     expected={0:255,4:255 if delta>=128 else 1,5:q&255,9:q&255,6:fq&255,10:fq&255}
     cases.append(dict(radius=radius,delta=sign*d,stage=radius%18,fraction=fraction,angle=angle,target=target,expected=expected))
- old=ROOT/'src/gyruss-nova/build/direction-validation-candidate/9070e015'
+ parser=argparse.ArgumentParser()
+ parser.add_argument('--before',type=Path)
+ old=parser.parse_args().before or ROOT/'src/gyruss-nova/build/direction-validation-candidate/9070e015'
  oldv=json.loads((old/'verification.json').read_text())
+ assert sha((old/'gyruss.7z').read_bytes())==oldv['archive_sha256']
+ old=old.resolve()
  script=ROOT/'tests/shot-arithmetic.lua';runs=[]
  for name,archive,source in [('baseline',old/'gyruss.7z',oldv['source_sha256']),('current',Path(v['archive']),v['source_sha256'])]:
   r=b/('shot-arithmetic-'+name);r.mkdir(exist_ok=True);fixture=r/'config.lua';fixture.write_text('return '+lua(dict(cases=cases))+'\n')

@@ -59,6 +59,17 @@ local function compare(invoke,wb,mem,cpu)
    emit('extra',0x9e00,0x9e1f);emit('private',0x9e80,0x9e8f)
   end
  end
+ -- The special art path also enters the ordinary orientation lookup.
+ for _,pc in ipairs({0x2d1a,0x2d5c,0x2d81})do
+  clear()
+  for n=0,255 do
+   wb(0x9400,n);wb(0x901f,n+(n%3==0 and 1 or 0))
+   wb(0x9011,n);wb(0x9019,(n*17)%256)
+   for k=0,7 do wb(0x9810+k,(n*43+k*19)%256)end
+   cpu.state.IX.value=0x9010;cpu.state.IY.value=0x9810
+   invoke(pc);emit('appearance',0x9810,0x9817)
+  end
+ end
  for pressure=0,40 do
   clear();wb(0x922e,pressure)
   local shots=pressure%11

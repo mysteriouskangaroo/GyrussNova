@@ -25,10 +25,12 @@
     LD A,($9476)
     ADD A,(HL)
     LD ($9476),A
-    EXX
-    LD DE,16
-    LD BC,4
-    EXX
+    ; Chance has no parked identities. Advance both clocks above, keep
+    ; the moving population in 922E and omit the 36 empty records.
+    LD A,($91AE)
+    AND A
+    RET NZ
+    CALL PARKED_STRIDES
     ASSERT $ == $23E9
 PARKED_NEXT:
     LD A,(IX+0)

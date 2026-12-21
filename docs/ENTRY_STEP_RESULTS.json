@@ -1,0 +1,393 @@
+{
+  "hardware_timing_passed": false,
+  "deployed": false,
+  "workbook_sha256": "c3e0bfdd26e37f6a994eab8b027f1d2ff08709b5adb3d2e346a635990f6b2431",
+  "original_rates": {
+    "source_sha256": "1430356a8293f84fb7fc8bc9d204d443c3180bb99542ea3f54e46da4c92238b4",
+    "archive_sha256": "c7a870fe23495bff361e884f7391c7b5e26218c89bda643050a3187f3dffb1ed",
+    "tools_sha256": "c1252853dc5498f5c7a463fd6e5372072505acf6111e3f5c07a4491bc6344e66",
+    "stage25": {
+      "stage": 25,
+      "observer_sha256": "0003ca3ad0afee6935e3ec6cf6cd1730d8bea3ab3035416edb34586d9a80f707",
+      "frames": 15000,
+      "difficulty": 8,
+      "clears": 5,
+      "resets": 0,
+      "nested": 0,
+      "regular": {
+        "count": 12269,
+        "over": 5,
+        "peak_us": 18145.182291647
+      },
+      "chance": {
+        "count": 1826,
+        "over": 0,
+        "peak_us": 14197.59114583
+      }
+    }
+  },
+  "stress_configuration_sha256": "0f5cd8538caad19b74d3e8fd20885b46060f46afe6bd3b02fa21a7cbead8fed0",
+  "before": {
+    "source_sha256": "af181b4727fbb8d429d82eb3f17839a7a5b04ad8321d8da2f016775df5efaa62",
+    "archive_sha256": "c34060c23f078df0986fa0f4e262fd8c9a846dd431fd983289b093da3d9d33bc",
+    "tools_sha256": "b505438fdac1edfe390cfcccf99df70de3f0a6cc876c7126709ac7c007e87148",
+    "traces": [
+      {
+        "stage": 25,
+        "observer_sha256": "0003ca3ad0afee6935e3ec6cf6cd1730d8bea3ab3035416edb34586d9a80f707",
+        "frames": 15000,
+        "difficulty": 8,
+        "clears": 5,
+        "resets": 0,
+        "nested": 1,
+        "regular": {
+          "count": 12378,
+          "over": 550,
+          "peak_us": 22574.869791654
+        },
+        "chance": {
+          "count": 1012,
+          "over": 159,
+          "peak_us": 20292.643229141
+        }
+      },
+      {
+        "stage": 49,
+        "observer_sha256": "0003ca3ad0afee6935e3ec6cf6cd1730d8bea3ab3035416edb34586d9a80f707",
+        "frames": 15000,
+        "difficulty": 8,
+        "clears": 6,
+        "resets": 0,
+        "nested": 3,
+        "regular": {
+          "count": 12468,
+          "over": 359,
+          "peak_us": 22419.59635414
+        },
+        "chance": {
+          "count": 1200,
+          "over": 70,
+          "peak_us": 17939.778645825
+        }
+      }
+    ]
+  },
+  "accelerated": {
+    "source_sha256": "f08e986748942c0dba30de637c93c199998bd447f8523ca6ad909793b6480efa",
+    "archive_sha256": "6b118cb2e9274f4e0cf025300f7c6b64ade82ab913ff996489af0c3073170243",
+    "tools_sha256": "0cedf4da2e3d6c2480e462ab31af67e0f3aba41bad729fca9d1280f70cae4fef",
+    "traces": [
+      {
+        "stage": 25,
+        "observer_sha256": "0003ca3ad0afee6935e3ec6cf6cd1730d8bea3ab3035416edb34586d9a80f707",
+        "frames": 15000,
+        "difficulty": 8,
+        "clears": 6,
+        "resets": 0,
+        "nested": 6,
+        "regular": {
+          "count": 12549,
+          "over": 484,
+          "peak_us": 22040.364583304
+        },
+        "chance": {
+          "count": 1002,
+          "over": 57,
+          "peak_us": 19938.476562487
+        }
+      },
+      {
+        "stage": 49,
+        "observer_sha256": "0003ca3ad0afee6935e3ec6cf6cd1730d8bea3ab3035416edb34586d9a80f707",
+        "frames": 15000,
+        "difficulty": 8,
+        "clears": 5,
+        "resets": 0,
+        "nested": 1,
+        "regular": {
+          "count": 12551,
+          "over": 316,
+          "peak_us": 21056.966145807
+        },
+        "chance": {
+          "count": 1226,
+          "over": 6,
+          "peak_us": 17388.997395813
+        }
+      }
+    ],
+    "tests": {
+      "progression-test": {
+        "script_sha256": "0f58e172f12dba13aef4640a591f5cfeffb17a5ee62248b38e28c46b3708345f",
+        "observations": {
+          "passed": true,
+          "cases": 9314,
+          "checks": 155562,
+          "frames": 13440,
+          "errors": [],
+          "counts": {
+            "enemy": 864,
+            "spacing": 4096,
+            "fire": 512,
+            "early": 256,
+            "parameters": 1024,
+            "formation": 864,
+            "vectors": 162,
+            "chance": 1536
+          }
+        },
+        "fixture_sha256": "3d7586eb6eb55b5b2f36359f4513c90c1deb994796321447a8644dfdcff39983"
+      },
+      "hazard-warning-fire": {
+        "script_sha256": "44b5c48149850f2d08cc5e809cde4606a79afd98ba4406a49a952de08942b35c",
+        "observations": {
+          "passed": true,
+          "frames": 3804,
+          "checks": 6479,
+          "errors": []
+        }
+      },
+      "warning-cleanup": {
+        "script_sha256": "4d0c81dda4e5dc461a26cbb14302e809996c55aaa98a66557731518c3225d570",
+        "observations": {
+          "passed": true,
+          "cases": 126,
+          "errors": [],
+          "paths": {
+            "live-mixed-writes": 2,
+            "dispatch": 28,
+            "live-overwrite": 8,
+            "nmi": 28,
+            "cold": 4,
+            "reset": 28,
+            "gate": 28
+          }
+        },
+        "fixture_sha256": "477e313057c4215f9b8a65d17c2d2e374dddf97549ff64469f59c5296b64be3d"
+      }
+    }
+  },
+  "matched_benchmark": {
+    "passed": true,
+    "source_sha256": "f08e986748942c0dba30de637c93c199998bd447f8523ca6ad909793b6480efa",
+    "archive_sha256": "6b118cb2e9274f4e0cf025300f7c6b64ade82ab913ff996489af0c3073170243",
+    "before_source_sha256": "af181b4727fbb8d429d82eb3f17839a7a5b04ad8321d8da2f016775df5efaa62",
+    "before_archive_sha256": "c34060c23f078df0986fa0f4e262fd8c9a846dd431fd983289b093da3d9d33bc",
+    "script_sha256": "e8402f12b5a551f5136c2e5fe4234e1601252474f8de15cfb614ca90fae5f499",
+    "cases": 2304,
+    "profiles": [
+      0,
+      129,
+      194
+    ],
+    "groups": [
+      {
+        "chance": false,
+        "art": 0,
+        "profile": 0,
+        "before_mean_us": 429.3009440098021,
+        "before_max_us": 594.7265625,
+        "before_lookups": 192,
+        "after_mean_us": 421.48844400990106,
+        "after_max_us": 586.914062502,
+        "after_lookups": 192,
+        "saved_mean_us": 7.812499999901036
+      },
+      {
+        "chance": false,
+        "art": 0,
+        "profile": 129,
+        "before_mean_us": 625.7324218746354,
+        "before_max_us": 1073.567708335,
+        "before_lookups": 240,
+        "after_mean_us": 573.5982259108438,
+        "after_max_us": 1124.348958333,
+        "after_lookups": 198,
+        "saved_mean_us": 52.134195963791626
+      },
+      {
+        "chance": false,
+        "art": 0,
+        "profile": 194,
+        "before_mean_us": 729.3904622385782,
+        "before_max_us": 1073.567708334,
+        "before_lookups": 288,
+        "after_mean_us": 625.4475911450885,
+        "after_max_us": 1124.348958335,
+        "after_lookups": 204,
+        "saved_mean_us": 103.94287109348966
+      },
+      {
+        "chance": false,
+        "art": 1,
+        "profile": 0,
+        "before_mean_us": 429.30094401014065,
+        "before_max_us": 594.726562504,
+        "before_lookups": 192,
+        "after_mean_us": 421.4884440097031,
+        "after_max_us": 586.914062502,
+        "after_lookups": 192,
+        "saved_mean_us": 7.812500000437581
+      },
+      {
+        "chance": false,
+        "art": 1,
+        "profile": 129,
+        "before_mean_us": 625.7324218739844,
+        "before_max_us": 1073.567708339,
+        "before_lookups": 240,
+        "after_mean_us": 573.5982259107813,
+        "after_max_us": 1124.348958331,
+        "after_lookups": 198,
+        "saved_mean_us": 52.13419596320318
+      },
+      {
+        "chance": false,
+        "art": 1,
+        "profile": 194,
+        "before_mean_us": 729.3904622388177,
+        "before_max_us": 1073.567708335,
+        "before_lookups": 288,
+        "after_mean_us": 625.4475911450781,
+        "after_max_us": 1124.348958335,
+        "after_lookups": 204,
+        "saved_mean_us": 103.94287109373954
+      },
+      {
+        "chance": true,
+        "art": 0,
+        "profile": 0,
+        "before_mean_us": 266.8457031248125,
+        "before_max_us": 432.617187514,
+        "before_lookups": 192,
+        "after_mean_us": 259.03320312504167,
+        "after_max_us": 424.804687512,
+        "after_lookups": 192,
+        "saved_mean_us": 7.812499999770807
+      },
+      {
+        "chance": true,
+        "art": 0,
+        "profile": 129,
+        "before_mean_us": 575.3784179678073,
+        "before_max_us": 755.533854175,
+        "before_lookups": 360,
+        "after_mean_us": 445.0581868496875,
+        "after_max_us": 806.315104171,
+        "after_lookups": 210,
+        "saved_mean_us": 130.3202311181198
+      },
+      {
+        "chance": true,
+        "art": 0,
+        "profile": 194,
+        "before_mean_us": 786.010742187125,
+        "before_max_us": 1012.695312511,
+        "before_lookups": 504,
+        "after_mean_us": 603.8309733062343,
+        "after_max_us": 1063.476562507,
+        "after_lookups": 294,
+        "saved_mean_us": 182.1797688808906
+      },
+      {
+        "chance": true,
+        "art": 1,
+        "profile": 0,
+        "before_mean_us": 405.68033854104686,
+        "before_max_us": 416.666666666,
+        "before_lookups": 192,
+        "after_mean_us": 397.8678385411875,
+        "after_max_us": 408.854166679,
+        "after_lookups": 192,
+        "saved_mean_us": 7.812499999859369
+      },
+      {
+        "chance": true,
+        "art": 1,
+        "profile": 129,
+        "before_mean_us": 694.1731770818906,
+        "before_max_us": 736.979166675,
+        "before_lookups": 360,
+        "after_mean_us": 565.887451171052,
+        "after_max_us": 787.760416671,
+        "after_lookups": 210,
+        "saved_mean_us": 128.28572591083855
+      },
+      {
+        "chance": true,
+        "art": 1,
+        "profile": 194,
+        "before_mean_us": 885.0911458324584,
+        "before_max_us": 991.536458343,
+        "before_lookups": 504,
+        "after_mean_us": 705.7596842444949,
+        "after_max_us": 1042.31770834,
+        "after_lookups": 294,
+        "saved_mean_us": 179.33146158796353
+      }
+    ],
+    "limits": "Identical actor-only fixtures; all24 actor/view bytes and restored real frame/subtick state agree. Six planets, regular/chance, both art modes, shared movement profiles. No frame-budget or hardware approval implied.",
+    "combined": {
+      "2": 660,
+      "3": 156
+    }
+  },
+  "additional_tests": {
+    "source_sha256": "def59ffae63cac1f2aa70ac93c40b537cd5d3e3411f0bdb030bb34a1a3fea213",
+    "archive_sha256": "28d46063079ccfa254a384b22b33cb49374d8a1cc17d093e901ec6104d4d7550",
+    "tools_sha256": "a9c0aa5eac9e9375f2ce69fd87e921d6a3f4e323316aeb6ed0ef963651fbe206",
+    "identical_assembled_members": [
+      "gyrussk.1",
+      "gyrussk.2",
+      "gyrussk.3",
+      "gyrussk.4",
+      "gyrussk.5",
+      "gyrussk.6",
+      "gyrussk.7",
+      "gyrussk.8",
+      "gyrussk.9",
+      "gyrussk.pr1",
+      "gyrussk.pr2",
+      "gyrussk.pr3"
+    ],
+    "tests": {
+      "motion-clock": {
+        "script_sha256": "41250c1f824d71da2e7ef42b0e73cce854fea3bff00635a294570033cae95184",
+        "observations": {
+          "passed": true,
+          "phase": "done",
+          "frames": 216953,
+          "paths": 513,
+          "samples": 70463,
+          "checks": 2181218,
+          "errors": []
+        },
+        "fixture_sha256": "2ee95c507084b010dfbe07d9a926e723e78287a3b2e7a044b1645da49398b8b1"
+      },
+      "collision-motion": {
+        "script_sha256": "3da64086658acb1522af3f16dd9f891f77fefed5e92785d55c1c0c32106f18fc",
+        "observations": {
+          "passed": true,
+          "cases": 414,
+          "checks": 606,
+          "hits": 192,
+          "misses": 222,
+          "errors": []
+        },
+        "fixture_sha256": "c57662a50af4cbcbc6d5dae442f31df696e9137c57e629ae083754e944a24271"
+      },
+      "pool-scan-fixture": {
+        "script_sha256": "54d7fbcdacfec82467c3d49517e3957a7552351d309651ab8d8aef5e29ad13a3",
+        "observations": {
+          "passed": true,
+          "phase": "done",
+          "checks": 2234,
+          "frames": 1236,
+          "errors": []
+        },
+        "fixture_sha256": "ef87e2f9bc4e5f811dd6aa2377726778bd347de24f9867488fa0ddb69cf87d97"
+      }
+    }
+  },
+  "limits": "Matched actor inputs and live scenarios measure different costs. Single-update counts exclude nested interrupts and their parents. Additional tests used a separate package with all 12 assembled chip images verified identical to the final accelerated build. No hardware approval."
+}

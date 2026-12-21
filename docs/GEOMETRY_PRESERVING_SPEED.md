@@ -1,5 +1,8 @@
 # Speed without larger formations
 
+[Combined straight entry steps](ENTRY_STEPS.md) preserve the logical clock
+below and avoid repeating the complete actor update on eligible segments.
+
 Entry% and Enemy% now change how quickly native movement steps are executed.
 They do not increase step length. A150% formation follows the same route and
 turns at the same places, completing its movement in about two thirds of the

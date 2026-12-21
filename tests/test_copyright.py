@@ -75,6 +75,9 @@ class CopyrightTests(unittest.TestCase):
         # Nova fire v1 changes only the reconstructed firing span plus the
         # address of a discarded load used to retain the full native sum.
         allowed.update(range(0x2bb3,0x2d1a))
+        # Art-phase sharing, parked stride setup and exact shot division.
+        allowed.update(range(0x2d1a,0x2d4f))
+        allowed.update(range(0x2d5c,0x2e0c))
         allowed.update(range(0x3398,0x345c)) # Explicit combined logo; same196-cell native map.
         # Loop tuning: reclaimed exact parameter alias, compact loader/vector hook.
         allowed.update(range(0x4122,0x4131))

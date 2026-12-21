@@ -27,23 +27,24 @@ TUNE_BOOT:
     LD A,3
     CALL $23A0
     RET
-; HL points to this loop's ten-byte row. Save stage parameters/IX at callers.
+; CAP_LOAD_PROFILE checks stage and entry state before reading the row.
 TUNE_POLICY:
-    LD (TUNE_ROW),HL
-    LD A,($9609)
-    LD B,A
-    LD A,(TUNE_STAGE)
-    CP B
-    JR NZ,TUNE_NEW_STAGE
-    LD A,(TUNE_VALID)
-    AND A
-    JR NZ,TUNE_POLICY_READY
 TUNE_NEW_STAGE:
-    LD A,B
+    LD A,($9609)
     LD (TUNE_STAGE),A
-    LD A,1
-    LD (TUNE_VALID),A
-    PUSH HL
+    LD B,$FF
+TUNE_DIVIDE:
+    INC B
+    SUB 24
+    JR NC,TUNE_DIVIDE
+    LD A,B
+    ADD A,A
+    ADD A,A
+    ADD A,B
+    ADD A,A
+    LD HL,$9F1A
+    RST $08
+    LD (TUNE_ROW),HL
     INC HL
     INC HL
     INC HL
@@ -54,8 +55,8 @@ TUNE_NEW_STAGE:
     LD (TUNE_HALF),A
     CALL TUNE_AST_ROLL
     CALL TUNE_BEAM_ROLL
-    POP HL
 TUNE_POLICY_READY:
+    LD HL,(TUNE_ROW)
     LD A,(HL)
     LD B,A
     RRCA
@@ -69,7 +70,9 @@ TUNE_POLICY_READY:
     LD B,A ; Overall center cap.
     INC HL
     LD A,($9601)
-    AND A
+    OR $80 ; 9601 is the pending count. Bit 7 distinguishes a valid cache.
+    LD (TUNE_VALID),A
+    CP $80
     JR Z,TUNE_EFFECTIVE_CAP
     LD A,($9609)
     AND 3
@@ -91,20 +94,20 @@ TUNE_ENTRY_TWO:
 TUNE_ENTRY_ONE:
     INC HL
     LD A,(HL)
+    DEC HL
 TUNE_ENTRY_MASK:
     AND 15
     CP B
     JR NC,TUNE_EFFECTIVE_CAP
     LD B,A
 TUNE_EFFECTIVE_CAP:
+    INC HL
+    LD C,(HL)
     LD A,B
     LD HL,$9F1A+110
     RST $08
     LD D,A ; Prefix map: native low nibble, private high two bits.
-    LD HL,(TUNE_ROW)
-    INC HL
-    INC HL
-    LD A,(HL)
+    LD A,C
     AND $C0 ; Bit6 chance spacing; bit7 random-formation engine policy.
     OR D
     AND $CF ; Native prefix plus spacing/random policy; private bits stay separate.
@@ -121,12 +124,11 @@ TUNE_EFFECTIVE_CAP:
 TUNE_AIM:
     LD C,A
     LD A,(TUNE_SPREAD_COEF)
+    LD E,A
     AND A
     LD A,C
     RET Z
     PUSH BC
-    LD A,(TUNE_SPREAD_COEF)
-    LD E,A
     LD A,B
     CALL TUNE_MUL
     LD C,H ; Maximum extra offset, always below the native cone.

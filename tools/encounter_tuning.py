@@ -55,6 +55,12 @@ def validate_image(main,sub,symbols):
     source_image=(ROOT/'src/gyruss-nova/build/encounter-runtime.bin').read_bytes()
     if len(source_image)!=STORE_END-STORE_START or sub[STORE_START-0xe000:STORE_END-0xe000]!=source_image:
         raise ValueError('Encounter payload differs from assembled source or exceeds its allocation')
+    # CAP_LOAD_PROFILE lives in the sub image until the boot transfer.
+    cache=(bytes.fromhex('2a309e3a0996bc200c3a0196f680bdc87da7c2')
+           +symbols['TUNE_POLICY_READY'].to_bytes(2,'little')+b'\xc3'
+           +symbols['TUNE_NEW_STAGE'].to_bytes(2,'little'))
+    if sub[0x18db:0x18f3]!=cache:
+        raise ValueError('Stage and pending-entry cache branches changed')
     hooks=((0x2c7c,'TUNE_SHOT_SPEED',3),(0x454c,'TUNE_AST_LAUNCH',3),
            (0x45fa,'TUNE_AST_END',3),(0x4852,'TUNE_BEAM_START',3),
            (0x4864,'TUNE_END_PLUS',5),(0x488f,'TUNE_END_MINUS',5),
@@ -64,8 +70,10 @@ def validate_image(main,sub,symbols):
         if main[address:address+length]!=expected:
             raise ValueError(f'Encounter hook span changed at{address:04X}')
     aim=bytes.fromhex('3a3c94e60ffe0f3a0d9028033a0190cd')+symbols['TUNE_AIM'].to_bytes(2,'little')+bytes(2)
+    from progression import compiled_actor_target
+    continuation='dd7e00a7c83cc21825c3fb1e' if compiled_actor_target()==0x4905 else '9f21ae91a6ccf64ec3663100'
     for address,expected in ((0x2bd9,bytes(5)),(0x2be1,aim),
-                             (0x4855,bytes((7,7))),(0x4903,bytes.fromhex('180cdd7e00a7c83cc21825c3fb1e3a3e93'))):
+                             (0x4855,bytes((7,7))),(0x4903,bytes.fromhex('180c'+continuation+'3a3e93'))):
         if main[address:address+len(expected)]!=expected:
             raise ValueError(f'Encounter native aim/continuation changed at{address:04X}')
     return ['Encounter format4: per-loop bounded radial shot speed, stock-relative random aim, native-clock hazard intervals and chord-correct beam width; exact source payload/hooks and native collision continuations guarded']
