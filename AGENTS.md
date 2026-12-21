@@ -1,5 +1,19 @@
 # Gyruss Nova project instructions
 
+## Full-range physical checksum compensation
+
+The current builder preserves the native physical sum FEE8 using 257 existing,
+non-executed padding bytes: FF54-FFEF plus 101 bytes in reviewed gaps after
+helper terminal instructions/pointer data. All 16-bit corrections now fit
+because 257*255=65535. The older 156-byte-only notes below describe the previous
+allocation and are superseded for checksum compensation by
+[CHECKSUM_COMPENSATION.md](docs/CHECKSUM_COMPENSATION.md).
+Preserve the exact ranges in tools/capacity.py, their terminal/table guards,
+assembly assertions, all bootstrap DATA/code FD00-FF53 and native diagnostics/
+vectors. Never compensate over executable instructions or change tuning to
+make a checksum fit. Continue the normal source reassembly and structural
+verification flow; retain the existing hardware timing/deployment block.
+
 ## Hovering-ring collision coordinates
 
 590E's six single/paired callers share5AE6. Parked views from23B0 use

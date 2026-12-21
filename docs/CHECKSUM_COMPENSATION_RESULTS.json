@@ -1,0 +1,80 @@
+{
+  "status": "passed",
+  "kind": "source-build structural verification; no gameplay or emulator tests",
+  "tuning_preserved": true,
+  "sub_chip_bytes": 8192,
+  "sub_sum": "FEE8",
+  "compensation_bytes": 257,
+  "correction_range": [
+    0,
+    65535
+  ],
+  "changed_sub_bytes": 21,
+  "changes_outside_compensation": [],
+  "helper_code_and_bootstrap_data_unchanged": true,
+  "sub_vectors_unchanged": true,
+  "padding_ranges": [
+    [
+      "FF54",
+      "FFEF"
+    ],
+    [
+      "F779",
+      "F78F"
+    ],
+    [
+      "F7AA",
+      "F7BF"
+    ],
+    [
+      "F7FF",
+      "F7FF"
+    ],
+    [
+      "FAAA",
+      "FAAF"
+    ],
+    [
+      "FAB7",
+      "FABF"
+    ],
+    [
+      "FAD4",
+      "FADF"
+    ],
+    [
+      "FAFB",
+      "FB0F"
+    ],
+    [
+      "FB2D",
+      "FB33"
+    ]
+  ],
+  "main_chips": [
+    {
+      "chip": "gyrussk.1",
+      "size": 8192,
+      "changed_offsets": []
+    },
+    {
+      "chip": "gyrussk.2",
+      "size": 8192,
+      "changed_offsets": []
+    },
+    {
+      "chip": "gyrussk.3",
+      "size": 8192,
+      "changed_offsets": []
+    }
+  ],
+  "tests_run": false,
+  "emulator_checks_run": false,
+  "deployed": false,
+  "source_sha256": "d058f6742466f6993ff2eb6fd0ac67878d3bdbb6a0ab6e69c6e0808a5bb8919b",
+  "archive_sha256": "30768b647a12b0787f8c19d2480da22147fc1e04e77ae166c3a3fdf59efabe06",
+  "archive": "C:\\code\\GyrussNova\\src\\gyruss-nova\\build\\mame-roms\\gyruss.7z",
+  "packaged": true,
+  "source_build_status": "passed",
+  "checks_skipped": "Tests and MAME package checks skipped at user request"
+}

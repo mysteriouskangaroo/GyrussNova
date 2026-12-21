@@ -85,11 +85,21 @@
     DB $9F,$FA,$B0 ; $FAA4 JSR high-page queue index/store
     DB $90 ; $FAA7 NOP: preserve all native branch displacements
     DB $08,$D9 ; $FAA8 BRA 0xf35f
+    ASSERT $ <= $FAAA
+    DEFS $FAAA-$,$FF
+    ASSERT $ == $FAAA ; Non-executed checksum padding.
+    DB NOVA_CHECKSUM_FAAA,NOVA_CHECKSUM_FAAB,NOVA_CHECKSUM_FAAC,NOVA_CHECKSUM_FAAD,NOVA_CHECKSUM_FAAE,NOVA_CHECKSUM_FAAF
+    ASSERT $ == $FAB0
     DEFS $FAB0-$,$FF
     ASSERT $ == $FAB0
     DB $E9,$40 ; $FAB0 ADDB40h: outputs are in shared bank page1
     DB $65,$9F,$42,$11 ; $FAB2 STB [4211]: native queue store
     DB $BB ; $FAB6 RTS
+    ASSERT $ <= $FAB7
+    DEFS $FAB7-$,$FF
+    ASSERT $ == $FAB7 ; Non-executed checksum padding.
+    DB NOVA_CHECKSUM_FAB7,NOVA_CHECKSUM_FAB8,NOVA_CHECKSUM_FAB9,NOVA_CHECKSUM_FABA,NOVA_CHECKSUM_FABB,NOVA_CHECKSUM_FABC,NOVA_CHECKSUM_FABD,NOVA_CHECKSUM_FABE,NOVA_CHECKSUM_FABF
+    ASSERT $ == $FAC0
     DEFS $FAC0-$,$FF
     ASSERT $ == $FAC0
     DB $FC,$0F ; $FAC0 LDU native0118 post-player-shot cursor
@@ -100,6 +110,11 @@
     DB $F7,$0F ; $FACC STU original0118 cursor
     DB $BB,$C8,$20 ; $FACE LEAU20h,U: native auxiliary0138 input
     DB $5C,$F6,$3B ; $FAD1 JMP native first four auxiliary positions
+    ASSERT $ <= $FAD4
+    DEFS $FAD4-$,$FF
+    ASSERT $ == $FAD4 ; Non-executed checksum padding.
+    DB NOVA_CHECKSUM_FAD4,NOVA_CHECKSUM_FAD5,NOVA_CHECKSUM_FAD6,NOVA_CHECKSUM_FAD7,NOVA_CHECKSUM_FAD8,NOVA_CHECKSUM_FAD9,NOVA_CHECKSUM_FADA,NOVA_CHECKSUM_FADB,NOVA_CHECKSUM_FADC,NOVA_CHECKSUM_FADD,NOVA_CHECKSUM_FADE,NOVA_CHECKSUM_FADF
+    ASSERT $ == $FAE0
     DEFS $FAE0-$,$FF
     ASSERT $ == $FAE0
     DB $84,$41 ; $FAE0 LDA native auxiliary piece code
@@ -114,6 +129,12 @@
     DB $1B ; $FAF5 RTS to unchanged original queue store
     DB $B0,$62 ; $FAF6 LEAS2,S: discard only this helper return
     DB $56,$F4,$63 ; $FAF8 JMP next optional piece / native loop advance
+    ASSERT $ <= $FAFB
+    DEFS $FAFB-$,$FF
+    ASSERT $ == $FAFB ; Non-executed checksum padding.
+    DB NOVA_CHECKSUM_FAFB,NOVA_CHECKSUM_FAFC,NOVA_CHECKSUM_FAFD,NOVA_CHECKSUM_FAFE,NOVA_CHECKSUM_FAFF,NOVA_CHECKSUM_FB00,NOVA_CHECKSUM_FB01,NOVA_CHECKSUM_FB02,NOVA_CHECKSUM_FB03,NOVA_CHECKSUM_FB04,NOVA_CHECKSUM_FB05,NOVA_CHECKSUM_FB06,NOVA_CHECKSUM_FB07,NOVA_CHECKSUM_FB08,NOVA_CHECKSUM_FB09,NOVA_CHECKSUM_FB0A
+    DB NOVA_CHECKSUM_FB0B,NOVA_CHECKSUM_FB0C,NOVA_CHECKSUM_FB0D,NOVA_CHECKSUM_FB0E,NOVA_CHECKSUM_FB0F
+    ASSERT $ == $FB10
     DEFS $FB10-$,$FF
     ASSERT $ == $FB10
     DB $84,$C8,$21 ; $FB10 LDA native auxiliary piece code
@@ -128,6 +149,11 @@
     DB $BB ; $FB27 RTS to unchanged original queue store
     DB $1A,$62 ; $FB28 LEAS2,S: discard only this helper return
     DB $F6,$F4,$82 ; $FB2A JMP next optional piece / native loop advance
+    ASSERT $ <= $FB2D
+    DEFS $FB2D-$,$FF
+    ASSERT $ == $FB2D ; Non-executed checksum padding.
+    DB NOVA_CHECKSUM_FB2D,NOVA_CHECKSUM_FB2E,NOVA_CHECKSUM_FB2F,NOVA_CHECKSUM_FB30,NOVA_CHECKSUM_FB31,NOVA_CHECKSUM_FB32,NOVA_CHECKSUM_FB33
+    ASSERT $ == $FB34
     DEFS $FB50-$,$FF
     ASSERT $ == $FB50
     DB $84,$9F,$42,$11 ; $FB50 LDA selected regional queue prefix count

@@ -4,6 +4,7 @@
 ; ENCODED physical Konami-1 bytes. SjASMPlus emits DB, not 6809 mnemonics.
 ; Ghidra selectively decrypts opcode fetches only; never package that analysis view.
     INCLUDE "../capacity/addresses.asm"
+    INCLUDE "../capacity/checksum-extra.asm"
     ORG $E000
     DB $B4,$B2,$B0,$AE,$AC,$A9,$A7,$A5,$A3,$A1,$A0,$9E,$9C,$9A,$98,$96 ; $E000
     DB $94,$93,$91,$8F,$8D,$8C,$8A,$88,$87,$85,$84,$82,$80,$7F,$7D,$7C ; $E010

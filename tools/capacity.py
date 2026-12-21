@@ -6,6 +6,18 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 ASM = ROOT / 'src/gyruss-nova/asm/capacity'
 SUB_SUM = 0xfee8  # Native source-built physical diagnostic sum, F016..F029.
+# Existing fill after terminal helper branches/returns, outside bootstrap pages.
+# F7FF follows the six-entry source-pointer table after the selector's RTS.
+# Together with FF54..FFEF these 101 bytes give 257*255 == 65535: every
+# possible 16-bit correction fits without editing instructions or tuning DATA.
+EXTRA_CHECKSUM_SPANS = (
+    (0xf779, 0xf790), (0xf7aa, 0xf7c0), (0xf7ff, 0xf800),
+    (0xfaaa, 0xfab0), (0xfab7, 0xfac0), (0xfad4, 0xfae0),
+    (0xfafb, 0xfb10), (0xfb2d, 0xfb34),
+)
+EXTRA_CHECKSUM_ADDRESSES = tuple(a for lo, hi in EXTRA_CHECKSUM_SPANS for a in range(lo, hi))
+CHECKSUM_RANGES = ((0xff54, 0xfff0),) + EXTRA_CHECKSUM_SPANS
+assert len(EXTRA_CHECKSUM_ADDRESSES) == 101
 
 def addresses():
     source=(ASM/'addresses.asm').read_text()+(ASM.parent/'encounter/addresses.asm').read_text()
@@ -42,7 +54,7 @@ class Program:
         self.fixups.append((len(self.rows), label))
         self.emit(op, '00', note)
 
-    def source(self, end):
+    def source(self, end, checksum_padding=False):
         rows = [[a, raw, note] for a, raw, note in self.rows]
         for index, label in self.fixups:
             address, raw, note = rows[index]
@@ -50,9 +62,21 @@ class Program:
             assert -128 <= delta <= 127
             rows[index][1] = raw[:-1] + bytes([delta & 255])
         assert self.pc <= end, (hex(self.pc), hex(end))
-        return ''.join('    DB ' + ','.join(f'${v:02X}' for v in raw) +
-                       f' ; ${a:04X} {note}\n' for a, raw, note in rows) + \
-            f'    DEFS ${end:04X}-$,$FF\n    ASSERT $ == ${end:04X}\n'
+        text = ''.join('    DB ' + ','.join(f'${v:02X}' for v in raw) +
+                       f' ; ${a:04X} {note}\n' for a, raw, note in rows)
+        if checksum_padding:
+            cursor = self.pc
+            for lo, hi in EXTRA_CHECKSUM_SPANS:
+                if self.start <= lo < end:
+                    if not cursor <= lo < hi <= end:
+                        raise ValueError(f'Checksum padding overlaps helper code at {lo:04X}')
+                    text += f'    ASSERT $ <= ${lo:04X}\n    DEFS ${lo:04X}-$,$FF\n'
+                    text += f'    ASSERT $ == ${lo:04X} ; Non-executed checksum padding.\n'
+                    for start in range(lo, hi, 16):
+                        text += '    DB ' + ','.join(f'NOVA_CHECKSUM_{a:04X}' for a in range(start, min(start+16, hi))) + '\n'
+                    text += f'    ASSERT $ == ${hi:04X}\n'
+                    cursor = hi
+        return text + f'    DEFS ${end:04X}-$,$FF\n    ASSERT $ == ${end:04X}\n'
 
 
 def generate():
@@ -84,7 +108,7 @@ def generate():
     p.emit('b7', '2000', 'STA native IRQ mask')
     p.emit('7e', 'f0b6', 'JMP unchanged foreground idle loop, not RTI')
     p.labels['irq_done']=0xf7c0 # Direct short branch preserves warm IRQ context.
-    head = p.source(0xf790)
+    head = p.source(0xf790, checksum_padding=True)
     p = Program(0xf790)
     # FAC0 passes the explicit0180 input. Native auxiliary converters finish
     # with U0158, even though their mirrored outputs extend through0177.
@@ -103,7 +127,7 @@ def generate():
     p.emit('86', '03', 'LDA3 extra movers')
     p.emit('97', '0c', 'STA native conversion count')
     p.emit('7e', 'fa00', 'JMP relocated paired converter')
-    head += p.source(0xf7c0)
+    head += p.source(0xf7c0, checksum_padding=True)
     p = Program(0xf7c0)
     p.label('irq_poll')
     p.emit('b6', '67f6', 'LDA bootstrap request during ordinary IRQ wait')
@@ -115,7 +139,7 @@ def generate():
     p.emit('b6', '6701', 'LDA original main-ready flag')
     p.branch('27', 'irq_poll', 'BEQ poll')
     p.emit('7e', 'f0cf', 'JMP original IRQ bank selection')
-    head += p.source(0xf7d5)
+    head += p.source(0xf7d5, checksum_padding=True)
     p=Program(0xf7d5)
     p.emit('4a',note='DECA: request1..6')
     p.emit('48',note='ASLA: word offset')
@@ -138,7 +162,7 @@ def generate():
     a,raw,note=p.rows[table_load];p.rows[table_load]=[a,raw[:1]+table.to_bytes(2,'big'),note]
     raw=bytes.fromhex('f800f900fc00fd00fd84fe54')
     p.rows.append([p.pc,raw,'Raw source addresses, never encrypted']);p.pc+=len(raw)
-    head += p.source(0xf800)
+    head += p.source(0xf800, checksum_padding=True)
     (ASM / 'konami-head.asm').write_text('; Generated typed opcode declarations; operands remain raw.\n' + head)
     p = Program(0xfa00)
     template = json.loads((ASM / 'paired-converter.json').read_text())
@@ -152,12 +176,12 @@ def generate():
             p.emit('12', note='NOP: preserve all native branch displacements')
         else:
             p.emit(row['opcodes'], row['operands'], row['instruction'])
-    tail = p.source(0xfab0)
+    tail = p.source(0xfab0, checksum_padding=True)
     p = Program(0xfab0)
     p.emit('cb', '40', 'ADDB40h: outputs are in shared bank page1')
     p.emit('e7', '9f4211', 'STB [4211]: native queue store')
     p.emit('39', note='RTS')
-    tail += p.source(0xfac0)
+    tail += p.source(0xfac0, checksum_padding=True)
     p = Program(0xfac0)
     p.emit('de', '0f', 'LDU native0118 post-player-shot cursor')
     p.emit('34', '40', 'PSHS U: retain original auxiliary input cursor')
@@ -167,7 +191,7 @@ def generate():
     p.emit('df', '0f', 'STU original0118 cursor')
     p.emit('33', 'c820', 'LEAU20h,U: native auxiliary0138 input')
     p.emit('7e', 'f63b', 'JMP native first four auxiliary positions')
-    tail += p.source(0xfae0)
+    tail += p.source(0xfae0, checksum_padding=True)
     for origin, code_offset, attr_offset, dropped_pc, end in (
             (0xfae0, '41', '42', 'f463', 0xfb10),
             (0xfb10, 'c821', 'c822', 'f482', 0xfb50)):
@@ -186,7 +210,7 @@ def generate():
         p.label('drop')
         p.emit('32', '62', 'LEAS2,S: discard only this helper return')
         p.emit('7e', dropped_pc, 'JMP next optional piece / native loop advance')
-        tail += p.source(end)
+        tail += p.source(end, checksum_padding=True)
     p = Program(0xfb50)
     p.emit('a6', '9f4211', 'LDA selected regional queue prefix count')
     p.emit('d6', '12', 'LDB prefix offset00/40/80/C0')
@@ -198,7 +222,7 @@ def generate():
     p.label('outer')
     p.emit('81', '17', 'CMPA23: carry means room')
     p.emit('39', note='RTS')
-    tail += p.source(0xfb70)
+    tail += p.source(0xfb70, checksum_padding=True)
     # Owned tail padding, not diagnostic compensation or another physical ROM.
     # Both paired converters share instruction offsets. The popup-only helper
     # advances its saved return by55h to the existing queue tail after projection.
@@ -262,7 +286,7 @@ def generate():
     p.emit('39',note='RTS')
     for index in (axis_call,axis_call2):
         a,raw,note=p.rows[index];p.rows[index]=[a,raw[:1]+axis.to_bytes(2,'big'),note]
-    tail += p.source(0xfc00)
+    tail += p.source(0xfc00, checksum_padding=True)
     (ASM / 'konami-tail.asm').write_text('; Generated physical converter; same native geometry.\n' + tail)
     # Source declarations, not post-build binary patches. Only fixed reviewed
     # instruction spans change; encoding covers opcodes, never operands.
@@ -316,6 +340,9 @@ def generate():
         for j,v in enumerate((0x9c00+64*((source-0x4fd2)//16)).to_bytes(2,'little'))})
     if not (ASM / 'checksum.asm').exists()or len(re.findall(r'\$[0-9A-F]{2}(?=[,\s])',(ASM/'checksum.asm').read_text()))!=156:
         checksum_source(bytes([255]) * 156)
+    if not (ASM / 'checksum-extra.asm').exists():
+        extra_checksum_source(bytes([255]) * 101)
+    extra_checksum_values() # Reject missing/reordered definitions before assembly.
 
 
 def checksum_source(values):
@@ -327,20 +354,43 @@ def checksum_source(values):
     (ASM / 'checksum.asm').write_text(text)
 
 
+def extra_checksum_source(values):
+    if len(values) != len(EXTRA_CHECKSUM_ADDRESSES):
+        raise ValueError('Extra checksum padding needs exactly 101 bytes')
+    text = '; Generated values for existing non-executed helper padding; emits no bytes here.\n'
+    text += '; Actual DB declarations stay at asserted addresses in konami-head/tail.asm.\n'
+    text += ''.join(f'NOVA_CHECKSUM_{a:04X} EQU ${v:02X}\n'
+                    for a, v in zip(EXTRA_CHECKSUM_ADDRESSES, values))
+    (ASM / 'checksum-extra.asm').write_text(text)
+
+
+def extra_checksum_values():
+    definitions = re.findall(r'^NOVA_CHECKSUM_([0-9A-F]{4}) EQU \$([0-9A-F]{2})$',
+                             (ASM / 'checksum-extra.asm').read_text(), re.M)
+    if tuple(int(a, 16) for a, _v in definitions) != EXTRA_CHECKSUM_ADDRESSES:
+        raise ValueError('Extra checksum padding definitions changed their reviewed layout')
+    return bytes(int(v, 16) for _a, v in definitions)
+
+
 def balance_sub(sub):
-    # FD00..FD83 is DATA; FD84..FF53 is raw Z80 source. Only FF54..FFEF balances.
-    base_sum = sum(sub) - sum(sub[0x1f54:0x1ff0]) + 156 * 255
+    # Never touch bootstrap DATA/code FD00..FF53 or native diagnostics/vectors.
+    indices = [a-0xe000 for lo, hi in CHECKSUM_RANGES for a in range(lo, hi)]
+    if len(indices) != 257 or len(set(indices)) != 257:
+        raise ValueError('Checksum padding must cover 257 distinct reviewed bytes')
+    current = bytes(sub[i] for i in indices)
+    base_sum = sum(sub) - sum(current) + 257 * 255
     decrement = (base_sum - SUB_SUM) & 65535
-    values = bytearray([255]) * 156
+    values = bytearray([255]) * 257
     for i in range(len(values)):
         n = min(255, decrement)
         values[i] -= n
         decrement -= n
     if decrement:
-        raise ValueError("Physical diagnostic compensation does not fit the declared156-byte padding")
-    if values == sub[0x1f54:0x1ff0]:
+        raise ValueError('Physical diagnostic compensation exceeded its full 16-bit range')
+    if values == current:
         return False
-    checksum_source(values)
+    checksum_source(values[:156])
+    extra_checksum_source(values[156:])
     return True
 
 
@@ -357,6 +407,17 @@ def validate(main, sub, feature, stars):
         raise ValueError('Unreviewed adaptive-star policy or allocation')
     if sum(sub) & 65535 != SUB_SUM:
         raise ValueError('Native Konami physical diagnostic sum changed')
+    # Guard each padding boundary's terminal instruction or exact pointer table.
+    for start, raw in (
+        (0xf779, 'fcf0b6'), (0xf7aa, 'fcfa00'),
+        (0xf7ff, 'f800f900fc00fd00fd84fe54'), (0xfaaa, '08d9'),
+        (0xfab7, 'bb'), (0xfad4, '5cf63b'), (0xfafb, '56f463'), (0xfb2d, 'f6f482'),
+    ):
+        guard = bytes.fromhex(raw)
+        if sub[start-0xe000-len(guard):start-0xe000] != guard:
+            raise ValueError(f'Non-executed checksum padding boundary changed at {start:04X}')
+    if bytes(sub[a-0xe000] for a in EXTRA_CHECKSUM_ADDRESSES) != extra_checksum_values():
+        raise ValueError('Extra physical checksum bytes differ from their assembly source')
     if sub[0x19cf:0x19d4]!=bytes.fromhex('0ec0cd373a'):
         raise ValueError('Adaptive-star respawn must retain native C0 radius base')
     for address, raw in ((0x21a4, '060a'), (0x2199, 'fd21509e'),
@@ -436,6 +497,7 @@ def validate(main, sub, feature, stars):
     return encounter_checks+['Capacity trial:13 native movers,10 enemy bullets; same36 ordinary identities; player volleys unchanged',
             'Death completion: clear all10 relocated shot pictures and extended projectile identities before native14-particle erase; added attackers retain native return/barrier ownership',
             'Density API: per-loop center cap0..13, three numeric entry caps0..13, enemy-shot cap0..10; three cache bytes9EAD..9EAF; existing slot ownership and chance-fire veto retained',
-            'Konami physical sumFEE8 retained; two on-board CPUs bootstrap1232 Z80 bytes including A600..A6FF, A720..A7EF and9680..977F; FF54..FFEF compensation before unchanged vectors',
+            'Konami physical sumFEE8 retained; two on-board CPUs bootstrap1232 Z80 bytes including A600..A6FF, A720..A7EF and9680..977F; unchanged native diagnostics/vectors',
+            'Checksum compensation: 257 distinct non-executed bytes cover every 16-bit adjustment (257*255=65535); FF54..FFEF plus101 existing helper-padding bytes at '+','.join(f'{lo:04X}..{hi-1:04X}' for lo,hi in EXTRA_CHECKSUM_SPANS)+'; terminal instruction/table guards and emitted values verified; bootstrap code/DATA untouched',
             'Combat/chance stars:4 to0 animated positions with moving-record/bullet pressure; chance clears36 unused parked-view radii; gameplay converted first; native travel and regular-death stars retained',
             'Native312 ordered sprite-copy bytes plus64 in two segments: shared0180..01A7 and01B0..01C7; resident48 hardware records and native queues retained']

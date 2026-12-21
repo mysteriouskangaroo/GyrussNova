@@ -120,12 +120,26 @@ GROUPS = (
 )
 COLUMNS = tuple(next(c for c in UNGROUPED_COLUMNS if c[0] == key)
                 for _name, keys in GROUPS for key in keys)
+SLOWDOWN_MARKER = ' [SLOWDOWN RISK >100%]'
+SLOWDOWN_RISKS = {
+    'formation_speed_percent': (
+        'Above 100%, extra complete movement updates increase CPU work. At 125% an extra update occurs every fourth frame; at 150%, every second frame. Controlled actor-cost and original-clock trials exceed the frame budget. This also multiplies chance-stage speed.',
+        'docs/POOL_SPEED_BUDGET.md'),
+    'bonus_speed_percent': (
+        'Multiplies Incoming group speed on chance stages. With Incoming at 100%, recorded chance peaks rose from 15.087 ms at 100% to 18.666 ms at 125% and 19.335 ms at 150%, above the 16.500 ms frame budget.',
+        'docs/SPEED_BUDGET_CEILING.md'),
+    'enemy_speed_percent': (
+        'Higher values add complete independent-enemy movement updates. Recorded regular peaks were 19.621 ms at 125% and 21.321 ms at 150%, above the 16.500 ms frame budget; reduced attacker/bullet admission still failed.',
+        'docs/INDEPENDENT_ENEMY_SPEED.md'),
+}
+COLUMNS = tuple((key, heading + (SLOWDOWN_MARKER if key in SLOWDOWN_RISKS else ''), *rest)
+                for key, heading, *rest in COLUMNS)
 
 
 def workbook_columns(sheet):
     """Recognize complete layouts before interpreting any numeric cells."""
     for columns in (COLUMNS, UNGROUPED_COLUMNS):
-        if all(sheet.cell(HEADER_ROW, i).value in (heading, LEGACY_BY_KEY[key])
+        if all(sheet.cell(HEADER_ROW, i).value in (heading, LEGACY_BY_KEY[key], PLAYER_HELP[key][0])
                for i, (key, heading, *_rest) in enumerate(columns, 1)):
             return columns
     raise ValueError('Tuning column headers changed; keep a supported grouped or original layout')
@@ -252,7 +266,7 @@ def set_validations(sheet, columns):
         dv.errorStyle = 'stop'
         dv.errorTitle = 'Unsupported setting'
         dv.error = 'Allowed: '+allowed+'. Timer min/max pairs are checked together at build time.'
-        dv.promptTitle = heading
+        dv.promptTitle = PLAYER_HELP[key][0]
         dv.prompt = (baseline+'. Allowed: '+allowed)[:255]
         sheet.add_data_validation(dv)
         dv.add(f'{letter}{FIRST_ROW}:{letter}{LAST_ROW}')
@@ -406,26 +420,30 @@ def explain_workbook(book):
     sheet, guide, instructions = (book[name] for name in ('Tuning', 'Field guide', 'How to use'))
     columns = workbook_columns(sheet)
     sheet['A2'] = 'Edit blue values. Read Field guide for gameplay examples. Enter 125 for 125%. Save, then run .\\build.ps1 -SkipDeployment -SkipPackageChecks.'
-    sheet.row_dimensions[HEADER_ROW].height = 66
+    sheet.row_dimensions[HEADER_ROW].height = 90
     table = sheet.tables['LoopTuning']
     if not table.tableColumns:
         table._initialise_columns()
     for i, (key, heading, explanation, baseline, allowed) in enumerate(columns, 1):
         example = PLAYER_HELP[key][2]
+        risk = ''
+        if key in SLOWDOWN_RISKS:
+            reason, evidence = SLOWDOWN_RISKS[key]
+            risk = f'\n\nSLOWDOWN RISK above 100%: {reason}\nEvidence: {evidence}'
         cell = sheet.cell(HEADER_ROW, i, heading)
-        cell.comment = Comment(f'{explanation}\n\nExample: {example}\n\nBaseline: {baseline}\nAllowed: {allowed}', 'Gyruss Nova')
-        cell.comment.width, cell.comment.height = 540, 340
-        sheet.column_dimensions[get_column_letter(i)].width = 20 if i <= 2 else 25
+        cell.comment = Comment(f'{explanation}\n\nExample: {example}\n\nBaseline: {baseline}\nAllowed: {allowed}{risk}', 'Gyruss Nova')
+        cell.comment.width, cell.comment.height = 540, 470 if risk else 340
+        sheet.column_dimensions[get_column_letter(i)].width = 20 if i <= 2 else 30 if risk else 25
         table.tableColumns[i-1].name = heading
         for dv in sheet.data_validations.dataValidation:
             if f'{get_column_letter(i)}{FIRST_ROW}' in dv:
-                dv.promptTitle = heading
+                dv.promptTitle = PLAYER_HELP[key][0]
                 dv.prompt = (example + ' Allowed: ' + allowed)[:255]
-        for j, value in enumerate((heading, explanation, baseline, allowed, example), 1):
+        for j, value in enumerate((heading, explanation+ risk, baseline, allowed, example), 1):
             cell = guide.cell(i+1, j, value)
             if j == 5:
                 cell._style = copy(guide.cell(i+1, 2)._style)
-        guide.row_dimensions[i+1].height = 116
+        guide.row_dimensions[i+1].height = 240 if risk else 116
     guide['A1'], guide['B1'], guide['C1'], guide['D1'], guide['E1'] = (
         'Setting', 'What you will notice in gameplay', 'What 100 / stock means',
         'Allowed values', 'Example: what the value does')
@@ -442,6 +460,7 @@ def explain_workbook(book):
     instructions['B3'] = 'Read Field guide for a gameplay explanation and example of every column. Header notes also include examples. Type 125 for 125%, not 1.25. The documentation at docs/PROGRESSION_TUNING.md has examples to try one change at a time.'
     instructions['B5'] = 'Save as .xlsx. Keep the Tuning sheet name, column headers and eleven trip rows. Leave Trip through all planets and Stage numbers unchanged. Enter values directly; formulas are rejected.'
     extra = (
+        ('Slowdown-risk titles', 'SLOWDOWN RISK >100% marks Incoming group speed, Chance-stage extra speed and Independent enemy speed. Higher rates add movement updates and recorded tests exceed the frame budget. These are measured risks, not a guarantee of visible slowdown in every scene. Unmarked controls are not certified safe; 100% movement already misses some regular-combat deadlines. See header notes and docs/PROGRESSION_TUNING.md for evidence.'),
         ('Words used here', 'Group/formation = enemies entering along a shared path. Rings = enemies parked near the center. Chance stage = the bonus round where enemies do not shoot. Original/stock = original Gyruss behavior at that stage/difficulty. Warps = the 3 WARPS, 2 WARPS or 1 WARP combat-stage caption, not the trip number.'),
         ('Speed versus enemy gaps', 'Speed is how fast enemies travel along their route. Within-group gap is the wait before the next enemy in that SAME formation launches, not a fixed pixel distance. At Incoming 150, Within combat group: gap 150 roughly preserves the original real-time launch wait. The route stays the same size.'),
         ('Between whole formations', 'There is no spreadsheet control for the wait between whole formations. The native release rules and available slots determine when the next group launches. Warnings overlap the outgoing group and add no launch wait; about two seconds is a preview target, not a guaranteed pause. Within-group gaps can affect how long a formation takes to enter.'),

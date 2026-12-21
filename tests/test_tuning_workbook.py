@@ -118,6 +118,32 @@ class WorkbookTests(unittest.TestCase):
         w.create_workbook(exported,self.document)
         self.assertEqual(w.read_workbook(exported),self.document)
 
+    def test_slowdown_titles_preserve_import_of_previous_grouped_headers(self):
+        exported = Path(self.temp.name)/'new-titles.xlsx'
+        w.create_workbook(exported, self.document)
+        book = load_workbook(exported)
+        sheet = book['Tuning']
+        marked = []
+        for i, (key, heading, *_rest) in enumerate(w.COLUMNS, 1):
+            if key in w.SLOWDOWN_RISKS:
+                self.assertTrue(sheet.cell(4, i).value.endswith(w.SLOWDOWN_MARKER))
+                self.assertIn(w.SLOWDOWN_RISKS[key][1], sheet.cell(4, i).comment.text)
+                marked.append(sheet.cell(4, i).column_letter)
+            else:
+                self.assertNotIn(w.SLOWDOWN_MARKER, heading)
+            sheet.cell(4, i, w.PLAYER_HELP[key][0])
+        self.assertEqual(marked, ['C', 'E', 'H'])
+        self.assertTrue(all(len(dv.promptTitle) <= 32 for dv in sheet.data_validations.dataValidation))
+        book.save(exported)
+        book.close()
+        self.assertEqual(w.read_workbook(exported), self.document)
+        restored = Path(self.temp.name)/'marked.xlsx'
+        w.clarify_workbook(exported, restored)
+        self.assertEqual(w.read_workbook(restored), self.document)
+        book = load_workbook(restored)
+        self.addCleanup(book.close)
+        self.assertEqual([c.value for c in book['Tuning'][4]], [c[1] for c in w.COLUMNS])
+
     def test_legacy_labels_still_import_but_misplaced_columns_fail(self):
         self.use_ungrouped_layout(legacy_labels=True)
         self.assertEqual(w.read_workbook(self.path), self.document)

@@ -34,13 +34,43 @@ means original Gyruss behavior for that stage and cabinet difficulty.
 Enter `125` for 125%, not `1.25`. Percentages compare against the baseline
 specified for that control; they are not pixel distances or points.
 
+## Slowdown warnings in column titles
+
+**[SLOWDOWN RISK >100%]** marks the three movement-rate controls for which
+recorded tests show extra processing work and missed frame deadlines at
+higher settings. The titles are marked in both Tuning and Field guide;
+header notes give the reason and the evidence file.
+
+| Column | Marked setting | Recorded evidence |
+| --- | --- | --- |
+| C | Incoming group speed % | Above 100%, enemies receive extra complete movement updates. At 125% there is an extra update every fourth frame; at 150%, every second frame. Controlled actor benchmarks and original-clock trials show the cost. See [movement workload measurements](POOL_SPEED_BUDGET.md#controlled-cost-of-one-slot). |
+| E | Chance-stage extra speed % | With incoming speed at 100%, chance peaks rose from 15.087 ms at 100% to 18.666 ms at 125% and 19.335 ms at 150%, exceeding the 16.500 ms budget. It multiplies incoming speed. See [measured speed ceiling](SPEED_BUDGET_CEILING.md#original-clock-trials). |
+| H | Independent enemy speed % | Recorded regular peaks were 19.621 ms at 125% and 21.321 ms at 150%; reduced attacker/bullet admission still exceeded the budget. See [independent-enemy trials](INDEPENDENT_ENEMY_SPEED.md#attackers-and-spinning-orbs). |
+
+These are retained measurements from the documented test builds, not new
+timing measurements of this label-only rebuild. A warning means **higher
+values can cause slowdown under load**, not that every scene slows down.
+Even 100% movement already misses some regular-combat deadlines in the
+expanded engine; it is not a guaranteed safe setting.
+
+The two **within-group gap** controls change launch waits without adding
+movement updates. A larger gap can make the formation take longer to enter;
+that deliberate pacing change is different from missed-frame slowdown.
+
+More live attackers or bullets also cost processing time. Their spreadsheet
+limits control admission and do not shorten the fixed scans, so the recorded
+results do not establish a simple slowdown increase for each step of a cap.
+Firing and hazard settings can change scene workload too. An unmarked column
+has no independently established higher-value slowdown warning; it is not a
+performance guarantee. See [what the limits can and cannot do](POOL_SPEED_BUDGET.md#what-the-spreadsheet-limits-can-and-cannot-do).
+
 ## Speed, space between enemies, and space between whole formations
 
 These are three different things:
 
 | What you want to change | Control | What you see |
 | --- | --- | --- |
-| How fast an incoming formation moves | C: **Incoming group speed %** | The same route and formation layout play out faster. 150% takes about two-thirds of the original time. Paths do not get larger. |
+| How fast an incoming formation moves | C: **Incoming group speed % [SLOWDOWN RISK >100%]** | The same route and formation layout play out faster. 150% takes about two-thirds of the original time. Paths do not get larger. |
 | How far apart successive enemies are within one formation | D: **Within combat group: gap %**, or F: **Within chance group: gap %** | A longer wait before the next member launches generally spreads that formation out along its route. 200% doubles an ordinary launch wait. It is not an exact pixel gap on a curved path. |
 | The pause between one whole formation and the next | **No spreadsheet control currently**; native group-release rules | Warnings overlap the outgoing group and add no launch pause. Route progress, available slots, kills and off-screen approach affect the visible gap. About two seconds is a warning-preview target, not a guaranteed wait. |
 
@@ -90,9 +120,9 @@ All examples below are illustrative; edit the workbook to choose actual values.
 
 | Column and setting (old label) | What it changes | Example | Allowed values |
 | --- | --- | --- | --- |
-| C: **Incoming group speed %** (Entry %) | How quickly enemies follow their entry formation paths. Higher values run the same movement, turns and launch countdowns faster, keeping the same path size. Also used on chance stages. | 150 runs a route in about two-thirds of its original time. It also shortens the time between launches unless you increase the gap setting. | 100,125,150 |
+| C: **Incoming group speed % [SLOWDOWN RISK >100%]** (Entry %) | How quickly enemies follow their entry formation paths. Higher values run the same movement, turns and launch countdowns faster, keeping the same path size. Also used on chance stages. | 150 runs a route in about two-thirds of its original time. It also shortens the time between launches unless you increase the gap setting. | 100,125,150 |
 | D: **Within combat group: gap %** (Formation spacing %) | The wait between enemies launching within a regular combat group, including both streams of a split group. Higher values spread enemies along the same route and may make the group take longer to enter. | At Incoming group speed 100, 150 turns a 10-tick launch wait into 15 ticks. At Incoming 150, that 15-tick wait takes roughly the original real time. This spaces enemies within one group, not whole formations. | 100,125,150,200 |
-| E: **Chance-stage extra speed %** (Bonus %) | An additional speed multiplier on the bonus (chance) stage, where enemies do not shoot. Multiply this by Incoming group speed to get the total chance-stage movement rate. | Incoming 125 with Chance 150 gives 187.5% of original movement speed. Set this to 100 to use Incoming group speed without an extra multiplier. | 100,125,150,175 |
+| E: **Chance-stage extra speed % [SLOWDOWN RISK >100%]** (Bonus %) | An additional speed multiplier on the bonus (chance) stage, where enemies do not shoot. Multiply this by Incoming group speed to get the total chance-stage movement rate. | Incoming 125 with Chance 150 gives 187.5% of original movement speed. Set this to 100 to use Incoming group speed without an extra multiplier. | 100,125,150,175 |
 | F: **Within chance group: gap %** (Bonus spacing %) | The wait between enemies launching within a chance-stage group. Higher values spread enemies out along the same path. The incoming/chance speed settings also affect how fast that wait counts down. | At 100% movement speeds, 200 doubles a 10-tick launch wait to 20 ticks. Zero waits stay zero; very long waits stop at 255 ticks. | 100,125,150,200 |
 | G: **Random incoming group types** (Random formations) | Whether each incoming group chooses its route type independently. No keeps the original planet sequence. Yes allows repeats and keeps combat/chance-stage choices separate. Entrance position and direction are separate rules. | Yes can pick the same route twice in a row; it does not promise a different route every time. No restores the ordered types, while Nova entrance-position/direction rules still apply. | Yes,No |
 
@@ -100,7 +130,7 @@ All examples below are illustrative; edit the workbook to choose actual values.
 
 | Column and setting (old label) | What it changes | Example | Allowed values |
 | --- | --- | --- | --- |
-| H: **Independent enemy speed %** (Enemy %) | How quickly enemies move and turn when they are outside the scripted incoming-group movement. The original difficulty setting still affects their underlying speed. | 150 runs the same movement updates 50% faster. It does not speed up your ship or enemy bullets. | 100,125,150 |
+| H: **Independent enemy speed % [SLOWDOWN RISK >100%]** (Enemy %) | How quickly enemies move and turn when they are outside the scripted incoming-group movement. The original difficulty setting still affects their underlying speed. | 150 runs the same movement updates 50% faster. It does not speed up your ship or enemy bullets. | 100,125,150 |
 | I: **Attackers from rings: max** (Center max) | Limit on ordinary attackers released from the parked enemy rings. Applies after entry ends and also limits all three during-entry settings. It is a ceiling, not a requested enemy count; shared slots can mean fewer attackers. | 4 allows up to four ring attackers at once; 0 stops new ring attacks but incoming groups still move. 12 is the effective maximum; legacy 13 also means 12. The asteroid has its own reserved slot. | Integer 0..13 |
 | J: **During entry: 3 warps max** (Entry max: 3 warps) | Limit on attackers leaving the parked rings while groups are still entering on a stage showing 3 WARPS. It does not limit the incoming group itself. Also limited by Attackers from rings: max. | 0 lets groups enter without new ring attacks. 2 permits up to two ring attackers at once, with replacements after they finish. | Integer 0..13 |
 | K: **During entry: 2 warps max** (Entry max: 2 warps) | The same during-entry ring-attacker limit for a stage showing 2 WARPS. Existing attackers finish normally; incoming groups are not counted as ring attackers. | If this is 5 but Attackers from rings: max is 3, at most three ring attackers are allowed during entry. | Integer 0..13 |
@@ -224,8 +254,10 @@ bytes and two padding bytes. It replaces the older four three-byte policies per 
 Source-built code
 at shared A720..A7EF and main 9680..977F implements the controls. Boot requests
 1,2,4,5,6,3 load it on the original CPUs; the final request restores A600.
-Physical FD84..FF53 holds the new raw Z80 source; FF54..FFEF (156 bytes)
-retains the original FEE8 diagnostic sum and unchanged vectors. The settings
+Physical FD84..FF53 holds the new raw Z80 source. The original FEE8 diagnostic
+sum now uses FF54..FFEF plus 101 existing non-executed helper-padding bytes
+(257 total), covering every 16-bit correction without changing tuning. See
+[checksum compensation](CHECKSUM_COMPENSATION.md); vectors remain unchanged. The settings
 do not increase the 13 moving slots or 10 enemy-shot pool. The previously
 recorded timing/deployment restriction remains in force.
 
@@ -332,7 +364,8 @@ the added sharedA720..A7EF and main9680..977F code. All ROM chip sizes remain
 unchanged. The table ends42 bytes below the
 lowest previously observed NMI stack write9FC8; live tests must check stack
 clearance and immutable-table ownership for this build as well.
-Physical FF54..FFEF compensation retains the native16-bit FEE8 diagnostic sum;
+Physical FF54..FFEF plus101 reviewed helper-padding bytes retain the native
+16-bit FEE8 diagnostic sum;
 main integrity loops, failure branches and native vectors remain enabled.
 There is no replacement processor, extra memory, larger chip or emulator injection.
 
@@ -531,7 +564,8 @@ existing main work RAM. Canonical disassembly has no direct references into
 971A..977F. Native actor scans end below9400, player saves remain9620..965F,
 and cold57DC clears9000..97FF before helpers are loaded. Death/turn/stage paths
 do not clear this code. The extended payload occupies physicalFE54..FF53;
-FF54..FFEF remains diagnostic compensation. The build explicitly fails if a
-future source sum cannot fit that156-byte compensation range. Cold/warm loader
+FF54..FFEF remains part of diagnostic compensation. Together with101 reviewed
+helper-padding bytes, the257-byte adjustment area covers every16-bit sum.
+The build rejects overlap with executable code or a changed padding layout. Cold/warm loader
 and postboot-write tests remain necessary for each candidate. All native
 integrity algorithms and populated chip capacities are unchanged.
