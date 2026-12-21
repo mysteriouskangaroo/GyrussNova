@@ -19,6 +19,15 @@ hook(0x2c86,function()
 end)
 local function finish()
  if not active or returned then return end
+ -- Check the private instruction page against this package's bootstrap
+ -- source. Its bytes can differ between the two assembled programs.
+ if not cfg.standalone then
+  local sub=m.devices[':sub'].spaces.program
+  for i=0,255 do
+   assert(mem:read_u8(0x9680+i)==sub:read_u8(0xfe54+i),'encounter code page changed')
+   assert(mem:read_u8(0x9a00+i)==sub:read_u8(0xf800+i),'capacity code page changed')
+  end
+ end
  local data={};for a=0x9000,0x9b3f do data[#data+1]=string.format('%02x',mem:read_u8(a))end
  local regs={};for _,name in ipairs({'AF','BC','DE','HL','IX','IY','SP','AF2','BC2','DE2','HL2'})do regs[#regs+1]=string.format('%q:%d',name,cpu.state[name].value)end
  rows[#rows+1]=string.format('{"mode":%q,"phase":%d,"cycles":%d,"memory":%q,"registers":{%s},"writes":[%s]}',cases[index].mode,cases[index].phase,math.floor((emu.time()-start)*3072000+0.5),table.concat(data),table.concat(regs,','),table.concat(writes,','))

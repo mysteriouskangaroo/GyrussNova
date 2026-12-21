@@ -1,8 +1,5 @@
-; Mixed workbooks retain the cheap dispatch on unaccelerated boards.
-    LD A,($9B2D)
-    AND $CF
-    JP Z,$0BEC
-SPEED_ACTOR_SCALED:
+; Select the clock once. A single logical tick can enter the native
+; dispatcher directly whenever the selected phase is already live.
     LD HL,SPEED_ENTRY_TICKS
     LD A,($91AE)
     AND A
@@ -20,26 +17,25 @@ SPEED_ACTOR_SELECTED:
     INC C
     LD A,B
     DEC A
-    CALL NZ,$0BC8
+    JP NZ,$0BC8
+    LD A,($9400)
+    CP C
+    JP Z,$0BEC
+    LD A,C
+    LD ($9400),A
+    CALL $0BEC
+    JP SPEED_RESTORE
+    DEFS ACTOR_LOOP-$,0
+    ASSERT $ == ACTOR_LOOP
 SPEED_ACTOR_LOOP:
     LD A,B
-    SRL A ; Boolean: counts2/3 are intermediate; count1 is the final tick.
+    SRL A
     LD (SPEED_EXTRA),A
     LD A,C
     LD ($9400),A
     PUSH BC
-    CALL $0BEC ; Same FF/FE/inactive behavior, shared by native and scaled paths.
+    CALL $0BEC
     POP BC
     INC C
     DJNZ SPEED_ACTOR_LOOP
-    JP SPEED_RESTORE ; Final iteration already cleared SPEED_EXTRA.
-    ASSERT $ == $A6F5
-; The guard left the remaining route duration in D. Dispatch fire and
-; paint exactly once at the last virtual phase. Both use the real fire gate.
-STRAIGHT_ENTRY:
-    POP HL ; Discard TRY_STRAIGHT's return address.
-    LD (IX+7),D
-    LD A,B
-    ADD A,C
-    DEC A
-    JP $1EFB
+    JP SPEED_RESTORE

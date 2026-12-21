@@ -1,27 +1,16 @@
     ASSERT $ == SPEED_ENTRY_RATE_PREP
     INCLUDE "../progression/rates.asm"
     ASSERT $ == $0BC8
-; B is the step count, C the first virtual frame. Only enter the combined
-; step on a live ship and a normal, straight formation segment. A turn or
-; transition when the timer runs out belongs to the FOLLOWING step.
-TRY_STRAIGHT:
+; B steps, C first virtual phase. Route and return shortcuts require
+; a live player and FF actor. FE startup and every other state run in full.
     LD A,($9000)
     AND (IX+0)
     INC A
-    RET NZ
+    JP NZ,ACTOR_LOOP
     LD A,(IX+10)
+    CP 6
+    JP Z,$27E0
     DEC A
-    RET NZ
-    LD A,(IX+7)
-    SUB B
-    RET C
-    LD D,A
-; Normal art repaints on slot phase. Never skip an intermediate paint.
-    LD A,(IX+15)
-    SUB C
-    AND 7
-    INC A
-    CP B
-    RET C
-    JP $A6F5
-    ASSERT $ == $0BE7
+    JP NZ,ACTOR_LOOP
+    JP $3CA9
+    DEFS $0BE7-$,0

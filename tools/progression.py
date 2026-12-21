@@ -33,11 +33,13 @@ SPACING_TABLE_OFFSET = 124 # Six packed bytes in the existing eight-byte boot pa
 SPACING_FEATURE={'regular_key':'formation_launch_spacing_percent','chance_key':'bonus_launch_spacing_percent',
                  'presets':[100,125,150,200],'runtime_rom':[0x1ea0,0x1ee5],
                  'packed_ram':[0x9f96,0x9f9c],'overflow':'saturate_255','native_zero_wait':'unchanged'}
-SPACING_RUNTIME = bytes.fromhex('c5e53a099606ff04d63030fbc6304f7821969fcf4779fe187838040f0f0f0fe60f473aae91a77828020f0fe60347e17e28114f3e039047792804cb3910fc8130023effc1c9')
+SPACING_RUNTIME = bytes.fromhex('c5cdc21e180679a7faa01ec5477e28104f3e039047792804cb3910fc8130019fc1c9e53a099621959f2cd63030fbfee87e38040f0f0f0f473aae91a77828020f0fe603e1c9')
 
 def validate_spacing(main,feature):
     if feature!=SPACING_FEATURE:raise ValueError('Unreviewed launch-spacing allocation')
-    if main[0x1ea0:0x1ee5]!=SPACING_RUNTIME:
+    if (main[0x1ea0:0x1ee5]!=SPACING_RUNTIME or
+        main[0x27ff:0x2809]!=bytes.fromhex('cdc250f5cdc21e4ff1c9') or
+        main[0x53f5:0x53fd]!=bytes.fromhex('cd54040e80c38435')):
         raise ValueError('Bounded launch-spacing helper changed')
     return ['Independent regular/chance spacing100/125/150/200: six packed bytes in existing132-byte boot table; native paths/vectors untouched; byte waits saturate255; original zero waits unchanged']
 
@@ -80,7 +82,12 @@ def validate_motion_clock(main,feature):
             0x4f80:'3a009432409e3aae91a73a2d9b572002e6030707e60f21bc0bcf21429ecd80a67ae60cc610c380a6',
             0x036d:'cd5d33',0x335d:'af322c9bc9',
             0x0bbc:movement_rates().hex(),
-            0x0bc8:'3a0090dda6003cc0dd7e0a3dc0dd7e0790d857dd7e0f91e6073cb8d8c3f5a6',
+            0x0bc8:'3a0090dda6003cc2e9a6dd7e0afe06cae0273dc2e9a6c3a93c000000000000',
+            0x275b:'3a0094ddae0fe607f5cc8a2dcdb32bcd164ff1e603c0',
+            0x27e0:'78fe02c2e9a6dd7e0fa9e603cae9a6c5cd164fc10c79320094cd5b27c359a6',
+            0x26d5:'dd7e07a7ccef26dd3507cd164f',
+            0x3ca9:'dd7e07a7200ec5cdef26c1dd7e0a3d',
+            0x3cfe:'3e0132419e79320094c5cddc26c10c05c3e9a6',
             0x3166:'cdf64ecde226c359a6',
             0x0bec:'dd7e00fefed83cc22a25dd7e0ac3f008',
             0x08ed:'c01808fe01cacf26c34025cdd209',0x2543:'cf26',

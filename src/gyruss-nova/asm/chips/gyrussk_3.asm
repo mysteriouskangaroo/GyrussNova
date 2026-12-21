@@ -109,7 +109,7 @@
     DB $3A,$00,$90,$3C,$C0,$3A,$01,$90,$FD,$96,$03,$C6,$04,$FE,$09,$D0 ; $45C0
     DB $3E,$28,$FD,$96,$00,$C6,$04,$FE,$09,$D0,$3E,$F0,$32,$00,$90,$C9 ; $45D0
     DB $3E,$FC,$32,$3B,$94,$CD,$31,$38,$CD,$D6,$01,$C3,$0B,$08,$DD,$36 ; $45E0
-    DB $00,$00,$FD,$36,$00,$00,$AF,$32,$5E,$91,$C3,$DA,$96,$47,$3A,$44 ; $45F0
+    DB $00,$00,$FD,$36,$00,$00,$AF,$32,$5E,$91,$C3,$D5,$96,$47,$3A,$44 ; $45F0
     DB $94,$87,$87,$D6,$0C,$80,$32,$6E,$90,$C9,$70,$D8,$70,$D8,$6E,$D8 ; $4600
     DB $6C,$D8,$6A,$C8,$69,$C8,$68,$C8,$68,$C8,$60,$51,$80,$10,$60,$06 ; $4610
     DB $50,$02,$40,$05,$20,$02,$00,$1A,$E8,$1A,$DA,$2A,$FF,$5F,$85,$06 ; $4620
@@ -225,7 +225,7 @@
     DB $A7,$C8,$3A,$DE,$92,$A7,$C8,$3A,$CE,$92,$A7,$C0,$3A,$10,$96,$FE ; $4820
     DB $03,$D8,$DD,$2A,$11,$96,$FD,$2A,$13,$96,$FD,$36,$00,$FF,$DD,$36 ; $4830
     DB $01,$FF,$DD,$36,$04,$00,$DD,$36,$0B,$00,$DD,$36,$0C,$1E,$DD,$36 ; $4840
-    DB $0D,$C0,$CD,$E5,$96,$07,$07,$E6,$01,$4F,$21,$0A,$90,$06,$00,$09 ; $4850
+    DB $0D,$C0,$CD,$E0,$96,$07,$07,$E6,$01,$4F,$21,$0A,$90,$06,$00,$09 ; $4850
     DB $7E,$32,$2E,$93,$CD,$76,$9A,$00,$00,$CD,$1C,$4B,$DD,$2A,$15,$96 ; $4860
     DB $FD,$2A,$17,$96,$DD,$36,$01,$FF,$DD,$36,$04,$01,$DD,$36,$0B,$00 ; $4870
     DB $DD,$36,$0C,$1E,$DD,$36,$0D,$C0,$FD,$36,$00,$FF,$3A,$2E,$93,$CD ; $4880
@@ -247,12 +247,50 @@
     DB $3C,$C0,$3A,$01,$90,$FD,$96,$03,$C6,$09,$FE,$13,$D0,$3E,$F0,$32 ; $4920
     DB $00,$90,$C9,$DD,$36,$01,$00,$FD,$36,$00,$00,$C9,$6F,$FA,$48,$82 ; $4930
     DB $77,$FB,$48,$82,$7F,$FC,$48,$73,$87,$00,$00,$73,$87,$FD,$48,$72 ; $4940
-    DB $8F,$00,$00,$72,$DD,$7E,$01,$A7,$C8,$3C,$C2,$37,$4A,$DD,$5E,$02 ; $4950
-    DB $FD,$7E,$00,$FE,$20,$DA,$B0,$49,$57,$FD,$66,$00,$DD,$6E,$03,$11 ; $4960
-    DB $C0,$FE,$19,$FD,$74,$00,$DD,$77,$03,$CD,$1C,$4B,$DD,$7E,$04,$3D ; $4970
-    DB $28,$08,$FD,$7E,$02,$EE,$C0,$FD,$77,$02,$FD,$7E,$00,$FE,$30,$30 ; $4980
-    DB $26,$FE,$20,$D8,$3A,$01,$90,$FD,$96,$03,$C6,$06,$FE,$0D,$D0,$3E ; $4990
-    DB $F0,$32,$00,$90,$DD,$36,$01,$20,$2A,$1B,$96,$36,$00,$C3,$22,$5D ; $49A0
+    DB $8F,$00,$00,$72
+    ASSERT $ == $4954
+    LD A,(IX+1)
+    AND A
+    RET Z
+    INC A
+    JP NZ,$4A37
+    LD A,(IY+0)
+    CP $20
+    JR C,$49B0
+    LD H,A
+    LD L,(IX+3)
+    LD DE,$FEC0
+    ADD HL,DE
+    LD (IY+0),H
+    LD (IX+3),A ; The next low byte is the PREVIOUS radius, as at 4976.
+; Select the endpoint color mask before drawing. Write the final color
+; once and retain the original fractional motion and swept hit tests.
+    LD D,H
+    LD A,(IX+4)
+    DEC A
+    JR NZ,BEAM_DRAW ; E still holds C0 from the radius step.
+    LD E,0
+BEAM_DRAW:
+    CALL BEAM_MASKED_ART
+    LD A,D
+    CP $30
+    JR NC,$49B7
+    CP $20
+    RET C
+    LD A,($9001)
+    SUB (IY+3)
+    ADD A,6
+    CP 13
+    RET NC
+    LD A,$F0
+    LD ($9000),A
+    JR $49A4
+    DEFS $49A4-$,0
+    ASSERT $ == $49A4
+    LD (IX+1),$20
+    LD HL,($961B)
+    LD (HL),0
+    JP $5D22
     DB $21,$FE,$92,$35,$C3,$86,$4A,$3A,$00,$94,$E6,$01,$47,$DD,$7E,$04 ; $49B0
     DB $B8,$C0,$21,$00,$93,$11,$00,$99,$CD,$DE,$49,$A7,$C0,$21,$10,$93 ; $49C0
     DB $11,$08,$99,$CD,$DE,$49,$A7,$C0,$21,$20,$93,$11,$10,$99,$7E,$FE ; $49D0
@@ -275,10 +313,34 @@
     DB $08,$82,$03,$04,$48,$01,$44,$01,$D2,$B4,$85,$01,$47,$0F,$FA,$39 ; $4AE0
     DB $F5,$47,$0F,$9E ; $4AF0
     DB $00,$00,$01,$00,$00,$D7,$D3,$B1,$00,$88,$00,$00,$00,$47,$D3,$EE,$00,$84,$00,$00,$00,$3A,$D3,$48,$00,$65,$00,$00,$00,$B1,$D3,$B1,$00,$43,$00,$00,$00,$6D,$A7,$B1 ; $4AF4
-    DB $FD,$7E,$03,$47 ; $4B1C
-    DB $07,$07,$E6,$03,$21,$44,$4B,$CF,$FD,$77,$02,$FD,$7E,$00,$0F,$0F ; $4B20
-    DB $0F,$E6,$18,$4F,$78,$0F,$0F,$0F,$0F,$E6,$07,$81,$21,$48,$4B,$CF ; $4B30
-    DB $FD,$77,$01,$C9,$A8,$E8,$68,$28,$0F,$0E,$0D,$0C,$0B,$0C,$0D,$0E ; $4B40
+    ASSERT $ == $4B1C
+    LD E,0
+BEAM_MASKED_ART:
+    LD A,(IY+3)
+    RLCA
+    RLCA
+    LD B,A
+    AND 3
+    LD HL,$4B44
+    RST $08
+    XOR E
+    LD (IY+2),A
+    LD A,(IY+0)
+    RRCA
+    RRCA
+    RRCA
+    AND $18
+    LD C,A
+    LD A,B
+    RLCA
+    RLCA
+    AND 7
+    ADD A,C
+    LD HL,$4B48
+    RST $08
+    JP $2D42 ; Same glyph store and return.
+    ASSERT $ == $4B44
+    DB $A8,$E8,$68,$28,$0F,$0E,$0D,$0C,$0B,$0C,$0D,$0E ; $4B40
     DB $0A,$09,$08,$07,$06,$07,$08,$09,$05,$04,$04,$04,$03,$04,$04,$04 ; $4B50
     DB $02,$01,$01,$01,$00,$01,$01,$01 ; $4B60
     CALL $4F3F ; Native stage index=(960B-1) mod24, preserving original tables/text.
@@ -791,7 +853,7 @@ ENTRY_NATIVE_VECTOR:
 ; 5FAF unused LD A,(nn), followed immediately by LD A,5A. Read an immutable
 ; low-ROM byte with the same13T instruction; address bytes balance full-ROM sum00.
 ; A and flags have no live use here. Never disable the native integrity checks.
-    DB $45,$96,$3A,$42,$00,$3E,$5A,$32,$65,$94,$CD,$43,$0E,$CD,$F2,$3A ; $5FAD
+    DB $45,$96,$3A,$B6,$00,$3E,$5A,$32,$65,$94,$CD,$43,$0E,$CD,$F2,$3A ; $5FAD
     DB $C3,$0B,$08,$30,$31,$32,$33,$2E,$2F,$2C,$2D,$2A,$2B,$28,$29,$26 ; $5FBD
     DB $27,$24,$25,$22,$23,$20,$21,$26,$27,$24,$25,$2A,$2B,$28,$29,$2E ; $5FCD
     DB $2F,$2C,$2D,$30,$31,$32,$33,$2D,$2C,$2F,$2E,$29,$28,$2B,$2A,$25 ; $5FDD

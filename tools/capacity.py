@@ -438,6 +438,26 @@ def balance_sub(sub):
     return True
 
 
+def verify_heading_rows(main):
+    # Only the two original bands with equal adjacent 24-byte poses can
+    # be folded. Check all 16 radius choices, all headings, the alternate
+    # art entry and the parked poses against the canonical source build.
+    ref=(ROOT/'src/originals/build/cpu-main.bin').read_bytes()
+    def word(image,addr):
+        return int.from_bytes(image[addr:addr+2],'little')
+    for radius in range(16):
+        for table in (0x31e1,0x3b51):
+            addr=table+2*radius
+            old,new=word(ref,addr),word(main,addr)
+            for heading in range(8 if table==0x3b51 else 1):
+                i=old+word(ref,0x3b71+2*heading)
+                j=new+(main[0x3b71+2*heading+((new>>3)&1)] if table==0x3b51 else 0)
+                if main[j:j+24]!=ref[i:i+24]:
+                    raise ValueError(f'Enemy pose changed at {addr:04X} heading {heading}')
+    if main[0x3d31:0x3d49]!=ref[0x3d31:0x3d49]:
+        raise ValueError('Parked enemy poses changed')
+
+
 def validate(main, sub, feature, stars):
     from progression import slot_limits
     movers,bullets=slot_limits()
@@ -478,7 +498,9 @@ def validate(main, sub, feature, stars):
                          (0x08ea,'cd8f9b'),
                          (0x08c5, 'cd009a'), (0x4a04, 'c37023'),
                          (0x23e1,'3aae91a7c0cd782d'),(0x2d78,'d9111000010400d9c9'),
-                         (0x2d65,'3823'),(0x2d8a,'fd7e00'),
+                         (0x2d65,'3823'),(0x2d81,'3a0094ddae0fe607c0cdb73d'),
+                         (0x2d9c,'cb5b28013c21713bcfebdf'),
+                         (0x3db7,'fd7e000f0f0f0fe60fc9'),
                          (0x08b3, 'cdb09e'), (0x0c04, 'cd2353'),
                          (0x5323,'0624afc36b56'),(0x566b,'216098110400c3dd07'),
                          (0x07dd,'771910fcc3b79e'),
@@ -489,16 +511,22 @@ def validate(main, sub, feature, stars):
                          (0x238a, '11b09e016800edb0cde69b0000cd4933')):
         if main[address:address+len(bytes.fromhex(raw))] != bytes.fromhex(raw):
             raise ValueError(f'Capacity hook changed at{address:04X}')
+    verify_heading_rows(main)
     from survival import PARKED_SHOT_SELECTOR
     if main[0x5ae6:0x5b53]!=PARKED_SHOT_SELECTOR:
         raise ValueError('Asteroid-block/parked-shot selector changed')
+    # Z80 LDI decrements BC and sets P/V while bytes remain. Enter at
+    # the suffix of a 16-byte block for the compiled number of shot views.
+    first=0x20f1+2*((-4*bullets)%16)
+    if main[0x20f1:0x2115]!=bytes.fromhex('eda0'*16+'eaf120c9'):
+        raise ValueError('Extra view copy loop changed')
     # The limit must reduce actual work, not merely admission. These are raw
     # Z80 declarations stored as data in the Konami ROM, before RAM bootstrap.
     for offset, raw in ((0x1886,call+'4859'),(0x189b,call+'c35b'),
                         (0x1896,f'06{private:02x}'), (0x18a2,f'06{private:02x}'),
                         (0x19a5,f'06{bullets:02x}'),
                         (0x18ab,'3a0e9bfe033fd03a989efe02c9000000'), (0x1933,'0603'),
-                        (0x18bb,f'eda01e8021509e01{4*bullets:02x}00edb01eb021809e0e18edb0c9')):
+                        (0x18bb,f'eda01e8021509e01{4*bullets:02x}00cd{first & 255:02x}{first >> 8:02x}1eb02e800e18c30121')):
         if sub[offset:offset+len(bytes.fromhex(raw))] != bytes.fromhex(raw):
             raise ValueError(f'Reduced-pool scan/copy changed at physical{0xe000+offset:04X}')
     converter=Program(0xf790)

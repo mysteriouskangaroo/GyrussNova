@@ -312,9 +312,9 @@ def structural(chips, manifest):
                 raise ValueError('Native movement build must use canonical double-add arithmetic')
         else:
             scaled=bytes.fromhex(
-                '3a2d9be6cfcaec0b21439e3aae91a7200add7e0a21a3a6cf6f269e'
-                '4623234e0c783dc4c80b78cb3f32419e79320094c5cdec0bc10c10eec359a6'
-                'e1dd720778813dc3fb1e00')
+                '21439e3aae91a7200add7e0a21a3a6cf6f269e4623234e0c783dc2c80b'
+                '3a0094b9caec0b79320094cdec0bc359a6'
+                '78cb3f32419e79320094c5cdec0bc10c10eec359a60000')
             if chips['gyrussk.9'][0x1cbb:0x1d00]!=scaled:
                 raise ValueError('Combined movement must retain fallback and the final virtual phase')
         if chips['gyrussk.9'][0x1c80:0x1ca3]!=bytes.fromhex(
@@ -458,8 +458,8 @@ def structural(chips, manifest):
                          "state_range": [0x9b00,0x9b30], "tile_codes": entrances["tile_codes"],
                          "additional_actors": 0, "physical_rom_expansion": 0}:
             raise ValueError("Unreviewed entrance/warning allocation")
-        for address, expected in ((0x355e,"cdc25000" if "survival_wave_v1" in manifest.get("features",{}) else "cd200300"),(0x3581,"cd"+link["TUNE_ACTOR_VECTOR"].to_bytes(2,"little").hex() if independent else "cd5404"),
-                                  (0x358c,"cd7404"),(0x359a,"cd8c04"),
+        for address, expected in ((0x355e,"cdff2700" if "survival_wave_v1" in manifest.get("features",{}) else "cd200300"),(0x3581,"cd"+link["TUNE_ACTOR_VECTOR"].to_bytes(2,"little").hex() if independent else "cd5404"),
+                                  (0x358c,"cd7404"),(0x359a,"cda61e"),
                                   (0x5c1f,"c33611"),(0x57e9,"cd7104"),(0x367a,"cdf553"),
                                   (0x5f4,"c3a153"),(0x26be,"3a0090"),(0x3658,"cd995300")):
             if main[address:address+len(bytes.fromhex(expected))] != bytes.fromhex(expected):

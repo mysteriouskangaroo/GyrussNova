@@ -61,6 +61,12 @@ def validate_image(main,sub,symbols):
            +symbols['TUNE_NEW_STAGE'].to_bytes(2,'little'))
     if sub[0x18db:0x18f3]!=cache:
         raise ValueError('Stage and pending-entry cache branches changed')
+    # These constants are keyed by both multiplicands. Do not cache the
+    # randomized velocity or actual aim sample, or touch the 9E4F canary.
+    for address,raw in ((0x3d79,'d5572a3c9eb7ed52280ded533c9ecd822c7c323e9ed1c93a3e9e67d1c9'),
+                        (0x3d99,'572a4c9eb7ed522811ed534c9ecd822c7da72801247c324e9ec92a4d9ec9')):
+        if main[address:address+len(bytes.fromhex(raw))]!=bytes.fromhex(raw):
+            raise ValueError('Shot coefficient cache changed')
     hooks=((0x2c7c,'TUNE_SHOT_SPEED',3),(0x454c,'TUNE_AST_LAUNCH',3),
            (0x45fa,'TUNE_AST_END',3),(0x4852,'TUNE_BEAM_START',3),
            (0x4864,'TUNE_END_PLUS',5),(0x488f,'TUNE_END_MINUS',5),

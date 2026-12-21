@@ -48,9 +48,9 @@ UPDATE_THREE_PLAYER_SHOTS:
     AND A ; $2060 | A7
     JR Z,0x20c7 ; $2061 | 2864
     INC A ; $2063 | 3C
-    JP Z,0x20f1 ; $2064 | CAF120
+    JP Z,PLAYER_SHOT_ADVANCE
     INC A ; $2067 | 3C
-    JP Z,0x2119 ; $2068 | CA1921
+    JP Z,PLAYER_SHOT_ADVANCE
     LD A,0x1 ; $206B | 3E01
     LD (0x936e),A ; $206D | 326E93
     JP 0x2170 ; $2070 | C37021
@@ -70,40 +70,57 @@ UPDATE_THREE_PLAYER_SHOTS:
     RET ; $20D1 | C9
     DB $0A,$60,$12,$01,$60,$12,$0C,$60,$12,$17,$60,$12,$22,$60,$12,$2D ; $20D2
     DB $E0,$92,$01,$E0,$92,$0C,$E0,$92,$17,$E0,$92,$22,$E0,$92,$2D ; $20E2
-    LD A,(IY+0x3) ; $20F1 | FD7E03
-    ADD A,0x80 ; $20F4 | C680
-    LD (IY+0x3),A ; $20F6 | FD7703
-    CALL 0x2d1a ; $20F9 | CD1A2D
-    JR Z,0x2106 ; $20FC | 2808
-    LD A,(IY+0x2) ; $20FE | FD7E02
-    ADD A,0x0 ; $2101 | C600
-    LD (IY+0x2),A ; $2103 | FD7702
-    LD A,(IY+0x3) ; $2106 | FD7E03
-    ADD A,0x80 ; $2109 | C680
-    LD (IY+0x3),A ; $210B | FD7703
-    LD A,(IY+0x0) ; $210E | FD7E00
-    ADD A,0x5 ; $2111 | C605
-    LD (IY+0x0),A ; $2113 | FD7700
-    JP 0x214d ; $2116 | C34D21
-    LD A,(IY+0x3) ; $2119 | FD7E03
-    ADD A,0x80 ; $211C | C680
-    LD (IY+0x3),A ; $211E | FD7703
-    CALL 0x2d1a ; $2121 | CD1A2D
-    JR Z,0x212e ; $2124 | 2808
-    LD A,(IY+0x2) ; $2126 | FD7E02
-    ADD A,0x0 ; $2129 | C600
-    LD (IY+0x2),A ; $212B | FD7702
-    LD A,(IY+0x3) ; $212E | FD7E03
-    ADD A,0x80 ; $2131 | C680
-    LD (IY+0x3),A ; $2133 | FD7703
-    LD A,(IY+0x2) ; $2136 | FD7E02
-    LD (IY+0x6),A ; $2139 | FD7706
-    LD A,(IY+0x1) ; $213C | FD7E01
-    LD (IY+0x5),A ; $213F | FD7705
-    LD A,(IY+0x0) ; $2142 | FD7E00
-    ADD A,0x5 ; $2145 | C605
-    LD (IY+0x0),A ; $2147 | FD7700
-    LD (IY+0x4),A ; $214A | FD7704
+    ASSERT $ == $20F1
+; Copy only the added views, never the timing-sensitive native 312 bytes.
+; Enter partway into the first block for the configured length modulo 16.
+; LDI sets P/V from BC. The jump therefore runs once per 16 remaining bytes.
+COPY_ADDED_VIEWS:
+    LDI
+    LDI
+    LDI
+    LDI
+    LDI
+    LDI
+    LDI
+    LDI
+    LDI
+    LDI
+    LDI
+    LDI
+    LDI
+    LDI
+    LDI
+    LDI
+    JP PE,COPY_ADDED_VIEWS
+    RET
+    DEFS $2119-$,0
+    ASSERT $ == $2119
+; FF and FE used identical facing and art updates. Drop the redundant
+; add-zero/write-back of color. BC is saved by the slot loop at 205B.
+PLAYER_SHOT_ADVANCE:
+    LD A,(IY+3)
+    ADD A,$80
+    LD (IY+3),A
+    CALL $2D1A
+    LD A,(IY+3)
+    ADD A,$80
+    LD (IY+3),A
+    LD B,(IX+0)
+    INC B
+    JR Z,SHOT_RADIUS
+    LD A,(IY+2)
+    LD (IY+6),A
+    LD A,(IY+1)
+    LD (IY+5),A
+SHOT_RADIUS:
+    LD A,(IY+0)
+    ADD A,5
+    LD (IY+0),A
+    INC B
+    DEC B
+    JR Z,$214D
+    LD (IY+4),A
+    ASSERT $ == $214D
     CP 0xf4 ; $214D | FEF4
     JR NC,0x2170 ; $214F | 301F
     DB $C3,$C7,$20,$09,$10,$06,$01,$10,$06,$09,$10,$06,$11,$10,$06,$19 ; $2151
@@ -358,18 +375,10 @@ READ_ENEMY_ROUTE_STEP:
     RET ; $2734 | C9
     DB $CD,$CB,$4E,$CD,$81,$2D,$FD,$7E,$00,$FE,$88,$30,$14,$DD,$7E,$01 ; $2735
     DB $D6,$BE,$FE,$02,$D8,$FE,$80,$30,$04,$DD,$35,$01,$C9,$DD,$34,$01 ; $2745
-    DB $C9,$DD,$36,$0A,$06,$C9,$CD,$81,$2D,$CD,$B3,$2B,$CD,$16,$4F,$3A ; $2755
-    DB $00,$94,$E6,$03,$47,$DD,$7E,$0F,$E6,$03,$B8,$C0,$DD,$7E,$0C,$47 ; $2765
-    DB $3A,$75,$94,$80,$67,$DD,$7E,$0D,$47,$3A,$76,$94,$80,$6F,$CD,$01 ; $2775
-    DB $40,$DD,$77,$01,$DD,$7E,$0D,$47,$3A,$76,$94,$80,$47,$FD,$7E,$00 ; $2785
-    DB $90,$C6,$06,$FE,$0D,$D0,$DD,$7E,$0C,$47,$3A,$75,$94,$80,$47,$FD ; $2795
-    DB $7E,$03,$90,$C6,$06,$FE,$0D,$D0,$3A,$76,$94,$DD,$86,$0D,$FD,$77 ; $27A5
-    DB $00,$3A,$75,$94,$DD,$86,$0C,$FD,$77,$03,$DD,$36,$01,$40,$26,$00 ; $27B5
-    DB $DD,$6E,$09,$11,$B0,$90,$29,$29,$29,$29,$19,$36,$FF,$23,$36,$40 ; $27C5
-    DB $11,$08,$00,$19,$DD,$7E,$09,$77,$11,$03,$00,$19,$DD,$7E,$0C,$77 ; $27D5
-    DB $2C,$DD,$7E,$0D,$77,$11,$60,$98,$DD,$6E,$09,$26,$00,$29,$29,$19 ; $27E5
-    DB $EB,$FD,$E5,$E1,$ED,$A0,$ED,$A0,$ED,$A0,$ED,$A0,$DD,$36,$00,$00 ; $27F5
-    DB $FD,$36,$00,$00,$C9,$3A,$00,$90,$3C,$C2,$5D,$29,$3A,$4E,$92,$A7 ; $2805
+    DB $C9,$DD,$36,$0A,$06,$C9
+    INCLUDE "../progression/return-ring.asm"
+    ASSERT $ == $280A
+    DB $3A,$00,$90,$3C,$C2,$5D,$29,$3A,$4E,$92,$A7
     DB $28,$0C,$DD,$7E,$0F,$FE,$07,$38,$05,$FE,$0A,$DA,$5D,$29,$21,$CB ; $2815
     DB $4E,$E5,$21,$B3,$2B,$E5,$DD,$7E,$09,$0F,$0F,$E6,$0F,$F7,$7C,$28 ; $2825
     DB $7C,$28,$7C,$28,$45,$28,$45,$28,$45,$28,$AE,$28,$E9,$28,$E9,$28 ; $2835
@@ -701,20 +710,16 @@ PARKED_STRIDES:
     EXX
     RET
     ASSERT $ == $2D81
+    ; Inline the test on the common path. Pay for the radius lookup only
+    ; on the one phase out of eight that produces a new pose.
     LD A,($9400)
     XOR (IX+15)
     AND 7
     RET NZ
 NOVA_DEFAULT_ART:
-    LD A,(IY+0)
-    RRCA
-    RRCA
-    RRCA
-    RRCA
-    AND 15
+    CALL NOVA_ART_RADIUS
     LD HL,$3B51
     RST $10
-    PUSH DE
     LD A,(IX+1)
     ADD A,8
     RRCA
@@ -722,14 +727,16 @@ NOVA_DEFAULT_ART:
     RRCA
     RRCA
     AND 14
+    BIT 3,E
+    JR Z,NOVA_FULL_ROW
+    INC A
+NOVA_FULL_ROW:
     LD HL,$3B71
+    RST $08
+    EX DE,HL
     RST $18
-    LD E,(HL)
-    INC HL
-    LD D,(HL)
-    POP HL
-    ADD HL,DE
     JR NOVA_ORIENT
+    DEFS $2DAE-$,0
 NOVA_DIVIDE_FINAL:
     SUB D
     INC B
@@ -889,9 +896,11 @@ NOVA_DIVIDE_RESTORE:
     DB $C1,$31,$C9,$31,$C9,$31,$D1,$31,$D1,$31,$D9,$31,$D9,$31,$D9,$31 ; $31A5
     DB $D9,$31,$D9,$31,$60,$D8,$5E,$D8,$5C,$D8,$5E,$D8,$62,$D8,$60,$D8 ; $31B5
     DB $5E,$D8,$60,$D8,$64,$C8,$62,$D8,$60,$D8,$62,$D8,$66,$C8,$65,$C8 ; $31C5
-    DB $65,$C8,$66,$C8,$67,$C8,$66,$C8,$67,$C8,$67,$C8,$91,$3D,$51,$3E ; $31D5
-    DB $51,$3E,$51,$3E,$51,$3E,$11,$3F,$11,$3F,$D1,$3F,$D1,$3F,$11,$3C ; $31E5
-    DB $D1,$3C,$D1,$3C,$91,$3D,$91,$3D,$91,$3D,$91,$3D,$00,$00,$00,$01 ; $31F5
+    DB $65,$C8,$66,$C8,$67,$C8,$66,$C8,$67,$C8,$67,$C8
+    ASSERT $ == $31E1
+    DW $3D61,$3E51,$3E51,$3E51,$3E51,$3F11,$3F11,$3FD1
+    DW $3FD1,$3C11,$3C91,$3C91,$3D61,$3D61,$3D61,$3D61
+    DB $00,$00,$00,$01
     DB $01,$01,$02,$03,$03,$03,$00,$03,$23,$32,$23,$32,$2B,$32,$2B,$32 ; $3205
     DB $33,$32,$3B,$32,$3B,$32,$43,$32,$43,$32,$88,$08,$48,$C8,$34,$33 ; $3215
     DB $32,$31,$30,$31,$32,$33,$37,$36,$36,$36,$35,$36,$36,$36,$3A,$39 ; $3225
@@ -1033,7 +1042,7 @@ SPINNER_NEXT:
     ASSERT $ <= $34FE
     DEFS $34FE-$,$00
 SPINNER_XOR_BALANCE:
-    DB $BE ; Unreachable padding; preserve native XOR34A3-35A2=ED after3551 row folding.
+    DB $C4 ; Unreachable padding; preserve native XOR34A3-35A2=ED after3551 row folding.
     DEFS $3500-$,$00
     LD A,($9605)
     ADD A,C ; C is the actual initialized group size,3 or4.
@@ -1063,7 +1072,7 @@ NOVA_NATIVE_FORMATION_RELEASE:
     CALL $51D2 ; Fold regular waves onto their identical first-wave pointer row.
     DB $E6,$1F,$87,$87,$80,$21,$52,$51,$D7 ; $3554
     DB $EB ; $355D
-    CALL $50C2 ; Same warning transform; reserve two survival center-attack slots.
+    CALL RELEASE_GROUP ; Resolve the packed spacing once for this group.
     NOP
     DB $47,$23,$11,$08,$00,$C5,$3A,$02,$96,$DD,$77 ; $3562
     DB $09,$3C,$32,$02,$96,$CD,$81,$35,$DD,$19,$DD,$19,$FD,$19,$C1,$10 ; $356D
@@ -1082,7 +1091,7 @@ NOVA_INITIALIZE_FORMATION_ACTOR:
     LD (IX+6),A
     LD (IX+7),A
     INC HL
-    CALL $048C ; Per-member launch spacing, separate from the shared group window.
+    CALL $1EA6 ; SPACING_MEMBER applies the cached code to each distinct wait.
     LD (IX+8),A
     XOR A
     LD (IY+1),A
@@ -1275,10 +1284,13 @@ TRAVEL_STAR_OCCUPIED:
     DB $21,$00,$99,$11,$01,$99,$01,$C0,$00,$36,$00,$ED,$B0,$C9 ; $3B1D
     DB $FD,$21,$60,$98,$DD,$21,$B0,$90,$06,$12,$11,$04,$00,$DD,$7E,$00 ; $3B2D
     DB $A7,$20,$04,$FD,$36,$00,$00,$FD,$19,$DD,$19,$DD,$19,$DD,$19,$DD ; $3B3D
-    DB $19,$10,$EA,$C9,$01,$3D,$C1,$3D,$C1,$3D,$C1,$3D,$C1,$3D,$81,$3E ; $3B4D
-    DB $81,$3E,$41,$3F,$41,$3F,$81,$3B,$41,$3C,$41,$3C,$01,$3D,$01,$3D ; $3B5D
-    DB $01,$3D,$01,$3D,$00,$00,$18,$00,$30,$00,$48,$00,$60,$00,$78,$00 ; $3B6D
-    DB $90,$00,$A8,$00,$93,$93,$04,$90,$90,$84,$90,$90,$84,$90,$90,$84 ; $3B7D
+    DB $19,$10,$EA,$C9
+    ASSERT $ == $3B51
+    DW $3D19,$3DC1,$3DC1,$3DC1,$3DC1,$3E81,$3E81,$3F41
+    DW $3F41,$3B81,$3C49,$3C49,$3D19,$3D19,$3D19,$3D19
+; Heading offsets for full and paired rows. Only paired bases have bit3 set.
+    DB 0,0,24,0,48,24,72,24,96,48,120,48,144,72,168,72
+    DB $93,$93,$04,$90,$90,$84,$90,$90,$84,$90,$90,$84
     DB $8D,$8D,$C4,$90,$90,$C4,$90,$90,$C4,$90,$90,$C4,$94,$94,$04,$8F ; $3B8D
     DB $8F,$C4,$8F,$8F,$C4,$8F,$8F,$C4,$92,$92,$C4,$91,$91,$C4,$91,$91 ; $3B9D
     DB $C4,$91,$91,$C4,$86,$86,$44,$85,$85,$44,$84,$84,$44,$83,$83,$44 ; $3BAD
@@ -1290,31 +1302,35 @@ TRAVEL_STAR_OCCUPIED:
     DB $84,$91,$91,$84,$8B,$8B,$44,$8A,$8A,$44,$89,$89,$44,$88,$88,$44 ; $3C0D
     DB $87,$87,$44,$88,$88,$C4,$89,$89,$C4,$8A,$8A,$C4,$8C,$8C,$44,$91 ; $3C1D
     DB $91,$84,$91,$91,$84,$91,$91,$84,$8C,$8C,$C4,$8F,$8F,$C4,$8F,$8F ; $3C2D
-    DB $C4,$8F,$8F,$C4,$80,$80,$04,$7F,$7F,$84,$7F,$7F,$84,$7F,$7F,$84 ; $3C3D
-    DB $7E,$7E,$C4,$7F,$7F,$C4,$7F,$7F,$C4,$7F,$7F,$C4,$80,$80,$04,$7F ; $3C4D
-    DB $7F,$84,$7F,$7F,$84,$7F,$7F,$84,$7E,$7E,$C4,$7F,$7F,$C4,$7F,$7F ; $3C5D
-    DB $C4,$7F,$7F,$C4,$7A,$7A,$44,$79,$79,$44,$79,$79,$44,$79,$79,$44 ; $3C6D
-    DB $78,$78,$C4,$79,$79,$C4,$79,$79,$C4,$79,$79,$C4,$7A,$7A,$44,$79 ; $3C7D
-    DB $79,$44,$79,$79,$44,$79,$79,$44,$78,$78,$C4,$79,$79,$C4,$79,$79 ; $3C8D
-    DB $C4,$79,$79,$C4,$80,$80,$44,$7F,$7F,$44,$7F,$7F,$44,$7F,$7F,$44 ; $3C9D
-    DB $7E,$7E,$44,$7F,$7F,$04,$7F,$7F,$04,$7F,$7F,$04,$80,$80,$44,$7F ; $3CAD
-    DB $7F,$44,$7F,$7F,$44,$7F,$7F,$44,$7E,$7E,$44,$7F,$7F,$04,$7F,$7F ; $3CBD
-    DB $04,$7F,$7F,$04,$7D,$7D,$44,$7C,$7C,$44,$7C,$7C,$44,$7C,$7C,$44 ; $3CCD
-    DB $7B,$7B,$C4,$7C,$7C,$C4,$7C,$7C,$C4,$7C,$7C,$C4,$7D,$7D,$44,$7C ; $3CDD
-    DB $7C,$44,$7C,$7C,$44,$7C,$7C,$44,$7B,$7B,$C4,$7C,$7C,$C4,$7C,$7C ; $3CED
-    DB $C4,$7C,$7C,$C4,$75,$75,$44,$76,$76,$C4,$76,$76,$C4,$76,$76,$C4 ; $3CFD
-    DB $77,$77,$C4,$76,$76,$84,$76,$76,$84,$76,$76,$84,$75,$75,$44,$76 ; $3D0D
-    DB $76,$C4,$76,$76,$C4,$76,$76,$C4,$77,$77,$C4,$76,$76,$84,$76,$76 ; $3D1D
-    DB $84,$76,$76,$84,$74,$74,$44,$73,$73,$44,$73,$73,$44,$73,$73,$44 ; $3D2D
-    DB $72,$72,$44,$73,$73,$C4,$73,$73,$C4,$73,$73,$C4,$74,$74,$44,$73 ; $3D3D
-    DB $73,$44,$73,$73,$44,$73,$73,$44,$72,$72,$44,$73,$73,$C4,$73,$73 ; $3D4D
-    DB $C4,$73,$73,$C4,$75,$75,$04,$76,$76,$04,$76,$76,$04,$76,$76,$04 ; $3D5D
-    DB $77,$77,$44,$76,$76,$44,$76,$76,$44,$76,$76,$44,$75,$75,$04,$76 ; $3D6D
-    DB $76,$04,$76,$76,$04,$76,$76,$04,$77,$77,$44,$76,$76,$44,$76,$76 ; $3D7D
-    DB $44,$76,$76,$44,$77,$77,$44,$76,$76,$44,$76,$76,$44,$76,$76,$44 ; $3D8D
-    DB $75,$75,$44,$76,$76,$C4,$76,$76,$C4,$76,$76,$C4,$77,$77,$44,$76 ; $3D9D
-    DB $76,$44,$76,$76,$44,$76,$76,$44,$75,$75,$44,$76,$76,$C4,$76,$76 ; $3DAD
-    DB $C4,$76,$76,$C4,$EB,$EA,$34,$ED,$EC,$34,$EF,$EE,$34,$E0,$E1,$F4 ; $3DBD
+    DB $C4,$8F,$8F,$C4
+    ASSERT $ == $3C41
+    DEFS $3C49-$,0
+; Adjacent heading rows were identical in both of these radial bands.
+; Keep one copy of each pair. Parked poses remain at 3D31.
+    DB $80,$80,$04,$7F,$7F,$84,$7F,$7F,$84,$7F,$7F,$84,$7E,$7E,$C4,$7F,$7F,$C4,$7F,$7F,$C4,$7F,$7F,$C4
+    DB $7A,$7A,$44,$79,$79,$44,$79,$79,$44,$79,$79,$44,$78,$78,$C4,$79,$79,$C4,$79,$79,$C4,$79,$79,$C4
+    DB $80,$80,$44,$7F,$7F,$44,$7F,$7F,$44,$7F,$7F,$44,$7E,$7E,$44,$7F,$7F,$04,$7F,$7F,$04,$7F,$7F,$04
+    DB $7D,$7D,$44,$7C,$7C,$44,$7C,$7C,$44,$7C,$7C,$44,$7B,$7B,$C4,$7C,$7C,$C4,$7C,$7C,$C4,$7C,$7C,$C4
+    ASSERT $ == $3CA9
+    INCLUDE "../progression/entry-pair.asm"
+    DEFS $3D19-$,0
+    DB $75,$75,$44,$76,$76,$C4,$76,$76,$C4,$76,$76,$C4,$77,$77,$C4,$76,$76,$84,$76,$76,$84,$76,$76,$84
+    DB $74,$74,$44,$73,$73,$44,$73,$73,$44,$73,$73,$44,$72,$72,$44,$73,$73,$C4,$73,$73,$C4,$73,$73,$C4
+    DB $75,$75,$04,$76,$76,$04,$76,$76,$04,$76,$76,$04,$77,$77,$44,$76,$76,$44,$76,$76,$44,$76,$76,$44
+    DB $77,$77,$44,$76,$76,$44,$76,$76,$44,$76,$76,$44,$75,$75,$44,$76,$76,$C4,$76,$76,$C4,$76,$76,$C4
+    ASSERT $ == $3D79
+    INCLUDE "../encounter/shot-cache.asm"
+    DEFS $3DB7-$,0
+NOVA_ART_RADIUS:
+    LD A,(IY+0)
+    RRCA
+    RRCA
+    RRCA
+    RRCA
+    AND 15
+    RET
+    ASSERT $ == $3DC1
+    DB $EB,$EA,$34,$ED,$EC,$34,$EF,$EE,$34,$E0,$E1,$F4
     DB $E2,$E3,$F4,$E4,$E5,$F4,$E6,$E7,$F4,$E8,$E9,$F4,$FB,$FA,$34,$FD ; $3DCD
     DB $FC,$34,$FF,$FE,$34,$F0,$F1,$F4,$F2,$F3,$F4,$F4,$F5,$F4,$F6,$F7 ; $3DDD
     DB $F4,$F8,$F9,$F4,$C4,$C5,$74,$C2,$C3,$74,$C0,$C1,$74,$BE,$BF,$74 ; $3DED

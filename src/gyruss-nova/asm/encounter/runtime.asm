@@ -130,7 +130,7 @@ TUNE_AIM:
     RET Z
     PUSH BC
     LD A,B
-    CALL TUNE_MUL
+    CALL $3D79 ; Cache the maximum, never the randomized target.
     LD C,H ; Maximum extra offset, always below the native cone.
     LD A,H
     ADD A,A
@@ -170,12 +170,7 @@ TUNE_SHOT_SPEED:
     LD C,A
     LD A,E
     LD E,C
-    CALL TUNE_MUL ; floor(native low byte * coefficient /256).
-    LD A,L
-    AND A
-    JR Z,TUNE_SPEED_CEIL
-    INC H
-TUNE_SPEED_CEIL:
+    CALL $3D99 ; Cached ceiling, keyed by native low byte and coefficient.
     LD A,C
     ADD A,A
     SUB H ; (512-native low)*coefficient/256, rounded down.
@@ -269,6 +264,7 @@ TUNE_SWEEP_TEST:
     ADD A,B
     LD (IY+3),A
     RET
+    DEFS $9719-$,0
     ASSERT $ == $9719
 ; Independent choice: a second native random sample selects the route family;
 ; the caller samples rotation/direction afterward. HL is the native pointer,

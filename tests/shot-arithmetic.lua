@@ -5,9 +5,21 @@ local taps,errors={},{},{};local current,index,returned=nil,0,false;local starte
 local function fail(s)if #errors<12 then errors[#errors+1]=string.format('case%d r%d d%d: %s',index,current.radius,current.delta,s)end end
 local function tap(a,name,fn)taps[#taps+1]=mem:install_read_tap(a,a,name,function()local p=cpu.state.PC.value;if p==a or p==a+1 then fn()end end)end
 tap(0x2c55,'shot-arithmetic-start',function()started=emu.time()end)
-tap(0x9fa0,'shot-arithmetic-return',function()if not returned then returned=true;if started then max_cycles=math.max(max_cycles,math.floor((emu.time()-started)*3072000+0.5))end end end)
+local previous_speed=nil;local sample
+local changed={count=0,total=0,peak=0};local repeated={count=0,total=0,peak=0}
+tap(0x9fa0,'shot-arithmetic-return',function()
+ if returned or not started then return end
+ returned=true
+ local cycles=math.floor((emu.time()-started)*3072000+0.5)
+ max_cycles=math.max(max_cycles,cycles)
+ sample.count=sample.count+1;sample.total=sample.total+cycles;sample.peak=math.max(sample.peak,cycles)
+end)
 local function setup(c)
  current=c;returned=false;started=nil;c.wait=0
+ local speed=mem:read_u16(0x4474+c.stage*2)
+ sample=(speed==previous_speed)and repeated or changed
+ if previous_speed==nil then mem:write_u8(0x9e4c,0)end
+ previous_speed=speed
  mem:write_u8(0xc180,0)
  -- Keep the bootstrapped tuning and capacity routines intact.
  for a=0x9000,0x995f do if a<0x9680 or a>=0x9780 then mem:write_u8(a,0)end end
@@ -39,7 +51,11 @@ emu.register_frame_done(function()
  m.devices[':sub'].spaces.program:write_u8(0x2000,0)
  if current and check(current)==false then return end
  if #errors>0 or index==#cfg.cases then
-  local f=assert(io.open('result.json','w'));f:write(string.format('{"passed":%s,"cases":%d,"max_initializer_cycles":%d,"errors":[',tostring(#errors==0),index,max_cycles))
+  local function metrics(g)
+   return string.format('{"count":%d,"total_cycles":%d,"max_cycles":%d}',g.count,g.total,g.peak)
+  end
+  local f=assert(io.open('result.json','w'))
+  f:write(string.format('{"passed":%s,"cases":%d,"max_initializer_cycles":%d,"changed":%s,"repeated":%s,"errors":[',tostring(#errors==0),index,max_cycles,metrics(changed),metrics(repeated)))
   for i,e in ipairs(errors)do if i>1 then f:write(',')end;f:write(string.format('%q',e))end
   f:write(']}');f:close();m:exit();return
  end

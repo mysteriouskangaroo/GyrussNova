@@ -16,12 +16,15 @@ def main():
  for name,archive in (('before',before/'gyruss.7z'),('after',Path(v['archive']))):
   run=out/f'native-speed-{name}';run.mkdir(exist_ok=True);target=run/'result.json';target.unlink(missing_ok=True)
   (run/'comparisons.txt').unlink(missing_ok=True)
+  (run/'paired.json').unlink(missing_ok=True)
   digest=sha(archive.read_bytes());assert digest==(binding if name=='before'else v)['archive_sha256']
   process=subprocess.run([config()['mame'],'gyruss','-noreadconfig','-rompath',str(archive.parent),'-window','-video','none','-sound','none','-nothrottle','-skip_gameinfo','-seconds_to_run','200','-autoboot_delay','0','-autoboot_script',str(script),'-cfg_directory',str(run/'cfg'),'-nvram_directory',str(run/'nvram')],cwd=run,env=dict(os.environ,NATIVE_ONLY=str(int(native)),GYRUSS_COMBAT_STATE=str(extra) if compare else ""),capture_output=True,text=True,timeout=180)
   write(run/'mame.log',process.stdout+process.stderr);assert process.returncode==0 and target.exists(),str(run/'mame.log')
   observed=json.loads(target.read_text());assert observed['passed']and len(observed['rows'])==cases,observed.keys()
   assert sha(archive.read_bytes())==digest
-  results[name]=dict(archive_sha256=digest,**observed)
+  pairs=json.loads((run/'paired.json').read_text())
+  assert len(pairs)==448
+  results[name]=dict(archive_sha256=digest,pairs=pairs,**observed)
  def state(r):return[(x['chance'],x['stage'],x['art'],x['profile'],x['frame'],x['state'])for x in r['rows']]
  assert state(results['before'])==state(results['after']),'Native actor/view bytes differ'
  groups=[]
@@ -36,6 +39,16 @@ def main():
          (r['chance'],r['art'],r['profile'])==(chance,art,profile))
     row['saved_mean_us']=row['before_mean_us']-row['after_mean_us'];groups.append(row)
  report=dict(passed=True,source_sha256=v['source_sha256'],archive_sha256=v['archive_sha256'],before_source_sha256=binding['source_sha256'],before_archive_sha256=binding['archive_sha256'],script_sha256=sha(script.read_bytes()),cases=cases,profiles=profiles,groups=groups,limits='Identical actor-only fixtures; all24 actor/view bytes and restored real frame/subtick state agree. Six planets, regular/chance, both art modes, shared movement profiles. No frame-budget or hardware approval implied.')
+ report['matched_updates']={}
+ for old,new in zip(results['before']['pairs'],results['after']['pairs']):
+  for field in ('kind','frame','state','fire','phase'):
+   assert old[field]==new[field],(field,old,new)
+ for kind in sorted({r['kind'] for r in pairs}):
+  report['matched_updates'][kind]={}
+  for name,result in results.items():
+   us=[r['us']for r in result['pairs'] if r['kind']==kind]
+   assert len(us)==64
+   report['matched_updates'][kind][name+'_mean_us']=sum(us)/len(us)
  if not native and v['capacity_trial'].get('combined_entry_steps'):
   # This fixture starts on a live straight, timer 200, animation phase 0.
   # The first virtual frame is previous phase plus one, even across wrap.

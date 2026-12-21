@@ -36,6 +36,7 @@ def main():
   p=subprocess.run([config()['mame'],'gyruss','-noreadconfig','-rompath',str(archive.parent),'-window','-video','none','-sound','none','-nothrottle','-skip_gameinfo','-seconds_to_run','200','-autoboot_delay','0','-autoboot_script',str(script),'-cfg_directory',str(r/'cfg'),'-nvram_directory',str(r/'nvram')],cwd=r,env=dict(os.environ,GYRUSS_SHOT_ARITHMETIC_CONFIG=str(fixture)),capture_output=True,text=True,timeout=160)
   write(r/'mame.log',p.stdout+p.stderr);assert p.returncode==0 and result.exists(),str(r/'mame.log')
   d=json.loads(result.read_text());assert d['passed']and d['cases']==len(cases),d
+  assert d['changed']['count']+d['repeated']['count']==len(cases)
   runs.append(dict(source_sha256=source,archive_sha256=sha(archive.read_bytes()),observations=d,fixture_sha256=sha(fixture.read_bytes())))
  report=dict(passed=True,runs=runs,script_sha256=sha(script.read_bytes()),limits='4096 physical2C55 calls per package. Source-built prior Nova and current code independently match the native failed-subtraction arithmetic, all position/turn/fraction fields, pointer/stack convention and100..133percent speed bounds. Refresh randomness may change individual velocities. Complete gameplay/NMI checks remain separate.')
  write(b/'shot-arithmetic.json',report);print(report,flush=True)

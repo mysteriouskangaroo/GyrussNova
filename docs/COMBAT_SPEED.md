@@ -1,5 +1,7 @@
 # Formation speed and combat timing
 
+[Enemy update measurements](ACTOR_TIMING.md) cover the latest movement, animation and firing changes.
+
 [Frame budget and slot trials](COMBAT_BUDGET.md) cover the later settings cache, shot arithmetic and Chance update.
 
 [Accelerated entry measurements](ENTRY_STEPS.md) cover the subsequent

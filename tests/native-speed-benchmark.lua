@@ -46,6 +46,46 @@ local co=coroutine.create(function()
    rows[#rows+1]=string.format('{"chance":%s,"stage":%d,"art":%d,"profile":%d,"frame":%d,"us":%.9f,"ticks":%d,"vectors":%d,"state":"%s"}',tostring(chance),stage,art,profile,f,elapsed,ticks,lookups,table.concat(bytes))
   end
  end end end end
+ -- Match complete actor/view results across builds at turns and landings.
+ -- The preserved baseline uses the same clocks. Each scaled case schedules
+ -- two ticks with all eight slot phases and several oscillator positions.
+ local matched={}
+ local scaled=os.getenv('NATIVE_ONLY')~='1'
+ local landings=0
+ for _,kind in ipairs({'straight','segment','turn','terminator','return','landing','independent'})do
+  for f=0,63 do
+   for a=0x9000,0x92ff do wb(a,0)end
+   for a=0x9810,0x98ef do wb(a,0)end
+   for a=0x9e40,0x9e4b do wb(a,0)end
+   wb(0x939e,0);wb(0x9000,255);wb(0x9669,1);wb(0x960a,5);wb(0x9477,0);wb(0x9478,0)
+   wb(0x9400,f);wb(0x9b2d,scaled and 2 or 0);wb(0x9e42,scaled and 8 or 0);wb(0x9e44,f)
+   phase='clock';invoke(0x4f80)
+   local id=f%36;local parked=0x90b0+id*16;local parked_view=0x9860+id*4
+   local returning=kind=='return'or kind=='landing'
+   wb(0x9010,255);wb(0x9011,(f*13)%256);wb(0x9012,f*3);wb(0x9013,255-f)
+   wb(0x9014,0);wb(0x9015,f%2==1 and 128 or 0)
+   wb(0x9016,kind=='terminator'and 16 or 1)
+   wb(0x9017,kind=='turn'and 1 or kind=='straight'and 7 or 0)
+   wb(0x9019,id);wb(0x901a,returning and 6 or kind=='independent'and 2 or 1)
+   wb(0x901c,126);wb(0x901d,183);wb(0x901f,(f//8)%8)
+   wb(0x9475,(f*3)%256);wb(0x9476,f%5)
+   wb(0x9810,kind=='landing'and 183+f%5 or 145)
+   wb(0x9813,kind=='landing'and (126+f*3)%256 or 67)
+   cpu.state.IX.value=0x9010;cpu.state.IY.value=0x9810
+   phase='actor';elapsed=nil;lookups,fire,fire_frame=0,0,nil
+   invoke(0xa6bb);assert(elapsed,'missing comparison duration')
+   local bytes={}
+   local function copy(addr,size)
+    for i=addr,addr+size-1 do bytes[#bytes+1]=string.format('%02x',mem:read_u8(i))end
+   end
+   copy(0x9010,16);copy(0x9810,8);copy(parked,16);copy(parked_view,4)
+   if mem:read_u8(parked)==255 then landings=landings+1 end
+   assert(mem:read_u8(0x9400)==f and mem:read_u8(0x9e41)==0,'comparison clock restore')
+   matched[#matched+1]=string.format('{"kind":"%s","frame":%d,"us":%.6f,"state":"%s","fire":%d,"phase":%d}',kind,f,elapsed,table.concat(bytes),fire,fire_frame or -1)
+  end
+ end
+ assert(landings>0,'return never reached a parked identity')
+ local paired=assert(io.open('paired.json','w'));paired:write('['..table.concat(matched,',')..']');paired:close()
  local extra=os.getenv('GYRUSS_COMBAT_STATE')
  if extra and extra~='' then
   phase='state'

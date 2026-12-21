@@ -62,6 +62,31 @@ local co=coroutine.create(function()
   check(mem:read_u8(a.TUNE_HALF)==16,'invalid cache reloads stage')
  end end
  override=nil
+ -- Alternate both inputs without clearing RAM. An exact repeated key must
+ -- skip the deterministic multiply. RNG still runs in the real callers.
+ phase='bounded-shot-products'
+ local products=0
+ local product_tap=mem:install_read_tap(0x2c82,0x2c82,'deterministic-shot-products',function()
+  local pc=cpu.state.PC.value;if pc==0x2c82 or pc==0x2c83 then products=products+1 end
+ end)
+ for _,pc in ipairs({0x3d79,0x3d99})do
+  clear();mem:write_u8(0x9e4f,0xa5);mem:write_u8(0x9e3f,0x5a)
+  for _,operand in ipairs({0,1,7,15,16,23,32,52,77,103})do
+   for _,coefficient in ipairs({1,64,84,128,255})do
+    local before=products
+    for repeat_index=1,2 do
+     cpu.state.AF.value=operand<<8;cpu.state.DE.value=0x4100+coefficient
+     invoke(pc)
+     local expected=(operand*coefficient+(pc==0x3d99 and 255 or 0))//256
+     check(cpu.state.HL.value>>8==expected,'exact fixed-point floor or ceiling')
+     check(products==before+1,'reuse only exact product')
+     if pc==0x3d79 then check(cpu.state.DE.value==0x4100+coefficient,'preserve firing cone')end
+    end
+   end
+  end
+  check(mem:read_u8(0x9e4f)==0xa5 and mem:read_u8(0x9e3f)==0x5a,'product cache boundaries')
+ end
+ product_tap:remove()
  phase='actual-speed-fields';local fast=0;local slow=1000
  for _,percent in ipairs({100,101,110,125,133,150})do for _,velocity in ipairs({409,435,460,486,512})do
  for sample=0,255,8 do
@@ -134,7 +159,9 @@ local co=coroutine.create(function()
   -- Existing endpoint collision follows the moved endpoint, not its old angle.
   mem:write_u8(0x9000,255);mem:write_u8(0x9001,(center+half)%256);mem:write_u8(0x9874,0x29)
   mem:write_u8(0x9101,255);cpu.state.IX.value=0x9100;cpu.state.IY.value=0x9874
+  mem:write_u8(0x9103,0x40)
   invoke(0x4954);check(mem:read_u8(0x9000)==0xf0,'ship collision follows widened endpoint')
+  check(mem:read_u8(0x9103)==0x29 and mem:read_u8(0x9874)==0x28,'beam feeds the prior radius into the next step')
   mem:write_u8(0x9400,0);mem:write_u8(0x9101,255);mem:write_u8(0x92fe,2)
   mem:write_u8(0x98a4,255)
   mem:write_u8(0x9300,255);mem:write_u8(0x9900,mem:read_u8(0x9874));mem:write_u8(0x9903,mem:read_u8(0x9877))

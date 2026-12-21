@@ -31,7 +31,14 @@ def main():
  savings=[]
  for a,b in zip(runs['before']['cases'],runs['after']['cases']):
   assert a['mode']==b['mode']and a['phase']==b['phase']
-  assert a['memory']==b['memory'],(a['mode'],a['phase'],'RAM differs',[(hex(i+0x9000),x,y)for i,(x,y)in enumerate(zip(bytes.fromhex(a['memory']),bytes.fromhex(b['memory'])))if x!=y][:12])
+  # Lua checks both installed pages byte-for-byte against each package.
+  # Only the added view copy stub differs within the capacity page.
+  def resident(p):
+   return 0x9680<=p<0x9780 or 0x9abb<=p<0x9ad1
+  assert not any(resident(p) for case in (a,b) for p,_ in case['writes'])
+  diff=[(hex(p),x,y) for p,(x,y) in enumerate(zip(bytes.fromhex(a['memory']),bytes.fromhex(b['memory'])),0x9000)
+        if x!=y and not resident(p)]
+  assert len(a['memory'])==len(b['memory'])==0xb40*2 and not diff,(a['mode'],a['phase'],'RAM differs',diff[:12])
   assert a['writes']==b['writes'],(a['mode'],a['phase'],'write order differs')
   if a['mode']!='full-nmi':
    assert a['registers']==b['registers'] and b['registers']['BC']==b['phase']

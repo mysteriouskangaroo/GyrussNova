@@ -13,20 +13,24 @@ local index,c,phase,returned=0,nil,0,false
 local errors={};local completed,turns,resumes,next_groups,chances,gameovers=0,0,0,0,0,0
 local taps={}
 local function fail(s)if #errors<10 then errors[#errors+1]=string.format("case%d phase%d: %s",index,phase,s)end end
-taps[1]=mem:install_read_tap(0x9e00,0x9e00,"orb-death-fixture-return",function()local p=cpu.state["PC"].value;if p==0x9e00 or p==0x9e01 then returned=true end end)
+taps[1]=mem:install_read_tap(0x9fa0,0x9fa0,"orb-death-fixture-return",function()local p=cpu.state["PC"].value;if p==0x9fa0 or p==0x9fa1 then returned=true end end)
 local function call(pc,p)
  phase=p;returned=false
  mem:write_u8(0xc180,0)
  for a=0x9500,0x953f do mem:write_u8(a,255)end
  mem:write_u8(0x9432,0);mem:write_u8(0x9543,0)
- mem:write_u16(0x9ef0,0x9e00);cpu.state["SP"].value=0x9ef0;cpu.state["PC"].value=pc
+ mem:write_u16(0x9ff0,0x9fa0);cpu.state["SP"].value=0x9ff0;cpu.state["PC"].value=pc
 end
 local function setup(v)
  if wide_score then for a=0x9b30,0x9b39 do mem:write_u8(a,0)end end
  c=v
- for a=0x9000,0x97ff do mem:write_u8(a,0)end
+ -- Keep the installed encounter page and stop the second CPU while the
+ -- fixture owns the game state. The return stub cannot overlap mover RAM.
+ m.devices[':sub'].spaces.program:write_u8(0x2000,0)
+ for a=0x9000,0x97ff do if a<0x9680 or a>=0x9780 then mem:write_u8(a,0)end end
+ for a=0x9e00,0x9eaf do mem:write_u8(a,0)end
  for a=0x9800,0x993f do mem:write_u8(a,0)end
- mem:write_u8(0x9e00,0xc3);mem:write_u16(0x9e01,0x9e00)
+ mem:write_u8(0x9fa0,0xc3);mem:write_u16(0x9fa1,0x9fa0)
  mem:write_u8(0x9669,1);mem:write_u8(0x9662,c.player);mem:write_u8(0x9000,255)
  mem:write_u8(0x9600,c.lives);mem:write_u8(0x9609,c.stage);mem:write_u8(0x960b,c.stage%24)
  mem:write_u8(0x961d,({0,4,128,255})[(index-1)%4+1])
