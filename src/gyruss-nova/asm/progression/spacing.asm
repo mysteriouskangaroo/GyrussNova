@@ -4,29 +4,53 @@
     ASSERT $ == $1EA0
 FORMATION_LAUNCH_SPACING:
     PUSH BC
-    PUSH HL
-    LD A,($9609) ; Overall zero-based board, including chance boards.
-    LD B,$FF
-SPACING_PAIR:
-    INC B
-    SUB 48 ; Two loops per packed byte; at most six bounded iterations.
-    JR NC,SPACING_PAIR
-    ADD A,48
-    LD C,A ; Board within this loop pair:0..47.
-    LD A,B
-    LD HL,$9F96 ; Density table9F1A +124; six formerly padding bytes.
-    RST $08
+    CALL SPACING_RESOLVE
+    JR SPACING_APPLY
+    ASSERT $ == $1EA6
+; Primary releases restore C from the loop stack for every member.
+; The independent secondary path at 53F5 supplies 80 and has no batch.
+SPACING_MEMBER:
+    LD A,C
+    AND A
+    JP M,FORMATION_LAUNCH_SPACING
+    PUSH BC
+SPACING_APPLY:
+    LD B,A
+    LD A,(HL)
+    JR Z,SPACING_DONE
+    LD C,A
+    LD A,3
+    SUB B
     LD B,A
     LD A,C
-    CP 24
-    LD A,B
+    JR Z,SPACING_ADD
+SPACING_SHIFT:
+    SRL C
+    DJNZ SPACING_SHIFT
+SPACING_ADD:
+    ADD A,C
+    JR NC,SPACING_DONE
+    SBC A,A ; Carry saturates the wait at FF.
+SPACING_DONE:
+    POP BC
+    RET
+    ASSERT $ == $1EC2
+SPACING_RESOLVE:
+    PUSH HL
+    LD A,($9609)
+    LD HL,$9F95
+SPACING_PAIR:
+    INC L
+    SUB 48
+    JR NC,SPACING_PAIR
+    CP $E8 ; Underflow remainder is board within pair minus 48.
+    LD A,(HL)
     JR C,SPACING_LOOP
     RRCA
     RRCA
     RRCA
     RRCA
 SPACING_LOOP:
-    AND 15 ; Low two bits regular, next two chance.
     LD B,A
     LD A,($91AE)
     AND A
@@ -36,25 +60,7 @@ SPACING_LOOP:
     RRCA
 SPACING_KIND:
     AND 3
-    LD B,A
     POP HL
-    LD A,(HL) ; Return the original wait unchanged at100%.
-    JR Z,SPACING_DONE
-    LD C,A
-    LD A,3
-    SUB B ; Codes1/2/3 select two/one/zero shifts of the native wait.
-    LD B,A
-    LD A,C
-    JR Z,SPACING_ADD
-SPACING_SHIFT:
-    SRL C
-    DJNZ SPACING_SHIFT
-SPACING_ADD:
-    ADD A,C ; floor(wait*1.25), floor(wait*1.5), or exactly wait*2.
-    JR NC,SPACING_DONE
-    LD A,255 ; Never wrap a long wait to an immediate/short launch.
-SPACING_DONE:
-    POP BC
     RET
     ASSERT $ == $1EE5
     INCLUDE "../warnings/schedule.asm"

@@ -95,7 +95,7 @@ def validate(main,feature):
         if t['original_address']!=BASES[i]or t['ram_address']!=RAM+i*64:raise ValueError('Vector allocation changed')
         if main[0x4fd2+i*16:0x4fe2+i*16]!=b''.join(v.to_bytes(2,'little')for v in t['quarter']):raise ValueError('Vector quarter differs from assembly authoring source')
     guards={0x301d:'3200c0c3cb06',0x4171:'cd5250',0x3254:'c38050',0x3a34:'c32f51',0x3544:'7e47fe04',
-            0x355e:'cdc25000',0x35ca:'cdb250',0x09ca:'cdd95000',0x35a9:'cded50',
+            0x355e:'cdff2700',0x35ca:'cdb250',0x09ca:'cdd95000',0x35a9:'cded50',
             0x0e3f:'c39a5c',0x0da2:'cd3951',0x38ae:'cdc938',0x4ebf:'21409c',0x4ec5:'21409c',0x4f11:'21409d'}
     for a,h in guards.items():
         if main[a:a+len(bytes.fromhex(h))]!=bytes.fromhex(h):raise ValueError(f'Survival hook changed at{a:04X}')

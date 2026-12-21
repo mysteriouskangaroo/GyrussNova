@@ -71,7 +71,11 @@ tap("install_write_tap",0x9330,bullet_last,"bullet-launch",function(a,d,m)
  -- Other enemy effects also reuse this pool. Observe the edited launch path
  -- at its activation instruction, rather than assuming every FF is a shot.
  local pc=cpu.state["PC"].value
- if pc<0x2cfc or pc>0x2d04 then return end
+ -- The current DD 36 00 FF at 2CF7 writes after fetching its immediate.
+ -- The older PC window started one byte too late and counted zero launches.
+ if configurable_shots and mem:read_u16(0x2cf7)==0x36dd then
+  if pc~=0x2cfb then return end
+ elseif pc<0x2cfc or pc>0x2d04 then return end
  shots=shots+1
  local stage=mem:read_u8(0x960a)
  local base=65536-mem:read_u16(0x4474+stage*2)

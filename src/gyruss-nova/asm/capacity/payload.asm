@@ -113,13 +113,12 @@ CAP_SELECT_NATIVE:
     LD E,$80 ; D is already A1/A3: selected shared bank +0180.
     LD HL,$9E50
     LD BC,4*CAP_BULLET_COUNT ; Skip every unused shot view.
-    LDIR
+    CALL $20F1+2*((16-4*CAP_BULLET_COUNT) & 15) ; Partial block first.
     LD E,$B0 ; Preserve shared paired-mover base01B0.
-    LD HL,$9E80
-    LD C,24 ; B=0 after LDIR: three8-byte movers only.
-    LDIR
-    RET
-    DEFS CAP_COHORT-$,0
+    LD L,$80 ; H remains 9E for every configured shot count.
+    LD C,24 ; B=0 after the shot copy. Three 8-byte movers only.
+    JP $2101 ; 8 bytes, then one full 16-byte block.
+    ASSERT $ == CAP_COHORT
     LD A,IXH
     CP $9E
     JP NZ,$5092
