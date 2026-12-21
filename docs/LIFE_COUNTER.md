@@ -69,6 +69,14 @@ preserve all build-time integrity constraints.
 
 ## Validation
 
+The later Mars transition fix adds 512 actual-Z80 cases covering all256 life
+counts and both players through native `4CCA`. The life suite now passes
+4,163 cases and 578,974 checks. A separate full-transition fixture reproduces
+0-to-24 spares in the preserved faulty package and requires0-to-0 through
+Mars, its results and Earth on loops1/2 in the corrected package. See
+[MARS_LIVES_FIX.md](MARS_LIVES_FIX.md) and its bound results for current evidence;
+the original validation counts below describe the earlier life-HUD work.
+
 `tools/test_lives.py` executes 3,651 packaged-Z80 cases with 577,438 checks:
 
 - Every count 0..255, both players, both extra-life DIP tables, set/clear

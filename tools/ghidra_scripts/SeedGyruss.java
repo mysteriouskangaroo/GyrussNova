@@ -31,7 +31,9 @@ public class SeedGyruss extends GhidraScript {
         }
         // RST30 consumes inline state tables; auto-analysis cannot follow
         // these computed jumps without the concrete table entries.
-        int[][] tables={{0x0f02,2},{0x0f2c,10},{0x1026,14},{0x0830,24},{0x2541,13},{0x4649,3},{0x3181,6},{0x0620,9}};
+        // 4B68 dispatches six planet renderers through4B70. Mars4CCA has a
+        // life-counter sum dependency that must be analyzed beyond boot tests.
+        int[][] tables={{0x0f02,2},{0x0f2c,10},{0x1026,14},{0x0830,24},{0x2541,13},{0x4649,3},{0x3181,6},{0x0620,9},{0x4b70,6}};
         for(int[] table:tables) for(int index=0;index<table[1];index++) {
             long address=table[0]+index*2;
             clearListing(toAddr(address),toAddr(address+1));

@@ -298,9 +298,31 @@
     DB $94,$21,$DC,$4D,$CF,$12,$CB,$92,$1A,$32,$10,$94,$C3,$0B,$08,$21 ; $4C90
     DB $CE,$85,$3A,$0A,$2F,$47,$4F,$11,$4F,$4E,$CD,$77,$4E,$21,$3C,$49 ; $4CA0
     DB $3A,$33,$41,$47,$11,$18,$98,$C3,$04,$4D,$21,$CE,$85,$3A,$56,$19 ; $4CB0
-    DB $47,$3E,$04,$4F,$11,$BC,$4D,$C3,$77,$4E,$21,$E0,$06,$06,$00,$3E ; $4CC0
-    DB $C0,$86,$23,$10,$FC,$47,$3A,$00,$96,$80,$32,$00,$96,$21,$EF,$85 ; $4CD0
-    DB $3E,$02,$47,$4F,$11,$6F,$4E,$C3,$77,$4E,$21,$AD,$85,$11,$9D,$43 ; $4CE0
+    DB $47,$3E,$04,$4F,$11,$BC,$4D,$C3,$77,$4E ; $4CC0
+; 4B68 -> inline planet table4B70 -> Mars. Preserve native sum/arithmetic:
+; C0+sum06E0..07DF must be00 or this renderer silently changes total lives.
+; The build balances dead07DB, never this loop or its life-counter store.
+    ASSERT $ == $4CCA
+MARS_PLANET_LIFE_SUM:
+    LD HL,$06E0
+    LD B,0
+    LD A,$C0
+MARS_PLANET_SUM_LOOP:
+    ADD A,(HL)
+    INC HL
+    DJNZ MARS_PLANET_SUM_LOOP
+    LD B,A
+    LD A,($9600)
+    ADD A,B
+    LD ($9600),A
+    LD HL,$85EF
+    LD A,2
+    LD B,A
+    LD C,A
+    LD DE,$4E6F
+    JP $4E77
+    ASSERT $ == $4CEA
+    DB $21,$AD,$85,$11,$9D,$43 ; $4CEA
     LD A,($070F) ; Native six-row constant. Retain4404's state-derived sum FE.
     DB $47,$3A,$54,$0F,$4F,$CD,$77,$4E,$11,$18,$98,$21,$69 ; $4CF3
     DB $4D,$3E,$12,$47,$3E,$01,$32,$FC,$A7,$3A,$07,$94,$A7,$20,$13,$7E ; $4D00
@@ -764,7 +786,7 @@ ENTRY_NATIVE_VECTOR:
 ; 5FAF unused LD A,(nn), followed immediately by LD A,5A. Read an immutable
 ; low-ROM byte with the same13T instruction; address bytes balance full-ROM sum00.
 ; A and flags have no live use here. Never disable the native integrity checks.
-    DB $45,$96,$3A,$76,$00,$3E,$5A,$32,$65,$94,$CD,$43,$0E,$CD,$F2,$3A ; $5FAD
+    DB $45,$96,$3A,$8E,$00,$3E,$5A,$32,$65,$94,$CD,$43,$0E,$CD,$F2,$3A ; $5FAD
     DB $C3,$0B,$08,$30,$31,$32,$33,$2E,$2F,$2C,$2D,$2A,$2B,$28,$29,$26 ; $5FBD
     DB $27,$24,$25,$22,$23,$20,$21,$26,$27,$24,$25,$2A,$2B,$28,$29,$2E ; $5FCD
     DB $2F,$2C,$2D,$30,$31,$32,$33,$2D,$2C,$2F,$2E,$29,$28,$2B,$2A,$25 ; $5FDD

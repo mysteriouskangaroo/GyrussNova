@@ -284,9 +284,31 @@
     DB $94,$21,$DC,$4D,$CF,$12,$CB,$92,$1A,$32,$10,$94,$C3,$0B,$08,$21 ; $4C90
     DB $CE,$85,$3A,$0A,$2F,$47,$4F,$11,$4F,$4E,$CD,$77,$4E,$21,$3C,$49 ; $4CA0
     DB $3A,$33,$41,$47,$11,$18,$98,$C3,$04,$4D,$21,$CE,$85,$3A,$56,$19 ; $4CB0
-    DB $47,$3E,$04,$4F,$11,$BC,$4D,$C3,$77,$4E,$21,$E0,$06,$06,$00,$3E ; $4CC0
-    DB $C0,$86,$23,$10,$FC,$47,$3A,$00,$96,$80,$32,$00,$96,$21,$EF,$85 ; $4CD0
-    DB $3E,$02,$47,$4F,$11,$6F,$4E,$C3,$77,$4E,$21,$AD,$85,$11,$9D,$43 ; $4CE0
+    DB $47,$3E,$04,$4F,$11,$BC,$4D,$C3,$77,$4E ; $4CC0
+; 4B68 -> inline planet table4B70 -> Mars. Its rendering path also reads a
+; native integrity sum: C0+sum06E0..07DF must be00 before adding to9600.
+; A changed sum silently changes total lives, without a reset or HUD redraw.
+    ASSERT $ == $4CCA
+MARS_PLANET_LIFE_SUM:
+    LD HL,$06E0
+    LD B,0 ; Exactly256 bytes, including score/HUD code in the variation.
+    LD A,$C0
+MARS_PLANET_SUM_LOOP:
+    ADD A,(HL)
+    INC HL
+    DJNZ MARS_PLANET_SUM_LOOP
+    LD B,A
+    LD A,($9600)
+    ADD A,B ; Zero delta in the canonical program, never an extra-life award.
+    LD ($9600),A
+    LD HL,$85EF
+    LD A,2
+    LD B,A
+    LD C,A
+    LD DE,$4E6F
+    JP $4E77 ; Native planet tile drawing, same return to the approach caller.
+    ASSERT $ == $4CEA
+    DB $21,$AD,$85,$11,$9D,$43 ; $4CEA
     DB $3A,$0F,$07,$47,$3A,$54,$0F,$4F,$CD,$77,$4E,$11,$18,$98,$21,$69 ; $4CF0
     DB $4D,$3E,$12,$47,$3E,$01,$32,$FC,$A7,$3A,$07,$94,$A7,$20,$13,$7E ; $4D00
     DB $12,$23,$13,$7E,$12,$23,$13,$7E,$12,$23,$13,$7E,$12,$23,$13,$10 ; $4D10

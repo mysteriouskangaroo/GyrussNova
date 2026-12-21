@@ -182,6 +182,18 @@ unused copies that the formation table or title record is free capacity.
 
 ## Challenge entry and exit
 
+The approach's six-way planet renderer at `4B68` dispatches through `4B70`.
+Mars selects `4CCA`, which seeds `A=C0`, sums all 256 bytes `06E0..07DF`,
+then adds the result to the active total-life byte `9600`. The required sum
+is `40`, making the delta zero. This is an integrity dependency embedded in
+planet drawing, not an extra-life award. It neither resets on a mismatch nor
+requests a life-HUD redraw. A changed input can therefore alter lives during
+Mars approach and become visible only after the bonus, at the next regular
+stage's command6 HUD draw. The canonical assembly names this exact native
+routine; the shared Ghidra seeds follow all six planet-table destinations,
+and source builds enforce both its instructions and input sum. No original
+CPU ROM is used for the check.
+
 Challenge960B indices2,6,10,14,18,22 select four ten-actor lists through5152.
 Each(angle,route,wait) triplet initializes3581;26BE decrements actor+08 before
 entry movement. Some tables also serve regular stages. Entry35CA waits for

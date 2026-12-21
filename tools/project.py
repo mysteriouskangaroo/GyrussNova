@@ -41,6 +41,7 @@ REGION_SIZES = {"maincpu": 0x8000, "sub": 0x10000, "tiles": 0x2000,
 # Additional native checks reached during game/state transitions. Expected
 # values come from the program's arithmetic/branches, never catalog ROM hashes.
 INTEGRITY_REGIONS = [
+    (0x06e0, 0x100, 0x40, "4CCA"), # Mars renderer adds C0+sum to total lives.
     (0x40a0, 0x100, 0x1b, "057F"),
     (0x37a8, 0x100, 0x3f, "01C6"), (0x3900, 0xf0, 0x1e, "01E1"),
     (0x4bc7, 0x100, 0xc8, "13AC"), (0x0560, 0x100, 0x9e, "1B77"),
@@ -64,6 +65,7 @@ COPYRIGHT_STATE_ROUTINE = bytes.fromhex("215e05af0680962310fcc69f322c94c9")
 ROUND_SUM_ROUTINE = bytes.fromhex("1100050100801a814f1310fad6c9c20000c9")
 TITLE_BLOCK_XOR_ROUTINE = bytes.fromhex("01020021000597ae2310fc0d20f9c6d3c2ff07")
 TITLE_DRAW_SUM_ROUTINE = bytes.fromhex("21a04006003e00862310fcc6e5c27648")
+MARS_LIFE_SUM_ROUTINE = bytes.fromhex("21e00606003ec0862310fc473a009680320096")
 
 
 def now():
@@ -623,6 +625,8 @@ def structural(chips, manifest):
         raise ValueError("Native startup 0F10-100F checksum must equal B3")
     if main[0x057f:0x057f+len(TITLE_DRAW_SUM_ROUTINE)] != TITLE_DRAW_SUM_ROUTINE:
         raise ValueError('Native title-draw sum loop/ADD E5/JP NZ4876 changed')
+    if main[0x4cca:0x4cca+len(MARS_LIFE_SUM_ROUTINE)] != MARS_LIFE_SUM_ROUTINE:
+        raise ValueError("Native Mars life-counter sum routine4CCA changed")
     for origin, size, expected, caller in INTEGRITY_REGIONS:
         if caller in COPYRIGHT_SUM_ROUTINES:
             site, template = COPYRIGHT_SUM_ROUTINES[caller]

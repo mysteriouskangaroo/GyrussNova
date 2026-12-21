@@ -16,7 +16,9 @@ def validate(main,feature):
  guards={0x6c0:'11309b3a6296a7c81e35c9',0x755:'11a18721349b0e10',
          0x75f:'11218521399b0e10',0x769:'116186210f940e11',
          0x5f73:'c3'+addresses()['TUNE_NEW_GAME'].to_bytes(2,'little').hex(),
-         0x4bc0:'3a0116',0x4cf0:'3a0f07',0x1428:'21f44a11409b012800edb0c9'}
+         0x4bc0:'3a0116',0x4cf0:'3a0f07',0x1428:'21f44a11409b012800edb0c9',
+         # JP0796 makes07DB compensation unreachable;07DD remains star code.
+         0x7c9:'0601e5216233fe0a380321d24dcfe1c39607'}
  for a,expected in guards.items():
   if main[a:a+len(bytes.fromhex(expected))]!=bytes.fromhex(expected):
    raise ValueError(f'Eight-character scoring entry/consumer changed at{a:04X}')
@@ -34,11 +36,13 @@ def balance(main):
   from survival import replace_db
   replace_db(ROOT/'src/gyruss-nova/asm/chips/gyrussk_1.asm',{0x1b81:expected})
   main[0x1b81]=expected;changed=True
- sites=((0x6dc,'scoring/score-apply.asm','SCORE_INTEGRITY_COMPENSATION'),
+ sites=((0x7db,'scoring/score-digits.asm','SCORE_MARS_LIFE_COMPENSATION'),
+        (0x6dc,'scoring/score-apply.asm','SCORE_INTEGRITY_COMPENSATION'),
         (0x155c,'chips/gyrussk_1.asm','ENTRY_RESUME_STATE_BALANCE'),
         (0x1616,'scoring/score-leader-insert.asm','SCORE_LEADER_SUM_COMPENSATION'))
  for address,file,label in sites:
-  if address==0x6dc:
+  if address==0x7db:value=(main[address]+0x40-sum(main[0x6e0:0x7e0]))&255
+  elif address==0x6dc:
    value=0x2d
    for i in range(0x500,0x700):
     if i!=address:value^=main[i]

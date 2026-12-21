@@ -92,6 +92,13 @@ local co=coroutine.create(function()
   for _,n in ipairs({0,5,254,255})do for p=0,1 do for dip=0,1 do for latch=0,1 do
    award(n,p,dip,latch,false,1);award(n,p,dip,latch,true,0)
   end end end end
+  phase='Mars-approach-preserves-all-counts-players'
+  for n=0,255 do for p=0,1 do
+   clear();wb(0x9600,n);wb(0x9662,p);wb(0x9620,73);wb(0x9640,91)
+   invoke(0x4cca)
+   check(rb(0x9600)==n,'Mars approach changed lives '..n..' player '..p)
+   check(rb(0x9620)==73 and rb(0x9640)==91,'Mars approach changed saved lives')
+  end end
   phase='death-all-counts-players-turns'
   for n=0,255 do for p=0,1 do for _,other in ipairs({0,4})do death(n,p,other)end end end
   phase='HUD-all-counts-and-bounds';for n=0,255 do display(n,1)end;display(0,0)

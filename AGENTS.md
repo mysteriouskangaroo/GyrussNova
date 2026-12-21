@@ -1,5 +1,23 @@
 # Gyruss Nova project instructions
 
+## Mars approach must preserve lives
+
+Native4B68 dispatches planet rendering through4B70; Mars4CCA adds
+C0+sum06E0..07DF to9600. That delta must be0: require sum40 and preserve the
+entire native loop/store. Score/HUD edits previously made it18 hex, silently
+adding24 lives before the bonus; Earth's next HUD draw exposed the change.
+Build compensation at unreachable07DB follows JP0796 and precedes fixed
+chance-star code07DD. Preserve the compact score-letter lookup and public
+07BC/07BD entries. Run the life fixtures, score-width rendering and
+tools/test_mars_lives_gameplay.py after changing this range. Its --before
+option reproduces0->24 with the preserved complete source-built archive.
+Canonical analysis/source and all six planet Ghidra dispatch entries are
+recorded; see docs/MARS_LIVES_FIX.md. Never remove the native integrity path.
+tools/test_planet_lives.py additionally checks all six handlers through the
+actual4B68 dispatcher, all256 counts, both players/orientations and later
+loops. The preserved faulty source-built package changes lives only on Mars;
+the corrected package preserves them on all six. Keep this broader regression.
+
 ## Full-range physical checksum compensation
 
 The current builder preserves the native physical sum FEE8 using 257 existing,

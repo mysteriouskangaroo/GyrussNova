@@ -70,6 +70,7 @@ class ValidationTests(unittest.TestCase):
         chips["gyrussk.1"][0x1ff3:]=resume[:13]
         chips["gyrussk.2"][:8]=resume[13:]
         chips["gyrussk.1"][0x1556]=0x6c
+        chips["gyrussk.3"][0xcca:0xcca+len(project.MARS_LIFE_SUM_ROUTINE)]=project.MARS_LIFE_SUM_ROUTINE
         chips['gyrussk.3'][0x5c:0x6b]=bytes.fromhex('060021ed2d97ae2310fcc640c29201')
         for site, template in project.COPYRIGHT_SUM_ROUTINES.values():
             chips["gyrussk.1"][site:site+len(template)] = template
@@ -109,6 +110,8 @@ class ValidationTests(unittest.TestCase):
         for value in chips["gyrussk.1"][0x100:0x200]:
             xor ^= value
         chips["gyrussk.1"][0x1ff] ^= xor ^ 0xa9
+        # The title XOR adjustment at06FF also lies in Mars's additive input.
+        chips['gyrussk.1'][0x7db]=(chips['gyrussk.1'][0x7db]+0x40-sum(chips['gyrussk.1'][0x6e0:0x7e0]))&255
         whole_sum = chips["gyrussk.1"][0]+sum(sum(chips[name]) for name in ("gyrussk.1","gyrussk.2","gyrussk.3"))
         chips["gyrussk.3"][-1] = (chips["gyrussk.3"][-1]-whole_sum) & 255
         return chips, m
@@ -119,6 +122,21 @@ class ValidationTests(unittest.TestCase):
         total=chips['gyrussk.1'][0]+sum(sum(chips[name])for name in ('gyrussk.1','gyrussk.2','gyrussk.3'))
         chips['gyrussk.3'][-1]=(chips['gyrussk.3'][-1]-total)&255
         with self.assertRaisesRegex(ValueError,'4404'):
+            project.structural(chips,m)
+
+    def test_mars_lives_sum_survives_full_checksum_balancing(self):
+        chips,m=self.synthetic_chips()
+        project.structural(chips,m)
+        chips['gyrussk.1'][0x7db]^=1
+        total=chips['gyrussk.1'][0]+sum(sum(chips[name])for name in ('gyrussk.1','gyrussk.2','gyrussk.3'))
+        chips['gyrussk.3'][-1]=(chips['gyrussk.3'][-1]-total)&255
+        with self.assertRaisesRegex(ValueError,'4CCA'):
+            project.structural(chips,m)
+
+    def test_mars_lives_sum_routine_cannot_be_bypassed(self):
+        chips,m=self.synthetic_chips()
+        chips['gyrussk.3'][0xcda]=0
+        with self.assertRaisesRegex(ValueError,'Mars life-counter sum routine'):
             project.structural(chips,m)
 
     def test_spinner_integrity_and_borrowed_shot_count_are_required(self):
@@ -170,6 +188,7 @@ class ValidationTests(unittest.TestCase):
         chips["gyrussk.1"][0x06ff] ^= xor ^ 0x2d
         chips["gyrussk.3"][0x4574-0x4000] = (sum(chips["gyrussk.1"][0x055e:0x05de])+7) & 255
         chips["gyrussk.1"][0x1ff] ^= 0x3f ^ 0x40
+        chips['gyrussk.1'][0x7db]=(chips['gyrussk.1'][0x7db]+0x40-sum(chips['gyrussk.1'][0x6e0:0x7e0]))&255
         total = chips["gyrussk.1"][0]+sum(sum(chips[name]) for name in ("gyrussk.1","gyrussk.2","gyrussk.3"))
         chips["gyrussk.3"][-1] = (chips["gyrussk.3"][-1]-total) & 255
         project.structural(chips, m)
@@ -181,6 +200,7 @@ class ValidationTests(unittest.TestCase):
         chips, m = self.synthetic_chips()
         chips["gyrussk.1"][0x0550] += 1
         chips["gyrussk.1"][0x06ff] ^= 1
+        chips['gyrussk.1'][0x7db]=(chips['gyrussk.1'][0x7db]+0x40-sum(chips['gyrussk.1'][0x6e0:0x7e0]))&255
         total = chips["gyrussk.1"][0]+sum(sum(chips[name]) for name in ("gyrussk.1","gyrussk.2","gyrussk.3"))
         chips["gyrussk.3"][-1] = (chips["gyrussk.3"][-1]-total) & 255
         with self.assertRaisesRegex(ValueError, "round-end checksum0500-057F must equalC9"):

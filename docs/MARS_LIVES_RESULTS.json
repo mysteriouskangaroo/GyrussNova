@@ -1,0 +1,271 @@
+{
+  "passed": true,
+  "source_sha256": "0aeb7411ba6e7b006d06b043c404a78e7f8aa9ca908ab3a9cf4333af7d632064",
+  "archive_sha256": "c9860826e427b76776bd360fccc01f4e7ca02b8a4122353cb706dffef3f9dba5",
+  "before_source_sha256": "d058f6742466f6993ff2eb6fd0ac67878d3bdbb6a0ab6e69c6e0808a5bb8919b",
+  "before_archive_sha256": "079cea7a16cd69a36c23ecc001ef5e510d57313a41aad3657237ec0b1f64043b",
+  "native_mars_routine_unchanged": true,
+  "mars_sum_before": 88,
+  "mars_sum_after": 64,
+  "required_sum": 64,
+  "life_delta_before": 24,
+  "life_delta_after": 0,
+  "compensation_address": 2011,
+  "compensation_value": 212,
+  "build_tests": 21,
+  "life_structural_tests": 3,
+  "life_fixtures": {
+    "passed": true,
+    "baseline": false,
+    "phase": "done",
+    "frames": 5047,
+    "cases": 4163,
+    "checks": 578974,
+    "gameovers": 9,
+    "errors": []
+  },
+  "normal_life_gameplay": {
+    "passed": true,
+    "initials": true,
+    "frames": 3729,
+    "deaths": 5,
+    "gameovers": 1,
+    "resets": 0,
+    "checks": 34,
+    "errors": []
+  },
+  "score_width": {
+    "passed": true,
+    "cases": 541,
+    "checks": 9156,
+    "errors": []
+  },
+  "mars_to_earth": {
+    "passed": true,
+    "source_sha256": "0aeb7411ba6e7b006d06b043c404a78e7f8aa9ca908ab3a9cf4333af7d632064",
+    "archive_sha256": "c9860826e427b76776bd360fccc01f4e7ca02b8a4122353cb706dffef3f9dba5",
+    "script_sha256": "b7236e203f95fee458c8d54db9983aa83ddfe403199c88b7c5573e7f2b667b54",
+    "runs": [
+      {
+        "archive_sha256": "079cea7a16cd69a36c23ecc001ef5e510d57313a41aad3657237ec0b1f64043b",
+        "runtime": "C:\\code\\GyrussNova\\src\\gyruss-nova\\build\\mars-lives-gameplay\\before-20",
+        "observations": {
+          "passed": true,
+          "before": true,
+          "stage": 20,
+          "frames": 3554,
+          "mars_stores": 1,
+          "old_total": 1,
+          "new_total": 25,
+          "earth_spares": 24,
+          "opening_zero_hud": true,
+          "errors": []
+        }
+      },
+      {
+        "archive_sha256": "c9860826e427b76776bd360fccc01f4e7ca02b8a4122353cb706dffef3f9dba5",
+        "runtime": "C:\\code\\GyrussNova\\src\\gyruss-nova\\build\\mars-lives-gameplay\\after-20",
+        "observations": {
+          "passed": true,
+          "before": false,
+          "stage": 20,
+          "frames": 3554,
+          "mars_stores": 1,
+          "old_total": 1,
+          "new_total": 1,
+          "earth_spares": 0,
+          "opening_zero_hud": true,
+          "errors": []
+        }
+      },
+      {
+        "archive_sha256": "c9860826e427b76776bd360fccc01f4e7ca02b8a4122353cb706dffef3f9dba5",
+        "runtime": "C:\\code\\GyrussNova\\src\\gyruss-nova\\build\\mars-lives-gameplay\\after-44",
+        "observations": {
+          "passed": true,
+          "before": false,
+          "stage": 44,
+          "frames": 3626,
+          "mars_stores": 1,
+          "old_total": 1,
+          "new_total": 1,
+          "earth_spares": 0,
+          "opening_zero_hud": true,
+          "errors": []
+        }
+      }
+    ],
+    "limits": "Exact complete archives in MAME; real coin/start, one last-life RAM seed before native HUD draw, existing developer stage selection. No forced kills/deaths, ROM/PC patches, extra clocks or life-store overrides. Natural zero-hit bonus, results and Earth entry; loops1/2. No physical timing proof; routine package smoke skipped and deployment remains blocked."
+  },
+  "structural_checks": [
+    "gyrussk.1: 8192 bytes, maincpu 0000-1FFF, physical order",
+    "gyrussk.2: 8192 bytes, maincpu 2000-3FFF, physical order",
+    "gyrussk.3: 8192 bytes, maincpu 4000-5FFF, physical order",
+    "gyrussk.9: 8192 bytes, sub E000-FFFF, physical order",
+    "gyrussk.4: 8192 bytes, tiles 0000-1FFF, physical order",
+    "gyrussk.6: 8192 bytes, sprites 0000-1FFF, physical order",
+    "gyrussk.5: 8192 bytes, sprites 2000-3FFF, physical order",
+    "gyrussk.8: 8192 bytes, sprites 4000-5FFF, physical order",
+    "gyrussk.7: 8192 bytes, sprites 6000-7FFF, physical order",
+    "gyrussk.pr3: 32 bytes, proms 0000-001F, physical order",
+    "gyrussk.pr1: 256 bytes, proms 0020-011F, physical order",
+    "gyrussk.pr2: 256 bytes, proms 0120-021F, physical order",
+    "Eight-character scoring: P1/P2 five-byte9B30/9B35, high940B..0F, five score+initials records9B40..67; existing RAM/chips only",
+    "Eight-character scoring: native award table/extra-life tables unchanged; numeric0..9 then A..Z;359999999 wraps to zero; borrowed constants retained",
+    "Progressive bonus: four reserved native-sized sprite views; every unrelated sprite bit retained",
+    "Formation bonus:1000..5000 by500, independent saved961E; death reset; native935D and BCD awards retained",
+    "Enemy fire: embedded native parameter records retained; ten-slot capacity admission supersedes the original eight-slot limit",
+    "Enemy speed sampler: all 18 native velocities within FE00..FE67; discarded-read compensation confined to ROM0000..00FF",
+    "Relative progression:11 exact100%-baseline profiles; immutable native-sized vectors; complete actor clocks scale entry/turn/wait timing; Nova-relative100/110/120/130 fire schedules; multiplied100/125/150/175 chance clock; native fixed100 vector and chance-fire veto retained",
+    "Geometry-preserving motion: immutable100% native vectors; whole actor/route/turn/entry-delay clocks; Entry times Bonus for chance; one real-frame firing opportunity; retired9E40..4B state only",
+    "Independent regular/chance spacing100/125/150/200: six packed bytes in existing132-byte boot table; native paths/vectors untouched; byte waits saturate255; original zero waits unchanged",
+    "Historical spread-v3 metadata retained; format4 encounter controls supersede fixed aim lanes and speed cap",
+    "Spinner progression: original3/original3/random3/random4; existing9060..9090 reserved; five ordinary pending attack slots; reset900F/930E on death; borrowed3504=03 retained",
+    "Spread orbs:1500/2000/2500/3000 per-group kill order, both powers; native opening awards; six redundant formation pointer rows retired, all live pointers preserved",
+    "Guaranteed orbs: regular waves, <=17 existing enemies including0, pending request blocks completion; three/four existing actors; no new records",
+    "Chance stage v4:independent loop-selected launch spacing and movement clocks; restored native planet travel then120-frame announcement; static100x kill-count breakdown; no bonus enemy fire; immediate native-value score awards; full510-frame score tune; ten actors/eight bullets; no new allocations",
+    "Three warps per planet from opening Neptune; phase0 normal,1 left/right,2 top/bottom,3 chance; original stage adapters, same actor pools and physical capacities",
+    "Life counter:8-bit0..255, saturating extra lives and zero-safe death debit; native per-player saves and threshold tables retained",
+    "Life HUD:one native-art ship centered with yellow spare count0..254; four private shifted glyphs in existing bank1 title allocation; explicit initials erase; no new RAM; native checksum failure branch06EE resets via42FE",
+    "Independent groups: separate10-type regular/24-source chance pools; queued ID/pointer reused at release; nine regular/ten chance/six survival entries; per-actor source vector retained; original pools/chips",
+    "Combined GYRUSS NOVA logo:196 native cells,135 logo plus4 private HUD-ship glyphs within143 assignable reserved title codes; empty2F, clear83 and native bank0 art unchanged",
+    "Formation direction:2-warps primary sweep CCW;3/1/chance random; queued transform shared by warnings and release",
+    "Random entrances: sixteen evenly spaced rotations for every regular/chance formation; independent reversal; bounded foreground gate forecast and speed-calibrated16-bearing arrows;48 mapped RAM bytes; no launch delays or added actors/chips",
+    "Native 4CCA checksum: 06E0-07DF sum=40",
+    "Native 057F checksum: 40A0-419F sum=1B",
+    "Native 01C6 checksum: 37A8-38A7 sum=9F",
+    "Native 01E1 checksum: 3900-39EF sum=BE",
+    "Native 13AC checksum: 4BC7-4CC6 sum=C8",
+    "Native 1B77 checksum: 0560-065F sum=A8",
+    "Native 258E checksum: 0BC0-0CBF sum=31",
+    "Native 2E2C checksum: 1550-164F sum=95",
+    "Native 3513 checksum: 1C58-1D57 sum=AD",
+    "Native 410D checksum: 0071-0170 sum=09",
+    "Native 4C6D checksum: 0D50-0D5C sum=40",
+    "Native 4404 checksum: 4C09-4D08 sum=FE",
+    "Native1FF3 sum1556-15D5=6C; state=(mode+sum+94)&FF then native080B; routine unchanged",
+    "Native405C XOR2DED-2EEC=D9 plus expected4067=27; loop and JP NZ0192 retained",
+    "Native 0DA8 round-end sum0500-057F =C9; conditional reset retained",
+    "Native 24CD title-block XOR0500-06FF =2D; conditional failure branch retained",
+    "Native attract XOR3778-37F7 + operand057A =00; failure branch retained",
+    "Native state4569: -sum055E-05DD + operand4574 =07; state transition retained",
+    "Native 4C15 startup: XOR0100-01FF =A9; conditional failure branch retained",
+    "Native46D4: XOR34A3-35A2=ED; reset branch retained; player-shot constant3504=03",
+    "Native427A: sum4683-4782 + operand4288 =00; dispatch state preserved",
+    "Native 4FB5 full-program startup: ROM[0000] + sum0000-5FFF =00; failure loop4FCC retained",
+    "Native reset/NMI/startup bytes and 6809 vectors retained",
+    "Native 04EA startup: 8-bit sum of 0F10-100F = B3; SUB B3 / JP NZ,3785 retained",
+    "Other service/secondary-CPU integrity paths still require review before behavior changes",
+    "Native36 parked-enemy updates: identical coordinates, animation phases and writes; cached-frame private30DB; native2411 effect stack return retained",
+    "Survival:Pluto onward phase2;12 seeded targets,4x6 entries,1 concurrent center slot;36 identities in native3760 compact center positions;5000 completion award",
+    "Lossless512-byte movement vectors expanded to9C00..9DFF before NMI enable; same per-tick lookups; original geometry retained",
+    "Encounter format4: per-loop bounded radial shot speed, stock-relative random aim, native-clock hazard intervals and chord-correct beam width; exact source payload/hooks and native collision continuations guarded",
+    "Capacity trial:13 native movers,10 enemy bullets; same36 ordinary identities; player volleys unchanged",
+    "Death completion: clear all10 relocated shot pictures and extended projectile identities before native14-particle erase; added attackers retain native return/barrier ownership",
+    "Density API: per-loop center cap0..13, three numeric entry caps0..13, enemy-shot cap0..10; three cache bytes9EAD..9EAF; existing slot ownership and chance-fire veto retained",
+    "Konami physical sumFEE8 retained; two on-board CPUs bootstrap1232 Z80 bytes including A600..A6FF, A720..A7EF and9680..977F; unchanged native diagnostics/vectors",
+    "Checksum compensation: 257 distinct non-executed bytes cover every 16-bit adjustment (257*255=65535); FF54..FFEF plus101 existing helper-padding bytes at F779..F78F,F7AA..F7BF,F7FF..F7FF,FAAA..FAAF,FAB7..FABF,FAD4..FADF,FAFB..FB0F,FB2D..FB33; terminal instruction/table guards and emitted values verified; bootstrap code/DATA untouched",
+    "Combat/chance stars:4 to0 animated positions with moving-record/bullet pressure; chance clears36 unused parked-view radii; gameplay converted first; native travel and regular-death stars retained",
+    "Native312 ordered sprite-copy bytes plus64 in two segments: shared0180..01A7 and01B0..01C7; resident48 hardware records and native queues retained"
+  ],
+  "limits": "Targeted exact-complete-archive MAME tests; declared last-life seed/developer stage selection, natural zero-hit Mars bonus and Earth entry. Routine package smoke skipped. No claim of exhaustive hardware timing; existing deployment block retained, installed archive unchanged.",
+  "all_planet_audit": {
+    "passed": true,
+    "source_sha256": "0aeb7411ba6e7b006d06b043c404a78e7f8aa9ca908ab3a9cf4333af7d632064",
+    "archive_sha256": "c9860826e427b76776bd360fccc01f4e7ca02b8a4122353cb706dffef3f9dba5",
+    "script_sha256": "f5b48ae4d5f5373444389f5cf0767571ff412d703ce2b9396f5d9e6c04ae593c",
+    "runs": [
+      {
+        "archive_sha256": "079cea7a16cd69a36c23ecc001ef5e510d57313a41aad3657237ec0b1f64043b",
+        "observations": {
+          "passed": true,
+          "before": true,
+          "frames": 7772,
+          "cases": 7072,
+          "checks": 36528,
+          "mars_stores": 1168,
+          "planets": [
+            {
+              "name": "Neptune",
+              "cases": 1184,
+              "life_changes": 0
+            },
+            {
+              "name": "Uranus",
+              "cases": 1184,
+              "life_changes": 0
+            },
+            {
+              "name": "Saturn",
+              "cases": 1184,
+              "life_changes": 0
+            },
+            {
+              "name": "Jupiter",
+              "cases": 1184,
+              "life_changes": 0
+            },
+            {
+              "name": "Mars",
+              "cases": 1168,
+              "life_changes": 1168
+            },
+            {
+              "name": "Earth",
+              "cases": 1168,
+              "life_changes": 0
+            }
+          ],
+          "errors": []
+        },
+        "runtime": "C:\\code\\GyrussNova\\src\\gyruss-nova\\build\\planet-lives\\before"
+      },
+      {
+        "archive_sha256": "c9860826e427b76776bd360fccc01f4e7ca02b8a4122353cb706dffef3f9dba5",
+        "observations": {
+          "passed": true,
+          "before": false,
+          "frames": 7772,
+          "cases": 7072,
+          "checks": 36528,
+          "mars_stores": 1168,
+          "planets": [
+            {
+              "name": "Neptune",
+              "cases": 1184,
+              "life_changes": 0
+            },
+            {
+              "name": "Uranus",
+              "cases": 1184,
+              "life_changes": 0
+            },
+            {
+              "name": "Saturn",
+              "cases": 1184,
+              "life_changes": 0
+            },
+            {
+              "name": "Jupiter",
+              "cases": 1184,
+              "life_changes": 0
+            },
+            {
+              "name": "Mars",
+              "cases": 1168,
+              "life_changes": 0
+            },
+            {
+              "name": "Earth",
+              "cases": 1168,
+              "life_changes": 0
+            }
+          ],
+          "errors": []
+        },
+        "runtime": "C:\\code\\GyrussNova\\src\\gyruss-nova\\build\\planet-lives\\after"
+      }
+    ],
+    "limits": "Actual six-way dispatcher and shared draw helpers in exact complete source-built archives. Declared RAM/register fixtures: all256 life counts, both players, both screen orientations, all six planets; later loops through the8-bit stage boundary at counts0/1/254/255. Preserved faulty package expects Mars-only +24 modulo256. No assertion of unrelated gameplay or physical timing safety."
+  }
+}

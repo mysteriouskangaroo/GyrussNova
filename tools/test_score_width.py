@@ -14,6 +14,8 @@ def main():
  values=[0,1,49,50,9999,99999,999499,999949,999999,1000000,9999999,10000000,99999999,100000000,109999999,259999999,349999999,359999499,MAXIMUM]
  rng=random.Random(1983)
  values+= [rng.randrange(MAXIMUM+1)for _ in range(30)]
+ # The compact letter lookup must still draw every leading code0..35.
+ values+= [i*10000000+1234567 for i in range(36)]
  for player in(0,1):
   for n in values:
    for command,amount in amounts.items():

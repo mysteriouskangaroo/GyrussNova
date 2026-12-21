@@ -1,5 +1,18 @@
 # Gyruss Nova gameplay traces
 
+Mars approach `4B68 -> table4B70 -> 4CCA` retains a native integrity sum
+embedded in planet drawing. `C0 + sum(06E0..07DF)` is added to total lives
+`9600` and must be zero. The earlier score/HUD source changes left this sum
+at `58`, adding `18` hex (24 decimal) without refreshing the HUD. The next
+Earth stage's command6 then showed those 24 new spares. This was reproduced
+from a last-life state in the preserved complete source-built package.
+The build now enforces sum `40` and the unchanged native calculation.
+The score letter lookup uses base `4DDC-10` with its original index, removing
+`SUB10` without changing any fetched glyph. Its terminal `JP0796` leaves
+`07DB..07DC` unreachable before the fixed chance-star loop `07DD`; `07DB`
+holds generated compensation. Public digit entries and native planet/life
+instructions remain fixed. See [the diagnosis and tests](../../docs/MARS_LIVES_FIX.md).
+
 Current score representation:0685 applies native413D awards to five-byte
 P1/P2 scores9B30/9B35, then14A3 compares/copies all five bytes into940B..0F.
 0755/075F/0769 draw eight-character fields using existing glyphs3362/4DDC.
