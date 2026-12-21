@@ -16,7 +16,7 @@ local finish=mem:install_read_tap(0x9fa0,0x9fa0,'benchmark-end',function()
 end)
 local co=coroutine.create(function()
  wb(0xc180,0);m.devices[':sub'].spaces.program:write_u8(0x2000,0)
- for _,chance in ipairs({false,true})do for stage=3,23,4 do for art=0,1 do for _,profile in ipairs({0,129,194})do
+ for _,chance in ipairs({false,true})do for stage=3,23,4 do for art=0,1 do for _,profile in ipairs(os.getenv('NATIVE_ONLY')=='1' and {0} or {0,129,194})do
   for a=0x9000,0x995f do if a<0x9680 or a>=0x9780 then wb(a,0)end end
   for a=0x9e00,0x9eaf do wb(a,0)end
   wb(0x9000,255);wb(0x9669,1);wb(0x960b,stage-(chance and 0 or 3));wb(0x960d,art)
@@ -34,6 +34,11 @@ local co=coroutine.create(function()
    rows[#rows+1]=string.format('{"chance":%s,"stage":%d,"art":%d,"profile":%d,"frame":%d,"us":%.9f,"state":"%s"}',tostring(chance),stage,art,profile,f,elapsed,table.concat(bytes))
   end
  end end end end
+ local extra=os.getenv('GYRUSS_COMBAT_STATE')
+ if extra and extra~='' then
+  phase='state'
+  dofile(extra)(invoke,wb,mem,cpu)
+ end
  phase='done'
 end)
 emu.register_frame_done(function()

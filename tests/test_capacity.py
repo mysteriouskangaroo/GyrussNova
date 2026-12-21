@@ -44,8 +44,10 @@ class CapacityTests(unittest.TestCase):
             capacity.balance_sub(sub)
             values=bytes(int(v,16)for v in re.findall(r'\$([0-9A-F]{2})(?=[,\s])',(Path(directory)/'checksum.asm').read_text()))
             sub[0x1f54:0x1ff0]=values
-        with self.assertRaisesRegex(ValueError,'exactly at shared0180'):
-            capacity.validate(main,sub,feature,stars)
+            for address,value in zip(capacity.EXTRA_CHECKSUM_ADDRESSES,capacity.extra_checksum_values(),strict=True):
+                sub[address-0xe000]=value
+            with self.assertRaisesRegex(ValueError,'exactly at shared0180'):
+                capacity.validate(main,sub,feature,stars)
 
     def test_opcodes_encrypt_at_fetch_addresses_but_operands_stay_raw(self):
         # Independent hardware XOR truth table. Both prefix bytes are fetches.
@@ -82,17 +84,23 @@ class CapacityTests(unittest.TestCase):
                     r'\$([0-9A-F]{2})(?=[,\s])', (target / 'checksum.asm').read_text()))
                 self.assertEqual(len(values), 156)
                 balanced = image[:0x1f54] + values + image[0x1ff0:]
-                self.assertEqual(len(balanced), 8192)
-                self.assertEqual(sum(balanced) & 65535, 0xfee8)
-                self.assertEqual(balanced[:0x1f54], image[:0x1f54])
-                self.assertEqual(balanced[0x1ff0:], image[0x1ff0:])
+                allowed=set(range(0x1f54,0x1ff0))
+                for address,value in zip(capacity.EXTRA_CHECKSUM_ADDRESSES,capacity.extra_checksum_values(),strict=True):
+                    balanced[address-0xe000]=value
+                    allowed.add(address-0xe000)
+                self.assertEqual(len(allowed),257)
+                self.assertEqual(len(balanced),8192)
+                self.assertEqual(sum(balanced)&65535,0xfee8)
+                self.assertTrue(all(image[i]==v or i in allowed for i,v in enumerate(balanced)))
                 self.assertFalse(capacity.balance_sub(balanced))
 
     def test_insufficient_padding_fails_without_emitting_a_compensation(self):
         with tempfile.TemporaryDirectory() as directory,patch.object(capacity,'ASM',Path(directory)):
-            with self.assertRaisesRegex(ValueError,'does not fit'):
-                capacity.balance_sub(bytes(8192))
+            with patch.object(capacity,'CHECKSUM_RANGES',((0xff54,0xfff0),)):
+                with self.assertRaisesRegex(ValueError,'257 distinct'):
+                    capacity.balance_sub(bytes(8192))
             self.assertFalse((Path(directory)/'checksum.asm').exists())
+            self.assertFalse((Path(directory)/'checksum-extra.asm').exists())
 
     def test_failed_trial_cannot_touch_installed_files(self):
         with tempfile.TemporaryDirectory() as directory:

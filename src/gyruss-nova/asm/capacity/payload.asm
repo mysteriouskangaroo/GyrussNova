@@ -80,19 +80,23 @@ CAP_SELECT_NATIVE:
     LD A,($91AE)
     AND A
     RET NZ
-    CALL $5948
+    ; Zero private attackers use JP instead of CALL for both collision
+    ; routines. Return directly after the native scan, never DJNZ from zero.
+    DB CAP_RANGE_CALL
+    DW $5948
     LD A,($9000)
     INC A
     RET NZ
     LD IX,$9E00
     LD IY,$9E80
-    LD B,2 ; Third physical record belongs to the invulnerable asteroid.
+    LD B,CAP_PRIVATE_COUNT ; Third physical record belongs to the invulnerable asteroid.
     JP $595A
     DEFS CAP_HIT_SINGLE-$,0
-    CALL $5BC3 ; Player-only swept radial test; ship/enemy shots retain5B79.
+    DB CAP_RANGE_CALL
+    DW $5BC3 ; Player-only swept radial test; ship/enemy shots retain5B79.
     RET NZ
     LD HL,$9E00
-    LD B,2 ; Third physical record belongs to the invulnerable asteroid.
+    LD B,CAP_PRIVATE_COUNT ; Third physical record belongs to the invulnerable asteroid.
     LD IY,$9E80
     JP $5BC3
     ASSERT $ == CAP_WARNING_RAPID
@@ -108,7 +112,7 @@ CAP_SELECT_NATIVE:
     LDI ; Last native strided suffix byte, redirected at04E7.
     LD E,$80 ; D is already A1/A3: selected shared bank +0180.
     LD HL,$9E50
-    LD BC,40 ; Ten4-byte bullets; skip retired two-bullet gap.
+    LD BC,4*CAP_BULLET_COUNT ; Skip every unused shot view.
     LDIR
     LD E,$B0 ; Preserve shared paired-mover base01B0.
     LD HL,$9E80

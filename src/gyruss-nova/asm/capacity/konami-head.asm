@@ -35,7 +35,7 @@
     DB $95,$F3,$86 ; $F799 JSR native four-byte polar converter
     DB $08,$03 ; $F79C BRA extra movers
     DB $BB,$C8,$28 ; $F79E LEAU40,U
-    DB $11,$48 ; $F7A1 LEAU8,U: skip retired bullet views to01B0
+    DB $11,$48 ; $F7A1 LEAU gap,U: skip retired bullet views to01B0
     DB $04,$03 ; $F7A3 LDA3 extra movers
     DB $B5,$0C ; $F7A5 STA native conversion count
     DB $FC,$FA,$00 ; $F7A7 JMP relocated paired converter

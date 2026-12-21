@@ -7,7 +7,7 @@ local all_waves=os.getenv('GYRUSS_RASTER_ALL_WAVES')=='1'
 local extra_mover_tails=0;local extra_bullet_tails=0
 local expanded=mem:read_u16(0x08c6)==0x9a00
 local bullet_slots=expanded and mem:read_u8(0x21a5)or 0
-local extra_slots=expanded and mem:read_u8(mem:read_u8(0x2339)==0xcd and 0x235d or 0x235a)or 0
+local extra_slots=expanded and mem:read_u8(mem:read_u16(0x2354)==0x21dd and 0x235d or 0x235a)or 0
 -- Native1AEC temporarily repurposes all14 projectile outputs9900..9934 as
 -- harmless ship-death particles (67 initially, then1AE2's animation codes).
 -- Track the actual initializer/clear, not just a convenient sprite code.

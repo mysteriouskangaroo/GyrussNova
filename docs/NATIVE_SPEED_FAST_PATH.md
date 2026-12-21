@@ -1,5 +1,8 @@
 # Native-speed dispatch optimization
 
+[Current combat timing and build options](COMBAT_SPEED.md) cover the later
+workbook-wide specialization. The measurements below describe the earlier build.
+
 Follow-up: the actor-only comparisons and static collision fixtures below did
 not cover radial motion of parked center enemies. The user report reproduced
 a fixed-radius selector defect before and after this optimization. See
@@ -93,6 +96,60 @@ an unchanged17.204ms timing failure. Functional passes do not lift the existing
 deployment/physical-hardware release block.
 
 ## Reproduction and evidence
+
+### Current loop2 slowdown diagnosis
+
+The Mars-fixed source `0aeb7411ba6e` / complete archive `c9860826e427`
+was profiled from board25 for15,000 video frames with the saved workbook
+settings and original CPU clocks. No tuning DATA was substituted. Entry,
+Enemy and Bonus movement remain100% on both loops1/2, retaining the native
+dispatch path. Loop2 nevertheless changes center admission10->11, one-warp
+entry admission2->3, enemy-shot cap8->9, fire100->110%, formation types from
+fixed to random, and launch spacing/shot/hazard geometry controls. These
+change possible workload without requesting faster actor movement; this
+profile does not isolate each setting's marginal cost.
+
+Regular single returns exceeded16.5000165ms in80 of12,072 measured updates;
+the peak was18.056966ms on board26, active gameplay state7. The independent
+section observer attributes8.514ms to enemies,2.228ms to collisions and
+1.493ms to enemy bullets in that frame. Neither asteroid nor beam was active;
+wave completion took only0.038ms. This is an active-combat deadline failure,
+distinct from the historical transition-heavy peak described above.
+
+Two nested entries produce an outer peak32.934896ms on board27; retain this
+separately from the single-return peak. The chance segment recorded zero
+overruns in1,944 updates, peaking14.999023ms. The run has zero resets, invalid
+shot speeds/aims or postboot helper writes. Its overall gameplay timing check
+fails. These measurements reproduce a plausible cause for occasional reported
+slowdown without proving the exact scene or host-emulator performance in the
+user's session. No tuning or ROM instructions were changed for this diagnosis.
+
+[LOOP2_SLOWDOWN_RESULTS.json](LOOP2_SLOWDOWN_RESULTS.json) records the exact
+package, settings, component measurements and unmodified-clock failure.
+
+The user's follow-up localized visible dips to moving formations with the
+beam present. A second read-only run using `--stage 25 --beam-audit`
+records each regular update's92BE beam state,
+actual live ordinary entry records, bullet/mover counts and component costs.
+It reproduces the prior gameplay results and every NMI aggregate exactly.
+For live-ship state7, unnested top-level loop2 updates:
+
+| Scene at update entry | Updates | Over budget | Rate | Mean beam-controller cost |
+| --- | ---: | ---: | ---: | ---: |
+| Formations, beam active |806 |39 |4.84% |0.730ms |
+| Formations, beam inactive |1513 |39 |2.58% |0.033ms |
+| No entry records, beam active |1458 |0 |0% |0.660ms |
+| No entry records, beam inactive |2331 |2 |0.09% |0.031ms |
+
+The active beam's additional work supports the reported overlap as a source
+of noticeable dips. Formation work can also overrun without it. These are
+different natural workloads, so the rates do not measure an isolated causal
+percentage or prove that removing/changing the beam would fix timing. The
+beam handler peaks0.994ms in the overlap bucket;28 of39 overlap violations
+spend enough time in that handler to account arithmetically for the deadline
+excess. This is component cost accounting, not a beam-disabled simulation.
+No ROM/tuning was changed, and sub-CPU renderer cost was not separately
+profiled. The bound JSON includes definitions, raw-trace digest and limits.
 
 ```powershell
 .\build.ps1 -SkipDeployment -SkipPackageChecks

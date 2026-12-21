@@ -1,9 +1,9 @@
 ; Generated values for existing non-executed helper padding; emits no bytes here.
 ; Actual DB declarations stay at asserted addresses in konami-head/tail.asm.
 NOVA_CHECKSUM_F779 EQU $00
-NOVA_CHECKSUM_F77A EQU $00
-NOVA_CHECKSUM_F77B EQU $00
-NOVA_CHECKSUM_F77C EQU $32
+NOVA_CHECKSUM_F77A EQU $7F
+NOVA_CHECKSUM_F77B EQU $FF
+NOVA_CHECKSUM_F77C EQU $FF
 NOVA_CHECKSUM_F77D EQU $FF
 NOVA_CHECKSUM_F77E EQU $FF
 NOVA_CHECKSUM_F77F EQU $FF

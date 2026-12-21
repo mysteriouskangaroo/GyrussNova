@@ -244,8 +244,9 @@ def check_enemy_fire(main, feature, capacity=False):
     records = bytes.fromhex("0e6e1e1a6a380696030300004600000e6e1e1a6a38069603037001460000")
     if main[0x2c37:0x2c55] != records:
         raise ValueError("Embedded firing parameter records moved or changed")
-    if main[0x2195:0x2199] != bytes.fromhex("dd213093") or main[0x21a4:0x21a6] != bytes.fromhex("060a" if capacity else "0608"):
-        raise ValueError("Native eight-slot bullet updater changed")
+    from progression import slot_limits
+    if main[0x2195:0x2199] != bytes.fromhex("dd213093") or main[0x21a4:0x21a6] != bytes((6,slot_limits()[1] if capacity else 8)):
+        raise ValueError("Enemy bullet updater disagrees with configured slots")
     if main[0x5faf] != 0x3a or main[0x5fb1:0x5fb4] != bytes.fromhex("003e5a"):
         raise ValueError("Checksum compensation must remain a discarded low-ROM read followed by LD A,5A")
     # The compact population cap is equivalent only while the native slot
@@ -254,7 +255,7 @@ def check_enemy_fire(main, feature, capacity=False):
         pointer = int.from_bytes(main[a:a+2], "little")
         if not 0 <= pointer <= len(main)-15 or main[pointer+6] > 8:
             raise ValueError("Native firing parameter exceeds eight-slot allocator assumption")
-    return ["Enemy fire: embedded native parameter records retained; ten-slot capacity admission supersedes the original eight-slot limit" if capacity else "Enemy fire v1: native 8 slots; no extra ROM/RAM; embedded parameter records retained",
+    return ["Enemy fire: embedded native parameter records retained; configured capacity enforced by workbook validation and compiled scans" if capacity else "Enemy fire v1: native 8 slots; no extra ROM/RAM; embedded parameter records retained",
             "Enemy speed sampler: all 18 native velocities within FE00..FE67; discarded-read compensation confined to ROM0000..00FF"]
 
 
@@ -301,8 +302,16 @@ def structural(chips, manifest):
         checks += validate_image(main)
         from progression import validate_motion_clock
         checks += validate_motion_clock(main,manifest['features'].get('geometry_preserving_motion_v1'))
-        if chips['gyrussk.9'][0x1cbb:0x1cc9]!=bytes.fromhex('3a2d9be6cf2007af32419ec3ec0b'):
-            raise ValueError('Native-speed fast path must ignore Fire bits and retain the scaled fallback')
+        from progression import compiled_actor_target
+        if compiled_actor_target()==0x4905:
+            native=bytes.fromhex('af32419ec3ec0b')+bytes(6)
+            # Compare instructions to the reconstructed canonical source build.
+            original=(ROOT/'src/originals/build/cpu-main.bin').read_bytes()
+            native+=original[0x4f37:0x4f6f]
+            if chips['gyrussk.9'][0x1cbb:0x1d00]!=native:
+                raise ValueError('Native movement build must use canonical double-add arithmetic')
+        elif chips['gyrussk.9'][0x1cbb:0x1cc9]!=bytes.fromhex('3a2d9be6cf2007af32419ec3ec0b'):
+            raise ValueError('Scaled build must ignore Fire bits when selecting movement clocks')
         from progression import validate_spacing
         checks += validate_spacing(main,manifest['features'].get('formation_launch_spacing_v1'))
     spread = manifest.get("features", {}).get("enemy_spread_v3")
@@ -425,7 +434,9 @@ def structural(chips, manifest):
         if independent!=expected or main[0x1602:0x160c]!=bytes(expected['regular_pool']):
             raise ValueError('Independent formation pools/allocation changed')
         guards={0x3f2:'dd7704c35404',0x160c:'3aae91a73e09c83cc9',
-                0x4f1c:'3a7894a7200d',0x4f22:'ddcb0a56c2765fdd7e04180400',
+                0x4f16:'3aae91a720f52a77947ca77d200addcb0a56c2765fdd7e04',
+                0x4f2e:'21b937d7ebc3'+('c8a6' if compiled_actor_target()==0x4905 else '374f')+'00',
+                0x5f76:'3a0b96cdd514c32e4f',
                 0x4fa8:'2a0c9b2bc3'+link['TUNE_RELEASE_BATCH'].to_bytes(2,'little').hex(),
                 0x3581:'cd'+link['TUNE_ACTOR_VECTOR'].to_bytes(2,'little').hex()}
         for address,raw in guards.items():
@@ -584,8 +595,8 @@ def structural(chips, manifest):
             raise ValueError('Appearance/count trampoline must preserve native route and cohort ownership')
         if main[0x5552:0x5561]!=bytes.fromhex('3a039ba7c8212c9b35c0c3ef56')+bytes(2):
             raise ValueError('Visible-warning lifetime must erase artwork without forgetting the queued formation')
-        schedule=bytes.fromhex('dde53a029ba7cce756dde121989e7ea7280135c3ef26')+bytes(7)
-        schedule+=bytes.fromhex('af322c9bc9003e64322c9bc3bb4a')+bytes(12)
+        schedule=bytes.fromhex('dde53a029ba7cce756dde121989e7ea7280135c3ef26212e9234c3f60b')
+        schedule+=bytes.fromhex('af322c9bc9003e64322c9bc3bb4a3a00940f0f0fe601c63e4fc9')
         if main[0x1ee5:0x1f1c]!=schedule or main[0x55fe:0x5607]!=bytes.fromhex('c3865d')+bytes(6):
             raise ValueError('Penultimate-appearance schedule or native clear-bonus sound hook changed')
         if main[0x3e9:0x3f2]!=bytes.fromhex('3e02320e9bc3081f00'):
@@ -1042,12 +1053,18 @@ def build(args):
                 "evidence": "docs/RANDOM_FORMATION_ENTRANCES.md; focused static/live allocation tests; physical timing review remains required"}
         if 'capacity_trial_v1' in manifest.get('features', {}):
             report['physical_capacity']['allocation_status'] = 'Experimental mapped-RAM expansion; known frame-budget failures; not hardware-ready'
+            from progression import slot_limits
+            movers,bullets=slot_limits()
+            from progression import compiled_actor_target
             report['capacity_trial'] = dict(manifest['features']['capacity_trial_v1'],
+                actor_dispatch='native' if compiled_actor_target()==0x4905 else 'general',
+                ordinary_movers=movers, moving_slots=movers+1, enemy_bullet_slots=bullets,
+                copied_bytes=312+24+4*bullets,
                 deployment_allowed=False, hardware_timing_status='failed',
-                evidence='docs/CAPACITY_TRIAL.md', extra_movers=3, extra_enemy_bullets=2,
-                native_sprite_copy_bytes=312, appended_sprite_copy_bytes=64,
+                evidence='docs/CAPACITY_TRIAL.md', extra_movers=movers-9, extra_enemy_bullets=max(0,bullets-8),
+                native_sprite_copy_bytes=312, appended_sprite_copy_bytes=24+4*bullets,
                 source_bootstrap_bytes=1232, clocks_and_populated_chips_unchanged=True)
-            report['entrance_warning_allocations']['capacity_override'] = 'See capacity_trial: three extra movers, two extra bullets and 64 appended output bytes'
+            report['entrance_warning_allocations']['capacity_override'] = 'See capacity_trial: see ordinary_movers, enemy_bullet_slots and copied_bytes'
         write(output/"structural-verification.json", report)
         write(report_path, report)
         if not args.skip_packaging:

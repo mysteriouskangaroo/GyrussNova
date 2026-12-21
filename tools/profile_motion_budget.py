@@ -11,7 +11,10 @@ def main():
  p.add_argument('--entry-center',type=int,choices=range(14))
  p.add_argument('--entry',type=int,choices=(100,125,150));p.add_argument('--enemy',type=int,choices=(100,125,150))
  p.add_argument('--bonus',type=int,choices=(100,125,150,175))
+ p.add_argument('--beam-audit',action='store_true',help='Read-only per-update beam/formation timing trace')
  a=p.parse_args();out,v=current_build('gyruss-nova',True)
+ if v['capacity_trial'].get('actor_dispatch')=='native' and any(n and n!=100 for n in (a.entry,a.enemy,a.bonus)):
+  p.error('This build only has native movement. Rebuild with the requested speeds in the workbook.')
  doc=json.loads(CONFIG.read_text());trial=copy.deepcopy(doc)
  for r in trial['loops']:
   for key,value in (('formation_speed_percent',a.entry),('enemy_speed_percent',a.enemy),('bonus_speed_percent',a.bonus)):
@@ -23,6 +26,7 @@ def main():
   if a.entry_center is not None:r['center_attack_entry_max']={k:min(n,a.entry_center)for k,n in r['center_attack_entry_max'].items()}
  suffix=''.join(f'-{k}{n}'for k,n in (('entry',a.entry),('enemy',a.enemy),('bonus',a.bonus))if n is not None)
  if a.entry_center is not None:suffix+=f'-entrycenter{a.entry_center}'
+ if a.beam_audit:suffix+='-beam-audit'
  run=out/f'budget-{a.stage}-{a.center}-{a.bullets}{suffix}';run.mkdir(exist_ok=True)
  fixture=run/'config.lua';fixture.write_text('return '+lua({'table':list(encode_density(trial)),'profiles':list(encode(trial))}if trial!=doc else {})+'\n')
  script=ROOT/'tests/motion-budget.lua';game=ROOT/'tests/object-pools-observer.lua'
@@ -30,6 +34,7 @@ def main():
  archive=Path(v['archive']);env=dict(os.environ,GYRUSS_BUDGET_CONFIG=str(fixture),GYRUSS_BUDGET_GAMEPLAY=str(game),
   GYRUSS_INVENTORY_STAGE=str(a.stage),GYRUSS_DEV_CONTROLS=str(ROOT/'tools/developer-controls.lua'),
   GYRUSS_GAMEPLAY_SCRIPT=str(ROOT/'tests/firepower-gameplay.lua'),GYRUSS_FIRE_NOVA='1',GYRUSS_DIFFICULTY='8',GYRUSS_ENTRY_CAP_CONFIG=str(caps))
+ if a.beam_audit:env['GYRUSS_BEAM_BUDGET_TRACE']=str(run/'beam-updates.csv')
  for name in ('motion-budget.json','result.json','object-pools.json'):(run/name).unlink(missing_ok=True)
  snapshot=run/'observer.lua';snapshot.write_bytes(script.read_bytes());script_digest=sha(snapshot.read_bytes())
  proc=subprocess.run([config()['mame'],'gyruss','-noreadconfig','-rompath',str(archive.parent),'-window','-video','none',

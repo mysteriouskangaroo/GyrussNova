@@ -112,7 +112,8 @@ def validate(main,feature):
     canonical=(ROOT/'src/originals/build/cpu-main.bin').read_bytes()
     collision=bytearray(canonical[0x590e:0x5bff])
     if main[0x08c5:0x08c8]==bytes.fromhex('cd009a'):
-        for a,h in ((0x5933,'0a'),(0x5939,'509e'),(0x5943,'c3819a'),(0x5b63,'c39b9a'),
+        from progression import slot_limits
+        for a,h in ((0x5933,f'{slot_limits()[1]:02x}'),(0x5939,'509e'),(0x5943,'c3819a'),(0x5b63,'c39b9a'),
                     (0x5b76,'c39b9a'),
                     (0x5a0f,'cde65a'),(0x5a35,'cde65a'),(0x5a5b,'cde65a'),(0x5bd5,'c60ffe15')):
             collision[a-0x590e:a-0x590e+len(bytes.fromhex(h))]=bytes.fromhex(h)
@@ -122,6 +123,12 @@ def validate(main,feature):
         collision[0x5ae6-0x590e:0x5b53-0x590e]=PARKED_SHOT_SELECTOR
     if main[0x3760:0x37a8]!=canonical[0x3760:0x37a8]or main[0x590e:0x5bff]!=collision:
         raise ValueError('Native parked geometry or player-shot collision code changed')
+    if (main[0x9d6]!=1 or main[0x9f8:0x9fa]!=bytes.fromhex('0624') or
+            main[0x9fa:0xa1a]!=canonical[0x9fa:0xa1a] or main[0xb50:0xb64]!=canonical[0xb50:0xb64] or
+            main[0x8f8:0x8fb]!=bytes.fromhex('cdd209') or main[0xdc1:0xdc7]!=bytes.fromhex('cd430ecde309') or
+            main[0xe43:0xe50]!=bytes.fromhex('cd689baf111000063d771910fc') or
+            main[0x664]!=18 or main[0x3af2:0x3b1f]!=bytes.fromhex('dd21b090111000216098010012dd7e00a72014cd8113772c712c712c0f0f0f0f772cdd1910e7c97dc6046f18f5')):
+        raise ValueError('Parked save, borrowed constants, attract integrity words or travel star initialization changed')
     if main[0x09e7]!=36 or main[0x23b8:0x23c1]!=bytes.fromhex('06243a00944f0fe61f'):
         raise ValueError('Parked-enemy count or per-frame cache changed')
     if main[0x23fa:0x23fd]!=bytes.fromhex('cddb30')or main[0x2411]!=0xc1 or main[0x30db:0x30e3]!=bytes.fromhex('79ddae0fe607c0c5'):

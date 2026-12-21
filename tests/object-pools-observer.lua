@@ -3,7 +3,7 @@
 local m=manager.machine
 local cpu=m.devices[":maincpu"];local mem=cpu.spaces["program"]
 local expanded=mem:read_u16(0x08c6)==0x9a00
-local extra_slots=expanded and mem:read_u8(mem:read_u8(0x2339)==0xcd and 0x235d or 0x235a)or 0
+local extra_slots=expanded and mem:read_u8(mem:read_u16(0x2354)==0x21dd and 0x235d or 0x235a)or 0
 local bullet_slots=expanded and mem:read_u8(0x21a5)or 8
 local frame=0;local taps={};local seen={};local rows={}
 local maximum={primary=0,parked=0,enemy_bullets=0,player_volleys=0,player_projectiles=0}

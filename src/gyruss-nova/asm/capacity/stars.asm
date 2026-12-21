@@ -11,8 +11,10 @@ STAR_LIVE:
     ASSERT $ == $9EB7
     LD HL,$9330
     LD DE,16
-    LD B,10
+    LD B,CAP_BULLET_COUNT
     LD A,($922E) ; Prior completed moving-object count, including extras/specials.
+    CP 16
+    JR NC,STAR_ZERO ; Even an empty shot pool cannot raise the quota.
     LD C,A
 STAR_COUNT_SHOTS:
     LD A,(HL)
@@ -22,15 +24,15 @@ STAR_COUNT_SHOTS:
 STAR_NEXT_SHOT:
     ADD HL,DE
     DJNZ STAR_COUNT_SHOTS
-    LD A,C
+    ; max(0,19-pressure) >> 2 equals max(0,4-floor(pressure/4)).
+    LD A,19
+    SUB C
+    JR NC,STAR_DIVIDE
+STAR_ZERO:
+    XOR A
+STAR_DIVIDE:
     SRL A
     SRL A
-    LD C,A
-    CP 4
-    LD A,B ; Shot-count DJNZ left B=0; preserve the CP4 carry.
-    JR NC,STAR_QUOTA_READY
-    LD A,4
-    SUB C ; max(0,4-floor((moving records + live bullets)/4)).
 STAR_QUOTA_READY:
     LD (CAP_STAR_QUOTA),A
     PUSH AF

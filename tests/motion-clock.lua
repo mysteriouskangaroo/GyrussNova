@@ -73,7 +73,7 @@ local function run_path(c)
   local n=rb(p+1);check(n==expected_count and n>=1 and n<=3,'native tick budget')
   local start=rb(p+3)+1;start=start%256
   if rate==16 then check(start==f%256,'100 percent keeps native AI phase')end
-  load(actual);wb(0x922e,0);invoke(0x2518);actual=state()
+  load(actual);wb(0x922e,0);invoke(cfg.native and 0x4905 or 0x2518);actual=state()
   check(rb(0x922e)==1,'count routed actor once per real frame')
   check(rb(0x9400)==f%256 and rb(0x9e41)==0,'restore global frame/subtick state')
   load(reference);wb(0x922e,1);native_ticks(n,start);reference=state()
@@ -105,7 +105,7 @@ local co=coroutine.create(function()
  end end end end
  for _,c in ipairs(cfg.cases)do run_path(c)end
  phase='one-fire-opportunity-per-real-frame'
- clear();record=0x9010;view=0x9810;wb(0x9b2d,2)
+ clear();record=0x9010;view=0x9810;wb(0x9b2d,cfg.native and 0 or 2)
  local shots,expected=0,0
  local fire=mem:install_read_tap(0x2bb6,0x2bb6,'real-frame-firing-input',function()
   local pc=cpu.state.PC.value;if pc==0x2bb6 or pc==0x2bb7 then
@@ -116,7 +116,7 @@ local co=coroutine.create(function()
   expected=f;wb(0x9400,f);invoke(0x4f80)
   wb(record,255);wb(record+4,0);wb(record+10,1);wb(record+7,200);wb(record+1,64)
   cpu.state.IX.value=record;cpu.state.IY.value=view
-  local before=shots;invoke(0x2518);check(shots-before==1,'speed must not multiply firing opportunities')
+  local before=shots;invoke(cfg.native and 0x4905 or 0x2518);check(shots-before==1,'speed must not multiply firing opportunities')
  end
  fire:remove()
  phase='done'

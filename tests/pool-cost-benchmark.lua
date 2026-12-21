@@ -32,7 +32,7 @@ local function row(kind,speed,active,frame)
 end
 local co=coroutine.create(function()
  wb(0xc180,0);m.devices[':sub'].spaces.program:write_u8(0x2000,0)
- for code=0,2 do for active=0,1 do for frame=0,31 do
+ for code=0,(mem:read_u16(0x2360)==0x4905 and 0 or 2) do for active=0,1 do for frame=0,31 do
   clear(frame);wb(0x9b2d,code*5)
   local rate=16+code*4
   wb(0x9e42,(frame*rate)%16);wb(0x9e46,(frame*rate)%16)

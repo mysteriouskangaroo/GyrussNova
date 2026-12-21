@@ -164,7 +164,9 @@ def field_value(row, key):
 
 
 def read_workbook(path=WORKBOOK):
-    from progression import encode
+    from progression import encode, slot_limits
+    movers,bullets=slot_limits()
+    excess=[]
     path = Path(path)
     if not path.is_file():
         raise ValueError(f'Tuning workbook missing: {path}')
@@ -201,6 +203,10 @@ def read_workbook(path=WORKBOOK):
                     if type(value) not in (int, float) or not math.isfinite(value) or value != int(value):
                         raise ValueError(f'Tuning!{cell.coordinate} ({heading}): enter a whole number')
                     value = int(value)
+                if key=='enemy_bullet_max' or key=='center_attack_max' or key.startswith('center_attack_entry_max.'):
+                    ceiling=bullets if key=='enemy_bullet_max' else movers
+                    if value>ceiling and not (key!='enemy_bullet_max' and movers==12 and value==13):
+                        excess.append(f'Tuning!{cell.coordinate} ({heading}) {value} exceeds {ceiling}')
                 if '.' in key:
                     parent, child = key.split('.')
                     row[parent][child] = value
@@ -212,6 +218,8 @@ def read_workbook(path=WORKBOOK):
                 raise ValueError(f'Tuning!B{n}: Stage numbers is derived from the trip number; expected {field_value(row, "boards")}')
             # Use the real compiler to check presets, caps and paired intervals,
             # while reporting the spreadsheet row that needs correction.
+            if excess:
+                continue  # Collect all offending cells before rejecting the workbook.
             check = dict(row, loop=1)
             try:
                 encode(dict(format=4, boards_per_loop=24, stage_counter_bits=8,
@@ -221,6 +229,8 @@ def read_workbook(path=WORKBOOK):
             rows.append(row)
         if any(cell.value is not None for line in sheet.iter_rows(min_row=LAST_ROW+1, max_col=len(COLUMNS)) for cell in line):
             raise ValueError('Tuning has extra data rows; keep exactly eleven loop rows')
+        if excess:
+            raise ValueError("capacity/slots.json limits exceeded. " + " | ".join(excess))
         rows.sort(key=lambda r: r['loop'])
         document = dict(format=4, boards_per_loop=24, stage_counter_bits=8, loops=rows)
         encode(document)

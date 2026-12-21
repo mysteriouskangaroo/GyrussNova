@@ -236,8 +236,20 @@
     DB $2A,$17,$96,$CD,$54,$49,$DD,$2A,$19,$96,$FD,$2A,$1B,$96,$3A,$FE ; $48D0
     DB $92,$FE,$02,$38,$4E,$CD,$1C,$4B,$FD,$CB,$01,$E6,$3A,$00,$90,$3C ; $48E0
     DB $20,$08,$3A,$00,$94,$E6,$07,$20,$07,$3A,$00,$90,$3C,$CC,$04,$5D ; $48F0
-    DB $CD,$FA,$96,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00 ; $4900
-    DB $00,$3A,$3E,$93,$FD,$77,$00,$FE,$30,$D0,$FE,$20,$D8,$3A,$00,$90 ; $4910
+    ASSERT $ == $4900
+    CALL TUNE_BEAM_SWEEP
+    JR $4911 ; Skip former 14 NOPs and retain the exact sweep continuation.
+    ASSERT $ == $4905
+; All eleven rows have native movement when the compiler targets this
+; helper. FE startup, explosions and effects still use the full dispatcher.
+    LD A,(IX+0)
+    AND A
+    RET Z
+    INC A
+    JP NZ,$2518
+    JP $1EFB
+    ASSERT $ == $4911
+    DB $3A,$3E,$93,$FD,$77,$00,$FE,$30,$D0,$FE,$20,$D8,$3A,$00,$90 ; $4911
     DB $3C,$C0,$3A,$01,$90,$FD,$96,$03,$C6,$09,$FE,$13,$D0,$3E,$F0,$32 ; $4920
     DB $00,$90,$C9,$DD,$36,$01,$00,$FD,$36,$00,$00,$C9,$6F,$FA,$48,$82 ; $4930
     DB $77,$FB,$48,$82,$7F,$FC,$48,$73,$87,$00,$00,$73,$87,$FD,$48,$72 ; $4940
@@ -383,20 +395,19 @@ NOVA_ENTRY_VECTOR:
     LD A,($91AE)
     AND A
     JR NZ,$4F11
-    LD A,($9478)
+    LD HL,($9477) ; L = secondary selector, H = secondary active flag.
+    LD A,H
     AND A
-    JR NZ,NOVA_SECONDARY_VECTOR
+    LD A,L
+    JR NZ,NOVA_LOOKUP_ENTRY_VECTOR
     BIT 2,(IX+10)
     JP NZ,$5F76 ; Return/settling states reuse+04: keep their native wave vector.
     LD A,(IX+4) ; Captured source vector, independent of the next queued choice.
-    JR NOVA_LOOKUP_ENTRY_VECTOR
-    NOP ; Preserve the shared vector lookup address.
-NOVA_SECONDARY_VECTOR:
-    LD A,($9477)
 NOVA_LOOKUP_ENTRY_VECTOR:
     LD HL,$37B9
     RST $10
     EX DE,HL
+    JP CAP_DOUBLE_VECTOR ; Build-selected arithmetic, same two additions per axis.
 
     DEFS $4F37-$,$00
     ASSERT $ == $4F37
@@ -778,7 +789,7 @@ PLAYER_ORIENTATION_GRAPHICS:
 ENTRY_NATIVE_VECTOR:
     LD A,($960B)
     CALL $14D5
-    JP $4F32
+    JP NOVA_LOOKUP_ENTRY_VECTOR
     DEFS $5F7F-$,0
     DB $22,$27,$96,$22,$47,$96,$3A,$41,$94,$32,$20,$96,$47,$3A ; $5F7F
     DB $58,$94,$A7,$28,$04,$78,$32,$40,$96,$11,$00,$04,$FF,$3C,$32,$2C ; $5F8D
@@ -786,7 +797,7 @@ ENTRY_NATIVE_VECTOR:
 ; 5FAF unused LD A,(nn), followed immediately by LD A,5A. Read an immutable
 ; low-ROM byte with the same13T instruction; address bytes balance full-ROM sum00.
 ; A and flags have no live use here. Never disable the native integrity checks.
-    DB $45,$96,$3A,$8E,$00,$3E,$5A,$32,$65,$94,$CD,$43,$0E,$CD,$F2,$3A ; $5FAD
+    DB $45,$96,$3A,$CE,$00,$3E,$5A,$32,$65,$94,$CD,$43,$0E,$CD,$F2,$3A ; $5FAD
     DB $C3,$0B,$08,$30,$31,$32,$33,$2E,$2F,$2C,$2D,$2A,$2B,$28,$29,$26 ; $5FBD
     DB $27,$24,$25,$22,$23,$20,$21,$26,$27,$24,$25,$2A,$2B,$28,$29,$2E ; $5FCD
     DB $2F,$2C,$2D,$30,$31,$32,$33,$2D,$2C,$2F,$2E,$29,$28,$2B,$2A,$25 ; $5FDD

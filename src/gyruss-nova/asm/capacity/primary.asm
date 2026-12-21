@@ -1,19 +1,22 @@
 ; Native ten + two separate ordinary attackers;9E20 is dedicated to the asteroid.
     ASSERT $ == $2339
-    CALL SPEED_FRAME
+    INCLUDE "../progression/frame-policy.asm"
     XOR A
     LD ($922E),A
+    LD (SPEED_EXTRA),A ; One reset before the whole batch, including empty pools.
     LD IX,$9010
     LD IY,$9810
     LD B,10
-    CALL CAP_UPDATE_RANGE
+    ; When no private attackers are compiled, tail-call the native ten.
+    DB CAP_RANGE_CALL
+    DW CAP_UPDATE_RANGE
     DEFS $2354-$,0 ; Same fixed private-dispatch address; asteroid is never dispatched here.
     LD IX,$9E00
     LD IY,$9E80
-    LD B,2
+    LD B,CAP_PRIVATE_COUNT
 CAP_UPDATE_RANGE:
     PUSH BC
-    CALL $2518
+    CALL CAP_ACTOR_UPDATE ; Build selects the all-native or general movement path.
     LD DE,16
     ADD IX,DE
     LD E,8

@@ -17,15 +17,18 @@ def run(name):
         '-nvram_directory',str(run/'nvram')],cwd=run,capture_output=True,text=True,timeout=120)
     write(run/'mame.log',proc.stdout+proc.stderr)
     assert proc.returncode==0 and target.exists(),str(run/'mame.log')
-    r=json.loads(target.read_text());assert r['passed'] and len(r['rows'])==256,str(run/'mame.log')
+    native=v.get('capacity_trial',{}).get('actor_dispatch')=='native'
+    cases=128 if native else 256
+    r=json.loads(target.read_text());assert r['passed'] and len(r['rows'])==cases,str(run/'mame.log')
     assert sha(Path(v['archive']).read_bytes())==v['archive_sha256']
     groups=[]
     for kind,speed in [('actors',100),('actors',125),('actors',150),('bullets',100)]:
+        if native and speed!=100:continue
         for active in (0,1):
             values=[x['us']for x in r['rows']if(x['kind'],x['speed'],x['active'])==(kind,speed,active)]
             groups.append(dict(kind=kind,speed=speed,active=active,mean_us=sum(values)/len(values),max_us=max(values)))
     result=dict(pool=name,source_sha256=v['source_sha256'],archive_sha256=v['archive_sha256'],
-        script_sha256=sha(script.read_bytes()),cases=256,groups=groups,
+        script_sha256=sha(script.read_bytes()),cases=cases,groups=groups,
         limits='Same32 declared phases/seeds per workload and actual compiled scans; actor and bullet routine times only. No collision/copy/ship/obstacle/NMI overhead included. Does not establish hardware-safe configurations.')
     write(out/'pool-cost-benchmark.json',result);return result
 

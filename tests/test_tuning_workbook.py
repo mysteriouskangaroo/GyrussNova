@@ -29,6 +29,39 @@ class WorkbookTests(unittest.TestCase):
         book.save(self.path)
         book.close()
 
+    def test_compiled_limits_guard_all_loops_and_fields_before_import(self):
+        settings=Path(self.temp.name)/'slots.json'
+        target=Path(self.temp.name)/'progression.json'
+        target.write_text('{"unchanged":true}')
+        self.edit(I15=12,J15=12,K15=12,L15=12,N15=10)
+        settings.write_text('{"ordinary_movers":11,"enemy_bullets":9}')
+        with patch.object(p,'SLOTS',settings):
+            with self.assertRaises(ValueError) as error:
+                w.import_workbook(self.path,target)
+            for field in ('I','J','K','L','N'):
+                self.assertIn(f'Tuning!{field}15',str(error.exception))
+            self.assertEqual(target.read_text(),'{"unchanged":true}')
+            self.edit(**{f'{field}{n}':9 for field in 'IJKLN' for n in range(5,16)})
+            w.import_workbook(self.path,target)
+            self.assertEqual(json.loads(target.read_text())['loops'][10]['enemy_bullet_max'],9)
+
+    def test_compiled_slot_prefixes_and_invalid_settings(self):
+        doc=copy.deepcopy(self.document)
+        for row in doc['loops']:
+            row.update(center_attack_max=10,enemy_bullet_max=1,center_attack_entry_max=dict.fromkeys(p.ENTRY_PHASES,0))
+        for movers in range(10,13):
+            for shots in range(1,11):
+                table=p.encode_density(doc,(movers,shots))
+                for n,code in enumerate(table[110:124]):
+                    self.assertLessEqual(code>>4,movers-10)
+                    self.assertLessEqual(code&15,10)
+                    self.assertEqual((code>>4)+(code&15),min(n,movers))
+        settings=Path(self.temp.name)/'slots.json'
+        for movers,shots in ((9,10),(13,10),(11,11),(11,0),(12,True),(12.0,10)):
+            settings.write_text(json.dumps(dict(ordinary_movers=movers,enemy_bullets=shots)))
+            with self.assertRaises(ValueError):
+                p.slot_limits(settings)
+
     def use_ungrouped_layout(self, legacy_labels=False):
         document = w.read_workbook(self.path)
         book = load_workbook(self.path)
@@ -48,7 +81,6 @@ class WorkbookTests(unittest.TestCase):
         book = load_workbook(self.path)
         self.addCleanup(book.close)
         self.assertEqual(book.sheetnames, ['Tuning', 'Field guide', 'How to use'])
-        self.assertEqual(book['Tuning'].freeze_panes, 'C5')
         self.assertEqual(book['Tuning'].tables['LoopTuning'].ref, 'A4:U15')
         self.assertEqual(len(book['Tuning'].data_validations.dataValidation), 19)
         for i in range(1, 22):
@@ -117,6 +149,10 @@ class WorkbookTests(unittest.TestCase):
         exported=Path(self.temp.name)/'export.xlsx'
         w.create_workbook(exported,self.document)
         self.assertEqual(w.read_workbook(exported),self.document)
+        # Pane position is a view preference on edited workbooks.
+        book=load_workbook(exported)
+        self.addCleanup(book.close)
+        self.assertEqual(book['Tuning'].freeze_panes, 'C5')
 
     def test_slowdown_titles_preserve_import_of_previous_grouped_headers(self):
         exported = Path(self.temp.name)/'new-titles.xlsx'

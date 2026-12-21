@@ -122,16 +122,66 @@ RETIRE_PLAYER_SHOT:
     LD (IY+0x4),0x0 ; $2189 | FD360400
     DB $C3,$C7,$20 ; $218D
 
-; IX9330/IY9918;8 records, logical stride16/output stride4. Physical species and all allocation callers need further trace.
-UPDATE_EIGHT_PROJECTILE_RECORDS:
-    DB $3A,$FD,$A7,$A7,$C0,$DD,$21,$30,$93,$FD,$21,$50,$9E,$11,$04,$00 ; $2190
-    DB $01,$10,$00,$D9,$06,$0A,$C5,$DD,$7E,$00,$A7,$CA,$EE,$21,$3C,$C2 ; $21A0
-    DB $F8,$21,$FD,$56,$00,$7A,$FE,$20,$DA,$F8,$21,$DD,$6E,$08,$DD,$66 ; $21B0
-    DB $07,$DD,$5E,$03,$19,$FD,$74,$00,$DD,$75,$03,$DD,$35,$05,$20,$1B ; $21C0
-    DB $FD,$7E,$03,$DD,$86,$04,$FD,$77,$03,$DD,$56,$09,$DD,$5E,$0A,$26 ; $21D0
-    DB $00,$DD,$6E,$06,$19,$DD,$74,$05,$DD,$75,$06,$CD,$55,$31,$D9,$FD ; $21E0
-    DB $19,$DD,$09,$D9,$C1,$10,$AF,$C9,$DD,$36,$00,$00,$FD,$36,$00,$00 ; $21F0
-    DB $C3,$EE,$21,$FD,$21,$04,$99,$3A,$00,$90,$3C,$C2,$C9,$22,$3A,$F0 ; $2200
+; The shot updater owns B throughout. Neither the steering arithmetic
+; nor the art writer modifies BC. The alternate bank holds both strides.
+    ASSERT $ == $2190
+UPDATE_ENEMY_SHOTS:
+    LD A,($A7FD)
+    AND A
+    RET NZ
+    LD IX,$9330
+    LD IY,$9E50
+    LD DE,4
+    LD BC,16
+    EXX
+    ASSERT $ == $21A4
+    LD B,CAP_BULLET_COUNT
+    CALL $1F10 ; C = 3E + bit 3 of the frame, common to every shot.
+SHOT_NEXT:
+    LD A,(IX+0)
+    AND A
+    JR Z,SHOT_ADVANCE
+    INC A
+    JR NZ,SHOT_RETIRE
+    LD D,(IY+0)
+    LD A,D
+    CP $20
+    JP C,SHOT_RETIRE
+    LD L,(IX+8)
+    LD H,(IX+7)
+    LD E,(IX+3)
+    ADD HL,DE
+    ASSERT $ == $21C5
+    LD (IY+0),H
+    LD (IX+3),L
+    DEC (IX+5)
+    JR NZ,SHOT_PAINT
+    LD A,(IY+3)
+    ADD A,(IX+4)
+    LD (IY+3),A
+    LD D,(IX+9)
+    LD E,(IX+10)
+    LD H,0
+    LD L,(IX+6)
+    ADD HL,DE
+    LD (IX+5),H
+    LD (IX+6),L
+SHOT_PAINT:
+    CALL $3155
+SHOT_ADVANCE:
+    EXX
+    ADD IY,DE
+    ADD IX,BC
+    EXX
+    DJNZ SHOT_NEXT
+    RET
+SHOT_RETIRE:
+    LD (IX+0),0
+    LD (IY+0),0
+    JR SHOT_ADVANCE
+    DEFS $2203-$,0
+    ASSERT $ == $2203
+    DB $FD,$21,$04,$99,$3A,$00,$90,$3C,$C2,$C9,$22,$3A,$F0 ; $2200
     DB $92,$3C,$C0,$3A,$F1,$92,$A7,$CA,$A9,$22,$2A,$F2,$92,$5D,$54,$CB ; $2210
     DB $3A,$CB,$1B,$CB,$3A,$CB,$1B,$CB,$3A,$CB,$1B,$CB,$3A,$CB,$1B,$AF ; $2220
     DB $ED,$52,$22,$F2,$92,$7C,$C6,$23,$67,$FD,$7E,$00,$B7,$28,$03,$FD ; $2230
@@ -384,17 +434,20 @@ READ_ENEMY_ROUTE_STEP:
 ; Bullet fields+01/+02 have no consumers in2190,39B1,5921/5B79; omit those dead writes.
 ; No ROM/RAM allocation. See docs/ENEMY_FIREPOWER.md for liveness and timing limits.
 NOVA_TRY_ENEMY_SHOT:
-    JP SPEED_FIRE
+    INCLUDE "../progression/fire-policy.asm"
+    ; All four profiles accept low-nibble matches. Only a mismatch
+    ; in bit 2 alone depends on the real frame's firing mask (0B vs 0F).
     LD B,A
-    CALL $335A ; Profile masks firing quarters; native eight-slot allocator remains.
-    LD C,$0F
-    JR NZ,NOVA_PHASE_MASK_READY
-    LD C,$0B
-NOVA_PHASE_MASK_READY:
-    LD A,(IX+$0F)
-    XOR B
-    AND C
+    XOR (IX+15)
+    AND $0F
+    JR Z,NOVA_FIRE_ELIGIBLE
+    CP 4
     RET NZ
+    CALL $335A ; B still holds the real frame for the optional phase.
+    RET NZ
+    NOP
+NOVA_FIRE_ELIGIBLE:
+    ASSERT $ == $2BC6
     LD A,($939E)
     AND A
     RET Z
@@ -589,6 +642,7 @@ NOVA_DIVIDE_FRACTION:
     LD ($90BE),A
 NOVA_ACTIVATE_SHOT:
     LD (IX+0),$FF
+    CALL $1F10 ; Same frame base when painting a newly allocated shot.
     CALL $3155
     POP IY
     POP IX
@@ -672,8 +726,17 @@ NOVA_STRAIGHT_SHOT:
     DB $E6,$0F,$D7,$EB,$DD,$7E,$00,$0F,$0F,$0F,$E6,$06,$85,$6F,$30,$01 ; $3125
     DB $24,$7E,$FD,$77,$01,$47,$23,$7E,$E6,$F0,$4F,$FD,$7E,$02,$E6,$0F ; $3135
     DB $81,$4F,$FD,$71,$02,$CB,$61,$C8,$04,$FD,$70,$05,$FD,$71,$06,$C9 ; $3145
-    DB $FD,$36,$02,$08,$3A,$00,$94,$0F,$0F,$0F,$E6,$01,$4F,$FD,$7E,$00 ; $3155
-    DB $07,$07,$E6,$03,$87,$C6,$3E,$81,$FD,$77,$01,$C9 ; $3165
+    ASSERT $ == $3155
+    LD (IY+2),8
+    LD A,(IY+0)
+    RLCA
+    RLCA
+    RLCA
+    AND 6 ; Twice the top two radius bits.
+    ADD A,C
+    LD (IY+1),A
+    RET
+    DEFS $3171-$,0
     ASSERT $ == $3171
     LD A,($960D)
     RRCA
@@ -1033,10 +1096,43 @@ NOVA_INITIALIZE_FORMATION_ACTOR:
     DB $21,$18,$A1,$3A,$F8,$09,$47,$11,$04,$00,$CD,$E4,$3A,$FD,$19,$DD ; $3ABD
     DB $19,$10,$F7,$DD,$19,$DD,$19,$FD,$19,$FD,$19,$06,$08,$CD,$E4,$3A ; $3ACD
     DB $DD,$19,$FD,$19,$10,$F7,$C9,$CD,$81,$13,$FD,$77,$00,$0F,$0F,$0F ; $3ADD
-    DB $0F,$FD,$77,$03,$C9,$FD,$21,$60,$98,$DD,$21,$B0,$90,$3A,$64,$06 ; $3AED
-    DB $47,$11,$04,$00,$DD,$7E,$00,$A7,$20,$0B,$CD,$E4,$3A,$FD,$36,$01 ; $3AFD
-    DB $00,$FD,$36,$02,$00,$FD,$19,$DD,$19,$DD,$19,$DD,$19,$DD,$19,$10 ; $3B0D
-    DB $E3,$C9,$21,$00,$99,$11,$01,$99,$01,$C0,$00,$36,$00,$ED,$B0,$C9 ; $3B1D
+    DB $0F,$FD,$77,$03,$C9 ; $3AED
+    ASSERT $ == $3AF2
+; Seed the same 18 decorative views, only in unoccupied parked slots.
+; 1381 uses EXX, so the view pointer and zero in C survive the native
+; random draw. 9860..98A7 never crosses a page. No repeated IX += 4.
+    LD IX,$90B0
+    LD DE,16
+    LD HL,$9860
+    LD BC,$1200 ; B = native count at 0664, C = zero art fields.
+TRAVEL_STAR_SLOT:
+    LD A,(IX+0)
+    AND A
+    JR NZ,TRAVEL_STAR_OCCUPIED
+    CALL $1381
+    LD (HL),A
+    INC L
+    LD (HL),C
+    INC L
+    LD (HL),C
+    INC L
+    RRCA
+    RRCA
+    RRCA
+    RRCA
+    LD (HL),A
+    INC L
+TRAVEL_STAR_ADVANCE:
+    ADD IX,DE
+    DJNZ TRAVEL_STAR_SLOT
+    RET
+TRAVEL_STAR_OCCUPIED:
+    LD A,L
+    ADD A,4
+    LD L,A
+    JR TRAVEL_STAR_ADVANCE
+    ASSERT $ == $3B1F
+    DB $21,$00,$99,$11,$01,$99,$01,$C0,$00,$36,$00,$ED,$B0,$C9 ; $3B1D
     DB $FD,$21,$60,$98,$DD,$21,$B0,$90,$06,$12,$11,$04,$00,$DD,$7E,$00 ; $3B2D
     DB $A7,$20,$04,$FD,$36,$00,$00,$FD,$19,$DD,$19,$DD,$19,$DD,$19,$DD ; $3B3D
     DB $19,$10,$EA,$C9,$01,$3D,$C1,$3D,$C1,$3D,$C1,$3D,$C1,$3D,$81,$3E ; $3B4D

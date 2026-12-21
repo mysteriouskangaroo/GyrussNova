@@ -58,14 +58,14 @@ def validate_image(main,sub,symbols):
     hooks=((0x2c7c,'TUNE_SHOT_SPEED',3),(0x454c,'TUNE_AST_LAUNCH',3),
            (0x45fa,'TUNE_AST_END',3),(0x4852,'TUNE_BEAM_START',3),
            (0x4864,'TUNE_END_PLUS',5),(0x488f,'TUNE_END_MINUS',5),
-           (0x4900,'TUNE_BEAM_SWEEP',17),(0x4a9e,'TUNE_BEAM_END',6))
+           (0x4900,'TUNE_BEAM_SWEEP',3),(0x4a9e,'TUNE_BEAM_END',6))
     for address,label,length in hooks:
         expected=bytes((0xc3 if address==0x45fa else 0xcd,))+symbols[label].to_bytes(2,'little')+bytes(length-3)
         if main[address:address+length]!=expected:
             raise ValueError(f'Encounter hook span changed at{address:04X}')
     aim=bytes.fromhex('3a3c94e60ffe0f3a0d9028033a0190cd')+symbols['TUNE_AIM'].to_bytes(2,'little')+bytes(2)
     for address,expected in ((0x2bd9,bytes(5)),(0x2be1,aim),
-                             (0x4855,bytes((7,7))),(0x4911,bytes.fromhex('3a3e93'))):
+                             (0x4855,bytes((7,7))),(0x4903,bytes.fromhex('180cdd7e00a7c83cc21825c3fb1e3a3e93'))):
         if main[address:address+len(expected)]!=expected:
             raise ValueError(f'Encounter native aim/continuation changed at{address:04X}')
     return ['Encounter format4: per-loop bounded radial shot speed, stock-relative random aim, native-clock hazard intervals and chord-correct beam width; exact source payload/hooks and native collision continuations guarded']

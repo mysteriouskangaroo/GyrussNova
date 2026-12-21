@@ -14,7 +14,13 @@ ENTRY_APPEARANCE_FORWARD:
     DEC (HL)
 ENTRY_APPEARANCE_DONE:
     JP $26EF ; Original route initialization, on the original appearance frame.
-    DEFS $1F02-$,$00
+    ASSERT $ == $1EFB
+; Native-only live actor continuation from 4905, after testing FF.
+; Count the actor once, then enter 0BEC after its duplicate activity test.
+    LD HL,$922E
+    INC (HL)
+    JP $0BF6
+    ASSERT $ == $1F02
     ASSERT $ == $1F02
 ; One lifetime per queued preview. Eligibility uses the actual unappeared count;
 ; no route-duration prediction, pending-delay sentinel or rapid-clear override.
@@ -27,4 +33,16 @@ ENTRY_START_LIFETIME:
     LD A,100 ; Conservative update budget; live tests enforce <=151 video frames.
     LD ($9B2C),A
     JP $4ABB ; First draw; later NMIs decrement the one shared lifetime.
-    ASSERT $ <= $1F1C
+    ASSERT $ == $1F10
+; The old padding fits the frame-dependent bullet art base. Called once
+; per update batch and once for each newly created shot. Preserves B.
+SHOT_ART_PHASE:
+    LD A,($9400)
+    RRCA
+    RRCA
+    RRCA
+    AND 1
+    ADD A,$3E
+    LD C,A
+    RET
+    ASSERT $ == $1F1C

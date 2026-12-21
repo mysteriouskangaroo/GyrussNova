@@ -556,8 +556,16 @@ ACTIVE_GAME_UPDATE:
     DB $CD,$B0,$9E,$CD,$A1,$0E,$CD,$0E,$59,$CD,$86,$16,$CD,$57,$18,$CD ; $08B3
     DB $30,$1F,$CD,$00,$9A,$CD,$90,$21,$CD,$F3,$22,$CD,$16,$45,$CD,$16 ; $08C3
     DB $48,$CD,$17,$16,$CD,$03,$22,$3A,$00,$90,$3C,$CA,$A6,$09,$3D,$C0 ; $08D3
-    DB $3A,$69,$96,$A7,$CA,$75,$0D,$CD,$8F,$9B,$C0,$00,$00,$00,$00,$00 ; $08E3
-    DB $00,$00,$00,$00,$00,$CD,$D2,$09,$3A,$58,$94,$A7,$28,$03,$CD,$43 ; $08F3
+    DB $3A,$69,$96,$A7,$CA,$75,$0D,$CD,$8F,$9B,$C0 ; $08E3
+    JR $08F8 ; Skip helper after the existing private death barrier.
+    ASSERT $ == $08F0
+; State 1 always enters 26CF. Its first instructions load the ship and
+; route fields, with no inputs from RST30's table-index registers.
+    CP 1
+    JP Z,$26CF
+    JP $2540 ; Every other FF behavior retains the native dispatch.
+    ASSERT $ == $08F8
+    DB $CD,$D2,$09,$3A,$58,$94,$A7,$28,$03,$CD,$43 ; $08F8
     DB $0E,$11,$05,$01,$FF,$3A,$58,$94,$A7,$28,$02,$1C,$FF,$AF ; $0903
 ; Death: clear native power-up and the per-life spinner appearance count.
     CALL $4AD2
@@ -607,12 +615,46 @@ ACTIVE_GAME_UPDATE:
     NOP
     JP 0x0dba ; $09CE
     DB $C9 ; $09D1
-    DB $3A ; $09D2
-    DB $62,$96,$E6,$01,$20,$12,$21,$B0,$90,$11,$10,$00,$D9,$21,$B5,$90 ; $09D3
-    DB $11,$10,$00,$06,$24,$C3,$FA,$09,$21,$B0,$90,$11,$10,$00,$D9,$21 ; $09E3
-    DB $B6,$90,$11,$10,$00,$06,$24,$D9,$7E,$3C,$20,$07,$D9,$36,$FF,$D9 ; $09F3
+    ASSERT $ == $09D2
+; Death still inspects all 36 states. Keep borrowed values 09D6=1,
+; 09E7=36, 09F8=6, 09F9=24h and the 0B50 integrity words at 0A10.
+SAVE_PARKED:
+    JR PARKED_SAVE_GENERAL
+PARKED_SAVE_DEST:
+    LD DE,$0110 ; 09D6=1 is also the attract life count.
+    LD A,D
+    DEC D ; DE=16, A=player mask.
+
+    LD HL,$9662
+    AND (HL)
+    ADD A,$B5
+    LD L,A
+    LD H,$90
+    RET
+    ASSERT $ == $09E3
+; Only 0DC4 enters here. 0E43 just cleared all 36 activity bytes.
+; Save zeros for this player. No live records or effects remain.
+SAVE_EMPTY_PARKED:
+    CALL PARKED_SAVE_DEST
+    LD B,36
+    XOR A
+PARKED_SAVE_ZERO:
+    LD (HL),A
+    ADD HL,DE
+    DJNZ PARKED_SAVE_ZERO
+    RET
+PARKED_SAVE_GENERAL:
+    LD HL,$90B0
+    LD DE,16
+    EXX
+    CALL PARKED_SAVE_DEST
+    LD B,36
+    ASSERT $ == $09FA
+    DB $D9,$7E,$3C,$20,$07,$D9,$36,$FF,$D9 ; $09FA
     DB $C3,$14,$0A,$3D,$28,$07,$3A,$05,$96,$3D,$32,$05,$96,$D9,$36,$00 ; $0A03
-    DB $D9,$19,$D9,$19,$10,$E1,$C9,$3E,$FC,$32,$3B,$94,$CD,$31,$38,$3A ; $0A13
+    DB $D9,$19,$D9,$19,$10,$E1,$C9 ; $0A13
+    ASSERT $ == $0A1A
+    DB $3E,$FC,$32,$3B,$94,$CD,$31,$38,$3A ; $0A13
     DB $00,$94,$E6,$01,$C2,$ED,$0A,$CD,$20,$17,$21,$15,$94,$0F,$CB,$16 ; $0A23
     DB $23,$0F,$CB,$16,$23,$0F,$0F,$0F,$CB,$16,$23,$0F,$CB,$16,$7E,$E6 ; $0A33
     DB $07,$3D,$28,$3B,$2B,$7E,$E6,$07,$3D,$28,$34,$2B,$7E,$FE,$FF,$CC ; $0A43
@@ -691,7 +733,7 @@ SPEED_NATIVE_DISPATCH:
     INC A
     JP NZ,$252A ; FE startup/orb wait uses its native special dispatch.
     LD A,(IX+10)
-    JP $2540 ; FF executes the same native state table, with the real frame.
+    JP $08F0 ; Fast entry case, otherwise the same FF table at 2540.
     DEFS $0BFC-$,0
     ASSERT $ == $0BFC
 NOVA_CHALLENGE_UNFINISHED:
@@ -773,7 +815,7 @@ NOVA_CHANCE_BANNER:
     JP $080B
     ASSERT $ == $0C97
 NOVA_CHALLENGE_SUM_BALANCE:
-    DB $B5 ; Unreachable after JP080B; preserve native sum0BC0..0CBF=31.
+    DB $22 ; Unreachable after JP080B; preserve native sum0BC0..0CBF=31.
     ASSERT $ == $0C98
 NOVA_SCORE_MUSIC_FIRST_HALF:
     JP NOVA_SCORE_MUSIC_WAIT
@@ -864,7 +906,9 @@ NOVA_AWARD_ONES:
     CALL $5139 ; $0DA2 | Ship travel finished and172E reset it; replay LD A,(5859).
     DB $32,$2C,$94,$11,$00,$05,$01,$00,$80,$1A,$81,$4F,$13,$10 ; $0DA5
     DB $FA,$D6,$C9,$C2,$00,$00,$C9,$3A,$69,$96,$A7,$CA,$75,$0D,$CD,$43 ; $0DB3
-    DB $0E,$CD,$D2,$09,$21,$09,$96,$34,$46,$21,$0B,$96,$34,$7E,$FE,$18 ; $0DC3
+    DB $0E ; High byte of CALL 0E43.
+    CALL SAVE_EMPTY_PARKED
+    DB $21,$09,$96,$34,$46,$21,$0B,$96,$34,$7E,$FE,$18 ; $0DC7
     DB $38,$1D,$78,$1E,$05,$D6,$18,$38,$10,$1E,$08,$D6,$18,$38,$0A,$1E ; $0DD3
     DB $0B,$D6,$18,$38,$04,$1E,$00,$18,$EC,$36,$00,$7B,$32,$0A,$96,$78 ; $0DE3
     NOP ; Bonus now follows three combat waves: total9609&3=3 at0DF4.

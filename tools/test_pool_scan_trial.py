@@ -6,13 +6,18 @@ from test_three_warp_formations import lua
 
 
 def main():
-    p=argparse.ArgumentParser();p.add_argument('--trial',required=True);a=p.parse_args()
-    trial=ROOT/'build/pool-scan-trials'/a.trial
-    assert trial.resolve().parent==(ROOT/'build/pool-scan-trials').resolve()
+    p=argparse.ArgumentParser();p.add_argument('--trial',help='Historical isolated configuration. Omit for the current source build.');a=p.parse_args()
+    trial=ROOT/'build/pool-scan-trials'/a.trial if a.trial else ROOT
+    if a.trial:assert trial.resolve().parent==(ROOT/'build/pool-scan-trials').resolve()
     subprocess.run([sys.executable,'tools/check_current.py','gyruss-nova'],cwd=trial,check=True)
     out=trial/'src/gyruss-nova/build';v=json.loads((out/'verification.json').read_text())
-    meta=json.loads((trial/'POOL_TRIAL.json').read_text());run=out/'pool-scan-fixture';run.mkdir(exist_ok=True)
-    fixture=run/'config.lua';fixture.write_text('return '+lua(dict(extra=meta['extra_slots'],bullets=meta['enemy_bullet_slots']))+'\n')
+    if a.trial:
+        meta=json.loads((trial/'POOL_TRIAL.json').read_text())
+    else:
+        compiled=v['capacity_trial']
+        meta=dict(extra_slots=compiled['ordinary_movers']-10,enemy_bullet_slots=compiled['enemy_bullet_slots'])
+    run=out/'pool-scan-fixture';run.mkdir(exist_ok=True)
+    fixture=run/'config.lua';fixture.write_text('return '+lua(dict(extra=meta['extra_slots'],bullets=meta['enemy_bullet_slots'],dedicated=not a.trial))+'\n')
     target=run/'result.json';target.unlink(missing_ok=True);script=ROOT/'tests/pool-scan-trial.lua'
     proc=subprocess.run([config()['mame'],'gyruss','-noreadconfig','-rompath',str(Path(v['archive']).parent),
         '-window','-video','none','-sound','none','-nothrottle','-skip_gameinfo','-seconds_to_run','120',

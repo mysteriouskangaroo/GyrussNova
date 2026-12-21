@@ -16,6 +16,17 @@ FIRE_CODES = {100:0,110:1,120:2,130:3}
 BONUS_SPEED_CODES = {100:0,125:1,150:2,175:3}
 SPACING_CODES = {100: 0, 125: 1, 150: 2, 200: 3}
 BONUS_SPACING_CODES = SPACING_CODES
+SLOTS = CONFIG.parent/'capacity/slots.json'
+
+def slot_limits(path=None):
+    settings=json.loads((path or SLOTS).read_text(encoding='utf-8-sig'))
+    if not isinstance(settings,dict) or set(settings)!={'ordinary_movers','enemy_bullets'}:
+        raise ValueError('capacity/slots.json requires ordinary_movers and enemy_bullets')
+    for field,lo,hi in (('ordinary_movers',10,12),('enemy_bullets',1,10)):
+        if type(settings[field]) is not int or not lo<=settings[field]<=hi:
+            raise ValueError(f'capacity/slots.json: {field} must be an integer {lo}..{hi}')
+    return settings['ordinary_movers'],settings['enemy_bullets']
+
 CENTER_PRIVATE_SLOTS = 2
 CENTER_ORDINARY_MAX = 12 # Ten native records plus two private; dedicated asteroid is the thirteenth.
 SPACING_TABLE_OFFSET = 124 # Six packed bytes in the existing eight-byte boot padding.
@@ -40,12 +51,24 @@ CLOCK_FEATURE={'vector_scale_percent':100,'entry_mode':'whole_native_updates',
                'enemy_mode':'whole_native_updates','chance_mode':'entry_times_bonus',
                'clock_ram':[0x9e40,0x9e4c],'fire_frame':'real','native_credit_state_sum':0xe6}
 
+def compiled_actor_target(document=None):
+    """No runtime policy lookup for FF movers when *all* workbook clocks are native."""
+    if document is None:
+        document=json.loads(CONFIG.read_text())
+    return 0x4905 if all(not profile & 0xcf for profile in encode(document)) else 0x2518
+
 def validate_motion_clock(main,feature):
     if feature!=CLOCK_FEATURE:raise ValueError('Unreviewed motion geometry/clock allocation')
-    guards={0x2339:'cd804f',0x2525:'2816',0x253d:'c3bba6f7',
-            0x2bb3:'c34ba6',0x4f70:'dd21d24f21009cc5cd00a6c110f9c9',
+    native=compiled_actor_target()==0x4905
+    guards={0x2339:('3a009432409e' if native else 'cd804f')+'af322e9232419e',
+            0x235e:'c5cd'+compiled_actor_target().to_bytes(2,'little').hex(),
+            0x1efb:'212e9234c3f60b',0x2525:'2816',0x253d:'c3bba6f7',
+            0x2bb3:('3a409e' if native else 'c34ba6')+'47ddae0fe60f2808fe04c0cd5a33c000',0x4f70:'dd21d24f21009cc5cd00a6c110f9c9',
             0x4f80:'3a009432409e3a2d9be60cc610324b9ecdbc0b21429e3a4a9ecd80a621469e3a4b9ec380a6',
-            0x0bec:'dd7e00fefed83cc22a25dd7e0ac34025',
+            0x0bec:'dd7e00fefed83cc22a25dd7e0ac3f008',
+            0x08ed:'c01808fe01cacf26c34025cdd209',0x2543:'cf26',
+            0x21a6:'cd101f',0x2d01:'cd101fcd5531',
+            0x3155:'fd360208fd7e00070707e60681fd7701c9',
             0x3346:'c3164faf322d9b0608cd704fc3db9a',0x4f11:'21409d18c5',
             0x3171:'3a0d960fd2812d00c3f251',0x51f2:'3a419eddbe0ac8cd3f4fc37c31'}
     for a,s in guards.items():
@@ -79,13 +102,14 @@ def encode(document):
     encode_density(document) # Reject unsupported density values before assembly.
     return bytes(values)
 
-def encode_density(document):
+def encode_density(document, limits=None):
     """Bounded admission masks; no per-enemy scan or new moving records.
 
-    Reserve one native slot first, then up to three private slots, then the
-    remaining nine native slots. The sum is the requested total0..13. Native
-    formation/special ownership may reduce availability further.
+    Reserve one native slot first, then the enabled private slots, then
+    the remaining native slots. The asteroid is always separate.
     """
+    movers,bullets=limits or slot_limits()
+    private=movers-10
     values=[]
     for row in document['loops']:
         if type(row['random_formations'])is not bool:
@@ -96,12 +120,18 @@ def encode_density(document):
                 set(entry)!=set(ENTRY_PHASES) or any(type(v)is not int or not 0<=v<=13 for v in entry.values()) or
                 type(shots)is not int or not 0<=shots<=10):
             raise ValueError('Density controls require center_attack_max0..13, three integer entry caps0..13, and enemy_bullet_max0..10')
+        # Only the full ordinary pool supports the historical 13 = 12 alias.
+        if max(total,*entry.values()) > (13 if movers==12 else movers) or shots>bullets:
+            raise ValueError(f"Loop {row['loop']} exceeds compiled slots ({movers} ordinary movers, {bullets} enemy bullets)")
         values.extend((total | shots<<4,entry['3_warps'] | entry['2_warps']<<4,
                        entry['1_warp'] | (0x40 if row['bonus_launch_spacing_percent']==125 else 0) |
                        (0x80 if row['random_formations'] else 0)))
         values.extend(encode_encounter(row))
     # Fourteen native/private prefix pairs, then existing boot-copy padding.
-    values.extend(min(n,CENTER_ORDINARY_MAX)-min(max(min(n,CENTER_ORDINARY_MAX)-1,0),CENTER_PRIVATE_SLOTS) | min(max(min(n,CENTER_ORDINARY_MAX)-1,0),CENTER_PRIVATE_SLOTS)<<4 for n in range(14))
+    for n in range(14):
+        effective=min(n,movers)
+        extra=min(max(effective-1,0),private)
+        values.append((effective-extra) | extra<<4)
     # Each loop uses one nibble: regular spacing code0..3, chance code0..3.
     # Eleven nibbles fit six existing padding bytes. No table/stack growth.
     for i in range(0,11,2):

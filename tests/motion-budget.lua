@@ -4,12 +4,28 @@ local m=manager.machine;local cpu=m.devices[':maincpu'];local mem=cpu.spaces.pro
 local cfg=dofile(assert(os.getenv('GYRUSS_BUDGET_CONFIG')))
 local taps={};local pending={};local returns={};local totals={};local maxima={};local counts={};local frames=0
 local caps={};local actor_states={}
+local beam_trace_path=os.getenv('GYRUSS_BEAM_BUDGET_TRACE')
+local beam_trace=beam_trace_path and assert(io.open(beam_trace_path,'w'))or nil
+if beam_trace then beam_trace:write('frame,board,state,ship,depth,nested,beam_start,beam_end,entering,pending,movers,bullets,half_width,total_us,beam_us,enemies_us,collisions_us,bullets_us\n')end
+local function count_live(first,last,stride)
+ local n=0;for a=first,last,stride do if mem:read_u8(a)==255 then n=n+1 end end;return n
+end
+local function count_entering()
+ local n=0
+ for _,range in ipairs({{0x9010,0x90a0},{0x9e00,0x9e10}})do
+  for a=range[1],range[2],16 do
+   if mem:read_u8(a)==255 and mem:read_u8(a+9)<36 and mem:read_u8(a+10)==1 then n=n+1 end
+  end
+ end
+ return n
+end
 local function tap(a,name,fn)
  taps[#taps+1]=mem:install_read_tap(a,a,name,function()
   local pc=cpu.state.PC.value;if pc==a or pc==a+1 then fn()end
  end)
 end
 local funcs={{0x2339,'routed_actors'},{0x2518,'actor'},{0xa6bb,'clock_wrapper'},
+ {0x2bb3,'fire_attempt'},{0x335a,'fire_mask'},{0x23b0,'parked'},{0x3155,'bullet_art'},
  {0x4f80,'clock_frame'},{0x2190,'enemy_bullets'},{0x590e,'collisions'},
  {0x324b,'center_allocator'},{0x9a00,'expanded_allocator'},{0x22f3,'all_enemies'},
  {0x4516,'asteroid'},{0x4816,'beam'},{0x3831,'native_stars'},{0x9eb7,'adaptive_stars'},
@@ -19,6 +35,10 @@ local funcs={{0x2339,'routed_actors'},{0x2518,'actor'},{0xa6bb,'clock_wrapper'},
  {0x09d2,'save_parked'},{0x41d3,'early_profile'},{0x3349,'prog_init'},
  {0x35af,'ring_destinations'},{0x4b7c,'stage_tail'},{0x1136,'warning_tail'},
  {0x9b68,'private_cleanup'},{0x9adb,'profile_load'}}
+if mem:read_u16(0x2360)==0x4905 then
+ funcs[#funcs+1]={0x4905,'compiled_actor'}
+ funcs[#funcs+1]={0xa6c8,'double_vector'}
+end
 for _,v in ipairs(funcs)do
  local address,name=v[1],v[2]
  tap(address,'budget-start-'..name,function()
@@ -46,17 +66,33 @@ tap(0x0103,'budget-nmi-start',function()
  if #nmi_stack>0 then nested=nested+1;for _,n in ipairs(nmi_stack)do n.nested=true end end
  nmi_stack[#nmi_stack+1]={start=emu.time(),totals={},board=mem:read_u8(0x9609)+1,
   chance=mem:read_u8(0x91ae)~=0,live=mem:read_u8(0x9669)~=0}
+ if beam_trace then
+  local n=nmi_stack[#nmi_stack]
+  n.depth=#nmi_stack;n.state=mem:read_u8(0x942c);n.ship=mem:read_u8(0x9000)
+  n.beam=mem:read_u8(0x92be)~=0;n.entering=count_entering();n.pending=mem:read_u8(0x9601)
+  n.movers=count_live(0x9010,0x90a0,16)+count_live(0x9e00,0x9e10,16)
+  n.bullets=count_live(0x9330,0x93c0,16);n.half_width=mem:read_u8(0x9e34)
+ end
  for k,v in pairs(totals)do nmi_stack[#nmi_stack].totals[k]=v end
 end)
 tap(0x01a8,'budget-nmi-end',function()
  local n=table.remove(nmi_stack);if not n or not n.live or frames<900 then return end
  local us=(emu.time()-n.start)*1000000;local kind=n.chance and'chance'or'regular'
+ if beam_trace and not n.chance then
+  local function delta(k)return(totals[k]or 0)-(n.totals[k]or 0)end
+  beam_trace:write(string.format('%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%.6f,%.6f,%.6f,%.6f,%.6f\n',
+   frames,n.board,n.state,n.ship,n.depth,n.nested and 1 or 0,n.beam and 1 or 0,
+   mem:read_u8(0x92be)~=0 and 1 or 0,n.entering,n.pending,n.movers,n.bullets,n.half_width,
+   us,delta('beam'),delta('all_enemies'),delta('collisions'),delta('enemy_bullets')))
+ end
  local function record(r)
   r.count=(r.count or 0)+1;r.over=(r.over or 0)+(us>16500.0165 and 1 or 0)
   if not r.peak_us or us>r.peak_us then
    r.peak_us=us;r.board=n.board;r.frame=frames;r.sections={}
    for k,v in pairs(totals)do r.sections[k]=v-(n.totals[k]or 0)end
-   r.entry_ticks=mem:read_u8(0x9e43);r.enemy_ticks=mem:read_u8(0x9e47)
+   local native=mem:read_u16(0x2360)==0x4905
+   r.entry_ticks=native and 1 or mem:read_u8(0x9e43)
+   r.enemy_ticks=native and 1 or mem:read_u8(0x9e47)
   end
  end
  record(completed[kind]);if not n.nested then record(completed[kind..'_single'])end
@@ -85,6 +121,7 @@ emu.register_frame_done(function()
  end
 end)
 emu.register_stop(function()
+ if beam_trace then beam_trace:close()end
  local f=assert(io.open('motion-budget.json','w'))
  f:write(json({frames=frames,nested=nested,completed=completed,function_max_us=maxima,
   function_total_us=totals,function_counts=counts,effective_bullet_center_caps=caps,pending=#pending}));f:close()

@@ -207,6 +207,9 @@ local co=coroutine.create(function()
   check(mem:read_u8(0x91fe)==6 and mem:read_u8(0x9b30)==0x77,'cohort and score untouched')
  end end end end
  phase='two-center-attackers-during-entry-and-replacements'
+ -- This lifecycle fixture requires exactly two slots, independent of the
+ -- workbook's entry limits and spacing flag. Real rows are tested below.
+ density_override={1,1,10}
  clear();mem:write_u8(0x9609,6);mem:write_u8(0x9601,4)
  invoke(cap.CAP_LOAD_PROFILE)
  check(mem:read_u8(cap.CAP_NATIVE_MAX)==1 and mem:read_u8(cap.CAP_EXTRA_MAX)==1,'1-warp entry shares cap2 across both allocators')
@@ -231,6 +234,7 @@ local co=coroutine.create(function()
  check(mem:read_u8(0x9019)==9 and mem:read_u8(0x9100)==0,'replacement allowed after native slot frees')
  mem:write_u8(0x9e00,0);candidate(10,true)
  check(mem:read_u8(0x9e09)==10 and mem:read_u8(0x9100)==0,'replacement allowed after private slot frees')
+ density_override=nil
  for _,stage in ipairs({4,5,6,28,29,30,252,253,254})do
   mem:write_u8(0x9609,stage);mem:write_u8(0x9601,1);invoke(cap.CAP_LOAD_PROFILE)
   local total=mem:read_u8(cap.CAP_NATIVE_MAX)&15;total=total+mem:read_u8(cap.CAP_EXTRA_MAX)

@@ -80,6 +80,31 @@ class Program:
 
 
 def generate():
+    from progression import slot_limits
+    movers,bullets=slot_limits()
+    from progression import compiled_actor_target
+    native=compiled_actor_target()==0x4905
+    policy='native-vector' if native else 'scaled-actor'
+    (ASM.parent/'progression/actor-policy.asm').write_text(
+        '; Generated from all eleven movement profiles.\n'
+        f'    INCLUDE "../progression/{policy}.asm"\n')
+    # Omit fractional scheduling and the intermediate firing veto only
+    # when the build cannot produce any intermediate motion updates.
+    for name,fast,general in (
+            ('frame','LD A,($9400)\n    LD (SPEED_REAL),A','CALL SPEED_FRAME'),
+            ('fire','LD A,(SPEED_REAL)','JP SPEED_FIRE')):
+        (ASM.parent/f'progression/{name}-policy.asm').write_text(
+            '; Generated from all eleven movement profiles.\n    '+(fast if native else general)+'\n')
+    # A zero private count must never enter a DJNZ loop. Tail-call the
+    # native scan instead, leaving the dedicated asteroid wait untouched.
+    (ASM/'slots.asm').write_text(
+        '; Generated from capacity/slots.json. The asteroid retains its own slot.\n'
+        f'CAP_ACTOR_UPDATE EQU ${compiled_actor_target():04X} ; Whole workbook movement policy\n'
+        f'CAP_DOUBLE_VECTOR EQU ${0xa6c8 if native else 0x4f37:04X}\n'
+        f'CAP_PRIVATE_COUNT EQU ${movers-10:02X}\n'
+        f'CAP_BULLET_COUNT EQU ${bullets:02X}\n'
+        f'CAP_RANGE_CALL EQU ${0xcd if movers>10 else 0xc3:02X} ; CALL or JP native scan\n')
+
     p = Program(0xf747)
     p.emit('7f', '67f7', 'CLR cold/IRQ bootstrap context; IRQ still disabled')
     p.label('poll')
@@ -116,14 +141,23 @@ def generate():
     # position from the furthest mirrored output address.
     p.emit('b6', '67fd', 'LDA native death/shot suppression flag')
     p.branch('26', 'skip_bullets', 'BNE skip frozen bullets during death')
-    p.emit('86', '0a', 'LDA10 enemy bullets')
+    p.emit('86', f'{bullets:02x}', f'LDA{bullets} enemy bullets')
     p.emit('97', '0c', 'STA native conversion count')
     p.emit('bd', 'f386', 'JSR native four-byte polar converter')
-    p.branch('20', 'extra', 'BRA extra movers')
-    p.label('skip_bullets')
-    p.emit('33', 'c828', 'LEAU40,U')
-    p.label('extra')
-    p.emit('33', '48', 'LEAU8,U: skip retired bullet views to01B0')
+    if bullets>=9:
+        p.branch('20', 'extra', 'BRA extra movers')
+        p.label('skip_bullets')
+        p.emit('33', f'c8{4*bullets:02x}', f'LEAU{4*bullets},U')
+        p.label('extra')
+        p.emit('33', f'{0x40+48-4*bullets:02x}', 'LEAU gap,U: skip retired bullet views to01B0')
+    else:
+        # A gap >=16 needs a longer LEAU. Both paths end on the same
+        # page (61xx/63xx), so set only U low, keeping both banks valid.
+        p.label('skip_bullets')
+        p.emit('1f','30','TFR U,D')
+        p.emit('c6','b0','LDB #B0')
+        p.emit('1f','03','TFR D,U: selected bank +01B0')
+        p.emit('12',note='NOP: retain F7AA checksum boundary')
     p.emit('86', '03', 'LDA3 extra movers')
     p.emit('97', '0c', 'STA native conversion count')
     p.emit('7e', 'fa00', 'JMP relocated paired converter')
@@ -323,13 +357,13 @@ def generate():
             raw=bytes.fromhex('2fc625cb3fc60347c3d09bd97ea7')
             changes.update({0x32d7+i:v for i,v in enumerate(raw)})
         if number==3:
+            changes[0x5933]=bullets
             changes.update({0x4855:0x07,0x4856:0x07,0x4911:0x3a,0x4912:0x3e,0x4913:0x93})
             for site,name in ((0x454c,'TUNE_AST_LAUNCH'),(0x45fa,'TUNE_AST_END'),
                               (0x4852,'TUNE_BEAM_START'),(0x4a9e,'TUNE_BEAM_END'),
-                              (0x4864,'TUNE_END_PLUS'),(0x488f,'TUNE_END_MINUS'),
-                              (0x4900,'TUNE_BEAM_SWEEP')):
+                              (0x4864,'TUNE_END_PLUS'),(0x488f,'TUNE_END_MINUS')):
                 target=symbols[name];op=0xc3 if site==0x45fa else 0xcd
-                length=6 if site==0x4a9e else 5 if site in(0x4864,0x488f)else 17 if site==0x4900 else 3
+                length=6 if site==0x4a9e else 5 if site in(0x4864,0x488f)else 3
                 raw=bytes((op,target&255,target>>8))+bytes(length-3)
                 changes.update({site+i:v for i,v in enumerate(raw)})
         replace_db(ASM.parent/f'chips/gyrussk_{number}.asm',changes)
@@ -395,6 +429,11 @@ def balance_sub(sub):
 
 
 def validate(main, sub, feature, stars):
+    from progression import slot_limits
+    movers,bullets=slot_limits()
+    private=movers-10
+    call='cd' if private else 'c3'
+    # The manifest declares physical storage. Active scans can be shorter.
     expected = dict(moving_slots=13, enemy_bullet_slots=10, extra_actor_start=0x9e00,
                     bullet_output_start=0x9e50, extra_output_start=0x9e80,
                     shared_output_start=0x180, copied_bytes=376,
@@ -420,9 +459,9 @@ def validate(main, sub, feature, stars):
         raise ValueError('Extra physical checksum bytes differ from their assembly source')
     if sub[0x19cf:0x19d4]!=bytes.fromhex('0ec0cd373a'):
         raise ValueError('Adaptive-star respawn must retain native C0 radius base')
-    for address, raw in ((0x21a4, '060a'), (0x2199, 'fd21509e'),
-                         (0x5932, '060a'), (0x5937, 'fd21509e'),
-                         (0x235c, '0602'), (0x2a7f, 'cdd19a'),
+    for address, raw in ((0x21a4, f'06{bullets:02x}'), (0x2199, 'fd21509e'),
+                         (0x5932, f'06{bullets:02x}'), (0x5937, 'fd21509e'),
+                         (0x235c, f'06{private:02x}'), (0x2a7f, 'cdd19a'),
                          (0x32b3, 'c3589a'), (0x04e7, 'c3bb9a'),
                          (0x32cf, 'c3d09b'), (0x32d4,'c3d09b'),
                          (0x32d7,'2fc625cb3fc60347c3d09bd97ea7'),
@@ -443,22 +482,28 @@ def validate(main, sub, feature, stars):
         raise ValueError('Asteroid-block/parked-shot selector changed')
     # The limit must reduce actual work, not merely admission. These are raw
     # Z80 declarations stored as data in the Konami ROM, before RAM bootstrap.
-    for offset, raw in ((0x1896,'0602'), (0x18a2,'0602'),
+    for offset, raw in ((0x1886,call+'4859'),(0x189b,call+'c35b'),
+                        (0x1896,f'06{private:02x}'), (0x18a2,f'06{private:02x}'),
+                        (0x19a5,f'06{bullets:02x}'),
                         (0x18ab,'3a0e9bfe033fd03a989efe02c9000000'), (0x1933,'0603'),
-                        (0x18bb,'eda01e8021509e012800edb01eb021809e0e18edb0c9')):
+                        (0x18bb,f'eda01e8021509e01{4*bullets:02x}00edb01eb021809e0e18edb0c9')):
         if sub[offset:offset+len(bytes.fromhex(raw))] != bytes.fromhex(raw):
             raise ValueError(f'Reduced-pool scan/copy changed at physical{0xe000+offset:04X}')
     converter=Program(0xf790)
     converter.emit('b6','67fd');converter.branch('26','skip','death flag')
-    converter.emit('86','0a');converter.emit('97','0c');converter.emit('bd','f386')
-    converter.branch('20','extra','skip death branch')
-    converter.label('skip');converter.emit('33','c828')
-    converter.label('extra');converter.emit('33','48')
+    converter.emit('86',f'{bullets:02x}');converter.emit('97','0c');converter.emit('bd','f386')
+    if bullets>=9:
+        converter.branch('20','extra','skip death branch')
+        converter.label('skip');converter.emit('33','c8'+('28' if bullets==10 else '24'))
+        converter.label('extra');converter.emit('33','48' if bullets==10 else '4c')
+    else:
+        converter.label('skip');converter.emit('1f','30');converter.emit('c6','b0')
+        converter.emit('1f','03');converter.emit('12')
     converter.emit('86','03');converter.emit('97','0c');converter.emit('7e','fa00')
     # Resolve branch operands using the same typed declaration mechanism.
     raw=bytes(int(v,16)for v in re.findall(r'\$([0-9A-F]{2})(?=[,\s])', converter.source(0xf7c0)))
     if sub[0x1790:0x1790+len(raw)]!=raw:
-        raise ValueError('Renderer must convert10 bullets, skip8 bytes, then3 paired movers')
+        raise ValueError('Renderer must convert the configured shots, then all three paired views at 01B0')
     wrapper=Program(0xfac0)
     for op,args in (('de','0f'),('34','40'),('33','c868'),('bd','f790'),
                     ('35','40'),('df','0f'),('33','c820'),('7e','f63b')):
@@ -466,9 +511,11 @@ def validate(main, sub, feature, stars):
     raw=b''.join(row[1]for row in wrapper.rows)
     if sub[0x1ac0:0x1ac0+len(raw)]!=raw:
         raise ValueError('Added-object renderer must start exactly at shared0180')
+    from progression import compiled_actor_target
+    batch_count=0x234e if compiled_actor_target()==0x4905 else 0x234b
     for address,raw in ((0x09bb,'3a209e'),(0x4527,'0000000000'),(0x4531,'3a209e'),(0x4536,'0000000000'),
                         (0x4541,'dd21209efd21909e'),(0x457c,'dd21209efd21909e'),
-                        (0x5cec,'3a939e'),(0x2348,'060acd5e23')):
+                        (0x5cec,'3a939e'),(batch_count,'060a'+call+'5e23')):
         if main[address:address+len(bytes.fromhex(raw))]!=bytes.fromhex(raw):
             raise ValueError(f'Dedicated asteroid ownership/controller changed at{address:04X}')
     canonical_main=(ROOT/'src/originals/build/cpu-main.bin').read_bytes()
@@ -494,10 +541,10 @@ def validate(main, sub, feature, stars):
         raise ValueError('Compiled density controls differ from progression.json')
     from encounter_tuning import validate_image
     encounter_checks=validate_image(main,sub,addresses())
-    return encounter_checks+['Capacity trial:13 native movers,10 enemy bullets; same36 ordinary identities; player volleys unchanged',
+    return encounter_checks+[f'Active scans: {movers} ordinary movers plus dedicated asteroid, {bullets} enemy bullets. Same 36 identities and player volleys',
             'Death completion: clear all10 relocated shot pictures and extended projectile identities before native14-particle erase; added attackers retain native return/barrier ownership',
-            'Density API: per-loop center cap0..13, three numeric entry caps0..13, enemy-shot cap0..10; three cache bytes9EAD..9EAF; existing slot ownership and chance-fire veto retained',
+            f'Density API: effective center and three entry caps up to {movers}, enemy shots up to {bullets}. Existing ownership and chance-fire veto retained',
             'Konami physical sumFEE8 retained; two on-board CPUs bootstrap1232 Z80 bytes including A600..A6FF, A720..A7EF and9680..977F; unchanged native diagnostics/vectors',
             'Checksum compensation: 257 distinct non-executed bytes cover every 16-bit adjustment (257*255=65535); FF54..FFEF plus101 existing helper-padding bytes at '+','.join(f'{lo:04X}..{hi-1:04X}' for lo,hi in EXTRA_CHECKSUM_SPANS)+'; terminal instruction/table guards and emitted values verified; bootstrap code/DATA untouched',
             'Combat/chance stars:4 to0 animated positions with moving-record/bullet pressure; chance clears36 unused parked-view radii; gameplay converted first; native travel and regular-death stars retained',
-            'Native312 ordered sprite-copy bytes plus64 in two segments: shared0180..01A7 and01B0..01C7; resident48 hardware records and native queues retained']
+            f'Native 312 ordered sprite-copy bytes plus {4*bullets+24} in two segments at 0180 and 01B0. All three private views retained']

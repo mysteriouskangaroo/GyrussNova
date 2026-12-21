@@ -2,6 +2,21 @@
 local m=manager.machine;local cpu=m.devices[':maincpu'];local mem=cpu.spaces.program
 local cfg=dofile(assert(os.getenv('GYRUSS_POOL_SCAN_CONFIG')))
 local frames,checks=0,0;local phase='boot';local errors={}
+local subcpu=m.devices[':sub'];local sub=subcpu.spaces.program
+local cursor,ready=nil,false
+local renderer=sub:install_read_tap(0xfa00,0xfa00,'pool-paired-cursor',function()
+ local pc=subcpu.state.PC.value
+ if phase=='render' and (pc==0xfa00 or pc==0xfa01) and not cursor then
+  cursor=subcpu.state.U.value
+ end
+end)
+local done={}
+for _,pc in ipairs({0xf135,0xf202})do
+ done[#done+1]=sub:install_read_tap(pc,pc,'pool-converted-'..pc,function()
+  local seen=subcpu.state.PC.value
+  if phase=='render' and (seen==pc or seen==pc+1) then ready=true;sub:write_u8(0x6701,0)end
+ end)
+end
 local function rb(a)return mem:read_u8(a)end
 local function wb(a,v)mem:write_u8(a,v)end
 local function check(v,s)checks=checks+1;assert(v,phase..': '..s)end
@@ -38,7 +53,24 @@ local co=coroutine.create(function()
  wb(0x94a0,0x5a);cpu.state.HL.value=0x94a0;cpu.state.DE.value=0xa177;cpu.state.BC.value=1
  invoke(0x9abb);check(rb(0xa177)==0x5a,'displaced native suffix')
  for i=0,47 do check(rb(0xa180+i)==(i<cfg.bullets*4 and(0x50+i)or 0xcc),'bullet copy/gap')end
- for i=0,39 do check(rb(0xa1b0+i)==(i<cfg.extra*8 and(0x80+i)or 0xcc),'mover copy/gap')end
+ for i=0,39 do check(rb(0xa1b0+i)==(i<(cfg.dedicated and 3 or cfg.extra)*8 and(0x80+i)or 0xcc),'mover copy/gap')end
+ if cfg.dedicated then
+  phase='private-collisions'
+  for i=0,1 do
+   for _,entry in ipairs({0x5b53,0x5b66,0x5943})do
+    clear();local a=0x9e00+i*16;local v=0x9e80+i*8
+    wb(a,255);wb(a+10,3);wb(v,40);wb(v+3,64)
+    cpu.state.HL.value=0x4028;cpu.state.DE.value=0x0510
+    invoke(entry);check(rb(a)==(i<cfg.extra and 240 or 255),'active versus retired attacker')
+   end
+  end
+  for i=0,9 do
+   clear();local a=0x9330+16*i;local v=0x9e50+4*i
+   wb(a,255);wb(v,40);wb(v+3,64)
+   invoke(0x5921);check(rb(0x9000)==(i<cfg.bullets and 240 or 255),'shot/ship collision bounds')
+  end
+  clear();wb(0x9e20,255);invoke(0x9b8f);check(cpu.state.AF.value>>8==255,'asteroid still blocks completion')
+ end
  phase='density-admission';clear()
  for stage=0,255 do for entry=0,1 do
   wb(0x9609,stage);wb(0x9601,entry);invoke(0x9adb)
@@ -46,6 +78,26 @@ local co=coroutine.create(function()
   check((rb(0x9ead)&15)<=10,'native prefix stays in ten records')
   check(rb(0x9eaf)<=cfg.bullets,'shot admission cannot reach retired slot')
  end end
+ if cfg.dedicated then
+  assert(renderer and done[1] and done[2])
+  phase='render'
+  for _,bank in ipairs({0x6000,0x6200})do for death=0,1 do
+   for i=0,511 do sub:write_u8(bank+i,0)end
+   for i=0,9 do local v=bank+0x180+4*i
+    sub:write_u8(v,128);sub:write_u8(v+1,62);sub:write_u8(v+2,8);sub:write_u8(v+3,64)
+   end
+   sub:write_u8(0x6700,bank==0x6200 and 1 or 0)
+   sub:write_u8(0x67fc,0);sub:write_u8(0x67fd,death);sub:write_u8(0x67ff,1)
+   cursor=nil;ready=false
+   sub:write_u8(0x6701,1);sub:write_u8(0x6702,1);sub:write_u8(0x2000,1)
+   for i=1,4 do coroutine.yield();if ready then break end end
+   check(ready and cursor==bank+0x1b0,'paired cursor '..tostring(cursor)..' bank '..bank)
+   for i=0,9 do local v=bank+0x180+4*i
+    local changed=sub:read_u8(v)~=128 or sub:read_u8(v+3)~=64
+    check(changed==(i<cfg.bullets and death==0),'active/retired bullet conversion '..i)
+   end
+  end end
+ end
  phase='done'
 end)
 emu.register_frame_done(function()
