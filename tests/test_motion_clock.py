@@ -3,7 +3,7 @@ import copy,json,sys,unittest
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'tools'))
-from progression import CLOCK_FEATURE,CONFIG,compiled_actor_target,validate_motion_clock,movement_rates
+from progression import CLOCK_FEATURE,CONFIG,compiled_actor_target,validate_motion_clock,movement_rates,fire_min_rates
 
 class MotionClockGuards(unittest.TestCase):
     @classmethod
@@ -21,6 +21,14 @@ class MotionClockGuards(unittest.TestCase):
                 row[key]=125
                 self.assertEqual(compiled_actor_target(doc),0x2518)
                 row[key]=100
+    def test_extra_fire_schedule(self):
+        rates=fire_min_rates()
+        for code,mask in enumerate((0x11,0x13,0x33,0x37)):
+            for frame in range(256):
+                block=(frame>>4)&7
+                self.assertEqual((frame&0x30)==0 or (code<<4)>=rates[block],
+                                 bool(mask & (1<<block)))
+
     def test_entry_and_bonus_rates(self):
         rates=movement_rates()
         self.assertEqual(list(rates),[16,20,24,28,20,25,30,35,24,30,36,42])
@@ -35,7 +43,7 @@ class MotionClockGuards(unittest.TestCase):
                     self.assertEqual(16*total+carry_out,carry+frame*rate)
 
     def test_all_sensitive_hooks(self):
-        for a in (0x036e,0x335e,0x0bbc,0x0bc7,0x0bc8,0x0bd7,0x0be5,0x275b,0x27e0,0x26dc,0x3ca9,0x3d09,0x3166,0x316b,0x2339,0x2360,0x1efb,0x2526,0x253d,0x2543,0x08f0,0x08f5,0x21a6,0x2d01,0x3155,0x2bb3,0x2bbd,0x2bc2,0x4f70,0x4f80,0x3346,0x4f11,0x3171,0x3179,0x51f2,0x0bec,0x0bf2,0x0bf9):
+        for a in (0x036e,0x335e,0x0bbc,0x0bc7,0x0bc8,0x0bd7,0x0be5,0x275b,0x27e0,0x26dc,0x2622,0x267d,0x26e9,0x3ca9,0x3d09,0x3166,0x316b,0x2339,0x2360,0x1efb,0x2526,0x253d,0x2543,0x08f0,0x08f5,0x21a6,0x2d01,0x3155,0x2bb3,0x2bbd,0x2bc2,0x4f70,0x4f80,0x3346,0x4f11,0x3171,0x3179,0x51f2,0x0bec,0x0bf2,0x0bf9):
             with self.subTest(address=hex(a)):
                 b=bytearray(self.image);b[a]^=1
                 with self.assertRaises(ValueError):validate_motion_clock(b,CLOCK_FEATURE)

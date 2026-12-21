@@ -70,10 +70,14 @@ PROG_VECTOR_SCALED:
     ASSERT $ <= SPEED_FIRE
     DEFS SPEED_FIRE-$,0
     ASSERT $ == SPEED_FIRE
-    LD A,(SPEED_EXTRA)
+    ; Fetch both bytes at once. Only the final tick can enter the
+    ; real-frame schedule, regardless of the current virtual art phase.
+    ASSERT SPEED_EXTRA == SPEED_REAL+1
+    LD HL,(SPEED_REAL)
+    LD A,H
     AND A
-    RET NZ ; One shot opportunity per real frame, on the final motion tick.
-    LD A,(SPEED_REAL)
+    RET NZ
+    LD A,L
     JP $2BB6
     ASSERT $ <= SPEED_RESTORE
     DEFS SPEED_RESTORE-$,0
@@ -83,29 +87,30 @@ PROG_VECTOR_SCALED:
     RET
     ASSERT $ <= PROG_FIRE_GATE
     DEFS PROG_FIRE_GATE-$,0
-; Constant-time lookup: a zero bit opens the existing extra firing phase.
-; B (actual frame) is preserved; C/HL are scratch at the firing caller.
-    LD A,($9B2D)
-    RRCA
-    RRCA
-    RRCA
-    RRCA
-    AND 3
-    LD HL,PROG_FIRE_MASKS
-    RST $08
-    LD C,A
+    ASSERT $ == PROG_FIRE_GATE
+; Only the optional phase reaches this point. Blocks 0 and 4 allow
+; it at every rate. Otherwise index the minimum rate by frame bits
+; 4..6. The profile already stores the rate in bits 4..5.
+    LD A,B
+    AND $30
+    RET Z
     LD A,B
     RRCA
     RRCA
     RRCA
     RRCA
     AND 7
-    LD HL,PROG_FIRE_BITS
-    RST $08
-    AND C
+    OR LOW FIRE_MIN_RATE
+    LD L,A
+    LD H,HIGH FIRE_MIN_RATE
+    LD A,($9B2D)
+    AND $30
+    CP (HL)
+    SBC A,A ; A=0 and Z set if this profile admits the extra phase.
     RET
-PROG_FIRE_MASKS:
-    DB $EE,$EC,$CC,$C8 ; Inverse masks:10/11/12/13 opportunities per128.
+    ASSERT $ == $A678
+FIRE_MIN_RATE:
+    INCLUDE "../progression/fire-rates.asm"
     ASSERT $ <= PROG_BONUS_EXTRA
     DEFS PROG_BONUS_EXTRA-$,0
 ; Add a sixteenth-frame rate, then publish this frame's native tick range.

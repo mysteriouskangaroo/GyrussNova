@@ -1,0 +1,643 @@
+{
+  "deadline_us": 16500.0165,
+  "units": "Regular and Chance show count, late count and peak microseconds for uninterrupted updates. Shot work shows calls, mean, maximum and total on the peak regular frame, in microseconds. Timings overlap. Stage is the first board of the tour.",
+  "limits": "MAME at original clocks. Refresh-based randomness can change encounters. Compare actor fixtures for fixed inputs. No hardware timing or deployment approval.",
+  "previous_49": {
+    "stage": 49,
+    "source_sha256": "2df77ca6f775bc60c03448a8f050b6c08ea13fef6b9155c274f05c290bed6c12",
+    "archive_sha256": "dc81fe50d03cc5ed802004dc5326e28049bdfc58db8ede75f4cabe90dec02ef4",
+    "script_sha256": "caa884c42d57c50e6bb6a32242ffede194aaa4901c8eef325a15ca0be2166675",
+    "regular": [
+      12052,
+      2,
+      16949.544
+    ],
+    "chance": [
+      2046,
+      0,
+      13502.604
+    ],
+    "nested": 0,
+    "peak_frame": 4783,
+    "passed": false,
+    "shots": 265,
+    "invalid_speeds": 0,
+    "invalid_aim_targets": 0,
+    "unexpected_resets": 0,
+    "max_nmi_us": 16949.544,
+    "shot_work": {
+      "fire_attempt": [
+        8278,
+        61.237,
+        1254.232,
+        2346.354
+      ],
+      "fire_eligible": [
+        2101,
+        328.677,
+        1209.961,
+        2219.727
+      ],
+      "shot_aim": [
+        1698,
+        211.197,
+        343.75,
+        426.432
+      ],
+      "shot_scan": [
+        281,
+        614.813,
+        857.096,
+        1494.466
+      ],
+      "shot_launch": [
+        265,
+        555.443,
+        726.562,
+        1266.927
+      ],
+      "shot_speed": [
+        265,
+        97.183,
+        230.143,
+        193.359
+      ],
+      "shot_divide": [
+        480,
+        55.568,
+        177.409,
+        278.646
+      ],
+      "tuning_multiply": [
+        1753,
+        123.745,
+        131.836,
+        251.953
+      ],
+      "shot_sound": [
+        106,
+        60.872,
+        60.872,
+        121.745
+      ],
+      "shot_cap": [
+        281,
+        44.922,
+        44.922,
+        89.844
+      ]
+    }
+  },
+  "tours": [
+    {
+      "stage": 25,
+      "source_sha256": "32b35b5c707f99c802c978b7b2aad9567427df7a26111ade5b93ede2e8d22cfc",
+      "archive_sha256": "2f8c1f30b1e730157d59bfd9b2af5474b196c1f422d3123903a1bdb8e239d7fa",
+      "script_sha256": "83d6080554818a98a31e4481c1a8eaeafe6b23adc11266df8472659c81eb9056",
+      "regular": [
+        12175,
+        0,
+        15851.562
+      ],
+      "chance": [
+        1925,
+        0,
+        13204.753
+      ],
+      "nested": 0,
+      "peak_frame": 1820,
+      "passed": true,
+      "shots": 259,
+      "invalid_speeds": 0,
+      "invalid_aim_targets": 0,
+      "unexpected_resets": 0,
+      "max_nmi_us": 16428.06,
+      "shot_work": {
+        "fire_attempt": [
+          8209,
+          48.362,
+          1113.281,
+          1993.164
+        ],
+        "fire_eligible": [
+          1895,
+          241.524,
+          1091.146,
+          1911.458
+        ],
+        "shot_aim": [
+          869,
+          145.037,
+          152.669,
+          291.667
+        ],
+        "shot_scan": [
+          333,
+          474.497,
+          773.112,
+          1266.927
+        ],
+        "shot_launch": [
+          259,
+          513.257,
+          686.198,
+          1024.74
+        ],
+        "shot_speed": [
+          259,
+          61.523,
+          61.523,
+          123.047
+        ],
+        "shot_divide": [
+          460,
+          55.378,
+          170.898,
+          170.573
+        ],
+        "tuning_multiply": [
+          916,
+          86.125,
+          93.75,
+          173.828
+        ],
+        "shot_sound": [
+          117,
+          60.872,
+          60.872,
+          60.872
+        ],
+        "shot_cap": [
+          333,
+          44.922,
+          44.922,
+          89.844
+        ]
+      },
+      "beam_live_updates": 2340,
+      "beam_peak_us": 15809.57
+    },
+    {
+      "stage": 27,
+      "source_sha256": "32b35b5c707f99c802c978b7b2aad9567427df7a26111ade5b93ede2e8d22cfc",
+      "archive_sha256": "2f8c1f30b1e730157d59bfd9b2af5474b196c1f422d3123903a1bdb8e239d7fa",
+      "script_sha256": "83d6080554818a98a31e4481c1a8eaeafe6b23adc11266df8472659c81eb9056",
+      "regular": [
+        12320,
+        0,
+        16460.286
+      ],
+      "chance": [
+        1780,
+        0,
+        13376.953
+      ],
+      "nested": 0,
+      "peak_frame": 14168,
+      "passed": true,
+      "shots": 250,
+      "invalid_speeds": 0,
+      "invalid_aim_targets": 0,
+      "unexpected_resets": 0,
+      "max_nmi_us": 16460.286,
+      "shot_work": {
+        "fire_attempt": [
+          9434,
+          46.366,
+          1138.021,
+          0.0
+        ],
+        "fire_eligible": [
+          1833,
+          238.424,
+          1120.117,
+          0.0
+        ],
+        "shot_aim": [
+          831,
+          144.796,
+          152.669,
+          0.0
+        ],
+        "shot_scan": [
+          349,
+          451.71,
+          796.224,
+          0.0
+        ],
+        "shot_launch": [
+          250,
+          515.461,
+          697.266,
+          0.0
+        ],
+        "shot_speed": [
+          250,
+          61.523,
+          61.523,
+          0.0
+        ],
+        "shot_divide": [
+          434,
+          58.505,
+          157.878,
+          0.0
+        ],
+        "tuning_multiply": [
+          880,
+          85.918,
+          93.75,
+          0.0
+        ],
+        "shot_sound": [
+          118,
+          60.872,
+          60.872,
+          0.0
+        ],
+        "shot_cap": [
+          349,
+          44.922,
+          44.922,
+          0.0
+        ]
+      },
+      "beam_live_updates": 1970,
+      "beam_peak_us": 15593.099
+    },
+    {
+      "stage": 49,
+      "source_sha256": "32b35b5c707f99c802c978b7b2aad9567427df7a26111ade5b93ede2e8d22cfc",
+      "archive_sha256": "2f8c1f30b1e730157d59bfd9b2af5474b196c1f422d3123903a1bdb8e239d7fa",
+      "script_sha256": "83d6080554818a98a31e4481c1a8eaeafe6b23adc11266df8472659c81eb9056",
+      "regular": [
+        12158,
+        0,
+        16326.823
+      ],
+      "chance": [
+        1942,
+        0,
+        13120.443
+      ],
+      "nested": 0,
+      "peak_frame": 7368,
+      "passed": true,
+      "shots": 255,
+      "invalid_speeds": 0,
+      "invalid_aim_targets": 0,
+      "unexpected_resets": 0,
+      "max_nmi_us": 16428.06,
+      "shot_work": {
+        "fire_attempt": [
+          7961,
+          44.469,
+          1078.451,
+          0.0
+        ],
+        "fire_eligible": [
+          1972,
+          224.683,
+          1092.448,
+          0.0
+        ],
+        "shot_aim": [
+          843,
+          144.535,
+          152.669,
+          0.0
+        ],
+        "shot_scan": [
+          318,
+          486.207,
+          765.951,
+          0.0
+        ],
+        "shot_launch": [
+          255,
+          507.024,
+          663.411,
+          0.0
+        ],
+        "shot_speed": [
+          255,
+          51.758,
+          51.758,
+          0.0
+        ],
+        "shot_divide": [
+          472,
+          54.479,
+          157.878,
+          0.0
+        ],
+        "tuning_multiply": [
+          896,
+          85.648,
+          93.75,
+          0.0
+        ],
+        "shot_sound": [
+          105,
+          60.872,
+          60.872,
+          0.0
+        ],
+        "shot_cap": [
+          318,
+          44.922,
+          44.922,
+          0.0
+        ]
+      },
+      "beam_live_updates": 2034,
+      "beam_peak_us": 15851.562
+    }
+  ],
+  "initializer": {
+    "passed": true,
+    "runs": [
+      {
+        "source_sha256": "2df77ca6f775bc60c03448a8f050b6c08ea13fef6b9155c274f05c290bed6c12",
+        "archive_sha256": "dc81fe50d03cc5ed802004dc5326e28049bdfc58db8ede75f4cabe90dec02ef4",
+        "observations": {
+          "passed": true,
+          "cases": 6144,
+          "max_initializer_cycles": 3308,
+          "changed": {
+            "count": 73,
+            "total_cycles": 218011,
+            "max_cycles": 3308
+          },
+          "repeated": {
+            "count": 4023,
+            "total_cycles": 8890018,
+            "max_cycles": 2864
+          },
+          "full": {
+            "count": 1024,
+            "total_cycles": 1895888,
+            "max_cycles": 2607
+          },
+          "half": {
+            "count": 1024,
+            "total_cycles": 2315230,
+            "max_cycles": 3029
+          },
+          "errors": []
+        },
+        "fixture_sha256": "31a7cb1e440862a8b34bee5e62186562d9f8c07cef22d64a28f6b318bdd43aed"
+      },
+      {
+        "source_sha256": "32b35b5c707f99c802c978b7b2aad9567427df7a26111ade5b93ede2e8d22cfc",
+        "archive_sha256": "2f8c1f30b1e730157d59bfd9b2af5474b196c1f422d3123903a1bdb8e239d7fa",
+        "observations": {
+          "passed": true,
+          "cases": 6144,
+          "max_initializer_cycles": 3087,
+          "changed": {
+            "count": 73,
+            "total_cycles": 201698,
+            "max_cycles": 3087
+          },
+          "repeated": {
+            "count": 4023,
+            "total_cycles": 8523400,
+            "max_cycles": 2788
+          },
+          "full": {
+            "count": 1024,
+            "total_cycles": 1736758,
+            "max_cycles": 2322
+          },
+          "half": {
+            "count": 1024,
+            "total_cycles": 1767478,
+            "max_cycles": 2352
+          },
+          "errors": []
+        },
+        "fixture_sha256": "31a7cb1e440862a8b34bee5e62186562d9f8c07cef22d64a28f6b318bdd43aed"
+      }
+    ],
+    "script_sha256": "6ac3c3a24f3e1227d26d747ecee2d224e7a1df5d372f3dbc5d007bad45ee960f",
+    "limits": "6144 physical2C55 calls per package. Source-built prior Nova and current code independently match the native failed-subtraction arithmetic, all position/turn/fraction fields, pointer/stack convention and 125%, 133% and 150% speed limits. Refresh randomness may change individual velocities. Complete gameplay/NMI checks remain separate."
+  },
+  "standard": {
+    "source_sha256": "32b35b5c707f99c802c978b7b2aad9567427df7a26111ade5b93ede2e8d22cfc",
+    "archive_sha256": "2f8c1f30b1e730157d59bfd9b2af5474b196c1f422d3123903a1bdb8e239d7fa",
+    "script_sha256": "4fda2961a958d43c555a331ded5988980ad631db2662413b9ed7b55fa7db5b4f",
+    "fixture_sha256": "3da7f47fc1617bd389d7de8ec73911fd73214849bf03a04d924cabf86a1b2fc3",
+    "observations": {
+      "passed": true,
+      "phase": "done",
+      "frames": 13592,
+      "checks": 184807,
+      "errors": []
+    }
+  },
+  "scaled": {
+    "source_sha256": "074b52821c09870e9ff2626d234a307dc15b38e523ed3dc2e783cc94a07163e8",
+    "archive_sha256": "99592a6e85cb4914f6852188b223062b0cade2681c3d40676ddd5002295c9a70",
+    "script_sha256": "4fda2961a958d43c555a331ded5988980ad631db2662413b9ed7b55fa7db5b4f",
+    "fixture_sha256": "784427c9ec7bde5038ef317ec444a75b495a726eebf4a059e9f9be23a4180aa9",
+    "observations": {
+      "passed": true,
+      "phase": "done",
+      "frames": 13080,
+      "checks": 183783,
+      "errors": []
+    }
+  },
+  "travel": {
+    "passed": true,
+    "runs": {
+      "originals": {
+        "source_sha256": "c2ce97163691acc74bec0bb603eef070d36d93afef3ee8b58d37388431acfc09",
+        "archive_sha256": "71102758af4e9b30501700d9370f8cf5d50a80e209408edcdec1c77542db559f",
+        "script_sha256": "9f58f5ba05d3620e77a1478f47b8ec3261ecd6db3e9739f90d26dce2a006e21b",
+        "scenario": {
+          "passed": true,
+          "cases": 576,
+          "nova": false,
+          "updates_per_distance_sample": 10,
+          "faster_arrivals": 0,
+          "samples_at_least_130_percent": 0,
+          "min_measured_speed_percent": 100.0,
+          "max_measured_speed_percent": 100.0,
+          "errors": []
+        }
+      },
+      "gyruss-nova": {
+        "source_sha256": "32b35b5c707f99c802c978b7b2aad9567427df7a26111ade5b93ede2e8d22cfc",
+        "archive_sha256": "2f8c1f30b1e730157d59bfd9b2af5474b196c1f422d3123903a1bdb8e239d7fa",
+        "script_sha256": "9f58f5ba05d3620e77a1478f47b8ec3261ecd6db3e9739f90d26dce2a006e21b",
+        "scenario": {
+          "passed": true,
+          "cases": 576,
+          "nova": true,
+          "updates_per_distance_sample": 10,
+          "faster_arrivals": 548,
+          "samples_at_least_130_percent": 20,
+          "min_measured_speed_percent": 100.0,
+          "max_measured_speed_percent": 132.510288,
+          "errors": []
+        }
+      }
+    },
+    "limits": "Mapped-RAM fixtures and a RAM call stub execute unmodified source-built launch/updater code. Confirms ten-update inward displacement and actual ticks to native collision orbit28. Not full gameplay, collision outcome or hardware validation."
+  },
+  "live": {
+    "passed": true,
+    "trees": [
+      "gyruss-nova"
+    ],
+    "runs": [
+      {
+        "tree": "gyruss-nova",
+        "source_sha256": "32b35b5c707f99c802c978b7b2aad9567427df7a26111ade5b93ede2e8d22cfc",
+        "archive_sha256": "2f8c1f30b1e730157d59bfd9b2af5474b196c1f422d3123903a1bdb8e239d7fa",
+        "script_sha256": "c7db392cc437812dad33902e0971aadeb25b99de5695f53778aec66d20efcb29",
+        "scenario": {
+          "passed": true,
+          "difficulty": 5,
+          "frames": 15000,
+          "wave_clears": 4,
+          "stages": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "challenge_seen": true,
+          "round_check_returns": 3,
+          "unexpected_resets": 0,
+          "player_deaths": 9,
+          "shots": 171,
+          "max_active_bullets": 10,
+          "invalid_speeds": 0,
+          "nmi_count": 14849,
+          "max_nmi_us": 16428.06,
+          "nested_nmi_entries": 0,
+          "lives_dip": 255,
+          "aim_lane_counts": [
+            77,
+            6,
+            88
+          ],
+          "invalid_aim_targets": 0,
+          "max_play_nmi_us": 15056.966,
+          "max_dense_nmi_us": 15056.966,
+          "dense_nmi_count": 2142
+        }
+      },
+      {
+        "tree": "gyruss-nova",
+        "source_sha256": "32b35b5c707f99c802c978b7b2aad9567427df7a26111ade5b93ede2e8d22cfc",
+        "archive_sha256": "2f8c1f30b1e730157d59bfd9b2af5474b196c1f422d3123903a1bdb8e239d7fa",
+        "script_sha256": "c7db392cc437812dad33902e0971aadeb25b99de5695f53778aec66d20efcb29",
+        "scenario": {
+          "passed": true,
+          "difficulty": 1,
+          "frames": 15000,
+          "wave_clears": 5,
+          "stages": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "challenge_seen": true,
+          "round_check_returns": 4,
+          "unexpected_resets": 0,
+          "player_deaths": 7,
+          "shots": 82,
+          "max_active_bullets": 10,
+          "invalid_speeds": 0,
+          "nmi_count": 14849,
+          "max_nmi_us": 16428.06,
+          "nested_nmi_entries": 0,
+          "lives_dip": 255,
+          "aim_lane_counts": [
+            39,
+            4,
+            39
+          ],
+          "invalid_aim_targets": 0,
+          "max_play_nmi_us": 15170.573,
+          "max_dense_nmi_us": 14599.609,
+          "dense_nmi_count": 1326
+        }
+      },
+      {
+        "tree": "gyruss-nova",
+        "source_sha256": "32b35b5c707f99c802c978b7b2aad9567427df7a26111ade5b93ede2e8d22cfc",
+        "archive_sha256": "2f8c1f30b1e730157d59bfd9b2af5474b196c1f422d3123903a1bdb8e239d7fa",
+        "script_sha256": "c7db392cc437812dad33902e0971aadeb25b99de5695f53778aec66d20efcb29",
+        "scenario": {
+          "passed": true,
+          "difficulty": 8,
+          "frames": 15000,
+          "wave_clears": 4,
+          "stages": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "challenge_seen": true,
+          "round_check_returns": 3,
+          "unexpected_resets": 0,
+          "player_deaths": 11,
+          "shots": 155,
+          "max_active_bullets": 10,
+          "invalid_speeds": 0,
+          "nmi_count": 14849,
+          "max_nmi_us": 16428.06,
+          "nested_nmi_entries": 0,
+          "lives_dip": 255,
+          "aim_lane_counts": [
+            73,
+            5,
+            77
+          ],
+          "invalid_aim_targets": 0,
+          "max_play_nmi_us": 15626.953,
+          "max_dense_nmi_us": 15047.526,
+          "dense_nmi_count": 2202
+        }
+      }
+    ],
+    "limits": "Scripted real joystick/fire inputs with a bounded stationary segment until a real death; native255 lives DIP. Observed NMI maxima are scenario measurements, not an exhaustive hardware timing proof. Gameplay states intentionally differ; scoring code and sound inputs unchanged. Interactive play and physical-board review remain required."
+  },
+  "schedule": {
+    "script_sha256": "2e205943ebe481683e79126ae3cd53eab01e12d1e21ea676d48d8bc0794f4671",
+    "current": {
+      "archive_sha256": "2f8c1f30b1e730157d59bfd9b2af5474b196c1f422d3123903a1bdb8e239d7fa",
+      "source_sha256": "32b35b5c707f99c802c978b7b2aad9567427df7a26111ade5b93ede2e8d22cfc",
+      "observations": {
+        "passed": true,
+        "error": "",
+        "cases": 16384,
+        "shots": 1472,
+        "poses": 1024,
+        "entry_mean_us": 110.96827,
+        "standalone_mean_us": 69.26092
+      }
+    },
+    "before": {
+      "archive_sha256": "dc81fe50d03cc5ed802004dc5326e28049bdfc58db8ede75f4cabe90dec02ef4",
+      "source_sha256": "2df77ca6f775bc60c03448a8f050b6c08ea13fef6b9155c274f05c290bed6c12",
+      "observations": {
+        "passed": true,
+        "error": "",
+        "cases": 16384,
+        "shots": 1472,
+        "poses": 1024,
+        "entry_mean_us": 107.25403,
+        "standalone_mean_us": 65.54667
+      }
+    }
+  }
+}

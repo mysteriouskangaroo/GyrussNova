@@ -107,8 +107,9 @@ local co=coroutine.create(function()
  phase='one-fire-opportunity-per-real-frame'
  clear();record=0x9010;view=0x9810;wb(0x9b2d,cfg.native and 0 or 2)
  local shots,expected=0,0
- local fire=mem:install_read_tap(0x2bb6,0x2bb6,'real-frame-firing-input',function()
-  local pc=cpu.state.PC.value;if pc==0x2bb6 or pc==0x2bb7 then
+ local gate=mem:read_u8(0x26e9)==0x3a and 0x0bc8 or 0x2bb6
+ local fire=mem:install_read_tap(gate,gate,'real-frame-firing-input',function()
+  local pc=cpu.state.PC.value;if pc==gate or pc==gate+1 then
    shots=shots+1;check(cpu.state.AF.value>>8==expected,'shot sees actual frame')
   end
  end)

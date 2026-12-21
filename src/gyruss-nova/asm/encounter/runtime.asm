@@ -131,6 +131,7 @@ TUNE_AIM:
     PUSH BC
     LD A,B
     CALL $3D79 ; Cache the maximum, never the randomized target.
+TUNE_AIM_RANGE:
     LD C,H ; Maximum extra offset, always below the native cone.
     LD A,H
     ADD A,A

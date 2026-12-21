@@ -64,6 +64,27 @@ local co=coroutine.create(function()
  override=nil
  -- Alternate both inputs without clearing RAM. An exact repeated key must
  -- skip the deterministic multiply. RNG still runs in the real callers.
+ phase='all-byte-products'
+ -- Execute 64 products per call. A and E are the operands. C is
+ -- incremented by the fixture after observing each exact product.
+ local products_checked=0
+ local product_check=mem:install_read_tap(0x9fac,0x9fac,'check-shot-product',function()
+  local pc=cpu.state.PC.value
+  if pc~=0x9fac and pc~=0x9fad then return end
+  local x=products_checked%256
+  local y=products_checked//256
+  check(cpu.state.BC.value==(64-x%64)*256+x and cpu.state.DE.value==0x5a00+y,'multiply changed BC or DE')
+  check(cpu.state.HL.value==x*y,'incorrect 16-bit product')
+  products_checked=products_checked+1
+ end)
+ for i,v in ipairs({0x79,0xcd,0x82,0x2c,0x0c,0x10,0xf9,0xc9})do mem:write_u8(0x9fa7+i,v)end
+ for y=0,255 do for x=0,255,64 do
+  cpu.state.BC.value=0x4000+x
+  cpu.state.DE.value=0x5a00+y
+  invoke(0x9fa8)
+ end end
+ product_check:remove()
+ check(products_checked==65536,'did not see every 8-bit input pair')
  phase='bounded-shot-products'
  local products=0
  local product_tap=mem:install_read_tap(0x2c82,0x2c82,'deterministic-shot-products',function()
@@ -93,19 +114,32 @@ local co=coroutine.create(function()
   clear();mem:write_u8(a.TUNE_SPEED_COEF,(percent-100)*256//100)
   cpu.state.IX.value=0x9330;cpu.state.DE.value=(65536-velocity)&65535;cpu.state.BC.value=(sample*17&255)<<8
   cpu.state.R.value=sample
-  invoke(a.TUNE_SHOT_SPEED)
+  invoke(mem:read_u16(0x2c7d)) -- Follow the real shot-speed call, including the full interval.
   local signed=mem:read_u8(0x9337)*256+mem:read_u8(0x9338);local speed=65536-signed
   check(speed>=velocity and speed<=velocity*percent//100,'configured speed bound')
   if percent==100 then check(speed==velocity,'100 percent native velocity')end
   if percent==133 then fast=math.max(fast,speed/velocity*100);slow=math.min(slow,speed/velocity*100)end
  end end end
  check(fast>=130 and slow<110,'randomized speeds actually cover slow and fast ends')
+ if mem:read_u16(0x2c7d)==0x3cd6 then
+  -- Inject every possible sampled byte after XOR B, independently
+  -- of the refresh source. Check both velocity bytes including carry.
+  phase='all-fast-speed-samples'
+  for _,coefficient in ipairs({64,128})do for x=0,255 do
+   cpu.state.IX.value=0x9330;cpu.state.DE.value=0xfe00
+   cpu.state.BC.value=coefficient;cpu.state.AF.value=x<<8
+   invoke(0x3ced)
+   local range=math.min(256,2*coefficient+1)
+   local signed=mem:read_u8(0x9337)*256+mem:read_u8(0x9338)
+   check(signed==0xfe00-(x*range//256),'sample to fixed-point velocity')
+  end end
+ end
  phase='stock-and-randomized-aim'
- for _,coef in ipairs({0,1,64,128,255})do for _,cone in ipairs({1,16,32})do for base=0,255,51 do
+ for _,coef in ipairs({0,1,64,128,255})do for _,cone in ipairs({0,1,16,32})do for base=0,255,51 do
  for sample=0,255,32 do
   clear();mem:write_u8(a.TUNE_SPREAD_COEF,coef)
   cpu.state.AF.value=base<<8;cpu.state.BC.value=cone<<8;cpu.state.DE.value=(2*cone+1)<<8;cpu.state.R.value=sample
-  invoke(a.TUNE_AIM)
+  invoke(mem:read_u16(0x2bf1)) -- Follow the actual current/lead aim call.
   local aim=(cpu.state.AF.value>>8)&255;local delta=(aim-base+128)%256-128
   check(math.abs(delta)<=cone*coef//256,'aim within configured extra cone, including wrap')
   check(cpu.state.DE.value>>8==2*cone+1,'native firing cone register retained')
@@ -122,6 +156,60 @@ local co=coroutine.create(function()
   invoke(0x2bb3);check(target==expected,'real allocator/trajectory consumes native target')
   check(mem:read_u8(0x9330)==255,'real shot allocated')
  end end
+ phase='maximum-reachable-cone'
+ clear()
+ local samples=0
+ local aim_pc=mem:read_u16(0x2bf1)
+ local aim_tap=mem:install_read_tap(aim_pc,aim_pc,'aim-after-reach-test',function()
+  if cpu.state.PC.value==aim_pc or cpu.state.PC.value==aim_pc+1 then samples=samples+1 end
+ end)
+ local filtered=mem:read_u8(0x2beb)==0xc3
+ mem:write_u8(0x939e,1);mem:write_u8(a.TUNE_SPREAD_COEF,255)
+ mem:write_u8(0x9001,250);mem:write_u8(0x900d,3);mem:write_u8(0x9810,160)
+ mem:write_u8(0x908e,8);mem:write_u8(a.CAP_SHOT_MAX,0)
+ for _,width in ipairs({0,1,12,24,32,63,64,65,127,128,255})do
+  mem:write_u8(0x92ae,width)
+  for delta=0,255 do
+   local lead=delta%2==1
+   mem:write_u8(0x943c,lead and 15 or 0)
+   mem:write_u8(0x9813,((lead and 3 or 250)+delta)&255)
+   cpu.state.IX.value=0x9010;cpu.state.IY.value=0x9810
+   local before=samples
+   invoke(0x2bc6)
+   local within=math.min(delta,256-delta)<=2*width
+   check(samples-before==((not filtered or within)and 1 or 0),'wrapped distance to current or lead target')
+  end
+ end
+ aim_tap:remove()
+ phase='fragmented-shot-pools'
+ -- Exercise every pattern, including multiple holes and a completely
+ -- full pool. Each old view is marked so a stray write is detectable.
+ for mask=0,1023 do
+  clear()
+  mem:write_u8(0x939e,1);mem:write_u8(0x92ae,32);mem:write_u8(0x908e,8)
+  mem:write_u8(a.CAP_SHOT_MAX,10);mem:write_u8(0x9605,20);mem:write_u8(0x960a,8)
+  mem:write_u8(0x9001,64);mem:write_u8(0x9010,255)
+  mem:write_u8(0x9810,160);mem:write_u8(0x9813,64)
+  local selected=nil
+  for i=0,9 do
+   local busy=(mask&(1<<i))~=0
+   if not busy and not selected then selected=i end
+   mem:write_u8(0x9330+16*i,busy and 255 or 0)
+   mem:write_u32(0x9e50+4*i,0x11111111+i)
+  end
+  cpu.state.IX.value=0x9010;cpu.state.IY.value=0x9810
+  invoke(0x2bb3)
+  for i=0,9 do
+   local active=(mask&(1<<i))~=0 or selected==i
+   check(mem:read_u8(0x9330+16*i)==(active and 255 or 0),'slot order')
+   local v=0x9e50+4*i
+   if i==selected then
+    check(mem:read_u8(v)==160 and mem:read_u8(v+3)==64,'wrong shot view')
+   else
+    check(mem:read_u32(v)==0x11111111+i,'overwrote a different view')
+   end
+  end
+ end
  phase='randomized-native-timer-reloads'
  for _,kind in ipairs({'AST','BEAM'})do for _,range in ipairs({{0,0},{1,1},{1,255},{20,40},{255,255}})do for sample=0,255,16 do
   clear();mem:write_u8(a['TUNE_'..kind..'_MIN'],range[1]);mem:write_u8(a['TUNE_'..kind..'_MAX'],range[2])

@@ -815,7 +815,7 @@ NOVA_CHANCE_BANNER:
     JP $080B
     ASSERT $ == $0C97
 NOVA_CHALLENGE_SUM_BALANCE:
-    DB $E4 ; Unreachable after JP080B; preserve native sum0BC0..0CBF=31.
+    DB $7A ; Unreachable after JP080B; preserve native sum0BC0..0CBF=31.
     ASSERT $ == $0C98
 NOVA_SCORE_MUSIC_FIRST_HALF:
     JP NOVA_SCORE_MUSIC_WAIT

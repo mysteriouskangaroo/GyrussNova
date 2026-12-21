@@ -174,8 +174,9 @@ local co=coroutine.create(function()
  end end end
  phase='native-speed actor keeps real-frame fire for all Fire presets'
  local opportunities,expected_frame=0,0
- local fire_tap=mem:install_read_tap(0x2bb6,0x2bb6,'native-speed-real-fire',function()
-  if cpu.state.PC.value~=0x2bb6 and cpu.state.PC.value~=0x2bb7 then return end
+ local gate=mem:read_u8(0x26e9)==0x3a and 0x0bc8 or 0x2bb6
+ local fire_tap=mem:install_read_tap(gate,gate,'native-speed-real-fire',function()
+  if cpu.state.PC.value~=gate and cpu.state.PC.value~=gate+1 then return end
   opportunities=opportunities+1
   check((cpu.state.AF.value>>8)==expected_frame,'native fast-path fire sees the real video frame')
  end)

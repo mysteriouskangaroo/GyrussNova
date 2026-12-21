@@ -15,7 +15,7 @@ local finish=mem:install_read_tap(0x9fa0,0x9fa0,'benchmark-end',function()
  if measured then elapsed=(emu.time()-measured)*1000000;measured=nil end
 end)
 -- Count only live vector selections and firing gates within each timed call.
-local lookups,fire,fire_frame
+local lookups,fire,fire_frame,eligible
 -- Both the earlier and fused builds select one vector per straight batch.
 local vector=mem:install_read_tap(0x4f16,0x4f16,'step-vector',function()
  if measured then lookups=lookups+1 end
@@ -23,9 +23,27 @@ end)
 local batch=mem:install_read_tap(0x1efb,0x1efb,'combined-step',function()
  if measured and mem:read_u8(0x1efe)==0x3a then lookups=lookups+1 end
 end)
-local shot=mem:install_read_tap(0x2bb6,0x2bb6,'step-shot',function()
+-- Native callers can now dispatch shot and pose together. Both entries
+-- receive the real frame in A. The older package uses only 2BB6.
+local function opportunity()
  if measured then fire=fire+1;fire_frame=cpu.state.AF.value>>8 end
+end
+local shot=mem:install_read_tap(0x2bb6,0x2bb6,'step-shot',opportunity)
+local due=mem:install_read_tap(0x2bc6,0x2bc6,'step-eligible',function()
+ if measured then eligible=eligible+1 end
 end)
+local joint,returning_phase
+if mem:read_u8(0x26e9)==0x3a then
+ local gate=mem:read_u16(0x26ed)
+ joint=mem:install_read_tap(gate,gate,'step-joint',opportunity)
+ -- Native returns leave at the steering check on three phases out
+ -- of four. Count that decision only when the usual 2BB6 is skipped.
+ returning_phase=mem:install_read_tap(0x275e,0x275e,'step-return',function()
+  if measured and (((cpu.state.AF.value>>8)~mem:read_u8(cpu.state.IX.value+15))&3)~=0 then
+   opportunity()
+  end
+ end)
+end
 local co=coroutine.create(function()
  wb(0xc180,0);m.devices[':sub'].spaces.program:write_u8(0x2000,0)
  for _,chance in ipairs({false,true})do for stage=3,23,4 do for art=0,1 do for _,profile in ipairs(os.getenv('NATIVE_ONLY')=='1' and {0} or {0,129,194})do
@@ -39,7 +57,7 @@ local co=coroutine.create(function()
    wb(0x9010,255);wb(0x9011,64);wb(0x9012,121);wb(0x9013,179)
    wb(0x9017,200);wb(0x901a,1);wb(0x9810,145);wb(0x9813,67)
    cpu.state.IX.value=0x9010;cpu.state.IY.value=0x9810
-   lookups,fire,fire_frame=0,0,nil
+   lookups,fire,fire_frame,eligible=0,0,nil,0
    phase='actor';elapsed=nil;invoke(0xa6bb);assert(elapsed,'missing duration')
    assert(fire==(chance and 0 or 1) and (chance or fire_frame==f),'real firing phase')
    local ticks=200-mem:read_u8(0x9017)
@@ -76,7 +94,7 @@ local co=coroutine.create(function()
    wb(0x9810,kind=='landing'and 183+f%5 or 145)
    wb(0x9813,kind=='landing'and (126+f*3)%256 or 67)
    cpu.state.IX.value=0x9010;cpu.state.IY.value=0x9810
-   phase='actor';elapsed=nil;lookups,fire,fire_frame=0,0,nil
+   phase='actor';elapsed=nil;lookups,fire,fire_frame,eligible=0,0,nil,0
    invoke(0xa6bb);assert(elapsed,'missing comparison duration')
    local bytes={}
    local function copy(addr,size)
@@ -85,7 +103,7 @@ local co=coroutine.create(function()
    copy(0x9010,16);copy(0x9810,8);copy(parked,16);copy(parked_view,4)
    if mem:read_u8(parked)==255 then landings=landings+1 end
    assert(mem:read_u8(0x9400)==f and mem:read_u8(0x9e41)==0,'comparison clock restore')
-   matched[#matched+1]=string.format('{"kind":"%s","frame":%d,"us":%.6f,"state":"%s","fire":%d,"phase":%d}',kind,f,elapsed,table.concat(bytes),fire,fire_frame or -1)
+   matched[#matched+1]=string.format('{"kind":"%s","frame":%d,"us":%.6f,"state":"%s","fire":%d,"phase":%d,"eligible":%d}',kind,f,elapsed,table.concat(bytes),fire,fire_frame or -1,eligible)
   end
  end
  assert(landings>0,'return never reached a parked identity')
@@ -98,7 +116,7 @@ local co=coroutine.create(function()
  phase='done'
 end)
 emu.register_frame_done(function()
- assert(start and finish and vector and batch and shot);frames=frames+1;if frames<700 then return end
+ assert(start and finish and vector and batch and shot and due and ((joint and returning_phase) or mem:read_u8(0x26e9)~=0x3a));frames=frames+1;if frames<700 then return end
  local ok,e=coroutine.resume(co)
  if not ok or coroutine.status(co)=='dead'then
   local out=assert(io.open('result.json','w'))

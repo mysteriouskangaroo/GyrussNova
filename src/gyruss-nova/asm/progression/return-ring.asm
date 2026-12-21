@@ -4,14 +4,7 @@
 RETURN_RING:
     LD A,($9400)
     XOR (IX+15)
-    AND 7
-    PUSH AF
-    CALL Z,NOVA_DEFAULT_ART
-    CALL $2BB3
-    CALL $4F16
-    POP AF
-    AND 3
-    RET NZ
+    INCLUDE "../progression/return-policy.asm"
 ; Save the actual destination across the bearing calculation. 4001 returns
 ; the angle in A and also writes actor +04. Neither oscillator changes here.
     LD HL,($9475)
@@ -41,13 +34,14 @@ RETURN_RING:
     LD (IX+1),$40
 ; Reuse id*4 for the parked view. The last byte touched in each 16-byte
 ; record is +13. The control bytes interleaved at +14 remain untouched.
-    LD A,(IX+9)
-    LD C,A
-    LD L,A
+    LD L,(IX+9)
+    LD C,L
     LD H,0
     ADD HL,HL
     ADD HL,HL
     PUSH HL
+    DEFS $27AD-$,0
+    ASSERT $ == $27AD
     ADD HL,HL
     ADD HL,HL
     LD DE,$90B0

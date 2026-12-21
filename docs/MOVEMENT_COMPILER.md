@@ -1,5 +1,8 @@
 # Accelerated formation movement
 
+See [enemy firing schedule](FIRE_SCHEDULE.md) for subsequent changes
+to shot timing checks and their measured cost.
+
 The normal workbook still builds the same main and sub CPU images as
 [the preceding pass](COMBAT_PASS.md). It retains 12 ordinary movers, a
 dedicated asteroid and 10 enemy shots. No slot order or workbook change

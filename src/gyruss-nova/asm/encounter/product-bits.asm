@@ -1,0 +1,19 @@
+; Generated low six bits of A * E. BC untouched, DE restored.
+    ADD HL,HL
+    JR NC,$+3
+    ADD HL,DE
+    ADD HL,HL
+    JR NC,$+3
+    ADD HL,DE
+    ADD HL,HL
+    JR NC,$+3
+    ADD HL,DE
+    ADD HL,HL
+    JR NC,$+3
+    ADD HL,DE
+    ADD HL,HL
+    JR NC,$+3
+    ADD HL,DE
+    ADD HL,HL
+    JR NC,$+3
+    ADD HL,DE

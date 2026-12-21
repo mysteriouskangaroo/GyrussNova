@@ -88,14 +88,40 @@ def generate():
         '; Generated sixteenths per frame, indexed by Entry then Bonus.\n'
         '    DB '+','.join(f'${v:02X}' for v in movement_rates())+'\n')
     native=compiled_actor_target()==0x4905
+    # Share the dead multi-tick region only when every actor clock
+    # is native. The general build retains both movement shortcuts.
+    shots=ASM.parent/'encounter'
+    bits='    ADD HL,HL\n    JR NC,$+3\n    ADD HL,DE\n'
+    (shots/'product-bits.asm').write_text(
+        '; Generated low six bits of A * E. BC untouched, DE restored.\n'+bits*6)
+    (shots/'multiply-policy.asm').write_text(
+        '; Generated unsigned 8-bit product.\n'+(
+        '    PUSH DE\n    LD H,A\n    LD L,0\n    LD D,L\n'+bits*2+
+        '    JP SHOT_PRODUCT_TAIL\n    DEFS $2C93-$,0\n' if native else
+        '    INCLUDE "../encounter/compact-multiply.asm"\n'))
+    (shots/'shot-targets.asm').write_text(
+        '; Generated shot dispatch for this movement configuration.\n'+(
+        'SHOT_AIM EQU $3CC3\nSHOT_SPEED EQU $3CD6\n' if native else
+        'SHOT_AIM EQU TUNE_AIM\nSHOT_SPEED EQU TUNE_SHOT_SPEED\n'))
+    (shots/'cone-policy.asm').write_text(
+        '; Native builds can reject unreachable targets before sampling.\n'+(
+        '    JP SHOT_CHECK_REACH\n    NOP\n    LD A,C\n' if native else
+        '    EXX\n    LD HL,$9E44\n    EXX\n'))
+    (shots/'launch-policy.asm').write_text(
+        '    INCLUDE "../encounter/fast-launch.asm"\n' if native else
+        '    INCLUDE "../progression/entry-pair.asm"\n')
+    from progression import fire_min_rates
+    (folder/'fire-rates.asm').write_text(
+        '; Generated minimum fire profile per 16-frame block. $40 disables the extra phase.\n'
+        '    DB '+','.join(f'${v:02X}' for v in fire_min_rates())+'\n')
     from movement import compile_routes, generate_vectors
     compile_routes(folder)
     generate_vectors(folder)
-    for component in ('angle','radius','delta'):
+    for component in ('angle','radius','delta','return','schedule'):
         variant='native' if native else 'scaled'
         (folder/f'{component}-policy.asm').write_text(
             f'    INCLUDE "../progression/{variant}-{component}.asm"\n')
-    # Keep the all-native dispatch and instruction timing byte-exact.
+    # Native movement has no fractional clock or paired steps.
     # Only a workbook with accelerated clocks needs pair entry points.
     for region, baseline in [('route', 'INCLUDE "../progression/native-route.asm"'),
                              ('pair-count',''), ('pair-delta','DEFS 8,0'),
@@ -121,6 +147,14 @@ def generate():
             ('fire','LD A,(SPEED_REAL)','JP SPEED_FIRE')):
         (ASM.parent/f'progression/{name}-policy.asm').write_text(
             '; Generated from all eleven movement profiles.\n    '+(fast if native else general)+'\n')
+    # At native speed the pose and fire checks use the same phase.
+    # Accelerated poses use the virtual clock and must stay independent.
+    for name,op in (('call','CALL'),('tail','JP')):
+        first,second = (('LD A,(SPEED_REAL)', '$0BC8') if native else
+                        ('CALL $2BB3', '$2D81'))
+        (folder/f'fire-{name}-policy.asm').write_text(
+            '; Generated from workbook movement clocks.\n'
+            f'    {first}\n    {op} {second}\n')
     # A zero private count must never enter a DJNZ loop. Tail-call the
     # native scan instead, leaving the dedicated asteroid wait untouched.
     (ASM/'slots.asm').write_text(

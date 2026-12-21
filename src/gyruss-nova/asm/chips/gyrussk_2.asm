@@ -3,6 +3,7 @@
 ; Source-built analysis only. See GAME_RULE_TRACES.md and tools/analysis-labels.tsv.
     INCLUDE "../capacity/addresses.asm"
     INCLUDE "../encounter/addresses.asm"
+    INCLUDE "../encounter/shot-targets.asm"
     ORG $2000
     DB $C6,$94,$32,$2C,$94,$C3,$0B,$08 ; $2000
 
@@ -319,13 +320,18 @@ ENEMY_BEHAVIOR_POINTERS:
     DB $D3,$9E,$CD,$CB,$4E,$CD,$81,$2D,$FD,$7E,$00,$FE,$34,$38,$03,$C3 ; $25F1
     DB $42,$27,$DD,$36,$05,$10,$DD,$36,$0A,$0C,$3A,$00,$90,$FD,$96,$03 ; $2601
     DB $FE,$80,$28,$05,$DD,$36,$07,$00,$C9,$DD,$36,$07,$01,$C9,$CD,$CB ; $2611
-    DB $4E,$CD,$B3,$2B,$CD,$81,$2D,$DD,$7E,$05,$A7,$CA,$44,$26,$DD,$35 ; $2621
+    DB $4E ; End of CALL $4ECB
+    ASSERT $ == $2622
+    INCLUDE "../progression/fire-call-policy.asm"
+    DB $DD,$7E,$05,$A7,$CA,$44,$26,$DD,$35 ; $2628
     DB $05,$06,$08,$DD,$CB,$07,$46,$20,$02,$06,$F8,$DD,$7E,$01,$80,$DD ; $2631
     DB $77,$01,$C9,$FD,$7E,$00,$FE,$A0,$D8,$C3,$A5,$26,$DD,$36,$05,$80 ; $2641
     DB $DD,$7E,$01,$C6,$40,$07,$E6,$01,$DD,$77,$07,$DD,$36,$0A,$0A,$C9 ; $2651
     DB $DD,$35,$05,$CA,$83,$26,$DD,$CB,$07,$46,$3A,$20,$01,$47,$28,$02 ; $2661
-    DB $06,$FE,$DD,$7E,$01,$80,$DD,$77,$01,$CD,$CB,$4E,$CD,$B3,$2B,$C3 ; $2671
-    DB $81,$2D,$DD,$7E,$09,$0F,$0F,$E6,$0F,$F7,$A5,$26,$A5,$26,$A5,$26 ; $2681
+    DB $06,$FE,$DD,$7E,$01,$80,$DD,$77,$01,$CD,$CB,$4E ; $2671
+    ASSERT $ == $267D
+    INCLUDE "../progression/fire-tail-policy.asm"
+    DB $DD,$7E,$09,$0F,$0F,$E6,$0F,$F7,$A5,$26,$A5,$26,$A5,$26 ; $2683
     DB $A5,$26,$A5,$26,$A5,$26,$B9,$26,$A5,$26,$A5,$26,$60,$87,$1D,$17 ; $2691
     DB $45,$F5,$FA,$9E,$3A,$1E,$93,$FE,$02,$D2,$6F,$29,$3A,$EE,$91,$A7 ; $26A1
     DB $C2,$6F,$29,$DD,$36,$0A,$02,$C9,$DD,$36,$0A,$03,$C9 ; $26B1
@@ -334,8 +340,12 @@ ENEMY_BEHAVIOR_POINTERS:
     DB $90,$3C,$20,$47,$DD,$7E,$07,$A7,$CC,$EF,$26,$DD,$35,$07,$CD,$16 ; $26D1
 ; Chance entry actors cannot fire. Skip the entire attempt before rendering,
 ; rather than spending its eligibility/window work before the existing veto.
-; Both render entries reload A/flags/BC; regular entry retains one firing call.
-    DB $4F,$3A,$AE,$91,$A7,$C2,$71,$31,$CD,$B3,$2B,$C3,$81,$2D ; $26E1
+    DB $4F ; End of CALL $4F16
+    ASSERT $ == $26E2
+    LD A,($91AE)
+    AND A
+    JP NZ,$3171
+    INCLUDE "../progression/fire-tail-policy.asm"
 
     INCLUDE "../progression/route-policy.asm"
     DB $CD,$CB,$4E,$CD,$81,$2D,$FD,$7E,$00,$FE,$88,$30,$14,$DD,$7E,$01 ; $2735
@@ -409,17 +419,19 @@ ENEMY_BEHAVIOR_POINTERS:
 ; No ROM/RAM allocation. See docs/ENEMY_FIREPOWER.md for liveness and timing limits.
 NOVA_TRY_ENEMY_SHOT:
     INCLUDE "../progression/fire-policy.asm"
-    ; All four profiles accept low-nibble matches. Only a mismatch
-    ; in bit 2 alone depends on the real frame's firing mask (0B vs 0F).
+    ; All profiles share a base phase and may also allow phase XOR 4.
+    ; Reject the other 14 phases in one test, before any shot work.
+    ASSERT $ == $2BB6
     LD B,A
     XOR (IX+15)
-    AND $0F
+    LD C,A
+    AND $0B
+    RET NZ
+    BIT 2,C
     JR Z,NOVA_FIRE_ELIGIBLE
-    CP 4
+    ASSERT $ == $2BC2
+    CALL $335A ; Optional phase only. B is always the real frame.
     RET NZ
-    CALL $335A ; B still holds the real frame for the optional phase.
-    RET NZ
-    NOP
 NOVA_FIRE_ELIGIBLE:
     ASSERT $ == $2BC6
     LD A,($939E)
@@ -433,11 +445,6 @@ NOVA_FIRE_ELIGIBLE:
     RET NZ
     LD A,($92AE)
     LD B,A
-    NOP
-    NOP
-    NOP
-    NOP
-    NOP ;100% uses the stock firing half-cone.
     ADD A,A
     INC A
     LD D,A
@@ -446,10 +453,13 @@ NOVA_TARGET_CURRENT:
     AND 15
     CP 15
     LD A,($900D)
-    JR Z,NOVA_NATIVE_TARGET
+    JR Z,NOVA_BASE_READY
     LD A,($9001)
+NOVA_BASE_READY:
+    INCLUDE "../encounter/cone-policy.asm"
 NOVA_NATIVE_TARGET:
-    CALL TUNE_AIM ;100% preserves native current/lead aiming; extras randomize.
+    ASSERT $ == $2BF0
+    CALL SHOT_AIM ; Current/lead target with the configured spread.
     DEFS $2BF5-$,0
     LD C,A
 NOVA_TARGET_READY:
@@ -470,22 +480,29 @@ NOVA_FIRE_RADIUS_READY:
     CALL CAP_BULLET_LIMIT ; Keep target C; scaled stage/population caps.
     AND A
     RET Z
+    ASSERT $ == $2C0F
     LD HL,$9330
     LD DE,$0010
-    EXX
-    LD HL,$9E50
-    LD DE,$0004
     LD B,A
+    XOR A
 NOVA_SCAN_SLOT:
-    EXX
-    LD A,(HL)
-    AND A
-    JR Z,NOVA_INIT_SHOT
-    ADD HL,DE
-    EXX
+    CP (HL)
+    JR Z,NOVA_SHOT_FOUND
     ADD HL,DE
     DJNZ NOVA_SCAN_SLOT
+    EXX ; Preserve the native bank selection on a full pool.
     RET
+NOVA_SHOT_FOUND:
+    ; L = 30 + 16*i, so L/4 + 44 = 50 + 4*i. Both low bits
+    ; are zero and neither the record nor its view crosses a page.
+    LD A,L
+    RRCA
+    RRCA
+    EXX
+    ADD A,L
+    LD L,A
+    EXX
+    JR NOVA_INIT_SHOT
 ; Native1AEC reuses9300..93D0 as death particles, but its1B4D cleanup
 ; originally knew only9900..9937. Clear the relocated ten shot pictures too.
 ; Enter the existing cleanup AFTER its mover clear: the three added attackers
@@ -522,29 +539,15 @@ NOVA_INIT_SHOT:
     LD A,($960A)
     ADD A,A
     LD HL,$4474
-    RST $08
-    LD E,A
-    INC HL
+    RST $18 ; All 18 little-endian velocity words are on page 44.
+    LD E,(HL)
+    INC L
     LD D,(HL)
-    CALL TUNE_SHOT_SPEED
+    CALL SHOT_SPEED
     JP $2C99
     ASSERT $ == $2C82
 NOVA_TUNING_MULTIPLY:
-    PUSH BC
-    PUSH DE
-    LD H,A
-    LD L,0
-    LD D,L ; L=0; one byte keeps the launch wrapper in the old sampler span.
-    LD B,8
-NOVA_TUNING_MULTIPLY_BIT:
-    ADD HL,HL
-    JR NC,NOVA_TUNING_MULTIPLY_NEXT
-    ADD HL,DE
-NOVA_TUNING_MULTIPLY_NEXT:
-    DJNZ NOVA_TUNING_MULTIPLY_BIT
-    POP DE
-    POP BC
-    RET
+    INCLUDE "../encounter/multiply-policy.asm"
     ASSERT $ == $2C93
     CALL TUNE_AST_ROLL
     JP $5CFE
@@ -1278,7 +1281,7 @@ TRAVEL_STAR_OCCUPIED:
     DB $80,$80,$44,$7F,$7F,$44,$7F,$7F,$44,$7F,$7F,$44,$7E,$7E,$44,$7F,$7F,$04,$7F,$7F,$04,$7F,$7F,$04
     DB $7D,$7D,$44,$7C,$7C,$44,$7C,$7C,$44,$7C,$7C,$44,$7B,$7B,$C4,$7C,$7C,$C4,$7C,$7C,$C4,$7C,$7C,$C4
     ASSERT $ == $3CA9
-    INCLUDE "../progression/entry-pair.asm"
+    INCLUDE "../encounter/launch-policy.asm"
     DEFS $3D19-$,0
     DB $75,$75,$44,$76,$76,$C4,$76,$76,$C4,$76,$76,$C4,$77,$77,$C4,$76,$76,$84,$76,$76,$84,$76,$76,$84
     DB $74,$74,$44,$73,$73,$44,$73,$73,$44,$73,$73,$44,$72,$72,$44,$73,$73,$C4,$73,$73,$C4,$73,$73,$C4

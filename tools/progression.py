@@ -66,6 +66,19 @@ def movement_rates():
             table[4*i+j]=rate
     return bytes(table)
 
+def fire_min_rates():
+    """Transpose the four optional-phase masks into eight frame blocks."""
+    masks = (0x11, 0x13, 0x33, 0x37)
+    rates = []
+    for block in range(8):
+        allowed = [bool(mask & (1 << block)) for mask in masks]
+        threshold = allowed.index(True) if any(allowed) else len(masks)
+        if allowed != [code >= threshold for code in range(len(masks))]:
+            raise ValueError('Extra firing opportunities must increase with rate')
+        rates.append(threshold << 4)  # 40 is above every encoded rate.
+    return bytes(rates)
+
+
 def compiled_actor_target(document=None):
     """No runtime policy lookup for FF movers when *all* workbook clocks are native."""
     if document is None:
@@ -78,16 +91,22 @@ def validate_motion_clock(main,feature):
     guards={0x2339:('3a009432409e' if native else 'cd804f')+'af322e9232419e',
             0x235e:'c5cd'+compiled_actor_target().to_bytes(2,'little').hex(),
             0x1efb:'212e9234c3f60b' if native else '3200943aae91a7c29849c30549',0x2525:'2816',0x253d:'c3bba6f7',
-            0x2bb3:('3a409e' if native else 'c34ba6')+'47ddae0fe60f2808fe04c0cd5a33c000',0x4f70:'dd21d24f21009cc5cd00a6c110f9c9',
+            0x2bb3:('3a409e' if native else 'c34ba6')+'47ddae0f4fe60bc0cb512804cd5a33c0',
+            0x2622:'3a409ecdc80b' if native else 'cdb32bcd812d',
+            0x267d:'3a409ec3c80b' if native else 'cdb32bc3812d',
+            0x26e9:'3a409ec3c80b' if native else 'cdb32bc3812d',
+            0x4f70:'dd21d24f21009cc5cd00a6c110f9c9',
             0x4f80:'3a009432409e3aae91a73a2d9b572002e6030707e60f21bc0bcf21429ecd80a67ae60cc610c380a6',
             0x036d:'cd5d33',0x335d:'af322c9bc9',
             0x0bbc:movement_rates().hex(),
-            0x0bc8:'3a0090dda6003cc2e9a6dd7e0afe06cae0273dc2e9a6c3a93c000000000000',
-            0x275b:'3a0094ddae0fe607f5cc8a2dcdb32bcd164ff1e603c0',
+            0x0bc8:('47ddae0f4fe603c079e60c2809fe08ca8a2dd0c3c22bcdc62bc38a2d000000'
+                    if native else '3a0090dda6003cc2e9a6dd7e0afe06cae0273dc2e9a6c3a93c000000000000'),
+            0x275b:('3a0094ddae0f47e603c2164fcb50cc8a2dcdb32bcd164f' if native else
+                    '3a0094ddae0fe607f5cc8a2dcdb32bcd164ff1e603c0'),
             0x27e0:'78fe02c2e9a6dd7e0fa9e603cae9a6c5cd164fc10c79320094cd5b27c359a6',
             0x26d5:'dd7e07a7ccef26dd3507cd164f',
-            0x3ca9:'dd7e07a7200ec5cdef26c1dd7e0a3d',
-            0x3cfe:'3e0132419e79320094c5cddc26c10c05c3e9a6',
+            0x3ca9:('29300119'*6+'d1c9' if native else 'dd7e07a7200ec5cdef26c1dd7e0a3d'),
+            (0x3d02 if native else 0x3cfe):('4fcb78200afd9603f20f3ded44bad0d921449ed9c3ef2b' if native else '3e0132419e79320094c5cddc26c10c05c3e9a6'),
             0x3166:'cdf64ecde226c359a6',
             0x0bec:'dd7e00fefed83cc22a25dd7e0ac3f008',
             0x08ed:'c01808fe01cacf26c34025cdd209',0x2543:'cf26',
@@ -281,7 +300,7 @@ def validate_image(main):
                               (0x0e2f,'cdd341'),
                               (0x41d3,'d511ffffcd9441d11605ffc9'),
                               (0x549e,'af00320a9b3e40320f9bc30756'),
-                              (0x26e2,'3aae91a7c27131cdb32bc3812d'),
+                              (0x26e2,'3aae91a7c27131'),
                               (0x4ecb,'3a0a9621a244d7ebc3db4e0000000000'),
                               (0x335a,'c360a6af322c9bc9'),
                               (0x4f11,'21409d18c5'),

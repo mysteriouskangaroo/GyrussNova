@@ -67,7 +67,11 @@ def validate_image(main,sub,symbols):
                         (0x3d99,'572a4c9eb7ed522811ed534c9ecd822c7da72801247c324e9ec92a4d9ec9')):
         if main[address:address+len(bytes.fromhex(raw))]!=bytes.fromhex(raw):
             raise ValueError('Shot coefficient cache changed')
-    hooks=((0x2c7c,'TUNE_SHOT_SPEED',3),(0x454c,'TUNE_AST_LAUNCH',3),
+    from progression import compiled_actor_target
+    native=compiled_actor_target()==0x4905
+    symbols=dict(symbols, SHOT_AIM=0x3cc3 if native else symbols['TUNE_AIM'],
+                 SHOT_SPEED=0x3cd6 if native else symbols['TUNE_SHOT_SPEED'])
+    hooks=((0x2c7c,'SHOT_SPEED',3),(0x454c,'TUNE_AST_LAUNCH',3),
            (0x45fa,'TUNE_AST_END',3),(0x4852,'TUNE_BEAM_START',3),
            (0x4864,'TUNE_END_PLUS',5),(0x488f,'TUNE_END_MINUS',5),
            (0x4900,'TUNE_BEAM_SWEEP',3),(0x4a9e,'TUNE_BEAM_END',6))
@@ -75,10 +79,12 @@ def validate_image(main,sub,symbols):
         expected=bytes((0xc3 if address==0x45fa else 0xcd,))+symbols[label].to_bytes(2,'little')+bytes(length-3)
         if main[address:address+length]!=expected:
             raise ValueError(f'Encounter hook span changed at{address:04X}')
-    aim=bytes.fromhex('3a3c94e60ffe0f3a0d9028033a0190cd')+symbols['TUNE_AIM'].to_bytes(2,'little')+bytes(2)
-    from progression import compiled_actor_target
+    aim=(bytes.fromhex('873c573a3c94e60ffe0f3a0d9028033a0190')+
+         bytes.fromhex('c3023d0079' if native else 'd921449ed9')+
+         b'\xcd'+symbols['SHOT_AIM'].to_bytes(2,'little')+bytes(2))
     continuation='dd7e00a7c83cc21825c3fb1e' if compiled_actor_target()==0x4905 else 'cd1d4fc36931000000000000'
-    for address,expected in ((0x2bd9,bytes(5)),(0x2be1,aim),
+    for address,expected in ((0x2bd9,aim),
+                             (0x2c0f,bytes.fromhex('21309311100047afbe28051910fad9c97d0f0fd9856fd9182d')),
                              (0x4855,bytes((7,7))),(0x4903,bytes.fromhex('180c'+continuation+'3a3e93'))):
         if main[address:address+len(expected)]!=expected:
             raise ValueError(f'Encounter native aim/continuation changed at{address:04X}')

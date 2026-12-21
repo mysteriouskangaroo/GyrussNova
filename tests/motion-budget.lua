@@ -25,6 +25,11 @@ local function tap(a,name,fn)
  end)
 end
 local funcs={{0x2339,'routed_actors'},{0x2518,'actor'},{0xa6bb,'clock_wrapper'},
+ -- These inclusive timers share return addresses. A scan includes
+ -- initialization on success, and launch includes speed and division.
+ {0x2bc6,'fire_eligible'},{mem:read_u16(0x2bf1),'shot_aim'},{0x9bb0,'shot_cap'},
+ {0x2c0f,'shot_scan'},{0x2c55,'shot_launch'},{mem:read_u16(0x2c7d),'shot_speed'},
+ {0x2df7,'shot_divide'},{0x2c82,'tuning_multiply'},{0x5cac,'shot_sound'},
  {0x2bb3,'fire_attempt'},{0x335a,'fire_mask'},{0x23b0,'parked'},{0x3155,'bullet_art'},
  {0x4f80,'clock_frame'},{0x2190,'enemy_bullets'},{0x590e,'collisions'},
  {0x324b,'center_allocator'},{0x9a00,'expanded_allocator'},{0x22f3,'all_enemies'},

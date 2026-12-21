@@ -4,6 +4,7 @@ local machine=manager.machine
 local cpu=machine.devices[":maincpu"]
 local mem=cpu.spaces["program"]
 local nova=os.getenv("GYRUSS_FIRE_NOVA")=="1"
+local view=nova and 0x9e50 or 0x9918
 local index,total,returned,waiting=0,18*32,false,0
 local current=nil
 local errors={}
@@ -12,10 +13,10 @@ local min_ratio,max_ratio=10,0
 local function fail(message)
  if #errors<8 then errors[#errors+1]="case"..index..": "..message end
 end
-local done=mem:install_read_tap(0x9e00,0x9e00,"travel-return",function(a,d,m)
+local done=mem:install_read_tap(0x9fa0,0x9fa0,"travel-return",function(a,d,m)
  if current then returned=true end
 end)
-local travel=mem:install_write_tap(0x9918,0x9918,"travel-position",function(a,d,m)
+local travel=mem:install_write_tap(view,view,"travel-position",function(a,d,m)
  if not current or current.phase=="spawn"then return end
  local pc=cpu.state["PC"].value
  if pc<0x21c5 or pc>0x21c8 then return end
@@ -24,10 +25,10 @@ local travel=mem:install_write_tap(0x9918,0x9918,"travel-position",function(a,d,
  if position<=0x2800 and not current.orbit_tick then current.orbit_tick=current.ticks end
 end)
 local function call_loop(count)
- -- LD B,count; PUSH BC; CALL2190; POP BC; DJNZ back; JP9E00.
- local bytes={0x06,count,0xc5,0xcd,0x90,0x21,0xc1,0x10,0xf9,0xc3,0x00,0x9e}
- for i,b in ipairs(bytes)do mem:write_u8(0x9e20+i-1,b)end
- returned=false;waiting=0;cpu.state["SP"].value=0x9ef0;cpu.state["PC"].value=0x9e20
+ -- LD B,count; PUSH BC; CALL2190; POP BC; DJNZ back; JP9FA0.
+ local bytes={0x06,count,0xc5,0xcd,0x90,0x21,0xc1,0x10,0xf9,0xc3,0xa0,0x9f}
+ for i,b in ipairs(bytes)do mem:write_u8(0x9fa8+i-1,b)end
+ returned=false;waiting=0;cpu.state["SP"].value=0x9ff0;cpu.state["PC"].value=0x9fa8
 end
 local function setup()
  local stage=math.floor((index-1)/32)
@@ -35,16 +36,22 @@ local function setup()
  mem:write_u8(0xc180,0)
  mem:write_u8(0xa7fd,0) -- native bullet-update pause flag
  for a=0x9000,0x901f do mem:write_u8(a,0)end
- for a=0x9330,0x93af do mem:write_u8(a,0)end
+ for a=0x9330,(nova and 0x93cf or 0x93af) do mem:write_u8(a,0)end
  for a=0x9800,0x981f do mem:write_u8(a,0)end
- for a=0x9918,0x9937 do mem:write_u8(a,0)end
+ for a=view,view+(nova and 39 or 31) do mem:write_u8(a,0)end
+ if nova then
+  -- The relocated views and the real-frame firing clock are set by
+  -- the combat dispatcher in live play. This fixture enters at 2BB3.
+  mem:write_u8(0x9e40,1);mem:write_u8(0x9e41,0)
+  mem:write_u8(0x9eaf,10);mem:write_u8(0x9e35,84);mem:write_u8(0x9e36,0)
+ end
  for a,d in pairs({[0x9000]=255,[0x9001]=angle,[0x900d]=angle,[0x9010]=255,[0x901f]=1,
    [0x9810]=160,[0x9813]=angle,[0x939e]=1,[0x91ae]=0,[0x90be]=0,[0x92ae]=40,[0x911e]=2,
    [0x908e]=8,[0x9605]=20,[0x960a]=stage,[0x905e]=14,[0x943c]=0,[0x9444]=4,[0x9400]=1})do mem:write_u8(a,d)end
- mem:write_u8(0x9e00,0xc3);mem:write_u8(0x9e01,0);mem:write_u8(0x9e02,0x9e)
- mem:write_u16(0x9ef0,0x9e00)
+ mem:write_u8(0x9fa0,0xc3);mem:write_u16(0x9fa1,0x9fa3);mem:write_u8(0x9fa3,0xc3);mem:write_u16(0x9fa4,0x9fa3)
+ mem:write_u16(0x9ff0,0x9fa0)
  current={phase="spawn",stage=stage,ticks=0};returned=false;waiting=0
- cpu.state["SP"].value=0x9ef0;cpu.state["IX"].value=0x9010;cpu.state["IY"].value=0x9810;cpu.state["PC"].value=0x2bb3
+ cpu.state["SP"].value=0x9ff0;cpu.state["IX"].value=0x9010;cpu.state["IY"].value=0x9810;cpu.state["PC"].value=0x2bb3
 end
 local function finish()
  done:remove();travel:remove()
@@ -67,10 +74,10 @@ emu.register_frame_done(function()
    if mem:read_u8(0x9330)~=255 then fail("bullet did not launch");finish();return end
    current.base=65536-mem:read_u16(0x4474+2*current.stage)
    current.speed=65536-(mem:read_u8(0x9337)*256+mem:read_u8(0x9338))
-   current.start=mem:read_u8(0x9918)*256+mem:read_u8(0x9333)
+   current.start=mem:read_u8(view)*256+mem:read_u8(0x9333)
    current.phase="distance";call_loop(10);return
   elseif current.phase=="distance"then
-   local after=mem:read_u8(0x9918)*256+mem:read_u8(0x9333)
+   local after=mem:read_u8(view)*256+mem:read_u8(0x9333)
    local distance=current.start-after
    if distance~=10*current.speed or distance<=0 then fail("actual inward displacement disagrees with launch velocity")end
    local ratio=distance/(10*current.base)

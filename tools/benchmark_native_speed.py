@@ -41,7 +41,7 @@ def main():
  report=dict(passed=True,source_sha256=v['source_sha256'],archive_sha256=v['archive_sha256'],before_source_sha256=binding['source_sha256'],before_archive_sha256=binding['archive_sha256'],script_sha256=sha(script.read_bytes()),cases=cases,profiles=profiles,groups=groups,limits='Identical actor-only fixtures; all24 actor/view bytes and restored real frame/subtick state agree. Six planets, regular/chance, both art modes, shared movement profiles. No frame-budget or hardware approval implied.')
  report['matched_updates']={}
  for old,new in zip(results['before']['pairs'],results['after']['pairs']):
-  for field in ('kind','frame','state','fire','phase'):
+  for field in ('kind','frame','state','fire','phase','eligible'):
    assert old[field]==new[field],(field,old,new)
  for kind in sorted({r['kind'] for r in pairs}):
   report['matched_updates'][kind]={}
