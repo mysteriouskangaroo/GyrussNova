@@ -16,8 +16,12 @@ local finish=mem:install_read_tap(0x9fa0,0x9fa0,'benchmark-end',function()
 end)
 -- Count only live vector selections and firing gates within each timed call.
 local lookups,fire,fire_frame
+-- Both the earlier and fused builds select one vector per straight batch.
 local vector=mem:install_read_tap(0x4f16,0x4f16,'step-vector',function()
  if measured then lookups=lookups+1 end
+end)
+local batch=mem:install_read_tap(0x1efb,0x1efb,'combined-step',function()
+ if measured and mem:read_u8(0x1efe)==0x3a then lookups=lookups+1 end
 end)
 local shot=mem:install_read_tap(0x2bb6,0x2bb6,'step-shot',function()
  if measured then fire=fire+1;fire_frame=cpu.state.AF.value>>8 end
@@ -94,7 +98,7 @@ local co=coroutine.create(function()
  phase='done'
 end)
 emu.register_frame_done(function()
- assert(start and finish and vector and shot);frames=frames+1;if frames<700 then return end
+ assert(start and finish and vector and batch and shot);frames=frames+1;if frames<700 then return end
  local ok,e=coroutine.resume(co)
  if not ok or coroutine.status(co)=='dead'then
   local out=assert(io.open('result.json','w'))

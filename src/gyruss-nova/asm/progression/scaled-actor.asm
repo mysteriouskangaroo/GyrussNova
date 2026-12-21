@@ -1,18 +1,23 @@
 ; Select the clock once. A single logical tick can enter the native
 ; dispatcher directly whenever the selected phase is already live.
-    LD HL,SPEED_ENTRY_TICKS
+    LD L,LOW SPEED_ENTRY_TICKS
     LD A,($91AE)
     AND A
     JR NZ,SPEED_ACTOR_SELECTED
     LD A,(IX+10)
     LD HL,SPEED_STATE_TABLE
-    RST $08
+    ; The packed clock map has 13 low-byte offsets. Both four-byte
+    ; records live on page 9E. No general indexed lookup or page carry.
+    ASSERT HIGH SPEED_STATE_TABLE == HIGH (SPEED_STATE_TABLE+12)
+    ADD A,L
     LD L,A
-    LD H,$9E
+    LD L,(HL)
 SPEED_ACTOR_SELECTED:
+    LD H,HIGH SPEED_ENTRY_TICKS
+    ASSERT HIGH SPEED_ENTRY_TICKS == HIGH (SPEED_ENEMY_TICKS+2)
     LD B,(HL)
-    INC HL
-    INC HL
+    INC L
+    INC L
     LD C,(HL)
     INC C
     LD A,B

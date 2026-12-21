@@ -77,7 +77,7 @@ def validate_image(main,sub,symbols):
             raise ValueError(f'Encounter hook span changed at{address:04X}')
     aim=bytes.fromhex('3a3c94e60ffe0f3a0d9028033a0190cd')+symbols['TUNE_AIM'].to_bytes(2,'little')+bytes(2)
     from progression import compiled_actor_target
-    continuation='dd7e00a7c83cc21825c3fb1e' if compiled_actor_target()==0x4905 else '9f21ae91a6ccf64ec3663100'
+    continuation='dd7e00a7c83cc21825c3fb1e' if compiled_actor_target()==0x4905 else 'cd1d4fc36931000000000000'
     for address,expected in ((0x2bd9,bytes(5)),(0x2be1,aim),
                              (0x4855,bytes((7,7))),(0x4903,bytes.fromhex('180c'+continuation+'3a3e93'))):
         if main[address:address+len(expected)]!=expected:

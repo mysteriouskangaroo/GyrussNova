@@ -1,0 +1,10 @@
+; Generated from routes.json. Each step is a heading and native tick count.
+    ASSERT $ == $577E
+ENEMY_ROUTE_POINTERS:
+    DW $57EF,$0226,$0237,$4088,$345C,$5810,$5823,$1030
+    DW $10F0,$461A,$338D,$398B,$2D4F,$01A9,$01B0,$5840
+    DW $5847,$0AE6,$4347,$12AB,$0FC5,$0FF0,$0FC5,$0FF0
+    DW $095F,$00C1,$00D4,$0519,$5870,$587B,$5888,$0632
+    DW $5895,$1378,$589C,$58A9,$0549,$11B8,$072C,$58B8
+    DW $0663,$58C1,$58C8,$58CD,$58D4,$085C,$58ED
+    ASSERT $ == $57DC

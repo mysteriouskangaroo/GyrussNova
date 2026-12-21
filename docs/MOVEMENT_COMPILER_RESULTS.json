@@ -1,0 +1,548 @@
+{
+  "deadline_us": 16500.0165000165,
+  "regular_single_and_chance_single": "Total, late, peak ms, parked ms on peak. Interrupted parents excluded. Nested entries separate.",
+  "combat_and_beam": "Live count, median, P95, P99, maximum, mean in milliseconds for state 7, ship FF, depth 1 and no nesting. Beam requires either start or end active.",
+  "limits": "Original CPU clocks in MAME. Section timings overlap. Tours start at the listed stage and can encounter different enemies. Five-final is the previous accelerated build. Move-2 is the new accelerated tour build. Current is the standard workbook. The survival diagnostic is separate from the tours.",
+  "identical_main_and_sub": [
+    {
+      "first": {
+        "source": "cda501b0b7dd9c29b5d2b5dc416650a81125c8244bd2cacedd0a6ca38c5a1c8d",
+        "archive": "bed83b65128caa703278814903f16256bfb984fe85528e6b31929a55a077ed35"
+      },
+      "second": {
+        "source": "ec7439d7291e83c84786decef36eb7b880dfe0218a483e0e1531a2015dd342a9",
+        "archive": "033f3d65f6d02fd6e9ab61199d16d3e6d9c3ac81ae240b9230c1bd798c738a5c"
+      }
+    },
+    {
+      "first": {
+        "source": "43a2c6cf1fc1b384043963e0b9ad76f055bd30a6762256c715a201b838f84b57",
+        "archive": "63d86f0d081a38a8e1419e7b4a184e909e19a97645cad70694d8b003ec86d66a"
+      },
+      "second": {
+        "source": "e4fd6d1ca21f6efab1d2a11a8eb7ffbab8c941c7a7d688cdd9944c467d77f89f",
+        "archive": "33882c53aaedcba270d244b9f5466784934d34f8402923e883b2064451e1c2d1"
+      }
+    }
+  ],
+  "matched": {
+    "passed": true,
+    "source_sha256": "e4fd6d1ca21f6efab1d2a11a8eb7ffbab8c941c7a7d688cdd9944c467d77f89f",
+    "archive_sha256": "33882c53aaedcba270d244b9f5466784934d34f8402923e883b2064451e1c2d1",
+    "before_source_sha256": "40cb4b98f06ddc1febfcf3bf5c78c94c2942e5c0e544679292f018ed2ff41691",
+    "before_archive_sha256": "13202f5cb6913b8aee423ace0592660ec59c378fc76c581e83818be37972d699",
+    "script_sha256": "114113e6a01ad66abfc6572861841d50773b341b99df6026c4a36f4cde3c304f",
+    "cases": 2304,
+    "profiles": [
+      0,
+      129,
+      194
+    ],
+    "limits": "Identical actor-only fixtures; all24 actor/view bytes and restored real frame/subtick state agree. Six planets, regular/chance, both art modes, shared movement profiles. No frame-budget or hardware approval implied.",
+    "matched_updates": {
+      "independent": {
+        "before_mean_us": 356.765746859375,
+        "after_mean_us": 342.442830640625
+      },
+      "landing": {
+        "before_mean_us": 989.41040034375,
+        "after_mean_us": 924.387613828125
+      },
+      "return": {
+        "before_mean_us": 1024.663289296875,
+        "after_mean_us": 952.397664234375
+      },
+      "segment": {
+        "before_mean_us": 849.86368815625,
+        "after_mean_us": 659.18986009375
+      },
+      "straight": {
+        "before_mean_us": 714.0197753125,
+        "after_mean_us": 547.76000971875
+      },
+      "terminator": {
+        "before_mean_us": 911.57023109375,
+        "after_mean_us": 855.58064778125
+      },
+      "turn": {
+        "before_mean_us": 947.14864090625,
+        "after_mean_us": 850.468953328125
+      }
+    },
+    "combined": {
+      "2": 660,
+      "3": 156
+    }
+  },
+  "runs": [
+    {
+      "name": "five-final",
+      "stage": 25,
+      "source": "40cb4b98f06ddc1febfcf3bf5c78c94c2942e5c0e544679292f018ed2ff41691",
+      "archive": "13202f5cb6913b8aee423ace0592660ec59c378fc76c581e83818be37972d699",
+      "nested": 1,
+      "resets": 0,
+      "regular_single": [
+        12713,
+        350,
+        20.6253,
+        1.8467
+      ],
+      "chance_single": [
+        1018,
+        17,
+        17.9072,
+        0.0739
+      ],
+      "combat": [
+        5660,
+        11.7113,
+        16.7529,
+        18.2757,
+        20.6253,
+        12.3116
+      ],
+      "beam": [
+        2793,
+        12.3073,
+        16.9727,
+        18.6468,
+        20.6253,
+        12.8199
+      ],
+      "shots": 241,
+      "global_peak_ms": 20.625326,
+      "invalid_speeds": 0,
+      "invalid_aim_targets": 0,
+      "regular_peak_including_nested_ms": 30.6035,
+      "regular_peak_sections_ms": {
+        "all_enemies": 11.4626,
+        "routed_actors": 9.57,
+        "actor": 8.9561,
+        "clock_wrapper": 8.7031,
+        "collisions": 2.3395,
+        "parked": 1.8467,
+        "vector": 1.5332,
+        "fire_attempt": 0.9733
+      },
+      "late_live_count": 346,
+      "late_live_beam_count": 213,
+      "passed_scenario": false
+    },
+    {
+      "name": "five-final",
+      "stage": 49,
+      "source": "40cb4b98f06ddc1febfcf3bf5c78c94c2942e5c0e544679292f018ed2ff41691",
+      "archive": "13202f5cb6913b8aee423ace0592660ec59c378fc76c581e83818be37972d699",
+      "nested": 0,
+      "resets": 0,
+      "regular_single": [
+        12519,
+        208,
+        19.6175,
+        1.4567
+      ],
+      "chance_single": [
+        1373,
+        0,
+        15.776,
+        0.0739
+      ],
+      "combat": [
+        4672,
+        12.0882,
+        16.3115,
+        18.0544,
+        19.6175,
+        12.4087
+      ],
+      "beam": [
+        2398,
+        12.1852,
+        16.7028,
+        18.335,
+        19.6175,
+        12.6003
+      ],
+      "shots": 257,
+      "global_peak_ms": 19.617513,
+      "invalid_speeds": 0,
+      "invalid_aim_targets": 0,
+      "regular_peak_including_nested_ms": 19.6175,
+      "regular_peak_sections_ms": {
+        "all_enemies": 9.4313,
+        "routed_actors": 7.9287,
+        "actor": 7.3148,
+        "clock_wrapper": 7.0618,
+        "collisions": 2.2656,
+        "parked": 1.4567,
+        "enemy_bullets": 1.2458,
+        "vector": 1.2028
+      },
+      "late_live_count": 198,
+      "late_live_beam_count": 142,
+      "passed_scenario": false
+    },
+    {
+      "name": "current",
+      "stage": 25,
+      "source": "ec7439d7291e83c84786decef36eb7b880dfe0218a483e0e1531a2015dd342a9",
+      "archive": "033f3d65f6d02fd6e9ab61199d16d3e6d9c3ac81ae240b9230c1bd798c738a5c",
+      "nested": 0,
+      "resets": 0,
+      "regular_single": [
+        12191,
+        0,
+        15.9814,
+        1.8057
+      ],
+      "chance_single": [
+        1909,
+        0,
+        13.7074,
+        0.0739
+      ],
+      "combat": [
+        5662,
+        10.8223,
+        14.014,
+        14.86,
+        15.9814,
+        11.1488
+      ],
+      "beam": [
+        2487,
+        11.3685,
+        14.4183,
+        15.0938,
+        15.9814,
+        11.5826
+      ],
+      "invalid_speeds": 0,
+      "invalid_aim_targets": 0,
+      "regular_peak_including_nested_ms": 15.9814,
+      "regular_peak_sections_ms": {
+        "all_enemies": 6.6986,
+        "routed_actors": 4.847,
+        "compiled_actor": 4.4131,
+        "entry_route": 2.5472,
+        "collisions": 2.0055,
+        "parked": 1.8057,
+        "enemy_bullets": 1.2995,
+        "fire_attempt": 1.1149
+      },
+      "late_live_count": 0,
+      "late_live_beam_count": 0,
+      "passed_scenario": true,
+      "shots": 223,
+      "global_peak_ms": 16.4281
+    },
+    {
+      "name": "current",
+      "stage": 27,
+      "source": "ec7439d7291e83c84786decef36eb7b880dfe0218a483e0e1531a2015dd342a9",
+      "archive": "033f3d65f6d02fd6e9ab61199d16d3e6d9c3ac81ae240b9230c1bd798c738a5c",
+      "nested": 0,
+      "resets": 0,
+      "regular_single": [
+        12226,
+        0,
+        16.1875,
+        1.4567
+      ],
+      "chance_single": [
+        1874,
+        0,
+        12.9141,
+        0.0739
+      ],
+      "combat": [
+        5537,
+        11.3356,
+        13.916,
+        14.8333,
+        16.1875,
+        11.4392
+      ],
+      "beam": [
+        2301,
+        11.526,
+        14.2266,
+        14.9681,
+        16.0924,
+        11.7024
+      ],
+      "invalid_speeds": 0,
+      "invalid_aim_targets": 0,
+      "regular_peak_including_nested_ms": 16.1875,
+      "regular_peak_sections_ms": {
+        "all_enemies": 8.3252,
+        "routed_actors": 6.8226,
+        "compiled_actor": 6.3887,
+        "entry_route": 4.1302,
+        "fire_attempt": 2.8887,
+        "parked": 1.4567,
+        "collisions": 1.3353,
+        "enemy_bullets": 1.0007
+      },
+      "late_live_count": 0,
+      "late_live_beam_count": 0,
+      "passed_scenario": true,
+      "shots": 250,
+      "global_peak_ms": 16.4281
+    },
+    {
+      "name": "current",
+      "stage": 49,
+      "source": "ec7439d7291e83c84786decef36eb7b880dfe0218a483e0e1531a2015dd342a9",
+      "archive": "033f3d65f6d02fd6e9ab61199d16d3e6d9c3ac81ae240b9230c1bd798c738a5c",
+      "nested": 0,
+      "resets": 0,
+      "regular_single": [
+        12020,
+        0,
+        16.2907,
+        2.1325
+      ],
+      "chance_single": [
+        2080,
+        0,
+        12.3327,
+        0.0739
+      ],
+      "combat": [
+        5296,
+        10.9219,
+        13.888,
+        14.7461,
+        16.2907,
+        11.2193
+      ],
+      "beam": [
+        2192,
+        11.139,
+        14.2585,
+        15.0251,
+        16.2907,
+        11.6348
+      ],
+      "invalid_speeds": 0,
+      "invalid_aim_targets": 0,
+      "regular_peak_including_nested_ms": 16.2907,
+      "regular_peak_sections_ms": {
+        "all_enemies": 7.4652,
+        "routed_actors": 5.2868,
+        "compiled_actor": 4.8529,
+        "entry_route": 4.0811,
+        "parked": 2.1325,
+        "collisions": 1.9648,
+        "enemy_bullets": 1.4489,
+        "fire_attempt": 1.418
+      },
+      "late_live_count": 0,
+      "late_live_beam_count": 0,
+      "passed_scenario": true,
+      "shots": 239,
+      "global_peak_ms": 16.4281
+    },
+    {
+      "name": "move-2",
+      "stage": 25,
+      "source": "43a2c6cf1fc1b384043963e0b9ad76f055bd30a6762256c715a201b838f84b57",
+      "archive": "63d86f0d081a38a8e1419e7b4a184e909e19a97645cad70694d8b003ec86d66a",
+      "nested": 0,
+      "resets": 0,
+      "regular_single": [
+        12844,
+        146,
+        19.2139,
+        2.335
+      ],
+      "chance_single": [
+        1088,
+        22,
+        18.444,
+        0.0739
+      ],
+      "combat": [
+        6841,
+        11.1263,
+        15.7122,
+        17.1077,
+        19.2139,
+        11.8069
+      ],
+      "beam": [
+        2733,
+        11.4294,
+        16.2884,
+        17.4811,
+        19.2139,
+        12.2477
+      ],
+      "invalid_speeds": 0,
+      "invalid_aim_targets": 0,
+      "regular_peak_including_nested_ms": 19.2139,
+      "regular_peak_sections_ms": {
+        "all_enemies": 10.4108,
+        "routed_actors": 8.0299,
+        "actor": 7.416,
+        "clock_wrapper": 7.0042,
+        "parked": 2.335,
+        "collisions": 1.8324,
+        "enemy_bullets": 1.0544,
+        "beam": 0.8187
+      },
+      "late_live_count": 146,
+      "late_live_beam_count": 114,
+      "passed_scenario": false,
+      "shots": 251,
+      "global_peak_ms": 19.2139
+    },
+    {
+      "name": "move-2",
+      "stage": 49,
+      "source": "43a2c6cf1fc1b384043963e0b9ad76f055bd30a6762256c715a201b838f84b57",
+      "archive": "63d86f0d081a38a8e1419e7b4a184e909e19a97645cad70694d8b003ec86d66a",
+      "nested": 3,
+      "resets": 0,
+      "regular_single": [
+        12757,
+        144,
+        20.1562,
+        1.6507
+      ],
+      "chance_single": [
+        1196,
+        0,
+        15.6374,
+        0.0739
+      ],
+      "combat": [
+        4824,
+        12.0999,
+        16.0072,
+        17.2383,
+        20.1562,
+        12.4166
+      ],
+      "beam": [
+        2427,
+        12.6348,
+        16.3262,
+        17.5368,
+        20.1562,
+        12.9063
+      ],
+      "invalid_speeds": 0,
+      "invalid_aim_targets": 0,
+      "regular_peak_including_nested_ms": 32.5264,
+      "regular_peak_sections_ms": {
+        "all_enemies": 10.5173,
+        "routed_actors": 8.8206,
+        "actor": 8.2067,
+        "clock_wrapper": 7.9671,
+        "parked": 1.6507,
+        "asteroid": 1.3623,
+        "collisions": 1.2747,
+        "fire_attempt": 0.9697
+      },
+      "late_live_count": 131,
+      "late_live_beam_count": 103,
+      "passed_scenario": false,
+      "shots": 266,
+      "global_peak_ms": 20.1562
+    }
+  ],
+  "phase_trace": {
+    "live": 5537,
+    "either_scan": 1047,
+    "visits": {
+      "frames": 65,
+      "total": 125,
+      "peak": 5
+    },
+    "found": {
+      "frames": 65,
+      "total": 69,
+      "peak": 2
+    },
+    "extra": {
+      "frames": 1008,
+      "total": 2003,
+      "peak": 2
+    },
+    "attempt": {
+      "frames": 5044,
+      "total": 18331,
+      "peak": 9
+    },
+    "eligible": {
+      "frames": 1439,
+      "total": 1583,
+      "peak": 2
+    },
+    "stage": 27,
+    "source": "ec7439d7291e83c84786decef36eb7b880dfe0218a483e0e1531a2015dd342a9",
+    "archive": "033f3d65f6d02fd6e9ab61199d16d3e6d9c3ac81ae240b9230c1bd798c738a5c",
+    "script": "810a0fddf82011f196bda8778d47c356177ffd0fd081e0700c823e153e8fe3df",
+    "pcs": {
+      "visits": "32E3",
+      "found": "32EE",
+      "extra": "9A2C",
+      "attempt": "2BB3",
+      "eligible": "2BC6"
+    }
+  },
+  "survival_diagnostic": {
+    "stage": 25,
+    "source": "ec7439d7291e83c84786decef36eb7b880dfe0218a483e0e1531a2015dd342a9",
+    "archive": "033f3d65f6d02fd6e9ab61199d16d3e6d9c3ac81ae240b9230c1bd798c738a5c",
+    "passed": false,
+    "frames": 24000,
+    "max_nmi_us": 17328.776041651,
+    "center_attacks_during_entries": 34,
+    "next_regular_after_clear": false,
+    "chance_after_clear": false,
+    "resets": 0,
+    "nested_nmi": 0
+  },
+  "clock_replays": [
+    {
+      "passed": true,
+      "source_sha256": "ec7439d7291e83c84786decef36eb7b880dfe0218a483e0e1531a2015dd342a9",
+      "archive_sha256": "033f3d65f6d02fd6e9ab61199d16d3e6d9c3ac81ae240b9230c1bd798c738a5c",
+      "script_sha256": "41250c1f824d71da2e7ef42b0e73cce854fea3bff00635a294570033cae95184",
+      "fixture_sha256": "9b1d7d5c6f55c1f57a7e9a2988a85d1ef282a5e81a8a59a72792a7fb1d79e222",
+      "observations": {
+        "passed": true,
+        "phase": "done",
+        "frames": 109883,
+        "paths": 179,
+        "samples": 34773,
+        "checks": 1111131,
+        "errors": []
+      },
+      "native_only": true,
+      "limits": "All native vector words; all72 clock combinations and64 phases; all48 complete entry routes, compiled speeds and delayed/active starts; both chance art modes and all six planet exit renderers; eight attacker/return states. Compares every actor/view byte to packaged native state dispatch at logical time. Separate live/timing tests required."
+    },
+    {
+      "passed": true,
+      "source_sha256": "e4fd6d1ca21f6efab1d2a11a8eb7ffbab8c941c7a7d688cdd9944c467d77f89f",
+      "archive_sha256": "33882c53aaedcba270d244b9f5466784934d34f8402923e883b2064451e1c2d1",
+      "script_sha256": "41250c1f824d71da2e7ef42b0e73cce854fea3bff00635a294570033cae95184",
+      "fixture_sha256": "2ee95c507084b010dfbe07d9a926e723e78287a3b2e7a044b1645da49398b8b1",
+      "observations": {
+        "passed": true,
+        "phase": "done",
+        "frames": 216953,
+        "paths": 513,
+        "samples": 70463,
+        "checks": 2181218,
+        "errors": []
+      },
+      "native_only": false,
+      "limits": "All native vector words; all72 clock combinations and64 phases; all48 complete entry routes, compiled speeds and delayed/active starts; both chance art modes and all six planet exit renderers; eight attacker/return states. Compares every actor/view byte to packaged native state dispatch at logical time. Separate live/timing tests required."
+    }
+  ]
+}

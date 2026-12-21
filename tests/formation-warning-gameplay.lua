@@ -297,6 +297,12 @@ for _,kind in ipairs({"install_read_tap","install_write_tap"})do
   local pc=cpu.state["PC"].value
   if a==0x9b2d and pc>=0xa600 and pc<0xa700 then return end -- Reviewed progression helpers own only this cache byte.
   if walk and a==0x9b2d and pc==0x0df2 then return end -- Declared developer-selector cache seed.
+  -- Accelerated updates use the same 9B24/9B08 forecast fixture.
+  -- Admit only its heading and two split position words at these helpers.
+  if cpu.state.IX.value==0x9b24 and cpu.state.IY.value==0x9b08 and (
+    (pc>=0x1924 and pc<=0x1927 and a==0x9b25 and kind=='install_read_tap')or
+    (pc>=0x466e and pc<=0x4680 and (a==0x9b26 or a==0x9b0b))or
+    (pc>=0x11a1 and pc<=0x11b3 and (a==0x9b27 or a==0x9b08)))then return end
   if not(pc>=0x5b68 and pc<0x5b79 or pc>=0x9aab and pc<0x9abb or pc>=0x4f16 and pc<0x4f48 or pc>=0x4fa8 and pc<0x4fae or pc>=0x1550 and pc<0x155c or pc>=0x4f80 and pc<0x4fa8 or pc>=0x9680 and pc<0x9780 or pc>=0x1ee5 and pc<0x1f1c or pc>=0x4194 and pc<0x41df or pc>=0x422b and pc<0x4251 or pc>=0x1540 and pc<0x154c or pc>=0x4f and pc<0x60 or pc>=0x26f and pc<0x27b or pc>=0x27b and pc<0x4ab or pc>=0x1136 and pc<0x114f or pc>=0x3346 and pc<0x3362 or pc>=0x4abb and pc<0x4ada or pc>=0x53d9 and pc<0x5409 or pc>=0x5250 and pc<0x526f or pc>=0x52a7 and pc<0x52c3 or pc>=0x52eb and pc<0x5329 or pc>=0x5399 and pc<0x53d9 or pc>=0x549e and pc<0x54ba or pc>=0x54f8 and pc<0x5536 or pc>=0x5552 and pc<0x556e or pc>=0x558a and pc<0x55a6 or pc>=0x55e4 and pc<0x5622 or pc>=0x565a and pc<0x5676 or pc>=0x56d0 and pc<0x570e or (pc==0x301d or pc>=0xa6f0 and pc<0xa700)and groups==0 or pc>=0x26ef and pc<0x2735 or pc>=0x4ecb and pc<0x4f11 or pc>=0xbbc and pc<0xbe7 or pc>=0xbe9 and pc<0xbfc)then
    native_ram_accesses=native_ram_accesses+1;if not unowned_pcs[pc]then unowned_pcs[pc]=true;fail(string.format("unowned RAM access PC%04X",pc))end
   end

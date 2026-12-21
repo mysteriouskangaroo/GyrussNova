@@ -88,6 +88,22 @@ def generate():
         '; Generated sixteenths per frame, indexed by Entry then Bonus.\n'
         '    DB '+','.join(f'${v:02X}' for v in movement_rates())+'\n')
     native=compiled_actor_target()==0x4905
+    from movement import compile_routes, generate_vectors
+    compile_routes(folder)
+    generate_vectors(folder)
+    for component in ('angle','radius','delta'):
+        variant='native' if native else 'scaled'
+        (folder/f'{component}-policy.asm').write_text(
+            f'    INCLUDE "../progression/{variant}-{component}.asm"\n')
+    # Keep the all-native dispatch and instruction timing byte-exact.
+    # Only a workbook with accelerated clocks needs pair entry points.
+    for region, baseline in [('route', 'INCLUDE "../progression/native-route.asm"'),
+                             ('pair-count',''), ('pair-delta','DEFS 8,0'),
+                             ('pair-chance','DEFS 12,0')]:
+        target = 'read-route' if region == 'route' else 'scaled-'+region
+        directive = baseline if native else f'INCLUDE "../progression/{target}.asm"'
+        (folder/f'{region}-policy.asm').write_text(
+            '; Generated from workbook movement clocks.\n'+('    '+directive+'\n' if directive else ''))
     policy='native-vector' if native else 'scaled-actor'
     (folder/'commit-policy.asm').write_text(
         '; Generated live actor continuation.\n'
@@ -110,7 +126,7 @@ def generate():
     (ASM/'slots.asm').write_text(
         '; Generated from capacity/slots.json. The asteroid retains its own slot.\n'
         f'CAP_ACTOR_UPDATE EQU ${compiled_actor_target():04X} ; Whole workbook movement policy\n'
-        f'CAP_DOUBLE_VECTOR EQU ${0xa6c8 if native else 0x4f37:04X}\n'
+        f'CAP_DOUBLE_VECTOR EQU ${0xa6c8 if native else 0x3c41:04X}\n'
         f'CAP_PRIVATE_COUNT EQU ${movers-10:02X}\n'
         f'CAP_BULLET_COUNT EQU ${bullets:02X}\n'
         f'CAP_RANGE_CALL EQU ${0xcd if movers>10 else 0xc3:02X} ; CALL or JP native scan\n')

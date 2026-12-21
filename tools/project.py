@@ -117,7 +117,7 @@ def tool_digest():
     paths += sorted((ROOT/"tools").glob("analysis-labels-*.tsv"))
     paths += [ROOT/"tools/capacity.py",ROOT/"tools/encounter_tuning.py",ROOT/"tools/tuning_workbook.py",ROOT/"requirements.txt"]
     paths += [ROOT/"tools/Initialize-Ghidra.ps1", ROOT/"tools/entry_formations.py", ROOT/"tools/entry_geometry.py", ROOT/"tools/analyze_formation_paths.py", ROOT/"tools/generate_warning_art.py", ROOT/"tools/progression.py", ROOT/"tools/survival.py", ROOT/"tools/title_logo.py", ROOT/"tools/progressive_bonus.py", ROOT/"tools/score_width.py"]
-    paths += [ROOT/"tools/lives.py"]
+    paths += [ROOT/"tools/lives.py", ROOT/"tools/movement.py"]
     for path in paths:
         if path.is_file():
             digest.update(path.relative_to(ROOT).as_posix().encode()+b"\0"+path.read_bytes()+b"\0")
@@ -303,6 +303,8 @@ def structural(chips, manifest):
         from progression import validate_motion_clock
         checks += validate_motion_clock(main,manifest['features'].get('geometry_preserving_motion_v1'))
         from progression import compiled_actor_target
+        from movement import validate_movement
+        checks += validate_movement(main, compiled_actor_target()==0x4905)
         if compiled_actor_target()==0x4905:
             native=bytes.fromhex('af32419ec3ec0b')+bytes(6)
             # Compare instructions to the reconstructed canonical source build.
@@ -312,7 +314,7 @@ def structural(chips, manifest):
                 raise ValueError('Native movement build must use canonical double-add arithmetic')
         else:
             scaled=bytes.fromhex(
-                '21439e3aae91a7200add7e0a21a3a6cf6f269e4623234e0c783dc2c80b'
+                '2e433aae91a72009dd7e0a21a3a6856f6e269e462c2c4e0c783dc2c80b'
                 '3a0094b9caec0b79320094cdec0bc359a6'
                 '78cb3f32419e79320094c5cdec0bc10c10eec359a60000')
             if chips['gyrussk.9'][0x1cbb:0x1d00]!=scaled:
@@ -441,10 +443,11 @@ def structural(chips, manifest):
                   'regular_count':9,'chance_count':10,'survival_count':6}
         if independent!=expected or main[0x1602:0x160c]!=bytes(expected['regular_pool']):
             raise ValueError('Independent formation pools/allocation changed')
+        native_dispatch = compiled_actor_target()==0x4905
         guards={0x3f2:'dd7704c35404',0x160c:'3aae91a73e09c83cc9',
-                0x4f16:'3aae91a720f52a77947ca77d200addcb0a56c2765fdd7e04',
-                0x4f2e:'21b937d7ebc3'+('c8a6' if compiled_actor_target()==0x4905 else '374f')+'00',
-                0x5f76:'3a0b96cdd514c32e4f',
+                0x4f16:'3aae91a720f5'+('' if native_dispatch else '47')+'2a77947ca77d200addcb0a56c2765fdd7e04',
+                (0x4f2e if native_dispatch else 0x4f2f):'21b937d7ebc3'+('c8a600' if native_dispatch else '413c'),
+                0x5f76:'3a0b96cdd514c3'+('2e4f' if native_dispatch else '2f4f'),
                 0x4fa8:'2a0c9b2bc3'+link['TUNE_RELEASE_BATCH'].to_bytes(2,'little').hex(),
                 0x3581:'cd'+link['TUNE_ACTOR_VECTOR'].to_bytes(2,'little').hex()}
         for address,raw in guards.items():
@@ -604,7 +607,7 @@ def structural(chips, manifest):
         if main[0x5552:0x5561]!=bytes.fromhex('3a039ba7c8212c9b35c0c3ef56')+bytes(2):
             raise ValueError('Visible-warning lifetime must erase artwork without forgetting the queued formation')
         schedule=bytes.fromhex('dde53a029ba7cce756dde121989e7ea7280135c3ef26')
-        schedule+=bytes.fromhex('212e9234c3f60b000000000000' if compiled_actor_target()==0x4905 else '320094c5cd164ff10f3fc30549')
+        schedule+=bytes.fromhex('212e9234c3f60b000000000000' if compiled_actor_target()==0x4905 else '3200943aae91a7c29849c30549')
         schedule+=bytes.fromhex('3e64322c9bc3bb4a3a00940f0f0fe601c63e4fc9')
         if main[0x1ee5:0x1f1c]!=schedule or main[0x55fe:0x5607]!=bytes.fromhex('c3865d')+bytes(6):
             raise ValueError('Penultimate-appearance schedule or native clear-bonus sound hook changed')

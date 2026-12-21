@@ -142,18 +142,7 @@
     JP 0x46a3 ; $4665
     LD A,B ; $4668
     SRA A ; $4669
-    ADD A,0x70 ; $466B
-    LD (IY+0x0),A ; $466D
-    LD A,(IX+6) ; $4670 | Per-ball circle angle; opening groups retain926E.
-    LD C,A ; $4673
-    LD A,(0x9400) ; $4674
-    LD H,A ; $4677
-    LD A,B ; $4678
-    BIT 0x0,H ; $4679
-    JR NZ,0x467f ; $467B
-    NEG ; $467D
-    ADD A,C ; $467F
-    LD (IY+0x3),A ; $4680
+    INCLUDE "../progression/angle-policy.asm"
     JP 0x46a3 ; $4683
     LD A,B ; $4686
     SRA A ; $4687
@@ -285,7 +274,8 @@ BEAM_DRAW:
     LD A,$F0
     LD ($9000),A
     JR $49A4
-    DEFS $49A4-$,0
+    ASSERT $ == $4998
+    INCLUDE "../progression/pair-chance-policy.asm"
     ASSERT $ == $49A4
     LD (IX+1),$20
     LD HL,($961B)
@@ -451,6 +441,7 @@ NOVA_ENTRY_VECTOR:
     LD A,($91AE)
     AND A
     JR NZ,$4F11
+    INCLUDE "../progression/pair-count-policy.asm"
     LD HL,($9477) ; L = secondary selector, H = secondary active flag.
     LD A,H
     AND A
@@ -675,35 +666,17 @@ ENTRY_SECONDARY_STORAGE_WAVE:
     INCLUDE "../warnings/flags.asm"
     ASSERT $ == $577E
 
-; 26EF indexes by route selector low7 bits. Valid selector population, lengths and all route data ownership are unresolved.
-ENEMY_ROUTE_POINTERS:
-    DB $EF,$57,$26,$02,$37,$02,$88,$40,$5C,$34,$10,$58,$23,$58,$30,$10 ; $577E
-    DB $F0,$10,$1A,$46,$8D,$33,$8B,$39,$4F,$2D,$A9,$01,$B0,$01,$40,$58 ; $578E
-    DB $47,$58,$E6,$0A,$47,$43,$AB,$12,$C5,$0F,$F0,$0F,$C5,$0F,$F0,$0F ; $579E
-    DB $5F,$09,$C1,$00,$D4,$00,$19,$05,$70,$58,$7B,$58,$88,$58,$32,$06 ; $57AE
-    DB $95,$58,$78,$13,$9C,$58,$A9,$58,$49,$05,$B8,$11,$2C,$07,$B8,$58 ; $57BE
-    DB $63,$06,$C1,$58,$C8,$58,$CD,$58,$D4,$58,$5C,$08,$ED,$58,$21,$00 ; $57CE
+    INCLUDE "../progression/route-index.asm"
+    DB $21,$00 ; $57DC
     DB $90,$11,$01,$90,$01,$FF,$07,$36,$00,$ED,$B0 ; $57DE
     CALL $0471 ; Cold initialization of the warning ownership count, preserving watchdog service.
     DB $C3,$10 ; $57EC
-    DB $30,$C8,$30,$E0,$04,$F0,$04,$00,$1C,$F0,$04,$E0,$04,$D0,$04,$C0 ; $57EE
-    DB $10,$B0,$04,$A0,$04,$90,$04,$80,$10,$70,$04,$60,$04,$50,$04,$40 ; $57FE
-    DB $14,$FF,$D0,$0E,$E0,$07,$B0,$0E,$A0,$07,$90,$0E,$A0,$07,$B0,$07 ; $580E
-    DB $C0,$07,$D0,$0E,$FE,$D0,$15,$E0,$15,$D0,$0E,$F0,$07,$20,$07,$40 ; $581E
-    DB $07,$60,$07,$80,$07,$D0,$07,$B0,$0E,$A0,$0E,$80,$1D,$60,$0E,$50 ; $582E
-    DB $15,$FF,$50,$28,$70,$0F,$80,$13,$FE,$20,$23,$00,$0F,$10,$14,$20 ; $583E
-    DB $12,$30,$0A,$40,$0A,$FF,$21,$00,$84,$01,$00,$04,$16,$83,$72,$23 ; $584E
+    DB $30 ; $57EE
+    INCLUDE "../progression/route-first.asm"
+    DB $21,$00,$84,$01,$00,$04,$16,$83,$72,$23 ; $5854
     DB $0B,$79,$B0,$20,$F9,$21,$00,$95,$06,$40,$36,$FF,$23,$10,$FB,$C3 ; $585E
-    DB $80,$09,$D0,$20,$E0,$0C,$F0,$08,$00,$10,$20,$08,$FE,$D0,$20,$E0 ; $586E
-    DB $0C,$F0,$08,$00,$10,$20,$0C,$00,$04,$FE,$D0,$20,$E0,$0C,$F0,$08 ; $587E
-    DB $00,$10,$20,$0C,$00,$0C,$FE,$D0,$20,$E0,$0C,$F0,$04,$FE,$D0,$20 ; $588E
-    DB $E0,$0C,$F0,$04,$00,$0E,$10,$02,$20,$02,$FE,$D0,$20,$E0,$0C,$F0 ; $589E
-    DB $04,$00,$0E,$10,$02,$20,$02,$30,$04,$FE,$60,$12,$50,$08,$40,$02 ; $58AE
-    DB $30,$04,$FE,$60,$1A,$50,$08,$40,$0C,$FF,$60,$1A,$50,$0C,$FE,$60 ; $58BE
-    DB $1A,$50,$04,$30,$04,$FE,$50,$40,$58,$35,$70,$2A,$90,$15,$80,$15 ; $58CE
-    DB $90,$40,$A0,$15,$B0,$15,$90,$0A,$80,$35,$A0,$2A,$B0,$0A,$FF,$C8 ; $58DE
-    DB $1F,$E0,$02,$F0,$02,$00,$14,$F0,$02,$E0,$02,$D0,$02,$C0,$0A,$B0 ; $58EE
-    DB $02,$A0,$02,$90,$02,$80,$0A,$70,$02,$60,$02,$50,$02,$40,$0C,$FF ; $58FE
+    DB $80,$09 ; $586E
+    INCLUDE "../progression/route-last.asm"
     DB $3A,$00,$90,$3C,$C0,$3A,$00,$94,$E6,$01,$CA,$D7,$59,$CD,$21,$59 ; $590E
     DB $CD,$43,$59,$3A,$01,$90,$67,$2E,$28,$16,$04,$1E,$09,$01,$04,$00 ; $591E
     DB $D9,$11,$10,$00,$06,$0A,$21,$30,$93,$FD,$21,$50,$9E,$CD,$79,$5B ; $592E

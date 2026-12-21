@@ -1,5 +1,8 @@
 # Formation launch, beam and sprite timing
 
+See [accelerated formation movement](MOVEMENT_COMPILER.md) for the next
+round of timing measurements and the free-slot and firing traces.
+
 These runs continue the [actor timing tests](ACTOR_TIMING.md). The standard
 workbook keeps 12 ordinary movers, the dedicated asteroid and 10 enemy shots.
 All timing uses the original CPU clocks and the 16.5000165 ms deadline.

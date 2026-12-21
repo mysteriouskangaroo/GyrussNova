@@ -77,7 +77,7 @@ def validate_motion_clock(main,feature):
     native=compiled_actor_target()==0x4905
     guards={0x2339:('3a009432409e' if native else 'cd804f')+'af322e9232419e',
             0x235e:'c5cd'+compiled_actor_target().to_bytes(2,'little').hex(),
-            0x1efb:'212e9234c3f60b' if native else '320094c5cd164ff10f3fc30549',0x2525:'2816',0x253d:'c3bba6f7',
+            0x1efb:'212e9234c3f60b' if native else '3200943aae91a7c29849c30549',0x2525:'2816',0x253d:'c3bba6f7',
             0x2bb3:('3a409e' if native else 'c34ba6')+'47ddae0fe60f2808fe04c0cd5a33c000',0x4f70:'dd21d24f21009cc5cd00a6c110f9c9',
             0x4f80:'3a009432409e3aae91a73a2d9b572002e6030707e60f21bc0bcf21429ecd80a67ae60cc610c380a6',
             0x036d:'cd5d33',0x335d:'af322c9bc9',

@@ -1,3 +1,4 @@
+; Generated native-size movement words shared by all clock rates.
     ASSERT $ == $4FD2
     DW $0199,$0191,$0178,$0153,$011E,$00E1,$009B,$004C
     DW $0100,$00FB,$00EB,$00D4,$00B3,$008D,$0061,$0030
