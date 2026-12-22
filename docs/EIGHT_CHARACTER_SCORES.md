@@ -26,13 +26,11 @@ one binary millions digit0..9, then one binary ten-million digit0..35.
 Comparing byte4 down to byte0 preserves numeric order.0685 retains the native
 command4/table413D award amounts, propagates carry through the new digits, and
 wraps top digit36 to0. High-score compare/copy includes all five bytes.
-Extra-life1617 keeps its original tables, matching and latch behavior while
-reading relocated low-score bytes; the established schedule repeats through
-the native low six digits as before.
 
-The [numeric life counter](LIFE_COUNTER.md) now saturates extra-life awards
-at255 and prevents zero-life death underflow. Its rewritten1617 handler uses
-the same relocated player score, native tables and threshold latch.
+The [life counter](LIFE_COUNTER.md) checks each player's score at `1617`.
+Nova supports no extra lives or one every 25,000, 50,000 or 75,000 points.
+The saved milestone follows the player between turns and survives score wrap.
+Life awards saturate at 255 and deaths cannot underflow zero.
 
 | Work RAM | Owner |
 | --- | --- |
@@ -77,10 +75,10 @@ and conditional failure branches remain intact.
 
 ## Validation
 
-tools/test_score_width.py executes4771 packaged-Z80 cases with93792 checks:
+tools/test_score_width.py executes 8,871 packaged Z80 cases with 164,876 checks covering
 both players, all native awards, numeric/letter carries, final wrap, high-score
-order, HUD/ranked-row rendering and insertion, new-game reset and both
-extra-life DIP tables/latches. --quick omits the award matrix and must not
+order, HUD/ranked-row rendering and insertion, new-game reset and all four
+extra-life settings. --quick omits the award matrix and must not
 substitute for the full deployment run.
 
 tools/test_score_width_gameplay.py runs real two-player input with one declared

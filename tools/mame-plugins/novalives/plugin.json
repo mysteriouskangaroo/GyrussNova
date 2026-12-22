@@ -1,0 +1,10 @@
+{
+  "plugin": {
+    "name": "novalives",
+    "description": "Gyruss Nova extra lives",
+    "version": "1.0.0",
+    "author": "Gyruss Nova",
+    "type": "plugin",
+    "start": "false"
+  }
+}

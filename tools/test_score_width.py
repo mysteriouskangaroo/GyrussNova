@@ -34,12 +34,21 @@ def main():
  cases.append(dict(kind='new',leaders=leaders,high=MAXIMUM))
  cases.append(dict(kind='rows',leaders=leaders,colors=[1,0,15,13,14]))
  for player in(0,1):
-  for dip in(0,1):
-   p=0x1653 if dip==0 else 0x4bf3
-   thresholds=set(b[p+1:p+1+b[p]])
-   for score in(0,59999,60000,69999,70000,90000,100000,150000,160000,1000000,1060000,100060000,359990000):
-    top=(score//10000)%100;code=(top//10)*16+top%10
-    for flag in(0,1):cases.append(dict(kind='life',player=player,dip=dip,score=score,flag=flag,award=code in thresholds and flag==0,matched=code in thresholds))
+  # Each saved milestone is the last paid multiple of the selected interval.
+  # Test just before, on, and past it, including a repeated check and rollover.
+  def milestone(n):
+   k=n//1000%100
+   return (k//10)*16+k%10
+  for dip in range(4):
+   step=dip*25000
+   for n in (1,2,3,4,5,8,13,20,39,40,41,133,1333,4800):
+    target=n*(step or 25000)
+    for delta in (-50,0,50,9950):
+     for paid in ([False,True] if delta>=0 else [False]):
+      previous=(target if paid else target-step) if step else 0
+      award=bool(step and not paid and delta>=0)
+      cases.append(dict(kind='life',player=player,dip=dip,score=(target+delta)%(MAXIMUM+1),
+                        flag=milestone(previous),award=award,expected=milestone(previous+step*award)))
  if args.quick:cases=[c for c in cases if c['kind']!='award']
  fixture=run/'config.lua';fixture.write_text('return '+lua(dict(cases=cases))+'\n')
  target=run/'score-width.json';target.unlink(missing_ok=True)

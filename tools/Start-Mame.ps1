@@ -7,6 +7,12 @@ $verification = Get-Content -LiteralPath (Join-Path $build 'verification.json') 
 $runtime = Join-Path $build 'interactive'
 New-Item -ItemType Directory -Force -Path $runtime | Out-Null
 $arguments = @('gyruss','-noreadconfig','-rompath',(Split-Path -Parent $verification.archive),'-window','-skip_gameinfo','-cfg_directory',(Join-Path $runtime 'cfg'),'-nvram_directory',(Join-Path $runtime 'nvram'),'-state_directory',(Join-Path $runtime 'sta'),'-snapshot_directory',(Join-Path $runtime 'snap'))
+if ($Tree -eq 'gyruss-nova') {
+    $stockPlugins = Join-Path (Split-Path -Parent (Resolve-ProjectPath $ProjectConfig.mame)) 'plugins'
+    $novaPlugins = Join-Path $PSScriptRoot 'mame-plugins'
+    $arguments += @('-plugins','-pluginspath',"$stockPlugins;$novaPlugins",'-plugin','novalives')
+    Write-Host 'Tab > Plugin Options > Gyruss Nova > Extra lives. Reset to apply.'
+}
 if ($NoDeveloperControls -and $Stage -ne 1) { throw '-Stage requires developer controls.' }
 if (-not $NoDeveloperControls) {
     $controlPath = (Join-Path $PSScriptRoot 'developer-controls.lua').Replace('\','/')

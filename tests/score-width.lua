@@ -64,7 +64,7 @@ emu.register_frame_done(function()
    end
   elseif c.kind=='life'then
    check(rb(0x9600)==(c.award and 4 or 3),'extra-life threshold')
-   check((rb(0x9604)&1)==(c.matched and 1 or 0),'extra-life latch')
+   check(rb(0x9604)==c.expected,'extra-life milestone')
    check(get(0x9b30+c.player*5)==c.score,'extra life changed score')
   end
  end

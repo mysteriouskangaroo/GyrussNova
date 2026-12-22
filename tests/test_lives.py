@@ -9,9 +9,8 @@ class LifeGuards(unittest.TestCase):
     def setUpClass(cls):cls.image=(ROOT/'src/gyruss-nova/build/cpu-main.bin').read_bytes()
     def test_current_source_build(self):self.assertEqual(len(validate(self.image,FEATURE)),2)
     def test_each_accounting_HUD_and_integrity_guard(self):
-        # Command 6 selects the HUD at 062C. The CPIR at 1632..1633
-        # matches the selected player's score against life thresholds.
-        for a in (0x062c,0x091f,0x164c,0x42dc,0x42ee,0x430f,0x4c57,0x54fd,0x54ac,0x531d,0x42fe,0x42ff,0x06ee,0x1654,0x4bf4,0x1631,0x1633,0x163e):
+        # Guard both switch inputs, the four text records and the BCD milestones.
+        for a in (0x062c,0x091f,0x164c,0x42dc,0x42ee,0x430f,0x4c57,0x54fd,0x54ac,0x531d,0x42fe,0x42ff,0x06ee,0x1654,0x4bf4,0x59be,0x1568,0x0810,0x1e35,0x25e0,0x4804,0x1631,0x1633,0x163e):
             with self.subTest(address=hex(a)):
                 b=bytearray(self.image);b[a]^=1
                 with self.assertRaises(ValueError):validate(b,FEATURE)

@@ -124,6 +124,8 @@ def validate(main,feature):
         # Select against the rendered9476 displacement, preserving raw L for
         # the routed-target fallback. Retire unused5B00, not another scan.
         collision[0x5ae6-0x590e:0x5b53-0x590e]=PARKED_SHOT_SELECTOR
+    # Reset-time DIP decoder lies between the collision routines.
+    collision[0x59bd-0x590e:0x59c0-0x590e]=bytes.fromhex('cdf34b')
     if main[0x3760:0x37a8]!=canonical[0x3760:0x37a8]or main[0x590e:0x5bff]!=collision:
         raise ValueError('Native parked geometry or player-shot collision code changed')
     if (main[0x9d6]!=1 or main[0x9f8:0x9fa]!=bytes.fromhex('0624') or

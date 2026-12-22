@@ -23,17 +23,28 @@ local function invoke(pc)
  cases=cases+1
 end
 local function award(n,p,dip,latch,match,active)
- clear();wb(0x9600,n);wb(0x9662,p);wb(0x9443,dip);wb(0x9604,0xa0+latch);wb(0x9669,active)
+ clear();wb(0x9600,n);wb(0x9662,p);wb(0x9443,dip);wb(0x9604,baseline and (0xa0+latch) or 0);wb(0x9669,active)
  wb(0x9620,73);wb(0x9640,91)
  for i=0,9 do wb(0x9b30+i,0x12)end
- local top=match and rb(dip==0 and 0x1654 or 0x4bf4)or 0
- wb(0x9b32+p*5,top)
+ if baseline then
+  wb(0x9b32+p*5,match and rb(dip==0 and 0x1654 or 0x4bf4)or 0)
+ else
+  local steps=({0,0x25,0x50,0x75})[dip+1]
+  wb(0x9604,latch==1 and steps or 0)
+  local score=match and (dip==0 and 0x99 or steps) or (latch==1 and steps or 0)
+  wb(0x9b31+p*5,(score&15)<<4);wb(0x9b32+p*5,score>>4)
+ end
  local scores={};for i=0,9 do scores[i]=rb(0x9b30+i)end
  invoke(0x1617)
  local expected=n
- if active~=0 and match and latch==0 then expected=baseline and(n+1)%256 or math.min(n+1,255)end
+ if active~=0 and (baseline or dip~=0) and match and latch==0 then expected=baseline and(n+1)%256 or math.min(n+1,255)end
  check(rb(0x9600)==expected,'award count '..n..' player '..p..' DIP '..dip)
- check(rb(0x9604)==0xa0+(active==0 and latch or(match and 1 or 0)),'threshold latch/other bits')
+ if baseline then
+  check(rb(0x9604)==0xa1,'baseline threshold latch')
+ else
+  local steps=({0,0x25,0x50,0x75})[dip+1]
+  check(rb(0x9604)==((latch==1 or (active~=0 and match))and steps or 0),'player milestone')
+ end
  check(rb(0x9620)==73 and rb(0x9640)==91,'award changed saved turns')
  for i=0,9 do check(rb(0x9b30+i)==scores[i],'award changed player score')end
  if not baseline and n==255 then
@@ -133,10 +144,10 @@ local co=coroutine.create(function()
     check(rb(a+9)==0 and rb(a+11)==0 and rb(a+13)==0,'new game stage and group')
    end
   end
-  phase='awards-all-counts-players-DIPs-latches'
-  for n=0,255 do for p=0,1 do for dip=0,1 do for latch=0,1 do award(n,p,dip,latch,true,1)end end end end
+  phase='awards-all-counts-players-DIPs-milestones'
+  for n=0,255 do for p=0,1 do for dip=0,3 do for latch=0,1 do award(n,p,dip,latch,true,1)end end end end
   phase='nonmatching-and-inactive-awards'
-  for _,n in ipairs({0,5,254,255})do for p=0,1 do for dip=0,1 do for latch=0,1 do
+  for _,n in ipairs({0,5,254,255})do for p=0,1 do for dip=0,3 do for latch=0,1 do
    award(n,p,dip,latch,false,1);award(n,p,dip,latch,true,0)
   end end end end
   phase='Mars-approach-preserves-all-counts-players'

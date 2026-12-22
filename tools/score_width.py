@@ -25,7 +25,7 @@ def validate(main,feature):
  for a,v in ((0x688,0x3a),(0x6d4,5),(0x6d7,7),(0x6d9,3),(0x70f,6),(0x1601,8)):
   if main[a]!=v:raise ValueError(f'Borrowed scoring constant changed at{a:04X}')
  return ['Eight-character scoring: P1/P2 five-byte9B30/9B35, high940B..0F, five score+initials records9B40..67; existing RAM/chips only',
-         'Eight-character scoring: native award table/extra-life tables unchanged; numeric0..9 then A..Z;359999999 wraps to zero; borrowed constants retained']
+         'Eight-character scoring: native point values unchanged, periodic life awards checked separately; numeric0..9 then A..Z;359999999 wraps to zero; borrowed constants retained']
 
 def balance(main):
  changed=False

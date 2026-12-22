@@ -11,13 +11,12 @@ table into progression.json. Native difficulty mappings are explained below.
 Both players, HI-SCORE and the five ranked entries now use eight characters.
 After99,999,999 the first character becomes A–Z: A0000000 is100,000,000;
 Z9999999 is359,999,999. The player's next point wraps to zero; high/ranked
-records retain greater values. Award amounts and extra-life tables remain
-unchanged. See docs/EIGHT_CHARACTER_SCORES.md.
+records retain greater values. Scoring awards retain their point values. See docs/EIGHT_CHARACTER_SCORES.md.
 
 Lives show as one ship and a yellow number of spare ships:0 during the last
 life. The internal total caps at255 (254 spares); extra-life awards at that
-cap do nothing and deaths cannot underflow zero. Native extra-life schedules
-and per-player saves remain. The HUD clears for initials entry.
+cap do nothing and deaths cannot underflow zero. Nova awards no extra lives or one every 25K, 50K (default)
+or 75K. Each player keeps progress between turns. The HUD clears for initials entry.
 See [Life counter and HUD](docs/LIFE_COUNTER.md).
 
 Initial analysis, 2026-12-04. Target: Konami's 1983 `gyruss` parent.

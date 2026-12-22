@@ -30,7 +30,7 @@ def main():
         print('Reproduced previous255->0 award wrap and0->255 death underflow',flush=True)
     runs['after']=run(Path(v['archive']),out/'lives-fixtures',False)
     report=dict(passed=True,source_sha256=v['source_sha256'],runs=runs,
-                limits='Isolated mapped-RAM/register fixtures execute the packaged Z80 routines. All256 counts, players, DIP schedules, threshold latches, death saves/turns/game-over, HUD glyphs/colors/bounds, and a continuous255-life drain. No physical-hardware timing proof; package smoke checks skipped.')
+                limits='Isolated mapped-RAM/register fixtures execute the packaged Z80 routines. All256 counts, players, DIP schedules, paid milestones, death saves/turns/game-over, HUD glyphs/colors/bounds, and a continuous255-life drain. No physical-hardware timing proof; package smoke checks skipped.')
     write(out/'lives.json',report)
     print(runs['after']['observations'],flush=True)
 

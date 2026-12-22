@@ -34,7 +34,7 @@ emu.register_frame_done(function()
   if not requested then zero_hud=rb(0x875f)==rb(0x3362);check(zero_hud,'opening HUD must show0 spares')end
   if rb(0x9609)==target then
    local text=tostring(expected-1);local pos={0x875f,0x873f,0x871f}
-   for i=1,3 do local glyph=i<=#text and rb(0x3362+tonumber(text:sub(i,i)))or 0x83
+   for i=1,3 do local glyph=i<=#text and rb(0x3362+tonumber(text:sub(i,i)))or (before and 0x83 or 0) -- Nova clears with the shared blank in both banks.
     check(rb(pos[i])==glyph,'Earth spare digit/blank '..i)
    end
   end

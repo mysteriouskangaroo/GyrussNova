@@ -9,7 +9,12 @@ FEATURE={'counter':0x9600,'player_saves':[0x9620,0x9640],'maximum':255,
          'display':'spare_ships_left_aligned', 'public_draw':0x42ee, 'erase':0x42dc}
 def validate(main,feature):
     if feature!=FEATURE:raise ValueError('Unreviewed life counter/HUD allocation')
-    guards={0x091a:'211d963680cd4c16f5',
+    guards={0x59bd:'cdf34b',0x4bf3:'473a00c1e602b0324394c9',
+            0x1565:'16013a4394c60f5fff',
+            0x1617:'3a6996a7c83a4394a7c8215316cf4fcdc006131a47131aa8e60fa80f0f0f0f',
+            0x1636:'2104969627b9d87e8127772e007e3cc877c35716',
+            0x1653:'002550751606ffc3a45d',
+            0x091a:'211d963680cd4c16f5',
             0x164c:'2e007ea7c835c9',
             0x09a0:'cdfd54',0x42dc:'01110c111f00219e86af7723771910fa1841',
             0x42ee:'cddc423a6996a7c821f2f4227e871801',
@@ -19,16 +24,13 @@ def validate(main,feature):
     for address,expected in guards.items():
         if main[address:address+len(bytes.fromhex(expected))]!=bytes.fromhex(expected):
             raise ValueError(f'Life counter/HUD guard changed at{address:04X}')
-    # Both source-built native tables and the existing relocated player selector
-    # are authoritative; no original CPU ROM input or checksum is consulted.
-    native=(ROOT/'src/originals/build/cpu-main.bin').read_bytes()
-    for address,size in ((0x1653,15),(0x4bf3,13)):
-        if main[address:address+size]!=native[address:address+size]:
-            raise ValueError('Life threshold table changed')
-    if bytes.fromhex('cdc00613131aedb1')not in main[0x1617:0x164c]:
-        raise ValueError('Life thresholds must use the selected relocated score')
-    if bytes.fromhex('2e007e3cc8771606ffc3a45d')not in main[0x1617:0x164c]:
-        raise ValueError('Life awards must saturate before writing or notifying')
-    return ['Life counter:8-bit0..255, saturating extra lives and zero-safe death debit; native per-player saves and threshold tables retained',
+    # All four records share the same attract-screen position and ink.
+    for pos, text in zip((0x1e32,0x47fe,0x0810,0x25db),
+                         ('NO BONUS LIVES','LIFE EVERY 25000 PTS','LIFE EVERY 50000 PTS','LIFE EVERY 75000 PTS')):
+        glyphs=dict(zip(' NEVLIRFYPOSTUB0257',bytes.fromhex('83470fae8b486d93a7fab13739f5b56e8f7692')))
+        expected=bytes((0x16,0x87,5))+bytes(glyphs[c] for c in text.center(20))+bytes([0x9e])
+        if main[pos:pos+24]!=expected:
+            raise ValueError(f'Extra life rule text changed at {pos:04X}')
+    return ['Life counter: 0..255, saturating awards and zero-safe debits. SW2:4 and SW3:2 select none or every 25K/50K/75K with per-player milestones.',
             'Life HUD:one native-art ship centered with yellow spare count0..254; four private shifted glyphs in existing bank1 title allocation; explicit initials erase; no new RAM; native checksum failure branch06EE resets via42FE']
 

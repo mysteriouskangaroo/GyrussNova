@@ -78,6 +78,12 @@ affect clones; preserving them does not establish unchanged clone gameplay.
 The project launcher enables **F1** to skip a board and **Shift+F1** to select
 a board/loop. See [developer controls](docs/DEVELOPER_CONTROLS.md).
 
+For Nova, open **Tab ? Plugin Options ? Gyruss Nova ? Extra lives**.
+Choose no extra lives or one every 25K, 50K (default) or 75K. Reset to
+apply the change. The stock Bonus Life labels remain in the DIP Switches
+menu. See the [switch mapping](docs/LIFE_COUNTER.md#choosing-extra-lives)
+for launching without the project plugin.
+
 Keys use standard MAME bindings: **5** coin, **1/2** start, arrows move,
 **Ctrl** fire, **Tab** settings, **Esc** exit. Interactive validation is still
 required before gameplay-ready or hardware-ready claims.
