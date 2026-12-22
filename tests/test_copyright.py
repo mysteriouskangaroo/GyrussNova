@@ -259,6 +259,12 @@ class CopyrightTests(unittest.TestCase):
         allowed.update(range(0x3b76,0x3b81,2))
         allowed.update(range(0x3c41,0x3d19))
         allowed.update(range(0x3d49,0x3dc1))
+        # Green armor, folded poses, ID creation and volley score gates.
+        for lo,hi in ((0x3dc1,0x3e81),(0x31e3,0x31eb),(0x3b53,0x3b5b),
+                      (0x356b,0x356e),(0x3677,0x367a),(0x5bad,0x5bb9)):
+            allowed.update(range(lo,hi))
+        for a in (0x5a1c,0x5a42,0x5a69,0x5a8b,0x5ab0,0x5ad5):
+            allowed.update(range(a,a+6))
         # Dedicated asteroid, beam timing/art and hyperspace music stop.
         for lo,hi in ((0x09bc,0x09be),(0x4527,0x4540),(0x4543,0x4545),
                       (0x4547,0x4549),(0x454d,0x454f),(0x457e,0x4580),

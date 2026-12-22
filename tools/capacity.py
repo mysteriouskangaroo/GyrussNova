@@ -513,8 +513,8 @@ def balance_sub(sub):
 
 
 def verify_heading_rows(main):
-    # Only the two original bands with equal adjacent 24-byte poses can
-    # be folded. Check all 16 radius choices, all headings, the alternate
+    # Decode paired headings and tagged +88 sprite codes. Check all 16
+    # radius choices, all headings, the alternate
     # art entry and the parked poses against the canonical source build.
     ref=(ROOT/'src/originals/build/cpu-main.bin').read_bytes()
     def word(image,addr):
@@ -526,7 +526,10 @@ def verify_heading_rows(main):
             for heading in range(8 if table==0x3b51 else 1):
                 i=old+word(ref,0x3b71+2*heading)
                 j=new+(main[0x3b71+2*heading+((new>>3)&1)] if table==0x3b51 else 0)
-                if main[j:j+24]!=ref[i:i+24]:
+                pose = main[j & 0x7fff:(j & 0x7fff)+24]
+                if new & 0x8000:
+                    pose = bytes((v + (0 if k%3 == 2 else 0x88)) & 255 for k,v in enumerate(pose))
+                if pose!=ref[i:i+24]:
                     raise ValueError(f'Enemy pose changed at {addr:04X} heading {heading}')
     if main[0x3d31:0x3d49]!=ref[0x3d31:0x3d49]:
         raise ValueError('Parked enemy poses changed')
@@ -592,7 +595,7 @@ def validate(main, sub, feature, stars):
                          (0x2115,'326296c9'), (0x5f53,'211090111190af77019f03cdf320cd665f180d1101966268770e5fedb0c31521'),
                          (0x14c4,'01390021009b11019b3600edb0210000c9'),
                          (0x2da9,'cb00cb009204d2ad2d67c9'),
-                         (0x2df7,'7afe207c30b0bb38ad0493bb30fbcb0018a0000054'),
+                         (0x2df7,'7afe207c30b0bb38ad0493bb30fbcb0018a0000001'),
                          (0x238a, '11b09e016800edb0cde69b0000cd4933')):
         if main[address:address+len(bytes.fromhex(raw))] != bytes.fromhex(raw):
             raise ValueError(f'Capacity hook changed at{address:04X}')

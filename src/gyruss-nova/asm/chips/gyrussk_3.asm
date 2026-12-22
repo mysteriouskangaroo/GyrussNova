@@ -809,20 +809,120 @@ BODY_STALE:
 ; Single parked shots retain angular DE0307 but share the existing11-unit
 ; radial band selector. A shot advances10 units between collision passes;
 ; the old7-unit radial window could be skipped for an entire firing phase.
-    DB $99,$CD,$E6,$5A,$20,$0E,$16,$05,$1E,$0B,$CD,$53,$5B,$C8,$D5,$11 ; $5A0E
-    DB $02,$04,$FF,$D1,$32,$00,$93,$AF,$32,$00,$99,$C9,$16,$03,$1E,$07 ; $5A1E
-    DB $3A,$0B,$99,$67,$3A,$08,$99,$CD,$E6,$5A,$20,$0E,$16,$05,$1E,$0B ; $5A2E
-    DB $CD,$53,$5B,$C8,$D5,$11,$02,$04,$FF,$D1,$32,$10,$93,$AF,$32,$08 ; $5A3E
-    DB $99,$C9,$16,$03,$1E,$07,$3A,$13,$99,$67,$3A,$10,$99,$CD,$E6,$5A ; $5A4E
-    DB $C2,$6F,$5A,$16,$05,$1E,$0B,$CD,$53,$5B,$C8,$D5,$11,$02,$04,$FF ; $5A5E
-    DB $D1,$32,$20,$93,$AF,$32,$10,$99,$C9,$16,$05,$1E,$10,$3A,$03,$99 ; $5A6E
-    DB $67,$3A,$00,$99,$CD,$E6,$5A,$20,$0A,$CD,$66,$5B,$C8,$D5,$11,$02 ; $5A7E
-    DB $04,$FF,$D1,$32,$00,$93,$AF,$32,$00,$99,$32,$04,$99,$C9,$16,$05 ; $5A8E
-    DB $1E,$10,$3A,$0B,$99,$67,$3A,$08,$99,$CD,$E6,$5A,$20,$0A,$CD,$66 ; $5A9E
-    DB $5B,$C8,$D5,$11,$02,$04,$FF,$D1,$32,$10,$93,$AF,$32,$08,$99,$32 ; $5AAE
-    DB $0C,$99,$C9,$16,$05,$1E,$10,$3A,$13,$99,$67,$3A,$10,$99,$CD,$E6 ; $5ABE
-    DB $5A,$20,$0A,$CD,$66,$5B,$C8,$D5,$11,$02,$04,$FF,$D1,$32,$20,$93 ; $5ACE
-    DB $AF,$32,$10,$99,$32,$14,$99,$C9 ; $5ADE
+; Every hit consumes its volley. A routed hit with carry set broke
+; armor, so skip the 0402 packet. DE is reloaded by each volley.
+    DB $99 ; End of LD A,($9900).
+    CALL $5AE6
+    JR NZ,VOLLEY_END_0_0
+    LD D,$05
+    LD E,$0B
+    CALL $5B53
+    RET Z
+    JR C,VOLLEY_END_0_0
+    LD DE,$0402
+    RST $38
+VOLLEY_END_0_0:
+    LD ($9300),A
+    XOR A
+    LD ($9900),A
+    RET
+    ASSERT $ == $5A2A
+    LD D,$03
+    LD E,$07
+    LD A,($990B)
+    LD H,A
+    LD A,($9908)
+    CALL $5AE6
+    JR NZ,VOLLEY_END_0_1
+    LD D,$05
+    LD E,$0B
+    CALL $5B53
+    RET Z
+    JR C,VOLLEY_END_0_1
+    LD DE,$0402
+    RST $38
+VOLLEY_END_0_1:
+    LD ($9310),A
+    XOR A
+    LD ($9908),A
+    RET
+    ASSERT $ == $5A50
+    LD D,$03
+    LD E,$07
+    LD A,($9913)
+    LD H,A
+    LD A,($9910)
+    CALL $5AE6
+    JP NZ,VOLLEY_END_0_2
+    LD D,$05
+    LD E,$0B
+    CALL $5B53
+    RET Z
+    JR C,VOLLEY_END_0_2
+    LD DE,$0402
+    RST $38
+VOLLEY_END_0_2:
+    LD ($9320),A
+    XOR A
+    LD ($9910),A
+    RET
+    ASSERT $ == $5A77
+    LD D,$05
+    LD E,$10
+    LD A,($9903)
+    LD H,A
+    LD A,($9900)
+    CALL $5AE6
+    JR NZ,VOLLEY_END_1_0
+    CALL $5B66
+    RET Z
+    JR C,VOLLEY_END_1_0
+    LD DE,$0402
+    RST $38
+VOLLEY_END_1_0:
+    LD ($9300),A
+    XOR A
+    LD ($9900),A
+    LD ($9904),A
+    RET
+    ASSERT $ == $5A9C
+    LD D,$05
+    LD E,$10
+    LD A,($990B)
+    LD H,A
+    LD A,($9908)
+    CALL $5AE6
+    JR NZ,VOLLEY_END_1_1
+    CALL $5B66
+    RET Z
+    JR C,VOLLEY_END_1_1
+    LD DE,$0402
+    RST $38
+VOLLEY_END_1_1:
+    LD ($9310),A
+    XOR A
+    LD ($9908),A
+    LD ($990C),A
+    RET
+    ASSERT $ == $5AC1
+    LD D,$05
+    LD E,$10
+    LD A,($9913)
+    LD H,A
+    LD A,($9910)
+    CALL $5AE6
+    JR NZ,VOLLEY_END_1_2
+    CALL $5B66
+    RET Z
+    JR C,VOLLEY_END_1_2
+    LD DE,$0402
+    RST $38
+VOLLEY_END_1_2:
+    LD ($9320),A
+    XOR A
+    LD ($9910),A
+    LD ($9914),A
+    RET
     INCLUDE "../scoring/parked-collision.asm"
 ; Both volley types enter with H=shot bearing, L=radius, DE=angular
 ; bounds. Fold the lower bound into D once. Start at the first angle.
@@ -857,8 +957,17 @@ ROUTED_SHOT_MATCH:
     DB $7E,$3C,$C2,$95,$5B
     DB $D9,$FD,$7E,$03,$94,$82,$BB,$30,$0F,$FD,$7E,$00,$95,$82,$BB,$30 ; $5B7E
     DB $07,$D9,$3E,$F0,$77,$A7,$C9,$D9,$FD,$09,$D9,$19,$10,$DD,$AF,$C9 ; $5B8E
-    DB $7E,$3C,$C2,$B9,$5B,$D9,$FD,$7E,$03,$94,$82,$BB,$30,$0E,$D9,$3E ; $5B9E
-    DB $F0,$77,$D9,$D5,$11,$01,$04,$FF,$D1,$A7,$C9,$D9,$FD,$09,$D9,$19 ; $5BAE
+    DB $7E,$3C,$C2,$B9,$5B,$D9,$FD,$7E,$03,$94,$82,$BB,$30,$0E,$D9 ; $5B9E
+    ASSERT $ == $5BAD
+    CALL $310E ; ARMOR_PARKED_HIT, IY points at the single view.
+    EXX
+    JR C,PARKED_ABSORBED
+    LD DE,$0401
+    RST $38
+PARKED_ABSORBED:
+    AND A
+    RET
+    DB $D9,$FD,$09,$D9,$19 ; $5BB9
     DB $10,$DE,$D9,$AF,$C9 ; $5BBE
     ASSERT $ == $5BC3
 ; View-first scan. Stay on the same page for both view pools.
@@ -891,11 +1000,10 @@ ROUTED_SHOT_ACTIVE:
     LD A,(HL)
     INC A
     JR NZ,ROUTED_SHOT_STALE
-    LD A,$F0
-    LD (HL),A
-    AND A
+    CALL $3DC1 ; ARMOR_HIT, preserve carry through the pool return.
     POP HL
-    RET
+    RET NC
+    JP $3E69 ; ARMOR_ROUTED_TINT consumes the volley without a kill.
     ASSERT $ <= $5BEA
     DEFS $5BEA-$,0
     ASSERT $ == $5BEA
@@ -1012,7 +1120,7 @@ ENTRY_NATIVE_VECTOR:
 ; 5FAF unused LD A,(nn), followed immediately by LD A,5A. Read an immutable
 ; low-ROM byte with the same13T instruction; address bytes balance full-ROM sum00.
 ; A and flags have no live use here. Never disable the native integrity checks.
-    DB $45,$96,$3A,$63,$00,$3E,$5A,$32,$65,$94,$CD,$43,$0E,$CD,$F2,$3A ; $5FAD
+    DB $45,$96,$3A,$16,$00,$3E,$5A,$32,$65,$94,$CD,$43,$0E,$CD,$F2,$3A ; $5FAD
     DB $C3,$0B,$08,$30,$31,$32,$33,$2E,$2F,$2C,$2D,$2A,$2B,$28,$29,$26 ; $5FBD
     DB $27,$24,$25,$22,$23,$20,$21,$26,$27,$24,$25,$2A,$2B,$28,$29,$2E ; $5FCD
     DB $2F,$2C,$2D,$30,$31,$32,$33,$2D,$2C,$2F,$2E,$29,$28,$2B,$2A,$25 ; $5FDD

@@ -7,18 +7,30 @@ def main():
  doc=json.loads((ROOT/'src/gyruss-nova/asm/formation-catalog.json').read_text())
  codes=doc['owned_codes']
  a=(canonical/'chips/gyrussk.4').read_bytes();b=(out/'chips/gyrussk.4').read_bytes()
- from title_logo import compile_logo
+ from title_logo import compile_logo,life_ship_glyphs
+ hud=life_ship_glyphs()
+ for code,glyph in hud.items():assert b[(code+256)*16:(code+257)*16]==bytes(glyph)
  _,new_logo=compile_logo()
- owned={i for code in set(codes)|set(new_logo) for i in range((code+256)*16,(code+257)*16)}
+ owned={i for code in set(codes)|set(new_logo)|set(hud) for i in range((code+256)*16,(code+257)*16)}
  assert all(x==y for i,(x,y)in enumerate(zip(a,b))if i not in owned)
  main=(canonical/'cpu-main.bin').read_bytes();logo=set(main[0x3398:0x345c])|{0x83}
  assert not logo.intersection(codes)
  assert set(new_logo)<=logo-{0x83}
- assert all(a[(c+256)*16:(c+257)*16]==b[(c+256)*16:(c+257)*16]for c in logo-set(new_logo))
+ assert all(a[(c+256)*16:(c+257)*16]==b[(c+256)*16:(c+257)*16]for c in logo-set(new_logo)-set(hud))
+ # Only the three armor tint entries may differ in the sprite lookup PROM.
+ armor=bytearray((canonical/'chips/gyrussk.pr1').read_bytes())
+ armor[0xd2:0xd5]=bytes([4,3,3])
+ assert (out/'chips/gyrussk.pr1').read_bytes()==armor
  unchanged=[]
  from progressive_bonus import validate as validate_bonus_art
  validate_bonus_art({n:(out/'chips'/n).read_bytes()for n in ('gyrussk.6','gyrussk.5','gyrussk.8','gyrussk.7')})
- for name in ('gyrussk.9','gyrussk.5','gyrussk.7','gyrussk.pr1','gyrussk.pr2','gyrussk.pr3'):
+ # The sub CPU now carries the compiled controls and bootstrap, so
+ # check its production contracts including the canonical polar geometry.
+ from capacity import validate
+ features=json.loads((ROOT/'src/gyruss-nova/asm/manifest.json').read_text())['features']
+ validate((out/'cpu-main.bin').read_bytes(),(out/'chips/gyrussk.9').read_bytes(),
+          features['capacity_trial_v1'],features['adaptive_combat_stars_v1'])
+ for name in ('gyrussk.5','gyrussk.7','gyrussk.pr2','gyrussk.pr3'):
   assert(canonical/'chips'/name).read_bytes()==(out/'chips'/name).read_bytes();unchanged.append(name)
  # This is a source-built reference audit, not a scan of supplied CPU ROMs.
  borrowers=[];preserved_borrowers=[];nova=(out/'cpu-main.bin').read_bytes()
@@ -36,6 +48,6 @@ def main():
     else:borrowers.append(line)
  assert not borrowers,borrowers
  assert main[0x4ab3:0x4abb]==(out/'cpu-main.bin').read_bytes()[0x4ab3:0x4abb]
- report=dict(passed=True,source_sha256=v['source_sha256'],archive_sha256=v['archive_sha256'],canonical_source_sha256=cv['source_sha256'],allocated_warning_codes=codes,allocated_title_codes=sorted(new_logo),changed_tile_bytes=sum(x!=y for x,y in zip(a,b)),owned_tile_bytes=len(owned),preserved_title_codes=len(logo-set(new_logo)),other_chips_identical=unchanged,progressive_popup_views=[0x56,0x57,0x81,0x95],known_direct_borrowers=borrowers,preserved_borrowers=preserved_borrowers,limits='Only the56 warning codes,135 title codes and four explicitly reserved progressive-score sprite views may change. All unrelated character/sprite bits, PROM/Konami chips and borrowed154C/154F remain exact. Live tours/title/boot audit separately checks rendering and RAM use; diagnostics may intentionally display every graphic.')
+ report=dict(passed=True,source_sha256=v['source_sha256'],archive_sha256=v['archive_sha256'],canonical_source_sha256=cv['source_sha256'],allocated_warning_codes=codes,allocated_title_codes=sorted(new_logo),changed_tile_bytes=sum(x!=y for x,y in zip(a,b)),owned_tile_bytes=len(owned),preserved_title_codes=len(logo-set(new_logo)-set(hud)),other_chips_identical=unchanged,progressive_popup_views=[0x56,0x57,0x81,0x95],known_direct_borrowers=borrowers,preserved_borrowers=preserved_borrowers,limits='Checked warning, title, HUD, popup and three armor lookup entries. All unrelated graphics and borrowed154C/154F remain exact. Live tours/title/boot audit separately checks rendering and RAM use; diagnostics may intentionally display every graphic.')
  write(out/'formation-assets.json',report);print(report,flush=True)
 if __name__=='__main__':main()

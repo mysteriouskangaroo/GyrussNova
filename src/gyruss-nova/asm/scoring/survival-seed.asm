@@ -9,7 +9,7 @@ SURV_SEED_LOOP:
     LD (IX+0),$FF
     LD (IX+1),$40
     LD (IX+9),C
-    CALL SURV_COORDS
+    CALL ARMOR_SEED
     LD A,($9475)
     ADD A,(IX+12)
     LD (IY+3),A

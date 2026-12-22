@@ -164,6 +164,17 @@ def validate_motion_clock(main,feature):
         return ['Single-pass formations: timed steps through turns, native independent movement, poses and fire once per real frame']
     return ['Geometry-preserving motion: immutable100% native vectors; combined straight entry steps with exact timer, turn and paint boundaries; Entry times Bonus for chance; one real-frame firing opportunity; retired9E40..4B state only']
 
+def armor_thresholds(document):
+    # Use the full byte for probability, with an explicit unconditional endpoint.
+    values = bytearray()
+    for row in document['loops']:
+        pct = row['center_armor_percent']
+        if type(pct) is not int or not 0 <= pct <= 100:
+            raise ValueError('Green armor chance must be a whole number from 0 to 100')
+        values.append(255 if pct == 100 else (256*pct+50)//100)
+    return bytes(values)
+
+
 def encode(document):
     if set(document) != {'format','boards_per_loop','stage_counter_bits','loops'} or (
             document['format'],document['boards_per_loop'],document['stage_counter_bits']) != (4,24,8):
@@ -174,7 +185,7 @@ def encode(document):
     values = []
     for i, row in enumerate(rows, 1):
         if set(row) != {'loop','formation_speed_percent','enemy_speed_percent','enemy_fire_percent',
-                        'bonus_speed_percent','bonus_launch_spacing_percent','formation_launch_spacing_percent'} | DENSITY_KEYS | ENCOUNTER_KEYS or row['loop'] != i:
+                        'bonus_speed_percent','bonus_launch_spacing_percent','formation_launch_spacing_percent','center_armor_percent'} | DENSITY_KEYS | ENCOUNTER_KEYS or row['loop'] != i:
             raise ValueError('Progression loop rows must be consecutive1..11')
         try:
             for key in ('formation_speed_percent','enemy_speed_percent','enemy_fire_percent','bonus_speed_percent','bonus_launch_spacing_percent','formation_launch_spacing_percent'):
@@ -187,6 +198,7 @@ def encode(document):
                           BONUS_SPEED_CODES[row['bonus_speed_percent']] << 6)
         except (KeyError, TypeError) as error:
             raise ValueError('Unreviewed vector, firepower or bonus timing preset') from error
+    armor_thresholds(document)
     encode_density(document) # Reject unsupported density values before assembly.
     return bytes(values)
 
@@ -238,6 +250,11 @@ def generate():
         replace_db(ROOT/f'src/gyruss-nova/asm/chips/gyrussk_{number}.asm',
                    {address:value for address,value in REGULAR_FIRE_ALLOWANCES.items() if address//0x2000+1==number})
     values = encode(document)
+    armor = TABLE.with_name('armor.asm')
+    armor_text = ('; Generated center armor thresholds, one byte per 24 boards. FF is always.\n'
+                  '    DB '+','.join(f'${v:02X}' for v in armor_thresholds(document))+'\n')
+    if not armor.exists() or armor.read_text() != armor_text:
+        armor.write_text(armor_text)
     density=encode_density(document)
     density_text=('; Generated format4: three packed density bytes and seven encounter bytes per loop.\n'+
                   ''.join('    DB '+','.join(f'${v:02X}'for v in density[i:i+10])+f' ; Loop{i//10+1}\n'for i in range(0,110,10))+
@@ -318,6 +335,8 @@ def validate_image(main):
     if (sum(main[0x24c1:0x25c1])&255)!=0xe6 or main[0x25af]!=6 or main[0x1581:0x1596]!=bytes.fromhex('21c1240e003a2c9496230d20fbee1e322c94c30b08'):
         raise ValueError('Native credit/start state arithmetic or E6 sum changed')
     values = encode(json.loads(CONFIG.read_text(encoding='utf-8')))
+    if main[0x3e76:0x3e81] != armor_thresholds(json.loads(CONFIG.read_text())):
+        raise ValueError('Center armor thresholds differ from workbook')
     if main[0x4122:0x412d] != values or main[0x412e:0x4131] != bytes(3):
         raise ValueError('Compiled loop profile differs from progression.json')
     if main[0x41e3:0x41e7] != bytes.fromhex('cd42cd42'):

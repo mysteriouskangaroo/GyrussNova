@@ -19,7 +19,7 @@ local function invoke(a)
 end
 local function clear()
  if wide_score then for a=0x9b30,0x9b39 do mem:write_u8(a,0)end end
- for a=0x9000,0x99ff do mem:write_u8(a,0)end
+ for a=0x9000,0x99ff do if a<0x9680 or a>=0x9780 then mem:write_u8(a,0)end end
  for a=0x9b00,0x9b2f do mem:write_u8(a,0)end
  for a=0x9500,0x953f do mem:write_u8(a,255)end
  mem:write_u8(0x9669,1);mem:write_u8(0x9000,255);mem:write_u8(0x942b,3);mem:write_u8(0x942c,7)
@@ -74,7 +74,9 @@ local co=coroutine.create(function()
    check(mem:read_u8(s+3)==(angle+20)%256 and mem:read_u8(s)==radius,'seed output ring')
    local bearing=(angle+20+8)%256;local art=cfg.parked_art[((bearing>>4)&7)+1]
    local attribute=art[3]~(bearing>=128 and 192 or 0)
-   check(mem:read_u8(s+1)==art[1]and mem:read_u8(s+2)==(attribute+cfg.parked_colors[(id>>2)+1])%256,'complete native initial sprite artwork')
+   local green=mem:read_u8(0x9780+2*id)==255
+   local tint=green and 9 or cfg.parked_colors[(id>>2)+1]
+   check(mem:read_u8(s+1)==art[1]and mem:read_u8(s+2)==(attribute+tint)%256,'initial sprite pose and armor tint')
    check(mem:read_u8(a+14)==(id==11 and 0 or 0x5a),'global tail/initial candidate reset')
   end
   mem:write_u8(0x9605,12);mem:write_u8(0x924e,0) -- Ownership sentinel above is not a pending orb request.
@@ -97,7 +99,7 @@ local co=coroutine.create(function()
     check(count==1,'one native center attack coexists with six entries')
     for j=0,5 do for k=0,13 do check(mem:read_u8(0x9030+j*16+k)==saved[j+1][k+1],'center attack overwrote cohort')end end
    end
-   for j=0,5 do cpu.state.IX.value=0x9030+j*16;cpu.state.IY.value=0x9820+j*8;invoke(0x27ad)end
+   for j=0,5 do cpu.state.IX.value=0x9030+j*16;cpu.state.IY.value=0x9820+j*8;invoke(0x27a4)end
    invoke(0x35ca);check(mem:read_u8(0x902e)==0,'cohort barrier must ignore the center attacker')
   end
   mem:write_u8(0x903e,0)

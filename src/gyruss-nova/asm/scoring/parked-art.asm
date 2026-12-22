@@ -6,12 +6,8 @@
     XOR (IX+15)
     AND 7
     RET NZ
+    ASSERT $ == $30E4
     PUSH BC
-    LD A,(IX+9)
-    RRCA
-    RRCA
-    AND $0F
-    LD C,A
     LD A,(IY+3)
     ADD A,8
     LD B,A
@@ -35,14 +31,18 @@
     JR Z,PARKED_COLOR
     XOR $C0
 PARKED_COLOR:
-    LD D,A
-    LD H,$32
-    LD L,C
-    INC L ; Exact3201+((id>>2)&15), no page carry possible.
-    LD A,(HL)
-    ADD A,D
+    CALL ARMOR_COLOR
     LD (IY+2),A
     POP BC
     RET
-    DEFS $311B-$,0 ; Unreachable after RET; keep all native successors fixed.
+    ASSERT $ == $310E
+ARMOR_PARKED_HIT:
+    CALL ARMOR_HIT
+    RET NC
+    ; Every armored attribute has low nibble D. Subtracting 6..9
+    ; leaves a nonzero native tint and sets carry for the score gate.
+    ADD A,(IY+2)
+    LD (IY+2),A
+    LD A,$F0
+    RET
     ASSERT $ == $311B

@@ -291,9 +291,9 @@ integrity checks. Both3581 and53F5 streams pass through048C/0BE9. No extra
 movement/collision/sprite work is added. Run progression and the focused
 `test_random_formations.py --spacing-only` fixtures after spacing changes;
 keep speed, path size and launch spacing independent. See FORMATION_SPACING.md
-in docs. The workbook has21 columns grouped by gameplay topic: C-G formations
+in docs. The workbook has22 columns grouped by gameplay topic: C-G formations
 (C incoming speed, D regular spacing, E chance extra speed, F chance spacing,
-G random types), H-L ring attackers, M-P firing, Q-R asteroids, S-U beams.
+G random types), H-L ring attackers, M-P firing, Q-R asteroids, S-U beams, V green armor chance.
 Legacy ungrouped workbooks remain importable; preserve values by setting key.
 The all-speed100 spacing build still peaks18.046549ms in regular single NMI
 returns (33.124023ms full outer latency, two nested entries) over15,000 frames.

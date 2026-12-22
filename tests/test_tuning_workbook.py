@@ -81,9 +81,9 @@ class WorkbookTests(unittest.TestCase):
         book = load_workbook(self.path)
         self.addCleanup(book.close)
         self.assertEqual(book.sheetnames, ['Tuning', 'Field guide', 'How to use'])
-        self.assertEqual(book['Tuning'].tables['LoopTuning'].ref, 'A4:U15')
-        self.assertEqual(len(book['Tuning'].data_validations.dataValidation), 19)
-        for i in range(1, 22):
+        self.assertEqual(book['Tuning'].tables['LoopTuning'].ref, 'A4:V15')
+        self.assertEqual(len(book['Tuning'].data_validations.dataValidation), 20)
+        for i in range(1, 23):
             self.assertIsNotNone(book['Tuning'].cell(4, i).comment)
             self.assertTrue(book['Field guide'].cell(i+1, 2).value)
 
@@ -122,6 +122,15 @@ class WorkbookTests(unittest.TestCase):
                     w.import_workbook(self.path,destination)
                 self.assertEqual(destination.read_bytes(),b'preserve this config')
                 self.assertFalse(destination.with_suffix('.json.pending').exists())
+
+    def test_center_armor_chance(self):
+        self.edit(V5=0, V6=50, V7=75, V8=100, V9=25)
+        doc = w.read_workbook(self.path)
+        self.assertEqual(p.armor_thresholds(doc)[:5], bytes((0,128,192,255,64)))
+        for invalid in (-1, 101, 0.5, 'yes', '=50'):
+            self.edit(V5=invalid)
+            with self.assertRaises(ValueError):
+                w.read_workbook(self.path)
 
     def test_sorted_rows_still_map_to_loop_identities(self):
         book=load_workbook(self.path);sheet=book['Tuning']
@@ -204,8 +213,8 @@ class WorkbookTests(unittest.TestCase):
         self.assertEqual(list(sheet.iter_rows(min_row=5, max_row=15, values_only=True)), before)
         self.assertEqual([c.value for c in sheet[4]], [c[1] for c in w.COLUMNS])
         self.assertEqual([c.name for c in sheet.tables['LoopTuning'].tableColumns], [c[1] for c in w.COLUMNS])
-        self.assertEqual(len(sheet.data_validations.dataValidation), 19)
-        for i in range(1, 22):
+        self.assertEqual(len(sheet.data_validations.dataValidation), 20)
+        for i in range(1, 23):
             self.assertIn('Example:', sheet.cell(4, i).comment.text)
             self.assertTrue(book['Field guide'].cell(i+1, 5).value)
         self.assertIn('Between whole formations', [row[0].value for row in book['How to use']])
@@ -222,7 +231,7 @@ class WorkbookTests(unittest.TestCase):
         sheet = book['Tuning']
         sheet['U5'].comment = Comment('My combat spacing choice', 'Player')
         sheet.tables['LoopTuning'].autoFilter.add_filter_column(3, ['150'])
-        sheet.tables['LoopTuning'].sortState = SortState(ref='A4:U15',
+        sheet.tables['LoopTuning'].sortState = SortState(ref='A4:V15',
             sortCondition=[SortCondition(ref='D5:D15')])
         book.save(self.path)
         book.close()
@@ -238,7 +247,7 @@ class WorkbookTests(unittest.TestCase):
         self.assertEqual(sheet['D5'].comment.text, 'My combat spacing choice')
         self.assertEqual(sheet.tables['LoopTuning'].autoFilter.filterColumn[0].colId, 7)
         self.assertEqual(sheet.tables['LoopTuning'].sortState.sortCondition[0].ref, 'H5:H15')
-        self.assertEqual([sheet.cell(3, i).value for i in (1, 3, 8, 13, 17, 19)], [g[0] for g in w.GROUPS])
+        self.assertEqual([sheet.cell(3, i).value for i in (1, 3, 8, 13, 17, 19, 22)], [g[0] for g in w.GROUPS])
         rules = {str(dv.sqref): dv for dv in sheet.data_validations.dataValidation}
         self.assertEqual(rules['D5:D15'].formula1, '"100,125,150,200"')
         self.assertEqual(rules['G5:G15'].formula1, '"Yes,No"')

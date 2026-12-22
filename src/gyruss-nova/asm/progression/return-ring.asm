@@ -46,8 +46,7 @@ RETURN_RING:
     ADD HL,HL
     LD DE,$90B0
     ADD HL,DE
-    LD (HL),$FF
-    INC L
+    CALL ARMOR_LAND
     LD (HL),$40
     LD A,L
     ADD A,8

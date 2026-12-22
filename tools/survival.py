@@ -105,7 +105,7 @@ def validate(main,feature):
         raise ValueError('Survival must retain native identity/ring order for radial collision dispatch')
     if main[0x5110:0x512f]!=bytes.fromhex('3a0196a7ca06513a3e91fe03d42251c330353a1090a7c03e01321e92c38032')or main[0x5139:0x5144]!=bytes.fromhex('3a1f96a7c4f7393a5958c9'):
         raise ValueError('New-announcement seed, isolated cohort release or bounded one-slot attack changed')
-    if main[0x5100:0x5106]!=bytes.fromhex('dd4e0fc3db30')or main[0x3a23:0x3a26]!=bytes.fromhex('cd0051'):
+    if main[0x5100:0x5106]!=bytes.fromhex('c3e430000000')or main[0x3a23:0x3a26]!=bytes.fromhex('cd0051'):
         raise ValueError('Seeded output art must be initialized with the completed angle')
     if main[0x2aeb:0x2af1]!=bytes.fromhex('c34551000000')or main[0x506a:0x5074]!=bytes.fromhex('210090a6478780c3ca2a')or main[0x5145:0x5152]!=bytes.fromhex('3a1d962f07211f96a6c36a5000'):
         raise ValueError('Deathless last-enemy mode/death/pending-death policy changed')
@@ -118,8 +118,11 @@ def validate(main,feature):
                             '2c2c2c7e91bb2d2d2d30eee57d873804d61026906f7e3c2016e5dde1dd7e0a3d'
                             '280d3ef077320090e1110204c33800e118c70000'),
                     (0x5b53,'7c92574d211398060ac39b9a00000000e1186d18ebe57d876fcb4c206ed6106f269018670000'),
-                    (0x5a0f,'cde65a'),(0x5a35,'cde65a'),(0x5a5b,'cde65a'),(0x5bc3,'7e92bb300e2d2d2d7e91c60ffe1538952c2c2c7dc6086f10e7afc97e3c20813ef077a7e1c90000')):
+                    (0x5a0f,'cde65a'),(0x5a35,'cde65a'),(0x5a5b,'cde65a'),(0x5bc3,'7e92bb300e2d2d2d7e91c60ffe1538952c2c2c7dc6086f10e7afc97e3c2081cdc13de1d0c3693e')):
             collision[a-0x590e:a-0x590e+len(bytes.fromhex(h))]=bytes.fromhex(h)
+        for a in (0x5a1c,0x5a42,0x5a69,0x5a8b,0x5ab0,0x5ad5):
+            collision[a-0x590e:a-0x590e+6]=bytes.fromhex('3804110204ff')
+        collision[0x5bad-0x590e:0x5bb9-0x590e]=bytes.fromhex('cd0e31d93804110104ffa7c9')
         # Same twelve identities per native ring and unchanged angular tests.
         # Select against the rendered9476 displacement, preserving raw L for
         # the routed-target fallback. Retire unused5B00, not another scan.

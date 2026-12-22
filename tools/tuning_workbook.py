@@ -33,11 +33,15 @@ COLUMNS = (
     ('beam_width_max_percent', 'Beam width max %', 'Randomly choose endpoint distance from stock up to this cap at the same radius. This measures chord distance, not angle. Whole angular units round the cap down. Both endpoints, sweep and collisions use the chosen width; no extra sprites.', '100 = stock endpoint distance', 'Integer 100..200'),
     ('random_formations', 'Random formations', 'Choose formation types randomly instead of using the planet sequence. Entrance position and direction remain separate controls. Regular and chance-stage pools stay separate; native enemy identities and hardware pools are preserved.', 'No = original planet sequence; Yes = randomized formation types', 'Yes,No'),
     ('formation_launch_spacing_percent', 'Formation spacing %', 'Wait between successive regular formation enemies, including secondary streams. Wider spacing changes gaps along the path, not path size or movement speed. May lengthen a group. Delays saturate at 255 ticks; warning forecasts use the same delay.', '100 = native regular launch waits', '100,125,150,200'),
+    ('center_armor_percent', 'Center armor %', 'Chance of green armor on first settling in the center.', '100 = all eligible ships', 'Whole number 0..100'),
 )
 
 # Keep the original layout importable when changing the player-facing layout.
 LEGACY_HEADINGS = tuple(column[1] for column in COLUMNS)
 PLAYER_HELP = {
+    'center_armor_percent': ('Green armor chance %',
+        'Each ordinary ship rolls once when it first reaches the center or starts there. Green ships lose armor on the first hit and award points on the second. Returning from a dive never restores armor.',
+        'Enter 50 for a one-in-two chance per ship. Enter 0 to disable armor or 100 to armor every eligible ship. Incoming groups and bonus targets stay vulnerable to one hit.'),
     'loop': ('Trip through all planets',
         'One trip through all six planets, with three combat stages and one chance stage per planet. Keep these row numbers.',
         'Trip 1 covers stages 1-24; trip 2 covers stages 25-48. Each row controls that whole trip.'),
@@ -117,6 +121,7 @@ GROUPS = (
         'enemy_shot_speed_max_percent', 'enemy_shot_spread_max_percent')),
     ('ASTEROIDS', ('asteroid_interval_min_seconds', 'asteroid_interval_max_seconds')),
     ('BEAMS', ('beam_interval_min_seconds', 'beam_interval_max_seconds', 'beam_width_max_percent')),
+    ('ARMOR', ('center_armor_percent',)),
 )
 COLUMNS = tuple(next(c for c in UNGROUPED_COLUMNS if c[0] == key)
                 for _name, keys in GROUPS for key in keys)
@@ -138,9 +143,12 @@ COLUMNS = tuple((key, heading + (SLOWDOWN_MARKER if key in SLOWDOWN_RISKS else '
 
 def workbook_columns(sheet):
     """Recognize complete layouts before interpreting any numeric cells."""
-    for columns in (COLUMNS, UNGROUPED_COLUMNS):
+    for columns in (COLUMNS, UNGROUPED_COLUMNS, COLUMNS[:-1], UNGROUPED_COLUMNS[:-1]):
         if all(sheet.cell(HEADER_ROW, i).value in (heading, LEGACY_BY_KEY[key], PLAYER_HELP[key][0])
                for i, (key, heading, *_rest) in enumerate(columns, 1)):
+            if len(columns) < len(COLUMNS) and any(sheet.cell(n,len(COLUMNS)).value is not None
+                                                   for n in range(HEADER_ROW, LAST_ROW+1)):
+                continue
             return columns
     raise ValueError('Tuning column headers changed; keep a supported grouped or original layout')
 
@@ -212,6 +220,7 @@ def read_workbook(path=WORKBOOK):
                     row[parent][child] = value
                 else:
                     row[key] = value
+            row.setdefault('center_armor_percent', 0)  # Pre-armor workbooks retain one-hit play.
             if type(row['loop']) is not int or not 1 <= row['loop'] <= 11:
                 raise ValueError(f'Tuning row {n}: Loop must be 1..11')
             if boards != field_value(row, 'boards'):
@@ -262,6 +271,8 @@ def set_validations(sheet, columns):
         letter = get_column_letter(i)
         if key == 'random_formations':
             dv = DataValidation(type='list', formula1='"Yes,No"')
+        elif key == 'center_armor_percent':
+            dv = DataValidation(type='whole', operator='between', formula1=0, formula2=100)
         elif allowed[0].isdigit() and ',' in allowed:
             dv = DataValidation(type='list', formula1='"'+allowed+'"')
         elif key.endswith('_seconds'):
@@ -385,7 +396,7 @@ def create_workbook(path, document):
     guide.column_dimensions['D'].width = 42
     guide.sheet_properties.tabColor = '4472C4'
     steps = (
-        ('1. Edit', 'Use the Tuning tab. All twenty-one columns are together: one row per loop. Freeze panes keep Loop and Boards visible while scrolling. Filter arrows are in the headers.'),
+        ('1. Edit', 'Use the Tuning tab. All twenty-two columns are together: one row per loop. Freeze panes keep Loop and Boards visible while scrolling. Filter arrows are in the headers.'),
         ('2. Understand', 'Hover over a header note, select a setting for its input hint, or use the Field guide. Enter percentages as whole numbers: type 125 for 125%, not 1.25.'),
         ('3. Set intervals', 'Use stock in both min/max cells for a hazard, or enter positive seconds in both. Minimum must not exceed maximum. Build checks catch pasted values that bypass spreadsheet validation.'),
         ('4. Save', 'Save this file as .xlsx. Keep the Tuning sheet name, column headers and eleven loop rows. Keep the derived Loop/Boards identities. Enter values directly; formulas are rejected.'),
@@ -486,7 +497,7 @@ def explain_workbook(book):
     if columns == COLUMNS:
         row = next((n for n in range(2, instructions.max_row+1) if instructions.cell(n, 1).value == 'Grouped column map'), instructions.max_row+1)
         instructions.cell(row, 1, 'Grouped column map')._style = copy(instructions.cell(3, 1)._style)
-        instructions.cell(row, 2, 'A-B Stages; C-G Formations (C incoming speed, D combat gap, E chance extra speed, F chance gap, G random types); H-L Ring attackers; M-P Enemy firing; Q-R Asteroids; S-U Beams. Earlier copies used a different column order; all saved values are preserved by setting name.')._style = copy(instructions.cell(3, 2)._style)
+        instructions.cell(row, 2, 'A-B Stages; C-G Formations (C incoming speed, D combat gap, E chance extra speed, F chance gap, G random types); H-L Ring attackers; M-P Enemy firing; Q-R Asteroids; S-U Beams, V Green armor chance. Earlier copies used a different column order; all saved values are preserved by setting name.')._style = copy(instructions.cell(3, 2)._style)
         instructions.row_dimensions[row].height = 80
 
 
@@ -534,6 +545,26 @@ def group_workbook(source=WORKBOOK, destination=None):
     try:
         sheet = book['Tuning']
         old_columns = workbook_columns(sheet)
+        if len(old_columns) < len(COLUMNS):
+            from openpyxl.worksheet.table import TableColumn
+            table = sheet.tables['LoopTuning']
+            table.ref = f'A4:V{LAST_ROW}'
+            if table.autoFilter:
+                table.autoFilter.ref = table.ref
+            table.tableColumns.append(TableColumn(id=22, name=COLUMNS[-1][1]))
+            for n in (1, 2):
+                sheet.unmerge_cells(f'A{n}:U{n}')
+                sheet.merge_cells(f'A{n}:V{n}')
+            sheet.print_area = f'A1:V{LAST_ROW}'
+            for n in range(HEADER_ROW, LAST_ROW+1):
+                cell = sheet.cell(n, 22, COLUMNS[-1][1] if n == HEADER_ROW else 0)
+                cell._style = copy(sheet.cell(n, 3)._style)
+                if n > HEADER_ROW:
+                    cell.number_format = '0"%"'
+            guide = book['Field guide']
+            for i in range(1, 6):
+                guide.cell(23, i)._style = copy(guide.cell(22, i)._style)
+            old_columns += COLUMNS[-1:]
         old_positions = {column[0]: i for i, column in enumerate(old_columns, 1)}
         saved = {key: [copy(sheet.cell(n, i)) for n in range(HEADER_ROW, LAST_ROW+1)]
                  for key, i in old_positions.items()}

@@ -25,7 +25,8 @@
       "asteroid_interval_max_seconds": null,
       "beam_interval_min_seconds": null,
       "beam_interval_max_seconds": null,
-      "beam_width_max_percent": 150
+      "beam_width_max_percent": 150,
+      "center_armor_percent": 50
     },
     {
       "center_attack_entry_max": {
@@ -49,7 +50,8 @@
       "asteroid_interval_max_seconds": null,
       "beam_interval_min_seconds": null,
       "beam_interval_max_seconds": null,
-      "beam_width_max_percent": 175
+      "beam_width_max_percent": 175,
+      "center_armor_percent": 75
     },
     {
       "center_attack_entry_max": {
@@ -73,7 +75,8 @@
       "asteroid_interval_max_seconds": null,
       "beam_interval_min_seconds": null,
       "beam_interval_max_seconds": null,
-      "beam_width_max_percent": 200
+      "beam_width_max_percent": 200,
+      "center_armor_percent": 100
     },
     {
       "center_attack_entry_max": {
@@ -97,7 +100,8 @@
       "asteroid_interval_max_seconds": null,
       "beam_interval_min_seconds": null,
       "beam_interval_max_seconds": null,
-      "beam_width_max_percent": 200
+      "beam_width_max_percent": 200,
+      "center_armor_percent": 100
     },
     {
       "center_attack_entry_max": {
@@ -121,7 +125,8 @@
       "asteroid_interval_max_seconds": null,
       "beam_interval_min_seconds": null,
       "beam_interval_max_seconds": null,
-      "beam_width_max_percent": 200
+      "beam_width_max_percent": 200,
+      "center_armor_percent": 100
     },
     {
       "center_attack_entry_max": {
@@ -145,7 +150,8 @@
       "asteroid_interval_max_seconds": null,
       "beam_interval_min_seconds": null,
       "beam_interval_max_seconds": null,
-      "beam_width_max_percent": 200
+      "beam_width_max_percent": 200,
+      "center_armor_percent": 100
     },
     {
       "center_attack_entry_max": {
@@ -169,7 +175,8 @@
       "asteroid_interval_max_seconds": null,
       "beam_interval_min_seconds": null,
       "beam_interval_max_seconds": null,
-      "beam_width_max_percent": 200
+      "beam_width_max_percent": 200,
+      "center_armor_percent": 100
     },
     {
       "center_attack_entry_max": {
@@ -193,7 +200,8 @@
       "asteroid_interval_max_seconds": null,
       "beam_interval_min_seconds": null,
       "beam_interval_max_seconds": null,
-      "beam_width_max_percent": 200
+      "beam_width_max_percent": 200,
+      "center_armor_percent": 100
     },
     {
       "center_attack_entry_max": {
@@ -217,7 +225,8 @@
       "asteroid_interval_max_seconds": null,
       "beam_interval_min_seconds": null,
       "beam_interval_max_seconds": null,
-      "beam_width_max_percent": 200
+      "beam_width_max_percent": 200,
+      "center_armor_percent": 100
     },
     {
       "center_attack_entry_max": {
@@ -241,7 +250,8 @@
       "asteroid_interval_max_seconds": null,
       "beam_interval_min_seconds": null,
       "beam_interval_max_seconds": null,
-      "beam_width_max_percent": 200
+      "beam_width_max_percent": 200,
+      "center_armor_percent": 100
     },
     {
       "center_attack_entry_max": {
@@ -265,7 +275,8 @@
       "asteroid_interval_max_seconds": null,
       "beam_interval_min_seconds": null,
       "beam_interval_max_seconds": null,
-      "beam_width_max_percent": 200
+      "beam_width_max_percent": 200,
+      "center_armor_percent": 100
     }
   ]
 }

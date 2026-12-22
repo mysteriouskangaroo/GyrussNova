@@ -116,8 +116,8 @@ SURV_NATIVE_COORDS:
     RET
     ASSERT $ == $5100
 SURV_SEED_ART:
-    LD C,(IX+15) ; Force a complete initial view, before any output copy.
-    JP $30DB ; Private art helper takes its phase in C, not global9400.
+    JP $30E4 ; Seed every pose immediately, bypassing the 1-in-8 refresh gate.
+    DEFS $5106-$,0
 SURV_AFTER_ENTRIES:
     ASSERT $ == $5106
     LD A,($9010)

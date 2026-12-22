@@ -14,6 +14,23 @@ their original meanings.
 | M-P | Enemy firing | Frequency, simultaneous bullets, bullet speed and aim variation |
 | Q-R | Asteroids | Minimum and maximum appearance waits |
 | S-U | Beams | Minimum and maximum appearance waits and endpoint gap |
+| V | Armor | Green armor chance per ship on first reaching the center |
+
+**Green armor chance %** accepts whole numbers from 0 to 100. Each ordinary
+ship gets one roll when it first settles in a ring or starts there. A roll of
+50% gives each ship an even chance. The number of green ships can vary between
+waves. At 0 all ships remain unarmored. At 100 every eligible ship turns green.
+
+A green ship keeps its armor when it dives. One single or paired volley strips
+the armor and restores its usual color. The next hit destroys it for the usual
+points. A ship that returns to the rings keeps its previous result, including
+any damage. Each player has separate armor records. Formation entries, bonus
+targets and special enemies keep their usual hit rules. A workbook from before
+this column was added imports with armor disabled.
+
+The build rounds intermediate chances to the nearest of 256 random outcomes.
+The two endpoints are unconditional. The original eight-bit board counter
+still determines the loop.
 
 **Formation controls are now adjacent:** C = Incoming group speed %, D = Within
 combat group: gap %, E = Chance-stage extra speed %, F = Within chance group:

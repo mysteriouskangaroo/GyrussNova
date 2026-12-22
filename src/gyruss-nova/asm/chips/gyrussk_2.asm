@@ -738,35 +738,38 @@ NOVA_ORIENT:
     ADD A,A
     ADD A,B
     RST $18
+    ; Tagged row shares the next band's triples. Restore the two
+    ; sprite codes with +88 modulo 256. Attributes remain identical.
+    LD A,H
+    RLCA
+    SBC A,A
+    AND $88
+    LD B,A
+    RES 7,H
+    LD A,(HL)
+    ADD A,B
     BIT 7,C
     JR NZ,NOVA_MIRROR
-    LD A,(HL)
     LD (IY+1),A
     INC HL
     LD A,(HL)
+    ADD A,B
     LD (IY+5),A
     INC HL
     LD A,(HL)
     JR NOVA_COLOR
 NOVA_MIRROR:
-    LD A,(HL)
     LD (IY+5),A
     INC HL
     LD A,(HL)
+    ADD A,B
     LD (IY+1),A
     INC HL
     LD A,(HL)
     XOR $C0
 NOVA_COLOR:
-    LD B,A
-    LD A,(IX+9)
-    RRCA
-    RRCA
-    AND $0F
-    LD HL,$3201
-    RST $18
-    LD A,B
-    ADD A,(HL)
+    CALL ARMOR_COLOR
+    DEFS $2DF0-$,0
     LD (IY+2),A
     LD (IY+6),A
     RET
@@ -789,7 +792,7 @@ NOVA_DIVIDE_EIGHT:
     RLC B
     JR NOVA_DIVIDE_SCALE
     DEFS $2E0B-$,0
-    DB $54 ; 405C region XOR compensation, after unconditional jump.
+    DB $01 ; 405C region XOR compensation, after unconditional jump.
     ASSERT $ == $2E0C
     DB $CD,$D9,$2F,$C9,$CD,$0E,$59,$CD,$04 ; $2E0C
     DB $38,$CD,$57,$18,$CD,$30,$1F,$CD,$F3,$22,$21,$65,$94,$35,$C0,$21 ; $2E15
@@ -875,7 +878,7 @@ NOVA_DIVIDE_EIGHT:
     DB $5E,$D8,$60,$D8,$64,$C8,$62,$D8,$60,$D8,$62,$D8,$66,$C8,$65,$C8 ; $31C5
     DB $65,$C8,$66,$C8,$67,$C8,$66,$C8,$67,$C8,$67,$C8
     ASSERT $ == $31E1
-    DW $3D61,$3E51,$3E51,$3E51,$3E51,$3F11,$3F11,$3FD1
+    DW $3D61,$BF11,$BF11,$BF11,$BF11,$3F11,$3F11,$3FD1
     DW $3FD1,$3C11,$3C91,$3C91,$3D61,$3D61,$3D61,$3D61
     DB $00,$00,$00,$01
     DB $01,$01,$02,$03,$03,$03,$00,$03,$23,$32,$23,$32,$2B,$32,$2B,$32 ; $3205
@@ -1019,7 +1022,7 @@ SPINNER_NEXT:
     ASSERT $ <= $34FE
     DEFS $34FE-$,$00
 SPINNER_XOR_BALANCE:
-    DB $C4 ; Unreachable padding; preserve native XOR34A3-35A2=ED after3551 row folding.
+    DB $63 ; Unreachable padding; preserve native XOR34A3-35A2=ED after3551 row folding.
     DEFS $3500-$,$00
     LD A,($9605)
     ADD A,C ; C is the actual initialized group size,3 or4.
@@ -1051,8 +1054,9 @@ NOVA_NATIVE_FORMATION_RELEASE:
     DB $EB ; $355D
     CALL RELEASE_GROUP ; Resolve the packed spacing once for this group.
     NOP
-    DB $47,$23,$11,$08,$00,$C5,$3A,$02,$96,$DD,$77 ; $3562
-    DB $09,$3C,$32,$02,$96,$CD,$81,$35,$DD,$19,$DD,$19,$FD,$19,$C1,$10 ; $356D
+    DB $47,$23,$11,$08,$00,$C5,$3A,$02,$96 ; $3562
+    CALL ARMOR_NEW
+    DB $3C,$32,$02,$96,$CD,$81,$35,$DD,$19,$DD,$19,$FD,$19,$C1,$10 ; $356D
     DB $E9,$C3,$A6,$5C ; $357D
 
 ; Same native initializer, with two equivalent zero-store compactions making
@@ -1112,7 +1116,9 @@ NOVA_INITIALIZE_FORMATION_ACTOR:
     NOP
     DB $FD ; $365C
     DB $21,$10,$98,$46,$78,$32,$FE,$91,$32,$3E,$90,$3A,$05,$96,$80,$32 ; $365D
-    DB $05,$96,$23,$11,$08,$00,$C5,$CD,$89,$36,$DD,$77,$09,$CD,$F5,$53 ; $366D
+    DB $05,$96,$23,$11,$08,$00,$C5,$CD,$89,$36 ; $366D
+    CALL ARMOR_NEW
+    DB $CD,$F5,$53
     DB $DD,$19,$DD,$19,$FD,$19,$C1,$10,$ED,$C3,$A6,$5C,$D9,$3A,$7B,$94 ; $367D
     DB $47,$2A,$79,$94,$11,$10,$00,$7E,$A7,$28,$04,$04,$19,$18,$F8,$3A ; $368D
     DB $11,$96,$95,$28,$F6,$3A,$15,$96,$95,$28,$F0,$3A,$19,$96,$95,$28 ; $369D
@@ -1263,7 +1269,7 @@ TRAVEL_STAR_OCCUPIED:
     DB $A7,$20,$04,$FD,$36,$00,$00,$FD,$19,$DD,$19,$DD,$19,$DD,$19,$DD ; $3B3D
     DB $19,$10,$EA,$C9
     ASSERT $ == $3B51
-    DW $3D19,$3DC1,$3DC1,$3DC1,$3DC1,$3E81,$3E81,$3F41
+    DW $3D19,$BE81,$BE81,$BE81,$BE81,$3E81,$3E81,$3F41
     DW $3F41,$3B81,$3C49,$3C49,$3D19,$3D19,$3D19,$3D19
 ; Heading offsets for full and paired rows. Only paired bases have bit3 set.
     DB 0,0,24,0,48,24,72,24,96,48,120,48,144,72,168,72
@@ -1308,19 +1314,8 @@ NOVA_ART_RADIUS:
     AND 15
     RET
     ASSERT $ == $3DC1
-    DB $EB,$EA,$34,$ED,$EC,$34,$EF,$EE,$34,$E0,$E1,$F4
-    DB $E2,$E3,$F4,$E4,$E5,$F4,$E6,$E7,$F4,$E8,$E9,$F4,$FB,$FA,$34,$FD ; $3DCD
-    DB $FC,$34,$FF,$FE,$34,$F0,$F1,$F4,$F2,$F3,$F4,$F4,$F5,$F4,$F6,$F7 ; $3DDD
-    DB $F4,$F8,$F9,$F4,$C4,$C5,$74,$C2,$C3,$74,$C0,$C1,$74,$BE,$BF,$74 ; $3DED
-    DB $BC,$BD,$74,$BE,$BF,$F4,$C0,$C1,$F4,$C2,$C3,$F4,$FA,$FB,$74,$F8 ; $3DFD
-    DB $F9,$74,$F6,$F7,$74,$F4,$F5,$74,$F2,$F3,$74,$F0,$F1,$74,$FF,$FE ; $3E0D
-    DB $B4,$FD,$FC,$B4,$EA,$EB,$74,$E8,$E9,$74,$E6,$E7,$74,$E4,$E5,$74 ; $3E1D
-    DB $E2,$E3,$74,$E0,$E1,$74,$EF,$EE,$B4,$ED,$EC,$B4,$DA,$DB,$74,$D8 ; $3E2D
-    DB $D9,$74,$D6,$D7,$74,$D4,$D5,$74,$D2,$D3,$74,$D0,$D1,$74,$DF,$DE ; $3E3D
-    DB $B4,$DD,$DC,$B4,$CE,$CF,$74,$CC,$CD,$74,$CA,$CB,$74,$C8,$C9,$74 ; $3E4D
-    DB $C6,$C7,$74,$C8,$C9,$F4,$CA,$CB,$F4,$CC,$CD,$F4,$DB,$DA,$34,$DD ; $3E5D
-    DB $DC,$34,$DF,$DE,$34,$D0,$D1,$F4,$D2,$D3,$F4,$D4,$D5,$F4,$D6,$D7 ; $3E6D
-    DB $F4,$D8,$D9,$F4,$63,$62,$34,$65,$64,$34,$67,$66,$34,$58,$59,$F4 ; $3E7D
+    INCLUDE "../scoring/armor.asm"
+    DB $63,$62,$34,$65,$64,$34,$67,$66,$34,$58,$59,$F4 ; $3E7D
     DB $5A,$5B,$F4,$5C,$5D,$F4,$5E,$5F,$F4,$60,$61,$F4,$73,$72,$34,$75 ; $3E8D
     DB $74,$34,$77,$76,$34,$68,$69,$F4,$6A,$6B,$F4,$6C,$6D,$F4,$6E,$6F ; $3E9D
     DB $F4,$70,$71,$F4,$3C,$3D,$74,$3A,$3B,$74,$38,$39,$74,$36,$37,$74 ; $3EAD

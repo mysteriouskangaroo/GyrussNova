@@ -35,7 +35,9 @@ tap(mem,cpu,0x3581,function()
 end)
 tap(mem,cpu,0x32ee,function()
  if mem:read_u8(0x961f)==1 and mem:read_u8(0x9601)~=0 then
-  local a=cpu.state.HL.value;if a~=0x9010 and a~=0x9020 then fail('center attack outside reserved pool')end
+  local a=cpu.state.HL.value
+  local private=a>=0x9e00 and a<0x9e00+16*mem:read_u8(0x9eae) and a%16==0 and a<0x9e20
+  if a~=0x9010 and a~=0x9020 and not private then fail('center attack outside reserved pool')end
   r.center_attacks_during_entries=r.center_attacks_during_entries+1
  end
 end)
@@ -80,11 +82,11 @@ emu.register_frame_done(function()
  if not requested and mem:read_u8(0x9000)==255 and mem:read_u8(0x942c)==7 and mem:read_u8(0x9669)~=0 then dev.request(target);requested=true end
  local stage=mem:read_u8(0x9609)
  if stage==target-1 and mem:read_u8(0x942b)==3 and mem:read_u8(0x9669)~=0 then
-  started=true;local primary=count(0x9010,0x90a0,16);local background=count(0x90b0,0x92e0,16,true)
-  local total=background
+  started=true;local primary=count(0x9010,0x90a0,16)+count(0x9e00,0x9e10,16);local background=count(0x90b0,0x92e0,16,true)
+  local total=background+count(0x9e00,0x9e10,16,true)
   for a=0x9010,0x90a0,16 do if mem:read_u8(a)==255 and mem:read_u8(a+9)<36 and mem:read_u8(a+10)~=7 and mem:read_u8(a+10)~=8 and not(a==0x90a0 and mem:read_u8(0x915e)~=0)then total=total+1 end end
   r.max_primary=math.max(r.max_primary,primary);r.max_background=math.max(r.max_background,background);r.max_targets=math.max(r.max_targets,total)
-  if total>36 or primary>10 then fail('pool population overflow')end
+  if total>36 or primary>12 then fail('pool population overflow')end
   if seed_frame and f-seed_frame==8 then snapshot('three-rings')end
   if r.cohorts>0 and mem:read_u8(0x9010)==255 and f%120==0 then snapshot('concurrent-attacks')end
   if escape and not full_frame and r.cohorts==4 and mem:read_u8(0x9601)==0 and total==36 then full_frame=f;snapshot('all-escaped')end
@@ -93,6 +95,7 @@ emu.register_frame_done(function()
    -- explosion, population, queue, completion and next-stage paths run normally.
    hit_applied=true
    for a=0x90b0,0x92e0,16 do if mem:read_u8(a)==255 then mem:write_u8(a,0xf0)end end
+   for a=0x9e00,0x9e10,16 do if mem:read_u8(a)==255 then mem:write_u8(a,0xf0)end end
    for a=0x9010,0x90a0,16 do if mem:read_u8(a)==255 then mem:write_u8(a,0xf0)end end
    hit_applied=true
   end
