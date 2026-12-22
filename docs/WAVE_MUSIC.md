@@ -1,55 +1,54 @@
 # Three-warps wave music
 
-The user's wave numbers refer to the warp captions. At game start, the
-3 WARPS TO NEPTUNE wave plays the native introduction. The following
-2 WARPS and1 WARP waves use the same music as those captions at other planets.
+Each player's first Neptune wave opens with both phrases of the original
+intro. After the second phrase's final rest, the same three-warp music
+as Pluto begins. Resumes and later loops go directly to the regular tracks.
 
-| Regular wave | Neptune | Other planets |
+| Caption | Sound command (hex) | Handler |
 | --- | --- | --- |
-| First /3 warps | Native introduction, command25 hex | Standard first-wave music26 hex |
-| Second /2 warps | Standard second-wave music27 hex |27 hex |
-| Third /1 warp | Standard third-wave music28 hex |28 hex |
+| First Neptune start | 25 then 26 | 5DB6 then sound CPU |
+| All other 3 warps | 26 | 5DBC |
+| 2 warps | 27 | 5DC2 |
+| 1 warp | 28 | 5DC8 |
 
-On a death/resume, the existing08AD entry skips the special introduction and
-selects26/27/28 for the current phase. Revisited Neptune follows the same
-native special-entry selection when its cycle returns to0. Planet travel,
-chance-stage announcement/results, jingles and every physical sound chip
-are unchanged. No tempo or sound-program changes are involved.
+The [opening warp sound](SOUND_COMMANDS.md) still plays at the original
+speed on a new credit. It is independent of the music selector.
 
 ## Trace and implementation
 
-Original089A reads960B and selects5DB6 for0. Otherwise08A1 increments the
-stage, masks to two bits, then RST30 dispatches through the inline pointer
-table to5DBC/5DC2/5DC8/5DB6.08AD resumes through08A1 without the zero test.
+The original start routine at `089A` reads the stage index at `960B`. For
+stage zero it jumps to `5DB6` to play the introduction (`25`). Other stages
+go through the phase table. Resuming at `08AD` bypasses that shortcut.
 
-The initial three-warps adaptation applied4F3F's(raw960B-1)mod24 mapping to
-both music readers. That wrongly moved the introduction to raw1, the second
-combat wave. The music change restores direct raw960B reads at089A/08AD
-and replaces08A1's increment with NOP. Raw phases0/1/2 now select the
-first/second/third music, with the native zero-stage special case at game start.
-Formation, caption and planet readers still need their shifted4F3F mapping.
+For fresh starts Nova reads the absolute stage byte at `9609`. Its two
+low bits match the phase in the 24-stage cycle. The zero shortcut selects
+`25` only at the start of that stage counter. Resuming reads the cycle at
+`960B`, skips the intro and uses the four-entry table at `08A5`. The NOP
+at `08A1` keeps the raw phase aligned with the three-warp captions.
 
-The native handlers borrow command bytes from2255=25,24FC=26,1203=27 and
-08FF=28, then enqueue them through5C5B. Those bytes, queue/consumer code and
-sound ROMs stay unchanged. The real-input observer checks the selected command
-and its later delivery at C100, the existing main-to-sound latch.
+The first channel of `25` plays through the rest at `0DBD` and reaches
+`0DBE` about 14.6 seconds in, just before the original tempo change.
+The song-end instruction invokes the usual cleanup and selects song 2 at
+`039F` for the next tick. This reuses the full `26` track, including its
+own tempo. If death or a different command interrupts the intro, there
+is no pending timer that can restart it over the replacement music.
 
-Only eight main-program bytes change relative to the preceding source-built
-variation:089A..089C,08A1,08AD..08AF, and the existing discarded low-ROM read
-operand5FB0, which compensates the full-program sum. Main chips1 and3 change;
-chip2, Konami1, graphics/PROM and sound bytes stay unchanged. All native
-integrity algorithms and failure branches remain enabled, with no new RAM,
-ROM capacity or runtime emulator dependency.
+The handlers read the command bytes at `24FC`, `1203` and `08FF` and enqueue
+them through `5C5B`. The intro handler and its byte at `2255` remain intact.
+The gameplay observer checks the selection and delivery to the sound latch
+at `C100`.
 
 ## Verification
 
 Run `python tools/test_wave_music.py`. It calls both actual Z80 music entries
-for all18 regular stage positions and both players:72 isolated cases per
-source tree. Declared fixtures write mapped RAM only. It then uses ordinary
+for both players across all 18 regular stages. It covers 72 canonical cases
+and 144 Nova cases across two loops. Declared fixtures write mapped RAM only. It then uses ordinary
 inputs at difficulty5/native255-lives DIP in canonical and Nova packages,
 observing music selection and C100 delivery alongside multiple wave clears,
 deaths, first chance stage, round checks and NMI timing. Nova also runs the
-existing observer-only chance-stage assertions. These are source/emulator
+existing observer-only chance-stage assertions. `tools/test_sound_tempo.py`
+compares the intro and handoff against both original song streams and
+checks that an interrupted intro leaves the two-warp track playing. These are source/emulator
 checks; subjective listening and physical-board validation remain separate.
 
 See [turn boundaries and hyperspace](TURN_BOUNDARIES.md) for the current

@@ -8,7 +8,7 @@ The pinned driver `docs/references/mame/gyruss.cpp` maps main C100 to the
 sound latch and C080 to IRQ. The main CPU cannot address sound RAM or PSGs.
 The sound Z80 maps8000 to that latch and6000..63FF to its own RAM.
 
-Sound IRQ0038 calls0040. The complete command decoder handles FF at0079
+Sound IRQ0038 calls0040. The canonical command decoder handles FF at0079
 (clear effect queues6000..6003 and deferred effect6006),00 at0085 (also clear
 music selection6004/6005),01..23 as effect selections,24..2A through0094 as
 music selections, and2B..7F as ignored. High-bit commands go through00B0:
@@ -25,13 +25,30 @@ parameter in the external command protocol.
 
 ## Nova travel and bonus results
 
-`src/gyruss-nova/asm/sound/tempo.asm` assembles three spans of the first
+`src/gyruss-nova/asm/sound/tempo.asm` assembles eight spans of the first
 sound Z80 chip. During local packaging, `tools/project.py` checks the original
-instructions and effect pointers, then replaces only `0164..01A5`, `0C0A..0C0B`
-and `0C2A..0C2B` in the packaged copy of `gyrussk.1a`. The source-only
-build assembles these 70 bytes without sound inputs. The original archive,
-second sound Z80 chip, 8039 program and both board clocks stay unchanged.
-A Nova package needs its matching first sound chip for the shorter results.
+instructions and effect pointers, then replaces only `0050..0052`, `0164..01A5`,
+`01BF..01C1`, `039C..039E`, `0470..04A3`, `0C0A..0C0B`, `0C2A..0C2B` and
+`0DBE..0DCA` in the packaged
+copy of `gyrussk.1a`. The source-only build assembles these 144 bytes without
+sound inputs. The original archive, second sound Z80 chip, 8039 program and
+both board clocks stay unchanged. Nova needs its matching first sound chip.
+
+The new-credit initializer at `5F50` selects the opening sweep via `0D0B`.
+Both this path and the normal warp at `5C9A` queue `FF` to clear effects
+first. Only a fresh start sends `2B`. Later warps use `05` even when a loop
+brings the player back to Neptune. The sound CPU uses the same nine song
+pointers and copies them in a loop to make room for the new command.
+
+During initialization, `2B` becomes effect `05` with its normal priority.
+The first slot's initialized byte at `6001` is 2 for that single sweep and
+1 for regular playback. Replacement and completion clear the flag with the
+effect. The opening takes one update per sound tick. All later sweeps take
+two, including the sweep at the end of planet travel.
+
+The [two-part intro](WAVE_MUSIC.md) ends at `0DBE`. Its displaced
+continuation holds the next-song selector. Only song 1 (`25`) continues
+to song 2 (`26`). Other songs still return to idle.
 
 The nine calls starting at `0164` now share a loop over the same channel
 records. Each channel gets two calls to `0281` for the results tune (`2A`)
@@ -42,10 +59,9 @@ No extra stack word surrounds the music call because the end-of-song
 routine pops its own return address. Other music gets one tick.
 
 Only the update pointers for the hyperspace sweep (`05`) and approach
-sweep (`15`) change. Each wrapper calls the original routine twice unless
-the first call signals completion. This affects the same sweep wherever
-the game requests it, including the opening `05` cue. It preserves pitch
-register values and the original sequence of changes.
+sweep (`15`) change. At double speed the wrapper calls the original routine
+twice unless the first call signals completion. It preserves the original
+sequence of pitch register values.
 
 `python tools/test_sound_tempo.py` compares isolated MAME sound-board
 events against the canonical package. `python tools/test_chance_audio.py`

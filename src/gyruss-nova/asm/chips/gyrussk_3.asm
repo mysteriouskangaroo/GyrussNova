@@ -1050,8 +1050,17 @@ ROUTED_SHOT_ACTIVE:
     JP $5C4A
 
     DB $3A,$1C,$12,$C3,$5B,$5C ; $5C88
-    DB $3A,$F5,$0D,$C3,$4A,$5C,$3A,$51,$0F,$C3,$4A,$5C,$3A,$F8,$00,$CD ; $5C8E
-    DB $5B,$5C,$3A,$D4,$06,$C3,$3F,$5C,$3A,$79,$00,$C3,$4A,$5C,$3A,$36 ; $5C9E
+    DB $3A,$F5,$0D,$C3,$4A,$5C,$3A,$51,$0F,$C3,$4A,$5C ; $5C8E
+    ASSERT $ == $5C9A
+    LD A,$05 ; All later warps keep the fast sweep.
+    ASSERT $ == $5C9C
+    PUSH AF
+    LD A,$FF
+    CALL $5C5B ; Clear effects before either sweep.
+    POP AF
+    JP $5C3F ; Retain the original gameplay-only gate.
+    ASSERT $ == $5CA6
+    DB $3A,$79,$00,$C3,$4A,$5C,$3A,$36 ; $5C9E
     DB $01,$C3,$4A,$5C,$FD,$7E,$00,$FE,$60,$38,$21,$FE,$B0,$38,$0B,$3A ; $5CAE
     DB $0E,$91,$B7,$C0,$3A,$58,$12,$C3,$4A,$5C,$3A,$0E,$91,$FE,$17,$D0 ; $5CBE
     DB $3A,$10,$08,$32,$0E,$91,$3A,$B5,$37,$C3,$4A,$5C,$3A,$00,$38,$32 ; $5CCE
@@ -1111,7 +1120,7 @@ PLAYER_ORIENTATION_GRAPHICS:
     DB $14,$00,$19,$18,$17,$16,$00,$1B,$1A,$1D,$1C,$00,$21,$20,$1F,$1E ; $5F3D
     ASSERT $ == $5F4D
     CALL $3804
-    CALL $5C9A
+    CALL $0D0B ; OPENING_WARP, once per new credit.
     LD HL,$9010
     LD DE,$9011
     XOR A
@@ -1145,7 +1154,7 @@ ENTRY_NATIVE_VECTOR:
 ; 5FAF unused LD A,(nn), followed immediately by LD A,5A. Read an immutable
 ; low-ROM byte with the same13T instruction; address bytes balance full-ROM sum00.
 ; A and flags have no live use here. Never disable the native integrity checks.
-    DB $45,$96,$3A,$C2,$00,$3E,$5A,$32,$65,$94,$CD,$43,$0E,$CD,$F2,$3A ; $5FAD
+    DB $45,$96,$3A,$5E,$00,$3E,$5A,$32,$65,$94,$CD,$43,$0E,$CD,$F2,$3A ; $5FAD
     DB $C3,$0B,$08,$30,$31,$32,$33,$2E,$2F,$2C,$2D,$2A,$2B,$28,$29,$26 ; $5FBD
     DB $27,$24,$25,$22,$23,$20,$21,$26,$27,$24,$25,$2A,$2B,$28,$29,$2E ; $5FCD
     DB $2F,$2C,$2D,$30,$31,$32,$33,$2D,$2C,$2F,$2E,$29,$28,$2B,$2A,$25 ; $5FDD

@@ -543,12 +543,11 @@ GAME_SUBSTATE_POINTERS:
     DB $F0,$04,$E0,$04,$D0,$04,$C0,$04,$B0,$04,$A0,$04,$90,$04,$80,$30 ; $0870
     DB $90,$05,$C0,$05,$E0,$05,$00,$3C,$F0,$15,$E0,$0A,$FF,$F4,$86,$01 ; $0880
     DB $17,$83,$2A,$EE,$6D,$FA,$83,$39,$B1,$9E ; $0890
-; Wave music uses raw960B, not the shifted formation/text index.
-; New game raw0 selects native intro25; raw1/raw2 select standard27/28.
-; Respawn08AD bypasses the intro and selects26/27/28 by raw phase.
-; Preserve native handlers and their borrowed sound-command bytes unchanged.
+; The absolute stage and the 24-stage cycle share the same low two
+; bits. Only a player's first stage gets the $25 lead-in to $26.
+; Later Neptune loops and all resumes use the ordinary phase table.
 NOVA_WAVE_START_MUSIC:
-    LD A,($960B) ; $089A
+    LD A,($9609) ; $089A
     AND A
     JP Z,$5DB6
 NOVA_WAVE_MUSIC_PHASE:
@@ -890,6 +889,11 @@ NOVA_SCORE_MUSIC_WAIT:
     DEC (HL)
     RET NZ
     JP $0D42 ; One 255-frame hold, then the original cleanup and stage advance.
+    ASSERT $ == $0D0B
+; Only the new-credit initializer at $5F50 takes the normal-speed warp.
+OPENING_WARP:
+    LD A,$2B
+    JP $5C9C
     DEFS $0D14-$,0
     ASSERT $ == $0D14
 NOVA_AWARD_CHALLENGE_SCORE:

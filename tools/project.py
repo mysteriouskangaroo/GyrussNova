@@ -412,6 +412,11 @@ def structural(chips, manifest):
             raise ValueError("Bonus enemy fire must be vetoed; regular radius unchanged")
         if main[0x4f11:0x4f16] != bytes.fromhex("21409d18c5") or main[0xe69:0xe6f] != bytes.fromhex("cd5251cd9e5d"):
             raise ValueError("Challenge motion hook or native travel music sequence changed")
+        if (main[0x5f50:0x5f53]!=bytes.fromhex("cd0b0d") or
+                main[0xd0b:0xd10]!=bytes.fromhex("3e2bc39c5c") or
+                main[0x5c9a:0x5ca6]!=bytes.fromhex("3e05f53effcd5b5cf1c33f5c") or
+                main[0xc7c:0xc7f]!=bytes.fromhex("cd9a5c")):
+            raise ValueError("Opening and later warp sound routes changed")
         if main[0xb71:0xb9a] != bytes.fromhex("cd0438cd684bcdf23acd3f4f0f0fe607c6205f1601ff3e4b326594cdce5dcd861b3efb323b94c30b08"):
             raise ValueError("Native planet-approach initialization changed")
         if main[0xb9a:0xbaf] != bytes.fromhex("cd3138cdd81ba7ca700c2165947ea7c835c0c39b0c"):
@@ -432,8 +437,8 @@ def structural(chips, manifest):
             raise ValueError("Fixed2x vector or shifted native stage adapter changed")
         if main[0x25ac:0x25b0]+main[0x25b1:0x25b9] != bytes.fromhex("3a099606e603878721cf25df"):
             raise ValueError("Caption colors must use raw stage phases0/1/2 within three native rows")
-        if main[0x089a:0x08b3] != bytes.fromhex("3a0b96a7cab65d00e603f7bc5dc25dc85db65d3a0b96c3a108"):
-            raise ValueError("Wave music must use raw phases, with intro25 only on fresh Neptune entry")
+        if main[0x089a:0x08b3] != bytes.fromhex("3a0996a7cab65d00e603f7bc5dc25dc85db65d3a0b96c3a108"):
+            raise ValueError("Only the first stage may introduce the standard three-warp track")
         for address in (0x0b7a,0x2abd,0x38c9,0x38d6,0x4b68,0x4d27):
             if main[address:address+3] != bytes.fromhex("cd3f4f"):
                 raise ValueError(f"Unadapted original cycle reader at{address:04X}")
@@ -823,10 +828,16 @@ def verify_members(before, after, replacements):
 # The variation assembles only the changed sound instructions. The remaining
 # bytes come from the immutable local sound member during packaging, never CI.
 SOUND_SPANS = (
+    (0x0050, bytes.fromhex('fe2bd0')),
     (0x0164, b''.join(bytes((0xdd,0x21,lo,0x60,0xcd,0x81,0x02))
                       for lo in range(8,0x74,12)) + bytes.fromhex('c3fd00')),
+    (0x01bf, bytes.fromhex('21b80b')),
+    (0x039c, bytes.fromhex('210001')),
+    (0x0470, bytes.fromhex('eda0eda0') + b''.join(
+        bytes((0x1e,lo,0xed,0xa0,0xed,0xa0)) for lo in range(0x16,0x6b,12))),
     (0x0c0a, bytes.fromhex('0606')),
     (0x0c2a, bytes.fromhex('a00a')),
+    (0x0dbe, bytes.fromhex('0108031f0500c1a0806005086a')),
 )
 
 

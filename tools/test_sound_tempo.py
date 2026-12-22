@@ -9,7 +9,8 @@ def trace(tree):
     folder.mkdir(exist_ok=True)
     log = folder/'tempo.txt'
     log.unlink(missing_ok=True)
-    binding = run_mame(tree, folder, ROOT/'tests/sound-tempo.lua', {}, seconds=55)
+    binding = run_mame(tree, folder, ROOT/'tests/sound-tempo.lua',
+                       {'GYRUSS_FIRE_NOVA': str(int(tree == 'gyruss-nova'))}, seconds=105)
     events = {}
     for line in log.read_text().splitlines():
         start, frame, addr, value, pc = line.split()
@@ -36,14 +37,37 @@ def main():
         results[name] = dict(events=len(before), last_frame=[before[-1][0], after[-1][0]])
 
     compare((730, 0x6080), 'warp', 2)
+    compare((2800, 0x6080), 'new_credit', 1)
+    compare((3240, 0x6080), 'next_warp', 2)
+    assert [v for _,v,_ in b[2800, 0x6000]] == [0x2b, 5, 0]
+    assert [v for _,v,_ in b[2800, 0x6001]][:3] == [0, 2, 0]
+    assert [v for _,v,_ in b[3240, 0x6001]][:3] == [0, 1, 0]
+    assert b[3240, 0x6000][0][1] == 5
     compare((1200, 0x60b2), 'planet_sweep', 2)
     compare((1200, 0x600a), 'planet_music', 2, 289)
     compare((1700, 0x600a), 'score_music', 2)
     compare((2300, 0x600a), 'combat_music', 1)
     compare((2620, 0x6000), 'armor_effect', 1)
+    # Follow the original through both phrases, including the rest at
+    # $0DBD. The next music tick starts the same stream as a direct $26.
+    intro, handoff = b[3700, 0x6004]
+    at, song, pc = handoff
+    assert intro[1] == 1 and 880 <= at <= 892 and (song,pc) == (2,0x03a2)
+    for address in (0x600a,0x600b):
+        compare((3700,address), 'opening_%04x' % address, 1, 874)
+        continuation = [(f-at,v) for f,v,_ in b[3700,address] if f >= at]
+        direct = a[2300,address]
+        # Skip the final pointer write of the intro's end instruction.
+        first = continuation.index((0,0)) if (0,0) in continuation else continuation.index((1,0))
+        continuation = continuation[first:]
+        assert len(continuation) >= len(direct)
+        for (f,v), (expected,w,_) in zip(continuation,direct):
+            assert v == w and abs(f-expected) <= 4, (address,f,v,expected,w)
+    assert [v for _,v,_ in b[5000,0x6004]] == [1,3]
+    results['intro_handoff_frame'] = at
     for events in (a, b):
         assert events[1700, 0x6004][-1][1:] == (0, 0x03a2)
-        for start in (730, 1200, 2620):
+        for start in (730, 1200, 2620, 2800, 3240):
             assert events[start, 0x6000][-1][1] == 0
     # After the isolated planet sweep expires, the continuing tune must
     # return to normal tempo. Compare the elapsed motion of the music pointer.

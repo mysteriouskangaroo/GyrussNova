@@ -32,7 +32,7 @@ emu.register_frame_done(function()
  mem:write_u8(0xc180,0)
  for a=0x9000,0x97ff do mem:write_u8(a,0)end
  for a=0x9500,0x953f do mem:write_u8(a,255)end
- mem:write_u8(0x960b,current.stage);mem:write_u8(0x9662,current.player)
+ mem:write_u8(0x9609,current.stage);mem:write_u8(0x960b,current.stage%24);mem:write_u8(0x9662,current.player)
  mem:write_u8(0x9e00,0xc3);mem:write_u16(0x9e01,0x9e00)
  mem:write_u16(0x9ef0,0x9e00);cpu.state["SP"].value=0x9ef0
  cpu.state["PC"].value=current.kind=="start"and 0x089a or 0x08ad

@@ -30,7 +30,7 @@ def scenario(tree):
     runtime = out / "wave-music-fixtures"
     runtime.mkdir(exist_ok=True)
     cases = []
-    for stage in range(24):
+    for stage in range(48 if nova else 24):
         phase = stage % 4 if nova else (stage + 1) % 4
         if phase == 3:
             continue
@@ -43,8 +43,8 @@ def scenario(tree):
     (runtime / "music-fixtures.json").unlink(missing_ok=True)
     result = run_mame(tree, runtime, ROOT / "tests/wave-music.lua", {"GYRUSS_MUSIC_CONFIG": str(fixture)})
     result["fixtures"] = json.loads((runtime / "music-fixtures.json").read_text())
-    assert result["fixtures"]["passed"] and result["fixtures"]["cases"] == 72, result
-    print(tree, "72 music dispatch fixtures passed", flush=True)
+    assert result["fixtures"]["passed"] and result["fixtures"]["cases"] == len(cases), result
+    print(tree, len(cases), "music dispatch fixtures passed", flush=True)
     live = out / "wave-music-gameplay"
     live.mkdir(exist_ok=True)
     for name in ("result.json", "wave-music-observer.json", "challenge-observer.json"):
@@ -70,7 +70,7 @@ def main():
     with ThreadPoolExecutor(max_workers=2) as pool:
         runs = dict(pool.map(scenario, ("originals", "gyruss-nova")))
     target = ROOT / "src/gyruss-nova/build/wave-music.json"
-    write(target, dict(passed=True, runs=runs, limits="72 native dispatch fixtures per source tree, plus real-input difficulty5/native255-lives gameplay through multiple clears, death, chance and integrity returns. Selected25/27/28 opening commands are also observed at the physical sound latch. Sound ROMs/tempo unchanged; no subjective listening or physical-board claim."))
+    write(target, dict(passed=True, runs=runs, limits="72 canonical and 144 Nova dispatch fixtures, plus real-input difficulty5/native255-lives gameplay through multiple clears, death, chance and integrity returns. Observe the intro, automatic change to 26, subsequent 27/28 and the separate opening sweep. No subjective listening or physical-board claim."))
     print("PASS wave music and multi-wave gameplay", flush=True)
 
 
