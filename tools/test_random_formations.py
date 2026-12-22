@@ -3,7 +3,7 @@ import argparse,json,os,subprocess
 from pathlib import Path
 from project import ROOT,config,current_build,sha,write
 from test_three_warp_formations import lua
-from entry_formations import direction_reversal
+from entry_formations import direction_reversal, rotation_for_sample
 
 def main():
  parser=argparse.ArgumentParser();parser.add_argument('--spacing-only',action='store_true');args=parser.parse_args()
@@ -22,7 +22,9 @@ def main():
  # both directions must survive. Both cocktail sides are already covered above.
  for f in formations:
   for phase in ((3,)if f['chance']else(0,1,2)):
-   for selector in (rotation+direction for rotation in range(0,256,16)for direction in(0,1)):
+   for selector in (
+                    (half+index for half in (0,128) for index in range(8)) if f['id']>=40 else
+                    (rotation+direction for rotation in range(0,256,16)for direction in(0,1))):
     cases.append(dict(kind='init',stage=(f['id']%24//4)*4+phase,batch=f['batch']-1,
                       side=0,bonus=f['chance'],records=f['records'],inner=f['inner'],
                       paired=f['paired'],cw=f['low_route_clockwise'],id=f['id'],
@@ -69,7 +71,7 @@ def main():
  from progression import CONFIG,encode_density
  spacing=list(encode_density(json.loads(CONFIG.read_text()))[124:130])
  run=out/('formation-spacing-test' if args.spacing_only else 'random-formations-test');run.mkdir(exist_ok=True)
- fixture=run/'config.lua';fixture.write_text('return '+lua(dict(cases=cases,spacing=spacing,spacing_only=args.spacing_only,offsets=[1 if f['direction_reference_clockwise'] else -1 for f in formations],arrow_codes=catalog["arrow_codes"],warning_frames=catalog["warning_frames"]))+'\n')
+ fixture=run/'config.lua';fixture.write_text('return '+lua(dict(cases=cases,bonus_starts=[[rotation_for_sample(i,r) for r in range(8)] for i in range(40,48)],spacing=spacing,spacing_only=args.spacing_only,offsets=[1 if f['direction_reference_clockwise'] else -1 for f in formations],arrow_codes=catalog["arrow_codes"],warning_frames=catalog["warning_frames"]))+'\n')
  (run/'result.json').unlink(missing_ok=True)
  script=ROOT/'tests/random-formations.lua';env=dict(os.environ,GYRUSS_RANDOM_FORMATIONS_CONFIG=str(fixture))
  result=subprocess.run([config()['mame'],'gyruss','-noreadconfig','-rompath',str(archive.parent),'-window','-video','none','-sound','none','-nothrottle','-skip_gameinfo','-seconds_to_run','1800','-autoboot_delay','0','-autoboot_script',str(script),'-cfg_directory',str(run/'cfg'),'-nvram_directory',str(run/'nvram')],cwd=run,env=env,capture_output=True,text=True,timeout=480)

@@ -14,7 +14,10 @@ local function is_owned(a)
  return false
 end
 tap(0x103,'warning-death-nmi-start',function()if nmi then nested=nested+1 end;nmi=emu.time()end)
-tap(0x1a8,'warning-death-nmi-end',function()if nmi then max_nmi=math.max(max_nmi,emu.time()-nmi);nmi=nil end end)
+tap(0x1a8,'warning-death-nmi-end',function()if nmi then
+ local elapsed=emu.time()-nmi
+ if elapsed>=1/60.606 then fail(string.format('late frame %d mode %02x at %.3f us',frames,rb(0x942c),elapsed*1000000))end
+ max_nmi=math.max(max_nmi,elapsed);nmi=nil end end)
 tap(0x5c22,'warning-death-cleanup',function()
  if seeded and not cleaned then
   if rb(0x9b03)~=0 or rb(0x9b02)~=0 or rb(0x9b0e)~=0 then fail('death left warning ownership/forecast pending')end

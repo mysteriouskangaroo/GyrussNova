@@ -233,10 +233,8 @@ ENTRY_PICK_CATALOG:
     CALL TUNE_PICK_FORMATION
     PUSH HL
     CALL $1381
+    RRCA ; C bit7 = independent direction, bits0..1 select a safe start.
     LD C,A
-    RRCA
-    AND $80
-    LD ($9B01),A
     LD A,($9B2F)
 ENTRY_CATALOG_INDEX:
     LD E,A
@@ -248,13 +246,15 @@ ENTRY_CATALOG_INDEX:
     LD A,E
     LD HL,$574E
     RST $08
+    CALL $422B ; B = layout, C = screened sample, A bit7 = direction.
+    AND $80
+    LD ($9B01),A
+    LD A,B
     LD ($9B05),A
-    CALL $422B ; Wave2 fixes the primary outgoing sweep to counterclockwise.
     LD A,C
-    CALL $5318 ; One of sixteen evenly spaced rotations; same queued choice at release.
+    RLCA
+    CALL $5318 ; Commit one rotation shared by the preview and release.
     CALL $335D ; Reset this queued preview's single lifetime.
-    NOP
-    NOP
     CALL ENTRY_COMPOSE_ALIAS
     POP HL
     INC HL
@@ -264,30 +264,30 @@ ENTRY_CATALOG_INDEX:
 ENTRY_PREPARE_DONE:
     RET
 ENTRY_COMPOSE_ALIAS:
+    LD HL,$9B07
     LD A,($9B05)
-    AND $F0
     LD B,A
-    LD A,($9B07)
-    AND A
-    LD A,B
+    AND $E0 ; All storage offsets are multiples of 32. Bit4 is CCW policy.
+    BIT 7,(HL)
     JR Z,ENTRY_ALIAS_OFFSET
     NEG
 ENTRY_ALIAS_OFFSET:
-    LD HL,$9B06
+    DEC L
     ADD A,(HL)
     LD (HL),A
-    LD A,($9B05)
+    INC L
+    LD A,B
     AND 8
     RLCA
     RLCA
     RLCA
     RLCA
-    INC L
     XOR (HL)
     LD (HL),A
     RET
-    ASSERT $ <= $03A5
-    DEFS $03A5-$,$00
+    ASSERT $ == $039D
+    INCLUDE "../warnings/bonus-starts.asm"
+    ASSERT $ == $03A5
 ENTRY_OVERLAPPING_ORIGINS:
     LD DE,($9B10)
     OR A
@@ -402,7 +402,12 @@ ENTRY_RELEASE_COUNT:
     LD ($91FE),A ; Native formation-clear count, including survival's six actors.
     LD ($9E98),A ; Appearance count is independent of kills and parked survivors.
     RET
-    DEFS $0471-$,$00
+ENTRY_BONUS_LAYOUT:
+    RES 0,B ; Remove the lookup offset. These are paired outer streams.
+    RES 2,B
+    LD A,C
+    RET
+    ASSERT $ == $0471
 ENTRY_WARNING_COLD:
     JP $048F
     DEFS $0474-$,$00
@@ -578,15 +583,41 @@ ACTIVE_GAME_UPDATE:
     LD HL,$961D ; $091A
     LD (HL),$80 ; Stop all later orb groups on this player's current stage.
     CALL LIFE_DEBIT ; Saturating debit; Z still drives native game over.
-    PUSH AF ; $0922
-    DB $3A,$62,$96,$A7,$11,$20,$96,$28,$03,$11,$40,$96,$21,$00,$96,$01 ; $0923
-    DB $20,$00,$ED,$B0,$F1,$28,$4F,$3A,$62,$96,$A7,$21,$40,$96,$28,$03 ; $0933
-    DB $21,$20,$96,$7E,$A7,$28,$09,$3A,$62,$96,$3C,$E6,$01,$32,$62,$96 ; $0943
+    PUSH AF ; $0922 preserves the result of the life debit.
+    CALL $56EF ; Restore any still-owned warning cells before losing their addresses.
+    LD BC,47
+    CALL $14C7 ; Discard preview, transform, queued batch and catalog, not scores.
+    LD A,($9662)
+    AND A
+    LD DE,$9620
+    JR Z,SAVE_TURN
+    LD E,$40
+SAVE_TURN:
+    LD HL,$9600
+    LD C,32 ; The reset's LDIR leaves B=0.
+    LDIR
+    POP AF
+    JR Z,$0989
+    ; DE ends at 9640 for P1 or 9660 for P2. Check the other save.
+    BIT 5,E
+    JR Z,CHECK_OTHER_TURN
+    LD E,$20
+CHECK_OTHER_TURN:
+    LD A,(DE)
+    AND A
+    JR Z,$0953
+    LD HL,$9662
+    LD A,(HL)
+    XOR 1
+    LD (HL),A
+    DEFS $0953-$,0
+    ASSERT $ == $0953
     DB $3E,$5A,$32,$65,$94,$3A,$67,$00,$32,$2C,$94,$C9,$38,$2A,$50,$05 ; $0953
     DB $60,$05,$70,$05,$80,$05,$A0,$0A,$80,$15,$60,$1A,$70,$05,$90,$05 ; $0963
     DB $C0,$05,$D0,$05,$D0,$05,$E8,$05,$F8,$15,$E0,$0A,$FF,$CD,$00,$14 ; $0973
     DB $32,$00,$C0,$C3,$C3,$52,$11,$09,$01,$3A,$62,$96,$A7,$28,$01,$1C ; $0983
-    DB $FF,$11,$0B,$01,$FF,$3E,$B4,$32,$65,$94,$CD,$F2,$3A,$CD,$43,$0E ; $0993
+    DB $FF,$11,$0B,$01,$FF,$3E,$B4,$32,$65,$94,$CD,$F2,$3A ; $0993
+    CALL $54FD ; Game over also needs object cleanup and the complete HUD erase.
     DB $C3,$0B,$08 ; $09A3
 
 ; Pending orbs count as unfinished wave work; normal active-count/other gates remain.
@@ -673,7 +704,9 @@ PARKED_SAVE_GENERAL:
     DB $94,$FE,$01,$D8,$28,$0D,$3A,$2E,$94,$E6,$18,$C8,$FE,$08,$28,$0B ; $0B13
     DB $C3,$8A,$10,$3A,$2E,$94,$E6,$18,$FE,$08,$C0,$C3,$A0,$10,$3A,$2E ; $0B23
     DB $94,$E6,$18,$C8,$C3,$7B,$0F,$E0,$84,$1D,$8F,$45,$F5,$FA,$9E,$CD ; $0B33
-    DB $2D,$3B,$CD,$43,$0E,$AF,$32,$69,$96,$32,$62,$96,$AF,$2A,$10,$0A ; $0B43
+    DB $2D,$3B,$CD,$43,$0E,$AF,$32,$69,$96 ; $0B43
+    CALL $5F66 ; Final game exit only, after turn and initials processing.
+    DB $AF,$2A,$10,$0A ; $0B4F
     DB $ED,$5B,$12,$0A,$ED,$4B,$14,$0A,$19,$09,$85,$84,$D6,$DA,$C2,$64 ; $0B53
     DB $29,$3A,$68,$00,$32,$2B,$94,$3A,$02,$01,$32,$2C,$94,$C9 ; $0B63
 
@@ -1333,8 +1366,26 @@ ALLOCATE_PLAYER_SHOT:
     DJNZ 0x1f82 ; $1FAA | 10D6
     DB $C3,$4A,$20,$21,$A6,$40,$D7,$EB,$5E,$23,$56,$23,$23,$7E,$FE,$9E ; $1FAC
     DB $C8,$12,$23,$E7,$18,$F7,$21,$9E,$92,$35,$C2,$4A,$20,$36,$06,$C3 ; $1FBC
-    DB $5C,$1F,$CD,$F3,$22,$3E,$FB,$32,$3B,$94,$CD,$31,$38,$3A,$62,$96 ; $1FCC
-    DB $A7,$21,$20,$96,$28,$03,$21,$40,$96,$11,$00,$96,$01,$20,$00,$ED ; $1FDC
-    DB $B0,$CD,$2E,$17,$CD,$F2,$3A,$21,$56,$15,$0E,$80,$3A,$2B,$94,$86 ; $1FEC
+    DB $5C,$1F,$CD,$F3,$22,$3E,$FB,$32,$3B,$94,$CD,$31,$38 ; $1FCC
+    ASSERT $ == $1FD9
+RESTORE_TURN:
+    LD DE,$9600
+    LD BC,32
+    LD H,D
+    LD L,C ; P1 at 9620. P2 follows one complete turn block later.
+    LD A,($9662)
+    AND A
+    JR Z,RESTORE_TURN_COPY
+    ADD HL,BC
+RESTORE_TURN_COPY:
+    LDIR
+    ; Caption state 5 can queue the opening group before state 6 calls
+    ; 4194. Refresh 9EAD from the incoming player's restored stage now.
+    CALL CAP_LOAD_PROFILE
+    ASSERT $ == $1FED
+    CALL $172E
+    CALL $3AF2
+    ASSERT $ == $1FF3
+    DB $21,$56,$15,$0E,$80,$3A,$2B,$94,$86 ; $1FF3
     DB $23,$0D,$20,$FB ; $1FFC
     ASSERT $ == $2000

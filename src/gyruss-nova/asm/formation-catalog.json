@@ -9346,7 +9346,17 @@
       ],
       "direction_reference_clockwise": false,
       "icon_variant": 0,
-      "formation_type": "chance_pincer"
+      "formation_type": "chance_pincer",
+      "allowed_rotations": [
+        0,
+        48,
+        64,
+        80,
+        128,
+        176,
+        192,
+        208
+      ]
     },
     {
       "id": 41,
@@ -9554,7 +9564,17 @@
       ],
       "direction_reference_clockwise": false,
       "icon_variant": 0,
-      "formation_type": "chance_pincer"
+      "formation_type": "chance_pincer",
+      "allowed_rotations": [
+        0,
+        16,
+        32,
+        112,
+        128,
+        144,
+        160,
+        240
+      ]
     },
     {
       "id": 42,
@@ -9766,7 +9786,17 @@
       ],
       "direction_reference_clockwise": false,
       "icon_variant": 0,
-      "formation_type": "chance_pincer"
+      "formation_type": "chance_pincer",
+      "allowed_rotations": [
+        0,
+        48,
+        64,
+        80,
+        128,
+        176,
+        192,
+        208
+      ]
     },
     {
       "id": 43,
@@ -9974,7 +10004,17 @@
       ],
       "direction_reference_clockwise": false,
       "icon_variant": 0,
-      "formation_type": "chance_pincer"
+      "formation_type": "chance_pincer",
+      "allowed_rotations": [
+        0,
+        16,
+        32,
+        112,
+        128,
+        144,
+        160,
+        240
+      ]
     },
     {
       "id": 44,
@@ -10198,7 +10238,17 @@
       ],
       "direction_reference_clockwise": false,
       "icon_variant": 0,
-      "formation_type": "chance_pincer"
+      "formation_type": "chance_pincer",
+      "allowed_rotations": [
+        0,
+        16,
+        32,
+        112,
+        128,
+        144,
+        160,
+        240
+      ]
     },
     {
       "id": 45,
@@ -10470,7 +10520,17 @@
       ],
       "direction_reference_clockwise": false,
       "icon_variant": 0,
-      "formation_type": "chance_pincer"
+      "formation_type": "chance_pincer",
+      "allowed_rotations": [
+        32,
+        48,
+        64,
+        80,
+        160,
+        176,
+        192,
+        208
+      ]
     },
     {
       "id": 46,
@@ -10694,7 +10754,17 @@
       ],
       "direction_reference_clockwise": false,
       "icon_variant": 0,
-      "formation_type": "chance_pincer"
+      "formation_type": "chance_pincer",
+      "allowed_rotations": [
+        0,
+        16,
+        32,
+        112,
+        128,
+        144,
+        160,
+        240
+      ]
     },
     {
       "id": 47,
@@ -10966,7 +11036,17 @@
       ],
       "direction_reference_clockwise": false,
       "icon_variant": 0,
-      "formation_type": "chance_pincer"
+      "formation_type": "chance_pincer",
+      "allowed_rotations": [
+        32,
+        48,
+        64,
+        80,
+        160,
+        176,
+        192,
+        208
+      ]
     }
   ],
   "arrow_codes": [

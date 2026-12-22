@@ -23,8 +23,47 @@ def profile(formation, **speeds):
     return (selected_arrow_offset(formation, **speeds) & 0xf8) | FAMILIES.index(formation['icon_family'])
 
 
+# Each half-turn has four equally likely starts. The rows overlap so that
+# the three patterns fit in eight bytes. Opposite starts use random bit 7.
+BONUS_STARTS = (0, 3, 4, 5, 2, 1, 7, 0)
+BONUS_ROWS = (0, 4, 0, 4, 4, 1, 4, 1)  # catalog 40..47, independent of board
+
+
+def rotation_for_sample(pattern, sample):
+    if pattern < 40:
+        return sample & 0xf0
+    offset = BONUS_ROWS[pattern - 40]
+    return (sample & 128) | (BONUS_STARTS[offset + ((sample >> 1) & 3)] << 4)
+
+
+def write_entrance_tables(asm, catalog):
+    # The selector holds the random byte rotated right once.
+    def data(values):
+        return '    DB ' + ','.join(f'${x:02X}' for x in values) + '\n'
+    tables = {
+        'bonus-starts.asm': '; Generated safe half-turn rows at offsets 0, 1 and 4.\n'
+                            + data(x << 3 for x in BONUS_STARTS),
+        'flags.asm': '; Generated layouts, CCW policy and bonus row offsets.\n'
+                     + ''.join(data(flags(f) for f in catalog[i:i+16]) for i in range(0, 48, 16))
+                     + '    ASSERT $ == $577E\n',
+    }
+    for name, content in tables.items():
+        path = asm / 'warnings' / name
+        if not path.exists() or path.read_text() != content:
+            path.write_text(content)
+
+
 def flags(formation):
-    return (int(formation['inner']) | (int(formation['paired']) << 1)
+    policy = 0
+    if formation['id'] >= 40:
+        if not (formation['chance'] and formation['paired'] and not formation['inner']
+                and formation['storage_rotation'] in (0, 128) and not formation['storage_reverse']
+                and not formation['icon_variant']):
+            raise ValueError('Bonus row offset requires a paired outer layout')
+        policy = BONUS_ROWS[formation['id'] - 40]
+    elif not formation['chance']:
+        policy = int(direction_reversal(formation, 'counterclockwise', flip='x')) << 4
+    return (policy | int(formation['inner']) | (int(formation['paired']) << 1)
             | (formation.get('icon_variant', 0) << 2)
             | (int(formation.get('storage_reverse', False)) << 3)
             | formation.get('storage_rotation', 0))

@@ -1,12 +1,38 @@
-# Sixteen entrance rotations and regular formation symbols
+# Formation entrance rotations and symbols
 
-Every regular and chance-stage formation now chooses a rotation from
-`0,16,32,...,240` in the board's256-unit circle: sixteen positions22.5degrees
-apart. The selector uses the native random sample's high nibble. Direction
-still uses bit0, with the existing2-warps counterclockwise policy. Repeated
-choices remain possible; this is not a shuffle bag. The actual group reuses
-the warning's queued choice. Entrance rotation preserves counts and launch waits. The separate random-type
-policy below normalizes regular group counts within the same identity pool.
+Regular formations and bonus patterns 24 through 39 use all sixteen rotations,
+spaced 22.5 degrees apart. The selector uses the high nibble of the native
+random sample. The Mars and Earth bonus patterns (40 through 47) use eight
+equally likely rotations each, even when randomly selected on another planet.
+The game samples once for the entire formation. The warning and the release
+share that choice. Bit 0 still controls reversal where random direction is
+enabled. The two-warps counterclockwise policy stays in effect.
+
+## Side clearance on Mars and Earth bonus paths
+
+The catalog keeps the full sixteen-angle grid for geometry tests and records
+the eight enabled angles separately in `allowed_rotations`. The build emits
+three overlapping four-byte rows at 039D. Selector 422B uses bits 1 and 2
+to index the pattern's row and bit 7 to pick the opposite half-turn. Each
+direction admits 16 byte values per start. A few paths have ten suitable
+starts. Using eight keeps the selection uniform without retries or extra
+random draws. The lookup runs only when queuing a group.
+
+The build packs the row offset into bits 0 and 2 of the paired outer
+layout. Helper 046B clears those bits before saving the layout. Regular
+layouts use bit 4 for the precomputed counterclockwise direction. Storage
+rotation occupies bits 5 through 7. All storage offsets are multiples of 32.
+
+Run `python tests/measure_bonus_edges.py` to check the source-built projection
+for both streams, both directions and every integer carry from retained
+fractions. Worst consecutive partial side clipping fell from 32 to 6 native
+movement steps on Mars and from 17 to 7 on Earth. Every enabled start fits
+horizontally at the initial orbit crossing. These counts describe sprite boxes.
+Transparent pixels and the number of display frames can vary.
+
+Warning lifetime and native launch timing are unchanged. A long interval
+between groups can still outlast a warning. See
+[Formation warning schedule](FORMATION_WARNING_SCHEDULE.md).
 
 These are whole-formation rotations. Native paired-stream offsets, wave
 reflections and source-storage aliases still contribute to each actual origin.

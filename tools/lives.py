@@ -11,10 +11,10 @@ def validate(main,feature):
     if feature!=FEATURE:raise ValueError('Unreviewed life counter/HUD allocation')
     guards={0x091a:'211d963680cd4c16f5',
             0x164c:'2e007ea7c835c9',
-            0x42dc:'01110c111f00219e8636832336831910f8c9',
+            0x09a0:'cdfd54',0x42dc:'01110c111f00219e86af7723771910fa1841',
             0x42ee:'cddc423a6996a7c821f2f4227e871801',
             0x531d:'cdbd07c8e7c9',0x062c:'ee42',0x4c57:'cdfd54',0x54ac:'3a0096a7c83dc9',0x54fd:'cd430ec3dc42',
-            0x42fe:'c7',0x42ff:'21eef3229e87212222227e83229e83',0x430e:'115f87',
+            0x42fe:'c7',0x42ff:'21eef3229e87212222227e83229e83',0x430e:'115f87',0x432f:'6068227e83229e83c9',
             0x06ee:'c2fe42'}
     for address,expected in guards.items():
         if main[address:address+len(bytes.fromhex(expected))]!=bytes.fromhex(expected):

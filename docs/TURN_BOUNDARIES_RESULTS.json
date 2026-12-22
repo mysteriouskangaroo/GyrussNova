@@ -1,0 +1,199 @@
+{
+  "source_sha256": "051cb115070a1d8353a41b8a518df9a949e7e35b1315d57ef5224dc455fd06fe",
+  "archive_sha256": "6f2e9776a4671956eb4b1f0d03939043d2c82ac4a34b877242a3e8653ae683c3",
+  "turn-restart": {
+    "passed": true,
+    "runs": {
+      "single": {
+        "passed": true,
+        "frames": 1700,
+        "games": 2,
+        "deaths": 1,
+        "exits": 1,
+        "openings": 2,
+        "launches": [
+          {
+            "game": 1,
+            "player": 1,
+            "board": 29,
+            "random": true,
+            "catalog": 16,
+            "route": "5536"
+          },
+          {
+            "game": 2,
+            "player": 1,
+            "board": 0,
+            "random": false,
+            "catalog": 0,
+            "route": "5212"
+          }
+        ],
+        "error": ""
+      },
+      "p1-late": {
+        "passed": true,
+        "frames": 2381,
+        "games": 2,
+        "deaths": 2,
+        "exits": 1,
+        "openings": 3,
+        "launches": [
+          {
+            "game": 1,
+            "player": 1,
+            "board": 29,
+            "random": true,
+            "catalog": 16,
+            "route": "5536"
+          },
+          {
+            "game": 1,
+            "player": 2,
+            "board": 0,
+            "random": false,
+            "catalog": 0,
+            "route": "5212"
+          },
+          {
+            "game": 2,
+            "player": 1,
+            "board": 0,
+            "random": false,
+            "catalog": 0,
+            "route": "5212"
+          }
+        ],
+        "error": ""
+      },
+      "p2-late": {
+        "passed": true,
+        "frames": 2370,
+        "games": 2,
+        "deaths": 2,
+        "exits": 1,
+        "openings": 3,
+        "launches": [
+          {
+            "game": 1,
+            "player": 1,
+            "board": 0,
+            "random": false,
+            "catalog": 0,
+            "route": "5212"
+          },
+          {
+            "game": 1,
+            "player": 2,
+            "board": 30,
+            "random": true,
+            "catalog": 8,
+            "route": "5329"
+          },
+          {
+            "game": 2,
+            "player": 1,
+            "board": 0,
+            "random": false,
+            "catalog": 0,
+            "route": "5212"
+          }
+        ],
+        "error": ""
+      }
+    }
+  },
+  "lives": {
+    "passed": true,
+    "baseline": false,
+    "phase": "done",
+    "frames": 5060,
+    "cases": 4176,
+    "checks": 579709,
+    "gameovers": 11,
+    "errors": []
+  },
+  "lives-gameplay": {
+    "passed": true,
+    "initials": true,
+    "frames": 3264,
+    "deaths": 5,
+    "gameovers": 1,
+    "resets": 0,
+    "checks": 54,
+    "errors": []
+  },
+  "encounter-tuning": {
+    "passed": true,
+    "phase": "done",
+    "frames": 14776,
+    "checks": 188199,
+    "errors": []
+  },
+  "warning-death-gameplay": [
+    {
+      "passed": true,
+      "recolor_fixture": false,
+      "frames": 1144,
+      "death_seed_frame": 891,
+      "warning_cells": 4,
+      "cleared_first_nmi": true,
+      "ready_seen": true,
+      "respawn_seen": true,
+      "ready_snapshot": true,
+      "nested_nmi": 0,
+      "max_nmi_us": 15409.18,
+      "errors": []
+    },
+    {
+      "passed": true,
+      "recolor_fixture": true,
+      "frames": 1144,
+      "death_seed_frame": 891,
+      "warning_cells": 4,
+      "cleared_first_nmi": true,
+      "ready_seen": true,
+      "respawn_seen": true,
+      "ready_snapshot": true,
+      "nested_nmi": 0,
+      "max_nmi_us": 15409.18,
+      "errors": []
+    }
+  ],
+  "wave-music": {
+    "passed": true,
+    "regular_stops": 3,
+    "planet_stops": 1,
+    "errors": []
+  },
+  "before_fix_single_player": {
+    "archive_sha256": "7d090b1dc0535f10166d70c6a2212b4a10eee89e86cdc38c80ba5300fe624ae0",
+    "observations": {
+      "passed": false,
+      "frames": 1777,
+      "games": 2,
+      "deaths": 1,
+      "exits": 1,
+      "openings": 2,
+      "launches": [
+        {
+          "game": 1,
+          "player": 1,
+          "board": 29,
+          "random": false,
+          "catalog": 4,
+          "route": "526F"
+        },
+        {
+          "game": 2,
+          "player": 1,
+          "board": 0,
+          "random": true,
+          "catalog": 21,
+          "route": "563E"
+        }
+      ],
+      "error": "wrong random policy at preview"
+    }
+  }
+}

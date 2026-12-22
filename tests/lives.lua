@@ -66,12 +66,12 @@ local function display(n,active)
   glyphs[a]=text:sub(i,i)==' 'and 0x83 or rb(0x3362+tonumber(text:sub(i,i)))
  end
  local cleared={};for i=0,11 do cleared[0x869e+i*32]=true;cleared[0x869f+i*32]=true end
- local colors={}
+ local colors={[0x837e]=0,[0x837f]=0,[0x839e]=0,[0x839f]=0}
  if active~=0 then
   for a,_ in pairs(glyphs)do colors[a-0x400]=(a==0x875f or a==0x873f or a==0x871f)and 17 or 0x22 end
  end
  for a=0x8000,0x87ff do
-  local expected=colors[a]or(active~=0 and glyphs[a])or(cleared[a]and 0x83)or 0x55
+  local expected=colors[a]or(active~=0 and glyphs[a])or(cleared[a]and 0)or 0x55
   check(rb(a)==expected,string.format('HUD %d active%d at%04X got%02X expected%02X',n,active,a,rb(a),expected))
  end
  if active~=0 and(n==4 or n==5 or n==255)then
@@ -86,6 +86,53 @@ local co=coroutine.create(function()
   phase='reproduce-award-wrap';award(255,0,0,0,true,1)
   phase='reproduce-zero-underflow';death(0,0,0)
  else
+  phase='queued-formation-turn-isolation'
+  for p=0,1 do for _,total in ipairs({1,3})do
+   clear()
+   local saved=p==0 and 0x9620 or 0x9640
+   local other=p==0 and 0x9640 or 0x9620
+   wb(0x9662,p);wb(0x9600,total);wb(0x9609,27);wb(0x960b,3)
+   for i=0,31 do wb(other+i,4+i)end
+   for i=0,9 do wb(0x9b30+i,0x11+i)end
+   -- A queued group can be unpublished when a player dies.
+   for a=0x9b00,0x9b2f do wb(a,0x87)end
+   wb(0x9b03,0);wb(0x9b0e,1);wb(0x9b2f,17)
+   invoke(0x0910)
+   for a=0x9b00,0x9b2f do check(rb(a)==0,'stale turn formation')end
+   for i=0,9 do check(rb(0x9b30+i)==0x11+i,'turn changed score')end
+   for i=0,31 do check(rb(other+i)==4+i,'other turn changed')end
+   check(rb(saved)==total-1 and rb(saved+9)==27 and rb(saved+11)==3,'outgoing turn save')
+   if total==1 then
+    check(rb(0x9662)==p,'preserve player for game over')
+    invoke(0x13e5)
+   end
+   check(rb(0x9662)==1-p,'switch to surviving player')
+   invoke(0x1fd9)
+   for i=0,31 do check(rb(0x9600+i)==4+i,'restore incoming turn')end
+  end end
+  phase='final-exit-and-restart'
+  clear()
+  for a=0x9600,0x965f do wb(a,0x47)end
+  wb(0x9662,1);wb(0x9660,0x34);wb(0x9661,0x56)
+  wb(0x9b30,0x11);wb(0x9b35,0x22);wb(0x9b40,0x33)
+  invoke(0x0b45)
+  for a=0x9600,0x965f do check(rb(a)==0,'final exit retained player state')end
+  check(rb(0x9669)==0 and rb(0x9662)==0 and rb(0x9660)==0x34 and rb(0x9661)==0x56,'final exit bounds')
+  check(rb(0x9b30)==0x11 and rb(0x9b35)==0x22 and rb(0x9b40)==0x33,'final scores retained')
+  for _,players in ipairs({1,2})do
+   for a=0x9b00,0x9b2f do wb(a,0x80)end
+   for a=0x9600,0x965f do wb(a,0x27)end
+   wb(0x9458,players-1);wb(0x9441,5);wb(0x9662,1);wb(0x9e30,0x80)
+   wb(0x9010,71);wb(0x93af,83)
+   invoke(0x5f4d)
+   check(rb(0x9010)==0 and rb(0x93af)==0,'new game actor clear bounds')
+   for a=0x9b00,0x9b39 do check(rb(a)==0,'new game retained preview or score')end
+   check(rb(0x9b40)==0x33 and rb(0x9e30)==0,'leaderboard or stale tuning profile')
+   check(rb(0x9662)==0 and rb(0x9620)==5 and rb(0x9640)==(players==2 and 5 or 0),string.format('new player lives %d %d %d, active %d DIP %d players %d',players,rb(0x9620),rb(0x9640),rb(0x9662),rb(0x9441),rb(0x9458)))
+   for _,a in ipairs({0x9620,0x9640})do
+    check(rb(a+9)==0 and rb(a+11)==0 and rb(a+13)==0,'new game stage and group')
+   end
+  end
   phase='awards-all-counts-players-DIPs-latches'
   for n=0,255 do for p=0,1 do for dip=0,1 do for latch=0,1 do award(n,p,dip,latch,true,1)end end end end
   phase='nonmatching-and-inactive-awards'
@@ -103,7 +150,7 @@ local co=coroutine.create(function()
   for n=0,255 do for p=0,1 do for _,other in ipairs({0,4})do death(n,p,other)end end end
   phase='HUD-all-counts-and-bounds';for n=0,255 do display(n,1)end;display(0,0)
   phase='initials-clears-HUD';display(5,1);invoke(0x54fd)
-  for i=0,11 do check(rb(0x869e+i*32)==0x83 and rb(0x869f+i*32)==0x83,'initials erases ship and count')end
+  for i=0,11 do check(rb(0x869e+i*32)==0 and rb(0x869f+i*32)==0,'initials erases ship and count')end
   phase='drain255-lives';clear();wb(0x9600,255)
   for n=254,0,-1 do
    for a=0x9500,0x953f do wb(a,255)end;wb(0x9432,0);wb(0x9543,0)

@@ -296,11 +296,25 @@ readtap(0x48f,"warning-first-appearance-cleanup",function()
 end)
 
 for _,kind in ipairs({"install_read_tap","install_write_tap"})do
- taps[#taps+1]=mem[kind](mem,0x9b00,0x9b2f,"warning-state-ownership-"..kind,function(a)
+ taps[#taps+1]=mem[kind](mem,0x9b00,0x9b2f,"warning-state-ownership-"..kind,function(a,d)
   if audit_depth>0 then return end
   local pc=cpu.state["PC"].value
   if a==0x9b2d and pc>=0xa600 and pc<0xa700 then return end -- Reviewed progression helpers own only this cache byte.
   if walk and a==0x9b2d and pc==0x0df2 then return end -- Declared developer-selector cache seed.
+  -- RESET_ENTRY_STATE at 14C7 zeroes the first byte, then propagates it
+  -- with LDIR on new credits and turn restores. Only that copy is legal.
+  local reading=kind=='install_read_tap'
+  if pc==0x14cf and not reading and a==0x9b00 and d==0 then return end
+  if pc==0x14d1 and cpu.state.HL.value+1==cpu.state.DE.value and
+     ((reading and a==cpu.state.HL.value)or(not reading and a==cpu.state.DE.value and d==0))then return end
+  -- Native double-vector forecast (A6C8) uses the same virtual actor as
+  -- the scaled helpers below. Match each instruction, operand and direction.
+  if cpu.state.IX.value==0x9b24 and cpu.state.IY.value==0x9b08 then
+   if reading and ((pc==0xa6cb and a==0x9b25)or(pc==0xa6e6 and a==0x9b26)or
+     (pc==0xa6e9 and a==0x9b0b)or(pc==0xa6f4 and a==0x9b27)or(pc==0xa6f7 and a==0x9b08))then return end
+   if not reading and ((pc==0xa6ee and a==0x9b0b)or(pc==0xa6f1 and a==0x9b26)or
+     (pc==0xa6fc and a==0x9b08)or(pc==0xa6ff and a==0x9b27))then return end
+  end
   -- Accelerated updates use the same 9B24/9B08 forecast fixture.
   -- Admit only its heading and two split position words at these helpers.
   if cpu.state.IX.value==0x9b24 and cpu.state.IY.value==0x9b08 and (

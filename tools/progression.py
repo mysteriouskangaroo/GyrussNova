@@ -120,7 +120,7 @@ def validate_motion_clock(main,feature):
             0x26e9:'3a409ec3c80b',
             0x4f70:'dd21d24f21009cc5cd00a6c110f9c9',
             0x4f80:'3a009432409e3aae91a73a2d9b572002e6030707e60f21bc0bcf21429ecd80a67ae60cc610c380a6',
-            0x036d:'cd5d33',0x335d:'af322c9bc9',
+            0x036f:'cd5d33',0x335d:'af322c9bc9',
             0x0bbc:movement_rates().hex(),
             0x0bc8:'47ddae0f4fe603c079e60c2809fe08ca8a2dd0c3c22bcdc62bc38a2d000000',
             0x275b:'3a0094ddae0f47e603c2164fcb50cc8a2dcdb32bcd164f',

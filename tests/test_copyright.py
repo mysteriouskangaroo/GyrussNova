@@ -1,27 +1,34 @@
 """Source-built checks for native glyph aliases and the borrowed blank constant."""
+import json
 from pathlib import Path
+import sys
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 class CopyrightTests(unittest.TestCase):
-    def test_title_draw_guard_and_unused_profile_tail_compensation(self):
-        import sys,json
+    @classmethod
+    def setUpClass(cls):
         sys.path.insert(0,str(ROOT/'tools'))
+        cls.addClassCleanup(sys.path.pop,0)
+        cls.manifest=json.loads((ROOT/'src/gyruss-nova/asm/manifest.json').read_text())
+        cls.chips={c['name']:(ROOT/'src/gyruss-nova/build/chips'/c['name']).read_bytes()
+                   for c in cls.manifest['chips']}
+
+    def test_title_draw_guard_and_unused_profile_tail_compensation(self):
         import project
         game=(ROOT/'src/gyruss-nova/build/cpu-main.bin').read_bytes()
         self.assertEqual(sum(game[0x40a0:0x41a0])&255,0x1b)
         self.assertEqual(game[0x057f:0x058f],project.TITLE_DRAW_SUM_ROUTINE)
         # Changing the unused tail byte reproduces the missing-logo cause.
-        manifest=json.loads((ROOT/'src/gyruss-nova/asm/manifest.json').read_text())
-        chips={c['name']:(ROOT/'src/gyruss-nova/build/chips'/c['name']).read_bytes()for c in manifest['chips']}
+        chips=self.chips.copy()
         damaged=bytearray(chips['gyrussk.3']);damaged[0x12d]^=1;chips['gyrussk.3']=bytes(damaged)
         with self.assertRaisesRegex(ValueError,'057F'):
-            project.structural(chips,manifest)
+            project.structural(chips,self.manifest)
 
     def test_native_aliases_preserve_the_exact_glyph_storage(self):
-        graphics = (ROOT/'src/gyruss-nova/build/chips/gyrussk.4').read_bytes()
+        graphics = self.chips['gyrussk.4']
         # gfx_layout is a bijection over all16 bytes of each8x8 character.
         for selected, original in ((0xb2,0xb1),(0xb4,0x2a),(0x8e,0x83),(0x2c,0x17),(0xe9,0xe0)):
             with self.subTest(code=f'{selected:02X}'):
@@ -43,11 +50,17 @@ class CopyrightTests(unittest.TestCase):
         self.assertEqual(game[0x0ffe],base[0x0808])
         self.assertEqual(game[0x0ffe],0)
         self.assertEqual(sum(game[0x24c1:0x25c1])&255,sum(base[0x24c1:0x25c1])&255)
+        # Turn restore now primes the incoming loop before its first warning.
+        self.assertEqual(game[0x1fea:0x1fed],bytes.fromhex('cddb9a'))
+        allowed.update(range(0x1fd9,0x1fed))
         self.assertEqual(game[0x1ff3:0x2008],base[0x1ff3:0x2008])
         self.assertEqual(sum(game[0x1556:0x15d6])&255,0x6c)
         self.assertEqual(game[0x0500:0x05f4],base[0x0500:0x05f4])
         self.assertEqual(game[0x05f4:0x05f7],bytes.fromhex('c3a153'))
-        self.assertEqual(game[0x05f7:0x0685],base[0x05f7:0x0685])
+        # Command 6 now draws the numeric HUD. 42DC is erase-only.
+        self.assertEqual(game[0x05f7:0x0685],
+                         base[0x05f7:0x062c] + bytes.fromhex('ee42') + base[0x062e:0x0685])
+        allowed.add(0x062c)
         self.assertEqual(game[0x06de:0x0700],base[0x06de:0x0700])
         # Explicit eight-character score handler; preserve the coupled XOR
         # and every byte borrowed as a constant by native callers.
@@ -178,14 +191,19 @@ class CopyrightTests(unittest.TestCase):
         allowed.update(range(0x4fd2,0x5152))
         self.assertEqual(game[0x0d42:0x0da2],base[0x0d42:0x0da2])
         self.assertEqual(game[0x0da2:0x0da5],bytes.fromhex('cd3951'))
-        self.assertEqual(game[0x0da5:0x0df3],base[0x0da5:0x0df3])
+        # After object cleanup this call saves the empty parked ring.
+        self.assertEqual(game[0x0da5:0x0df3],
+                         base[0x0da5:0x0dc4] + bytes.fromhex('cde309') + base[0x0dc7:0x0df3])
+        allowed.add(0x0dc5)
         allowed.update(range(0x0da2,0x0da5))
         self.assertEqual(game[0x0df3],0)
         self.assertEqual(game[0x0df4:0x0e11],base[0x0df4:0x0e11])
         self.assertEqual(game[0x0e11:0x0e14],base[0x0e11:0x0e14])
         self.assertEqual(game[0x0e14:0x0e2c],base[0x0e14:0x0e2c])
         self.assertEqual(game[0x0e2c:0x0e2f],bytes.fromhex('cd7c51'))
-        self.assertEqual(game[0x0e2f:0x0e43],base[0x0e2f:0x0e43])
+        # PROG_EARLY_PREP prepares the entry vectors before READY.
+        self.assertEqual(game[0x0e2f:0x0e43],bytes.fromhex('cdd341') + base[0x0e32:0x0e43])
+        allowed.update(range(0x0e2f,0x0e32))
         self.assertEqual(game[0x38ae:0x38b1],base[0x38ae:0x38b1])
         allowed.update(range(0x0e2c,0x0e2f))
         allowed.update(range(0x0e11,0x0e14))
@@ -196,6 +214,69 @@ class CopyrightTests(unittest.TestCase):
         allowed.update(range(0x0917,0x091a))
         allowed.update(range(0x2a8d,0x2aaf))
         allowed.update(range(0x2abd,0x2adf))
+        # The comparison below protects code outside the reviewed Nova
+        # routines. Also run the feature guards on this exact assembled image.
+        import project,progression
+        self.assertEqual(game,b''.join(self.chips[f'gyrussk.{n}'] for n in (1,2,3)))
+        project.structural(self.chips,self.manifest)
+
+        # Life accounting, turn handoff, game-over erase and new-game reset.
+        for lo,hi in ((0x0923,0x0953),(0x09a1,0x09a3),(0x0b4c,0x0b4f),
+                      (0x161f,0x1652),(0x2115,0x2119),(0x42dc,0x4338),
+                      (0x4c58,0x4c5a),(0x5f59,0x5f5b),(0x5f5e,0x5f73)):
+            allowed.update(range(lo,hi))
+        # Display copy, adaptive stars, extra actors, parked saves and cleanup.
+        for lo,hi in ((0x04e7,0x04ea),(0x08b4,0x08b6),(0x08c6,0x08c8),
+                      (0x08e3,0x08f8),(0x09d2,0x09fa),(0x0e43,0x0e69),
+                      (0x1b6a,0x1b73),(0x20f1,0x2115),(0x2339,0x23b0),
+                      (0x3af2,0x3b1f)):
+            allowed.update(range(lo,hi))
+        # Projectile update, private records, body and swept-shot collision.
+        for lo,hi in ((0x2065,0x2067),(0x2124,0x214a),(0x219b,0x219d),
+                      (0x21a5,0x21b2),(0x21f4,0x2203),(0x5939,0x593b),
+                      (0x5943,0x5946),(0x5948,0x599d),(0x5ae7,0x5b79),
+                      (0x5bc4,0x5bea)):
+            allowed.update(range(lo,hi))
+        allowed.update((0x21b9,0x5933))
+        for address in (0x5a10,0x5a36,0x5a5c):
+            allowed.update((address,address+1))
+        # Launch spacing, fire schedule, movement clocks and return paths.
+        for lo,hi in ((0x1ea0,0x1f1c),(0x253d,0x2540),(0x2622,0x2628),
+                      (0x267d,0x2683),(0x275b,0x280a),(0x2b57,0x2b59),
+                      (0x3159,0x3179),(0x32b3,0x32b6),(0x32d0,0x32d2),
+                      (0x32d5,0x32e2),(0x4905,0x4911)):
+            allowed.update(range(lo,hi))
+        allowed.add(0x2526)
+        for address,value in progression.REGULAR_FIRE_ALLOWANCES.items():
+            self.assertEqual(game[address],value)
+            allowed.add(address)
+        # Paired art rows, heading offsets, vector math and shot caches.
+        allowed.update((0x31e1,0x3b51))
+        allowed.update(range(0x31f5,0x3200,2))
+        allowed.update(range(0x3b65,0x3b70,2))
+        allowed.update(range(0x3b76,0x3b81,2))
+        allowed.update(range(0x3c41,0x3d19))
+        allowed.update(range(0x3d49,0x3dc1))
+        # Dedicated asteroid, beam timing/art and hyperspace music stop.
+        for lo,hi in ((0x09bc,0x09be),(0x4527,0x4540),(0x4543,0x4545),
+                      (0x4547,0x4549),(0x454d,0x454f),(0x457e,0x4580),
+                      (0x4582,0x4584),(0x45a3,0x45e0),(0x45fa,0x45fd),
+                      (0x4852,0x4855),(0x4864,0x4869),(0x488f,0x4894),
+                      (0x4900,0x4905),(0x495d,0x49a4),(0x4a04,0x4a07),
+                      (0x4a9e,0x4aa4),(0x4b1c,0x4b44),(0x5ced,0x5cef),
+                      (0x5dd5,0x5dd7)):
+            allowed.update(range(lo,hi))
+        # Keep native paths under comparison unless the workbook actually
+        # selects their accelerated implementations.
+        if progression.movement_policy()=='formation':
+            for lo,hi in ((0x119f,0x11b8),(0x191f,0x1940),(0x26ef,0x2735),(0x466b,0x4683)):
+                allowed.update(range(lo,hi))
+        if progression.fast_chance():
+            allowed.update((0x2979,0x297a))
+        if progression.fast_independent():
+            for lo,hi in ((0x2628,0x2644),(0x2661,0x267a),(0x4641,0x4644),
+                          (0x4713,0x474f),(0x478f,0x47c0),(0x4edb,0x4ef6)):
+                allowed.update(range(lo,hi))
         self.assertEqual({i for i,(a,b) in enumerate(zip(base,game))if a!=b}-allowed,set())
         self.assertEqual((game[0]+sum(game))&255,0)
         xor=0

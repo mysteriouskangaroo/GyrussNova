@@ -72,7 +72,8 @@ UPDATE_THREE_PLAYER_SHOTS:
     DB $0A,$60,$12,$01,$60,$12,$0C,$60,$12,$17,$60,$12,$22,$60,$12,$2D ; $20D2
     DB $E0,$92,$01,$E0,$92,$0C,$E0,$92,$17,$E0,$92,$22,$E0,$92,$2D ; $20E2
     ASSERT $ == $20F1
-; Copy only the added views, never the timing-sensitive native 312 bytes.
+; Copy added views or clear the fresh-game actor pool. The native
+; 312-byte sprite copy has its own timing-sensitive path.
 ; Enter partway into the first block for the configured length modulo 16.
 ; LDI sets P/V from BC. The jump therefore runs once per 16 remaining bytes.
 COPY_ADDED_VIEWS:
@@ -94,7 +95,10 @@ COPY_ADDED_VIEWS:
     LDI
     JP PE,COPY_ADDED_VIEWS
     RET
-    DEFS $2119-$,0
+    ASSERT $ == $2115
+; Tail of RESET_PLAYERS, shared by fresh starts and final exit.
+    LD ($9662),A
+    RET
     ASSERT $ == $2119
 ; FF and FE used identical facing and art updates. Drop the redundant
 ; add-zero/write-back of color. BC is saved by the slot loop at 205B.
@@ -707,11 +711,14 @@ NOVA_FULL_ROW:
     EX DE,HL
     RST $18
     JR NOVA_ORIENT
-    DEFS $2DAE-$,0
+    ASSERT $ == $2DA9
+NOVA_DIVIDE_SCALE:
+    RLC B
+    RLC B
 NOVA_DIVIDE_FINAL:
     SUB D
     INC B
-    JR NC,NOVA_DIVIDE_FINAL
+    JP NC,NOVA_DIVIDE_FINAL
     LD H,A
     RET
     ASSERT $ == $2DB4
@@ -760,28 +767,26 @@ NOVA_COLOR:
     LD (IY+2),A
     LD (IY+6),A
     RET
-; A small angular divisor formerly took up to 64 iterations per quotient.
-; For D<32, subtract exact groups of eight, then keep the native failed
-; subtraction and the low fraction in L. No large-divisor wraparound.
+; Two calls per turning shot. B starts at zero and returns floor(H/D)+1.
+; Preserve the failed subtraction in H for the native fraction calculation.
+; Count whole groups of eight without shuttling the dividend through C.
+; For D >= 32 even 255 cannot contain eight divisors. Leave L intact.
 NOVA_DIVIDE:
     LD A,D
     CP 32
     LD A,H
     JR NC,NOVA_DIVIDE_FINAL
+    CP E
+    JR C,NOVA_DIVIDE_FINAL
 NOVA_DIVIDE_EIGHT:
+    INC B
     SUB E
-    JR C,NOVA_DIVIDE_RESTORE
-    LD C,A
-    LD A,B
-    ADD A,8
-    LD B,A
-    LD A,C
-    JR NOVA_DIVIDE_EIGHT
-NOVA_DIVIDE_RESTORE:
-    ADD A,E
-    JR NOVA_DIVIDE_FINAL
-    ASSERT $ == $2E0B
-    DB $5E ; Unreachable after JR. Preserve the 405C region XOR.
+    CP E
+    JR NC,NOVA_DIVIDE_EIGHT
+    RLC B
+    JR NOVA_DIVIDE_SCALE
+    DEFS $2E0B-$,0
+    DB $54 ; 405C region XOR compensation, after unconditional jump.
     ASSERT $ == $2E0C
     DB $CD,$D9,$2F,$C9,$CD,$0E,$59,$CD,$04 ; $2E0C
     DB $38,$CD,$57,$18,$CD,$30,$1F,$CD,$F3,$22,$21,$65,$94,$35,$C0,$21 ; $2E15

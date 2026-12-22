@@ -571,7 +571,7 @@ def validate(main, sub, feature, stars):
                          (0x32d7,'2fc625cb3fc60347c3d09bd97ea7'),
                          (0x08ea,'cd8f9b'),
                          (0x08c5, 'cd009a'), (0x4a04, 'c37023'),
-                         (0x23d7,'3aae91a7c0fd2698d90624cd782d'),(0x2d78,'21b0901110000e60c9'),
+                         (0x23d8,'3aae91a7c0fd2698d90624cd782d'),(0x2d78,'21b0901110000e60c9'),
                          (0x2d65,'3823'),(0x2d81,'3a0094ddae0fe607c0cdb73d'),
                          (0x2d9c,'cb5b28013c21713bcfebdf'),
                          (0x3db7,'fd7e000f0f0f0fe60fc9'),
@@ -581,7 +581,18 @@ def validate(main, sub, feature, stars):
                          (0x1b6a, 'cd282c2100991101993600edb0'),
                          (0x2c28, 'af21509e110400060acd799b0e38c9'),
                          (0x5a0f,'cde65a'),(0x5a35,'cde65a'),(0x5a5b,'cde65a'),
-                         (0x5bd3,'c60ffe15'),
+                         (0x5bcd,'c60ffe15'),
+                         (0x5dd4,'3af909c35b5c'), (0x09f9,'24'),
+                         (0x5152,'af321f96c35b5c00'), (0x0e69,'cd5251cd9e5d'),
+                         (0x39b9,'1110000104002680'), (0x39f1,'dd19d910d0c9'),
+                         (0x0922,'f5cdef56012f00cdc714'),
+                         # Restore the selected save and its formation policy before preview.
+                         (0x1fd9,'11009601200062693a6296a7280109edb0cddb9a'),
+                         (0x0b45,'cd430eaf326996cd665faf'),
+                         (0x2115,'326296c9'), (0x5f53,'211090111190af77019f03cdf320cd665f180d1101966268770e5fedb0c31521'),
+                         (0x14c4,'01390021009b11019b3600edb0210000c9'),
+                         (0x2da9,'cb00cb009204d2ad2d67c9'),
+                         (0x2df7,'7afe207c30b0bb38ad0493bb30fbcb0018a0000054'),
                          (0x238a, '11b09e016800edb0cde69b0000cd4933')):
         if main[address:address+len(bytes.fromhex(raw))] != bytes.fromhex(raw):
             raise ValueError(f'Capacity hook changed at{address:04X}')
@@ -596,9 +607,9 @@ def validate(main, sub, feature, stars):
         raise ValueError('Extra view copy loop changed')
     # The limit must reduce actual work, not merely admission. These are raw
     # Z80 declarations stored as data in the Konami ROM, before RAM bootstrap.
-    for offset, raw in ((0x1886,call+'4859'),(0x189b,call+'c35bc021009e'),
-                        (0x1896,f'06{private:02x}'), (0x18a2,f'06{private:02x}c3685b00000000'),
-                        (0x19a5,f'06{bullets:02x}'),
+    for offset, raw in ((0x1886,call+'4859'),(0x189b,call+'c35bc021839e'),
+                        (0x188e,f'21809e06{private:02x}c35a59'), (0x18a2,f'06{private:02x}c3c35b00000000'),
+                        (0x19ad,f'06{bullets:02x}'),
                         (0x18ab,'3a0e9bfe033fd03a989efe02c9000000'), (0x1933,'0603'),
                         (0x18bb,f'eda01e8021509e01{4*bullets:02x}00cd{first & 255:02x}{first >> 8:02x}1eb02e800e18c30121')):
         if sub[offset:offset+len(bytes.fromhex(raw))] != bytes.fromhex(raw):
@@ -628,7 +639,9 @@ def validate(main, sub, feature, stars):
         raise ValueError('Added-object renderer must start exactly at shared0180')
     from progression import compiled_actor_target
     batch_count=0x234e if compiled_actor_target()==0x4905 else 0x234b
-    for address,raw in ((0x09bb,'3a209e'),(0x4527,'0000000000'),(0x4531,'3a209e'),(0x4536,'0000000000'),
+    for address,raw in ((0x09bb,'3a209e'),(0x4527,'3a6e90a7c03a209ea7c03a00903cc018080000000000000000'),
+                        (0x45a3,'0f0f0f0fe60ec60a6f26467efd7701472c7efd7702cb67c8fd770604fd7005'
+                                '2100907e3cc02c7efd9603c604fe09d03e28fd9600c604fe09d02d36f0c9'),
                         (0x4541,'dd21209efd21909e'),(0x457c,'dd21209efd21909e'),
                         (0x5cec,'3a939e'),(batch_count,'060a'+call+'5e23')):
         if main[address:address+len(bytes.fromhex(raw))]!=bytes.fromhex(raw):

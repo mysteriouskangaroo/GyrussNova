@@ -5,13 +5,16 @@ LIFE_ERASE:
     LD BC,$0C11 ;12 columns to clear, native yellow score color11; B ends at0.
     LD DE,31
     LD HL,$869E
+    XOR A
 LIFE_CLEAR:
-    LD (HL),$83
+    ; 83 is blank only in bank 0. Clear with 00 (blank in both
+    ; banks), then retire the bank bits before a screen fill uses 83.
+    LD (HL),A
     INC HL
-    LD (HL),$83
+    LD (HL),A
     ADD HL,DE
     DJNZ LIFE_CLEAR
-    RET
+    JR LIFE_CLEAR_BANK
 LIFE_DRAW:
     ASSERT $ == $42EE
     CALL LIFE_ERASE
@@ -36,26 +39,28 @@ LIFE_DRAW_CONTINUE:
     LD ($839E),HL
     LD DE,$875F ; x24,y248: beside the ship, centered on its visible artwork.
     CALL $54AC ; max(total lives-1,0): only spare ships are displayed.
+    LD L,100
+    CALL LIFE_DIGIT
+    LD L,10
+    CALL LIFE_DIGIT
+    JP $078E ; Always display ones, even on the last ship.
+LIFE_DIGIT:
     LD H,$FF
-LIFE_HUNDREDS:
+LIFE_DIVIDE:
     INC H
-    SUB 100
-    JR NC,LIFE_HUNDREDS
-    ADD A,100
+    SUB L
+    JR NC,LIFE_DIVIDE
+    ADD A,L
     LD L,A
     LD A,H
-    CALL $531D ; Write a digit; advance only after a visible digit.
-    LD H,$FF
+    CALL $531D ; Leading zero suppression leaves HL intact.
     LD A,L
-LIFE_TENS:
-    INC H
-    SUB 10
-    JR NC,LIFE_TENS
-    ADD A,10
-    LD L,A
-    LD A,H
-    CALL $531D
-    LD A,L
-    JP $078E ; Native numeric glyph writer: ones always shown, including0.
+    RET
+LIFE_CLEAR_BANK:
+    LD H,B ; B=0 after DJNZ. Keep C=11 for the digit writer.
+    LD L,B
+    LD ($837E),HL
+    LD ($839E),HL
+    RET
     ASSERT $ <= $4338
     DEFS $4338-$,0

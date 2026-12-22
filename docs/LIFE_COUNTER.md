@@ -108,3 +108,6 @@ archive was not overwritten.
 
 The later pixel-alignment and asteroid-shot changes are bound to their rebuilt
 package in [HUD_ALIGNMENT_AND_ASTEROIDS_RESULTS.json](HUD_ALIGNMENT_AND_ASTEROIDS_RESULTS.json).
+
+See [turn boundaries and hyperspace](TURN_BOUNDARIES.md) for the current
+reset, HUD erase and sound-command behavior.

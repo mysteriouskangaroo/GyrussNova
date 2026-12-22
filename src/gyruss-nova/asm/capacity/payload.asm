@@ -87,17 +87,16 @@ CAP_SELECT_NATIVE:
     LD A,($9000)
     INC A
     RET NZ
-    LD IX,$9E00
-    LD IY,$9E80
+    LD HL,$9E80
     LD B,CAP_PRIVATE_COUNT ; Third physical record belongs to the invulnerable asteroid.
     JP $595A
     DEFS CAP_HIT_SINGLE-$,0
     DB CAP_RANGE_CALL
     DW $5BC3 ; Player-only swept radial test; ship/enemy shots retain5B79.
     RET NZ
-    LD HL,$9E00
+    LD HL,$9E83
     LD B,CAP_PRIVATE_COUNT ; Third physical record belongs to the invulnerable asteroid.
-    JP $5B68 ; Set the angle pointer for private routed targets.
+    JP $5BC3
     DEFS CAP_WARNING_RAPID-$,0
     ASSERT $ == CAP_WARNING_RAPID
     LD A,($9B0E)

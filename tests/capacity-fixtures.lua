@@ -113,6 +113,29 @@ local co=coroutine.create(function()
   check(mem:read_u8(0x90a0)==(hit and 240 or 255),'swept boundary')
   check(mem:read_u8(0x9e00)==(hit and 255 or 240) and mem:read_u8(0x9e10)==255,'first hit wins')
  end end
+ phase='stale-views'
+ -- Matching stale views must not hide the next eligible slot. With
+ -- 915E set, body contact skips the tenth native slot but still sees
+ -- private attackers. Shots always scan all ten native slots.
+ for _,body in ipairs({false,true})do
+  for _,limited in ipairs({0,1})do
+   clear()
+   mem:write_u8(0x9001,2)
+   mem:write_u8(0x915e,limited)
+   for _,item in ipairs({{0x9010,0x9810,0},{0x90a0,0x9858,255},
+                         {0x9e00,0x9e80,240},{0x9e10,0x9e88,255}})do
+    mem:write_u8(item[1],item[3]);mem:write_u8(item[1]+10,3)
+    mem:write_u8(item[2],40);mem:write_u8(item[2]+3,255)
+   end
+   cpu.state.HL.value=0x0228;cpu.state.DE.value=0x050b
+   invoke(body and 0x5943 or 0x5b53)
+   local native=not body or limited==0
+   check(mem:read_u8(0x9010)==0 and mem:read_u8(0x9e00)==240,'stale record unchanged')
+   check(mem:read_u8(0x90a0)==(native and 240 or 255) and
+         mem:read_u8(0x9e10)==(native and 255 or 240),'first active across pools')
+   check(mem:read_u8(0x9000)==(body and 240 or 255),'ship hit only by contact')
+  end
+ end
  phase='native-ship-body-bounds'
  -- The ship spans 24..30 hex radially and -5..+7 angularly.
  -- Straddle angle zero and keep incoming state 1 immune on contact.

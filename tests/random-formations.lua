@@ -104,7 +104,9 @@ local function finish(c)
    if mem:read_u8(0x960d)~=c.batch or mem:read_u8(0x913e)~=0 or mem:read_u8(0x9010)~=0 or mem:read_u8(0x91fe)~=0 then fail("preview altered native scheduling or allocated actors")end
    if mem:read_u8(0x9b02)~=128 or mem:read_u8(0x9b2f)~=c.id then fail("queued count/flag")end
    c.rotation=mem:read_u8(0x9b00);c.reverse=mem:read_u8(0x9b01)
-   if c.rotation~=(c.rng&0xf0)then fail("sixteen-position selector changed the sampled rotation")end
+   local expected=c.rng&0xf0
+   if c.id>=40 then expected=(c.rng&128)|cfg.bonus_starts[c.id-39][1+(c.rng&7)] end
+   if c.rotation~=expected then fail("wrong queued rotation for catalog "..c.id.." sample "..c.rng)end
    rotations[c.rotation]=true;reversals[c.reverse]=true
    if c.stage%4==1 then
     if c.reverse~=c.expected_reverse then fail("2-warps direction differs from primary outgoing CCW")end

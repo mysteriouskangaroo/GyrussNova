@@ -9,13 +9,13 @@
     JP NZ,$3804 ; Preserve the complete native ship-death particle behavior.
 STAR_LIVE:
     ASSERT $ == $9EB7
+    LD A,($922E)
+    CP 16
+    JR NC,STAR_ZERO ; Population alone can suppress all optional stars.
+    LD C,A
     LD HL,$9330
     LD DE,16
     LD B,CAP_BULLET_COUNT
-    LD A,($922E) ; Prior completed moving-object count, including extras/specials.
-    CP 16
-    JR NC,STAR_ZERO ; Even an empty shot pool cannot raise the quota.
-    LD C,A
 STAR_COUNT_SHOTS:
     LD A,(HL)
     INC A
@@ -45,19 +45,27 @@ STAR_QUOTA_READY:
     LD C,$C0 ; Native respawn radius192..255, not the pressure-counter remainder.
     CALL $3A37 ; Native movement/color/RNG only for visible positions.
 STAR_CLEAR_HIDDEN:
-    LD A,8
-    LD HL,CAP_STAR_QUOTA
-    SUB (HL)
-    LD B,A
+    ; 38EF gives IX and IY identical low bytes (38 + 4*quota
+    ; after 3A37). B is zero on both paths. Walk the selected
+    ; shared bank in HL and mirror the low byte on local page 99.
+    PUSH IX
+    POP HL
+    LD D,$99
+STAR_CLEAR_PAIR:
+    XOR A
+    LD E,L
+    LD (DE),A
+    LD (HL),A
+    LD A,L
+    ADD A,32
+    LD L,A
+    LD (HL),B
+    SUB 28 ; next first piece, four bytes from the last
+    LD L,A
+    CP $58
+    JR NZ,STAR_CLEAR_PAIR
     LD DE,4
     XOR A
-STAR_CLEAR_PAIR:
-    LD (IY+0),A
-    LD (IX+0),A
-    LD (IX+32),A
-    ADD IY,DE
-    ADD IX,DE
-    DJNZ STAR_CLEAR_PAIR
     LD HL,$9918 ; Retired original enemy-shot views: decorative during live play.
     LD B,8
 STAR_CLEAR_IDLE_VIEWS:

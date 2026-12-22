@@ -4,7 +4,7 @@ No ROM input or binary patching. Edits become commented graphics assembly.
 """
 import json,re
 from pathlib import Path
-from entry_formations import arrows,encode_glyph,profile,flags
+from entry_formations import arrows,encode_glyph,profile,write_entrance_tables
 
 ROOT=Path(__file__).resolve().parents[1]
 SHAPES={
@@ -61,6 +61,6 @@ def main():
  icon_codes=[bank[family]for bank in (BASE_CODES,VARIANT_CODES)for family in families]
  source=source[:lo]+'\n    DB '+','.join(f'${v:02X}'for v in icon_codes)+'\n'+source[hi:]
  p.write_text(source)
- (asm/'warnings/flags.asm').write_text('; Source-proven storage transforms/origins; bit2 selects regular type B.\n'+''.join('    DB '+','.join(f'${flags(f):02X}'for f in doc['formations'][i:i+16])+'\n'for i in range(0,48,16))+'    ASSERT $ == $577E\n')
+ write_entrance_tables(asm, doc['formations'])
 
 if __name__=='__main__':main()

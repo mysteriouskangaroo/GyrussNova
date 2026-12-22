@@ -1,8 +1,8 @@
 ; Native parked-enemy art. Low-three-bit XOR is exactly the old phase test.
-; Caller23FA needs BC preserved; skip stack work on seven of eight phases.
-; C and B were dead on the old mismatch return. Both are restored here.
+; Caller $23F8 needs BC preserved; skip stack work on seven of eight phases.
+; B and C now hold the shared bearing and radius offsets.
     ASSERT $ == $30DB
-    LD A,C ; Caller supplies the unchanged frame, cached once for all36 slots.
+    LD A,($9400)
     XOR (IX+15)
     AND 7
     RET NZ
@@ -30,13 +30,12 @@
     LD (IY+1),A
     INC HL
     INC HL
-    LD D,(HL)
+    LD A,(HL)
     BIT 7,B
     JR Z,PARKED_COLOR
-    LD A,D
     XOR $C0
-    LD D,A
 PARKED_COLOR:
+    LD D,A
     LD H,$32
     LD L,C
     INC L ; Exact3201+((id>>2)&15), no page carry possible.

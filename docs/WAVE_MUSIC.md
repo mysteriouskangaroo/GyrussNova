@@ -51,3 +51,6 @@ observing music selection and C100 delivery alongside multiple wave clears,
 deaths, first chance stage, round checks and NMI timing. Nova also runs the
 existing observer-only chance-stage assertions. These are source/emulator
 checks; subjective listening and physical-board validation remain separate.
+
+See [turn boundaries and hyperspace](TURN_BOUNDARIES.md) for the current
+reset, HUD erase and sound-command behavior.

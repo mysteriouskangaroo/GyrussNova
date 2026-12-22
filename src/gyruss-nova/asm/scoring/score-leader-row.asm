@@ -52,9 +52,15 @@ SCORE_DRAW_CURRENT:
     JP SCORE_DRAW_P2
 SCORE_NEW_GAME:
     ASSERT $ == $14C4 ; Cross-chip call at5F73.
-    LD HL,$9B30
-    LD DE,$9B31
-    LD BC,9
+    ; Only on a fresh game. Drop the queued batch, its saved route,
+    ; preview cells and catalog ID before clearing both player scores.
+    ; Stop at 9B39, below the leaderboard. Death and resume bypass this.
+    LD BC,$39
+RESET_ENTRY_STATE:
+    ASSERT $ == $14C7
+    ; A turn boundary enters here with BC=47 to retain both scores.
+    LD HL,$9B00
+    LD DE,$9B01
     LD (HL),0
     LDIR
     LD HL,0 ; Native5F7F stores this to both saved stage counters.

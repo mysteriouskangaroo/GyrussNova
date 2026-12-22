@@ -533,8 +533,8 @@ def structural(chips, manifest):
             raise ValueError('Forecast must use native geometric steps')
         from formation_model import transform
         for f in catalog:
-            if f['storage_rotation']&15 or not isinstance(f['storage_reverse'],bool):
-                raise ValueError('Packed storage transforms require16-unit rotations and boolean reversal')
+            if f['storage_rotation']&31 or not isinstance(f['storage_reverse'],bool):
+                raise ValueError('Packed storage transforms require32-unit rotations and boolean reversal')
             p=f['storage_address'];n=main[p]
             records=[tuple(main[p+1+3*i:p+4+3*i])for i in range(n)]
             if transform(records,rotation=f['storage_rotation'],reverse=f['storage_reverse'])!=[tuple(r)for r in f['records']]:
@@ -617,7 +617,7 @@ def structural(chips, manifest):
             raise ValueError('Queue must require idle warning storage and a valid native sequence state')
         if main[0x26cc:0x26cf]!=bytes.fromhex('c36104') or main[0x2a84:0x2a87]!=bytes.fromhex('cdfe55'):
             raise ValueError('Forward warning clock must follow native appearances and last-enemy bonus')
-        if main[0x461:0x471]!=bytes.fromhex('c3e51e32fe9132989ec9')+bytes(6):
+        if main[0x461:0x471]!=bytes.fromhex('c3e51e32fe9132989ec9cb80cb9079c9'):
             raise ValueError('Appearance/count trampoline must preserve native route and cohort ownership')
         if main[0x5552:0x5561]!=bytes.fromhex('3a039ba7c8212c9b35c0c3ef56')+bytes(2):
             raise ValueError('Visible-warning lifetime must erase artwork without forgetting the queued formation')
@@ -645,16 +645,18 @@ def structural(chips, manifest):
                 raise ValueError(f'Warning cleanup/drain/reset contract changed at{address:04X}')
         if any(type(f.get('direction_reference_clockwise')) is not bool for f in catalog):
             raise ValueError('Retain formation direction reference separately from warning arrow bearing')
-        from entry_formations import direction_reversal
-        direction_mask = sum(int(direction_reversal(f, 'counterclockwise', flip='x')) << f['id'] for f in catalog[:24])
-        direction_code = bytes.fromhex('3a0b96e603fe01c07be6073c477b0f0f0fe603')
-        # HL=424B, followed by rotate/byte extraction and the catalog-derived mask.
-        direction_code += bytes.fromhex('214b42cf0f10fde68032019bc9')
-        direction_code += direction_mask.to_bytes(3,'little')
-        if main[0x422b:0x422b+len(direction_code)] != direction_code or any(main[0x422b+len(direction_code):0x4251]):
-            raise ValueError('Wave2 counterclockwise policy differs from the measured outgoing catalog')
+        from entry_formations import BONUS_STARTS, rotation_for_sample
+        if main[0x39d:0x3a5] != bytes(x << 3 for x in BONUS_STARTS):
+            raise ValueError('Bonus start table differs from the screened rotations')
+        for index, f in enumerate(catalog):
+            selected = {rotation_for_sample(index, value) for value in range(256)}
+            if sorted(selected) != f.get('allowed_rotations', f['entry_rotation_bins']):
+                raise ValueError(f'Incorrect allowed rotations for formation {index}')
+        direction_code = bytes.fromhex('477bfe28300d3a0b96e6033d79c078070707c979e60380e60f219b03cfa9e638a94fc36b0400')
+        if main[0x422b:0x4251] != direction_code:
+            raise ValueError('Queued rotation and direction selector changed')
         checks.append('Formation direction:2-warps primary sweep CCW;3/1/chance random; queued transform shared by warnings and release')
-        checks.append("Random entrances: sixteen evenly spaced rotations for every regular/chance formation; independent reversal; bounded foreground gate forecast and speed-calibrated16-bearing arrows;48 mapped RAM bytes; no launch delays or added actors/chips")
+        checks.append("Random entrances: sixteen rotations except eight screened rotations for bonus patterns 40..47; independent reversal; bounded foreground gate forecast and speed-calibrated16-bearing arrows;48 mapped RAM bytes; no launch delays or added actors/chips")
     # Reset0000 -> 04EA: B=0 iterates 256 bytes, 0F10..100F, then
     # SUB B3 / JP NZ,3785. This is Gyruss's native test, not Pac-Man's sums.
     if main[0x04ea:0x0519] != bytes.fromhex(manifest["native_startup_bytes"]):
@@ -1012,7 +1014,9 @@ def build(args):
         check_layout(manifest)
         if args.tree == 'gyruss-nova':
             from progression import generate
+            from entry_formations import write_entrance_tables
             generate()
+            write_entrance_tables(asm, json.loads((asm/'formation-catalog.json').read_text())['formations'])
             if 'capacity_trial_v1' in manifest.get('features',{}):
                 from capacity import generate as generate_capacity
                 generate_capacity()

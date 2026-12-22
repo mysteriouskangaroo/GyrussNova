@@ -1,0 +1,541 @@
+{
+  "deadline_ms": 16.5000165,
+  "difficulty": 8,
+  "frames_per_run": 15000,
+  "columns_C_to_U": {
+    "E175": [
+      150,
+      200,
+      175,
+      200,
+      "Yes",
+      150,
+      13,
+      13,
+      13,
+      13,
+      130,
+      10,
+      150,
+      200,
+      4.2075,
+      4.2075,
+      8.415,
+      8.415,
+      200
+    ],
+    "E175 dense": [
+      150,
+      100,
+      175,
+      100,
+      "Yes",
+      150,
+      13,
+      13,
+      13,
+      13,
+      130,
+      10,
+      150,
+      200,
+      0.0165,
+      0.0165,
+      0.033,
+      0.033,
+      200
+    ]
+  },
+  "runs": [
+    {
+      "setting": "E175",
+      "version": "before",
+      "start": 25,
+      "source_sha256": "6b3a83f4558094eaa6f75c3bc84e5ff7ff198119a445446f30506263324239a2",
+      "archive_sha256": "069074feb276a57887044e54f4e6f175bd47133b7ec0eb1142cb110a462882a6",
+      "nested": 0,
+      "resets": 0,
+      "invalid_bullet_speeds": 0,
+      "waves_cleared": 5,
+      "passed": false,
+      "regular_single": {
+        "updates": 13018,
+        "late": 8,
+        "peak_ms": 18.0931
+      },
+      "chance_single": {
+        "updates": 1074,
+        "late": 0,
+        "peak_ms": 14.8493
+      },
+      "regular": {
+        "updates": 13018,
+        "late": 8,
+        "peak_ms": 18.0931
+      },
+      "chance": {
+        "updates": 1074,
+        "late": 0,
+        "peak_ms": 14.8493
+      },
+      "beam_live": {
+        "updates": 1304,
+        "late": 7,
+        "peak_ms": 18.0931
+      },
+      "peak_regular_sections_ms": {
+        "all_enemies": 8.934,
+        "routed_actors": 7.197,
+        "compiled_actor": 6.589,
+        "clock_wrapper": 6.262,
+        "fire_attempt": 2.08,
+        "collisions": 1.956,
+        "fire_eligible": 1.897,
+        "parked": 1.691,
+        "shot_scan": 1.251
+      },
+      "invalid_aim_targets": 0
+    },
+    {
+      "setting": "E175",
+      "version": "before",
+      "start": 49,
+      "source_sha256": "6b3a83f4558094eaa6f75c3bc84e5ff7ff198119a445446f30506263324239a2",
+      "archive_sha256": "069074feb276a57887044e54f4e6f175bd47133b7ec0eb1142cb110a462882a6",
+      "nested": 0,
+      "resets": 0,
+      "invalid_bullet_speeds": 0,
+      "waves_cleared": 6,
+      "passed": false,
+      "regular_single": {
+        "updates": 13058,
+        "late": 1,
+        "peak_ms": 16.7337
+      },
+      "chance_single": {
+        "updates": 1041,
+        "late": 0,
+        "peak_ms": 14.9404
+      },
+      "regular": {
+        "updates": 13058,
+        "late": 1,
+        "peak_ms": 16.7337
+      },
+      "chance": {
+        "updates": 1041,
+        "late": 0,
+        "peak_ms": 14.9404
+      },
+      "beam_live": {
+        "updates": 739,
+        "late": 0,
+        "peak_ms": 16.4336
+      },
+      "peak_regular_sections_ms": {
+        "all_enemies": 7.92,
+        "routed_actors": 6.662,
+        "compiled_actor": 6.053,
+        "clock_wrapper": 5.684,
+        "collisions": 1.958,
+        "double_vector": 1.245,
+        "fire_eligible": 1.227,
+        "parked": 1.212,
+        "enemy_bullets": 1.204
+      },
+      "invalid_aim_targets": 0
+    },
+    {
+      "setting": "E175",
+      "version": "after",
+      "start": 25,
+      "source_sha256": "26d23cb5613d50ba327da2f505af7b729aba1a20803b36cbe3df18ededdc5656",
+      "archive_sha256": "902273b45f56aa528ec7a03b2168edd791bbbfad44e5ff23f965a7df2836fdc1",
+      "nested": 0,
+      "resets": 0,
+      "invalid_bullet_speeds": 0,
+      "waves_cleared": 6,
+      "passed": false,
+      "regular_single": {
+        "updates": 13004,
+        "late": 7,
+        "peak_ms": 18.1735
+      },
+      "chance_single": {
+        "updates": 1089,
+        "late": 0,
+        "peak_ms": 15.084
+      },
+      "regular": {
+        "updates": 13004,
+        "late": 7,
+        "peak_ms": 18.1735
+      },
+      "chance": {
+        "updates": 1089,
+        "late": 0,
+        "peak_ms": 15.084
+      },
+      "beam_live": {
+        "updates": 1601,
+        "late": 1,
+        "peak_ms": 17.4049
+      },
+      "peak_regular_sections_ms": {
+        "all_enemies": 9.445,
+        "routed_actors": 8.531,
+        "compiled_actor": 7.922,
+        "clock_wrapper": 7.553,
+        "collisions": 1.371,
+        "enemy_bullets": 1.246,
+        "double_vector": 1.212,
+        "fire_attempt": 1.185,
+        "fire_eligible": 1.002
+      },
+      "invalid_aim_targets": 0
+    },
+    {
+      "setting": "E175",
+      "version": "after",
+      "start": 49,
+      "source_sha256": "26d23cb5613d50ba327da2f505af7b729aba1a20803b36cbe3df18ededdc5656",
+      "archive_sha256": "902273b45f56aa528ec7a03b2168edd791bbbfad44e5ff23f965a7df2836fdc1",
+      "nested": 0,
+      "resets": 0,
+      "invalid_bullet_speeds": 0,
+      "waves_cleared": 6,
+      "passed": false,
+      "regular_single": {
+        "updates": 13079,
+        "late": 1,
+        "peak_ms": 17.1953
+      },
+      "chance_single": {
+        "updates": 1020,
+        "late": 0,
+        "peak_ms": 14.8184
+      },
+      "regular": {
+        "updates": 13079,
+        "late": 1,
+        "peak_ms": 17.1953
+      },
+      "chance": {
+        "updates": 1020,
+        "late": 0,
+        "peak_ms": 14.8184
+      },
+      "beam_live": {
+        "updates": 1117,
+        "late": 0,
+        "peak_ms": 15.8939
+      },
+      "peak_regular_sections_ms": {
+        "all_enemies": 7.917,
+        "routed_actors": 6.687,
+        "compiled_actor": 6.078,
+        "clock_wrapper": 5.399,
+        "fire_eligible": 1.835,
+        "asteroid": 1.464,
+        "shot_scan": 1.198,
+        "parked": 1.184,
+        "enemy_bullets": 1.108
+      },
+      "invalid_aim_targets": 0
+    },
+    {
+      "setting": "E175 dense",
+      "version": "before",
+      "start": 25,
+      "source_sha256": "8454e2569e3df414a610fd56b2891f886661a3d3fa88aac79a3e6c056582c1f7",
+      "archive_sha256": "f25a70566c870ac44a329219101284cee292c3398592209618125e50dfca73d1",
+      "nested": 0,
+      "resets": 0,
+      "invalid_bullet_speeds": 0,
+      "waves_cleared": 6,
+      "passed": false,
+      "regular_single": {
+        "updates": 13134,
+        "late": 20,
+        "peak_ms": 17.6644
+      },
+      "chance_single": {
+        "updates": 946,
+        "late": 0,
+        "peak_ms": 15.7705
+      },
+      "regular": {
+        "updates": 13134,
+        "late": 20,
+        "peak_ms": 17.6644
+      },
+      "chance": {
+        "updates": 946,
+        "late": 0,
+        "peak_ms": 15.7705
+      },
+      "beam_live": {
+        "updates": 4662,
+        "late": 17,
+        "peak_ms": 17.6644
+      },
+      "peak_regular_sections_ms": {
+        "all_enemies": 7.026,
+        "routed_actors": 5.522,
+        "compiled_actor": 4.913,
+        "clock_wrapper": 4.226,
+        "collisions": 1.818,
+        "asteroid": 1.481,
+        "parked": 1.458,
+        "enemy_bullets": 1.108,
+        "independent_move": 0.786
+      },
+      "invalid_aim_targets": 0
+    },
+    {
+      "setting": "E175 dense",
+      "version": "before",
+      "start": 49,
+      "source_sha256": "8454e2569e3df414a610fd56b2891f886661a3d3fa88aac79a3e6c056582c1f7",
+      "archive_sha256": "f25a70566c870ac44a329219101284cee292c3398592209618125e50dfca73d1",
+      "nested": 1,
+      "resets": 0,
+      "invalid_bullet_speeds": 0,
+      "waves_cleared": 6,
+      "passed": false,
+      "regular_single": {
+        "updates": 13072,
+        "late": 37,
+        "peak_ms": 18.1449
+      },
+      "chance_single": {
+        "updates": 990,
+        "late": 0,
+        "peak_ms": 15.9577
+      },
+      "regular": {
+        "updates": 13073,
+        "late": 38,
+        "peak_ms": 31.2933
+      },
+      "chance": {
+        "updates": 990,
+        "late": 0,
+        "peak_ms": 15.9577
+      },
+      "beam_live": {
+        "updates": 3877,
+        "late": 37,
+        "peak_ms": 18.1449
+      },
+      "peak_regular_sections_ms": {
+        "all_enemies": 7.463,
+        "routed_actors": 6.444,
+        "compiled_actor": 5.835,
+        "clock_wrapper": 5.466,
+        "collisions": 1.883,
+        "asteroid": 1.488,
+        "independent_move": 1.18,
+        "enemy_bullets": 1.012,
+        "parked": 0.973
+      },
+      "invalid_aim_targets": 0
+    },
+    {
+      "setting": "E175 dense",
+      "version": "after",
+      "start": 25,
+      "source_sha256": "b87f72e9816417bc2a9ce4e9470f45db6828e6f420b14e4dbebafc73d01732ab",
+      "archive_sha256": "88a3b33cf4abd8c4c00e68754fa6f1938a9a73071849d3e1c3247106c5b1c4ec",
+      "nested": 0,
+      "resets": 0,
+      "invalid_bullet_speeds": 0,
+      "waves_cleared": 6,
+      "passed": false,
+      "regular_single": {
+        "updates": 13151,
+        "late": 18,
+        "peak_ms": 17.985
+      },
+      "chance_single": {
+        "updates": 931,
+        "late": 0,
+        "peak_ms": 15.3047
+      },
+      "regular": {
+        "updates": 13151,
+        "late": 18,
+        "peak_ms": 17.985
+      },
+      "chance": {
+        "updates": 931,
+        "late": 0,
+        "peak_ms": 15.3047
+      },
+      "beam_live": {
+        "updates": 3967,
+        "late": 18,
+        "peak_ms": 17.985
+      },
+      "peak_regular_sections_ms": {
+        "all_enemies": 9.322,
+        "routed_actors": 7.618,
+        "compiled_actor": 7.01,
+        "clock_wrapper": 6.641,
+        "parked": 1.658,
+        "double_vector": 1.525,
+        "enemy_bullets": 1.223,
+        "collisions": 1.129,
+        "fire_attempt": 0.99
+      },
+      "invalid_aim_targets": 0
+    },
+    {
+      "setting": "E175 dense",
+      "version": "after",
+      "start": 49,
+      "source_sha256": "b87f72e9816417bc2a9ce4e9470f45db6828e6f420b14e4dbebafc73d01732ab",
+      "archive_sha256": "88a3b33cf4abd8c4c00e68754fa6f1938a9a73071849d3e1c3247106c5b1c4ec",
+      "nested": 0,
+      "resets": 0,
+      "invalid_bullet_speeds": 0,
+      "waves_cleared": 5,
+      "passed": false,
+      "regular_single": {
+        "updates": 13084,
+        "late": 34,
+        "peak_ms": 17.9792
+      },
+      "chance_single": {
+        "updates": 981,
+        "late": 0,
+        "peak_ms": 14.8132
+      },
+      "regular": {
+        "updates": 13084,
+        "late": 34,
+        "peak_ms": 17.9792
+      },
+      "chance": {
+        "updates": 981,
+        "late": 0,
+        "peak_ms": 14.8132
+      },
+      "beam_live": {
+        "updates": 4419,
+        "late": 34,
+        "peak_ms": 17.9792
+      },
+      "peak_regular_sections_ms": {
+        "all_enemies": 8.981,
+        "routed_actors": 7.201,
+        "compiled_actor": 6.592,
+        "clock_wrapper": 6.223,
+        "parked": 1.734,
+        "fire_attempt": 1.618,
+        "fire_eligible": 1.48,
+        "collisions": 1.419,
+        "enemy_bullets": 1.353
+      },
+      "invalid_aim_targets": 0
+    },
+    {
+      "setting": "Workbook",
+      "version": "after",
+      "start": 25,
+      "source_sha256": "f0457faaa514fc81a56afb266d067b2f4831fa28f16d5f953b0bdce9c90526f5",
+      "archive_sha256": "7d090b1dc0535f10166d70c6a2212b4a10eee89e86cdc38c80ba5300fe624ae0",
+      "nested": 0,
+      "resets": 0,
+      "invalid_bullet_speeds": 0,
+      "waves_cleared": 5,
+      "passed": true,
+      "regular_single": {
+        "updates": 12078,
+        "late": 0,
+        "peak_ms": 15.6921
+      },
+      "chance_single": {
+        "updates": 2022,
+        "late": 0,
+        "peak_ms": 12.5452
+      },
+      "regular": {
+        "updates": 12078,
+        "late": 0,
+        "peak_ms": 15.6921
+      },
+      "chance": {
+        "updates": 2022,
+        "late": 0,
+        "peak_ms": 12.5452
+      },
+      "beam_live": {
+        "updates": 2219,
+        "late": 0,
+        "peak_ms": 15.5827
+      },
+      "peak_regular_sections_ms": {
+        "all_enemies": 8.211,
+        "routed_actors": 6.436,
+        "compiled_actor": 6.002,
+        "entry_route": 3.713,
+        "fire_eligible": 1.961,
+        "parked": 1.729,
+        "shot_scan": 1.314,
+        "enemy_bullets": 1.215,
+        "shot_launch": 1.072
+      },
+      "invalid_aim_targets": 0
+    },
+    {
+      "setting": "Workbook",
+      "version": "after",
+      "start": 49,
+      "source_sha256": "f0457faaa514fc81a56afb266d067b2f4831fa28f16d5f953b0bdce9c90526f5",
+      "archive_sha256": "7d090b1dc0535f10166d70c6a2212b4a10eee89e86cdc38c80ba5300fe624ae0",
+      "nested": 0,
+      "resets": 0,
+      "invalid_bullet_speeds": 0,
+      "waves_cleared": 5,
+      "passed": true,
+      "regular_single": {
+        "updates": 12239,
+        "late": 0,
+        "peak_ms": 15.1992
+      },
+      "chance_single": {
+        "updates": 1861,
+        "late": 0,
+        "peak_ms": 12.0583
+      },
+      "regular": {
+        "updates": 12239,
+        "late": 0,
+        "peak_ms": 15.1992
+      },
+      "chance": {
+        "updates": 1861,
+        "late": 0,
+        "peak_ms": 12.0583
+      },
+      "beam_live": {
+        "updates": 2376,
+        "late": 0,
+        "peak_ms": 15.1992
+      },
+      "peak_regular_sections_ms": {
+        "all_enemies": 3.988,
+        "routed_actors": 2.605,
+        "expanded_allocator": 2.263,
+        "center_allocator": 2.206,
+        "compiled_actor": 2.172,
+        "parked": 1.337,
+        "enemy_bullets": 1.288,
+        "warning_tail": 1.155,
+        "collisions": 1.095
+      },
+      "invalid_aim_targets": 0
+    }
+  ]
+}

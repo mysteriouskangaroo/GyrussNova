@@ -6,7 +6,7 @@ from test_three_warp_formations import lua
 
 def main():
  parser=argparse.ArgumentParser()
- parser.add_argument('--before',type=Path,help='Compare two builds with the cached frame register convention')
+ parser.add_argument('--before',type=Path,help='Compare two builds of the parked-enemy loop')
  args=parser.parse_args()
  out,v=current_build('gyruss-nova',True)
  # The old capture predates both the resident code pages and the live input
@@ -42,8 +42,11 @@ def main():
   r=before['registers']
   # 36 advances end at 92F0 and 98F0. The final EC + 4 sets
   # sign, half carry and flag bit 5, leaving AF at F0B0.
-  expected=dict(r,BC=0xf0,HL=0x92f0,DE=16,HL2=r['HL'],DE2=r['DE'],
-                BC2=(regs['BC']&0xff00)|before['phase'],
+  # The recent baseline already returned the cursor bank selected.
+  bank='2' if r['HL']==0x92f0 else ''
+  ram=bytes.fromhex(after['memory'])
+  expected=dict(r,BC=0xf0,HL=0x92f0,DE=16,HL2=r['HL'+bank],DE2=r['DE'+bank],
+                BC2=(ram[0x475]<<8)|ram[0x476],
                 AF=0xf0b0,
                 IX=regs['IX'] if last is None else 0x90b0+16*last,
                 IY=(0x9800|(regs['IY']&255)) if last is None else 0x9860+4*last)
@@ -52,9 +55,10 @@ def main():
  for a,b in zip(runs['before']['cases'],runs['after']['cases']):
   assert a['mode']==b['mode']and a['phase']==b['phase']
   # Lua checks both installed pages byte-for-byte against each package.
-  # Only the added view copy stub differs within the capacity page.
+  # The collision and view stubs differ within the capacity page.
   def resident(p):
-   return 0x9680<=p<0x9780 or 0x9abb<=p<0x9ad1
+   return (0x9680<=p<0x9780 or 0x9a8e<=p<0x9a9b or p in (0x9aa0,0x9aa5)
+           or 0x9abb<=p<0x9ad1)
   assert not any(resident(p) for case in (a,b) for p,_ in case['writes'])
   diff=[(hex(p),x,y) for p,(x,y) in enumerate(zip(bytes.fromhex(a['memory']),bytes.fromhex(b['memory'])),0x9000)
         if x!=y and not resident(p)]
@@ -80,6 +84,6 @@ def main():
  saved=old[0]['cycles']-new[0]['cycles']
  projected=16831.380-saved/3.072
  assert projected<1e6/60.606,(saved,projected)
- report=dict(passed=True,source_sha256=v['source_sha256'],archive_sha256=v['archive_sha256'],script_sha256=script_sha,fixture_sha256=sha(fixture.read_bytes()),baseline_source_sha256=previous['source_sha256'],cases=34,historical_cases=33,historical_cycles_saved=saved,captured_background_cycles_saved=savings[0],captured_frame_projection_us=projected,minimum_cycles_saved=min(savings),maximum_cycles_saved=max(savings),full_nmi_refresh_seed=27,limits='Declared source-built RAM/PC fixtures: exact RAM and ordered writes across captured background state, full-NMI continuation, all animation phases, live/empty/mixed/effect pools. The full-NMI case normalizes R=27 once at2C86 to isolate the background comparison from intentionally changed controller instruction history; native retries and sampler execute. Alternate C holds the frame after the cursor loop; callers traced dead. Frame projection is a cost comparison, not a replacement for complete live NMI tours.')
+ report=dict(passed=True,source_sha256=v['source_sha256'],archive_sha256=v['archive_sha256'],script_sha256=script_sha,fixture_sha256=sha(fixture.read_bytes()),baseline_source_sha256=previous['source_sha256'],cases=34,historical_cases=33,historical_cycles_saved=saved,captured_background_cycles_saved=savings[0],captured_frame_projection_us=projected,minimum_cycles_saved=min(savings),maximum_cycles_saved=max(savings),full_nmi_refresh_seed=27,limits='Declared source-built RAM/PC fixtures: exact RAM and ordered writes across captured background state, full-NMI continuation, all animation phases, live/empty/mixed/effect pools. The full-NMI case normalizes R=27 once at2C86 to isolate the background comparison from intentionally changed controller instruction history; native retries and sampler execute. Alternate BC holds the bearing and radius offsets after the cursor loop; callers traced dead. Frame projection is a cost comparison, not a replacement for complete live NMI tours.')
  write(out/'background-update.json',report);print(report,flush=True);assert sha(script.read_bytes())==script_sha
 if __name__=='__main__':main()

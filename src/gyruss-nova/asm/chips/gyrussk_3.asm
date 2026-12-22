@@ -96,18 +96,71 @@
     DB $0F,$FE,$02,$C0,$3A,$01,$90,$C6,$10,$32,$06,$90,$C6,$E0,$32,$07 ; $44F0
     DB $90,$C6,$30,$32,$08,$90,$C6,$C0,$32,$09,$90,$C6,$50,$32,$0A,$90 ; $4500
     DB $C6,$A0,$32,$0B,$90,$C9,$3A,$AE,$91,$A7,$C0,$3A,$4E,$91,$A7,$C8 ; $4510
-    DB $21,$5E,$91,$7E,$A7,$20,$52,$00,$00,$00,$00,$00,$3A,$6E,$90,$A7 ; $4520
-    DB $C0,$3A,$20,$9E,$A7,$C0,$00,$00,$00,$00,$00,$3A,$00,$90,$3C,$C0 ; $4530
+    LD HL,$915E
+    LD A,(HL)
+    AND A
+    JR NZ,$4579
+    ; Keep all three launch checks in order. The old two five-byte
+    ; reservations are unreachable. Leave the 4569 integrity sum intact.
+    LD A,($906E)
+    AND A
+    RET NZ
+    LD A,($9E20)
+    AND A
+    RET NZ
+    LD A,($9000)
+    INC A
+    RET NZ
+    JR $4540
+    DEFS $4540-$,0
+    ASSERT $ == $4540
     DB $35,$DD,$21,$20,$9E,$FD,$21,$90,$9E,$DD,$35,$00,$CD,$93,$2C,$21 ; $4540
     DB $06,$90,$3A,$00,$94,$07,$07,$E6,$01,$28,$01,$2C,$7E,$FD,$77,$03 ; $4550
     DB $3A,$F8,$24,$FD,$77,$00,$CD,$A3,$45,$21,$5E,$05,$AF,$06,$80,$96 ; $4560
     DB $23,$10,$FC,$C6,$9F,$32,$2C,$94,$C9,$CD,$E6,$5C,$DD,$21,$20,$9E ; $4570
     DB $FD,$21,$90,$9E,$DD,$36,$00,$FF,$3A,$0A,$96,$E6,$1F,$21,$C6,$44 ; $4580
     DB $D7,$FD,$66,$00,$DD,$6E,$03,$19,$FD,$74,$00,$DD,$75,$03,$7C,$FE ; $4590
-    DB $20,$38,$4B,$21,$0A,$46,$0F,$0F,$0F,$0F,$E6,$0E,$CF,$FD,$77,$01 ; $45A0
-    DB $47,$23,$7E,$FD,$77,$02,$CB,$67,$C8,$FD,$77,$06,$04,$FD,$70,$05 ; $45B0
-    DB $3A,$00,$90,$3C,$C0,$3A,$01,$90,$FD,$96,$03,$C6,$04,$FE,$09,$D0 ; $45C0
-    DB $3E,$28,$FD,$96,$00,$C6,$04,$FE,$09,$D0,$3E,$F0,$32,$00,$90,$C9 ; $45D0
+    DB $20,$38,$4B ; $45A0
+    ASSERT $ == $45A3
+    ; Radius selects one of eight glyph/color pairs on page 46.
+    RRCA
+    RRCA
+    RRCA
+    RRCA
+    AND $0E
+    ADD A,$0A
+    LD L,A
+    LD H,$46
+    LD A,(HL)
+    LD (IY+1),A
+    LD B,A
+    INC L
+    LD A,(HL)
+    LD (IY+2),A
+    BIT 4,A
+    RET Z
+    LD (IY+6),A
+    INC B
+    LD (IY+5),B
+    LD HL,$9000
+    LD A,(HL)
+    INC A
+    RET NZ
+    INC L
+    LD A,(HL)
+    SUB (IY+3)
+    ADD A,4
+    CP 9
+    RET NC
+    LD A,$28
+    SUB (IY+0)
+    ADD A,4
+    CP 9
+    RET NC
+    DEC L
+    LD (HL),$F0
+    RET
+    ASSERT $ == $45E0
     DB $3E,$FC,$32,$3B,$94,$CD,$31,$38,$CD,$D6,$01,$C3,$0B,$08,$DD,$36 ; $45E0
     DB $00,$00,$FD,$36,$00,$00,$AF,$32,$5E,$91,$C3,$D5,$96,$47,$3A,$44 ; $45F0
     DB $94,$87,$87,$D6,$0C,$80,$32,$6E,$90,$C9,$70,$D8,$70,$D8,$6E,$D8 ; $4600
@@ -497,7 +550,7 @@ NOVA_FORMATION_ROUTE:
 ; Retired row0: regular Neptune uses row23, secondary begins at515A.
     XOR A
     LD ($961F),A
-    JP $5C88 ; Replay native planet-travel sound helper.
+    JP $5C5B ; Queue 00 to silence music and effects before the 15 travel cue.
     NOP
     DB $12,$52,$12,$52,$6D,$16,$6D,$16 ; $515A | Retained secondary-table alias.
     DB $31,$52 ; $5162
@@ -664,31 +717,71 @@ ENTRY_SECONDARY_STORAGE_WAVE:
     DB $3A,$00,$90,$3C,$C0,$3A,$00,$94,$E6,$01,$CA,$D7,$59,$CD,$21,$59 ; $590E
     DB $CD,$43,$59,$3A,$01,$90,$67,$2E,$28,$16,$04,$1E,$09,$01,$04,$00 ; $591E
     DB $D9,$11,$10,$00,$06,$0A,$21,$30,$93,$FD,$21,$50,$9E,$CD,$79,$5B ; $592E
-    DB $C8,$32,$00,$90,$C9,$C3,$81,$9A,$A7,$C0,$DD,$21,$10,$90,$FD,$21 ; $593E
-    DB $10,$98,$06,$0A,$3A,$5E,$91,$A7,$28,$02,$06,$09,$D9,$11,$08,$00 ; $594E
-    DB $01,$10,$00,$D9,$26,$24,$2E,$0D,$3A,$01,$90,$D6,$05,$57 ; $595E
-    ; Most live movers miss the ship's radial band. Only read the
-    ; state for overlaps, still excluding every incoming state 1.
-    ASSERT $ == $596C
-    LD A,(IX+0)
-    INC A
-    JR NZ,$5994
-    LD A,(IY+0)
-    SUB H
-    CP L
-    JR NC,$5994
-    LD A,(IY+3)
+    DB $C8,$32,$00,$90,$C9,$C3,$81,$9A,$A7,$C0 ; $593E
+    ASSERT $ == $5948
+    LD A,($9001)
+    SUB 5
+    LD C,A ; Kept for the private suffix after a native miss.
+    LD HL,$9810
+    LD B,10
+    LD A,($915E)
+    AND A
+    JR Z,$595A
+    DEC B ; Retain the nine-slot prefix while 915E is set.
+    ASSERT $ == $595A
+    LD DE,$240D ; Native radial origin and common width.
+BODY_NEXT:
+    LD A,(HL)
     SUB D
-    CP L
-    JR NC,$5994
+    CP E
+    JR C,BODY_NEAR
+BODY_ADVANCE:
+    LD A,L
+    ADD A,8
+    LD L,A
+    DJNZ BODY_NEXT
+    RET
+BODY_NEAR:
+    INC L
+    INC L
+    INC L
+    LD A,(HL)
+    SUB C
+    CP E
+    DEC L ; DEC preserves carry.
+    DEC L
+    DEC L
+    JR NC,BODY_ADVANCE
+    ; Resolve the matching radius to a 16-byte record. Empty views
+    ; and incoming objects cannot kill the ship.
+    PUSH HL
+    LD A,L
+    ADD A,A
+    JR C,BODY_ACTIVE ; Only the private views at 9E80/88 carry.
+    SUB $10
+    LD H,$90
+BODY_ACTIVE:
+    LD L,A
+    LD A,(HL)
+    INC A
+    JR NZ,BODY_STALE
+    PUSH HL
+    POP IX
     LD A,(IX+10)
     DEC A
-    JR Z,$5994
+    JR Z,BODY_STALE
     LD A,$F0
-    LD (IX+0),A
+    LD (HL),A
     LD ($9000),A
-    ASSERT $ == $598E
-    DB $11,$02,$04,$C3,$38,$00,$D9,$DD,$09,$FD,$19,$D9,$10,$D0,$C9,$3A ; $598E
+    POP HL
+    LD DE,$0402
+    JP $0038
+BODY_STALE:
+    POP HL
+    JR BODY_ADVANCE
+    ASSERT $ <= $599D
+    DEFS $599D-$,0
+    DB $3A ; $599D
     DB $00,$C0,$2F,$4F,$E6,$03,$C6,$03,$FE,$06,$20,$02,$3E,$FF,$32,$41 ; $599E
     DB $94,$79,$0F,$0F,$4F,$E6,$01,$32,$42,$94,$79,$0F,$4F,$E6,$01,$32 ; $59AE
     DB $43,$94,$79,$0F,$4F,$E6,$07,$32,$44,$94,$79,$0F,$0F,$0F,$E6,$01 ; $59BE
@@ -714,28 +807,34 @@ ENTRY_SECONDARY_STORAGE_WAVE:
     DB $5A,$20,$0A,$CD,$66,$5B,$C8,$D5,$11,$02,$04,$FF,$D1,$32,$20,$93 ; $5ACE
     DB $AF,$32,$10,$99,$32,$14,$99,$C9 ; $5ADE
     INCLUDE "../scoring/parked-collision.asm"
-; BC' points at the angle. The radius is three bytes earlier on
-; the same page. Keep HL' and DE' for shot geometry across both pools.
-    LD BC,$9813
-    EXX
-    LD DE,16
+; Both volley types enter with H=shot bearing, L=radius, DE=angular
+; bounds. Fold the lower bound into D once. Start at the first angle.
+    LD A,H
+    SUB D
+    LD D,A
+    LD C,L
+    LD HL,$9813
     LD B,10
-    LD HL,$9010
     JP CAP_HIT_SINGLE
-    DEFS $5B66-$,0
+    DEFS $5B63-$,0
+ROUTED_SHOT_STALE:
+    POP HL
+    JR ROUTED_SHOT_RESTORE
     ASSERT $ == $5B66
-    JR $5B53 ; Paired volley has its own angular tolerance in DE.
-    ASSERT $ == $5B68
-    EXX
-    LD BC,$9E83
-    EXX
-    JP $5BC3
-ROUTED_SHOT_HIT:
-    EXX
-    LD A,$F0
-    LD (HL),A
-    AND A
-    RET
+    JR $5B53
+; Only a geometric match needs an activity record. Native records
+; start at 9010, private at 9E00. HL points to the candidate radius.
+ROUTED_SHOT_MATCH:
+    PUSH HL
+    LD A,L
+    ADD A,A
+    LD L,A
+    BIT 1,H
+    JR NZ,ROUTED_SHOT_ACTIVE
+    SUB $10
+    LD L,A
+    LD H,$90
+    JR ROUTED_SHOT_ACTIVE
     DEFS $5B79-$,0
     ASSERT $ == $5B79
     DB $7E,$3C,$C2,$95,$5B
@@ -745,38 +844,42 @@ ROUTED_SHOT_HIT:
     DB $F0,$77,$D9,$D5,$11,$01,$04,$FF,$D1,$A7,$C9,$D9,$FD,$09,$D9,$19 ; $5BAE
     DB $10,$DE,$D9,$AF,$C9 ; $5BBE
     ASSERT $ == $5BC3
-; Routed targets only. LD A,(BC) replaces the indexed angle read.
-; Test the radius only on an angular match. Restore C before a miss.
+; View-first scan. Stay on the same page for both view pools.
+; Empty views may be stale, so a match still requires activity FF.
 ROUTED_SHOT_NEXT:
     LD A,(HL)
-    INC A
-    EXX
-    JR NZ,ROUTED_SHOT_SKIP
-    LD A,(BC)
-    SUB H
-    ADD A,D
+    SUB D
     CP E
     JR NC,ROUTED_SHOT_SKIP
-    DEC C
-    DEC C
-    DEC C
-    LD A,(BC)
-    SUB L
+    DEC L
+    DEC L
+    DEC L
+    LD A,(HL)
+    SUB C
     ADD A,15
-    CP 21 ; Keep the native swept interval [-15,+5].
-    JP C,ROUTED_SHOT_HIT
-    INC C
-    INC C
-    INC C
+    CP 21
+    JR C,ROUTED_SHOT_MATCH
+ROUTED_SHOT_RESTORE:
+    INC L
+    INC L
+    INC L
 ROUTED_SHOT_SKIP:
-    LD A,C
+    LD A,L
     ADD A,8
-    LD C,A
-    EXX
-    ADD HL,DE
+    LD L,A
     DJNZ ROUTED_SHOT_NEXT
     XOR A
     RET
+ROUTED_SHOT_ACTIVE:
+    LD A,(HL)
+    INC A
+    JR NZ,ROUTED_SHOT_STALE
+    LD A,$F0
+    LD (HL),A
+    AND A
+    POP HL
+    RET
+    ASSERT $ <= $5BEA
     DEFS $5BEA-$,0
     ASSERT $ == $5BEA
     DB $7E,$3C,$C2,$16,$5C,$D9,$FD,$7E,$03,$94,$82,$BB,$38,$10,$FD,$7E,$03,$94,$C6,$60 ; $5BEA
@@ -817,7 +920,12 @@ ROUTED_SHOT_SKIP:
     DB $3A,$BB,$11,$C3,$3F,$5C,$3A,$32,$0A,$C3,$3F,$5C,$3A,$11,$14,$C3 ; $5D9E
     DB $3F,$5C,$3A,$C5,$00,$C3,$3F,$5C,$3A,$55,$22,$C3,$5B,$5C,$3A,$FC ; $5DAE
     DB $24,$C3,$5B,$5C,$3A,$03,$12,$C3,$5B,$5C,$3A,$FF,$08,$C3,$5B,$5C ; $5DBE
-    DB $3A,$4F,$15,$C3,$5B,$5C,$3A,$C5,$23,$C3,$5B,$5C ; $5DCE
+    DB $3A,$4F,$15,$C3,$5B,$5C ; $5DCE
+    ASSERT $ == $5DD4
+    ; Silence the nine music channels before the hyperspace effects.
+    ; The old command came from inside the mutable parked-ring loop.
+    LD A,($09F9) ; Same protected 24 as the native stop at 5D74.
+    JP $5C5B
 
 ; 19A1 folds quadrants and indexes this component table. Live motion data, not unused padding.
 PLAYER_ANGLE_COMPONENTS:
@@ -851,9 +959,29 @@ PLAYER_ORIENTATION_GRAPHICS:
     DB $0A,$0D,$0C,$80,$07,$06,$09,$08,$00,$03,$02,$05,$04,$00,$07,$06 ; $5F1D
     DB $09,$08,$00,$0B,$0A,$0D,$0C,$00,$0F,$0E,$11,$10,$00,$13,$12,$15 ; $5F2D
     DB $14,$00,$19,$18,$17,$16,$00,$1B,$1A,$1D,$1C,$00,$21,$20,$1F,$1E ; $5F3D
-    DB $CD,$04,$38,$CD,$9A,$5C,$21,$10,$90,$11,$11,$90,$36,$00,$01,$9F ; $5F4D
-    DB $03,$ED,$B0,$21,$20,$96,$11,$21,$96,$36,$00,$01,$3F,$00,$ED,$B0 ; $5F5D
-    DB $AF,$32,$62,$96,$67,$6F ; $5F6D
+    ASSERT $ == $5F4D
+    CALL $3804
+    CALL $5C9A
+    LD HL,$9010
+    LD DE,$9011
+    XOR A
+    LD (HL),A
+    LD BC,$039F
+    CALL $20F3 ; 15 initial LDI then 57 blocks of 16. Clear 9010..93AF.
+    CALL RESET_PLAYERS
+    JR $5F73
+RESET_PLAYERS:
+    ASSERT $ == $5F66
+    ; Only fresh start and final game exit enter with A=B=0. Clear
+    ; active and both saved turn blocks, leaving 9660/61 and credits alone.
+    LD DE,$9601
+    LD H,D
+    LD L,B
+    LD (HL),A
+    LD C,$5F
+    LDIR
+    JP $2115 ; Reset player selector at both boundaries.
+    ASSERT $ == $5F73
     JP TUNE_NEW_GAME ; Clear scores then skip the owned helper bytes.
     ASSERT $ == $5F76
 ENTRY_NATIVE_VECTOR:
@@ -867,7 +995,7 @@ ENTRY_NATIVE_VECTOR:
 ; 5FAF unused LD A,(nn), followed immediately by LD A,5A. Read an immutable
 ; low-ROM byte with the same13T instruction; address bytes balance full-ROM sum00.
 ; A and flags have no live use here. Never disable the native integrity checks.
-    DB $45,$96,$3A,$06,$00,$3E,$5A,$32,$65,$94,$CD,$43,$0E,$CD,$F2,$3A ; $5FAD
+    DB $45,$96,$3A,$05,$00,$3E,$5A,$32,$65,$94,$CD,$43,$0E,$CD,$F2,$3A ; $5FAD
     DB $C3,$0B,$08,$30,$31,$32,$33,$2E,$2F,$2C,$2D,$2A,$2B,$28,$29,$26 ; $5FBD
     DB $27,$24,$25,$22,$23,$20,$21,$26,$27,$24,$25,$2A,$2B,$28,$29,$2E ; $5FCD
     DB $2F,$2C,$2D,$30,$31,$32,$33,$2D,$2C,$2F,$2E,$29,$28,$2B,$2A,$25 ; $5FDD

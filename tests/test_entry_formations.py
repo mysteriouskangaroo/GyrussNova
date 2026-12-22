@@ -97,7 +97,31 @@ class EntryFormationsTests(unittest.TestCase):
       self.assertTrue(crossed,(f['id'],j,rotation,reverse))
       checks+=1
   self.assertEqual(checks,4096)
- def test_regular_types_have_distinct_symbols_and_all_stages_have_sixteen_rotations(self):
+ def test_bonus_starts_clear_both_sides_and_keep_independent_direction(self):
+  from collections import Counter
+  from entry_formations import rotation_for_sample
+  from entry_geometry import first_entry
+  formations=json.loads((ROOT/'src/gyruss-nova/asm/formation-catalog.json').read_text())['formations']
+  main=(ROOT/'src/gyruss-nova/build/cpu-main.bin').read_bytes()
+  sub=(ROOT/'src/gyruss-nova/build/cpu-sub-physical.bin').read_bytes()
+  for f in formations:
+   pattern=f['id']
+   if pattern<40:
+    for value in range(256):
+     self.assertEqual(rotation_for_sample(pattern,value),value&0xf0)
+    continue
+   self.assertEqual(len(f['allowed_rotations']),8)
+   for reverse in (0,1):
+    choices=Counter(rotation_for_sample(pattern,value) for value in range(reverse,256,2))
+    self.assertEqual(choices,{angle:16 for angle in f['allowed_rotations']})
+    for angle in choices:
+     self.assertIn(angle^128,choices)
+     for a,r,_ in f['records'][::5]:
+      start=(angle+(-a if reverse else a))&255
+      box=first_entry(main,sub,f,start,r^(reverse<<7))['box']
+      self.assertTrue(0<=box[0] and box[2]<224,(pattern,angle,reverse,box))
+
+ def test_regular_symbols_and_full_sixteen_rotation_proof_grid(self):
   from entry_formations import ROTATION_BINS
   doc=json.loads((ROOT/'src/gyruss-nova/asm/formation-catalog.json').read_text())
   kinds={}

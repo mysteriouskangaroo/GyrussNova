@@ -114,9 +114,11 @@ def validate(main,feature):
     if main[0x08c5:0x08c8]==bytes.fromhex('cd009a'):
         from progression import slot_limits
         for a,h in ((0x5933,f'{slot_limits()[1]:02x}'),(0x5939,'509e'),(0x5943,'c3819a'),
-                    (0x596c,'dd7e003c2022fd7e0094bd301bfd7e0392bd3014dd7e0a3d280e'),
-                    (0x5b53,'011398d9111000060a211090c39b9a0000000018ebd901839ed9c3c35bd93ef077a7c9000000'),
-                    (0x5a0f,'cde65a'),(0x5a35,'cde65a'),(0x5a5b,'cde65a'),(0x5bc3,'7e3cd920150a9482bb300f0d0d0d0a95c60ffe15da705b0c0c0c79c6084fd91910deafc9000000')):
+                    (0x5948,'3a0190d6054f211098060a3a5e91a7280105110d247e92bb38077dc6086f10f5c9'
+                            '2c2c2c7e91bb2d2d2d30eee57d873804d61026906f7e3c2016e5dde1dd7e0a3d'
+                            '280d3ef077320090e1110204c33800e118c70000'),
+                    (0x5b53,'7c92574d211398060ac39b9a00000000e1186d18ebe57d876fcb4c206ed6106f269018670000'),
+                    (0x5a0f,'cde65a'),(0x5a35,'cde65a'),(0x5a5b,'cde65a'),(0x5bc3,'7e92bb300e2d2d2d7e91c60ffe1538952c2c2c7dc6086f10e7afc97e3c20813ef077a7e1c90000')):
             collision[a-0x590e:a-0x590e+len(bytes.fromhex(h))]=bytes.fromhex(h)
         # Same twelve identities per native ring and unchanged angular tests.
         # Select against the rendered9476 displacement, preserving raw L for
@@ -130,10 +132,11 @@ def validate(main,feature):
             main[0xe43:0xe69]!=bytes.fromhex('cd689baf111000061e7719cd600e2110981e04061ccd600e21009906077719771910fac90000') or
             main[0x664]!=18 or main[0x3af2:0x3b1f]!=bytes.fromhex('dd21b090111000216098010012dd7e00a72014cd8113772c712c712c0f0f0f0f772cdd1910e7c97dc6046f18f5')):
         raise ValueError('Parked save, borrowed constants, attract integrity words or travel star initialization changed')
-    if main[0x09e7]!=36 or main[0x23b0:0x23b7]!=bytes.fromhex('3a00944f0fe61f') or main[0x23e0:0x23e2]!=bytes.fromhex('0624'):
+    if main[0x09e7]!=36 or main[0x23b0:0x23b6]!=bytes.fromhex('3a00940fe61f') or main[0x23e1:0x23e3]!=bytes.fromhex('0624'):
         raise ValueError('Parked-enemy count or per-frame cache changed')
-    if main[0x23fa:0x23fd]!=bytes.fromhex('cddb30')or main[0x2411]!=0xc1 or main[0x30db:0x30e3]!=bytes.fromhex('79ddae0fe607c0c5'):
+    if (main[0x23f8:0x2412]!=bytes.fromhex('cddb3078dd860cfd770379dd860dfd77001807c5c364240000c1') or
+            main[0x30db:0x30e5]!=bytes.fromhex('3a0094ddae0fe607c0c5')):
         raise ValueError('Private parked-art BC/phase/effect-return contract changed')
-    return ['Native36 parked-enemy updates: identical coordinates, animation phases and writes; cached-frame private30DB; native2411 effect stack return retained',
+    return ['Native36 parked-enemy updates: identical coordinates, animation phases and writes; shared oscillator offsets and private30DB; native2411 effect stack return retained',
             'Survival:Pluto onward phase2;12 seeded targets,4x6 entries,1 concurrent center slot;36 identities in native3760 compact center positions;5000 completion award',
             'Lossless512-byte movement vectors expanded to9C00..9DFF before NMI enable; same per-tick lookups; original geometry retained']
