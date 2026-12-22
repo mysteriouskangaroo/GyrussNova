@@ -1,0 +1,539 @@
+{
+  "deadline_ms": 16.5000165,
+  "difficulty": 8,
+  "columns_C_to_U": {
+    "E100": [
+      150,
+      200,
+      100,
+      200,
+      "Yes",
+      150,
+      13,
+      13,
+      13,
+      13,
+      130,
+      10,
+      150,
+      200,
+      4.2075,
+      4.2075,
+      8.415,
+      8.415,
+      200
+    ],
+    "E175": [
+      150,
+      200,
+      175,
+      200,
+      "Yes",
+      150,
+      13,
+      13,
+      13,
+      13,
+      130,
+      10,
+      150,
+      200,
+      4.2075,
+      4.2075,
+      8.415,
+      8.415,
+      200
+    ],
+    "E175 dense": [
+      150,
+      100,
+      175,
+      100,
+      "Yes",
+      150,
+      13,
+      13,
+      13,
+      13,
+      130,
+      10,
+      150,
+      200,
+      0.0165,
+      0.0165,
+      0.033,
+      0.033,
+      200
+    ]
+  },
+  "runs": [
+    {
+      "configuration": "E100",
+      "version": "before",
+      "start": 25,
+      "frames": 15000,
+      "archive_sha256": "4d37b097a551fcaed7e3025e86e29a89ff822ec2c1579280dc7268934d3c6b02",
+      "source_sha256": "4e495966d1afb73c8f453a78b2d74860db11dbdfaf7bb3dbdbfbc934b0680d47",
+      "regular_single": {
+        "updates": 12355,
+        "late": 344,
+        "late_percent": 2.784,
+        "peak_ms": 21.7409,
+        "peak_stage": 26,
+        "peak_frame": 5622,
+        "peak_entry_ticks": 2,
+        "peak_enemy_ticks": 2
+      },
+      "chance_single": {
+        "updates": 1398,
+        "late": 0,
+        "late_percent": 0.0,
+        "peak_ms": 14.7943,
+        "peak_stage": 28,
+        "peak_frame": 10931,
+        "peak_entry_ticks": 2,
+        "peak_enemy_ticks": 2
+      },
+      "beam_live": {
+        "updates": 641,
+        "late": 41,
+        "late_percent": 6.396,
+        "median_ms": 10.5908,
+        "p95_ms": 16.7015,
+        "peak_ms": 18.9495
+      },
+      "nested": 3,
+      "resets": 0,
+      "passed": false
+    },
+    {
+      "configuration": "E100",
+      "version": "before",
+      "start": 49,
+      "frames": 15000,
+      "archive_sha256": "4d37b097a551fcaed7e3025e86e29a89ff822ec2c1579280dc7268934d3c6b02",
+      "source_sha256": "4e495966d1afb73c8f453a78b2d74860db11dbdfaf7bb3dbdbfbc934b0680d47",
+      "regular_single": {
+        "updates": 12248,
+        "late": 339,
+        "late_percent": 2.768,
+        "peak_ms": 21.627,
+        "peak_stage": 49,
+        "peak_frame": 2043,
+        "peak_entry_ticks": 2,
+        "peak_enemy_ticks": 2
+      },
+      "chance_single": {
+        "updates": 1512,
+        "late": 0,
+        "late_percent": 0.0,
+        "peak_ms": 15.3405,
+        "peak_stage": 52,
+        "peak_frame": 10682,
+        "peak_entry_ticks": 2,
+        "peak_enemy_ticks": 2
+      },
+      "beam_live": {
+        "updates": 318,
+        "late": 24,
+        "late_percent": 7.547,
+        "median_ms": 12.2658,
+        "p95_ms": 17.0501,
+        "peak_ms": 18.5511
+      },
+      "nested": 1,
+      "resets": 0,
+      "passed": false
+    },
+    {
+      "configuration": "E100",
+      "version": "after",
+      "start": 25,
+      "frames": 15000,
+      "archive_sha256": "2f8731b53bb2b4d9d084a720ddbb7e8996c8493b7288197f7438f2a0f91046b3",
+      "source_sha256": "08b2438a4d15bc2a93f881606f9b131cc38801d2cd67bfeae6ef5d2d390713b5",
+      "regular_single": {
+        "updates": 12453,
+        "late": 23,
+        "late_percent": 0.185,
+        "peak_ms": 17.8001,
+        "peak_stage": 26,
+        "peak_frame": 5362,
+        "peak_entry_ticks": 2,
+        "peak_enemy_ticks": 2
+      },
+      "chance_single": {
+        "updates": 1624,
+        "late": 0,
+        "late_percent": 0.0,
+        "peak_ms": 12.887,
+        "peak_stage": 28,
+        "peak_frame": 10198,
+        "peak_entry_ticks": 1,
+        "peak_enemy_ticks": 1
+      },
+      "beam_live": {
+        "updates": 949,
+        "late": 6,
+        "late_percent": 0.632,
+        "median_ms": 11.0465,
+        "p95_ms": 15.3451,
+        "peak_ms": 17.8001
+      },
+      "nested": 0,
+      "resets": 0,
+      "passed": false
+    },
+    {
+      "configuration": "E100",
+      "version": "after",
+      "start": 49,
+      "frames": 15000,
+      "archive_sha256": "2f8731b53bb2b4d9d084a720ddbb7e8996c8493b7288197f7438f2a0f91046b3",
+      "source_sha256": "08b2438a4d15bc2a93f881606f9b131cc38801d2cd67bfeae6ef5d2d390713b5",
+      "regular_single": {
+        "updates": 12479,
+        "late": 6,
+        "late_percent": 0.048,
+        "peak_ms": 17.5592,
+        "peak_stage": 50,
+        "peak_frame": 4852,
+        "peak_entry_ticks": 2,
+        "peak_enemy_ticks": 2
+      },
+      "chance_single": {
+        "updates": 1615,
+        "late": 0,
+        "late_percent": 0.0,
+        "peak_ms": 13.9355,
+        "peak_stage": 52,
+        "peak_frame": 9771,
+        "peak_entry_ticks": 1,
+        "peak_enemy_ticks": 1
+      },
+      "beam_live": {
+        "updates": 860,
+        "late": 5,
+        "late_percent": 0.581,
+        "median_ms": 11.8888,
+        "p95_ms": 15.0827,
+        "peak_ms": 17.5592
+      },
+      "nested": 0,
+      "resets": 0,
+      "passed": false
+    },
+    {
+      "configuration": "E175",
+      "version": "before",
+      "start": 25,
+      "frames": 15000,
+      "archive_sha256": "02cc1bac3db81e67e9c558f6ecd77547ce1cf702a34a68f76b5307ab394a2b49",
+      "source_sha256": "4099dca2fafa0630ce13435cd857e2c092b4a9c4efe5d749db34da9cd6613664",
+      "regular_single": {
+        "updates": 12761,
+        "late": 293,
+        "late_percent": 2.296,
+        "peak_ms": 21.7409,
+        "peak_stage": 26,
+        "peak_frame": 5622,
+        "peak_entry_ticks": 2,
+        "peak_enemy_ticks": 2
+      },
+      "chance_single": {
+        "updates": 1038,
+        "late": 6,
+        "late_percent": 0.578,
+        "peak_ms": 17.2956,
+        "peak_stage": 28,
+        "peak_frame": 10800,
+        "peak_entry_ticks": 3,
+        "peak_enemy_ticks": 1
+      },
+      "beam_live": {
+        "updates": 756,
+        "late": 16,
+        "late_percent": 2.116,
+        "median_ms": 11.2062,
+        "p95_ms": 15.6582,
+        "peak_ms": 18.9495
+      },
+      "nested": 2,
+      "resets": 0,
+      "passed": false
+    },
+    {
+      "configuration": "E175",
+      "version": "before",
+      "start": 49,
+      "frames": 15000,
+      "archive_sha256": "02cc1bac3db81e67e9c558f6ecd77547ce1cf702a34a68f76b5307ab394a2b49",
+      "source_sha256": "4099dca2fafa0630ce13435cd857e2c092b4a9c4efe5d749db34da9cd6613664",
+      "regular_single": {
+        "updates": 12642,
+        "late": 341,
+        "late_percent": 2.697,
+        "peak_ms": 21.627,
+        "peak_stage": 49,
+        "peak_frame": 2043,
+        "peak_entry_ticks": 2,
+        "peak_enemy_ticks": 2
+      },
+      "chance_single": {
+        "updates": 1112,
+        "late": 2,
+        "late_percent": 0.18,
+        "peak_ms": 16.7829,
+        "peak_stage": 52,
+        "peak_frame": 10349,
+        "peak_entry_ticks": 3,
+        "peak_enemy_ticks": 1
+      },
+      "beam_live": {
+        "updates": 469,
+        "late": 71,
+        "late_percent": 15.139,
+        "median_ms": 13.4912,
+        "p95_ms": 17.5111,
+        "peak_ms": 19.2409
+      },
+      "nested": 2,
+      "resets": 0,
+      "passed": false
+    },
+    {
+      "configuration": "E175",
+      "version": "after",
+      "start": 25,
+      "frames": 15000,
+      "archive_sha256": "f9c28859fe425a778ecbba7c96eb6f925b3ec2603bbc62ccc6558eb3d0d3b31a",
+      "source_sha256": "e16a090be7829b7fa321228a2a46c475358491dc189f11a99b431bd3e9c92bcd",
+      "regular_single": {
+        "updates": 12946,
+        "late": 128,
+        "late_percent": 0.989,
+        "peak_ms": 20.2135,
+        "peak_stage": 29,
+        "peak_frame": 11800,
+        "peak_entry_ticks": 2,
+        "peak_enemy_ticks": 1
+      },
+      "chance_single": {
+        "updates": 1017,
+        "late": 6,
+        "late_percent": 0.59,
+        "peak_ms": 17.2422,
+        "peak_stage": 28,
+        "peak_frame": 9536,
+        "peak_entry_ticks": 3,
+        "peak_enemy_ticks": 2
+      },
+      "beam_live": {
+        "updates": 923,
+        "late": 20,
+        "late_percent": 2.167,
+        "median_ms": 9.8438,
+        "p95_ms": 12.6969,
+        "peak_ms": 20.2135
+      },
+      "nested": 2,
+      "resets": 0,
+      "passed": false
+    },
+    {
+      "configuration": "E175",
+      "version": "after",
+      "start": 49,
+      "frames": 15000,
+      "archive_sha256": "f9c28859fe425a778ecbba7c96eb6f925b3ec2603bbc62ccc6558eb3d0d3b31a",
+      "source_sha256": "e16a090be7829b7fa321228a2a46c475358491dc189f11a99b431bd3e9c92bcd",
+      "regular_single": {
+        "updates": 12810,
+        "late": 166,
+        "late_percent": 1.296,
+        "peak_ms": 19.582,
+        "peak_stage": 50,
+        "peak_frame": 4417,
+        "peak_entry_ticks": 2,
+        "peak_enemy_ticks": 2
+      },
+      "chance_single": {
+        "updates": 1091,
+        "late": 33,
+        "late_percent": 3.025,
+        "peak_ms": 20.0706,
+        "peak_stage": 52,
+        "peak_frame": 10287,
+        "peak_entry_ticks": 3,
+        "peak_enemy_ticks": 1
+      },
+      "beam_live": {
+        "updates": 925,
+        "late": 90,
+        "late_percent": 9.73,
+        "median_ms": 12.6331,
+        "p95_ms": 17.2438,
+        "peak_ms": 19.582
+      },
+      "nested": 0,
+      "resets": 0,
+      "passed": false
+    },
+    {
+      "configuration": "E175 dense",
+      "version": "before",
+      "start": 25,
+      "frames": 15000,
+      "archive_sha256": "36ae90a00e1b78287f2081bdedc2c4f3c82e65560bbca7345fd485cd09d01389",
+      "source_sha256": "eb90cccfb36a1913ed54038a6bcba327442c065e76a35cb72cb8edefa4590830",
+      "regular_single": {
+        "updates": 12387,
+        "late": 688,
+        "late_percent": 5.554,
+        "peak_ms": 22.5169,
+        "peak_stage": 29,
+        "peak_frame": 13936,
+        "peak_entry_ticks": 2,
+        "peak_enemy_ticks": 2
+      },
+      "chance_single": {
+        "updates": 996,
+        "late": 24,
+        "late_percent": 2.41,
+        "peak_ms": 19.3877,
+        "peak_stage": 28,
+        "peak_frame": 11617,
+        "peak_entry_ticks": 3,
+        "peak_enemy_ticks": 2
+      },
+      "beam_live": {
+        "updates": 3545,
+        "late": 554,
+        "late_percent": 15.628,
+        "median_ms": 12.1576,
+        "p95_ms": 18.3089,
+        "peak_ms": 22.5169
+      },
+      "nested": 5,
+      "resets": 0,
+      "passed": false
+    },
+    {
+      "configuration": "E175 dense",
+      "version": "before",
+      "start": 49,
+      "frames": 15000,
+      "archive_sha256": "36ae90a00e1b78287f2081bdedc2c4f3c82e65560bbca7345fd485cd09d01389",
+      "source_sha256": "eb90cccfb36a1913ed54038a6bcba327442c065e76a35cb72cb8edefa4590830",
+      "regular_single": {
+        "updates": 12457,
+        "late": 649,
+        "late_percent": 5.21,
+        "peak_ms": 22.527,
+        "peak_stage": 49,
+        "peak_frame": 1821,
+        "peak_entry_ticks": 2,
+        "peak_enemy_ticks": 2
+      },
+      "chance_single": {
+        "updates": 948,
+        "late": 40,
+        "late_percent": 4.219,
+        "peak_ms": 24.7158,
+        "peak_stage": 52,
+        "peak_frame": 9927,
+        "peak_entry_ticks": 3,
+        "peak_enemy_ticks": 1
+      },
+      "beam_live": {
+        "updates": 4307,
+        "late": 560,
+        "late_percent": 13.002,
+        "median_ms": 12.6774,
+        "p95_ms": 18.1976,
+        "peak_ms": 22.527
+      },
+      "nested": 6,
+      "resets": 0,
+      "passed": false
+    },
+    {
+      "configuration": "E175 dense",
+      "version": "after",
+      "start": 25,
+      "frames": 15000,
+      "archive_sha256": "ec94851a91cbf658c50a01cbdc9b6d15b7b0bd83e04468d2be0bd96cbcd23d89",
+      "source_sha256": "68505783ab248a3b4ab3fd5aa989ce729b448c75090c047e72f3857dc1c60c0c",
+      "regular_single": {
+        "updates": 12770,
+        "late": 387,
+        "late_percent": 3.031,
+        "peak_ms": 20.5114,
+        "peak_stage": 30,
+        "peak_frame": 14997,
+        "peak_entry_ticks": 2,
+        "peak_enemy_ticks": 2
+      },
+      "chance_single": {
+        "updates": 925,
+        "late": 12,
+        "late_percent": 1.297,
+        "peak_ms": 18.0391,
+        "peak_stage": 28,
+        "peak_frame": 10011,
+        "peak_entry_ticks": 3,
+        "peak_enemy_ticks": 2
+      },
+      "beam_live": {
+        "updates": 4348,
+        "late": 368,
+        "late_percent": 8.464,
+        "median_ms": 11.8075,
+        "p95_ms": 16.9958,
+        "peak_ms": 19.8685
+      },
+      "nested": 3,
+      "resets": 0,
+      "passed": false
+    },
+    {
+      "configuration": "E175 dense",
+      "version": "after",
+      "start": 49,
+      "frames": 15000,
+      "archive_sha256": "ec94851a91cbf658c50a01cbdc9b6d15b7b0bd83e04468d2be0bd96cbcd23d89",
+      "source_sha256": "68505783ab248a3b4ab3fd5aa989ce729b448c75090c047e72f3857dc1c60c0c",
+      "regular_single": {
+        "updates": 12770,
+        "late": 316,
+        "late_percent": 2.475,
+        "peak_ms": 20.8382,
+        "peak_stage": 53,
+        "peak_frame": 12238,
+        "peak_entry_ticks": 2,
+        "peak_enemy_ticks": 2
+      },
+      "chance_single": {
+        "updates": 973,
+        "late": 37,
+        "late_percent": 3.803,
+        "peak_ms": 22.0459,
+        "peak_stage": 52,
+        "peak_frame": 10504,
+        "peak_entry_ticks": 3,
+        "peak_enemy_ticks": 1
+      },
+      "beam_live": {
+        "updates": 4378,
+        "late": 274,
+        "late_percent": 6.259,
+        "median_ms": 11.519,
+        "p95_ms": 16.8613,
+        "peak_ms": 20.8382
+      },
+      "nested": 3,
+      "resets": 0,
+      "passed": false
+    }
+  ]
+}

@@ -79,14 +79,20 @@ def fire_min_rates():
     return bytes(rates)
 
 
+def fast_independent(document=None):
+    if document is None:
+        document=json.loads(CONFIG.read_text())
+    return any(profile & 0x0c for profile in encode(document))
+
+
 def movement_policy(document=None):
     """Select one engine for the whole cartridge. Fire bits never change it."""
     if document is None:
         document=json.loads(CONFIG.read_text())
     profiles=encode(document)
-    if any(profile & 0xcc for profile in profiles):  # Independent or extra Chance speed
+    if any(profile & 0xc0 for profile in profiles):  # Extra Chance speed
         return 'general'
-    return 'formation' if any(profile & 3 for profile in profiles) else 'native'
+    return 'formation' if any(profile & 0x0f for profile in profiles) else 'native'
 
 def compiled_actor_target(document=None):
     return 0x2518 if movement_policy(document)=='general' else 0x4905
@@ -127,9 +133,23 @@ def validate_motion_clock(main,feature):
             0x3155:'fd360208fd7e00070707e60681fd7701c9',
             0x3346:'c3164faf322d9b0608cd704fc3db9a',0x4f11:'21409d18c5',
             0x3171:'3a0d960fd2812d00c3f251',0x51f2:'3a419eddbe0ac8cd3f4fc37c31'}
+    if fast_independent():
+        guards.update({
+            0x0120:'02',  # Native turn increment used by the single-pass curve.
+            0x2628:'cda3a6dd7705381478878787ddcb07462002ed44dd8601dd7701c900',
+            0x2661:'cda3a6dd7705ca83267887ddcb07462802ed44dd8601dd7701cdcb4e',
+            0x4641:'cded4e',
+            0x4713:'dd7e08cded4e2834dd7e073d05280187fd8603fd7703cd4247dd7e0806fcfe0c'
+                   '300206fefd7e0280fd7702fd7706c9dd7e093dc24b30c3d0470000cf',
+            0x478f:'dd7e07a7201e21ed47dd3406dd7e06cffeff200bdd3505283bafdd77063ec0dd'
+                   '77013e05cda6a6dd770700000000000000',
+            0x4ed3:'3a479efe02cae04ecd24191816dd7e003c20f5cd2419afc36d464fcda6a6dd770879c9',
+        })
     for a,s in guards.items():
         if main[a:a+len(bytes.fromhex(s))]!=bytes.fromhex(s):
             raise ValueError(f'Motion clock/native-size guard changed at{a:04X}')
+    if fast_independent():
+        return ['Single-pass independent movement with native increments, distance-based turns and one real-frame fire check. Entry policy '+policy]
     if policy=='formation':
         return ['Single-pass formations: timed steps through turns, native independent movement, poses and fire once per real frame']
     return ['Geometry-preserving motion: immutable100% native vectors; combined straight entry steps with exact timer, turn and paint boundaries; Entry times Bonus for chance; one real-frame firing opportunity; retired9E40..4B state only']
@@ -316,7 +336,7 @@ def validate_image(main):
                               (0x41d3,'d511ffffcd9441d11605ffc9'),
                               (0x549e,'af00320a9b3e40320f9bc30756'),
                               (0x26e2,'3aae91a7c27131'),
-                              (0x4ecb,'3a0a9621a244d7ebc3db4e0000000000'),
+                              (0x4ecb,'3a0a9621a244d7eb'+('3a479efe02cae04e' if fast_independent() else 'c3db4e0000000000')),
                               (0x335a,'c360a6af322c9bc9'),
                               (0x4f11,'21409d18c5'),
                               (0xbe9,'c3a01e')):
@@ -324,7 +344,7 @@ def validate_image(main):
             raise ValueError(f'Progression runtime hook changed at{address:04X}')
     if main[0x44a2:0x44c6]!=b''.join((0x9c00+64*((v-0x4fd2)//16)).to_bytes(2,'little')for v in ENEMY_QUARTERS):
         raise ValueError('Native enemy-index to fixed-vector mapping changed')
-    return ['Relative progression:11 exact100%-baseline profiles; immutable native-sized vectors; complete actor clocks scale entry/turn/wait timing; Nova-relative100/110/120/130 fire schedules; multiplied100/125/150/175 chance clock; native fixed100 vector and chance-fire veto retained']
+    return ['Relative progression:11 exact100%-baseline profiles; immutable native-sized vectors; distance clocks scale entry/turn/wait timing; Nova-relative100/110/120/130 fire schedules; multiplied100/125/150/175 chance clock; native fixed100 vector and chance-fire veto retained']
 
 if __name__ == '__main__':
     import argparse

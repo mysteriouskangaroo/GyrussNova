@@ -40,6 +40,8 @@ local function call(addr)
  cpu.state["PC"].value=addr;returned=false;waiting=0;start_time=emu.time()
 end
 local function batch(entry,ticks,observe)
+ -- These direct calls skip the frame clock. Replay native distances.
+ if nova then mem:write_u8(0x9e47,1)end
  local bytes={0x06,ticks,0xc5};local loop=0x9e82
  for _,p in ipairs(slots(active))do
   local s=shadow(p)

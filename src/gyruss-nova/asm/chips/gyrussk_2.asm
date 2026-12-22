@@ -323,12 +323,13 @@ ENEMY_BEHAVIOR_POINTERS:
     DB $4E ; End of CALL $4ECB
     ASSERT $ == $2622
     INCLUDE "../progression/fire-call-policy.asm"
-    DB $DD,$7E,$05,$A7,$CA,$44,$26,$DD,$35 ; $2628
-    DB $05,$06,$08,$DD,$CB,$07,$46,$20,$02,$06,$F8,$DD,$7E,$01,$80,$DD ; $2631
-    DB $77,$01,$C9,$FD,$7E,$00,$FE,$A0,$D8,$C3,$A5,$26,$DD,$36,$05,$80 ; $2641
+    INCLUDE "../progression/sweep-policy.asm"
+    ASSERT $ == $2644
+    DB $FD,$7E,$00,$FE,$A0,$D8,$C3,$A5,$26,$DD,$36,$05,$80 ; $2644
     DB $DD,$7E,$01,$C6,$40,$07,$E6,$01,$DD,$77,$07,$DD,$36,$0A,$0A,$C9 ; $2651
-    DB $DD,$35,$05,$CA,$83,$26,$DD,$CB,$07,$46,$3A,$20,$01,$47,$28,$02 ; $2661
-    DB $06,$FE,$DD,$7E,$01,$80,$DD,$77,$01,$CD,$CB,$4E ; $2671
+    INCLUDE "../progression/curve-policy.asm"
+    ASSERT $ == $267A
+    CALL $4ECB
     ASSERT $ == $267D
     INCLUDE "../progression/fire-tail-policy.asm"
     DB $DD,$7E,$09,$0F,$0F,$E6,$0F,$F7,$A5,$26,$A5,$26,$A5,$26 ; $2683

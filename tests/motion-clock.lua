@@ -104,7 +104,9 @@ local function run_path(c)
   check(rb(0x922e)==1,'count routed actor once per real frame')
   check(rb(0x9400)==f%256 and rb(0x9e41)==0,'restore global frame/subtick state')
   load(reference);wb(0x922e,1)
-  if cfg.flight then flight_reference(reference,n,f%256) else native_ticks(n,start) end
+  if cfg.flight then flight_reference(reference,n,f%256)
+  elseif cfg.attack and not routeclock then native_ticks(1,f%256)
+  else native_ticks(n,start) end
   reference=state()
   samples=samples+1;same(actual,reference)
   if c.route_case and actual[11]~=0 and actual[11]~=1 then ended=true;break end
@@ -150,6 +152,39 @@ local co=coroutine.create(function()
    end
   end
  end end end end
+ -- Check independent motion against vector DATA, without replaying the handler.
+ if cfg.attack then
+  for speed=0,2 do
+   clear();wb(0x9b2d,speed*4);wb(0x960a,5)
+   local base=mem:read_u16(0x44a2+2*5)
+   for f=0,31 do
+    phase='curve/'..speed..'/'..f
+    wb(0x9400,f);invoke(frame_clock)
+    local n=1+((f+1)*speed)//4-(f*speed)//4
+    local dir=(f//4)%2
+    local heading=(f*31+15)%256
+    local turn=(heading+(1-2*dir)*2*n)%256
+    local q=(turn+4)%256
+    local offset=(q>>2)&62
+    local da=mem:read_u16(base+offset)
+    local dr=mem:read_u16(base+offset+(q<64 and 48 or -16))
+    load({255,heading,121,179,0,128,0,dir,0,0,10,0,64,64,0,0,145,0,0,107,0,0,0,0})
+    wb(0x922e,0);invoke(actor_entry)
+    check(rb(record+5)==128-n and rb(record+1)==turn,'turn distance and timer')
+    check(rb(view+3)*256+rb(record+2)==(0x6b79+n*da)%65536,'fixed-point angle')
+    check(rb(view)*256+rb(record+3)==(0x91b3+n*dr)%65536,'fixed-point radius')
+    check(rb(0x922e)==1 and rb(0x9400)==f,'one dispatch at real phase')
+    phase='orbit/'..speed..'/'..f
+    local shape=f%3
+    load({254,0,0,0,0,0,0,shape,24,0,8,0,0,0,0,0,112,0,0,65,0,0,0,0})
+    invoke(actor_entry)
+    check(rb(record+8)==24-n and rb(record+7)==shape,'orbit duration and shape')
+    check(rb(view+3)==65+(shape-1)*n,'orbit angle')
+    wb(record+8,1);invoke(actor_entry)
+    check(rb(record+10)==9 and rb(record+8)==0,'exit orbit without timer wrap')
+   end
+  end
+ end
  for _,c in ipairs(cfg.cases)do run_path(c)end
  phase='one-fire-opportunity-per-real-frame'
  clear();record=0x9010;view=0x9810;wb(0x9b2d,cfg.native and 0 or 2)
@@ -165,6 +200,16 @@ local co=coroutine.create(function()
   wb(record,255);wb(record+4,0);wb(record+10,1);wb(record+7,200);wb(record+1,64)
   cpu.state.IX.value=record;cpu.state.IY.value=view
   local before=shots;invoke(actor_entry);check(shots-before==1,'speed must not multiply firing opportunities')
+ end
+ if cfg.attack then
+  phase='independent-real-frame-fire'
+  wb(0x9b2d,8)
+  for f=0,127 do
+   expected=f;wb(0x9400,f);invoke(frame_clock)
+   load({255,64,0,0,0,128,0,0,0,0,10,0,64,64,0,0,145,0,0,67,0,0,0,0})
+   local before=shots;invoke(actor_entry)
+   check(shots-before==1,'one independent fire check even on a double step')
+  end
  end
  fire:remove()
  phase='done'

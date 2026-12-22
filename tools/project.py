@@ -302,15 +302,17 @@ def structural(chips, manifest):
         checks += validate_image(main)
         from progression import validate_motion_clock
         checks += validate_motion_clock(main,manifest['features'].get('geometry_preserving_motion_v1'))
-        from progression import count_code, movement_policy
+        from progression import count_code, movement_policy, fast_independent
         from movement import validate_movement
         policy=movement_policy()
         checks += validate_movement(main, policy=='native', policy=='formation')
+        sub=chips['gyrussk.9']
+        clock='dd7e0521479e4690d0af37c900' if fast_independent() else '43434747434743474747474747'
+        if sub[0x1ca3:0x1cb0]!=bytes.fromhex(clock):
+            raise ValueError('Independent movement timer or state clock table changed')
         if policy=='formation':
-            sub=chips['gyrussk.9']
-            if (sub[0x1ca3:0x1cb0]!=bytes.fromhex('43434747434743474747474747') or
-                sub[0x1c4b:0x1c59]!=bytes.fromhex('2a409e7ca7c07dc3b62b00000000')):
-                raise ValueError('Shared clock table or fire gate changed')
+            if sub[0x1c4b:0x1c59]!=bytes.fromhex('2a409e7ca7c07dc3b62b00000000'):
+                raise ValueError('Shared fire gate changed')
             flight=bytes.fromhex(
                 'c2f60bdd7e0aa7cae0273dc2f60bdd7e07a7200dcdef26dd7e0a3dc2dc26'
                 'dd7e0721439e963812dd770746053aae91a7c29849cd1d4fc3e926'
@@ -329,7 +331,11 @@ def structural(chips, manifest):
                 '2e433aae91a72009dd7e0a21a3a6856f6e269e462c2c4e0c783dc2c80b'
                 '3a0094b9caec0b79320094cdec0bc359a6'
                 '78cb3f32419e79320094c5cdec0bc10c10eec359a60000')
-            if chips['gyrussk.9'][0x1cbb:0x1d00]!=scaled:
+            if fast_independent():
+                scaled=bytes.fromhex(
+                    '21439e3aae91a7200edd7e0afe023807e6fdfe04c2ec0b462c2c4e0c783dc2c80b'
+                    '79320094cdec0bc359a6000000')+scaled[46:]
+            if sub[0x1cbb:0x1d00]!=scaled:
                 raise ValueError('Combined movement must retain fallback and the final virtual phase')
         if chips['gyrussk.9'][0x1c80:0x1ca3]!=bytes.fromhex(
                 '4f8647e60f77780f0f0f0fe60323772346f579fe1020053a00943d47f18077237023c9'):
@@ -1079,10 +1085,10 @@ def build(args):
             report['physical_capacity']['allocation_status'] = 'Experimental mapped-RAM expansion; known frame-budget failures; not hardware-ready'
             from progression import slot_limits
             movers,bullets=slot_limits()
-            from progression import movement_policy
+            from progression import movement_policy, fast_independent
             policy=movement_policy()
             report['capacity_trial'] = dict(manifest['features']['capacity_trial_v1'],
-                actor_dispatch=policy,
+                actor_dispatch=policy, single_pass_independent=fast_independent(),
                 combined_entry_steps=policy!='native',
                 ordinary_movers=movers, moving_slots=movers+1, enemy_bullet_slots=bullets,
                 copied_bytes=312+24+4*bullets,

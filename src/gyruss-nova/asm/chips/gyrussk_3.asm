@@ -119,7 +119,8 @@
     LD A,(IX+0x8) ; $463A
     AND A ; $463D
     JP Z,0x470a ; $463E
-    DEC (IX+0x8) ; $4641
+    INCLUDE "../progression/approach-policy.asm"
+    ASSERT $ == $4644
     LD B,A ; $4644
     LD A,(IX+0x7) ; $4645 | Entry shape is independent of scoring/power-up kind.
     RST 0x0030 ; $4648
@@ -178,33 +179,15 @@
     DB $FA,$8B,$EE,$A7,$0F,$6D,$83,$8F,$83,$9E,$DD,$36,$08,$18,$DD,$36 ; $4700
     DB $0A,$08,$C9 ; $4710
 
-; Spinner orbit: countdown24; native angular steps-1/0/+1, then route9.
-    DEC (IX+0x8) ; $4713
-    JR Z,0x474f ; $4716
-    LD A,0xff ; $4718
-    ADD A,(IX+7) ; $471A | Later groups rotate together and retain their separation.
-    ADD A,(IY+0x3) ; $471D
-    LD (IY+0x3),A ; $4720
-    CALL 0x473c ; $4723
-    LD A,(IX+0x8) ; $4726
-    LD B,0xfc ; $4729
-    CP 0xc ; $472B
-    JR NC,0x4731 ; $472D
-    LD B,0xfe ; $472F
-    LD A,(IY+0x2) ; $4731
-    ADD A,B ; $4734
-    LD (IY+0x2),A ; $4735
-    LD (IY+0x6),A ; $4738
-    RET ; $473B
-    DB $DD,$7E,$09,$3D ; $473C
-    DB $28,$03,$C3,$4B,$30,$3A,$0E,$93,$A7,$CA,$C4,$30,$C3,$4B,$30,$DD ; $4740
+    INCLUDE "../progression/orbit-policy.asm"
+    ASSERT $ == $474F
+    DB $DD
     DB $36,$0A,$09,$DD,$36,$00,$FF,$DD,$36,$01,$C0,$DD,$36,$07,$07,$DD ; $4750
     DB $36,$06,$00,$DD,$36,$05,$05,$DD,$7E,$09,$FE,$01,$28,$05,$DD,$36 ; $4760
     DB $09,$2C,$C9,$3A,$0E,$93,$A7,$20,$F5,$DD,$36,$09,$28,$C9,$21,$AE ; $4770
-    DB $93,$34,$3A,$00,$90,$3C,$20,$5B,$FD,$7E,$00,$FE,$20,$38,$4B,$DD ; $4780
-    DB $7E,$07,$A7,$20,$28,$21,$ED,$47,$DD,$34,$06,$DD,$7E,$06,$CF,$FE ; $4790
-    DB $FF,$28,$09,$DD,$77,$01,$DD,$36,$07,$05,$18,$11,$DD,$35,$05,$28 ; $47A0
-    DB $32,$DD,$36,$06,$00,$DD,$36,$07,$05,$DD,$36,$01,$C0,$DD,$35,$07 ; $47B0
+    DB $93,$34,$3A,$00,$90,$3C,$20,$5B,$FD,$7E,$00,$FE,$20,$38,$4B ; $4780
+    INCLUDE "../progression/depart-policy.asm"
+    ASSERT $ == $47C0
     DB $CD,$CB,$4E,$CD,$B3,$2B,$DD,$7E,$09,$FE,$28,$28,$03,$C3,$4B,$30 ; $47C0
     DB $3A,$0E,$93,$A7,$CA,$C4,$30,$C3,$4B,$30,$FD,$36,$00,$00,$DD,$36 ; $47D0
     DB $00,$00,$C9,$DD,$36,$01,$C0,$DD,$36,$0A,$04,$18,$D9,$C0,$D0,$E0 ; $47E0
@@ -423,11 +406,9 @@ MARS_PLANET_SUM_LOOP:
     LD HL,$44A2
     RST $10
     EX DE,HL
-    JP $4EDB
-    DEFS $4EDB-$,0
-    DB $DD,$7E,$01,$C6,$04 ; $4EDB
-    DB $01,$F0,$FF,$FE,$40,$30,$03,$01,$30,$00,$0F,$0F,$E6,$3E,$DF,$5E ; $4EE0
-    DB $23,$56,$09,$46,$2B,$4E,$DD,$6E,$02,$FD,$66,$03,$19,$FD,$74,$03 ; $4EF0
+    INCLUDE "../progression/autonomous-policy.asm"
+    ASSERT $ == $4EF6
+    DB $DD,$6E,$02,$FD,$66,$03,$19,$FD,$74,$03 ; $4EF6
     DB $DD,$75,$02,$DD,$6E,$03,$FD,$66,$00,$09,$FD,$74,$00,$DD,$75,$03 ; $4F00
     DB $C9 ; $4F10
 

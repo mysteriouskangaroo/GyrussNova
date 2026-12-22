@@ -3,7 +3,7 @@ import copy,json,sys,unittest
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'tools'))
-from progression import CLOCK_FEATURE,CONFIG,compiled_actor_target,movement_policy,validate_motion_clock,movement_rates,fire_min_rates
+from progression import CLOCK_FEATURE,CONFIG,compiled_actor_target,fast_independent,movement_policy,validate_motion_clock,movement_rates,fire_min_rates
 
 class MotionClockGuards(unittest.TestCase):
     @classmethod
@@ -19,7 +19,8 @@ class MotionClockGuards(unittest.TestCase):
             self.assertEqual(compiled_actor_target(doc),0x4905)
             for key in keys:
                 row[key]=125
-                flight=key=='formation_speed_percent'
+                flight=key!='bonus_speed_percent'
+                self.assertEqual(fast_independent(doc),key=='enemy_speed_percent')
                 self.assertEqual(movement_policy(doc),'formation' if flight else 'general')
                 self.assertEqual(compiled_actor_target(doc),0x4905 if flight else 0x2518)
                 row[key]=100
@@ -28,8 +29,19 @@ class MotionClockGuards(unittest.TestCase):
         self.assertEqual(movement_policy(doc),'formation')
         for key in keys[1:]:
             doc['loops'][-1][key]=150
-            self.assertEqual(movement_policy(doc),'general')
+            self.assertEqual(movement_policy(doc),'general' if key=='bonus_speed_percent' else 'formation')
             doc['loops'][-1][key]=100
+        doc['loops'][1]['enemy_speed_percent']=150
+        doc['loops'][2]['bonus_speed_percent']=175
+        self.assertTrue(fast_independent(doc))
+        self.assertEqual(movement_policy(doc),'general')
+
+    def test_attack_guards(self):
+        if fast_independent():
+            for addr in (0x2628,0x2661,0x4641,0x4713,0x478f,0x4ed3,0x4eed):
+                b=bytearray(self.image);b[addr]^=1
+                with self.assertRaises(ValueError):validate_motion_clock(b,CLOCK_FEATURE)
+
     def test_extra_fire_schedule(self):
         rates=fire_min_rates()
         for code,mask in enumerate((0x11,0x13,0x33,0x37)):

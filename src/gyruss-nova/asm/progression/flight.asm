@@ -2,6 +2,7 @@
 ; percentage to a travel budget. Consume it in one vector operation
 ; unless the path actually changes direction. The player-death path,
 ; independent attackers and ring steering keep their ordinary cadence.
+; When H is accelerated, their own handlers read SPEED_ENEMY_TICKS.
     ASSERT $ == SPEED_ACTOR
     JP NZ,$0BF6
     LD A,(IX+10)

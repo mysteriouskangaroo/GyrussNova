@@ -40,6 +40,9 @@ local funcs={{0x2339,'routed_actors'},{0x2518,'actor'},{0xa6bb,'clock_wrapper'},
  {0x09d2,'save_parked'},{0x41d3,'early_profile'},{0x3349,'prog_init'},
  {0x35af,'ring_destinations'},{0x4b7c,'stage_tail'},{0x1136,'warning_tail'},
  {0x9b68,'private_cleanup'},{0x9adb,'profile_load'}}
+if mem:read_u16(0x4ed3)==0x473a then
+ funcs[#funcs+1]={0x4ecb,'independent_move'} -- Includes both one- and two-increment moves.
+end
 if mem:read_u16(0x2360)==0x4905 then
  funcs[#funcs+1]={0x4905,'compiled_actor'}
  local vector=mem:read_u8(0x2339)==0x3a and 0xa6c8 or 0x3c41

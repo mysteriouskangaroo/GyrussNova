@@ -1,5 +1,60 @@
 # Independent enemy speed and formation spacing
 
+## Single-pass movement
+
+Set column H to 100, 125 or 150 in each loop. Rebuild after editing.
+If any row accelerates attackers, the compiler selects the single-pass
+handlers for the whole game. The frame clock still reads each loop's own
+speed. Column C controls incoming formation flight. Keeping column E at 100
+in every row also enables [single-pass entry flight](FORMATION_FLIGHT.md).
+
+At 125%, attackers travel 1, 1, 1, 2 native increments over four frames.
+At 150%, they alternate 1 and 2. The attacker chooses its heading once per
+frame. A double move reuses one vector for both fixed-point additions and
+writes each coordinate once. The firing schedule sees the real video frame.
+
+* States 2, 3, 5, 9, 10, 11 and 12 share the independent move at 4ECB.
+  The curve turns before moving. The sweep turns afterward. Their timers
+  and turns scale with distance. Steering sees one position per frame,
+  so paths can differ from replaying every intermediate decision.
+* Orb approach and orbit (7 and 8) consume the same distance budget.
+  The orbit preserves the group rotation selector. Departure (9) can
+  change heading on the frame after the current segment runs out.
+  Timers stop at zero on an overshoot.
+* Entry, exit and landing states 0, 1, 4 and 6 keep their entry dispatch.
+  The player, beam, asteroid, enemy bullet travel and slot limits are
+  unchanged. The native 100% workbook reproduced both gameplay CPU images.
+
+## Timing on the original clocks
+
+Each pair used two 15,000-frame MAME runs starting at stages 25 and 49,
+difficulty 8. Both C and H were 150 in every row. The other settings used
+their maxima except for the E value shown and the dense variant, which
+used 100% launch spacing and minimum hazard waits. The limit is 16.5000165 ms.
+Counts below exclude nested interrupts. Live runs follow different paths,
+so the denominator changes. These are diagnostic runs. Each missed the strict deadline check.
+
+| Settings | Regular late before | Regular late after | Regular peak ms before to after | Chance late before to after | Nested entries before to after |
+|---|---:|---:|---:|---:|---:|
+| E 100 | 683 / 24,603 | 29 / 24,932 | 21.741 to 17.800 | 0 to 0 | 4 to 0 |
+| E 175 | 634 / 25,403 | 294 / 25,756 | 21.741 to 20.214 | 8 to 39 | 4 to 2 |
+| E 175, dense | 1,337 / 24,844 | 703 / 25,540 | 22.527 to 20.838 | 64 to 49 | 11 to 6 |
+
+The E 100 beam-active sample went from 65 late live updates in 959
+to 11 in 1,809. All three stress configurations still missed deadlines.
+The E 175 Chance result worsened in the maximum-spacing run. The traces
+do not isolate the cause of the difference.
+
+[Per-run measurements](INDEPENDENT_MOVEMENT_TIMING.json) include archive
+identifiers and live totals. Reproduce each stage with
+`python tools/profile_motion_budget.py --stage 25 --beam-audit` and
+`--stage 49` on the corresponding compiled workbook.
+`python tools/test_motion_clock.py --independent` checks vector math,
+turns, orb transitions, real-frame firing and the actor slots on the
+accelerated build.
+
+## Earlier measurements with repeated updates
+
 Keeping scripted entries at native speed helps, but does not make faster independent enemies fit the original hardware frame budget. No tested candidate is approved for deployment. The active workbook, CPU images and installed archive were not changed by these diagnostic settings.
 
 ## Attackers and spinning orbs

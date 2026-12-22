@@ -144,7 +144,7 @@ def validate_movement(main, native, formation=False):
             0x11f6: '3a4094',
             0x4515: 'c9',
             0x119f: '183edd6e03fd6600280209090909fd7400dd7503c900000000',
-            0x191f: 'cdf444181c'+main[0x4edb:0x4ef6].hex()+'c9',
+            0x191f: 'cdf444181c'+original[0x4edb:0x4ef6].hex()+'c9',
             0x466b: '181ea7dd6e02fd6603280219191919fd7403dd7502c3a111c3a346',
         })
     for addr, code in guards.items():

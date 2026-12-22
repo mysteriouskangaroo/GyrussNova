@@ -1,20 +1,20 @@
 # Formation speed on the original CPU clocks
 
-In **Tuning**, use **C** for incoming speed. Keep **E** (extra Chance speed)
-and **H** (independent attacker speed) at 100 in every row to use the
-single-pass formation code. One game can mix 100, 125 and 150 in C.
-Column D still sets the spacing between launches. For example, 150 in C
-and 150 in D gives roughly the original time between enemies in a regular
-formation while each one flies faster.
+In **Tuning**, column C sets incoming speed and H sets independent
+attacker speed. Each supports 100, 125 and 150 across the eleven rows.
+Column D sets launch spacing. Setting C and D to 150 keeps roughly the
+original launch interval while each enemy flies faster.
 
-The compiler examines all eleven rows. The build report identifies the
-selected code under `capacity_trial.actor_dispatch`.
+The build report records the dispatch mode in
+`capacity_trial.actor_dispatch`. The adjacent `single_pass_independent`
+flag is true when any H exceeds 100. See [independent movement](INDEPENDENT_ENEMY_SPEED.md)
+for the handling of turns, orbs and firing.
 
 | Workbook | Dispatch | Effect |
 |---|---|---|
 | C, E and H all 100 | `native` | Original optimized 100% build |
-| Some C above 100, all E and H 100 | `formation` | Faster launches and entry flight with one firing and pose decision per video frame |
-| Any E or H above 100 | `general` | Existing independent movement clocks and multiplied Chance speed |
+| Some C or H above 100, all E 100 | `formation` | Single-pass flight and independent dispatch |
+| Any E above 100 | `general` | Multiplied Chance clock and general entry dispatch. Accelerated independent combat still uses one pass. |
 
 ## How it works
 
@@ -38,7 +38,7 @@ game used fixed stage-specific vectors, so its movement was more uniform.
   150% setting, so that experiment was discarded.
 * A route terminator finishes its own step. The next behavior starts on
   the following video frame. Poses use the real frame, including during
-  accelerated flight. Independent movement, ring steering, leaving the
+  accelerated flight. With H at 100, independent movement, ring steering, leaving the
   screen after a Chance route, FE startup and player-death behavior keep
   native timing. These differ from applying the general virtual clock
   through a transition or painting at an intermediate position.

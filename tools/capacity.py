@@ -54,13 +54,17 @@ class Program:
         self.fixups.append((len(self.rows), label))
         self.emit(op, '00', note)
 
-    def source(self, end, checksum_padding=False):
+    def resolved_rows(self):
         rows = [[a, raw, note] for a, raw, note in self.rows]
         for index, label in self.fixups:
             address, raw, note = rows[index]
             delta = self.labels[label] - address - len(raw)
             assert -128 <= delta <= 127
             rows[index][1] = raw[:-1] + bytes([delta & 255])
+        return rows
+
+    def source(self, end, checksum_padding=False):
+        rows = self.resolved_rows()
         assert self.pc <= end, (hex(self.pc), hex(end))
         text = ''.join('    DB ' + ','.join(f'${v:02X}' for v in raw) +
                        f' ; ${a:04X} {note}\n' for a, raw, note in rows)
@@ -82,12 +86,17 @@ class Program:
 def generate():
     from progression import slot_limits
     movers,bullets=slot_limits()
-    from progression import compiled_actor_target, movement_rates, movement_policy
+    from progression import compiled_actor_target, movement_rates, movement_policy, fast_independent
     folder=ASM.parent/'progression'
     (folder/'rates.asm').write_text(
         '; Generated sixteenths per frame, indexed by Entry then Bonus.\n'
         '    DB '+','.join(f'${v:02X}' for v in movement_rates())+'\n')
     mode=movement_policy()
+    independent=fast_independent()
+    variant='attack' if independent else 'native'
+    for part in ('curve','sweep','approach','orbit','depart','autonomous','dispatch'):
+        (folder/f'{part}-policy.asm').write_text(
+            f'    INCLUDE "../progression/{variant}-{part}.asm"\n')
     # Both single-dispatch modes leave 3CA9 free for projectile arithmetic.
     single=mode!='general'
     native=mode=="native"
@@ -149,8 +158,8 @@ def generate():
         f'    INCLUDE "../progression/{policy}.asm"\n')
     # The quarter-step experiment lost the full-frame comparison.
     # Keep the shared clock in both accelerated modes.
-    clock='general'
     for component in ('frame-clock','tick'):
+        clock='attack' if independent and component=='frame-clock' else 'general'
         (folder/f'{component}-policy.asm').write_text(
             f'    INCLUDE "../progression/{clock}-{component}.asm"\n')
     # A formation frame still publishes its distance and launch countdown.
@@ -604,9 +613,10 @@ def validate(main, sub, feature, stars):
         converter.label('skip');converter.emit('1f','30');converter.emit('c6','b0')
         converter.emit('1f','03');converter.emit('12')
     converter.emit('86','03');converter.emit('97','0c');converter.emit('7e','fa00')
-    # Resolve branch operands using the same typed declaration mechanism.
-    raw=bytes(int(v,16)for v in re.findall(r'\$([0-9A-F]{2})(?=[,\s])', converter.source(0xf7c0)))
-    if sub[0x1790:0x1790+len(raw)]!=raw:
+    # Verify exactly the converter bytes. F7AA begins the independently
+    # checked compensation span. A DEFS fill argument is not an opcode.
+    raw=b''.join(row[1] for row in converter.resolved_rows())
+    if converter.pc!=0xf7aa or sub[0x1790:0x17aa]!=raw:
         raise ValueError('Renderer must convert the configured shots, then all three paired views at 01B0')
     wrapper=Program(0xfac0)
     for op,args in (('de','0f'),('34','40'),('33','c868'),('bd','f790'),

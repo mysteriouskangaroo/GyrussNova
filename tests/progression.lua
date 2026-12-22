@@ -86,6 +86,7 @@ local co=coroutine.create(function()
    if c.kind=='chance'then mem:write_u8(0x901a,1);mem:write_u8(0x9017,10)end
    mem:write_u8(0x9400,c.phase or 0);mem:write_u8(0x9b0a,((c.phase or 0)-1)%256)
    cpu.state.IX.value=0x9010;cpu.state.IY.value=0x9810
+   if c.kind=='enemy' then mem:write_u8(0x9e47,1)end -- Direct native vector, no frame clock.
    local address=c.kind=='enemy'and 0x4ecb or(c.kind=='chance'and(c.forecast and 0x3346 or 0x4f11)or 0x4f16)
    invoke(address)
    local code=0

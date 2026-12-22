@@ -23,6 +23,7 @@ def main():
     policy=v['capacity_trial'].get('actor_dispatch')
     native=policy=='native'
     flight=policy=='formation'
+    attack=v['capacity_trial'].get('single_pass_independent',False)
     speeds=(0,) if native else (0,1,2)
     route_rates=[(i,0 if flight else (0,2,3)[i]) for i in speeds]
     cases=[]
@@ -44,19 +45,19 @@ def main():
                     profile=speed if flight else 0 if native else speed+192,chance=True,stage=stage,art=art,state=4,
                     radius=145,angle=67,heading=192,timer=90,maximum=64))
     for speed in speeds:
-        for state in (2,3,4,5,6,10,11,12):
-            cases.append(dict(key=f'attacker{state}/speed{speed}',profile=speed if flight else speed*4,chance=False,
-                state=state,radius=145,angle=67,heading=192,timer=90,turn=128,maximum=64))
+        for state in (2,3,4,5,6,9,10,11,12):
+            cases.append(dict(key=f'attacker{state}/speed{speed}',profile=speed*4 if attack or not flight else speed,chance=False,
+                state=state,route=2 if state==9 else 128,radius=145,angle=67,heading=192,timer=7 if state==9 else 90,turn=128,maximum=64))
     # FE orb +7 is a shape/rotation selector, not a normal route timer.
     for speed in speeds:
         for state in (0,7,8):
-            cases.append(dict(key=f'FE-startup{state}/speed{speed}',profile=speed if flight else speed+speed*4,
+            cases.append(dict(key=f'FE-startup{state}/speed{speed}',profile=speed if flight and not attack else speed+speed*4,
                 chance=False,activity=254,state=state,radius=145,angle=67,
                 heading=192,timer=0 if state==7 else 1 if state==8 else 90,
                 wait=79 if state==7 else 24 if state==8 else 1,turn=128,maximum=64))
     for slot in range(12):
-        cases.append(dict(key=f'all-slots/{slot}',profile=2 if flight else 0 if native else 2+8,chance=False,slot=slot,
-                          state=10,radius=145,angle=67,heading=192,timer=90,turn=128,maximum=32))
+        cases.append(dict(key=f'all-slots/{slot}',profile=2 if flight and not attack else 0 if native else 2+8,chance=False,slot=slot,
+                          state=10,route=128,radius=145,angle=67,heading=192,timer=90,turn=128,maximum=32))
     if args.only_fe:cases=[c for c in cases if c['key'].startswith('FE-startup')]
     mode='motion-clock-fe-before'if args.before else'motion-clock-fe'if args.only_fe else'motion-clock'
     if args.independent:
@@ -71,7 +72,7 @@ def main():
                for chance in (True,False) for code in (0,1,2)
                for wait in (0,1,2,3,4,5,255) for slot in (0,9,10,11)]
     runtime=out/mode;runtime.mkdir(exist_ok=True);fixture=runtime/'config.lua'
-    fixture.write_text('return '+lua(dict(cases=cases,vectors=vectors,native=native,flight=flight))+'\n')
+    fixture.write_text('return '+lua(dict(cases=cases,vectors=vectors,native=native,flight=flight,attack=attack))+'\n')
     script=ROOT/'tests/motion-clock.lua';target=runtime/'motion-clock.json';target.unlink(missing_ok=True)
     proc=subprocess.run([config()['mame'],'gyruss','-noreadconfig','-rompath',str(Path(v['archive']).parent),
           '-window','-video','none','-sound','none','-nothrottle','-skip_gameinfo','-seconds_to_run','6000',
