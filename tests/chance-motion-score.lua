@@ -15,7 +15,14 @@ for _,stage in ipairs({2,6,10,14,18,22})do for batch=0,3 do
 end end
 for route in pairs(selectors)do for side=0,1 do for _,speed in ipairs(nova and {0,50} or {0})do cases[#cases+1]={kind="motion",route=route,side=side,speed=speed}end end end
 table.sort(cases,function(a,b)return a.route*200+a.side*100+a.speed<b.route*200+b.side*100+b.speed end)
-if nova then for player=0,1 do for hits=0,40 do cases[#cases+1]={kind="award",player=player,hits=hits}end end end
+if nova then for player=0,1 do for tier=1,3 do for hits=0,40 do
+ cases[#cases+1]={kind="award",player=player,hits=hits,tier=tier}
+end end end end
+-- Start just short of each life milestone. A 30k award must pay twice
+-- at 25k and once at 75k even when the score passes 100k.
+if nova then for player=0,1 do for dip=0,3 do
+ cases[#cases+1]={kind="award",player=player,hits=40,tier=3,dip=dip}
+end end end
 local current,index,returned=nil,0,false
 local errors,traces={},{}
 local score_checks=0
@@ -44,7 +51,14 @@ local function setup(c)
  mem:write_u8(0x960b,nova and 3 or 2);mem:write_u8(0x960d,1)
  mem:write_u8(0x9e00,0xc3);mem:write_u16(0x9e01,0x9e00)
  current=c
- mem:write_u8(0x9b2d,c.speed==50 and 64 or 0)
+ mem:write_u8(0x9b2d,c.speed==50 and 128 or 0) -- Chance profile 2 is +50%.
+ if nova and c.kind=="motion" then
+  -- Call the compiled frame clock and actor dispatcher together. Direct
+  -- 26CF is a single native tick and bypasses Nova's movement budget.
+  for a=0x9e40,0x9e49 do mem:write_u8(a,0)end
+  mem:write_u8(0x9fa0,0xcd);mem:write_u16(0x9fa1,mem:read_u16(0x233a))
+  mem:write_u8(0x9fa3,0xc3);mem:write_u16(0x9fa4,mem:read_u16(0x2360))
+ end
  if c.kind=="motion"then
   c.phase="route";c.step=0;c.samples={}
   local p=mem:read_u16(0x577e+c.route*2);local ticks=0
@@ -59,7 +73,16 @@ local function setup(c)
  else
   c.phase="queue"
   mem:write_u8(0x917e,c.hits==40 and 0x99 or math.floor(c.hits/10)*16+c.hits%10)
-  mem:write_u8(0x934e,c.hits==40 and 1 or 0)
+  mem:write_u8(0x934e,c.hits==40 and c.tier or 0)
+  c.frame=1
+  c.start=0
+  if c.dip then
+   mem:write_u8(0x9443,c.dip);mem:write_u8(0x9604,0);mem:write_u8(0x9600,3)
+   mem:write_u8(0x9543,0)
+   c.start=({74000,24000,49000,74000})[c.dip+1]
+   local a=score_addr(c.player)
+   mem:write_u8(a+1,(c.start//1000%10)*16);mem:write_u8(a+2,c.start//10000)
+  end
   call(0xd14)
  end
 end
@@ -74,7 +97,7 @@ local function check(c)
    end
    if #c.samples==c.samples_needed then traces[#traces+1]={route=c.route,side=c.side,speed=c.speed,actual_frame_calls=c.step,native_movement_ticks=c.native_ticks,samples=c.samples};return true end
   end
-  c.step=c.step+1;mem:write_u8(0x9400,c.step%256);call(0x26cf);return false
+  c.step=c.step+1;mem:write_u8(0x9400,c.step%256);call(nova and 0x9fa0 or 0x26cf);return false
  end
  if c.phase=="queue"then
   c.commands={};local sum=0
@@ -84,13 +107,20 @@ local function check(c)
    sum=sum+score(0x413d+3*cmd)
   end end
   local expected=c.hits==40 and 10000 or c.hits*100
-  if sum~=expected or #c.commands>10 then fail("native award total/capacity changed")end
-  if mem:read_u8(0x917e)~=0 or mem:read_u8(0x934e)~=0 then fail("award state not cleared")end
+  if sum~=expected or #c.commands>4 then fail("native award total/capacity changed")end
+  if mem:read_u8(0x917e)~=0 or mem:read_u8(0x934e)~=(c.hits==40 and c.tier-c.frame or 0) then fail("remaining payments")end
   c.i=1;c.phase="apply"
- else c.i=c.i+1 end
+ elseif c.phase=="apply" then c.i=c.i+1 end
  if c.i<=#c.commands then call(0x685,c.commands[c.i]);return false end
+ if c.dip and c.phase=="apply" then c.phase="life";call(0x1617);return false end
  local selected=score_addr(c.player)
- if score(selected)~=(c.hits==40 and 10000 or c.hits*100)then fail("actual player score differs")end
+ if score(selected)~=c.start+(c.hits==40 and 10000*c.frame or c.hits*100)then fail("actual player score differs")end
+ if c.hits==40 and c.frame<c.tier then
+  for a=0x9500,0x953f do mem:write_u8(a,255)end
+  mem:write_u8(0x9432,0);mem:write_u8(0x9433,0)
+  c.frame=c.frame+1;c.phase="queue";call(0xd14);return false
+ end
+ if c.dip and mem:read_u8(0x9600)~=({3,5,4,4})[c.dip+1] then fail("extra life milestone lost or repeated")end
  if score(score_addr(1-c.player))~=0 then fail("other player score changed")end
  score_checks=score_checks+1;return true
 end

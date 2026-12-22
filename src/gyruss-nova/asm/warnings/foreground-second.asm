@@ -16,7 +16,9 @@ ENTRY_FORECAST_READY:
 ; clear, so this event must never restart an already-visible warning lifetime.
 ENTRY_CLEAR_CLOCK:
     JP $5D86
-    DEFS $5607-$,$00 ; Preserve the bounded-loop entry.
+    ASSERT $ == $5601
+    CALL $5D92 ; Results sound after drawing the chance total at $0C2A.
+    JP $080B
 ENTRY_FORECAST_TICK:
     LD A,(IX+7)
     AND A

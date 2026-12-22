@@ -16,7 +16,7 @@ end
 readtap(mem,cpu,0x2a8d,"progressive-regular-award",function()
  if mem:read_u8(0x9669)==0 then return end
  local player=mem:read_u8(0x9662)
- local idx=mem:read_u8(0x961e)
+ local idx=mem:read_u8(0x961e)&127
  if idx~=expected[player] or idx>8 then fail("regular progression lost across wave/life")end
  local stage=mem:read_u8(0x9609)
  if last_stage and stage~=last_stage and idx>0 then carries=carries+1 end
@@ -26,7 +26,7 @@ readtap(mem,cpu,0x2a8d,"progressive-regular-award",function()
 end)
 readtap(mem,cpu,0x2abd,"progressive-chance-award",function()
  if mem:read_u8(0x9669)==0 then return end
- pending={index=math.min(mem:read_u8(0x960b)//4,4),player=mem:read_u8(0x9662),regular=false}
+ pending={index=mem:read_u8(0x961e)>=128 and 8 or math.min(mem:read_u8(0x9609)//4,8),player=mem:read_u8(0x9662),regular=false}
  chance=chance+1
 end)
 readtap(mem,cpu,0x2b31,"progressive-award-queued",function()
@@ -40,13 +40,13 @@ readtap(mem,cpu,0x2b31,"progressive-award-queued",function()
   max_award=math.max(max_award,500*count)
   if count==10 and not snapshot_at then snapshot_at=frames+2 end
  end
- if mem:read_u8(0x961e)~=expected[pending.player]then fail("chance award or completion changed next bonus")end
+ if (mem:read_u8(0x961e)&127)~=expected[pending.player]then fail("chance award or completion changed next bonus")end
  pending=nil
 end)
 readtap(mem,cpu,0x091a,"progressive-life-reset",function()
  if mem:read_u8(0x9669)==0 then return end
  deaths=deaths+1;local p=mem:read_u8(0x9662);expected[p]=0
- if mem:read_u8(0x961e)~=0 then fail("death did not reset next bonus")end
+ if (mem:read_u8(0x961e)&127)~=0 then fail("death did not reset next bonus")end
 end)
 for _,address in ipairs({0xf273,0xf2dc,0xf386,0xf3f1,0xf670})do
  readtap(sub,subcpu,address,"progressive-sprite-allocation-"..address,function()

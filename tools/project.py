@@ -277,19 +277,24 @@ def structural(chips, manifest):
     if bonus is not None:
         if bonus != {'minimum':1000,'step':500,'maximum':5000,'state_address':0x961e,
                      'per_player':True,'reset_on_death':True,'carry_across_waves':True,
-                     'chance_awards_unchanged':True,'sprite_code_bytes':[0x56,0x57,0x81,0x95]}:
+                     'chance_stage_address':0x9609,'chance_stages_per_step':4,
+                     'sprite_code_bytes':[0x56,0x57,0x81,0x95]}:
             raise ValueError('Unreviewed progressive formation bonus allocation')
-        if main[0x0917:0x091a] != bytes.fromhex('cda62a'):
+        if (main[0xdcc:0xdf3] != bytes.fromhex('cc5d162e0b347efe18381b781e05d61838101e08d618380a1e0bd61838041e0018ec36002d7378')
+                or main[0x165d:0x1662] != bytes.fromhex('2e1ecbfec9')
+                or main[0x5a93:0x5a9c] != bytes.fromhex('3a1e96b7f83a0996c9')):
+            raise ValueError('Bonus stage must saturate through the player stage-byte rollover')
+        if main[0x0917:0x091a] != bytes.fromhex('cd4a5a') or main[0x5a4a:0x5a50] != bytes.fromhex('329e91c3a72a'):
             raise ValueError('Formation bonus death reset must precede native player save')
-        if main[0x2a8d:0x2aaf] != bytes.fromhex('215d9334211e967efe08300134c3ca2a2b2c2d2e2f56578195329e91321e96c90000'):
+        if main[0x2a8d:0x2aaf] != bytes.fromhex('215d9334211e967ee67ffe08300134182c2b2c2d2e2f56578195211e967ee68077c9'):
             raise ValueError('Per-player formation bonus progression/reset changed')
-        if main[0x2abd:0x2adf] != bytes.fromhex('cd3f4f0f0fe63ffe0538023e0447219d2acffd7701783c47110604ff10fdc32c2b00'):
-            raise ValueError('Formation bonus queue or unchanged chance award mapping changed')
+        if main[0x2abd:0x2adf] != bytes.fromhex('cd935a0f0fe63ffe0838023e0847219e2acffd7701783c47110604ff10fdc32c2b00'):
+            raise ValueError('Formation bonus queue or cumulative chance award mapping changed')
         if main[0x413d:0x416d] != bytes.fromhex('000000500000000100000200000300000400000500000600000700000800000900001000001500002000002500003000'):
             raise ValueError('Native BCD award table must remain unchanged')
         from progressive_bonus import validate as validate_bonus_art
         checks += validate_bonus_art(chips)
-        checks.append('Formation bonus:1000..5000 by500, independent saved961E; death reset; native935D and BCD awards retained')
+        checks.append('Formation bonus:1000..5000 by500, regular per life at961E; chance per planet from9609 across lives and loops; native935D and BCD awards retained')
     if "enemy_firepower_v1" in manifest.get("features", {}):
         checks += check_enemy_fire(main, manifest["features"]["enemy_firepower_v1"], 'capacity_trial_v1' in manifest['features'])
     if 'capacity_trial_v1' in manifest.get('features',{}):
@@ -402,6 +407,9 @@ def structural(chips, manifest):
         if (main[0xc2a:0xc34] != bytes.fromhex("cd430e32ae913d326594") or
                 main[0xd03:0xd0b] != bytes.fromhex("21659435c0c3420d")):
             raise ValueError("Challenge must award once and hold the result for 255 frames")
+        if (main[0xc34:0xc70] != bytes.fromhex('0e013a7e91fe40381ccd935a0601fe18380604fe3038010478324e9311d285cd1417af1804cdaf0b7811b285cdea05111801ff1e1bffcd885cc30156')
+                or main[0xd10:0xd42] != bytes.fromhex('00000000214e937ea7280e35af327e91110e040604ff10fdc9217e91ed674f463600110b0478a7c4250d79a7c83c5fffc900')):
+            raise ValueError('Perfect bonus must display and pay 10000/20000/30000 once')
         if main[0xcb6:0xcf7] != bytes.fromhex("3a009447e607c0780f0f0fe60321f30ccf212e8311dbff0e140605772c10fc190d20f6c92f87064847faf53983a7b1f56d834847483948ee8b3783679e0101000f"):
             raise ValueError("Native credit flash/text/borrowed constants must remain intact")
         if main[0x5c82:0x5c88] != bytes.fromhex("3ac809c34a5c") or main[0x9c8] != 0x35:
@@ -426,7 +434,7 @@ def structural(chips, manifest):
             raise ValueError("Ship travel must stop on the first terminal tick")
         if main[0xc9b:0xca0] != bytes.fromhex("112003ffc9") or main[0xbb9:0xbbc] != bytes.fromhex("c3a00c") or main[0xbe7:0xbe9] != bytes.fromhex("18ae"):
             raise ValueError("Planet caption or post-travel banner state changed")
-        checks.append("Chance stage v4:independent loop-selected launch spacing and movement clocks; double-speed planet travel then120-frame announcement; static100x kill-count breakdown; no bonus enemy fire; immediate native-value score awards; full double-speed 255-frame score tune; ten actors/eight bullets; no new allocations")
+        checks.append("Chance stage v4:independent loop-selected launch spacing and movement clocks; double-speed planet travel then120-frame announcement; static100x kill-count breakdown; no bonus enemy fire; immediate 100 per hit or 10000/20000/30000 perfect; full double-speed 255-frame score tune; ten actors/eight bullets; no new allocations")
     formations = manifest.get("features", {}).get("three_warp_formations_v1")
     if formations is not None:
         if formations != {"combat_waves_per_planet":3,"first_stage_warps":3,"regular_phase_transforms":["identity","left_right","top_bottom"],"chance_phase":3,"stage_cycle_length":24,"new_ram_bytes":0,"physical_rom_expansion":0}:
@@ -439,7 +447,7 @@ def structural(chips, manifest):
             raise ValueError("Caption colors must use raw stage phases0/1/2 within three native rows")
         if main[0x089a:0x08b3] != bytes.fromhex("3a0996a7cab65d00e603f7bc5dc25dc85db65d3a0b96c3a108"):
             raise ValueError("Only the first stage may introduce the standard three-warp track")
-        for address in (0x0b7a,0x2abd,0x38c9,0x38d6,0x4b68,0x4d27):
+        for address in (0x0b7a,0x38c9,0x38d6,0x4b68,0x4d27):
             if main[address:address+3] != bytes.fromhex("cd3f4f"):
                 raise ValueError(f"Unadapted original cycle reader at{address:04X}")
         if main[0x3179:0x317c]!=bytes.fromhex('c3f251') or main[0x51f9:0x51fc]!=bytes.fromhex('cd3f4f'):
@@ -633,7 +641,7 @@ def structural(chips, manifest):
         schedule=bytes.fromhex('dde53a029ba7cce756dde121989e7ea7280135c3ef26')
         schedule+=bytes.fromhex(count_code(policy))
         schedule+=bytes.fromhex('3e64322c9bc3bb4a3a00940f0f0fe601c63e4fc9')
-        if main[0x1ee5:0x1f1c]!=schedule or main[0x55fe:0x5607]!=bytes.fromhex('c3865d')+bytes(6):
+        if main[0x1ee5:0x1f1c]!=schedule or main[0x55fe:0x5607]!=bytes.fromhex('c3865dcd925dc30b08'):
             raise ValueError('Penultimate-appearance schedule or native clear-bonus sound hook changed')
         if main[0x3e9:0x3f2]!=bytes.fromhex('3e02320e9bc3081f00'):
             raise ValueError('A published cue must arm its lifetime once and retain published-state2 after expiry')

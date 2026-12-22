@@ -26,9 +26,9 @@ def main():
             assert old['actual_frame_calls']==old['native_movement_ticks']
             assert new['actual_frame_calls']*(150 if new['speed']==50 else 100)==old['actual_frame_calls']*100
             assert old['samples']==new['samples'],(old['route'],old['side'],new['speed'])
-    assert runs['gyruss-nova']['scenario']['score_checks']==82
-    write(target,{'passed':True,'runs':runs,'movement_speed_percent':[100,150],'equal_tick_position_and_route_samples':sum(len(t['samples'])for t in a),'native_partial_and_perfect_score_cases':82,
-      'limits':'Mapped-RAM fixtures execute actual source-built Z80. Positions/fractions/headings/route clock compared every3 native ticks versus3 stock or2 accelerated Nova frames throughout all13 entry routes and both orientations, ending at the last three-tick sample before the route terminator. Both player score handlers execute every0..40-hit award; physical timing and presentation require separate gameplay/audio tests.'})
+    assert runs['gyruss-nova']['scenario']['score_checks']==254
+    write(target,{'passed':True,'runs':runs,'movement_speed_percent':[100,150],'equal_tick_position_and_route_samples':sum(len(t['samples'])for t in a),'native_partial_and_perfect_score_cases':254,
+      'limits':'Mapped-RAM fixtures execute actual source-built Z80. Positions/fractions/headings/route clock compared every3 native ticks versus3 stock or2 accelerated Nova frames throughout all13 entry routes and both orientations, ending at the last three-tick sample before the route terminator. Both player score handlers execute every0..40-hit award at all three tiers plus eight life milestone cases; physical timing and presentation require separate gameplay/audio tests.'})
     print('PASS: actual100/150percent route motion and native-value immediate scoring.')
 
 

@@ -204,8 +204,11 @@ class CopyrightTests(unittest.TestCase):
         self.assertEqual(game[0x0d9d:0x0da2],base[0x0d9d:0x0da2])
         self.assertEqual(game[0x0da2:0x0da5],bytes.fromhex('cd3951'))
         # After object cleanup this call saves the empty parked ring.
-        self.assertEqual(game[0x0da5:0x0df3],
-                         base[0x0da5:0x0dc4] + bytes.fromhex('cde309') + base[0x0dc7:0x0df3])
+        self.assertEqual(game[0x0da5:0x0dcc],
+                         base[0x0da5:0x0dc4] + bytes.fromhex('cde309') + base[0x0dc7:0x0dcc])
+        # Preserve native difficulty steps and isolate the player stage rollover flag.
+        self.assertEqual(game[0x0dd7:0x0df0],base[0x0dd5:0x0dee])
+        allowed.update(range(0x0dcc,0x0df2))
         allowed.add(0x0dc5)
         allowed.update(range(0x0da2,0x0da5))
         self.assertEqual(game[0x0df3],0)

@@ -59,10 +59,12 @@ switch mapping follows the driver and has only been tested in MAME.
 
 The check at `1617` reads the current player's thousands and tens-of-thousands
 digits. Decimal subtraction from the saved milestone gives progress modulo
-100,000 points. The largest interval is 75,000 and the existing gameplay
-checks run often enough to keep progress below 100,000, including the
-10,000-point perfect bonus. If future scoring changes add large lump sums,
-review this bound before increasing them.
+100,000 points. The largest interval is 75,000. A single 30,000-point
+perfect award at 74,000 would appear as just 4,000 progress. To keep each
+step within range, the results screen pays 10,000 per refresh for one,
+two or three refreshes. The normal life check runs each refresh. This
+also preserves both crossings when 24,000 grows to 54,000 at the 25,000
+setting.
 
 Crossing a milestone advances the saved value by one interval, preserving
 overshoot. The interval divides the 360,000,000-point score range evenly

@@ -22,10 +22,25 @@ turns change. A new game starts at 1,000. Eligibility is unchanged: this
 modifies the existing award for finishing an entering formation, rather
 than introducing a new reward for formations that escape into the center.
 
-Chance-stage formation awards retain their original planet-based amounts,
-and do not advance the regular progression. Chance results, ordinary enemy
-points, orb awards, scoring scale, high-score accounting and extra-life
-thresholds retain their established rules.
+## Bonus waves
+
+Each complete formation on the same bonus wave pays the same amount.
+The next bonus wave adds 500, up to 5,000 per formation. This progression
+belongs to the player and survives deaths, turn changes and loop changes.
+It starts over with a new game and is independent of the regular streak.
+
+| Bonus wave within loop | Loop 1 | Loop 2 | Loop 3 onward |
+| --- | ---: | ---: | ---: |
+| 1 (Neptune) | 1,000 | 4,000 | 5,000 |
+| 2 | 1,500 | 4,500 | 5,000 |
+| 3 | 2,000 | 5,000 | 5,000 |
+| 4 | 2,500 | 5,000 | 5,000 |
+| 5 (Mars) | 3,000 | 5,000 | 5,000 |
+| 6 (Earth) | 3,500 | 5,000 | 5,000 |
+
+The separate [perfect bonus](COMBAT_CHALLENGES.md) pays 10,000,
+20,000 or 30,000 for clearing all 40 enemies in loops 1, 2 or 3+.
+Ordinary enemy points, orb awards and extra-life thresholds are unchanged.
 
 ## State and native integration
 
@@ -34,7 +49,7 @@ formation/orb scheduling. It remains per wave and still increments exactly
 once on each qualifying regular completion. Making it persistent would have
 changed gameplay beyond scoring.
 
-The new index is `961E`, an unused byte at the end of the native 32-byte
+The regular index occupies bits 0 through 6 of `961E`, a formerly unused byte at the end of the native 32-byte
 player stage block `9600..961F`. The original instruction listing has no
 dedicated direct consumer of this byte; native bulk initialization and
 save/restore include it. Death's `0923..0935` save copies it to `963E` for
@@ -47,10 +62,11 @@ is already 8. The current award uses the old index: `1000 + 500*index`.
 Cold/new-game initialization, the death reset, the saturated increment and
 native player-block copies establish the index's 0..8 invariant.
 
-Death's original `0917 LD (919E),A` is replaced by `CALL 2AA6` with A=0.
-That helper replays the native store and clears `961E` before the native
-life debit and player save. It leaves the existing power-up/orb progression
-reset and saturated stage-death marker unchanged.
+Death calls `5A4A` from `0917` with A=0. It replays the native store to
+`919E` and jumps to `2AA7` to clear only the regular index before the life
+debit and player save. Bit 7 of `961E` records a stage-counter rollover.
+When `0DCA` increments `9609` from 255 to 0, `0DCC` calls `165D` to set
+this bit. The stage and difficulty counters continue to cycle normally.
 
 The shared award helper at `2ACA` selects a popup and queues two through ten
 native 500-point packets (`DE=0406`), including the final packet through
@@ -60,13 +76,15 @@ high-score and display path. There is no extra tally/countdown mechanic.
 Queue capacity and NMI timing must be tested, rather than assuming ten
 packets always fit merely because the queue contains 32 slots.
 
-Chance `2ABD` still uses the cycle adapter and the original planet schedule:
-1,000 / 1,500 / 2,000 / 2,500 / 3,000 / 3,000. It enters the same bounded
-queue helper without touching `961E` or regular `935D`.
+Chance `2ABD` calls `5A93` for the player's zero-based stage `9609`.
+The index is the stage divided by four, rounded down and capped at eight.
+After rollover the reader returns a value of at least 128 so both the
+formation and perfect awards remain capped. No chance award modifies
+the regular streak or the per-wave count at `935D`.
 
 ## ROM and graphics allocation
 
-Code fits the original regular bonus code/table at `2A8D..2AAE` and chance
+The main award routines fit the original regular bonus code/table at `2A8D..2AAE` and chance
 bonus code/table at `2ABD..2ADE`. No ROM capacity or object pool is expanded.
 Text at `2AAF..2ABC` and `2ADF..2AEA`, including the copyright renderer's
 borrowed blank `2AB9`, remains intact. The full-program compensation byte is
@@ -102,8 +120,9 @@ python tools/progressive_bonus.py
 
 ## Verification
 
-- `tools/test_formation_bonus.py`: all nine regular levels, all six chance
-  planets, both players and orientations; actual native completion, queued
+- `tools/test_formation_bonus.py`: all nine regular levels before and after
+  rollover, all 64 bonus waves in the stage byte and two after rollover,
+  both players and orientations; actual native completion, queued
   amount, popup, counter and foreground BCD score commits.
 - `tools/test_orb_stage_death.py`: native death/save/restore and life setup,
   other-player isolation, regular/chance carryover and new-game clearing,

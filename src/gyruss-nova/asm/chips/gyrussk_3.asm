@@ -848,7 +848,9 @@ PAIRED_VOLLEY:
     RET NZ
     CALL $5B66
     JR ROUTED_VOLLEY_RESULT
-    DEFS $5A50-$,0
+    ASSERT $ == $5A4A
+    LD ($919E),A ; Native death store from $0917.
+    JP $2AA7 ; Reset the regular bonus only.
     ASSERT $ == $5A50
     LD HL,$9910
     CALL SINGLE_VOLLEY
@@ -892,7 +894,14 @@ ROUTED_VOLLEY_RESULT:
     LD B,2                 ; Force NZ without changing the returned A.
     DEC B
     RET
-    DEFS $5A9C-$,0
+; The two bonus rules share a single player-local stage reader.
+; A negative streak byte means the stage byte has wrapped at least once.
+    ASSERT $ == $5A93
+    LD A,($961E)
+    OR A
+    RET M ; $80..$88 exceeds both caps.
+    LD A,($9609)
+    RET
     ASSERT $ == $5A9C
     LD HL,$9908
     CALL PAIRED_VOLLEY
@@ -1154,7 +1163,7 @@ ENTRY_NATIVE_VECTOR:
 ; 5FAF unused LD A,(nn), followed immediately by LD A,5A. Read an immutable
 ; low-ROM byte with the same13T instruction; address bytes balance full-ROM sum00.
 ; A and flags have no live use here. Never disable the native integrity checks.
-    DB $45,$96,$3A,$01,$00,$3E,$5A,$32,$65,$94,$CD,$43,$0E,$CD,$F2,$3A ; $5FAD
+    DB $45,$96,$3A,$1D,$00,$3E,$5A,$32,$65,$94,$CD,$43,$0E,$CD,$F2,$3A ; $5FAD
     DB $C3,$0B,$08,$30,$31,$32,$33,$2E,$2F,$2C,$2D,$2A,$2B,$28,$29,$26 ; $5FBD
     DB $27,$24,$25,$22,$23,$20,$21,$26,$27,$24,$25,$2A,$2B,$28,$29,$2E ; $5FCD
     DB $2F,$2C,$2D,$30,$31,$32,$33,$2D,$2C,$2F,$2E,$29,$28,$2B,$2A,$25 ; $5FDD

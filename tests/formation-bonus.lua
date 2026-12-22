@@ -8,8 +8,10 @@ local function score_addr(p)return wide_score and(0x9b30+p*5)or(0x9663+p*3)end
 local glyphs={0x2b,0x2c,0x2d,0x2e,0x2f,0x56,0x57,0x81,0x95}
 local cases={}
 for player=0,1 do for flip=0,1 do
- for index=0,8 do cases[#cases+1]={player=player,flip=flip,index=index,kind="regular"}end
- for planet=0,5 do cases[#cases+1]={player=player,flip=flip,index=8,planet=planet,kind="chance"}end
+ for _,flag in ipairs({0,128})do
+ for index=0,8 do cases[#cases+1]={player=player,flip=flip,index=index,flag=flag,kind="regular"}end
+ end
+ for planet=0,65 do cases[#cases+1]={player=player,flip=flip,index=5,flag=planet>=64 and 128 or 0,planet=planet,kind="chance"}end
 end end
 local frames,index,current,phase,commits=0,0,nil,0,0
 local errors={};local chain=0;local score_before=0
@@ -29,8 +31,9 @@ local function setup(c)
  for a=0x9500,0x953f do mem:write_u8(a,255)end
  mem:write_u8(0x9fa0,0xc3);mem:write_u16(0x9fa1,0x9fa0)
  mem:write_u8(0x9669,1);mem:write_u8(0x9662,c.player);mem:write_u8(0x9407,c.flip)
- mem:write_u8(0x961e,c.index);mem:write_u8(0x935d,2);mem:write_u8(0x91fe,1)
- mem:write_u8(0x960b,c.planet and c.planet*4+3 or 0)
+ mem:write_u8(0x961e,c.flag+c.index);mem:write_u8(0x935d,2);mem:write_u8(0x91fe,1)
+ local stage=c.planet and c.planet*4+3 or 0
+ mem:write_u8(0x9609,stage%256);mem:write_u8(0x960b,stage%24)
  mem:write_u8(0x91ae,c.kind=="chance"and 1 or 0)
  mem:write_u8(0x9060,1);mem:write_u8(0x9838,128);mem:write_u8(0x983b,64)
  cpu.state["IX"].value=0x9060;cpu.state["IY"].value=0x9838
@@ -52,12 +55,12 @@ emu.register_frame_done(function()
  assert(stop);frames=frames+1;if frames<700 then return end
  if current then
   if cpu.state["PC"].value~=0x9fa0 then fail("native path did not return");report();return end
-  local c=current;local idx=c.kind=="chance"and math.min(c.planet,4)or c.index
+  local c=current;local idx=c.kind=="chance"and math.min(c.planet,8)or c.index
   if phase==1 then
    if mem:read_u8(0x9839)~=glyphs[idx+1]then fail("popup glyph")end
    if mem:read_u8(0x983a)~=(c.flip==0 and 0x48 or 0x88)then fail("popup palette/orientation")end
    if mem:read_u8(0x9060)~=32 then fail("popup lifecycle")end
-   if mem:read_u8(0x961e)~=(c.kind=="chance"and c.index or math.min(c.index+1,8))then fail("progression/cap/chance isolation")end
+   if mem:read_u8(0x961e)~=c.flag+(c.kind=="chance"and c.index or math.min(c.index+1,8))then fail("progression/cap/chance isolation")end
    if mem:read_u8(0x935d)~=(c.kind=="chance"and 2 or 3)then fail("native per-wave count changed")end
    local paid=0;local commands=0
    for p=0x9500,0x953e,2 do

@@ -58,5 +58,9 @@ LIFE_NOTIFY:
     LD D,6
     RST $38
     JP $5DA4 ; Native HUD request and extra-life sound.
-    DEFS $1662-$,0
+; Called only at the 255 -> 0 stage transition with HL=$9609.
+    ASSERT $ == $165D
+    LD L,$1E
+    SET 7,(HL) ; Player-local flag lasts until new-game initialization.
+    RET
     ASSERT $ == $1662

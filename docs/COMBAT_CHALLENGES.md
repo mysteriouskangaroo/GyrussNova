@@ -16,8 +16,9 @@ that call silently produces zero kills even though the stage still finishes.
 
 Results show and apply the earned points immediately, without a countdown or
 tally chimes. The full score tune plays at double tempo during a 255-frame
-hold (about 4.2 seconds). Awards remain 100 per hit and 10,000 for a perfect
-40 hits. See [sound-command analysis](SOUND_COMMANDS.md).
+hold (about 4.2 seconds). Partial clears earn 100 per hit. For all 40 hits,
+the result award is 10,000 on loop 1, 20,000 on loop 2 and 30,000 on loop 3
+and later. This is separate from the [per-formation awards](PROGRESSIVE_FORMATION_BONUS.md). See [sound-command analysis](SOUND_COMMANDS.md).
 
 ## Source and state flow
 
@@ -70,13 +71,14 @@ initializes the following wave.
 
 Partial results restore the original100 x earned-count row and total, drawn
 once by0BAF/0C23 before the award consumes917E. The displayed information
-stays in video RAM throughout the jingle; there is no countdown. Perfect
-results retain the native10000 award rather than displaying an incorrect
-100 x40=10000 calculation.0D14 queues the original award once on the first
-result refresh: partial thousands plus100..900 remainder, or ten1000-point
-commands for perfect. BCD917E is consumed with RRD and cleared;934E marks
-perfect. Native0685 commits both players' scores, and1617 preserves bonus-life
-accounting. No scoring value or threshold changes.
+stays in video RAM throughout the jingle. For perfect results, the stage
+reader at `5A93` selects tier 1, 2 or 3 at stage thresholds 0, 24 and 48.
+The result routine draws the tier digit through `1714` and stores the
+remaining number of 10,000-point payments at `934E`. The full total is
+visible immediately. Each of the first one to three calls to `0D14` queues
+four 2,500-point awards and consumes one payment. Partial results consume
+the BCD hit count at `917E` once. The existing `0685` and `1617` routines
+handle player scoring and [life milestones](LIFE_COUNTER.md).
 
 0C98 jumps to the common result refresh at 0CF7. State 18 runs for 255
 frames and goes directly to 0D42 for cleanup and advancement. State 19's
@@ -101,8 +103,8 @@ radius boundaries, between-batch completion, partial/perfect result setup,
 static kill-count/total display and repeated-refresh protection against double payout.
 
 `tools/test_chance_motion_score.py` compares 2434 samples across26 complete
-route/orientation traces, proving both100% and150% movement. It executes 82 actual native
-score-handler cases: every0..40-hit outcome for each player, including perfect.
+route/orientation traces, proving both100% and150% movement. It executes 254 score cases covering every 0..40-hit outcome for both
+players at all three tiers and eight extra-life milestone checks.
 
 `tools/test_combat_challenge_gameplay.py` runs observer-only games at
 difficulties1/5/8, requiring zero bonus enemy shots, four groups/40 targets,

@@ -1,18 +1,19 @@
-; Native chance-stage formation awards stay1000/1500/2000/2500/3000/3000
-; by planet; they do not consume or advance the per-life regular bonus.
+; Each player's total stage advances once per wave and survives death.
+; Chance stages 3,7,...,23,27,31,35 give indices 0..8. The planet
+; selector at $4F3F repeats after Earth and cannot drive this award.
     ASSERT $ == $2ABD
 NOVA_CHANCE_FORMATION_BONUS:
-    CALL $4F3F
+    CALL $5A93
     RRCA
     RRCA
     AND $3F
-    CP 5
+    CP 8
     JR C,NOVA_FORMATION_BONUS_QUEUE
-    LD A,4
+    LD A,8
     ASSERT $ == $2ACA
 NOVA_FORMATION_BONUS_QUEUE:
     LD B,A
-    LD HL,$2A9D
+    LD HL,NOVA_FORMATION_BONUS_GLYPHS
     RST $08
     LD (IY+1),A
     LD A,B

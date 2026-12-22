@@ -578,7 +578,7 @@ ACTIVE_GAME_UPDATE:
 ; Death: clear native power-up and the per-life spinner appearance count.
     CALL $4AD2
     DB $32,$FD,$A7 ; $0914
-    CALL $2AA6 ; Clear native919E and this player's progressive bonus961E before turn save.
+    CALL $5A4A ; Clear native919E and the regular streak. Preserve the long-game flag.
 ; Native961D is saved per player/stage and reset by next regular stage0E11.
 ; Its only original reader35EC tests zero/nonzero. Formation setup can set4,
 ; so reserve bit7 for death rather than treating all nonzero states as death.
@@ -808,29 +808,35 @@ NOVA_CHALLENGE_RESULTS:
     LD A,($917E)
     CP $40
     JR C,NOVA_CHALLENGE_PARTIAL
-    LD A,1
-    LD ($934E),A ; Perfect stays10000; keep the actual40 earned hits until payout.
+    ; The leading digit is also the number of 10,000-point payments.
+    CALL $5A93 ; This player's stage, including the post-255 cap.
+    LD B,1
+    CP 24
+    JR C,PERFECT_TIER
+    INC B
+    CP 48
+    JR C,PERFECT_TIER
+    INC B
+PERFECT_TIER:
+    LD A,B
+    LD ($934E),A
+    LD DE,$85D2
+    CALL $1714 ; Native digit and palette, C=1.
     XOR A
-    LD DE,$85B2
-    CALL $05EA
-    LD HL,$85D2
-    LD (HL),$17 ; Native leading1 of10000.
-    RES 2,H
-    LD (HL),1
-    JR NOVA_CHALLENGE_RESULT_TEXT
+    JR DRAW_CHANCE_HUNDREDS
 NOVA_CHALLENGE_PARTIAL:
-    LD A,($917E)
-    LD DE,$85B2
-    CALL $05EA ; Earned BCD hundreds, followed by the native00PTS suffix.
     CALL NOVA_CHALLENGE_BREAKDOWN
+    LD A,B ; $05EA keeps the original two BCD digits in B.
+DRAW_CHANCE_HUNDREDS:
+    LD DE,$85B2
+    CALL $05EA ; Two earned BCD digits or the middle 00 of a perfect award.
 NOVA_CHALLENGE_RESULT_TEXT:
     LD DE,$0118 ; Native BONUS label;100 x count and total stay visible.
     RST $38
     LD E,$1B ; Native00PTS suffix.
     RST $38
     CALL $5C88
-    CALL $5D92
-    JP $080B
+    JP $5601 ; Play the results tune and advance the state.
     ASSERT $ == $0C70
 NOVA_CHANCE_BANNER:
     LD A,$FD
@@ -851,7 +857,7 @@ NOVA_CHANCE_BANNER:
     JP $080B
     ASSERT $ == $0C97
 NOVA_CHALLENGE_SUM_BALANCE:
-    DB $7A ; Unreachable after JP080B; preserve native sum0BC0..0CBF=31.
+    DB $08 ; Unreachable after JP080B; preserve native sum0BC0..0CBF=31.
     ASSERT $ == $0C98
 NOVA_SCORE_MUSIC_ENTRY:
     JP NOVA_SCORE_MUSIC_WAIT
@@ -883,7 +889,7 @@ NOVA_CHANCE_BANNER_WAIT:
 NOVA_SCORE_MUSIC_WAIT:
     CALL $3831
     CALL $1857
-    CALL NOVA_AWARD_CHALLENGE_SCORE ; First result refresh awards all points; later calls see zero.
+    CALL NOVA_AWARD_CHALLENGE_SCORE ; Pay within three refreshes while the full total is visible.
     CALL $1617
     LD HL,$9465
     DEC (HL)
@@ -897,35 +903,35 @@ OPENING_WARP:
     DEFS $0D14-$,0
     ASSERT $ == $0D14
 NOVA_AWARD_CHALLENGE_SCORE:
-    LD HL,$917E
-    LD A,($934E)
+    LD HL,$934E
+    LD A,(HL)
     AND A
     JR Z,NOVA_AWARD_PARTIAL
+    ; 1617 checks progress modulo 100,000 once per result refresh.
+    ; A single 30,000 payment could hide a 75,000 milestone at 70..74k.
+    DEC (HL)
     XOR A
-    LD ($934E),A
-    LD (HL),A
-    LD BC,$0A01 ; Ten1000s, no remainder.
-    JR NOVA_AWARD_QUEUE
+    LD ($917E),A
+    LD DE,$040E ; Four native 2,500 awards per refresh.
+    LD B,4
+NOVA_AWARD_PACKETS:
+    RST $38
+    DJNZ NOVA_AWARD_PACKETS
+    RET
 NOVA_AWARD_PARTIAL:
-    XOR A
-    RRD ; A=ones, (HL)=tens of earned BCD hits. Existing state is consumed once.
+    LD HL,$917E
+    RRD ; A was zero. Split BCD hits into ones in A and tens in (HL).
     LD C,A
-    INC C ; Native100..900 indices2..10;1 means no remainder.
     LD B,(HL)
-    XOR A
-    LD (HL),A
-NOVA_AWARD_QUEUE:
+    LD (HL),0
     LD DE,$040B
     LD A,B
     AND A
-    JR Z,NOVA_AWARD_ONES
-NOVA_AWARD_THOUSANDS:
-    RST $38
-    DJNZ NOVA_AWARD_THOUSANDS
-NOVA_AWARD_ONES:
+    CALL NZ,NOVA_AWARD_PACKETS
     LD A,C
-    CP 1
+    AND A
     RET Z
+    INC A
     LD E,A
     RST $38
     RET
@@ -951,9 +957,35 @@ NOVA_AWARD_ONES:
     DB $FA,$D6,$C9,$C2,$00,$00,$C9,$3A,$69,$96,$A7,$CA,$75,$0D,$CD,$43 ; $0DB3
     DB $0E ; High byte of CALL 0E43.
     CALL SAVE_EMPTY_PARKED
-    DB $21,$09,$96,$34,$46,$21,$0B,$96,$34,$7E,$FE,$18 ; $0DC7
-    DB $38,$1D,$78,$1E,$05,$D6,$18,$38,$10,$1E,$08,$D6,$18,$38,$0A,$1E ; $0DD3
-    DB $0B,$D6,$18,$38,$04,$1E,$00,$18,$EC,$36,$00,$7B,$32,$0A,$96,$78 ; $0DE3
+    LD HL,$9609
+    INC (HL)
+    LD B,(HL)
+    CALL Z,$165D ; Remember rollover before the native stage byte starts over.
+    LD L,$0B
+    INC (HL)
+    LD A,(HL)
+    CP 24
+    JR C,STAGE_PHASE
+    LD A,B
+    LD E,5
+STAGE_LOOP_DIFFICULTY:
+    SUB 24
+    JR C,STAGE_LOOP_RESET
+    LD E,8
+    SUB 24
+    JR C,STAGE_LOOP_RESET
+    LD E,11
+    SUB 24
+    JR C,STAGE_LOOP_RESET
+    LD E,0
+    JR STAGE_LOOP_DIFFICULTY
+STAGE_LOOP_RESET:
+    LD (HL),0
+    DEC L
+    LD (HL),E ; $960A. Shorter store makes room for the rollover call.
+STAGE_PHASE:
+    ASSERT $ == $0DF2
+    LD A,B
     NOP ; Bonus now follows three combat waves: total9609&3=3 at0DF4.
     DB $E6,$03,$FE,$03,$28,$6F,$CD,$D4,$5D,$21,$0A,$96,$34,$7E,$FE ; $0DF4
     DB $12,$38,$02,$36,$11,$3E,$24,$32,$01,$96,$32,$05,$96,$AF ; $0E03

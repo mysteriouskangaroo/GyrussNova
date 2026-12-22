@@ -321,7 +321,8 @@
       "per_player": true,
       "reset_on_death": true,
       "carry_across_waves": true,
-      "chance_awards_unchanged": true,
+      "chance_stage_address": 38409,
+      "chance_stages_per_step": 4,
       "sprite_code_bytes": [
         86,
         87,

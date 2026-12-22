@@ -98,7 +98,8 @@ tap(0xc2a,"combat-results",function()
   pre_result_sounds[#pre_result_sounds+1]=command
   pre_result_pending[#pre_result_pending+1]=command
  end
- before={lives=mem:read_u8(0x9600),counter=mem:read_u8(0x900f),power=mem:read_u8(0x930e),earned=mem:read_u8(0x917e),score=bcd_score(score_addr(mem:read_u8(0x9662)))}
+ local tier=mem:read_u8(0x961e)>=128 and 3 or math.min(3,1+mem:read_u8(0x9609)//24)
+ before={tier=tier,lives=mem:read_u8(0x9600),counter=mem:read_u8(0x900f),power=mem:read_u8(0x930e),earned=mem:read_u8(0x917e),score=bcd_score(score_addr(mem:read_u8(0x9662)))}
  if mem:read_u8(0x9000)~=255 then fail("player not restored before results")end
 end)
 tap(0x38,"combat-immediate-score",function()
@@ -142,7 +143,7 @@ taps[#taps+1]=mem:install_write_tap(0x9609,0x9609,"combat-next-wave",function(a,
  if mem:read_u8(0x9600)~=before.lives then fail("challenge charged a life")end
  if mem:read_u8(0x900f)~=before.counter or mem:read_u8(0x930e)~=before.power then fail("challenge reset per-life state")end
  for p=0x9330,0x93a0,16 do if mem:read_u8(p)~=0 then fail("enemy bullet survived challenge")end end
- local expected=before.earned>=0x40 and 100 or bcd(before.earned)
+ local expected=before.earned>=0x40 and 100*before.tier or bcd(before.earned)
  if paid~=expected then fail("instant native award total")end
  if(bcd_score(score_addr(mem:read_u8(0x9662)))-before.score)%1000000~=expected*100 then fail("actual committed bonus score")end
  if not music_frame or frames-result_frame~=255 then fail("incorrect double-speed results duration")end
@@ -151,7 +152,7 @@ end)
 emu.register_frame_done(function()
  assert(taps);frames=frames+1
  if before and not instant_checked and frames-result_frame>=5 then
-  local expected=before.earned>=0x40 and 10000 or bcd(before.earned)*100
+  local expected=before.earned>=0x40 and 10000*before.tier or bcd(before.earned)*100
   if(bcd_score(score_addr(mem:read_u8(0x9662)))-before.score)%1000000~=expected then fail("score was not awarded immediately")end
   instant_checked=true
   result_cells={}

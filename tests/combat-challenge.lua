@@ -12,7 +12,9 @@ for _,stage in ipairs({2,6,10,14,18,22})do for batch=0,3 do
 end end
 for _,hits in ipairs({0,5,0x17,0x39,0x40})do
  for _,player in ipairs({0,1})do
-  cases[#cases+1]={kind="result",hits=hits,player=player}
+  for _,stage in ipairs(nova and {3,23,27,47,51,71,75,255,259} or {2})do
+   cases[#cases+1]={kind="result",hits=hits,player=player,stage=stage,tier=math.min(3,1+stage//24)}
+  end
  end
 end
 for _,flag in ipairs({0,1})do for phase=0,3 do
@@ -36,8 +38,12 @@ taps[#taps+1]=mem:install_read_tap(0x1857,0x1857,"challenge-no-death-animation",
 end)
 local function setup(c)
  mem:write_u8(0xc180,0)
+ -- The fixture owns actor RAM during repeated result refreshes.
+ machine.devices[":sub"].spaces.program:write_u8(0x2000,0)
  for a=0x9500,0x953f do mem:write_u8(a,255)end
  mem:write_u8(0x9432,0)
+ -- NMI is disabled here, so previous cases cannot drain their sound FIFO.
+ mem:write_u8(0x9543,0)
  for a=0x9000,0x93ef do mem:write_u8(a,0)end
  for a=0x9800,0x9937 do mem:write_u8(a,0)end
  for a=0x9b00,0x9b2f do mem:write_u8(a,0)end
@@ -81,6 +87,11 @@ local function setup(c)
   mem:write_u8(0x9605,36);mem:write_u8(0x960a,1)
  else
   entry=c.kind=="hit"and 0xc0a or 0xc2a
+  if nova then
+   local stage=c.stage or 3
+   mem:write_u8(0x9609,stage%256);mem:write_u8(0x960b,stage%24)
+   mem:write_u8(0x961e,stage>=256 and 0x85 or 5)
+  end
   mem:write_u8(0x91ae,51);mem:write_u8(0x917e,c.hits)
   mem:write_u8(0x9601,c.kind=="hit"and 51 or 0)
   mem:write_u8(0x9605,c.kind=="hit"and 20 or 0)
@@ -121,8 +132,10 @@ local function check(c)
    for i=2,0,-1 do v=v*100+bcd(mem:read_u8(0x413d+3*n+i))end
    total=total+v;commands=commands+1
   end end
-  if total~=(c.hits>=0x40 and 10000 or bcd(c.hits)*100)or commands>10 then fail("one immediate native award")end
-  if mem:read_u8(0x917e)~=0 or mem:read_u8(0x934e)~=0 then fail("award consumed")end
+  local paid=c.hits>=0x40 and math.min(c.refreshes+1,c.tier) or 0
+  local expected=paid>0 and paid*10000 or bcd(c.hits)*100
+  if total~=expected or commands>(paid>0 and 4*paid or 4) then fail("result payout changed or repeated")end
+  if mem:read_u8(0x917e)~=0 or mem:read_u8(0x934e)~=(paid>0 and c.tier-paid or 0) then fail("remaining award")end
   for a,v in pairs(c.cells)do if mem:read_u8(a)~=v then fail("result display changed")end end
   c.refreshes=c.refreshes+1
   if c.refreshes<12 then
@@ -143,21 +156,23 @@ local function check(c)
    for a=0x9900,0x9934,4 do if mem:read_u8(a)~=0 then fail("projectile shadow leaked")end end
   else result_checks=result_checks+1 end
   if mem:read_u8(0x91ae)~=0 or mem:read_u8(0x942c)~=18 then fail("native result transition")end
-  if mem:read_u8(0x9000)~=255 or mem:read_u8(0x9600)~=7 then fail("life lost")end
+  if mem:read_u8(0x9000)~=255 or mem:read_u8(0x9600)~=7 then fail(string.format("ship %02x lives %d",mem:read_u8(0x9000),mem:read_u8(0x9600)))end
   if mem:read_u8(0x900f)~=2 or mem:read_u8(0x930e)~=1 then fail("per-life state lost")end
   local perfect=c.hits>=0x40
   local expected=nova and c.hits or(perfect and mem:read_u8(0x1208)or c.hits)
   if mem:read_u8(0x917e)~=expected then fail("earned hit award changed")end
-  if mem:read_u8(0x934e)~=(perfect and (nova and 1 or mem:read_u8(0x24ea))or 0)then fail("perfect award state")end
+  if mem:read_u8(0x934e)~=(perfect and (nova and c.tier or mem:read_u8(0x24ea))or 0)then fail("perfect award state")end
   if mem:read_u8(0x9465)~=(nova and 255 or 100)then fail("result pause")end
   if nova then
    if not perfect then
     if mem:read_u8(0x8652)~=mem:read_u8(0x3362+(c.hits>>4)) or mem:read_u8(0x8632)~=mem:read_u8(0x3362+(c.hits&15))then fail("static kill count")end
    end
-   if perfect and mem:read_u8(0x85d2)~=0x17 then fail("perfect10000 leading digit")end
+   if perfect and (mem:read_u8(0x85d2)~=mem:read_u8(0x3362+c.tier) or mem:read_u8(0x81d2)~=1)then fail("perfect leading digit/palette")end
+   local digits=perfect and 0 or c.hits
+   if mem:read_u8(0x85b2)~=mem:read_u8(0x3362+(digits>>4)) or mem:read_u8(0x8592)~=mem:read_u8(0x3362+(digits&15))then fail("award hundreds")end
    -- Execute the actual first result refresh; further refreshes must not pay twice.
    c.kind="refresh";c.refreshes=0;c.cells={}
-   for _,a in ipairs({0x8652,0x8632,0x85b2,0x8592})do c.cells[a]=mem:read_u8(a)end
+   for _,a in ipairs({0x8652,0x8632,0x85d2,0x85b2,0x8592})do c.cells[a]=mem:read_u8(a)end
    mem:write_u16(0x9ff0,0x9fa0);cpu.state["SP"].value=0x9ff0;cpu.state["PC"].value=0xcf7;returned=false
    return false
   end

@@ -34,7 +34,7 @@ class ProgressiveBonusTests(unittest.TestCase):
         asm=ROOT/'src/gyruss-nova/asm';out=ROOT/'src/gyruss-nova/build'
         manifest=json.loads((asm/'manifest.json').read_text())
         chips={c['name']:(out/'chips'/c['name']).read_bytes()for c in manifest['chips']}
-        for address in (0x0917,0x2a95,0x2a9d,0x2aa6,0x2ad6):
+        for address in (0x0917,0x0c42,0x0d1a,0x0dcc,0x165d,0x2a95,0x2a9d,0x2aa6,0x2abd,0x2ac5,0x2ac9,0x2ad6):
             name='gyrussk.1'if address<0x2000 else'gyrussk.2'
             damaged=dict(chips);b=bytearray(damaged[name]);b[address%8192]^=1;damaged[name]=bytes(b)
             with self.assertRaises(ValueError):project.structural(damaged,manifest)
