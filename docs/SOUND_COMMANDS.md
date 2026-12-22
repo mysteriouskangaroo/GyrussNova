@@ -1,9 +1,8 @@
 # Native sound-command limits
 
-The user requested a 25% faster score jingle, conditional on keeping the sound
-ROM chips unchanged. Initial read-only sound-Z80 analysis is in the canonical
-`src/originals/ghidra/Gyruss.gpr`, program `sound-original.bin`. No sound ROM
-or audio clock is modified, and no sound replacement is packaged.
+The canonical sound-Z80 analysis is in `src/originals/ghidra/Gyruss.gpr`,
+program `sound-original.bin`. The original program has no tempo command.
+Nova now changes the sound program locally for travel and results.
 
 The pinned driver `docs/references/mame/gyruss.cpp` maps main C100 to the
 sound latch and C080 to IRQ. The main CPU cannot address sound RAM or PSGs.
@@ -24,11 +23,35 @@ row at0C32. The main sound loop waits for both edges of PSG port bit 04 at
 come from030C. These are local program/music-data operations, with no tempo
 parameter in the external command protocol.
 
-Consequently a faster complete score jingle needs different sound program or
-music data. Merely exiting results sooner truncates the tune, and changing an
-emulated audio clock would violate the original-hardware target. The delivered
-revision therefore awards points immediately and plays the full original-speed
-2A score tune, with 510 frames available for its approximately 8.2-second fade.
+## Nova travel and bonus results
+
+`src/gyruss-nova/asm/sound/tempo.asm` assembles three spans of the first
+sound Z80 chip. During local packaging, `tools/project.py` checks the original
+instructions and effect pointers, then replaces only `0164..01A5`, `0C0A..0C0B`
+and `0C2A..0C2B` in the packaged copy of `gyrussk.1a`. The source-only
+build assembles these 70 bytes without sound inputs. The original archive,
+second sound Z80 chip, 8039 program and both board clocks stay unchanged.
+A Nova package needs its matching first sound chip for the shorter results.
+
+The nine calls starting at `0164` now share a loop over the same channel
+records. Each channel gets two calls to `0281` for the results tune (`2A`)
+and for planet music (`29`) while effect slot one holds the approach sweep
+(`15`). The main CPU clears effects before starting the approach and again
+at arrival. The planet melody continues at normal tempo during the bonus.
+No extra stack word surrounds the music call because the end-of-song
+routine pops its own return address. Other music gets one tick.
+
+Only the update pointers for the hyperspace sweep (`05`) and approach
+sweep (`15`) change. Each wrapper calls the original routine twice unless
+the first call signals completion. This affects the same sweep wherever
+the game requests it, including the opening `05` cue. It preserves pitch
+register values and the original sequence of changes.
+
+`python tools/test_sound_tempo.py` compares isolated MAME sound-board
+events against the canonical package. `python tools/test_chance_audio.py`
+checks the PCM from the three gameplay runs. The results observer also
+checks the natural music end at `03A2` before the next stage starts.
+These tests do not verify physical board timing.
 
 ## Armor hits
 

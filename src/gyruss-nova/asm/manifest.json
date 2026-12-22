@@ -178,7 +178,7 @@
       "entry_spacing_percent": "loop_profile",
       "movement_speed_percent": "loop_profile",
       "announcement_frames": 120,
-      "result_music_frames": 510,
+      "result_music_frames": 255,
       "hit_costs_life": false,
       "native_actor_slots": 10,
       "native_bullet_slots": 8,

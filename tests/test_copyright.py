@@ -165,10 +165,15 @@ class CopyrightTests(unittest.TestCase):
         self.assertEqual(game[0x2c37:0x2c55],base[0x2c37:0x2c55])
         # Source-built original credit flash/text/borrowers and native stage advancement stay exact.
         self.assertEqual(game[0xcb6:0xcf7],base[0xcb6:0xcf7])
-        # Intentional cycle adapter only; native approach geometry/music body remains.
+        # Cycle adapter and 75-frame caption. Both flights use the same two-tick helper.
         self.assertEqual(game[0x0b71:0x0b7a],base[0x0b71:0x0b7a])
         self.assertEqual(game[0x0b7a:0x0b7d],bytes.fromhex('cd3f4f'))
-        self.assertEqual(game[0x0b7d:0x0b9a],base[0x0b7d:0x0b9a])
+        self.assertEqual(game[0x0b7d:0x0b88],base[0x0b7d:0x0b88])
+        self.assertEqual(game[0x0b88],75)
+        self.assertEqual(game[0x0b89:0x0b9a],base[0x0b89:0x0b9a])
+        self.assertEqual(game[0x0b9d:0x0ba0],game[0x0d9a:0x0d9d])
+        allowed.add(0x0d9b)
+        allowed.update(range(0x1bcf,0x1be0))
         self.assertEqual(game[0x0e69:0x0e6f],bytes.fromhex('cd5251cd9e5d'))
         allowed.update(range(0x09ca,0x09ce))
         allowed.update(range(0x301d,0x3023))
@@ -189,7 +194,9 @@ class CopyrightTests(unittest.TestCase):
         allowed.update(range(0x4ec5,0x4ec8))
         allowed.update(range(0x4f70,0x4faf))
         allowed.update(range(0x4fd2,0x5152))
-        self.assertEqual(game[0x0d42:0x0da2],base[0x0d42:0x0da2])
+        self.assertEqual(game[0x0d42:0x0d9a],base[0x0d42:0x0d9a])
+        self.assertEqual(game[0x0d9a:0x0d9d],bytes.fromhex('cdd81b'))
+        self.assertEqual(game[0x0d9d:0x0da2],base[0x0d9d:0x0da2])
         self.assertEqual(game[0x0da2:0x0da5],bytes.fromhex('cd3951'))
         # After object cleanup this call saves the empty parked ring.
         self.assertEqual(game[0x0da5:0x0df3],

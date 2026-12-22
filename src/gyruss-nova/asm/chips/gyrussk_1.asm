@@ -714,7 +714,7 @@ PARKED_SAVE_GENERAL:
     DB $ED,$5B,$12,$0A,$ED,$4B,$14,$0A,$19,$09,$85,$84,$D6,$DA,$C2,$64 ; $0B53
     DB $29,$3A,$68,$00,$32,$2B,$94,$3A,$02,$01,$32,$2C,$94,$C9 ; $0B63
 
-; Restore the native planet label, approach geometry and complete travel music.
+; Keep the planet label synchronized with the double-speed approach.
 NOVA_PLANET_APPROACH_INIT:
     CALL 0x3804 ; $0B71
     CALL 0x4b68 ; $0B74
@@ -727,7 +727,7 @@ NOVA_PLANET_APPROACH_INIT:
     LD E,A ; $0B83
     LD D,0x1 ; $0B84
     RST 0x0038 ; $0B86
-    LD A,0x96 ; $0B87
+    LD A,75 ; $0B87 | Two motion ticks per displayed frame, formerly 150.
     LD (0x9465),A ; $0B89
     CALL 0x5dce ; $0B8C
     CALL 0x1b86 ; $0B8F
@@ -736,7 +736,7 @@ NOVA_PLANET_APPROACH_INIT:
     JP 0x080b ; $0B97
 NOVA_PLANET_APPROACH_WAIT:
     CALL $3831
-    CALL $1BE0
+    CALL FAST_TRAVEL
     AND A
     JP Z,NOVA_CHANCE_BANNER
     LD HL,$9465
@@ -804,7 +804,7 @@ NOVA_CHALLENGE_RESULTS:
     CALL $0E43
     LD ($91AE),A ; Returns zero, preserving earned-hit917E.
     DEC A
-    LD ($9465),A ;255-frame first half of result music.
+    LD ($9465),A ;255 frames for the complete double-speed results tune.
     LD C,1 ; Shared native number-display mode for either award.
     LD A,($917E)
     CP $40
@@ -854,7 +854,7 @@ NOVA_CHANCE_BANNER:
 NOVA_CHALLENGE_SUM_BALANCE:
     DB $7A ; Unreachable after JP080B; preserve native sum0BC0..0CBF=31.
     ASSERT $ == $0C98
-NOVA_SCORE_MUSIC_FIRST_HALF:
+NOVA_SCORE_MUSIC_ENTRY:
     JP NOVA_SCORE_MUSIC_WAIT
 NOVA_PLANET_CAPTION_ERASE:
     LD DE,$0320
@@ -889,11 +889,8 @@ NOVA_SCORE_MUSIC_WAIT:
     LD HL,$9465
     DEC (HL)
     RET NZ
-    LD A,($942C)
-    RRCA ; State18 even: another255 frames; state19 odd: native cleanup.
-    JP C,$0D42
-    LD (HL),255
-    JP $080B
+    JP $0D42 ; One 255-frame hold, then the original cleanup and stage advance.
+    DEFS $0D14-$,0
     ASSERT $ == $0D14
 NOVA_AWARD_CHALLENGE_SCORE:
     LD HL,$917E
@@ -939,7 +936,12 @@ NOVA_AWARD_ONES:
     DB $57,$32,$03,$98,$32,$07,$98,$32,$0B,$98,$32,$0F,$98,$CD,$43,$0E ; $0D83
 ;0D97 waits for1BE0 to return A=0 after ship-center travel, then172E resets
 ;the ship and942C becomes4.20/21 still belong to the outgoing transition.
-    DB $CD,$D4,$5D,$C9,$CD,$31,$38,$CD,$E0,$1B,$A7,$C0,$CD,$2E,$17 ; $0D93
+    DB $CD,$D4,$5D,$C9 ; $0D93
+    CALL $3831 ; One star update per displayed frame.
+    CALL FAST_TRAVEL
+    AND A
+    RET NZ
+    CALL $172E
     CALL $5139 ; $0DA2 | Ship travel finished and172E reset it; replay LD A,(5859).
     DB $32,$2C,$94,$11,$00,$05,$01,$00,$80,$1A,$81,$4F,$13,$10 ; $0DA5
     DB $FA,$D6,$C9,$C2,$00,$00,$C9,$3A,$69,$96,$A7,$CA,$75,$0D,$CD,$43 ; $0DB3
@@ -1267,9 +1269,32 @@ PLACE_PLAYER_SPRITE_PIECES:
     DB $C9,$DD,$21,$00,$90,$FD,$21,$00,$98,$21,$00,$80,$DD,$56,$02,$1E ; $1B85
     DB $00,$A7,$ED,$52,$CD,$C3,$1B,$DD,$74,$06,$DD,$75,$07,$21,$00,$80 ; $1B95
     DB $DD,$56,$03,$1E,$00,$A7,$ED,$52,$CD,$C3,$1B,$DD,$74,$08,$DD,$75 ; $1BA5
-    DB $09,$DD,$36,$0A,$00,$DD,$36,$0B,$00,$DD,$36,$0C,$FF,$C9,$CB,$1C ; $1BB5
-    DB $CB,$1D,$CB,$2C,$CB,$1D,$CB,$2C,$CB,$1D,$CB,$2C,$CB,$1D,$CB,$2C ; $1BC5
-    DB $CB,$1D,$CB,$2C,$CB,$1D,$CB,$2C,$CB,$1D,$C9,$FD,$21,$00,$98,$DD ; $1BD5
+    DB $09,$DD,$36,$0A,$00,$DD,$36,$0B,$00,$DD,$36,$0C,$FF,$C9 ; $1BB5
+    ASSERT $ == $1BC3
+; Divide the signed displacement by 128. Carry from SBC supplies bit 16.
+; Keep $1BCB = CB (borrowed by the shot code). Both callers reload B.
+    RR H
+    RR L
+    SRA H
+    RR L
+    SRA H
+    RR L
+    LD B,4
+TRAVEL_SHIFT:
+    SRA H
+    RR L
+    DJNZ TRAVEL_SHIFT
+    RET
+    ASSERT $ == $1BD8
+; Keep the original shrink, turn, radial wrap and arrival logic. Never
+; step again after an odd final tick has cleared the ship view.
+FAST_TRAVEL:
+    CALL $1BE0
+    OR A
+    RET Z
+    JP $1BE0
+    ASSERT $ == $1BE0
+    DB $FD,$21,$00,$98,$DD ; $1BE0
     DB $21,$00,$90,$DD,$46,$0C,$78,$FE,$EB,$CA,$32,$1C,$DA,$90,$1C,$FE ; $1BE5
     DB $F7,$CA,$61,$1C,$DD,$35,$0C,$78,$DD,$66,$02,$DD,$6E,$0A,$DD,$56 ; $1BF5
     DB $06,$DD,$5E,$07,$19,$DD,$74,$02,$DD,$75,$0A,$DD,$66,$03,$DD,$6E ; $1C05

@@ -1,7 +1,7 @@
 """Gyruss source builds, immutable-input bootstrap and exact-package MAME tests.
 
 Adapted from MsPacIsBack's tools/project.py. CPU/graphics validation is source
-only. Sound inputs are used unchanged only during local packaging.
+only. Sound inputs are used only during local packaging. Nova assembles a tempo change for gyrussk.1a.
 """
 from __future__ import annotations
 
@@ -391,7 +391,7 @@ def structural(chips, manifest):
     challenge = manifest.get("features", {}).get("combat_challenge_v4")
     if challenge is not None:
         if challenge != {"entry_spacing_percent": "loop_profile", "movement_speed_percent": "loop_profile",
-                         "announcement_frames": 120, "result_music_frames": 510,
+                         "announcement_frames": 120, "result_music_frames": 255,
                          "hit_costs_life": False, "native_actor_slots": 10, "native_bullet_slots": 8,
                          "new_rom_or_ram_bytes": 0, "score_countdown": False, "planet_travel_restored": True, "enemy_fire": False, "static_bonus_breakdown": True}:
             raise ValueError("Unreviewed chance stage configuration")
@@ -399,8 +399,9 @@ def structural(chips, manifest):
             raise ValueError("Static bonus100x breakdown helper changed")
         if main[0xbe9:0xbec] != bytes.fromhex("c3a01e"):
             raise ValueError("Independent regular/chance launch spacing hook changed")
-        if main[0xc2a:0xc34] != bytes.fromhex("cd430e32ae913d326594"):
-            raise ValueError("Challenge must clean up and retain native result hold")
+        if (main[0xc2a:0xc34] != bytes.fromhex("cd430e32ae913d326594") or
+                main[0xd03:0xd0b] != bytes.fromhex("21659435c0c3420d")):
+            raise ValueError("Challenge must award once and hold the result for 255 frames")
         if main[0xcb6:0xcf7] != bytes.fromhex("3a009447e607c0780f0f0fe60321f30ccf212e8311dbff0e140605772c10fc190d20f6c92f87064847faf53983a7b1f56d834847483948ee8b3783679e0101000f"):
             raise ValueError("Native credit flash/text/borrowed constants must remain intact")
         if main[0x5c82:0x5c88] != bytes.fromhex("3ac809c34a5c") or main[0x9c8] != 0x35:
@@ -411,13 +412,16 @@ def structural(chips, manifest):
             raise ValueError("Bonus enemy fire must be vetoed; regular radius unchanged")
         if main[0x4f11:0x4f16] != bytes.fromhex("21409d18c5") or main[0xe69:0xe6f] != bytes.fromhex("cd5251cd9e5d"):
             raise ValueError("Challenge motion hook or native travel music sequence changed")
-        if main[0xb71:0xb9a] != bytes.fromhex("cd0438cd684bcdf23acd3f4f0f0fe607c6205f1601ff3e96326594cdce5dcd861b3efb323b94c30b08"):
+        if main[0xb71:0xb9a] != bytes.fromhex("cd0438cd684bcdf23acd3f4f0f0fe607c6205f1601ff3e4b326594cdce5dcd861b3efb323b94c30b08"):
             raise ValueError("Native planet-approach initialization changed")
-        if main[0xb9a:0xbaf] != bytes.fromhex("cd3138cde01ba7ca700c2165947ea7c835c0c39b0c"):
-            raise ValueError("Native travel update or caption countdown changed")
+        if main[0xb9a:0xbaf] != bytes.fromhex("cd3138cdd81ba7ca700c2165947ea7c835c0c39b0c"):
+            raise ValueError("Double-speed travel or caption countdown changed")
+        if (main[0xd97:0xda2]!=bytes.fromhex("cd3138cdd81ba7c0cd2e17") or
+                main[0x1bc3:0x1be0]!=bytes.fromhex("cb1ccb1dcb2ccb1dcb2ccb1d0604cb2ccb1d10fac9cde01bb7c8c3e01b")):
+            raise ValueError("Ship travel must stop on the first terminal tick")
         if main[0xc9b:0xca0] != bytes.fromhex("112003ffc9") or main[0xbb9:0xbbc] != bytes.fromhex("c3a00c") or main[0xbe7:0xbe9] != bytes.fromhex("18ae"):
             raise ValueError("Planet caption or post-travel banner state changed")
-        checks.append("Chance stage v4:independent loop-selected launch spacing and movement clocks; restored native planet travel then120-frame announcement; static100x kill-count breakdown; no bonus enemy fire; immediate native-value score awards; full510-frame score tune; ten actors/eight bullets; no new allocations")
+        checks.append("Chance stage v4:independent loop-selected launch spacing and movement clocks; double-speed planet travel then120-frame announcement; static100x kill-count breakdown; no bonus enemy fire; immediate native-value score awards; full double-speed 255-frame score tune; ten actors/eight bullets; no new allocations")
     formations = manifest.get("features", {}).get("three_warp_formations_v1")
     if formations is not None:
         if formations != {"combat_waves_per_planet":3,"first_stage_warps":3,"regular_phase_transforms":["identity","left_right","top_bottom"],"chance_phase":3,"stage_cycle_length":24,"new_ram_bytes":0,"physical_rom_expansion":0}:
@@ -816,12 +820,51 @@ def verify_members(before, after, replacements):
         raise ValueError("Replacement absent from original archive")
 
 
-def package(chips, output):
+# The variation assembles only the changed sound instructions. The remaining
+# bytes come from the immutable local sound member during packaging, never CI.
+SOUND_SPANS = (
+    (0x0164, b''.join(bytes((0xdd,0x21,lo,0x60,0xcd,0x81,0x02))
+                      for lo in range(8,0x74,12)) + bytes.fromhex('c3fd00')),
+    (0x0c0a, bytes.fromhex('0606')),
+    (0x0c2a, bytes.fromhex('a00a')),
+)
+
+
+def assemble_sound(assembler, asm, output):
+    source = asm/'sound/tempo.asm'
+    binary = output/'sound-tempo.bin'
+    cmd = [str(assembler), '--nologo', '--syntax=abf', '--raw='+str(binary),
+           '--lst='+str(output/'sound-tempo.lst'), str(source)]
+    process = subprocess.run(cmd, cwd=asm, capture_output=True, text=True, timeout=60)
+    write(output/'sound-tempo.log', process.stdout+process.stderr)
+    if process.returncode:
+        raise ValueError('Sound assembly failed: '+process.stdout+process.stderr)
+    data = binary.read_bytes()
+    if len(data) != sum(len(orig) for _,orig in SOUND_SPANS):
+        raise ValueError('Unexpected sound patch size')
+    return data
+
+
+def apply_sound_tempo(original, data):
+    result = bytearray(original)
+    pos = end = 0
+    for offset, expected in SOUND_SPANS:
+        if offset < end or original[offset:offset+len(expected)] != expected:
+            raise ValueError(f'Unexpected sound code at {offset:04X}')
+        end = offset + len(expected)
+        result[offset:end] = data[pos:pos+len(expected)]
+        pos += len(expected)
+    if pos != len(data) or len(result) != len(original) or len(original) != 0x2000:
+        raise ValueError('Invalid sound chip layout')
+    return bytes(result)
+
+
+def package(chips, output, sound_tempo=None):
     template = resolve(config()["deployment"]["template"])
     before = archive_entries(template, output, "template-members")
     for name, size in SOUND:
         if before.get(name) != {"size": size, "directory": False}:
-            raise ValueError("Missing unchanged sound input: "+name)
+            raise ValueError("Missing sound input: "+name)
     template_hash = sha(template.read_bytes())
     archive = output/"mame-roms/gyruss.7z"
     archive.parent.mkdir(parents=True, exist_ok=True)
@@ -830,6 +873,9 @@ def package(chips, output):
         original, updated = temp/"original", temp/"updated"
         run7(["x", "-y", "-o"+str(original), template], output, "template-extract")
         members = {name: None if item["directory"] else (original/name).read_bytes() for name, item in before.items()}
+        if sound_tempo is not None:
+            chips = dict(chips)
+            chips['gyrussk.1a'] = apply_sound_tempo(members['gyrussk.1a'], sound_tempo)
         for name, data in chips.items():
             if before.get(name) != {"size": len(data), "directory": False}:
                 raise ValueError("Invalid replacement location: "+name)
@@ -858,7 +904,7 @@ def package(chips, output):
               "template_sha256": template_hash, "original_structure_preserved": True,
               "files": sum(not x["directory"] for x in before.values()),
               "directories": sum(x["directory"] for x in before.values()),
-              "replacements": sorted(chips), "unchanged_sound": [x[0] for x in SOUND],
+              "replacements": sorted(chips), "unchanged_sound": [name for name,_ in SOUND if name not in chips],
               "members": before, "loose_files_required": False}
     write(output/"package.json", report)
     return archive, report
@@ -1051,6 +1097,10 @@ def build(args):
             if assembly_pass:
                 raise ValueError('Source checksum compensation failed to converge')
         checks, vectors = structural(chips, manifest)
+        sound_tempo = None
+        if args.tree == 'gyruss-nova':
+            sound_tempo = assemble_sound(assembler, asm, output)
+            checks.append('Sound Z80 travel and results tempo spans assembled for gyrussk.1a')
         main = b"".join(chips[name] for name in ("gyrussk.1", "gyrussk.2", "gyrussk.3"))
         (output/"cpu-main.bin").write_bytes(main)
         (output/"cpu-sub-physical.bin").write_bytes(chips["gyrussk.9"])
@@ -1102,7 +1152,7 @@ def build(args):
         write(output/"structural-verification.json", report)
         write(report_path, report)
         if not args.skip_packaging:
-            archive, package_report = package(chips, output)
+            archive, package_report = package(chips, output, sound_tempo)
             report.update(packaged=True, archive=str(archive), archive_sha256=package_report["archive_sha256"], package=package_report)
             write(report_path, report)
             if not getattr(args, 'skip_package_checks', False):

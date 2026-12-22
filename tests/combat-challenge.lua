@@ -29,7 +29,7 @@ local errors={}
 local entry_checks,hit_checks,result_checks,bonus_shots=0,0,0,0
 local taps={}
 local function fail(s)if #errors<16 then errors[#errors+1]=string.format("case%d/%s:%s",index,current.kind,s)end end
-taps[#taps+1]=mem:install_read_tap(0x9e00,0x9e00,"challenge-fixture-return",function()returned=true end)
+taps[#taps+1]=mem:install_read_tap(0x9fa0,0x9fa0,"challenge-fixture-return",function()returned=true end)
 local player_calls=0
 taps[#taps+1]=mem:install_read_tap(0x1857,0x1857,"challenge-no-death-animation",function()
  if current and current.kind=="hit"then player_calls=player_calls+1 end
@@ -54,10 +54,12 @@ local function setup(c)
  if c.kind=="entry"then
   mem:write_u8(0x91ae,c.flag);mem:write_u8(0x9407,c.side)
   mem:write_u8(0x9019,c.id)
+  -- RELEASE_GROUP passes the resolved spacing in C. The old movement
+  -- profile bit no longer determines each member's wait.
   cpu.state["HL"].value=c.p;cpu.state["DE"].value=8
   if nova then
-   for i,v in ipairs({0xe5,0xd5,0xcd,0xf4,0x02,0xd1,0xe1,0xc3,0x81,0x35})do mem:write_u8(0x9ba0+i-1,v)end
-   entry=0x9ba0
+   for i,v in ipairs({0xe5,0xd5,0xcd,0xf4,0x02,0xd1,0xe1,0x0e,c.flag~=0 and c.profile//64 or 0,0xc3,0x81,0x35})do mem:write_u8(0x9fb0+i-1,v)end
+   entry=0x9fb0
   end
  elseif c.kind=="gate"then
   entry=0xbfc
@@ -67,6 +69,11 @@ local function setup(c)
   mem:write_u8(0x91ae,c.flag)
   mem:write_u8(0x9010,255);mem:write_u8(0x901f,c.phase)
   mem:write_u8(0x9400,c.phase)
+  if nova then
+   mem:write_u8(0x9e40,c.phase) -- Real fire clock.
+   mem:write_u8(0x9e41,0)
+   mem:write_u8(0x9eaf,10) -- Compiled shot pool ceiling.
+  end
   mem:write_u8(0x9810,c.radius);mem:write_u8(0x9813,64)
   mem:write_u8(0x939e,1);mem:write_u8(0x92ae,40)
   mem:write_u8(0x908e,8);mem:write_u8(0x905e,14)
@@ -84,21 +91,22 @@ local function setup(c)
    mem:write_u8(0x93a0,255);mem:write_u8(0x9934,100)
   end
  end
- mem:write_u8(0x9e00,0xc3);mem:write_u16(0x9e01,0x9e00)
- mem:write_u16(0x9ef0,0x9e00)
- cpu.state["SP"].value=0x9ef0
+ mem:write_u8(0x9fa0,0xc3);mem:write_u16(0x9fa1,0x9fa0)
+ mem:write_u16(0x9ff0,0x9fa0)
+ cpu.state["SP"].value=0x9ff0
  cpu.state["IX"].value=0x9010;cpu.state["IY"].value=0x9810
  current=c;returned=false;player_calls=0
  cpu.state["PC"].value=entry
 end
 local function bcd(v)return (v>>4)*10+(v&15)end
 local function check(c)
- if not returned then fail("did not return");return end
+ if not returned then fail(string.format("did not return, PC %04x",cpu.state["PC"].value));return end
  if c.kind=="entry"then
   entry_checks=entry_checks+1
   local native=mem:read_u8(c.p+2)
-  local expected=((nova and c.flag~=0 and (c.profile or 0)&128~=0)and native+math.floor(native/4)or native)
-  if mem:read_u8(0x9018)~=expected then fail("initial wait")end
+  local spacing=nova and c.flag~=0 and c.profile//64 or 0
+  local expected=spacing==0 and native or math.min(255,native+(native>>(3-spacing)))
+  if mem:read_u8(0x9018)~=expected then fail(string.format("initial wait %d with spacing %d, expected %d got %d",native,spacing,expected,mem:read_u8(0x9018)))end
   if mem:read_u8(0x9015)~=mem:read_u8(c.p+1)then fail("route changed")end
   if mem:read_u8(0x9813)~=(mem:read_u8(c.p)+c.side*128)%256 then fail("angle changed")end
   for _,a in ipairs({0x9016,0x9017,0x9811,0x9812,0x901a})do if mem:read_u8(a)~=0 then fail("zero field")end end
@@ -118,7 +126,7 @@ local function check(c)
   for a,v in pairs(c.cells)do if mem:read_u8(a)~=v then fail("result display changed")end end
   c.refreshes=c.refreshes+1
   if c.refreshes<12 then
-   mem:write_u16(0x9ef0,0x9e00);cpu.state["SP"].value=0x9ef0;cpu.state["PC"].value=0xcf7;returned=false
+   mem:write_u16(0x9ff0,0x9fa0);cpu.state["SP"].value=0x9ff0;cpu.state["PC"].value=0xcf7;returned=false
    return false
   end
  elseif c.kind=="shot"then
@@ -150,7 +158,7 @@ local function check(c)
    -- Execute the actual first result refresh; further refreshes must not pay twice.
    c.kind="refresh";c.refreshes=0;c.cells={}
    for _,a in ipairs({0x8652,0x8632,0x85b2,0x8592})do c.cells[a]=mem:read_u8(a)end
-   mem:write_u16(0x9ef0,0x9e00);cpu.state["SP"].value=0x9ef0;cpu.state["PC"].value=0xcf7;returned=false
+   mem:write_u16(0x9ff0,0x9fa0);cpu.state["SP"].value=0x9ff0;cpu.state["PC"].value=0xcf7;returned=false
    return false
   end
  end

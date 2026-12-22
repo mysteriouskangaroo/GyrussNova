@@ -27,10 +27,19 @@ def main():
     # frame. Require the exact native sequence and per-seed terminal tick,
     # rather than assuming an identical inherited seed after different waves.
     prefix=[];growth=[];seeds=[];counts=[]
-    for scenario in(a,b):
+    for rate,scenario in enumerate((a,b),1):
+        # The extra frame is the planet/ship setup. The final update may
+        # contain only one tick when radius wraps on the first step.
+        trace=scenario['trace']
+        assert [r[5] for r in trace]==[1+i//rate for i in range(len(trace))]
+        assert scenario['travel_frames']==1+(len(trace)+rate-1)//rate
+        assert [r[2] for r in trace]==[max(0,150//rate-i//rate) for i in range(len(trace))]
+        assert scenario['warps']
+        for frames,ticks in scenario['warps']:
+            assert 154<=ticks<=156 and frames==(ticks+rate-1)//rate,(frames,ticks,rate)
         rows=[r for r in scenario['trace']if r[0]==0xea]
         before=[r for r in scenario['trace']if r[0]!=0xea]
-        prefix.append([[r[0],r[2],r[3]]for r in before])
+        prefix.append([[r[0],r[3]]for r in before])
         initial=(rows[0][1]<<8)|rows[0][4]
         values=[(((r[1]<<8)|r[4])-initial)&65535 for r in rows]
         assert values==[192*i for i in range(len(rows))]
@@ -41,11 +50,11 @@ def main():
         growth.append(values);seeds.append(rows[0][4]);counts.append(len(rows))
     assert prefix[0]==prefix[1]
     common=min(len(a['trace']),len(b['trace']))
-    assert [[r[0],r[2],r[3]]for r in a['trace'][:common]]==[[r[0],r[2],r[3]]for r in b['trace'][:common]]
+    assert [[r[0],r[3]]for r in a['trace'][:common]]==[[r[0],r[3]]for r in b['trace'][:common]]
     assert growth[0][:min(counts)]==growth[1][:min(counts)]
-    assert a['travel_frames']-b['travel_frames']==counts[0]-counts[1]
+    assert abs(a['travel_frames']-2*b['travel_frames'])<=3
     assert 120<=b['banner_and_transition_frames']<=122
-    write(target,{'passed':True,'runs':runs,'identical_native_travel_ticks':common,'native_radial_step_fixed8':192,'radial_steps_compared':min(counts),'native_radial_tick_counts':counts,'natural_travel_frames':[a['travel_frames'],b['travel_frames']],'inherited_initial_fractions':seeds,'limits':'Read-only observer with real joystick/fire and native255-lives DIP. Compares the common native travel sequence and exact fraction-dependent terminal tick: player progression counter, caption timer and background selector; then exact00C0 fixed-point radial increments until the unchanged radius<2 exit. Native initial fractions can differ following intentional gameplay changes; they are recorded rather than forced. Captures actual screens; does not establish exhaustive physical-board timing.'})
-    print('PASS: planet approach timing/progression matches canonical; shorter plain banner retained.')
+    write(target,{'passed':True,'runs':runs,'matching_motion_ticks':common,'native_radial_step_fixed8':192,'radial_steps_compared':min(counts),'native_radial_tick_counts':counts,'natural_travel_frames':[a['travel_frames'],b['travel_frames']],'inherited_initial_fractions':seeds,'limits':'Read-only observer with real joystick/fire and native255-lives DIP. Compares the common native travel sequence and exact fraction-dependent terminal tick: ship progression and background selector, two motion ticks per Nova frame and a 75-frame caption; then exact00C0 fixed-point radial increments until the unchanged radius<2 exit. Native initial fractions can differ following intentional gameplay changes; they are recorded rather than forced. Captures actual screens; does not establish exhaustive physical-board timing.'})
+    print('PASS: two native motion ticks per Nova frame for both flights, with the plain banner retained.')
 
 if __name__=='__main__':main()

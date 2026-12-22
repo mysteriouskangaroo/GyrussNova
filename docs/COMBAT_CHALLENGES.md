@@ -1,7 +1,7 @@
 # Combat chance stages
 
-Chance stages retain the original planet approach, planet name and travel
-music, followed by a plain two-second **CHANCE STAGE** announcement.
+The ship reaches the planet at twice the original speed. The planet name and
+travel music follow that timing. The **CHANCE STAGE** announcement still lasts two seconds.
 Four formations/40 targets remain. Loop 1 now uses the original bonus movement speed (0% increase) and exact
 stock launch waits. Loops 2-11 retain50% faster movement and25% longer waits
 (`wait + floor(wait/4)`). Both controls live in
@@ -15,18 +15,21 @@ because its alternate-frame59D7 branch checks player projectiles. Removing
 that call silently produces zero kills even though the stage still finishes.
 
 Results show and apply the earned points immediately, without a countdown or
-tally chimes. The full native score jingle plays before the following stage:
-510 frames, about8.4 seconds including its fade. Awards remain100 per hit and
-10000 for a perfect40 hits. The requested25% faster jingle would require a
-sound-ROM edit; the user requires unchanged sound chips, so its tempo stays
-native. See [sound-command analysis](SOUND_COMMANDS.md).
+tally chimes. The full score tune plays at double tempo during a 255-frame
+hold (about 4.2 seconds). Awards remain 100 per hit and 10,000 for a perfect
+40 hits. See [sound-command analysis](SOUND_COMMANDS.md).
 
 ## Source and state flow
 
-0E69 requests the native preparation/travel cue15.0B71 restores the canonical
-planet label, tune29 and1B86 approach initialization.0B9A calls the native
-3831/1BE0 updates until travel completes, preserving the150-frame planet-caption
-countdown. The same geometry and radial progression run at native timing.
+At `0B71`, the planet approach sets a 75-frame caption and starts tune
+`29` after the `15` sweep. Both the ordinary flight at `0D97` and planet
+approach at `0B9A` update the star field once per frame and call `1BD8`.
+That helper runs up to two original `1BE0` motion steps and exits immediately
+on arrival, preserving the shrink, turn and fractional radial wrap. The
+displacement calculation at `1BC3` loops its last four shifts to make room.
+`tools/test_chance_travel.py` checks both flights with the 255-lives DIP
+at difficulty 1. Measured warp time fell from 155 to 78 frames. Planet
+travel including setup fell from 290 to 146 frames.
 
 0C70 then clears the panel, draws original CHANCE STAGE text0114, restores the
 player and sets120 frames.0CA0 refreshes background/player during this plain
@@ -75,15 +78,14 @@ commands for perfect. BCD917E is consumed with RRD and cleared;934E marks
 perfect. Native0685 commits both players' scores, and1617 preserves bonus-life
 accounting. No scoring value or threshold changes.
 
-0C98 jumps to the common result refresh at0CF7. State18 and19 each wait255
-frames, for the complete510-frame score tune. There are no tally chimes or
-player gun. Native0D42..0E42 cleanup, advancement and protection remain intact.
+0C98 jumps to the common result refresh at 0CF7. State 18 runs for 255
+frames and goes directly to 0D42 for cleanup and advancement. State 19's
+second hold is no longer needed.
 
 ## Capacity and protection
 
-Code fits the existing three8 KiB main-Z80 chips. No new RAM, actor, bullet,
-graphics code or chip is allocated. Konami-1, graphics, PROMs and sound chips
-retain their prior bytes; no replacement sound chips are required.
+The changes use existing chip capacity. The first sound Z80 chip carries
+the faster audio code. No additional RAM, graphics or actor slots are needed.
 
 Unreachable0C97 preserves delayed sum0BC0..0CBF=31; padding34FE preserves
 XOR34A3..35A2=ED. Discarded low-ROM operand5FB0 balances the full-program sum.
@@ -104,7 +106,7 @@ score-handler cases: every0..40-hit outcome for each player, including perfect.
 
 `tools/test_combat_challenge_gameplay.py` runs observer-only games at
 difficulties1/5/8, requiring zero bonus enemy shots, four groups/40 targets,
-player kills, native travel, static results, points committed within five
+player kills, double-speed travel, static results, points committed within five
 frames, full music, cleanup and subsequent regular play. No RAM injection
 is used in these scenarios. `tools/test_chance_audio.py` checks captured PCM
 for an audible tune and completed fade before advancement.

@@ -18,6 +18,13 @@ local probes={}
 local errors={}
 local intro_sounds,result_sounds={},{}
 local clear_frame,music_frame=nil,nil
+local music_end=nil
+-- The music decoder clears the selector at its natural end (03A2).
+-- A later main-CPU stop or another song must not count as completion.
+local audio=machine.devices[":audiocpu"]
+taps[#taps+1]=audio.spaces.program:install_write_tap(0x6004,0x6004,"results-music-end",function(_,d)
+ if music_frame and not completed and d==0 and audio.state.PC.value==0x03a2 then music_end=frames end
+end)
 local pre_result_sounds,pre_result_pending={},{}
 local prior_shot_drains,new_result_shots=0,0
 local instant_checked=false
@@ -138,7 +145,8 @@ taps[#taps+1]=mem:install_write_tap(0x9609,0x9609,"combat-next-wave",function(a,
  local expected=before.earned>=0x40 and 100 or bcd(before.earned)
  if paid~=expected then fail("instant native award total")end
  if(bcd_score(score_addr(mem:read_u8(0x9662)))-before.score)%1000000~=expected*100 then fail("actual committed bonus score")end
- if not music_frame or frames-result_frame<510 then fail("score music truncated")end
+ if not music_frame or frames-result_frame~=255 then fail("incorrect double-speed results duration")end
+ if not music_end or music_end-music_frame<230 or music_end-music_frame>237 then fail("results tune did not finish at double speed")end
 end)
 emu.register_frame_done(function()
  assert(taps);frames=frames+1
@@ -169,7 +177,7 @@ emu.register_frame_done(function()
   local f=assert(io.open("challenge-observer.json","w"))
   f:write(string.format('{"passed":%s,"valid":%s,"mode":"%s","shots":%d,"moving_shots":%d,"formations":%d,"targets":%d,"hit_exits":%d,"results":%d,"challenge_clears":%d,"hit_fixture_applied":%s,"earned_hits":%d,"native_paid_hits":%d,"intro_frames":%d,"active_frames":%d,"errors":[',tostring(valid and satisfied),tostring(valid),mode,shots,moved,groups,targets,hits,results,clears,tostring(seeded),before and bcd(before.earned)or -1,paid,(active_frame or 0)-(start_frame or 0),(result_frame or 0)-(active_frame or 0)))
   for i,e in ipairs(errors)do if i>1 then f:write(',')end;f:write(string.format('%q',e))end
-  f:write(string.format('],\"opening_warp_texts\":[%s],\"opening_planet_texts\":[%s],\"result_frame\":%d,\"clear_frame\":%d,\"music_frame\":%d,\"result_music_frames\":%d,\"intro_sounds\":[%s],\"result_sounds\":[%s]}\n',table.concat(opening_warps,','),table.concat(opening_planets,','),result_frame or -1,clear_frame or -1,music_frame or -1,(clear_frame or 0)-(result_frame or 0),table.concat(intro_sounds,','),table.concat(result_sounds,',')));f:close()
+  f:write(string.format('],\"opening_warp_texts\":[%s],\"opening_planet_texts\":[%s],\"result_frame\":%d,\"clear_frame\":%d,\"music_frame\":%d,\"music_end\":%d,\"result_music_frames\":%d,\"intro_sounds\":[%s],\"result_sounds\":[%s]}\n',table.concat(opening_warps,','),table.concat(opening_planets,','),result_frame or -1,clear_frame or -1,music_frame or -1,music_end or -1,(clear_frame or 0)-(result_frame or 0),table.concat(intro_sounds,','),table.concat(result_sounds,',')));f:close()
   local q=assert(io.open("result-sound-queue.json","w"))
   q:write(string.format('{"pre_result_commands":[%s],"prior_shot_drains":%d,"new_results_gun_or_tally_commands":%d}',table.concat(pre_result_sounds,','),prior_shot_drains,new_result_shots));q:close()
   local t=assert(io.open("planet-travel-observer.json","w"))
