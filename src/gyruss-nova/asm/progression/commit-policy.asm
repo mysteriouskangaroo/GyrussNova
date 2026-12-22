@@ -1,2 +1,2 @@
 ; Generated live actor continuation.
-    INCLUDE "../progression/native-count.asm"
+    INCLUDE "../progression/flight-count.asm"

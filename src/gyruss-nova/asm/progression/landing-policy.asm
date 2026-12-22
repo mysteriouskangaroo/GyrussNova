@@ -1,1 +1,1 @@
-    INCLUDE "../progression/return-pair.asm"
+    INCLUDE "../progression/triple-wait.asm"

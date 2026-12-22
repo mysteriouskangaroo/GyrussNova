@@ -1,2 +1,2 @@
 ; Generated from workbook movement clocks.
-    DEFS 12,0
+    INCLUDE "../progression/triple-chance.asm"

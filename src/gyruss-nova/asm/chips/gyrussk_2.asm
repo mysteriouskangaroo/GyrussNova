@@ -316,7 +316,7 @@ ENEMY_BEHAVIOR_POINTERS:
 ; B is dead: RST18/RST08 do not read it, and25C8 overwrites it with22.
 ;25B0 is a generated compensation byte preserving sum24C1..25C0=E6 for1581.
 ; The native subtraction/XOR/dispatch remain unchanged.
-    DB $3E,$2A,$32,$65,$94,$CD,$82,$5C,$C3,$0B,$08,$3A,$09,$96,$06,$EF ; $25A1
+    DB $3E,$2A,$32,$65,$94,$CD,$82,$5C,$C3,$0B,$08,$3A,$09,$96,$06,$59 ; $25A1
     DB $E6,$03,$87,$87,$21,$CF,$25,$DF,$3A,$00,$94,$0F,$0F,$0F,$E6,$03 ; $25B1
     DB $CF,$21,$34,$83,$11,$E0,$FF,$06,$16,$77,$19,$10,$FC,$C9,$0F,$0F ; $25C1
     DB $0D,$0E,$00,$00,$0F,$0D,$01,$01,$00,$0F

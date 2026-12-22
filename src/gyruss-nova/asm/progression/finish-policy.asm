@@ -1,3 +1,1 @@
-    CALL $4EF6
-    CALL $26E2
-    JP SPEED_RESTORE
+    INCLUDE "../progression/triple-finish.asm"

@@ -1,1 +1,1 @@
-    INCLUDE "../progression/native-radius.asm"
+    INCLUDE "../progression/scaled-radius.asm"

@@ -1,2 +1,2 @@
 ; Generated from workbook movement clocks.
-    INCLUDE "../progression/native-route.asm"
+    INCLUDE "../progression/read-route.asm"

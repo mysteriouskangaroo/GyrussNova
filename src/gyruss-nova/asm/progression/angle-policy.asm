@@ -1,1 +1,1 @@
-    INCLUDE "../progression/native-angle.asm"
+    INCLUDE "../progression/scaled-angle.asm"

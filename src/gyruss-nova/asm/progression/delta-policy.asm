@@ -1,1 +1,1 @@
-    INCLUDE "../progression/native-delta.asm"
+    INCLUDE "../progression/scaled-delta.asm"
