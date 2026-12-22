@@ -40,7 +40,7 @@ COLUMNS = (
 LEGACY_HEADINGS = tuple(column[1] for column in COLUMNS)
 PLAYER_HELP = {
     'center_armor_percent': ('Green armor chance %',
-        'Each ordinary ship rolls once when it first reaches the center or starts there. Green ships lose armor on the first hit and award points on the second. Returning from a dive never restores armor.',
+        'Each ordinary ship rolls once when it first reaches the center or starts there. Bright green ships turn dark green on the first hit and return to their normal color on the second. Each hit on armor earns 50 points. The third hit destroys the ship for its usual points. Returning from a dive never restores armor.',
         'Enter 50 for a one-in-two chance per ship. Enter 0 to disable armor or 100 to armor every eligible ship. Incoming groups and bonus targets stay vulnerable to one hit.'),
     'loop': ('Trip through all planets',
         'One trip through all six planets, with three combat stages and one chance stage per planet. Keep these row numbers.',

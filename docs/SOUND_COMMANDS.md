@@ -29,3 +29,28 @@ music data. Merely exiting results sooner truncates the tune, and changing an
 emulated audio clock would violate the original-hardware target. The delivered
 revision therefore awards points immediately and plays the full original-speed
 2A score tune, with 510 frames available for its approximately 8.2-second fade.
+
+## Armor hits
+
+Both armor layers use the opening of effect `13` (hex). The main CPU sends
+`93` after two frames (about 33 ms) for a parked ship, before the louder
+part begins. A diving ship gets nine frames (about 149 ms). The sound
+board has no per-hit volume command. The final kill follows its normal
+explosion path.
+
+The gameplay and attract sound gate at `5C4A` queues private tags `72` and
+`79`. The drain at `5C22` translates them to `13` and loads the low nibble
+into the shared countdown at `97C8`. A second hit restarts the countdown
+when the command reaches the latch. The stop uses one latch slot and leaves
+queued commands in order for the next frame. It targets only effect `13`.
+`python tools/test_center_armor.py` checks the latch writes, including the
+retrigger and a queued explosion on the cutoff frame.
+
+The timer follows the two players' 36 pairs of armor bytes at `9780..97C7`.
+The encounter loader ends at `977F`, and player saves end at `965F`. Cold
+clear at `57DC` initializes the timer. The countdown belongs to the sound
+board's current effect across player turns. In a 15,000-frame difficulty 5
+MAME trace through four clears and nine deaths, only cold clear, cue delivery
+and countdown wrote `97C8`. The latch received 36 two-frame and 16 nine-frame
+pings. This trace covers single-player play. Service mode and physical board
+timing remain unverified.

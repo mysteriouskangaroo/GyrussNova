@@ -74,7 +74,7 @@ local co=coroutine.create(function()
    check(mem:read_u8(s+3)==(angle+20)%256 and mem:read_u8(s)==radius,'seed output ring')
    local bearing=(angle+20+8)%256;local art=cfg.parked_art[((bearing>>4)&7)+1]
    local attribute=art[3]~(bearing>=128 and 192 or 0)
-   local green=mem:read_u8(0x9780+2*id)==255
+   local green=mem:read_u8(0x9780+2*id)==0x81
    local tint=green and 9 or cfg.parked_colors[(id>>2)+1]
    check(mem:read_u8(s+1)==art[1]and mem:read_u8(s+2)==(attribute+tint)%256,'initial sprite pose and armor tint')
    check(mem:read_u8(a+14)==(id==11 and 0 or 0x5a),'global tail/initial candidate reset')

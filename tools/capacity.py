@@ -583,7 +583,8 @@ def validate(main, sub, feature, stars):
                          (0x07dd,'771910fcc3b79e'),
                          (0x1b6a, 'cd282c2100991101993600edb0'),
                          (0x2c28, 'af21509e110400060acd799b0e38c9'),
-                         (0x5a0f,'cde65a'),(0x5a35,'cde65a'),(0x5a5b,'cde65a'),
+                         (0x5a18,'110703cde65a'),(0x5a3e,'111005cde65a'),
+                         (0x5c22,'c35f5a35f5237ecdd35af1c83d06004f5d5423edb0c93200c13280c0c9'),
                          (0x5bcd,'c60ffe15'),
                          (0x5dd4,'3af909c35b5c'), (0x09f9,'24'),
                          (0x5152,'af321f96c35b5c00'), (0x0e69,'cd5251cd9e5d'),
@@ -595,7 +596,7 @@ def validate(main, sub, feature, stars):
                          (0x2115,'326296c9'), (0x5f53,'211090111190af77019f03cdf320cd665f180d1101966268770e5fedb0c31521'),
                          (0x14c4,'01390021009b11019b3600edb0210000c9'),
                          (0x2da9,'cb00cb009204d2ad2d67c9'),
-                         (0x2df7,'7afe207c30b0bb38ad0493bb30fbcb0018a0000001'),
+                         (0x2df7,'7afe207c30b0bb38ad0493bb30fbcb0018a0000003'),
                          (0x238a, '11b09e016800edb0cde69b0000cd4933')):
         if main[address:address+len(bytes.fromhex(raw))] != bytes.fromhex(raw):
             raise ValueError(f'Capacity hook changed at{address:04X}')

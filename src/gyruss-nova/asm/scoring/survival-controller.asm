@@ -116,6 +116,7 @@ SURV_NATIVE_COORDS:
     RET
     ASSERT $ == $5100
 SURV_SEED_ART:
+    CALL $3E26 ; ARMOR_ROLL, C is the new identity.
     JP $30E4 ; Seed every pose immediately, bypassing the 1-in-8 refresh gate.
     DEFS $5106-$,0
 SURV_AFTER_ENTRIES:

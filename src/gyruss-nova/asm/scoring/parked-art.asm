@@ -39,8 +39,8 @@ PARKED_COLOR:
 ARMOR_PARKED_HIT:
     CALL ARMOR_HIT
     RET NC
-    ; Every armored attribute has low nibble D. Subtracting 6..9
-    ; leaves a nonzero native tint and sets carry for the score gate.
+    ; Both D -> C and C -> native 4..7 add a negative delta,
+    ; setting carry to bypass the separate parked kill award.
     ADD A,(IY+2)
     LD (IY+2),A
     LD A,$F0

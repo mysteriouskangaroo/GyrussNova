@@ -21,12 +21,21 @@ ship gets one roll when it first settles in a ring or starts there. A roll of
 50% gives each ship an even chance. The number of green ships can vary between
 waves. At 0 all ships remain unarmored. At 100 every eligible ship turns green.
 
-A green ship keeps its armor when it dives. One single or paired volley strips
-the armor and restores its usual color. The next hit destroys it for the usual
-points. A ship that returns to the rings keeps its previous result, including
-any damage. Each player has separate armor records. Formation entries, bonus
-targets and special enemies keep their usual hit rules. A workbook from before
-this column was added imports with armor disabled.
+An armored ship starts bright green. The first hit turns it dark green and
+the second restores its original color. Each armor hit awards 50 points and
+plays a soft ping in the center or a louder ting during a dive. The third hit
+keeps the usual explosion and kill award, for a total of 100 extra points.
+A paired volley counts as one hit. Ships keep their remaining armor
+when diving and returning to the rings. Each player has separate armor
+records. Formation entries, bonus targets and special enemies keep their usual
+hit rules. A workbook from before this column was added imports with armor
+disabled.
+
+The three-hit change uses the existing main CPU chips `gyrussk.2` and
+`gyrussk.3` and sprite lookup PROM `gyrussk.pr1`. Palette D uses green
+with cyan highlights. Palette C uses the same green with navy shadows
+to keep the full outline visible. The base colors in `gyrussk.pr3` are unchanged. The player ship
+can briefly cycle through these shared palettes as well.
 
 The build rounds intermediate chances to the nearest of 256 random outcomes.
 The two endpoints are unconditional. The original eight-bit board counter

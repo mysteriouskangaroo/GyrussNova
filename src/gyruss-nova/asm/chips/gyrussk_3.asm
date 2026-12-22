@@ -805,124 +805,140 @@ BODY_STALE:
     DB $32,$46,$94,$32,$00,$C0,$C3,$01,$19,$21,$E7,$59,$E5,$3A,$00,$93 ; $59CE
     DB $3C,$CA,$04,$5A,$3C,$CA,$77,$5A,$E1,$21,$F7,$59,$E5,$3A,$10,$93 ; $59DE
     DB $3C,$CA,$2A,$5A,$3C,$CA,$9C,$5A,$E1,$3A,$20,$93,$3C,$CA,$50,$5A ; $59EE
-    DB $3C,$C0,$C3,$C1,$5A,$C9,$16,$03,$1E,$07,$3A,$03,$99,$67,$3A,$00 ; $59FE
-; Single parked shots retain angular DE0307 but share the existing11-unit
-; radial band selector. A shot advances10 units between collision passes;
-; the old7-unit radial window could be skipped for an entire firing phase.
-; Every hit consumes its volley. A routed hit with carry set broke
-; armor, so skip the 0402 packet. DE is reloaded by each volley.
-    DB $99 ; End of LD A,($9900).
-    CALL $5AE6
-    JR NZ,VOLLEY_END_0_0
-    LD D,$05
-    LD E,$0B
-    CALL $5B53
+    DB $3C,$C0,$C3,$C1,$5A,$C9 ; $59FE
+; Keep the six native dispatch addresses. Share each shape's collision
+; checks to fit the main-CPU sound hooks between the volley handlers.
+    ASSERT $ == $5A04
+    LD HL,$9900
+    CALL SINGLE_VOLLEY
     RET Z
-    JR C,VOLLEY_END_0_0
-    LD DE,$0402
-    RST $38
-VOLLEY_END_0_0:
     LD ($9300),A
     XOR A
     LD ($9900),A
     RET
-    ASSERT $ == $5A2A
-    LD D,$03
-    LD E,$07
-    LD A,($990B)
-    LD H,A
-    LD A,($9908)
+SINGLE_VOLLEY:
+    LD A,(HL)
+    INC L
+    INC L
+    INC L
+    LD H,(HL)
+    LD DE,$0307
     CALL $5AE6
-    JR NZ,VOLLEY_END_0_1
-    LD D,$05
-    LD E,$0B
+    RET NZ
+    LD DE,$050B
     CALL $5B53
+    JR ROUTED_VOLLEY_RESULT
+    DEFS $5A2A-$,0
+    ASSERT $ == $5A2A
+    LD HL,$9908
+    CALL SINGLE_VOLLEY
     RET Z
-    JR C,VOLLEY_END_0_1
-    LD DE,$0402
-    RST $38
-VOLLEY_END_0_1:
     LD ($9310),A
     XOR A
     LD ($9908),A
     RET
-    ASSERT $ == $5A50
-    LD D,$03
-    LD E,$07
-    LD A,($9913)
-    LD H,A
-    LD A,($9910)
+PAIRED_VOLLEY:
+    LD A,(HL)
+    INC L
+    INC L
+    INC L
+    LD H,(HL)
+    LD DE,$0510
     CALL $5AE6
-    JP NZ,VOLLEY_END_0_2
-    LD D,$05
-    LD E,$0B
-    CALL $5B53
+    RET NZ
+    CALL $5B66
+    JR ROUTED_VOLLEY_RESULT
+    DEFS $5A50-$,0
+    ASSERT $ == $5A50
+    LD HL,$9910
+    CALL SINGLE_VOLLEY
     RET Z
-    JR C,VOLLEY_END_0_2
-    LD DE,$0402
-    RST $38
-VOLLEY_END_0_2:
     LD ($9320),A
     XOR A
     LD ($9910),A
     RET
-    ASSERT $ == $5A77
-    LD D,$05
-    LD E,$10
-    LD A,($9903)
-    LD H,A
-    LD A,($9900)
-    CALL $5AE6
-    JR NZ,VOLLEY_END_1_0
-    CALL $5B66
+; One countdown per sound latch, immediately after both players' armor.
+; Start it at delivery, so earlier queued sounds cannot shorten the ping.
+; On expiry use this frame's latch slot and leave the FIFO intact.
+ARMOR_SOUND_TICK:
+    LD A,($97C8)
+    OR A
+    JR Z,ARMOR_SOUND_DRAIN
+    DEC A
+    LD ($97C8),A
+    JR NZ,ARMOR_SOUND_DRAIN
+    LD A,$93
+    JP $5C38
+ARMOR_SOUND_DRAIN:
+    LD A,(HL)
+    AND A
     RET Z
-    JR C,VOLLEY_END_1_0
-    LD DE,$0402
-    RST $38
-VOLLEY_END_1_0:
+    JP $5C25
+    DEFS $5A77-$,0
+    ASSERT $ == $5A77
+    LD HL,$9900
+    CALL PAIRED_VOLLEY
+    RET Z
     LD ($9300),A
     XOR A
     LD ($9900),A
     LD ($9904),A
     RET
-    ASSERT $ == $5A9C
-    LD D,$05
-    LD E,$10
-    LD A,($990B)
-    LD H,A
-    LD A,($9908)
-    CALL $5AE6
-    JR NZ,VOLLEY_END_1_1
-    CALL $5B66
-    RET Z
-    JR C,VOLLEY_END_1_1
+ROUTED_VOLLEY_RESULT:
+    RET Z                  ; Miss.
+    RET C                  ; Armor already earned 50 points.
     LD DE,$0402
     RST $38
-VOLLEY_END_1_1:
+    LD B,2                 ; Force NZ without changing the returned A.
+    DEC B
+    RET
+    DEFS $5A9C-$,0
+    ASSERT $ == $5A9C
+    LD HL,$9908
+    CALL PAIRED_VOLLEY
+    RET Z
     LD ($9310),A
     XOR A
     LD ($9908),A
     LD ($990C),A
     RET
+; The native gameplay/demo gate preserves AF, including the armor carry.
+; These private FIFO tags never reach the sound board.
+PARKED_ARMOR_SOUND:
+    CALL $310E
+    RET NC
+    LD A,$72
+    JR QUEUE_ARMOR_SOUND
+DIVING_ARMOR_SOUND:
+    CALL $3E69
+    LD A,$79
+QUEUE_ARMOR_SOUND:
+    CALL $5C4A
+    LD A,$F0
+    RET
+    DEFS $5AC1-$,0
     ASSERT $ == $5AC1
-    LD D,$05
-    LD E,$10
-    LD A,($9913)
-    LD H,A
-    LD A,($9910)
-    CALL $5AE6
-    JR NZ,VOLLEY_END_1_2
-    CALL $5B66
+    LD HL,$9910
+    CALL PAIRED_VOLLEY
     RET Z
-    JR C,VOLLEY_END_1_2
-    LD DE,$0402
-    RST $38
-VOLLEY_END_1_2:
     LD ($9320),A
     XOR A
     LD ($9910),A
     LD ($9914),A
     RET
+; Native effect $13 has a soft attack before the louder chime. Stop
+; after two frames in the ring or nine while diving. A fresh hit rearms.
+ARMOR_SOUND_OUTPUT:
+    CP $72
+    JR Z,ARMOR_SOUND_START
+    CP $79
+    JP NZ,$5C38
+ARMOR_SOUND_START:
+    AND $0F
+    LD ($97C8),A
+    LD A,$13
+    JP $5C38
+    DEFS $5AE6-$,0
     INCLUDE "../scoring/parked-collision.asm"
 ; Both volley types enter with H=shot bearing, L=radius, DE=angular
 ; bounds. Fold the lower bound into D once. Start at the first angle.
@@ -959,7 +975,7 @@ ROUTED_SHOT_MATCH:
     DB $07,$D9,$3E,$F0,$77,$A7,$C9,$D9,$FD,$09,$D9,$19,$10,$DD,$AF,$C9 ; $5B8E
     DB $7E,$3C,$C2,$B9,$5B,$D9,$FD,$7E,$03,$94,$82,$BB,$30,$0E,$D9 ; $5B9E
     ASSERT $ == $5BAD
-    CALL $310E ; ARMOR_PARKED_HIT, IY points at the single view.
+    CALL PARKED_ARMOR_SOUND
     EXX
     JR C,PARKED_ABSORBED
     LD DE,$0401
@@ -1003,7 +1019,7 @@ ROUTED_SHOT_ACTIVE:
     CALL $3DC1 ; ARMOR_HIT, preserve carry through the pool return.
     POP HL
     RET NC
-    JP $3E69 ; ARMOR_ROUTED_TINT consumes the volley without a kill.
+    JP DIVING_ARMOR_SOUND
     ASSERT $ <= $5BEA
     DEFS $5BEA-$,0
     ASSERT $ == $5BEA
@@ -1012,7 +1028,16 @@ ROUTED_SHOT_ACTIVE:
     DB $30,$07,$D9,$3E,$F0,$77,$A7,$C9,$D9,$FD,$09,$D9,$19,$10,$CD,$AF ; $5C0E
     DB $C9 ; $5C1E
     JP $1136 ; Publish chance previews only on their forecast frame phase.
-    DB $7E,$A7,$C8,$35,$F5,$23,$7E,$CD,$38,$5C,$F1,$C8 ; $5C22
+    ASSERT $ == $5C22
+    JP ARMOR_SOUND_TICK
+    DEC (HL)
+    PUSH AF
+    INC HL
+    LD A,(HL)
+    CALL ARMOR_SOUND_OUTPUT
+    POP AF
+    RET Z
+    ASSERT $ == $5C2E
     DB $3D,$06,$00,$4F,$5D,$54,$23,$ED,$B0,$C9,$32,$00,$C1,$32,$80,$C0 ; $5C2E
     DB $C9,$E5,$F5,$3A,$69,$96,$A7,$20,$16,$F1,$E1,$C9,$E5,$F5,$3A,$69 ; $5C3E
     DB $96,$A7,$20,$0B,$3A,$46,$94,$A7,$20,$05,$F1,$E1,$C9,$E5,$F5,$21 ; $5C4E
@@ -1120,7 +1145,7 @@ ENTRY_NATIVE_VECTOR:
 ; 5FAF unused LD A,(nn), followed immediately by LD A,5A. Read an immutable
 ; low-ROM byte with the same13T instruction; address bytes balance full-ROM sum00.
 ; A and flags have no live use here. Never disable the native integrity checks.
-    DB $45,$96,$3A,$16,$00,$3E,$5A,$32,$65,$94,$CD,$43,$0E,$CD,$F2,$3A ; $5FAD
+    DB $45,$96,$3A,$B8,$00,$3E,$5A,$32,$65,$94,$CD,$43,$0E,$CD,$F2,$3A ; $5FAD
     DB $C3,$0B,$08,$30,$31,$32,$33,$2E,$2F,$2C,$2D,$2A,$2B,$28,$29,$26 ; $5FBD
     DB $27,$24,$25,$22,$23,$20,$21,$26,$27,$24,$25,$2A,$2B,$28,$29,$2E ; $5FCD
     DB $2F,$2C,$2D,$30,$31,$32,$33,$2D,$2C,$2F,$2E,$29,$28,$2B,$2A,$25 ; $5FDD

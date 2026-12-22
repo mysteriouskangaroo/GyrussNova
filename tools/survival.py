@@ -4,6 +4,15 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 BASES=(0x39f7,0x4f6f,0x4fd2,0x5012,0x5052,0x5092,0x50d2,0x5112)
 RAM=0x9c00
+# Shared single/paired collision callers, separate armor sounds and duration
+# timer. All six original entry addresses and projectile stores stay fixed.
+VOLLEY_HANDLERS=bytes.fromhex(
+    '210099cd135ac8320093af320099c97e2c2c2c66110703cde65ac0110b05cd535b1862000000'
+    '210899cd135ac8321093af320899c97e2c2c2c66111005cde65ac0cd665b183f000000000000'
+    '211099cd135ac8322093af321099c93ac897b7280b3d32c89720053e93c3385c7ea7c8c3255c00'
+    '210099cd395ac8320093af320099320499c9c8d8110204ff060205c9000000000000000000'
+    '210899cd395ac8321093af320899320c99c9cd0e31d03e721805cd693e3e79cd4a5c3ef0c9'
+    '211099cd395ac8322093af321099321499c9fe722805fe79c2385ce60f32c8973e13c3385c')
 # Reviewed5AE6..5B52: asteroid precheck, moving-ring selector, shared native
 # twelve-identity setup. Every branch/operand and the retired padding is guarded.
 PARKED_SHOT_SELECTOR=bytes.fromhex(
@@ -105,7 +114,7 @@ def validate(main,feature):
         raise ValueError('Survival must retain native identity/ring order for radial collision dispatch')
     if main[0x5110:0x512f]!=bytes.fromhex('3a0196a7ca06513a3e91fe03d42251c330353a1090a7c03e01321e92c38032')or main[0x5139:0x5144]!=bytes.fromhex('3a1f96a7c4f7393a5958c9'):
         raise ValueError('New-announcement seed, isolated cohort release or bounded one-slot attack changed')
-    if main[0x5100:0x5106]!=bytes.fromhex('c3e430000000')or main[0x3a23:0x3a26]!=bytes.fromhex('cd0051'):
+    if main[0x5100:0x5106]!=bytes.fromhex('cd263ec3e430')or main[0x3a23:0x3a26]!=bytes.fromhex('cd0051'):
         raise ValueError('Seeded output art must be initialized with the completed angle')
     if main[0x2aeb:0x2af1]!=bytes.fromhex('c34551000000')or main[0x506a:0x5074]!=bytes.fromhex('210090a6478780c3ca2a')or main[0x5145:0x5152]!=bytes.fromhex('3a1d962f07211f96a6c36a5000'):
         raise ValueError('Deathless last-enemy mode/death/pending-death policy changed')
@@ -118,11 +127,10 @@ def validate(main,feature):
                             '2c2c2c7e91bb2d2d2d30eee57d873804d61026906f7e3c2016e5dde1dd7e0a3d'
                             '280d3ef077320090e1110204c33800e118c70000'),
                     (0x5b53,'7c92574d211398060ac39b9a00000000e1186d18ebe57d876fcb4c206ed6106f269018670000'),
-                    (0x5a0f,'cde65a'),(0x5a35,'cde65a'),(0x5a5b,'cde65a'),(0x5bc3,'7e92bb300e2d2d2d7e91c60ffe1538952c2c2c7dc6086f10e7afc97e3c2081cdc13de1d0c3693e')):
+                    (0x5bc3,'7e92bb300e2d2d2d7e91c60ffe1538952c2c2c7dc6086f10e7afc97e3c2081cdc13de1d0c3b65a')):
             collision[a-0x590e:a-0x590e+len(bytes.fromhex(h))]=bytes.fromhex(h)
-        for a in (0x5a1c,0x5a42,0x5a69,0x5a8b,0x5ab0,0x5ad5):
-            collision[a-0x590e:a-0x590e+6]=bytes.fromhex('3804110204ff')
-        collision[0x5bad-0x590e:0x5bb9-0x590e]=bytes.fromhex('cd0e31d93804110104ffa7c9')
+        collision[0x5a04-0x590e:0x5ae6-0x590e]=VOLLEY_HANDLERS
+        collision[0x5bad-0x590e:0x5bb9-0x590e]=bytes.fromhex('cdae5ad93804110104ffa7c9')
         # Same twelve identities per native ring and unchanged angular tests.
         # Select against the rendered9476 displacement, preserving raw L for
         # the routed-target fallback. Retire unused5B00, not another scan.

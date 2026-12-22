@@ -8,13 +8,15 @@ SURV_SEED_LOOP:
     PUSH BC
     LD (IX+0),$FF
     LD (IX+1),$40
-    LD (IX+9),C
-    CALL ARMOR_SEED
-    LD A,($9475)
-    ADD A,(IX+12)
+    LD A,C
+    CALL ARMOR_NEW
+    CALL SURV_COORDS
+    LD HL,($9475)
+    LD A,(IX+12)
+    ADD A,L
     LD (IY+3),A
-    LD A,($9476)
-    ADD A,(IX+13)
+    LD A,(IX+13)
+    ADD A,H
     LD (IY+0),A
     CALL $5100 ; Initialize code/color from the completed output angle now.
     LD DE,16

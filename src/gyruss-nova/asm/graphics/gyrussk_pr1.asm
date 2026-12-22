@@ -17,7 +17,9 @@ CHIP_GYRUSSK_PR1_START:
     DB $00,$0F,$0F,$0F,$0D,$01,$02,$03,$04,$05,$06,$07,$08,$09,$0A,$03 ; $00B0
     DB $00,$0F,$04,$06,$0E,$0E,$0E,$0E,$0A,$0A,$0A,$0A,$07,$07,$07,$07 ; $00C0
     DB $00,$01,$0A,$0F,$0B,$0B,$0B,$0B,$07,$07,$07,$07,$0E,$0E,$0E,$0E ; $00D0
-    DB $00,$04,$0B,$07,$0D,$0D,$0D,$0D,$09,$09,$09,$09,$06,$06,$06,$06 ; $00E0
+    ; Damaged armor. Parked poses use pens 2, 3 and 5. Both tips (3)
+    ; stay green at full brightness. Reserve navy (4) for the dive art.
+    DB $00,$04,$03,$03,$07,$0D,$0D,$0D,$09,$09,$09,$09,$06,$06,$06,$06 ; $00E0
     ; Palette D, pens 2..4 for green center armor.
     DB $00,$03,$04,$03,$03,$0A,$0A,$0A,$06,$06,$06,$06,$0D,$0D,$0D,$0D ; $00F0
     DB $00,$09,$0C,$02,$0F,$0C,$0D,$0E,$08,$09,$0A,$0B,$04,$05,$06,$07 ; $0100

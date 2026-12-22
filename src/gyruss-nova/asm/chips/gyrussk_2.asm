@@ -792,7 +792,7 @@ NOVA_DIVIDE_EIGHT:
     RLC B
     JR NOVA_DIVIDE_SCALE
     DEFS $2E0B-$,0
-    DB $01 ; 405C region XOR compensation, after unconditional jump.
+    DB $03 ; 405C region XOR compensation, after unconditional jump.
     ASSERT $ == $2E0C
     DB $CD,$D9,$2F,$C9,$CD,$0E,$59,$CD,$04 ; $2E0C
     DB $38,$CD,$57,$18,$CD,$30,$1F,$CD,$F3,$22,$21,$65,$94,$35,$C0,$21 ; $2E15
@@ -1022,7 +1022,7 @@ SPINNER_NEXT:
     ASSERT $ <= $34FE
     DEFS $34FE-$,$00
 SPINNER_XOR_BALANCE:
-    DB $63 ; Unreachable padding; preserve native XOR34A3-35A2=ED after3551 row folding.
+    DB $6C ; Unreachable padding; preserve native XOR34A3-35A2=ED after3551 row folding.
     DEFS $3500-$,$00
     LD A,($9605)
     ADD A,C ; C is the actual initialized group size,3 or4.

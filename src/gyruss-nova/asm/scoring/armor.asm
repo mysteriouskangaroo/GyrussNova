@@ -1,7 +1,8 @@
 ; Two bytes per ordinary identity just above the encounter payload.
 ; 9780..97C7, alternating P1/P2. No slot scan, no writes to saved ring
 ; records, no dependency on which moving slot launches the next dive.
-; 00 incoming, 01 rolled/spent, FF armored. Only new actors reset a byte.
+; 00 incoming, 01 rolled ordinary, 81 bright, 80 dark, 7F spent.
+; Bit 7 means armored. Each successful volley removes exactly one layer.
     ASSERT $ == $3DC1
 ARMOR_HIT:
     PUSH HL
@@ -19,13 +20,16 @@ ARMOR_HIT:
     CALL ARMOR_ADDRESS
     BIT 7,(HL)
     JR Z,ARMOR_KILL
-    LD (HL),1
+    LD DE,$0401           ; One 50-point packet, for either pool and either volley.
+    RST $38               ; Native queue preserves HL and C.
+    DEC (HL)
     POP HL
-    ; Return native palette minus green. Apply the delta immediately
-    ; to the existing pose, without changing the actor's phase or timer.
-    LD B,$F7              ; -9, plus the native palette offset 0..3.
+    LD A,$FF              ; Palette D -> C. SCF leaves the DEC sign intact.
+    SCF
+    RET M
+    LD B,$F8              ; Palette C -> native 4..7.
     CALL ARMOR_NATIVE
-    SCF                   ; Carry suppresses the corresponding score packet.
+    SCF                   ; Suppress the kill award until the third volley.
     RET
 ARMOR_KILL:
     POP HL
@@ -55,11 +59,6 @@ ARMOR_NEW_DONE:
     POP BC
     POP HL
     RET
-ARMOR_SEED:
-    LD A,C
-    CALL ARMOR_NEW
-    CALL ARMOR_ROLL
-    JP SURV_COORDS
 ARMOR_LAND:
     LD (HL),$FF
     INC L
@@ -70,12 +69,14 @@ ARMOR_LAND:
     ; LDIR at the caller copies this view to the ring this same tick.
     LD A,(IY+2)
     AND $F0
-    OR 13
+    ADD A,(HL)
+    ADD A,$8C             ; 80/81 -> C/D without changing the high nibble.
     LD (IY+2),A
 ARMOR_COPIED:
     POP HL
     RET
 ARMOR_ROLL:
+    ASSERT $ == $3E26 ; Called by the seed art hook in chip 3.
     CALL ARMOR_ADDRESS
     LD A,(HL)
     OR A
@@ -97,7 +98,7 @@ ARMOR_LOOP:
     CP B
     RET NC
 ARMOR_GREEN:
-    LD (HL),$FF
+    LD (HL),$81
     RET
 ; Only on actual pose refreshes. Retain bank, width and flip bits.
 ARMOR_COLOR:
@@ -107,9 +108,11 @@ ARMOR_COLOR:
     CP 36
     JR NC,ARMOR_NATIVE
     CALL ARMOR_ADDRESS
-    BIT 7,(HL)
-    LD A,9
-    JR NZ,ARMOR_TINT
+    LD A,(HL)
+    SUB $80
+    JR C,ARMOR_NATIVE
+    ADD A,8               ; Add 8 or 9 to the base palette 4.
+    JR ARMOR_TINT
 ARMOR_NATIVE:
     LD A,C
     RRCA
