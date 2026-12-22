@@ -98,6 +98,21 @@ local co=coroutine.create(function()
   mem:write_u8(v,0x28);mem:write_u8(v+3,64)
   invoke(0x5943);check(mem:read_u8(a)==0xf0 and mem:read_u8(0x9000)==0xf0,'extra body collision '..i)
  end
+ phase='routed-order-and-swept-bounds'
+ for _,paired in ipairs({false,true})do for _,delta in ipairs({-16,-15,5,6})do
+  clear()
+  -- An inactive slot, then an angular miss, then two contenders, one
+  -- in each pool. A radial miss must still advance to the next angle.
+  for _,item in ipairs({{0x9020,0x9818,80,128},{0x90a0,0x9858,80+delta,64},
+                        {0x9e00,0x9e80,80,64},{0x9e10,0x9e88,80,64}})do
+   mem:write_u8(item[1],255);mem:write_u8(item[2],item[3]);mem:write_u8(item[2]+3,item[4])
+  end
+  cpu.state.HL.value=0x4050;cpu.state.DE.value=paired and 0x0510 or 0x050b
+  invoke(paired and 0x5b66 or 0x5b53)
+  local hit=delta>=-15 and delta<=5
+  check(mem:read_u8(0x90a0)==(hit and 240 or 255),'swept boundary')
+  check(mem:read_u8(0x9e00)==(hit and 255 or 240) and mem:read_u8(0x9e10)==255,'first hit wins')
+ end end
  phase='native-ship-body-bounds'
  -- The ship spans 24..30 hex radially and -5..+7 angularly.
  -- Straddle angle zero and keep incoming state 1 immune on contact.

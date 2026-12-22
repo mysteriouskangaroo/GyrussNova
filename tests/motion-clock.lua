@@ -48,16 +48,17 @@ end
 -- display phase for the final one. Compare all 24 bytes, including art.
 local function flight_reference(r,n,frame)
  if r[1]~=255 or r[11]>1 then n=1 end
- if n==2 and r[11]==1 and r[8]==0 then
-  local base=mem:read_u16(0x577e+2*(r[6]&127))
-  if rb(base+2*r[7])>=254 then n=1 end -- stop when the path ends
- end
- if n==2 then
+ for step=1,n-1 do
+  if r[11]==1 and r[8]==0 then
+   local base=mem:read_u16(0x577e+2*(r[6]&127))
+   if rb(base+2*r[7])>=254 then break end -- terminator owns the last step
+  end
   local quiet=(r[16]+1)%256
   wb(0x9e40,quiet);wb(0x9e41,1)
   native_ticks(1,quiet)
   wb(0x9e41,0);wb(0x9e40,frame)
   cpu.state.IX.value=record;cpu.state.IY.value=view
+  r=state()
  end
  native_ticks(1,frame)
 end
@@ -104,7 +105,12 @@ local function run_path(c)
   check(rb(0x922e)==1,'count routed actor once per real frame')
   check(rb(0x9400)==f%256 and rb(0x9e41)==0,'restore global frame/subtick state')
   load(reference);wb(0x922e,1)
-  if cfg.flight then flight_reference(reference,n,f%256)
+  if cfg.triple and c.chance and reference[11]==4 then
+   -- Replay the unbatched Chance exit vector. The last step goes
+   -- through the actual fire, paint and retirement checks.
+   for step=1,n-1 do invoke(0x4f11)end
+   wb(0x9e43,1);native_ticks(1,f%256);wb(0x9e43,n)
+  elseif cfg.flight then flight_reference(reference,n,f%256)
   elseif cfg.attack and not routeclock then native_ticks(1,f%256)
   else native_ticks(n,start) end
   reference=state()

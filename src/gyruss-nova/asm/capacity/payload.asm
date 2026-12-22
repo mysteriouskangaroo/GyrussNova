@@ -97,8 +97,8 @@ CAP_SELECT_NATIVE:
     RET NZ
     LD HL,$9E00
     LD B,CAP_PRIVATE_COUNT ; Third physical record belongs to the invulnerable asteroid.
-    LD IY,$9E80
-    JP $5BC3
+    JP $5B68 ; Set the angle pointer for private routed targets.
+    DEFS CAP_WARNING_RAPID-$,0
     ASSERT $ == CAP_WARNING_RAPID
     LD A,($9B0E)
     CP 3

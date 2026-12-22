@@ -5,47 +5,77 @@ attacker speed. Each supports 100, 125 and 150 across the eleven rows.
 Column D sets launch spacing. Setting C and D to 150 keeps roughly the
 original launch interval while each enemy flies faster.
 
-The build report records the dispatch mode in
-`capacity_trial.actor_dispatch`. The adjacent `single_pass_independent`
-flag is true when any H exceeds 100. See [independent movement](INDEPENDENT_ENEMY_SPEED.md)
-for the handling of turns, orbs and firing.
+Column E multiplies C on Chance stages. When C is 150 and E is 175,
+the result is 262.5% of normal Chance speed. The fractional clock
+alternates between two and three native increments, totaling 21 every
+eight frames. The build report records the selected code under
+`capacity_trial`.
 
-| Workbook | Dispatch | Effect |
+| Workbook | `actor_dispatch` | Effect |
 |---|---|---|
-| C, E and H all 100 | `native` | Original optimized 100% build |
-| Some C or H above 100, all E 100 | `formation` | Single-pass flight and independent dispatch |
-| Any E above 100 | `general` | Multiplied Chance clock and general entry dispatch. Accelerated independent combat still uses one pass. |
+| C, E and H all 100 | `native` | Optimized 100% movement |
+| Any C or H above 100, all E 100 | `formation` | Up to two flight steps per frame |
+| Any E above 100 | `formation` | `single_pass_chance` enables up to three steps and accelerated Chance exits |
+
+The `single_pass_independent` flag is true when any H exceeds 100.
+See [independent movement](INDEPENDENT_ENEMY_SPEED.md) for turns and orbs.
 
 ## How it works
 
 The [original Earth and returning Neptune formations](COMBAT_SPEED.md)
-cover more distance with one vector calculation. Nova uses the same idea
-with the existing direction tables. It keeps the fractional clock so the
-same code can drive every formation and speed. At 125% the distance
-pattern is 1, 1, 1, 2 native steps. At 150% it is 1, 2. The original
-game used fixed stage-specific vectors, so its movement was more uniform.
+cover more distance with one vector calculation. Nova keeps the native
+vectors and uses the fractional clock at 4F80 to vary the number of
+increments. At 125% the distance pattern is 1, 1, 1, 2. At 150% it is 1, 2.
 
-* Once per frame, 4F80 publishes the distance in native steps. The
-  launch countdown at 27E0 subtracts the whole amount. When the wait
-  ends halfway through a double step, the remaining step starts flight.
-* A6BB handles live FF actors in states 0 and 1. A straight flight
-  subtracts the distance from the segment timer, looks up one vector
-  and writes each coordinate once. A regular step uses two fixed-point
-  additions per axis and a double uses four. Chance uses one or two.
-* At a turn halfway through a frame, the first vector reaches the turn,
-  then 26D5 reads the next heading and finishes the distance. Rounding
-  each segment separately made one Earth route average 126% at the
-  150% setting, so that experiment was discarded.
-* A route terminator finishes its own step. The next behavior starts on
-  the following video frame. Poses use the real frame, including during
-  accelerated flight. With H at 100, independent movement, ring steering, leaving the
-  screen after a Chance route, FE startup and player-death behavior keep
-  native timing. These differ from applying the general virtual clock
-  through a transition or painting at an intermediate position.
-* The regular firing schedule at 0BC8 and the projectile helpers at
-  3CA9 remain available. No extra enemy, shot or star limits apply.
+* The launch countdown at 27E0 consumes the wait first. A release can
+  leave one or two steps for flight. An initial zero keeps its byte wrap.
+* A6BB dispatches each live actor once. On a straight segment, the
+  timer loses the whole travel distance. Regular steps take two fixed-point
+  additions per axis. Chance steps take one. Chance reuses both increments
+  from 4F11 for the rest of the segment and draws only the final pose.
+* At a turn inside a frame, the engine advances under the old heading,
+  then loads the next segment and spends the remaining distance. A
+  terminator gets its own last step. The next behavior starts on the next
+  video frame. In a build with accelerated Chance, state 4 at 2978 takes
+  the Chance distance on exit and checks retirement once per frame.
+* Shot and pose decisions use the video frame. The fast firing schedule at
+  0BC8, early aim rejection, multiplication and launch helpers at 3CA9
+  stay available at all supported speeds.
+* Beam motion multiplies by the three phase bits in pairs and uses the
+  same page for color and glyph selection. Player shots read the routed
+  angle via BC and fetch the radius only after the angle matches.
+  The scan still visits native slots before private slots and preserves
+  the radial interval from -15 to +5.
 
-## Follow-up timing
+## Maximum settings
+
+The [timing runs](CHANCE_FLIGHT_TIMING.json) used 15,000 frames each
+from stages 25 and 49 at difficulty 8, original CPU clocks, 12 ordinary
+movers and 10 enemy bullets. The deadline is 16.5000165 ms. The dense
+variant used 100% launch spacing and minimum hazard waits. All other
+settings were at their maxima in both variants.
+
+| Settings | Regular late before | Regular late after | Chance late before | Chance late after | Regular peak after | Chance peak after |
+|---|---:|---:|---:|---:|---:|---:|
+| Maximum | 294 / 25,756 | 9 / 26,076 | 39 / 2,108 | 0 / 2,115 | 18.093 ms | 14.940 ms |
+| Dense | 703 / 25,540 | 57 / 26,206 | 49 / 1,898 | 0 / 1,936 | 18.145 ms | 15.958 ms |
+
+This table excludes updates interrupted by a nested NMI. Nested entries
+fell from two to zero at maximum settings and from six to one in the
+dense run. Including the interrupted update, the latter peaked at
+31.293 ms. Both configurations missed deadlines. Live encounters can
+change with instruction timing, so these runs measure the combined
+change over a sample of play. They do not prove a hardware timing bound.
+
+Use isolated copies of the workbook with the C through U values in
+the JSON on every row. Build with `./build.ps1 -SkipDeployment -SkipPackageChecks`,
+then run `python tools/profile_motion_budget.py --stage 25 --beam-audit`
+and repeat at stage 49. `python tools/test_motion_clock.py --chance-turns`
+compares 160 launch, route and exit cases against single-step movement
+and checks both art modes. The regular flight and independent fixtures
+remain available through `--flight-waits` and `--independent`.
+
+## Earlier two-step flight timing
 
 The [follow-up measurements](FORMATION_TIMING.json) use the same 15,000-frame
 MAME runs at difficulty 8 with beam tracing. Each run begins at the listed

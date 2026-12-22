@@ -225,6 +225,23 @@ local co=coroutine.create(function()
  check(mem:read_u8(0x906e)>=12 and mem:read_u8(0x906e)<=24,'asteroid schedules at actual appearance')
  mem:write_u8(0x906e,2);invoke(0x1686);invoke(0x1686);check(mem:read_u8(0x906e)==0,'asteroid native one-frame timer clock')
  invoke(a.TUNE_AST_END);check(mem:read_u8(0x906e)==0,'retirement does not restart configured start-to-start interval')
+ phase='beam-width-angle-and-art'
+ clear()
+ cpu.state.IY.value=0x98a4
+ for half=16,35 do for tick=0,7 do
+  local center=(half*27+tick*13)%256
+  mem:write_u8(0x932e,center);mem:write_u8(0x9400,tick);mem:write_u8(a.TUNE_HALF,half)
+  invoke(a.TUNE_BEAM_SWEEP)
+  check(mem:read_u8(0x98a7)==(center+tick*half//4-half)%256,'beam phase and wrap')
+ end end
+ for angle=0,255 do for ring=0,3 do
+  mem:write_u8(0x98a4,ring*64+31);mem:write_u8(0x98a7,angle)
+  local mask=(angle%2)*192
+  cpu.state.DE.value=mask
+  invoke(0x4b1e)
+  check(mem:read_u8(0x98a6)==(mem:read_u8(0x4b44+angle//64)~mask),'beam color')
+  check(mem:read_u8(0x98a5)==mem:read_u8(0x4b48+ring*8+((angle>>4)&7)),'beam glyph')
+ end end
  phase='real-beam-placement-sweep-and-collision'
  for _,extra in ipairs({0,4,9,19})do for center=0,255,17 do
   clear();mem:write_u8(a.TUNE_BEAM_MIN,15);mem:write_u8(a.TUNE_BEAM_MAX,30);mem:write_u8(a.TUNE_WIDTH_EXTRA,extra)
@@ -276,7 +293,8 @@ end)
 emu.register_frame_done(function()
  assert(taps);frames=frames+1;if frames<300 then return end
  local ok,err=coroutine.resume(co);if not ok then errors[#errors+1]=tostring(err)end
- if not ok or coroutine.status(co)=='dead'or frames>14000 then
+ -- Exhaustive sweep and glyph checks add 1,184 one-frame calls.
+ if not ok or coroutine.status(co)=='dead'or frames>16000 then
   local f=assert(io.open('result.json','w'));f:write(string.format('{"passed":%s,"phase":%q,"frames":%d,"checks":%d,"errors":[',tostring(ok and phase=='done'),phase,frames,checks))
   for i,e in ipairs(errors)do if i>1 then f:write(',')end;f:write(string.format('%q',e))end
   f:write(']}');f:close();m:exit()

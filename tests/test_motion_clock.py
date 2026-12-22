@@ -3,7 +3,7 @@ import copy,json,sys,unittest
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'tools'))
-from progression import CLOCK_FEATURE,CONFIG,compiled_actor_target,fast_independent,movement_policy,validate_motion_clock,movement_rates,fire_min_rates
+from progression import CLOCK_FEATURE,CONFIG,compiled_actor_target,fast_independent,fast_chance,movement_policy,validate_motion_clock,movement_rates,fire_min_rates
 
 class MotionClockGuards(unittest.TestCase):
     @classmethod
@@ -19,22 +19,30 @@ class MotionClockGuards(unittest.TestCase):
             self.assertEqual(compiled_actor_target(doc),0x4905)
             for key in keys:
                 row[key]=125
-                flight=key!='bonus_speed_percent'
+                self.assertEqual(fast_chance(doc),key=='bonus_speed_percent')
                 self.assertEqual(fast_independent(doc),key=='enemy_speed_percent')
-                self.assertEqual(movement_policy(doc),'formation' if flight else 'general')
-                self.assertEqual(compiled_actor_target(doc),0x4905 if flight else 0x2518)
+                self.assertEqual(movement_policy(doc),'formation')
+                self.assertEqual(compiled_actor_target(doc),0x4905)
                 row[key]=100
         doc['loops'][1]['formation_speed_percent']=125
         doc['loops'][2]['formation_speed_percent']=150
         self.assertEqual(movement_policy(doc),'formation')
         for key in keys[1:]:
             doc['loops'][-1][key]=150
-            self.assertEqual(movement_policy(doc),'general' if key=='bonus_speed_percent' else 'formation')
+            self.assertEqual(movement_policy(doc),'formation')
             doc['loops'][-1][key]=100
         doc['loops'][1]['enemy_speed_percent']=150
         doc['loops'][2]['bonus_speed_percent']=175
         self.assertTrue(fast_independent(doc))
-        self.assertEqual(movement_policy(doc),'general')
+        self.assertTrue(fast_chance(doc))
+        self.assertEqual(movement_policy(doc),'formation')
+
+    def test_chance_guards(self):
+        if fast_chance():
+            for addr in (0x2978,0x316d,0x27fb):
+                with self.subTest(address=hex(addr)):
+                    b=bytearray(self.image);b[addr]^=1
+                    with self.assertRaises(ValueError):validate_motion_clock(b,CLOCK_FEATURE)
 
     def test_attack_guards(self):
         if fast_independent():

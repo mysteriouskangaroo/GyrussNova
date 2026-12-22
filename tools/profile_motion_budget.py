@@ -13,6 +13,10 @@ def main():
  p.add_argument('--bonus',type=int,choices=(100,125,150,175))
  p.add_argument('--beam-audit',action='store_true',help='Read-only per-update beam/formation timing trace')
  a=p.parse_args();out,v=current_build('gyruss-nova',True)
+ if a.bonus and a.bonus>100 and not v['capacity_trial'].get('single_pass_chance'):
+  p.error('Rebuild with accelerated Chance movement before overriding Bonus.')
+ if a.enemy and a.enemy>100 and not v['capacity_trial'].get('single_pass_independent'):
+  p.error('Rebuild with accelerated independent movement before overriding Enemy.')
  if v['capacity_trial'].get('actor_dispatch')=='native' and any(n and n!=100 for n in (a.entry,a.enemy,a.bonus)):
   p.error('This build only has native movement. Rebuild with the requested speeds in the workbook.')
  doc=json.loads(CONFIG.read_text());trial=copy.deepcopy(doc)

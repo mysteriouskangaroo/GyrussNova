@@ -309,8 +309,11 @@ BEAM_MASKED_ART:
     RLCA
     AND 7
     ADD A,C
-    LD HL,$4B48
-    RST $08
+    ; RST $08 above selected a color on page 4B. The complete glyph
+    ; table also fits that page, so only the low byte needs indexing.
+    ADD A,$48
+    LD L,A
+    LD A,(HL)
     JP $2D42 ; Same glyph store and return.
     ASSERT $ == $4B44
     DB $A8,$E8,$68,$28,$0F,$0E,$0D,$0C,$0B,$0C,$0D,$0E ; $4B40
@@ -711,34 +714,72 @@ ENTRY_SECONDARY_STORAGE_WAVE:
     DB $5A,$20,$0A,$CD,$66,$5B,$C8,$D5,$11,$02,$04,$FF,$D1,$32,$20,$93 ; $5ACE
     DB $AF,$32,$10,$99,$32,$14,$99,$C9 ; $5ADE
     INCLUDE "../scoring/parked-collision.asm"
-    LD BC,8
+; BC' points at the angle. The radius is three bytes earlier on
+; the same page. Keep HL' and DE' for shot geometry across both pools.
+    LD BC,$9813
     EXX
     LD DE,16
     LD B,10
     LD HL,$9010
-    LD IY,$9810
     JP CAP_HIT_SINGLE
+    DEFS $5B66-$,0
     ASSERT $ == $5B66
-    LD BC,8
+    JR $5B53 ; Paired volley has its own angular tolerance in DE.
+    ASSERT $ == $5B68
     EXX
-    LD DE,16
-    LD B,10
-    LD HL,$9010
-    LD IY,$9810
-    JP CAP_HIT_PAIR
+    LD BC,$9E83
+    EXX
+    JP $5BC3
+ROUTED_SHOT_HIT:
+    EXX
+    LD A,$F0
+    LD (HL),A
+    AND A
+    RET
+    DEFS $5B79-$,0
     ASSERT $ == $5B79
     DB $7E,$3C,$C2,$95,$5B
     DB $D9,$FD,$7E,$03,$94,$82,$BB,$30,$0F,$FD,$7E,$00,$95,$82,$BB,$30 ; $5B7E
     DB $07,$D9,$3E,$F0,$77,$A7,$C9,$D9,$FD,$09,$D9,$19,$10,$DD,$AF,$C9 ; $5B8E
     DB $7E,$3C,$C2,$B9,$5B,$D9,$FD,$7E,$03,$94,$82,$BB,$30,$0E,$D9,$3E ; $5B9E
     DB $F0,$77,$D9,$D5,$11,$01,$04,$FF,$D1,$A7,$C9,$D9,$FD,$09,$D9,$19 ; $5BAE
-    DB $10,$DE,$D9,$AF,$C9,$7E,$3C,$C2,$E1,$5B,$D9,$FD,$7E,$03,$94,$82 ; $5BBE
-; Player-only radial sweep: target-shot in[-15,+5], accounting for the
-; 10-unit shot step plus route motion between alternating collision passes.
-; Angular DE is unchanged. Enemy-bullet/ship checks still use native5B79.
-    DB $BB,$30,$11,$FD,$7E,$00,$95,$C6,$0F,$FE,$15,$30,$07,$D9,$3E,$F0 ; $5BCE
-    DB $77,$A7,$C9,$D9,$FD,$09,$D9,$19,$10,$DB,$AF,$C9,$7E,$3C,$C2,$16 ; $5BDE
-    DB $5C,$D9,$FD,$7E,$03,$94,$82,$BB,$38,$10,$FD,$7E,$03,$94,$C6,$60 ; $5BEE
+    DB $10,$DE,$D9,$AF,$C9 ; $5BBE
+    ASSERT $ == $5BC3
+; Routed targets only. LD A,(BC) replaces the indexed angle read.
+; Test the radius only on an angular match. Restore C before a miss.
+ROUTED_SHOT_NEXT:
+    LD A,(HL)
+    INC A
+    EXX
+    JR NZ,ROUTED_SHOT_SKIP
+    LD A,(BC)
+    SUB H
+    ADD A,D
+    CP E
+    JR NC,ROUTED_SHOT_SKIP
+    DEC C
+    DEC C
+    DEC C
+    LD A,(BC)
+    SUB L
+    ADD A,15
+    CP 21 ; Keep the native swept interval [-15,+5].
+    JP C,ROUTED_SHOT_HIT
+    INC C
+    INC C
+    INC C
+ROUTED_SHOT_SKIP:
+    LD A,C
+    ADD A,8
+    LD C,A
+    EXX
+    ADD HL,DE
+    DJNZ ROUTED_SHOT_NEXT
+    XOR A
+    RET
+    DEFS $5BEA-$,0
+    ASSERT $ == $5BEA
+    DB $7E,$3C,$C2,$16,$5C,$D9,$FD,$7E,$03,$94,$82,$BB,$38,$10,$FD,$7E,$03,$94,$C6,$60 ; $5BEA
     DB $FE,$C1,$38,$15,$D9,$36,$F0,$C3,$16,$5C,$FD,$7E,$00,$95,$82,$BB ; $5BFE
     DB $30,$07,$D9,$3E,$F0,$77,$A7,$C9,$D9,$FD,$09,$D9,$19,$10,$CD,$AF ; $5C0E
     DB $C9 ; $5C1E
@@ -826,7 +867,7 @@ ENTRY_NATIVE_VECTOR:
 ; 5FAF unused LD A,(nn), followed immediately by LD A,5A. Read an immutable
 ; low-ROM byte with the same13T instruction; address bytes balance full-ROM sum00.
 ; A and flags have no live use here. Never disable the native integrity checks.
-    DB $45,$96,$3A,$44,$00,$3E,$5A,$32,$65,$94,$CD,$43,$0E,$CD,$F2,$3A ; $5FAD
+    DB $45,$96,$3A,$06,$00,$3E,$5A,$32,$65,$94,$CD,$43,$0E,$CD,$F2,$3A ; $5FAD
     DB $C3,$0B,$08,$30,$31,$32,$33,$2E,$2F,$2C,$2D,$2A,$2B,$28,$29,$26 ; $5FBD
     DB $27,$24,$25,$22,$23,$20,$21,$26,$27,$24,$25,$2A,$2B,$28,$29,$2E ; $5FCD
     DB $2F,$2C,$2D,$30,$31,$32,$33,$2D,$2C,$2F,$2E,$29,$28,$2B,$2A,$25 ; $5FDD

@@ -5,8 +5,8 @@
 Set column H to 100, 125 or 150 in each loop. Rebuild after editing.
 If any row accelerates attackers, the compiler selects the single-pass
 handlers for the whole game. The frame clock still reads each loop's own
-speed. Column C controls incoming formation flight. Keeping column E at 100
-in every row also enables [single-pass entry flight](FORMATION_FLIGHT.md).
+speed. Column C controls incoming formation flight. All values of column E support
+[single-pass entry flight](FORMATION_FLIGHT.md).
 
 At 125%, attackers travel 1, 1, 1, 2 native increments over four frames.
 At 150%, they alternate 1 and 2. The attacker chooses its heading once per
@@ -25,7 +25,9 @@ writes each coordinate once. The firing schedule sees the real video frame.
   The player, beam, asteroid, enemy bullet travel and slot limits are
   unchanged. The native 100% workbook reproduced both gameplay CPU images.
 
-## Timing on the original clocks
+## Earlier timing before the three-step Chance change
+
+See the [current maximum settings](FORMATION_FLIGHT.md#maximum-settings) for the combined results.
 
 Each pair used two 15,000-frame MAME runs starting at stages 25 and 49,
 difficulty 8. Both C and H were 150 in every row. The other settings used

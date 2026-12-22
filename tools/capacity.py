@@ -86,40 +86,35 @@ class Program:
 def generate():
     from progression import slot_limits
     movers,bullets=slot_limits()
-    from progression import compiled_actor_target, movement_rates, movement_policy, fast_independent
+    from progression import compiled_actor_target, movement_rates, movement_policy, fast_independent, fast_chance
     folder=ASM.parent/'progression'
     (folder/'rates.asm').write_text(
         '; Generated sixteenths per frame, indexed by Entry then Bonus.\n'
         '    DB '+','.join(f'${v:02X}' for v in movement_rates())+'\n')
     mode=movement_policy()
     independent=fast_independent()
+    chance=fast_chance()
     variant='attack' if independent else 'native'
     for part in ('curve','sweep','approach','orbit','depart','autonomous','dispatch'):
         (folder/f'{part}-policy.asm').write_text(
             f'    INCLUDE "../progression/{variant}-{part}.asm"\n')
-    # Both single-dispatch modes leave 3CA9 free for projectile arithmetic.
-    single=mode!='general'
-    native=mode=="native"
+    # Single dispatch leaves 3CA9 available for shot math at every speed.
+    native=mode=='native'
     shots=ASM.parent/'encounter'
     bits='    ADD HL,HL\n    JR NC,$+3\n    ADD HL,DE\n'
     (shots/'product-bits.asm').write_text(
         '; Generated low six bits of A * E. BC untouched, DE restored.\n'+bits*6)
     (shots/'multiply-policy.asm').write_text(
-        '; Generated unsigned 8-bit product.\n'+(
+        '; Generated unsigned 8-bit product.\n'
         '    PUSH DE\n    LD H,A\n    LD L,0\n    LD D,L\n'+bits*2+
-        '    JP SHOT_PRODUCT_TAIL\n    DEFS $2C93-$,0\n' if single else
-        '    INCLUDE "../encounter/compact-multiply.asm"\n'))
+        '    JP SHOT_PRODUCT_TAIL\n    DEFS $2C93-$,0\n')
     (shots/'shot-targets.asm').write_text(
-        '; Generated shot dispatch for this movement configuration.\n'+(
-        'SHOT_AIM EQU $3CC3\nSHOT_SPEED EQU $3CD6\n' if single else
-        'SHOT_AIM EQU TUNE_AIM\nSHOT_SPEED EQU TUNE_SHOT_SPEED\n'))
+        '; Generated shot dispatch for this movement configuration.\n'
+        'SHOT_AIM EQU $3CC3\nSHOT_SPEED EQU $3CD6\n')
     (shots/'cone-policy.asm').write_text(
-        '; Native builds can reject unreachable targets before sampling.\n'+(
-        '    JP SHOT_CHECK_REACH\n    NOP\n    LD A,C\n' if single else
-        '    EXX\n    LD HL,$9E44\n    EXX\n'))
-    (shots/'launch-policy.asm').write_text(
-        '    INCLUDE "../encounter/fast-launch.asm"\n' if single else
-        '    INCLUDE "../progression/entry-pair.asm"\n')
+        '; Reject unreachable targets before sampling.\n'
+        '    JP SHOT_CHECK_REACH\n    NOP\n    LD A,C\n')
+    (shots/'launch-policy.asm').write_text('    INCLUDE "../encounter/fast-launch.asm"\n')
     from progression import fire_min_rates
     (folder/'fire-rates.asm').write_text(
         '; Generated minimum fire profile per 16-frame block. $40 disables the extra phase.\n'
@@ -128,7 +123,7 @@ def generate():
     compile_routes(folder)
     generate_vectors(folder)
     for component in ('angle','radius','delta','return','schedule'):
-        use_native=single if component in ('return','schedule') else native
+        use_native=native or component in ('return','schedule')
         variant='native' if use_native else 'scaled'
         (folder/f'{component}-policy.asm').write_text(
             f'    INCLUDE "../progression/{variant}-{component}.asm"\n')
@@ -139,20 +134,28 @@ def generate():
                              ('pair-chance','DEFS 12,0')]:
         target = 'read-route' if region == 'route' else 'scaled-'+region
         if mode=='formation' and region=='pair-chance':
-            target='flight-chance'
+            target='triple-chance' if chance else 'flight-chance'
         directive = baseline if native else f'INCLUDE "../progression/{target}.asm"'
         (folder/f'{region}-policy.asm').write_text(
             '; Generated from workbook movement clocks.\n'+('    '+directive+'\n' if directive else ''))
-    policy={'native':'native-vector','formation':'flight','general':'scaled-actor'}[mode]
-    count={'native':'native-count','formation':'flight-count','general':'step-commit'}[mode]
+    policy='native-vector' if native else 'flight'
+    count='native-count' if native else 'flight-count'
     landing='flight-wait' if mode=='formation' else 'return-pair'
+    if chance:
+        policy='triple-flight'
+        landing='triple-wait'
+    (folder/'exit-policy.asm').write_text(
+        '    CALL $A653\n' if chance else '    CALL $4F16\n')
+    (folder/'finish-policy.asm').write_text(
+        '    INCLUDE "../progression/triple-finish.asm"\n' if chance else
+        '    CALL $4EF6\n    CALL $26E2\n    JP SPEED_RESTORE\n')
     (folder/'landing-policy.asm').write_text(f'    INCLUDE "../progression/{landing}.asm"\n')
     (folder/'commit-policy.asm').write_text(
         '; Generated live actor continuation.\n'
         f'    INCLUDE "../progression/{count}.asm"\n')
     (folder/'straight-policy.asm').write_text(
         '; Generated regular or accelerated actor continuation.\n'
-        f'    INCLUDE "../progression/{"native-actor" if single else "step-tail"}.asm"\n')
+        '    INCLUDE "../progression/native-actor.asm"\n')
     (ASM.parent/'progression/actor-policy.asm').write_text(
         '; Generated from all eleven movement profiles.\n'
         f'    INCLUDE "../progression/{policy}.asm"\n')
@@ -160,23 +163,21 @@ def generate():
     # Keep the shared clock in both accelerated modes.
     for component in ('frame-clock','tick'):
         clock='attack' if independent and component=='frame-clock' else 'general'
+        if chance and component=='tick':clock='triple'
+        restore='' if chance or component!='tick' else (
+            '    DEFS SPEED_RESTORE-$,0\n    LD A,(SPEED_REAL)\n    LD ($9400),A\n    RET\n')
         (folder/f'{component}-policy.asm').write_text(
-            f'    INCLUDE "../progression/{clock}-{component}.asm"\n')
-    # A formation frame still publishes its distance and launch countdown.
-    # It never fires or paints between increments.
-    for name,fast,general in (
-            ('frame','LD A,($9400)\n    LD (SPEED_REAL),A' if native else 'CALL SPEED_FRAME\n    DEFS 3,0','CALL SPEED_FRAME'),
-            ('fire','LD A,(SPEED_REAL)','JP SPEED_FIRE')):
-        (ASM.parent/f'progression/{name}-policy.asm').write_text(
-            '; Generated from all eleven movement profiles.\n    '+(fast if single else general)+'\n')
-    # At native speed the pose and fire checks use the same phase.
-    # Accelerated poses use the virtual clock and must stay independent.
+            f'    INCLUDE "../progression/{clock}-{component}.asm"\n'+restore)
+    # The same real video frame drives both poses and firing. Only the
+    # distance clock depends on the movement percentages.
+    frame='LD A,($9400)\n    LD (SPEED_REAL),A' if native else 'CALL SPEED_FRAME\n    DEFS 3,0'
+    for name,code in (('frame',frame),('fire','LD A,(SPEED_REAL)')):
+        (folder/f'{name}-policy.asm').write_text(
+            '; Generated from all eleven movement profiles.\n    '+code+'\n')
     for name,op in (('call','CALL'),('tail','JP')):
-        first,second = (('LD A,(SPEED_REAL)', '$0BC8') if single else
-                        ('CALL $2BB3', '$2D81'))
         (folder/f'fire-{name}-policy.asm').write_text(
             '; Generated from workbook movement clocks.\n'
-            f'    {first}\n    {op} {second}\n')
+            f'    LD A,(SPEED_REAL)\n    {op} $0BC8\n')
     # A zero private count must never enter a DJNZ loop. Tail-call the
     # native scan instead, leaving the dedicated asteroid wait untouched.
     (ASM/'slots.asm').write_text(
@@ -580,7 +581,7 @@ def validate(main, sub, feature, stars):
                          (0x1b6a, 'cd282c2100991101993600edb0'),
                          (0x2c28, 'af21509e110400060acd799b0e38c9'),
                          (0x5a0f,'cde65a'),(0x5a35,'cde65a'),(0x5a5b,'cde65a'),
-                         (0x5bd5,'c60ffe15'),
+                         (0x5bd3,'c60ffe15'),
                          (0x238a, '11b09e016800edb0cde69b0000cd4933')):
         if main[address:address+len(bytes.fromhex(raw))] != bytes.fromhex(raw):
             raise ValueError(f'Capacity hook changed at{address:04X}')
@@ -595,8 +596,8 @@ def validate(main, sub, feature, stars):
         raise ValueError('Extra view copy loop changed')
     # The limit must reduce actual work, not merely admission. These are raw
     # Z80 declarations stored as data in the Konami ROM, before RAM bootstrap.
-    for offset, raw in ((0x1886,call+'4859'),(0x189b,call+'c35b'),
-                        (0x1896,f'06{private:02x}'), (0x18a2,f'06{private:02x}'),
+    for offset, raw in ((0x1886,call+'4859'),(0x189b,call+'c35bc021009e'),
+                        (0x1896,f'06{private:02x}'), (0x18a2,f'06{private:02x}c3685b00000000'),
                         (0x19a5,f'06{bullets:02x}'),
                         (0x18ab,'3a0e9bfe033fd03a989efe02c9000000'), (0x1933,'0603'),
                         (0x18bb,f'eda01e8021509e01{4*bullets:02x}00cd{first & 255:02x}{first >> 8:02x}1eb02e800e18c30121')):

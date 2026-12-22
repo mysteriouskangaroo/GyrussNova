@@ -85,6 +85,7 @@ def validate_image(main,sub,symbols):
     continuation='dd7e00a7c83cc21825c3fb1e' if compiled_actor_target()==0x4905 else 'cd1d4fc36931000000000000'
     for address,expected in ((0x2bd9,aim),
                              (0x2c0f,bytes.fromhex('21309311100047afbe28051910fad9c97d0f0fd9856fd9182d')),
+                             (0x4b1c,bytes.fromhex('1e00fd7e03070747e60321444bcfabfd7702fd7e000f0f0fe6184f780707e60781c6486f7ec3422d')),
                              (0x4855,bytes((7,7))),(0x4903,bytes.fromhex('180c'+continuation+'3a3e93'))):
         if main[address:address+len(expected)]!=expected:
             raise ValueError(f'Encounter native aim/continuation changed at{address:04X}')

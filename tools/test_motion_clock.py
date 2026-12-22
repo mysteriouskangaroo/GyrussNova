@@ -13,6 +13,7 @@ def main():
                         help='Check all non-entry handlers and slot positions')
     subset.add_argument('--flight-waits',action='store_true',
                         help='Exercise byte wrap and release during double steps in a formation build')
+    subset.add_argument('--chance-turns',action='store_true',help='Three-step Chance flights, launches and turns')
     parser.add_argument('--before',type=Path)
     args=parser.parse_args()
     out,v=current_build('gyruss-nova',True)
@@ -24,8 +25,9 @@ def main():
     native=policy=='native'
     flight=policy=='formation'
     attack=v['capacity_trial'].get('single_pass_independent',False)
+    triple=v['capacity_trial'].get('single_pass_chance',False)
     speeds=(0,) if native else (0,1,2)
-    route_rates=[(i,0 if flight else (0,2,3)[i]) for i in speeds]
+    route_rates=[(i,0 if flight and not triple else (0,2,3)[i]) for i in speeds]
     cases=[]
     for f in catalog:
         stage=f['id']%24//4*4+(3 if f['chance']else 0);source=max((stage&252)-1,0)
@@ -42,7 +44,7 @@ def main():
         for speed in speeds:
             for art in (0,1):
                 cases.append(dict(key=f'chance-exit/{stage}/speed{speed}/art{art}',
-                    profile=speed if flight else 0 if native else speed+192,chance=True,stage=stage,art=art,state=4,
+                    profile=speed if flight and not triple else 0 if native else speed+192,chance=True,stage=stage,art=art,state=4,
                     radius=145,angle=67,heading=192,timer=90,maximum=64))
     for speed in speeds:
         for state in (2,3,4,5,6,9,10,11,12):
@@ -71,8 +73,18 @@ def main():
                     profile=code,chance=chance,state=0,wait=wait,slot=slot,route=0,maximum=8)
                for chance in (True,False) for code in (0,1,2)
                for wait in (0,1,2,3,4,5,255) for slot in (0,9,10,11)]
+    if args.chance_turns:
+        if not triple:parser.error('Requires a workbook with accelerated Chance movement')
+        mode='chance-turns'
+        cases=[c for c in cases if c.get('route_case') and c['chance'] and c['profile']==194]
+        cases += [dict(key=f'exit/{stage}/{art}/{bonus}',chance=True,stage=stage,art=art,state=4,
+                       profile=2+64*bonus,radius=145,angle=67,heading=192,timer=90,maximum=64)
+                  for stage in (3,7,11,15,19,23) for art in (0,1) for bonus in (1,2,3)]
+        cases+=[dict(key=f"triple-wait/{wait}/{slot}",profile=194,chance=True,state=0,
+                     wait=wait,slot=slot,route=0,maximum=8)
+                for wait in (0,1,2,3,4,5,255) for slot in (0,9,10,11)]
     runtime=out/mode;runtime.mkdir(exist_ok=True);fixture=runtime/'config.lua'
-    fixture.write_text('return '+lua(dict(cases=cases,vectors=vectors,native=native,flight=flight,attack=attack))+'\n')
+    fixture.write_text('return '+lua(dict(cases=cases,vectors=vectors,native=native,flight=flight,attack=attack,triple=triple))+'\n')
     script=ROOT/'tests/motion-clock.lua';target=runtime/'motion-clock.json';target.unlink(missing_ok=True)
     proc=subprocess.run([config()['mame'],'gyruss','-noreadconfig','-rompath',str(Path(v['archive']).parent),
           '-window','-video','none','-sound','none','-nothrottle','-skip_gameinfo','-seconds_to_run','6000',
@@ -85,9 +97,10 @@ def main():
     assert observed['paths']==len(cases) and sha(Path(v['archive']).read_bytes())==v['archive_sha256']
     write(out/(mode+'.json'),dict(passed=True,source_sha256=v['source_sha256'],archive_sha256=v['archive_sha256'],
         script_sha256=sha(script.read_bytes()),fixture_sha256=sha(fixture.read_bytes()),observations=observed,native_only=native,dispatch=policy,
-        limits='Targeted launch wait cases in ordinary and private actor records.' if args.flight_waits else
+        limits='Three-step Chance route replay and launch waits.' if args.chance_turns else
+               'Targeted launch wait cases in ordinary and private actor records.' if args.flight_waits else
                'Independent attackers, exits, FE startup and all mover slots.' if args.independent else
                'FE startup states only.' if args.only_fe else
-               'All native vector words; all72 clock combinations and64 phases; all48 complete entry routes, compiled speeds and delayed/active starts; both chance art modes and all six planet exit renderers; eight attacker/return states. Compares every actor/view byte to packaged native state dispatch at logical time. Separate live/timing tests required.'))
+               'All native vectors and clock combinations, complete entry routes, delayed and active starts, Chance art and exits, independent handlers and slots. Separate live timing tests required.'))
 
 if __name__=='__main__':main()

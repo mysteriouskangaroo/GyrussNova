@@ -247,14 +247,20 @@ TUNE_BEAM_START:
 TUNE_BEAM_SWEEP:
     LD A,($9400)
     AND 7
+    ; Phase is 0..7. Start at either zero or one width and add
+    ; two widths at a time. At most three additions on the hot path.
+    RRA ; AND 7 cleared carry.
     LD B,A
     LD A,(TUNE_HALF)
     LD C,A
-    XOR A
+    SBC A,A
+    AND C
+    LD E,C
+    SLA E
     INC B
     JR TUNE_SWEEP_TEST
 TUNE_SWEEP_ADD:
-    ADD A,C
+    ADD A,E
 TUNE_SWEEP_TEST:
     DJNZ TUNE_SWEEP_ADD
     SRL A
@@ -265,6 +271,7 @@ TUNE_SWEEP_TEST:
     ADD A,B
     LD (IY+3),A
     RET
+    ASSERT $ <= $9719
     DEFS $9719-$,0
     ASSERT $ == $9719
 ; Independent choice: a second native random sample selects the route family;

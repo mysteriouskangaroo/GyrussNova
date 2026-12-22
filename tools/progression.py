@@ -90,42 +90,44 @@ def movement_policy(document=None):
     if document is None:
         document=json.loads(CONFIG.read_text())
     profiles=encode(document)
-    if any(profile & 0xc0 for profile in profiles):  # Extra Chance speed
-        return 'general'
-    return 'formation' if any(profile & 0x0f for profile in profiles) else 'native'
+    return 'formation' if any(profile & 0xcf for profile in profiles) else 'native'
+
+
+def fast_chance(document=None):
+    if document is None:
+        document=json.loads(CONFIG.read_text())
+    return any(profile & 0xc0 for profile in encode(document))
+
 
 def compiled_actor_target(document=None):
-    return 0x2518 if movement_policy(document)=='general' else 0x4905
+    # All supported profiles dispatch each actor once.
+    return 0x4905
 
 def count_code(policy):
     return {'native':'212e9234c3f60b000000000000',
-            'formation':'212e92343a00903cc3bba60000',
-            'general':'3200943aae91a7c29849c30549'}[policy]
+            'formation':'212e92343a00903cc3bba60000'}[policy]
 
 def validate_motion_clock(main,feature):
     if feature!=CLOCK_FEATURE:raise ValueError('Unreviewed motion geometry/clock allocation')
     policy=movement_policy()
-    native=policy!='general'
-    frame={'native':'3a009432409e','formation':'cd804f000000','general':'cd804f'}
+    frame={'native':'3a009432409e','formation':'cd804f000000'}
     guards={0x2339:frame[policy]+'af322e9232419e',
             0x235e:'c5cd'+compiled_actor_target().to_bytes(2,'little').hex(),
             0x1efb:count_code(policy),0x2525:'2816',0x253d:'c3ec0bf7' if policy=='formation' else 'c3bba6f7',
-            0x2bb3:('3a409e' if native else 'c34ba6')+'47ddae0f4fe60bc0cb512804cd5a33c0',
-            0x2622:'3a409ecdc80b' if native else 'cdb32bcd812d',
-            0x267d:'3a409ec3c80b' if native else 'cdb32bc3812d',
-            0x26e9:'3a409ec3c80b' if native else 'cdb32bc3812d',
+            0x2bb3:'3a409e47ddae0f4fe60bc0cb512804cd5a33c0',
+            0x2622:'3a409ecdc80b',
+            0x267d:'3a409ec3c80b',
+            0x26e9:'3a409ec3c80b',
             0x4f70:'dd21d24f21009cc5cd00a6c110f9c9',
             0x4f80:'3a009432409e3aae91a73a2d9b572002e6030707e60f21bc0bcf21429ecd80a67ae60cc610c380a6',
             0x036d:'cd5d33',0x335d:'af322c9bc9',
             0x0bbc:movement_rates().hex(),
-            0x0bc8:('47ddae0f4fe603c079e60c2809fe08ca8a2dd0c3c22bcdc62bc38a2d000000'
-                    if native else '3a0090dda6003cc2e9a6dd7e0afe06cae0273dc2e9a6c3a93c000000000000'),
-            0x275b:('3a0094ddae0f47e603c2164fcb50cc8a2dcdb32bcd164f' if native else
-                    '3a0094ddae0fe607f5cc8a2dcdb32bcd164ff1e603c0'),
+            0x0bc8:'47ddae0f4fe603c079e60c2809fe08ca8a2dd0c3c22bcdc62bc38a2d000000',
+            0x275b:'3a0094ddae0f47e603c2164fcb50cc8a2dcdb32bcd164f',
             0x27e0:'dd7e084721439e96dd7708cac826d078a7c8dd3408cdc826c3cf2600000000' if policy=='formation' else '78fe02c2e9a6dd7e0fa9e603cae9a6c5cd164fc10c79320094cd5b27c359a6',
             0x26d5:'dd7e07a7ccef26dd3507cd164f',
-            0x3ca9:('29300119'*6+'d1c9' if native else 'dd7e07a7200ec5cdef26c1dd7e0a3d'),
-            (0x3d02 if native else 0x3cfe):('4fcb78200afd9603f20f3ded44bad0d921449ed9c3ef2b' if native else '3e0132419e79320094c5cddc26c10c05c3e9a6'),
+            0x3ca9:'29300119'*6+'d1c9',
+            0x3d02:'4fcb78200afd9603f20f3ded44bad0d921449ed9c3ef2b',
             0x3166:'cdf64ecde226c359a6',
             0x0bec:'dd7e00fefed83cc22a25dd7e0ac3f008',
             0x08ed:'c01808fe01cacf26c34025cdd209',0x2543:'cf26',
@@ -133,6 +135,12 @@ def validate_motion_clock(main,feature):
             0x3155:'fd360208fd7e00070707e60681fd7701c9',
             0x3346:'c3164faf322d9b0608cd704fc3db9a',0x4f11:'21409d18c5',
             0x3171:'3a0d960fd2812d00c3f251',0x51f2:'3a419eddbe0ac8cd3f4fc37c31'}
+    if fast_chance():
+        guards.update({
+            0x27e0:'dd7e084721439e96dd7708cac826d0ed444f78a7c8afdd770841c34ba60000',
+            0x2978:'cd53a6cdb32bcd9629',
+            0x3166:'3dc4f64ec3f64e78cd9949',
+        })
     if fast_independent():
         guards.update({
             0x0120:'02',  # Native turn increment used by the single-pass curve.
@@ -148,6 +156,8 @@ def validate_motion_clock(main,feature):
     for a,s in guards.items():
         if main[a:a+len(bytes.fromhex(s))]!=bytes.fromhex(s):
             raise ValueError(f'Motion clock/native-size guard changed at{a:04X}')
+    if fast_chance():
+        return ['Single-pass movement with 1..3 Chance increments, real-frame fire and one final render']
     if fast_independent():
         return ['Single-pass independent movement with native increments, distance-based turns and one real-frame fire check. Entry policy '+policy]
     if policy=='formation':

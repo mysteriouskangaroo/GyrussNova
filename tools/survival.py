@@ -114,9 +114,9 @@ def validate(main,feature):
     if main[0x08c5:0x08c8]==bytes.fromhex('cd009a'):
         from progression import slot_limits
         for a,h in ((0x5933,f'{slot_limits()[1]:02x}'),(0x5939,'509e'),(0x5943,'c3819a'),
-                    (0x596c,'dd7e003c2022fd7e0094bd301bfd7e0392bd3014dd7e0a3d280e'),(0x5b63,'c39b9a'),
-                    (0x5b76,'c39b9a'),
-                    (0x5a0f,'cde65a'),(0x5a35,'cde65a'),(0x5a5b,'cde65a'),(0x5bd5,'c60ffe15')):
+                    (0x596c,'dd7e003c2022fd7e0094bd301bfd7e0392bd3014dd7e0a3d280e'),
+                    (0x5b53,'011398d9111000060a211090c39b9a0000000018ebd901839ed9c3c35bd93ef077a7c9000000'),
+                    (0x5a0f,'cde65a'),(0x5a35,'cde65a'),(0x5a5b,'cde65a'),(0x5bc3,'7e3cd920150a9482bb300f0d0d0d0a95c60ffe15da705b0c0c0c79c6084fd91910deafc9000000')):
             collision[a-0x590e:a-0x590e+len(bytes.fromhex(h))]=bytes.fromhex(h)
         # Same twelve identities per native ring and unchanged angular tests.
         # Select against the rendered9476 displacement, preserving raw L for

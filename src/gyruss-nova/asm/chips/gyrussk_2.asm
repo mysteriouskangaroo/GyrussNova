@@ -377,7 +377,10 @@ ENEMY_BEHAVIOR_POINTERS:
     DB $7E,$00,$FE,$50,$30,$0E,$D6,$A0,$FE,$40,$38,$08,$06,$E0,$FE,$70 ; $2945
     DB $38,$02,$06,$A0,$DD,$70,$01,$C9,$3A,$1E,$93,$FE,$02,$30,$0B,$3A ; $2955
     DB $EE,$91,$A7,$20,$05,$DD,$36,$0A,$02,$C9,$DD,$36,$01,$C0,$DD,$36 ; $2965
-    DB $0A,$04,$C9,$CD,$16,$4F,$CD,$B3,$2B,$CD,$96,$29,$FD,$7E,$00,$C6 ; $2975
+    DB $0A,$04,$C9 ; $2975
+    INCLUDE "../progression/exit-policy.asm"
+    ASSERT $ == $297B
+    DB $CD,$B3,$2B,$CD,$96,$29,$FD,$7E,$00,$C6 ; $297B
     DB $08,$FE,$10,$D0,$FD,$36,$00,$00,$DD,$36,$00,$00,$21,$05,$96,$35 ; $2985
     DB $C9,$DD,$7E,$09,$FE,$28,$CA,$C4,$30,$D2,$4B,$30,$3A,$AE,$91,$A7 ; $2995
     DB $CA,$81,$2D,$C3,$71,$31,$3A,$4E,$92,$A7,$28,$0C,$DD,$7E,$0F,$FE ; $29A5
@@ -847,10 +850,8 @@ NOVA_DIVIDE_RESTORE:
     LD (IY+1),A
     RET
     ASSERT $ == $3166
-; Last increment, then the original chance veto, firing and art selection.
-    CALL $4EF6
-    CALL $26E2
-    JP SPEED_RESTORE
+; Chance movement continuation. The renderer starts at its fixed address.
+    INCLUDE "../progression/finish-policy.asm"
     DEFS $3171-$,0
     ASSERT $ == $3171
     LD A,($960D)
