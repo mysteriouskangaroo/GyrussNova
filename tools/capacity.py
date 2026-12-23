@@ -643,7 +643,7 @@ def validate(main, sub, feature, stars):
         raise ValueError('Added-object renderer must start exactly at shared0180')
     from progression import compiled_actor_target
     batch_count=0x234e if compiled_actor_target()==0x4905 else 0x234b
-    for address,raw in ((0x09bb,'3a209e'),(0x4527,'3a6e90a7c03a209ea7c03a00903cc018080000000000000000'),
+    for address,raw in ((0x09bb,'3a209e'),(0x4527,'3a6e90a7c03a209ea7c03a00903cc018085f3aae91e61083c9'),
                         (0x45a3,'0f0f0f0fe60ec60a6f26467efd7701472c7efd7702cb67c8fd770604fd7005'
                                 '2100907e3cc02c7efd9603c604fe09d03e28fd9600c604fe09d02d36f0c9'),
                         (0x4541,'dd21209efd21909e'),(0x457c,'dd21209efd21909e'),

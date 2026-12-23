@@ -1,5 +1,9 @@
 # Gyruss game rules: difficulty and enemy shooting
 
+The [interactive formation guide](docs/formation-indicators.html) shows
+how each regular and bonus formation moves. The symbol follows the selected
+route even when a random wave borrows it from another planet.
+
 For enemy/obstacle categories, shared state pools, projectile ceilings and
 renderer/timing limits, see [Gameplay object pools](docs/GAMEPLAY_OBJECT_POOLS.md).
 

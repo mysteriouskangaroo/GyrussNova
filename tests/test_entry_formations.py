@@ -136,6 +136,22 @@ class EntryFormationsTests(unittest.TestCase):
   self.assertEqual(len(kinds),10)
   self.assertEqual(len({value[0]for value in kinds.values()}),10)
   self.assertEqual(len({value[1]for value in kinds.values()}),10)
+ def test_bonus_symbols_follow_route_pairs_across_planets(self):
+  from entry_formations import bonus_icon_index, flags, profile
+  from generate_warning_art import icon_banks
+  doc=json.loads((ROOT/'src/gyruss-nova/asm/formation-catalog.json').read_text())
+  formations=doc['formations']
+  regular,bonus=icon_banks(formations)
+  self.assertFalse(set(bonus)&(set(regular)|set(doc['arrow_codes'])))
+  self.assertEqual(len(set(bonus)),12)
+  for f in formations[24:]:
+   # 046B strips the safe-start offset before the layout is published.
+   layout=flags(f) if f['id']<40 else flags(f)&~5
+   slot=(profile(f)&7)+(layout&4)
+   self.assertEqual(slot,bonus_icon_index(f))
+   self.assertEqual(bonus[slot],f['glyph_code'])
+   self.assertEqual(f['glyph'],formations[f['id']^2]['glyph'])
+   self.assertNotEqual(f['glyph'],formations[f['id']^1]['glyph'])
  def test_glyph_layout_round_trip_matches_rot90_display(self):
   catalog=json.loads((ROOT/'src/gyruss-nova/asm/formation-catalog.json').read_text())['formations']
   for pixels in [f['glyph']for f in catalog]+arrows():

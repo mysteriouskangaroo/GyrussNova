@@ -112,7 +112,14 @@
     INC A
     RET NZ
     JR $4540
-    DEFS $4540-$,0
+    ; The launch check jumps over this one-time warning lookup.
+    ASSERT $ == $4538
+ENTRY_ICON_BANK:
+    LD E,A
+    LD A,($91AE) ; 00 combat, 33 chance. Banks are exactly $10 apart.
+    AND $10
+    ADD A,E
+    RET
     ASSERT $ == $4540
     DB $35,$DD,$21,$20,$9E,$FD,$21,$90,$9E,$DD,$35,$00,$CD,$93,$2C,$21 ; $4540
     DB $06,$90,$3A,$00,$94,$07,$07,$E6,$01,$28,$01,$2C,$7E,$FD,$77,$03 ; $4550
@@ -457,7 +464,14 @@ MARS_PLANET_SUM_LOOP:
     DB $C3,$F1,$B4,$0D,$B0,$0B,$F8,$83,$00,$83,$00,$32,$06,$A6,$0B,$83 ; $4DF0
     DB $00,$83,$00,$AD,$05,$EA,$0A,$99,$0B,$F0,$0B,$31,$0C,$28,$05,$83 ; $4E00
     DB $00,$CA,$06,$7C,$06,$9B,$06,$94,$06,$83,$00,$83,$00,$83,$00,$7A ; $4E10
-    DB $06,$0A,$06,$83,$00,$83,$00,$3A,$D4,$0D,$CD,$E4,$07,$3A,$09,$96 ; $4E20
+    DB $06,$0A,$06,$83,$00,$83,$00 ; $4E20
+    ASSERT $ == $4E27
+    ; HUD command 5 needs the STAGE record and its end cursor for digits.
+    ; The branch offset at $0DD4 used to be $1D. It now selects BONUS ($18).
+    LD A,$1D
+    NOP
+    CALL $07E4
+    LD A,($9609)
     DB $47,$04,$3A,$95,$12,$C6,$01,$27,$10,$FB,$21,$40,$00,$19,$EB,$0E ; $4E30
     DB $05,$CD,$FF,$16,$C9,$3A,$E0,$C0,$2F,$32,$31,$94,$C3,$19,$10,$83 ; $4E40
     DB $00,$BC,$00,$2E,$00,$83,$00,$75,$01,$F4,$01,$3B,$00,$14,$03,$BA ; $4E50
@@ -649,12 +663,13 @@ NOVA_FORMATION_ROUTE:
 ENTRY_WARNING_SAVE_CELL:
     LD (IX+0),L
     LD (IX+1),H
-    LD C,(HL)
-    LD (IX+2),C
     LD (IX+4),A
+    LD A,(HL)
+    LD (IX+2),A
     RES 2,H
-    LD C,(HL)
-    LD (IX+3),C
+    LD A,(HL)
+    LD (IX+3),A
+    SET 2,H ; Restore the $8400..$87FF tile address for the paired arrow.
     LD DE,5
     ADD IX,DE
     RET
@@ -1076,9 +1091,20 @@ ROUTED_SHOT_ACTIVE:
     DB $0E,$91,$3A,$DD,$01,$C3,$4A,$5C,$3A,$00,$94,$E6,$01,$C8,$3A,$93 ; $5CDE
     DB $9E,$21,$01,$90,$96,$C6,$18,$FE,$31,$D0,$3A,$8A,$09,$C3,$4A,$5C ; $5CEE
     DB $3A,$FC,$06,$C3,$4A,$5C,$3A,$2E,$93,$21,$01,$90,$96,$C6,$38,$FE ; $5CFE
-    DB $71,$D0,$3A,$E1,$0D,$C3,$4A,$5C,$3A,$63,$10,$C3,$5B,$5C,$3A,$EC ; $5D0E
-    DB $40,$C3,$4A,$5C,$FD,$7E,$00,$FE,$60,$38,$10,$FE,$B0,$38,$06,$3A ; $5D1E
-    DB $D6,$0D,$C3,$4A,$5C,$3A,$B7,$00,$C3,$4A,$5C,$3A,$A0,$00,$C3,$4A ; $5D2E
+    DB $71,$D0 ; $5D0E
+    ; Keep the sound IDs formerly borrowed from $0DE1 and $0DD6.
+    ; Both bytes moved when the stage rollover handler was added.
+    ASSERT $ == $5D10
+    LD A,$0A
+    NOP
+    JP $5C4A
+    DB $3A,$63,$10,$C3,$5B,$5C,$3A,$EC ; $5D16
+    DB $40,$C3,$4A,$5C,$FD,$7E,$00,$FE,$60,$38,$10,$FE,$B0,$38,$06 ; $5D1E
+    ASSERT $ == $5D2D
+    LD A,$1E
+    NOP
+    JP $5C4A
+    DB $3A,$B7,$00,$C3,$4A,$5C,$3A,$A0,$00,$C3,$4A ; $5D33
     DB $5C,$3A,$F7,$00,$C3,$4A,$5C,$FD,$7E,$00,$FE,$60,$38,$10,$FE,$B0 ; $5D3E
     DB $38,$06,$3A,$24,$2E,$C3,$4A,$5C,$3A,$AC,$32,$C3,$4A,$5C,$3A,$7D ; $5D4E
     DB $1B,$C3,$4A,$5C,$3A,$A2,$09,$C3,$4A,$5C,$3A,$AA,$09,$C3,$4A,$5C ; $5D5E
@@ -1163,7 +1189,7 @@ ENTRY_NATIVE_VECTOR:
 ; 5FAF unused LD A,(nn), followed immediately by LD A,5A. Read an immutable
 ; low-ROM byte with the same13T instruction; address bytes balance full-ROM sum00.
 ; A and flags have no live use here. Never disable the native integrity checks.
-    DB $45,$96,$3A,$1D,$00,$3E,$5A,$32,$65,$94,$CD,$43,$0E,$CD,$F2,$3A ; $5FAD
+    DB $45,$96,$3A,$90,$00,$3E,$5A,$32,$65,$94,$CD,$43,$0E,$CD,$F2,$3A ; $5FAD
     DB $C3,$0B,$08,$30,$31,$32,$33,$2E,$2F,$2C,$2D,$2A,$2B,$28,$29,$26 ; $5FBD
     DB $27,$24,$25,$22,$23,$20,$21,$26,$27,$24,$25,$2A,$2B,$28,$29,$2E ; $5FCD
     DB $2F,$2C,$2D,$30,$31,$32,$33,$2D,$2C,$2F,$2E,$29,$28,$2B,$2A,$25 ; $5FDD

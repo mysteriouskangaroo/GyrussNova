@@ -32,11 +32,10 @@ Results are `build/late-planet-entrances-0.json` and `-37.json` under the varian
 
 ## What the player sees
 
-A small amber emanation silhouette and curved outgoing arrow mark each entry
-source. Ten regular route symbols, based on six layout families, distinguish column, sweep, fan, zigzag, pincer and
-central crossing. Arrows have16 bearings and describe the first16 movement
-frames after the marked crossing, including the first turn. They do not promise
-the direction of every later loop. Paired entrances have separate arrows;
+The amber tile sketches the main bends of the selected route. There are
+ten regular and twelve bonus [route diagrams](FORMATION_PATH_REVIEW.md).
+Arrows use 16 bearings to show the first 16 movement frames after the marked
+crossing, including the first turn. Paired entrances have separate arrows;
 coincident/adjacent sources stagger into two rows of the same compact badge.
 
 Outer markers now overlap the inward crossing of the ship's111px orbit.
@@ -121,12 +120,13 @@ builds and runs the exhaustive C# projection/footprint validator. The current
 actual16-frame displacement (required bound30). Physical-Z80 prediction tests
 and observed live crossings remain separate requirements.
 
-Two base angles in0..127 plus their opposites encode each set of four. IDs
-i/i^2 share bin data. Each byte holds two4-bit angles in8-unit increments;
-metadata bit2 optionally adds4 units. Random bit6 picks an angle, bit7 its
-opposite. Random bit0 selects reversal independently.24 bin bytes occupy1540..154B and1550..155B, leaving borrowed154C=1F
-and154F=29 exact. The catalog's entry_rotation_bins and entry_bin_bias are the
-authoring source; tools/generate_warning_art.py reproduces both packed banks.
+The former bin tables at 1540..154B and 1550..155B now select regular and
+bonus tiles respectively. Borrowed bytes 154C and 154F stay intact. The low
+three profile bits select a slot and layout bit 2 adds four. For bonus
+IDs 40..47 the start selector clears the row offset first, so their icons
+occupy slots 0 through 7. The bank comes from the active game mode and the
+slot comes from the queued formation. Run `python tools/generate_warning_art.py`
+to regenerate the tables and graphics from the source pixel maps.
 
 ## Forecast and outgoing profiles
 
@@ -141,8 +141,8 @@ after the loop-tuning helper compaction (previously0BC8).
 Per-formation profiles were fitted by tools/analyze_formation_paths.py
 --calibrate. Signed8-unit offsets describe actual16-frame outgoing displacement.
 Routebit7 reflects the bearing offset and curve sense; inner routes can turn
-before the gate.24 packed profile bytes at03F8 encode48 entries,551D holds16
-base arrow codes (base+1 for the other curve),552D the six emanations.
+before the gate. The 24 packed profiles at 03F8 cover 48 entries. The 16
+base arrow codes at 5525 use base + 1 for the opposite curve.
 The same56 owned bank1 codes occupy896 bytes in gyrussk.4. All145 native
 logo/blank codes, unrelated graphics, sprite chips, Konami1 and PROMs remain.
 

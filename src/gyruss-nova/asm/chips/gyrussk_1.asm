@@ -305,43 +305,42 @@ ENTRY_OVERLAPPING_ORIGINS:
     DEFS $03B8-$,$00
 ENTRY_RENDER_READY:
     LD IX,$9B10
-    LD A,($9B05)
+    LD HL,($9B04) ; L = queued bearing/slot, H = queued layout.
+    LD A,H
     AND 2
     ADD A,2
     LD B,A
     LD ($9B03),A
-    CALL $1550 ; Combine family with regular formation type A/B.
-    LD HL,$1540
+    LD A,H
+    AND 4 ; Upper four slots use the existing layout variant bit.
+    LD H,A
+    CALL $54B3
+    LD HL,ENTRY_REGULAR_ICONS
     RST $08
     LD C,A
 ENTRY_RENDER_STREAM:
     LD L,(IX+0)
     LD H,(IX+1)
-    PUSH BC
-    PUSH HL
     LD A,C
-    CALL $53D9
-    POP HL
+    CALL $53D9 ; Preserves BC and the tile address in HL.
     EX DE,HL
     RST $20
     EX DE,HL
     LD A,(IX+4)
     CALL $53D9
-    POP BC
     DEC B
     DJNZ ENTRY_RENDER_STREAM
     LD A,2 ; Published, including after artwork expiry. Never queue/reroll it again.
     LD ($9B0E),A
     JP $1F08 ; Arm the bounded lifetime at the first draw, never beforehand.
-    ASSERT $ <= $03F8
-    DEFS $03F2-$,$00
+    ASSERT $ == $03F2
 ENTRY_VECTOR_STORE:
     LD (IX+4),A
     JP $0454
-; Packed measured bearing offsets and emanation families (generated from source).
+; Packed measured bearing offsets and indicator slots (generated from source).
 ENTRY_WARNING_GLYPH_MAP:
-    DB $28,$28,$A1,$A1,$9B,$63,$CA,$3A,$44,$44,$8D,$9D,$65,$A3,$A5,$A2
-    DB $D0,$9D,$8D,$5D,$A5,$A5,$9D,$9D
+    DB $28,$28,$A1,$A1,$9B,$63,$CA,$3A,$44,$44,$8D,$9D,$64,$A5,$A6,$A7
+    DB $D0,$99,$8A,$5B,$A4,$A5,$9E,$9F
     ASSERT $ == $0410
 ENTRY_QUEUE_POINTER:
     CALL $51D2 ; Forecast and actual release select the same folded pointer row.
@@ -1156,21 +1155,16 @@ CLEAR_OBJECT_PAIRS:
     DB $37,$39,$EE,$6D,$39,$83,$B5,$F5,$39,$39,$B1,$47,$9E ; $1533
 ; Equivalent chance27 records now use3023 with rotation160/reversal. Only
 ;1540-154B/1550-155E are reclaimed; keep borrowed154C=1F/154F=29 and both sums.
-ENTRY_BIN_TABLE_LOW:
-    DB $01,$04,$06,$09,$0C,$0E,$01,$04,$10,$27,$34,$38
+ENTRY_REGULAR_ICONS:
+    DB $01,$04,$06,$09,$0C,$0E,$10,$27,$34,$38,$00,$00
     ASSERT $ == $154C
     DB $1F,$20,$89,$29 ; $154C | Native borrowed1F/29 remain exact.
-ENTRY_BIN_TABLE_HIGH:
-; Retired four-bin bank: six-byte A/B table offset, no added state or tiles.
-    LD A,($9B05)
-    AND 4
-    LD E,A
-    RRCA
-    ADD A,E
-    LD E,A
-    JP $54B3
+    ASSERT $ == $1550
+ENTRY_BONUS_ICONS:
+    DB $6A,$6D,$70,$77,$81,$86,$90,$95,$43,$4B,$58,$5C
+    ASSERT $ == $155C
 ENTRY_RESUME_STATE_BALANCE:
-    DB $24 ; Unreachable; preserve1FF3's sum1556..15D5=6C and native state.
+    DB $78 ; Unreachable; preserve1FF3's sum1556..15D5=6C and native state.
     DEFS $155F-$,$00
     ASSERT $ == $155F
     DB $11,$00,$01,$FF ; $155F

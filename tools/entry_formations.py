@@ -18,9 +18,23 @@ def selected_arrow_offset(formation, *, formation_speed_percent=100, bonus_speed
     return formation.get('arrow_offset_by_speed', {}).get(str(speed), formation['arrow_offset'])
 
 
+def bonus_icon_index(formation):
+    """Two routes per planet. Batches 3 and 4 repeat 1 and 2 transformed."""
+    # Keep Mars/Earth in slots 0..7. Their layout bit 2 belongs to the
+    # safe-start lookup until 046B clears it, so they cannot use slots 8..11.
+    # Put the first two planets last, leaving Saturn through Earth at 0..7.
+    planet, batch = divmod(formation['id'] - 24, 4)
+    return ((planet - 2) % 6) * 2 + (batch & 1)
+
+
 def profile(formation, **speeds):
-    """One byte: measured low-route bearing offset (units8), family (3 bits)."""
-    return (selected_arrow_offset(formation, **speeds) & 0xf8) | FAMILIES.index(formation['icon_family'])
+    """High five bits are the bearing. Low three select a tile within a bank."""
+    if formation['chance']:
+        index = bonus_icon_index(formation)
+        slot = index - 4 if index >= 8 else index
+    else:
+        slot = FAMILIES.index(formation['icon_family'])
+    return (selected_arrow_offset(formation, **speeds) & 0xf8) | slot
 
 
 # Each half-turn has four equally likely starts. The rows overlap so that
@@ -61,7 +75,9 @@ def flags(formation):
                 and not formation['icon_variant']):
             raise ValueError('Bonus row offset requires a paired outer layout')
         policy = BONUS_ROWS[formation['id'] - 40]
-    elif not formation['chance']:
+    elif formation['chance']:
+        policy = 4 if bonus_icon_index(formation) >= 8 else 0
+    else:
         policy = int(direction_reversal(formation, 'counterclockwise', flip='x')) << 4
     return (policy | int(formation['inner']) | (int(formation['paired']) << 1)
             | (formation.get('icon_variant', 0) << 2)

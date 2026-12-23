@@ -209,6 +209,10 @@ class CopyrightTests(unittest.TestCase):
         # Preserve native difficulty steps and isolate the player stage rollover flag.
         self.assertEqual(game[0x0dd7:0x0df0],base[0x0dd5:0x0dee])
         allowed.update(range(0x0dcc,0x0df2))
+        # Pin the three values the native consumers borrowed from that span.
+        for pc, source in ((0x4e27,0x0dd4), (0x5d10,0x0de1), (0x5d2d,0x0dd6)):
+            self.assertEqual(game[pc:pc+3], bytes((0x3e, base[source], 0)))
+            allowed.update(range(pc,pc+3))
         allowed.add(0x0dc5)
         allowed.update(range(0x0da2,0x0da5))
         self.assertEqual(game[0x0df3],0)

@@ -18,9 +18,9 @@ LIFE_SPARES:
     RET
     ASSERT $ == $54B3
 ENTRY_EMANATION_INDEX:
-    LD A,($9B04)
+    LD A,L
     AND 7
-    ADD A,E
-    RET
+    ADD A,H
+    JP $4538 ; Select the combat or bonus table once per published warning.
     DEFS $54BA-$,$00
     DEFS $54BA-$,$00

@@ -1,5 +1,15 @@
 # Gyruss Nova
 
+**[Interactive formation guide](docs/formation-indicators.html)**
+
+See all 10 regular and 12 bonus indicators beside animated flight paths.
+Pause, rotate or mirror a route to match what you saw in play. The gold
+symbol shows the main turns. The curved arrow in the game shows the initial
+direction and whether the ships turn clockwise or counterclockwise.
+
+Open the HTML file in a browser. It works offline and refreshes automatically
+with every Nova build, including source-only builds.
+
 **Current source is an undeployed capacity experiment:** thirteen moving slots
 and ten enemy bullets, with reduced update/collision/copy/render work and
 [adaptive combat stars](docs/ADAPTIVE_COMBAT_STARS.md). See the

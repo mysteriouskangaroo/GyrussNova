@@ -118,6 +118,7 @@ def tool_digest():
     paths += [ROOT/"tools/capacity.py",ROOT/"tools/encounter_tuning.py",ROOT/"tools/tuning_workbook.py",ROOT/"requirements.txt"]
     paths += [ROOT/"tools/Initialize-Ghidra.ps1", ROOT/"tools/entry_formations.py", ROOT/"tools/entry_geometry.py", ROOT/"tools/analyze_formation_paths.py", ROOT/"tools/generate_warning_art.py", ROOT/"tools/progression.py", ROOT/"tools/survival.py", ROOT/"tools/title_logo.py", ROOT/"tools/progressive_bonus.py", ROOT/"tools/score_width.py"]
     paths += [ROOT/"tools/lives.py", ROOT/"tools/movement.py"]
+    paths += [ROOT/"tools/formation_indicator_guide.py", ROOT/"tools/export_graphics.py"]
     for path in paths:
         if path.is_file():
             digest.update(path.relative_to(ROOT).as_posix().encode()+b"\0"+path.read_bytes()+b"\0")
@@ -284,6 +285,12 @@ def structural(chips, manifest):
                 or main[0x165d:0x1662] != bytes.fromhex('2e1ecbfec9')
                 or main[0x5a93:0x5a9c] != bytes.fromhex('3a1e96b7f83a0996c9')):
             raise ValueError('Bonus stage must saturate through the player stage-byte rollover')
+        # These three selectors used to read bytes of the stage increment code.
+        if main[0x4e27:0x4e30] != bytes.fromhex('3e1d00cde4073a0996'):
+            raise ValueError('HUD command 5 must use STAGE before drawing its number')
+        if any(main[pc:pc+6] != bytes((0x3e, command, 0, 0xc3, 0x4a, 0x5c))
+               for pc, command in ((0x5d10, 0x0a), (0x5d2d, 0x1e))):
+            raise ValueError('Stage rollover must not change sound commands 0A and 1E')
         if main[0x0917:0x091a] != bytes.fromhex('cd4a5a') or main[0x5a4a:0x5a50] != bytes.fromhex('329e91c3a72a'):
             raise ValueError('Formation bonus death reset must precede native player save')
         if main[0x2a8d:0x2aaf] != bytes.fromhex('215d9334211e967ee67ffe08300134182c2b2c2d2e2f56578195211e967ee68077c9'):
@@ -591,7 +598,7 @@ def structural(chips, manifest):
             raise ValueError('Native boundaries/appearance data beside retired launch records changed')
         if main[0x2ff9:0x2fff]!=bytes.fromhex('e60ecfc3252f'):
             raise ValueError('Native1116/1126 appearance lookup must remain bounded to16 bytes')
-        from entry_formations import arrows, encode_glyph, profile, FAMILIES
+        from entry_formations import arrows, encode_glyph, profile
         owned=catalog_document['owned_codes']
         codes=[f['glyph_code']for f in catalog]+catalog_document['arrow_codes']
         bases=catalog_document['arrow_codes'][:16]
@@ -617,11 +624,20 @@ def structural(chips, manifest):
                     adjusted=base_profile
                     if adjusted!=profile(f,formation_speed_percent=entry,bonus_speed_percent=bonus):
                         raise ValueError('Runtime arrow calibration differs from source speed metadata')
-        from generate_warning_art import BASE_CODES,VARIANT_CODES
-        if main[0x1540:0x154c]!=bytes(bank[family]for bank in(BASE_CODES,VARIANT_CODES)for family in FAMILIES):
-            raise ValueError('Formation-type icon banks differ from source')
-        if main[0x1550:0x155c]!=bytes.fromhex('3a059be6045f0f835fc3b354') or main[0x54b3:0x54ba]!=bytes.fromhex('3a049be60783c9'):
-            raise ValueError('Regular A/B icon selection changed')
+        from generate_warning_art import icon_banks
+        regular, bonus = icon_banks(catalog)
+        if main[0x1540:0x154c]!=bytes(regular) or main[0x1550:0x155c]!=bytes(bonus):
+            raise ValueError('Combat or bonus warning table differs from source')
+        for f in catalog:
+            layout = flags(f) if f['id'] < 40 else flags(f) & ~5  # 046B clears start-row bits
+            slot = (profile(f) & 7) + (layout & 4)
+            bank = 0x1550 if f['chance'] else 0x1540
+            if main[bank+slot] != f['glyph_code']:
+                raise ValueError(f'Wrong indicator for queued formation {f["id"]}')
+        if (main[0x3b8:0x3d4] != bytes.fromhex('dd21109b2a049b7ce602c6024732039b7ce60467cdb354214015cf4f')
+                or main[0x54b3:0x54ba] != bytes.fromhex('7de60784c33845')
+                or main[0x4538:0x4540] != bytes.fromhex('5f3aae91e61083c9')):
+            raise ValueError('Queued formation indicator lookup changed')
         if any(f['arrow_offset']%8 or not 0<abs(f['arrow_offset'])<128 or f['arrow_window_frames']!=16 or f['arrow_max_error_degrees']>30 for f in catalog):
             raise ValueError('Unvalidated per-formation outgoing path profile')
         if main[0x3530:0x353d]!=bytes.fromhex('212e907ea7c2ca3535dd211090') or main[0x1136:0x1146]!=bytes.fromhex('cd4f00cd5255cd5a56c3800200000000'):
@@ -643,7 +659,9 @@ def structural(chips, manifest):
         schedule+=bytes.fromhex('3e64322c9bc3bb4a3a00940f0f0fe601c63e4fc9')
         if main[0x1ee5:0x1f1c]!=schedule or main[0x55fe:0x5607]!=bytes.fromhex('c3865dcd925dc30b08'):
             raise ValueError('Penultimate-appearance schedule or native clear-bonus sound hook changed')
-        if main[0x3e9:0x3f2]!=bytes.fromhex('3e02320e9bc3081f00'):
+        if main[0x53d9:0x53f5] != bytes.fromhex('dd7500dd7401dd77047edd7702cb947edd7703cbd4110500dd19c900'):
+            raise ValueError('Warning cell save must preserve the icon, count and tile address')
+        if main[0x3ea:0x3f2]!=bytes.fromhex('3e02320e9bc3081f'):
             raise ValueError('A published cue must arm its lifetime once and retain published-state2 after expiry')
         for code,pixels in zip(codes,[f['glyph']for f in catalog]+arrows()):
             if chips['gyrussk.4'][(code+256)*16:(code+257)*16]!=encode_glyph(pixels):
@@ -1168,6 +1186,11 @@ def build(args):
                 native_sprite_copy_bytes=312, appended_sprite_copy_bytes=24+4*bullets,
                 source_bootstrap_bytes=1232, clocks_and_populated_chips_unchanged=True)
             report['entrance_warning_allocations']['capacity_override'] = 'See capacity_trial: see ordinary_movers, enemy_bullet_slots and copied_bytes'
+        if args.tree == "gyruss-nova":
+            from formation_indicator_guide import publish_guide
+            guide = publish_guide(output, main, chips["gyrussk.9"], chips["gyrussk.4"])
+            report["formation_guide"] = guide.relative_to(ROOT).as_posix()
+            print(f"Formation guide: {guide}")
         write(output/"structural-verification.json", report)
         write(report_path, report)
         if not args.skip_packaging:

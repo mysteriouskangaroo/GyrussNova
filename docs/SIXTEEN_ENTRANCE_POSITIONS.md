@@ -39,19 +39,18 @@ reflections and source-storage aliases still contribute to each actual origin.
 The foreground follows each route to its inner24px or outer ship-orbit gate.
 It does not place a marker at a destination or choose an unrelated screen point.
 
-Regular symbols now distinguish ten types: one each for Neptune and the second
-planet, then two each for Saturn,Jupiter,Mars and Earth. The variants follow
-actual route groups (Mars16/17 versus18/19), rather than treating every batch
-as a new type. Four previously reserved character cells supply the additional
-symbols. Chance stages keep their six existing family symbols. Arrows continue
-to convey outgoing direction. The same56 reserved tile codes, sprite pools,
-48-byte warning state and physical ROM capacities are retained.
+The ten regular symbols represent one route each for Neptune and Uranus and
+two each for Saturn, Jupiter, Mars and Earth. Mars groups 1 and 2 share one
+symbol, and groups 3 and 4 share the other. Each planet also contributes two
+bonus symbols. Bonus groups 1 and 3 share a route, as do groups 2 and 4.
+The 22 path diagrams and 32 arrows use 54 of the 56 reserved tile codes.
+The sprite pools, 48-byte warning state and physical ROM capacities stay the same.
 
 The two bearing corrections needed by the expanded rotation set are source
 metadata: Neptune's native-speed regular cross uses40 instead of32 angular
 units; Saturn's175% inner chance cross uses-40 instead of-48. Original
 direction references remain separate. The old bin storage now contains the
-two icon banks and their bounded lookup helper; native154C/154F borrowers and
+two icon banks; native154C/154F borrowers and
 overlapping integrity checks remain enabled.
 
 ## Geometry evidence
@@ -106,8 +105,8 @@ notes, Field guide text and Yes/No validation. There is no separate editing copy
 native RNG mapping selects one of ten regular route types, or one of the24
 chance source definitions. Type selection samples separately from the sixteen
 entrance rotations and direction. A queued selection is reused at actual launch.
-Regular symbols follow the chosen type, including types borrowed from another
-planet. Chance symbols retain their existing family artwork.
+Regular and bonus symbols follow the chosen route, including routes borrowed
+from another planet. See the [formation guide](FORMATION_PATH_REVIEW.md).
 
 Enabled regular groups use nine actors; chance uses ten; survival still uses
 six per incoming group. Totals remain36 regular,40 chance, or12+24 survival.
