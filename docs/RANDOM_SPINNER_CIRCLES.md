@@ -1,8 +1,8 @@
 # Random spinning-ball circles
 
 Orb appearances are now required on regular waves, including rapid clears;
-see [guaranteed orbs](GUARANTEED_ORBS.md). After losing a life, wait until
-the next regular stage for another group; see [death suppression](ORBS_AFTER_DEATH.md).
+see [guaranteed orbs](GUARANTEED_ORBS.md). The first respawn still gets
+a group. See [double-shot recovery](ORBS_AFTER_DEATH.md).
 The placement rules below remain.
 
 The fourth appearance onward now uses four orbs, exactly90degrees apart,

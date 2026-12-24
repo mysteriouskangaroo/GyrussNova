@@ -245,11 +245,10 @@ three orbs, plus3,000 for the fourth in four-orb groups. Every group restarts
 at1,500. These awards apply to the power-up orb too, without changing its
 pickup effect. The first two original groups retain their existing awards.
 
-Every death-free regular combat wave includes an orb group, even after clearing
-all ordinary enemies or leaving only one or two. A lost life suppresses further
-groups on the same stage; they return on the next regular stage. Eligible waves
-wait for pending groups. Challenges remain excluded from orb appearances. See
-[guaranteed orb appearances](docs/GUARANTEED_ORBS.md).
+On a regular wave, the orbs appear once entry is complete and at most 17
+ordinary enemies remain. Even clearing the last enemy leaves the group due.
+The wave waits for pending orbs. Bonus stages have none.
+See [guaranteed orb appearances](docs/GUARANTEED_ORBS.md).
 
 Keep the first two three-ball appearances of each life in their original
 pattern. From the third appearance onward, positions vary around the full
@@ -282,11 +281,13 @@ See [three-warps formations and analysis](docs/THREE_WARP_FORMATIONS.md).
 
 ### Orbs after death
 
-Losing a life suppresses additional spinning-orb groups for the rest of that
-player's current stage. The next regular stage restores them. Death-free stages
-still guarantee a group, including rapid clears. The first two actual appearances
-of the new life keep their original placement/power-up behavior. See
-[implementation and tests](docs/ORBS_AFTER_DEATH.md).
+After your **first death** on a regular wave, you get another chance at
+double shot. The three orbs return with the power-up in the middle, even
+if you already saw them before dying or only one enemy remains.
+
+After your **second death** on that wave, no more groups appear until your
+next regular wave. Each player has a separate count. The deathless survival
+bonus still requires a clean wave. See [orb recovery](docs/ORBS_AFTER_DEATH.md).
 
 ## Random formation entrances and advance warnings
 

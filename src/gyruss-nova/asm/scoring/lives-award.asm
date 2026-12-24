@@ -42,7 +42,10 @@ LIFE_EXTRA:
     RET Z
     LD (HL),A
     JP LIFE_NOTIFY
-    DEFS $164C-$,0
+    ASSERT $ == $164A
+MARK_STAGE_DEATH:
+    RRA ; 80 after one death, C0 after two or more. Bit 7 gates survival awards.
+    LD (HL),A
     ASSERT $ == $164C
 LIFE_DEBIT:
     LD L,0

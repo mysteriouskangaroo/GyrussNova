@@ -223,12 +223,13 @@ phase3 otherwise enters text25DB and changes glyph-bank/flip flags. See
 `docs/WARP_CAPTION.md` and the reproducible25AC Ghidra annotation.
 
 
-## Stage-scoped orb suppression after death
+## Stage-scoped orb recovery
 
-091A saturates native961D to80 while preserving native9600 life debit.
-2305 rejects bit7;0E11 clears it on the next regular stage. Per-player copies
-at092F/1FE5 preserve stage ownership across alternating turns. Native35EC's
-nonzero test retains its meaning; formation-generated value4 is not death.
+091A and 164A store 80 in 961D after the first death and C0 after later
+deaths. Bit 7 disables the deathless bonus immediately. Scheduler 2305
+rejects bit 6, allowing the first replacement group. The per-player
+save and 1FCE restore preserve both bits until 0E11 clears them on the
+next regular stage. Native formation value 4 sets neither bit.
 Life setup2E3E cancels pending924E while the marker survives. See
 `docs/ORBS_AFTER_DEATH.md` for scope, storage proof and regression evidence.
 

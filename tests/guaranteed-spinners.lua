@@ -3,7 +3,7 @@ local cpu=manager.machine.devices[":maincpu"]
 local mem=cpu.spaces["program"]
 local nova=os.getenv("GYRUSS_FIRE_NOVA")=="1"
 local cases={}
-for _,n in ipairs({0,1,2,3,17,18,36})do for frame=0,127 do for _,deaths in ipairs({0,1,2,4,128,255})do
+for _,n in ipairs({0,1,2,3,17,18,36})do for frame=0,127 do for _,deaths in ipairs({0,1,2,4,128,192,255})do
  cases[#cases+1]={kind="request",n=n,frame=frame,deaths=deaths,entry=0,group=0,challenge=0}
 end end end
 for _,entry in ipairs({0,1})do for _,group in ipairs({0,1})do for _,challenge in ipairs({0,1})do
@@ -16,6 +16,12 @@ for _,n in ipairs({0,1,2,3,17})do for _,frame in ipairs({0,1,127})do for _,death
 end end end
 cases[#cases+1]={kind="busy",n=1,frame=1,deaths=4,entry=0,group=0,challenge=0}
 if nova then
+ for _,deaths in ipairs({128,192})do
+  for _,n in ipairs({0,1,2,17})do
+   cases[#cases+1]={kind="pipeline",n=n,frame=1,deaths=deaths,entry=0,group=0,challenge=0}
+  end
+ end
+ cases[#cases+1]={kind="busy",n=1,frame=1,deaths=128,entry=0,group=0,challenge=0}
  for _,n in ipairs({0,1,2,3,17})do
   cases[#cases+1]={kind="pipeline",n=n,frame=1,deaths=0,entry=0,group=0,challenge=0,count=3}
  end
@@ -56,7 +62,7 @@ emu.register_frame_done(function()
   if not returned then waiting=waiting+1;if waiting<10 then return end;fail("call timeout")
   elseif phase==1 then
    local c=active
-   local expected=c.entry==0 and c.group==0 and c.n<18 and(nova and c.challenge==0 and c.deaths<128 or(not nova and c.frame==0 and c.n>=3 and c.deaths<2))
+   local expected=c.entry==0 and c.group==0 and c.n<18 and(nova and c.challenge==0 and c.deaths<192 or(not nova and c.frame==0 and c.n>=3 and c.deaths<2))
    c.expected=expected
    local pending=mem:read_u8(0x924e)
    if pending~=(expected and 1 or 0)then fail("eligibility")end

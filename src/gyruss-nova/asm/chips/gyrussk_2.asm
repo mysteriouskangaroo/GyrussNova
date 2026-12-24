@@ -225,9 +225,9 @@ UPDATE_ENEMY_OBJECT_GROUPS:
     DB $CD,$39,$23,$3A,$2E,$92,$32,$3E,$91,$CD,$B0,$23,$3A,$2E,$92,$32 ; $22F3
     DB $05,$96 ; $2303
 
-; Require orbs on regular waves until this player dies on that stage.
-; 961D bit7 persists through per-life setup and native two-player saves;
-; next regular0E11 clears it. Native formation suppression value4 is not death.
+; One group per eligible life. The first respawn can request another
+; opening group even at zero population. Bit 6 blocks the second respawn
+; onward, independently of bit 7 (deathless award) and formation value 4.
 ; HL is scratch in22F3's existing object-update contract.9601/960E share H=96.
 NOVA_REQUEST_REQUIRED_ORBS:
     LD HL,$9601
@@ -236,9 +236,9 @@ NOVA_REQUEST_REQUIRED_ORBS:
     LD L,$0E
     OR (HL)
     RET NZ
-    LD A,($961D)
-    RLCA
-    RET C ; Death marker: no replacement group on this stage.
+    LD L,$1D
+    BIT 6,(HL)
+    RET NZ ; At least two deaths on this player's current stage.
     LD A,($9605)
     CP $12
     RET NC

@@ -1,12 +1,11 @@
 # Required orb appearance on regular waves
 
-Every death-free regular combat wave includes its orb group, even if the player
-destroys every ordinary enemy or leaves only one or two. Once the opening
-formations finish and at most17 ordinary enemies remain, the game requests the
-orbs. The wave cannot end while that request is pending. A lost life cancels it
-and suppresses further groups on the same stage; the next regular stage restores
-eligibility. See [orbs after death](ORBS_AFTER_DEATH.md). It waits for the same
-required existing actor slots to become free, then creates the group normally.
+Each regular wave and its first respawn get one orb group apiece.
+After the opening formations finish and at most 17 enemies remain, the
+request waits for the required slots. It blocks wave completion even at
+zero enemies. A death cancels the pending request. After two deaths
+on the same wave, no new request is made until the next regular wave.
+See [orb recovery](ORBS_AFTER_DEATH.md).
 Groups are three orbs for the first three appearances of a life, then four;
 see [four-orb progression](FOUR_ORB_PROGRESSION.md). The historical trace below
 describes the earlier three-slot implementation; current pending release uses
@@ -29,8 +28,8 @@ After22F3 updates the enemy population,2305..2329 originally required all of:
 
 961D increments after a death at091D and can also be assigned a value>=4 at
 35EC..3601 based on935D after the opening formations. Its full set of gameplay
-meanings is broader than simply a death count. The scheduler no longer uses its original numeric threshold. It now reserves
-bit7 as an explicit death marker and suppresses the rest of that player's stage.
+meanings is broader than simply a death count. Nova keeps bit 7 for the deathless award and
+uses bit 6 for the second-death cutoff.
 
 There were two additional zero-enemy problems.3257 returned immediately on
 9605=0 before servicing924E, and wave completion09B1 checked only9605, allowing
@@ -39,11 +38,11 @@ the wave to finish while a request was pending.
 ## In-place changes
 
 2305 now checks91AE to exclude challenges,9601 for completed formations,960E
-for an existing group,961D bit7 for a death on this stage, and9605<18.
+for an existing group,961D bit 6 for two deaths on this wave, and9605<18.
 It sets924E every eligible frame. The lower
 population threshold, periodic timer and original numeric suppression gate are removed.
-An explicit stage-death marker supplies the new post-death exception. The
-upper threshold retains the original maximum population after spawning:20.
+The 17-enemy threshold allows up to 20 actors with a three-orb group
+and 21 with a four-orb group.
 
 The unused end of that same37-byte scheduling span holds2321, which returns
 `9605 OR 924E`.09B1 calls it before its existing AND/RET. This prevents the
@@ -71,8 +70,8 @@ reconstruction preserves the preceding source-built CPU output exactly.
 ## Regression evidence
 
 `tools/test_guaranteed_spinners.py` executes actual packaged canonical/Nova
-code in mapped-RAM fixtures. It covers5527 cases per tree: populations0/1/2/3/
-17/18/36, all128 frame phases, suppression values0/1/2/4/128/255, entry/group/challenge
+code in mapped-RAM fixtures. It covers 6,423 canonical and 6,439 Nova cases across
+populations 0/1/2/3/17/18/36, all 128 frame phases, state values 0/1/2/4/128/192/255, entry/group/challenge
 gates, a busy-slot retry, pending-request wave blocking and normal completion
 after the group. It reproduces the canonical skip and requires Nova allocation
 in the corresponding eligible cases.
@@ -83,7 +82,7 @@ the actual group and subsequent wave completion. These fixtures alter mapped
 test RAM only; none is packaged or required by the ROM.
 
 `tools/test_spinner_gameplay.py` also watches ordinary real-input play, requiring
-every completed death-free regular wave to have spawned an orb group. Its separate seeded
+each eligible life completing a regular wave to have seen its group. Its separate seeded
 placement scenario retains the existing death/spacing coverage. At the native
 stage-advance event, use the stage cycle to classify challenges: handler0C30
 has already cleared91AE before the later advance, so reading that flag there

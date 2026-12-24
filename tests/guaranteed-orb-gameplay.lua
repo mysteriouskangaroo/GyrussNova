@@ -6,6 +6,7 @@ local mem=cpu.spaces["program"]
 local taps={};local frames=0
 local seeds,spawned,completed,errors={},{},{},{}
 local target=assert(tonumber(os.getenv("GYRUSS_REMAINING_ENEMIES")))
+local after_death=os.getenv("GYRUSS_ORB_RESPAWN")=="1"
 local function fail(s)if #errors<12 then errors[#errors+1]=s end end
 local function readtap(addr,name,fn)
  taps[#taps+1]=mem:install_read_tap(addr,addr,name,function(a,d,m)
@@ -14,7 +15,7 @@ local function readtap(addr,name,fn)
 end
 readtap(0x2305,"rapid-clear-fixture",function()
  if #seeds>=1 or mem:read_u8(0x9669)==0 or mem:read_u8(0x9000)~=255 or mem:read_u8(0x91ae)~=0 or mem:read_u8(0x9601)~=0 or mem:read_u8(0x960e)~=0 or mem:read_u8(0x924e)~=0 then return end
- if mem:read_u8(0x915e)~=0 or mem:read_u8(0x92be)~=0 or(mem:read_u8(0x961d)&128)~=0 then return end
+ if mem:read_u8(0x915e)~=0 or mem:read_u8(0x92be)~=0 or (mem:read_u8(0x961d)&192)~=(after_death and 128 or 0) then return end
  local wave=mem:read_u8(0x9609)
  for _,s in ipairs(seeds)do if s.wave==wave then return end end
  if mem:read_u8(0x9605)<target then return end
@@ -36,7 +37,13 @@ end)
 readtap(0x3508,"rapid-clear-orbs-spawned",function()
  if mem:read_u8(0x9669)==0 or mem:read_u8(0x91ae)~=0 then return end
  local wave=mem:read_u8(0x9609)
- for _,s in ipairs(seeds)do if s.wave==wave then spawned[wave]=(spawned[wave]or 0)+1 end end
+ for _,s in ipairs(seeds)do if s.wave==wave then
+  if after_death and (mem:read_u8(0x961d)~=128 or mem:read_u8(0x900f)~=1 or
+       mem:read_u8(0x930e)~=0 or mem:read_u8(0x9089)~=1 or mem:read_u8(0x9087)~=1)then
+   fail("missing first-respawn power-up orb")
+  end
+  spawned[wave]=(spawned[wave]or 0)+1
+ end end
 end)
 taps[#taps+1]=mem:install_write_tap(0x9609,0x9609,"rapid-clear-completion",function(a,d,m)
  if cpu.state["PC"].value~=0x0dcb or mem:read_u8(0x9669)==0 then return end
@@ -54,7 +61,7 @@ emu.register_frame_done(function()
   f:write(string.format('{"valid":%s,"completed_seeded_waves":%d,"fixtures":[',tostring(#errors==0),n))
   for i,s in ipairs(seeds)do
    if i>1 then f:write(',')end
-   f:write(string.format('{"wave":%d,"remaining_enemies":%d,"seed_frame":%d,"orb_groups":%d,"completed":%s}',s.wave,s.remaining,s.frame,spawned[s.wave]or 0,tostring(completed[s.wave]or false)))
+   f:write(string.format('{"wave":%d,"remaining_enemies":%d,"seed_frame":%d,"after_death":%s,"orb_groups":%d,"completed":%s}',s.wave,s.remaining,s.frame,tostring(after_death),spawned[s.wave]or 0,tostring(completed[s.wave]or false)))
   end
   f:write('],"errors":[');for i,e in ipairs(errors)do if i>1 then f:write(',')end;f:write('"'..e..'"')end
   f:write(']}\n');f:close()

@@ -172,15 +172,13 @@ Read the source-bound reports and inspect1-WARP plus post-cleanup screenshots.
 A correct12E text enqueue is insufficient. See [caption fix](WARP_CAPTION.md).
 
 
-## Orb suppression after death
+## Orb recovery after death
 
 Run `python tools/test_orb_stage_death.py`, followed by the guaranteed-orb,
-placement and spinner gameplay runners. The lifecycle fixtures must retain a
-saturated per-player stage marker across respawn, cancel pending requests,
-permit native wave completion and allocate orbs on the next regular stage.
-Live spinner observations require zero groups after a death on the same stage,
-while still requiring groups on death-free stages. The current spinner runner
-layers the caption, music and immediate bonus-score observers onto both runs.
+placement and spinner gameplay runners. Check recovery on the first
+respawn, including a single remaining enemy, and suppression on later
+respawns. Verify player isolation, pending cancellation, normal wave
+completion and a fresh count on the next regular stage.
 See [orb death rules](ORBS_AFTER_DEATH.md).
 
 

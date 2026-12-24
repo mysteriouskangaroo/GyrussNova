@@ -38,7 +38,13 @@ readtap(0x3508,"spinner-live-ready",function()
  if not pending then return end
  groups=groups+1;last_group=pending;pending=nil
  local wave=mem:read_u8(0x9609);wave_groups[wave]=(wave_groups[wave]or 0)+1
- if wave_deaths[wave]then post_death_groups=post_death_groups+1;fail("orbs spawned again on a stage after death")end
+ local losses=wave_deaths[wave]or 0
+ if losses>=2 then fail("orbs spawned after the second death")end
+ if wave_groups[wave]>1 then fail("duplicate orb group in one life on a wave")end
+ if losses==1 then
+  post_death_groups=post_death_groups+1
+  if last_group.count~=0 or mem:read_u8(0x930e)~=0 then fail("first respawn did not get the power-up group")end
+ end
  if nova then
   if mem:read_u8(0x900f)~=math.min(last_group.count+1,3)then fail("life counter increment")end
   if last_group.count<2 then
@@ -58,7 +64,8 @@ readtap(0x3508,"spinner-live-ready",function()
   end
  end
 end)
-readtap(0x23a0,"spinner-live-circle",function()
+-- 22F6 follows the live 2339 mover update. 23A0 now copies boot data.
+readtap(0x22f6,"spinner-live-circle",function()
  if not nova or not last_group or last_group.count<2 then return end
  for _,p in ipairs(last_group.slots)do
   local s=mem:read_u8(p+10)
@@ -78,11 +85,14 @@ readtap(0x23a0,"spinner-live-circle",function()
  if g<64 then fail("live circle spacing")end
 end)
 taps[#taps+1]=mem:install_write_tap(0x9000,0x9000,"spinner-live-death",function(a,d,m)
- if mem:read_u8(0x9669)~=0 and d==240 and mem:read_u8(a)==255 and mem:read_u8(0x91ae)==0 then deaths=deaths+1;expected_reset=true;wave_deaths[mem:read_u8(0x9609)]=true end
+ if mem:read_u8(0x9669)~=0 and d==240 and mem:read_u8(a)==255 and mem:read_u8(0x91ae)==0 then deaths=deaths+1;expected_reset=true end
 end)
 readtap(0x0922,"spinner-stage-death-marker",function()
  if mem:read_u8(0x9669)==0 then return end
- if mem:read_u8(0x961d)~=128 then fail("stage death marker lost")end
+ local wave=mem:read_u8(0x9609)
+ wave_deaths[wave]=(wave_deaths[wave]or 0)+1
+ wave_groups[wave]=0
+ if mem:read_u8(0x961d)~=(wave_deaths[wave]==1 and 128 or 192)then fail("wrong stage death count")end
  marker_checks=marker_checks+1
 end)
 readtap(0x0914,"spinner-live-reset",function()
@@ -93,11 +103,11 @@ end)
 taps[#taps+1]=mem:install_write_tap(0x9609,0x9609,"spinner-required-before-clear",function(a,d,m)
  if not nova or cpu.state["PC"].value~=0x0dcb or mem:read_u8(0x9669)==0 then return end
  -- The challenge result handler clears91AE before its later stage advance. Use the
- -- native stage cycle instead: old wave2,6,... is a challenge, not a failure.
+ -- zero-based wave index instead. Indices 3,7,... are bonus stages.
  local wave=(d-1)%256;if wave%4==3 then return end
  waves_checked=waves_checked+1
- if wave_deaths[wave]then suppressed_clears=suppressed_clears+1
- elseif(wave_groups[wave]or 0)==0 then missing_groups=missing_groups+1;fail("death-free regular wave cleared without orb group")end
+ if (wave_deaths[wave]or 0)>=2 then suppressed_clears=suppressed_clears+1
+ elseif(wave_groups[wave]or 0)==0 then missing_groups=missing_groups+1;fail("eligible life cleared a wave without its orb group")end
 end)
 local frames=0
 emu.register_frame_done(function()

@@ -82,4 +82,4 @@ ENTRY_RANDOM_COUNT:
     RET
     DEFS $1616-$,0
 SCORE_LEADER_SUM_COMPENSATION:
-    DB $6C ; Generated1550..164F sum; unreachable after compare RET.
+    DB $D6 ; Generated1550..164F sum; unreachable after compare RET.

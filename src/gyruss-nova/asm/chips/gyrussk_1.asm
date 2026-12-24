@@ -587,13 +587,15 @@ ACTIVE_GAME_UPDATE:
     CALL $4AD2
     DB $32,$FD,$A7 ; $0914
     CALL $5A4A ; Clear native919E and the regular streak. Preserve the long-game flag.
-; Native961D is saved per player/stage and reset by next regular stage0E11.
-; Its only original reader35EC tests zero/nonzero. Formation setup can set4,
-; so reserve bit7 for death rather than treating all nonzero states as death.
-; Replace INC(HL)/LD HL,9600 with a saturated marker and LD L,0: same8 bytes.
-    LD HL,$961D ; $091A
-    LD (HL),$80 ; Stop all later orb groups on this player's current stage.
-    CALL LIFE_DEBIT ; Saturating debit; Z still drives native game over.
+; 5A4A returns from 2AA7 with HL=961E. The adjacent byte belongs to
+; this player's stage and is cleared at 0E11. Ignore formation state 4.
+; Shift the previous death flag into bit 6 and set bit 7 on every loss.
+    ASSERT $ == $091A
+    DEC L
+    LD A,(HL)
+    AND $80
+    SCF
+    CALL MARK_STAGE_DEATH ; Also debits the life and returns Z for game over.
     PUSH AF ; $0922 preserves the result of the life debit.
     CALL $56EF ; Restore any still-owned warning cells before losing their addresses.
     LD BC,47
