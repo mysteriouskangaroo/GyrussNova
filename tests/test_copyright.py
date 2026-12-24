@@ -174,10 +174,20 @@ class CopyrightTests(unittest.TestCase):
         self.assertEqual(game[0x0b71:0x0b7a],base[0x0b71:0x0b7a])
         self.assertEqual(game[0x0b7a:0x0b7d],bytes.fromhex('cd3f4f'))
         self.assertEqual(game[0x0b7d:0x0b87],base[0x0b7d:0x0b87])
-        self.assertEqual(game[0x0b87:0x0b8c],bytes(5))
-        self.assertEqual(game[0x0b8c:0x0b9a],base[0x0b8c:0x0b9a])
+        from capacity import addresses
+        split = addresses()['TUNE_SPLIT_AIM']
+        wait = 0x0b9a - 4*split
+        self.assertEqual(int.from_bytes(game[0x084c:0x084e], 'little'), wait)
+        allowed.add(0x084c)
+        self.assertEqual(game[0x0b87:wait-14],bytes(5-4*split))
+        self.assertEqual(game[wait-14:wait],base[0x0b8c:0x0b9a])
+        # State 16 shares the approach's JP 080B. It must follow its relocation.
+        self.assertEqual(game[0xbe7], 0x18)
+        target = 0xbe9 + int.from_bytes(game[0xbe8:0xbe9], 'little', signed=True)
+        self.assertEqual(target, wait-3)
+        self.assertEqual(game[target:target+3], bytes.fromhex('c30b08'))
         self.assertEqual(game[0x1662:0x166d],bytes.fromhex('0a87060fee6d938383839e'))
-        self.assertEqual(game[0x0b9d:0x0ba0],game[0x0d9a:0x0d9d])
+        self.assertEqual(game[wait+3:wait+6],game[0x0d9a:0x0d9d])
         allowed.add(0x0d9b)
         allowed.update(range(0x1bcf,0x1be0))
         self.assertEqual(game[0x0e69:0x0e6f],bytes.fromhex('cd5251cd9e5d'))

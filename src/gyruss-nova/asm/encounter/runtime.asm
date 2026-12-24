@@ -1,6 +1,9 @@
 ; Raw source-built Z80 DATA in the same Konami chip. Boot request5 places
 ; the first208 bytes in shared A720..A7EF, above native handshake/queues;
 ; request6 stages256 bytes for main work RAM9680..977F. No added memory.
+    INCLUDE "../encounter/spread-policy.asm"
+TUNE_FORMATION_TABLE EQU $0BA4
+TUNE_FORMATION_COEF EQU $9E3F ; Last byte of the retired actor, above cone product.
 TUNE_VALID EQU $9E30
 TUNE_STAGE EQU $9E31
 TUNE_ROW EQU $9E32
@@ -37,6 +40,11 @@ TUNE_DIVIDE:
     INC B
     SUB 24
     JR NC,TUNE_DIVIDE
+    IF TUNE_SPLIT_AIM
+    LD A,B
+    RST $08
+    LD (TUNE_FORMATION_COEF),A
+    ENDIF
     LD A,B
     ADD A,A
     ADD A,A
@@ -56,6 +64,39 @@ TUNE_DIVIDE:
     CALL TUNE_AST_ROLL
     CALL TUNE_BEAM_ROLL
 TUNE_POLICY_READY:
+    IF TUNE_SPLIT_AIM
+    ; Keep the extra stage lookup inside the existing shared code page.
+    LD HL,(TUNE_ROW)
+    LD A,(HL)
+    AND 15
+    LD B,A
+    LD A,(HL)
+    RRCA
+    RRCA
+    RRCA
+    RRCA
+    AND 15
+    LD ($9EAF),A
+    INC HL
+    LD A,($9601)
+    OR A
+    SET 7,A ; Keep the pending-count zero flag.
+    LD (TUNE_VALID),A
+    JR Z,TUNE_EFFECTIVE_CAP
+    LD A,($9609)
+    AND 3
+    CP 2
+    JR Z,TUNE_ENTRY_ONE
+    JR NC,TUNE_EFFECTIVE_CAP
+    RRA
+    LD A,(HL)
+    JR NC,TUNE_ENTRY_MASK
+    RRCA
+    RRCA
+    RRCA
+    RRCA
+    JR TUNE_ENTRY_MASK
+    ELSE
     LD HL,(TUNE_ROW)
     LD A,(HL)
     LD B,A
@@ -91,6 +132,7 @@ TUNE_ENTRY_TWO:
     RRCA
     RRCA
     JR TUNE_ENTRY_MASK
+    ENDIF
 TUNE_ENTRY_ONE:
     INC HL
     LD A,(HL)
@@ -102,6 +144,27 @@ TUNE_ENTRY_MASK:
     LD B,A
 TUNE_EFFECTIVE_CAP:
     INC HL
+    IF TUNE_SPLIT_AIM
+    LD A,(HL)
+    AND $C0
+    LD C,A
+    LD A,B
+    ADD A,$88 ; Prefix map at 9F1A+110 on the same page as every row.
+    LD L,A
+    LD A,(HL)
+    OR C
+    LD H,A
+    AND $CF
+    LD L,A
+    LD A,H
+    RRCA
+    RRCA
+    RRCA
+    RRCA
+    AND 3
+    LD H,A
+    LD ($9EAD),HL
+    ELSE
     LD C,(HL)
     LD A,B
     LD HL,$9F1A+110
@@ -119,9 +182,23 @@ TUNE_EFFECTIVE_CAP:
     RRCA
     AND 3
     LD ($9EAE),A
+    ENDIF
     RET
 ; A is native current/lead aim; B is the native firing half-cone.
 TUNE_AIM:
+    IF TUNE_SPLIT_AIM
+    PUSH BC
+    LD E,(HL)
+    LD A,E
+    INC A
+    LD A,B
+    JR NZ,TUNE_AIM_PRODUCT
+    SUB 1
+    ADC A,0
+    LD H,A
+    JR TUNE_AIM_RANGE
+TUNE_AIM_PRODUCT:
+    ELSE
     LD C,A
     LD A,(TUNE_SPREAD_COEF)
     LD E,A
@@ -130,6 +207,7 @@ TUNE_AIM:
     RET Z
     PUSH BC
     LD A,B
+    ENDIF
     CALL $3D79 ; Cache the maximum, never the randomized target.
 TUNE_AIM_RANGE:
     LD C,H ; Maximum extra offset, always below the native cone.

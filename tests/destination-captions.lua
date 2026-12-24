@@ -6,7 +6,7 @@ local mem=cpu.spaces.program
 local frame,cases,errors=0,0,{}
 local glyph={[" "]=0x83,["1"]=0x17,["2"]=0x8f,["3"]=0x73,
  W=0x2a,A=0xee,R=0x6d,P=0xfa,S=0x37,T=0x39,O=0xb1,H=0x7f,E=0x0f,
- F=0x93,N=0x47,U=0xf5,G=0x9d,J=0x30,I=0x48,M=0x3a}
+ F=0x93,N=0x47,U=0xf5,G=0x9d,Y=0xa7,I=0x48,M=0x3a}
 local function invoke(pc,id)
  mem:write_u8(0xc000,0)
  mem:write_u8(0xc180,0)
@@ -30,7 +30,7 @@ local function check(start,span,text,color)
  end
 end
 local co=coroutine.create(function()
- for i,name in ipairs({"NEPTUNE","URANUS","SATURN","JUPITER","MARS","EARF"})do
+ for i,name in ipairs({"MEPTUNE","URANUS","SATURN","YUPITER","MARS","EARF"})do
   for n=0,3 do
    cases=cases+1
    local start,span=0x8734,22

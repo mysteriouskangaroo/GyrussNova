@@ -6,7 +6,7 @@ import subprocess
 from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[1]
-KEYS={'enemy_shot_speed_max_percent','enemy_shot_spread_max_percent',
+KEYS={'formation_shot_spread_max_percent','enemy_shot_speed_max_percent','enemy_shot_spread_max_percent',
       'asteroid_interval_min_seconds','asteroid_interval_max_seconds',
       'beam_interval_min_seconds','beam_interval_max_seconds','beam_width_max_percent'}
 RAM_START,RAM_END=0x9680,0x9780
@@ -24,12 +24,19 @@ def interval(row,kind):
     counts=tuple(max(1,min(255,math.floor(v*2000/(33*quantum)+0.5)))for v in(lo,hi))
     return counts
 
+def spread_coefficient(row, key):
+    percent = row[key]
+    if type(percent) is not int or not 100 <= percent <= 200:
+        raise ValueError(f'{key} must be an integer 100..200')
+    return min(255, (percent-100)*256//100)
+
 def encode(row):
-    for key,hi in (('enemy_shot_speed_max_percent',150),('enemy_shot_spread_max_percent',200),('beam_width_max_percent',200)):
+    for key,hi in (('enemy_shot_speed_max_percent',150),('beam_width_max_percent',200)):
         if type(row[key])is not int or not 100<=row[key]<=hi:
             raise ValueError(f'{key} must be an integer100..{hi}')
     speed=(row['enemy_shot_speed_max_percent']-100)*256//100
-    spread=min(255,(row['enemy_shot_spread_max_percent']-100)*256//100)
+    spread=spread_coefficient(row, 'enemy_shot_spread_max_percent')
+    spread_coefficient(row, 'formation_shot_spread_max_percent')
     half=math.floor(math.asin(math.sin(math.pi/8)*row['beam_width_max_percent']/100)*128/math.pi+1e-10)
     return bytes((speed,spread,*interval(row,'asteroid'),*interval(row,'beam'),half-16))
 
@@ -57,6 +64,16 @@ def validate_image(main,sub,symbols):
         raise ValueError('Encounter payload differs from assembled source or exceeds its allocation')
     if sub[0x1d97:0x1d9d] != bytes.fromhex('3a0996cde80d'):
         raise ValueError('Encounter settings must follow the player-local tuning stage')
+    import json
+    from progression import CONFIG
+    rows = json.loads(CONFIG.read_text())['loops']
+    formation = bytes(spread_coefficient(r, 'formation_shot_spread_max_percent') for r in rows)
+    split = formation != bytes(spread_coefficient(r, 'enemy_shot_spread_max_percent') for r in rows)
+    if symbols['TUNE_SPLIT_AIM'] != split or (split and main[0xba4:0xbaf] != formation):
+        raise ValueError('Formation aim policy or loop table differs from the workbook')
+    wait = 0xb96 if split else 0xb9a
+    if main[0x84c:0x84e] != wait.to_bytes(2, 'little') or main[wait:wait+3] != bytes.fromhex('cd3138'):
+        raise ValueError('Planet approach dispatch no longer points to its wait routine')
     # CAP_LOAD_PROFILE lives in the sub image until the boot transfer.
     cache=(bytes.fromhex('2a309e3a0996bc200c3a0196f680bdc87da7c2')
            +symbols['TUNE_POLICY_READY'].to_bytes(2,'little')+b'\xc3'

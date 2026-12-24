@@ -545,7 +545,9 @@ NATIVE_STARTUP:
 ; Initial24 gameplay-state targets seeded for analysis. Later bytes are not assumed executable or free capacity.
 GAME_SUBSTATE_POINTERS:
     DB $4D,$5F,$E0,$45,$E9,$37,$CE,$1F,$65,$38,$5B,$25,$10,$2E,$B3,$08 ; $0830
-    DB $55,$42,$54,$4C,$1A,$0A,$BD,$13,$42,$0B,$71,$0B,$9A,$0B,$B9,$0B ; $0840
+    DB $55,$42,$54,$4C,$1A,$0A,$BD,$13,$42,$0B,$71,$0B ; $0840
+    DW NOVA_PLANET_APPROACH_WAIT
+    DB $B9,$0B
     DB $E7,$0B,$04,$0C,$98,$0C,$F7,$0C,$4E,$40,$97,$0D,$50,$40,$80,$15 ; $0850
     DB $70,$04,$60,$04,$50,$04,$40,$04,$30,$04,$20,$04,$10,$04,$00,$04 ; $0860
     DB $F0,$04,$E0,$04,$D0,$04,$C0,$04,$B0,$04,$A0,$04,$90,$04,$80,$30 ; $0870
@@ -736,13 +738,15 @@ NOVA_PLANET_APPROACH_INIT:
     LD E,A ; $0B83
     LD D,0x1 ; $0B84
     RST 0x0038 ; $0B86
-    ; Arrival, not a second timer, ends the caption. Keep the music at 0B8C.
-    DEFS $0B8C-$,0
-    CALL 0x5dce ; $0B8C
-    CALL 0x1b86 ; $0B8F
-    LD A,0xfb ; $0B92
-    LD (0x943b),A ; $0B94
-    JP 0x080b ; $0B97
+    ; With split aim, fold four padding bytes into the seven after WAIT.
+    ; Its dispatch pointer above always follows the relocated entry.
+    DEFS $0B8C-4*TUNE_SPLIT_AIM-$,0
+    CALL 0x5dce
+    CALL 0x1b86
+    LD A,0xfb
+    LD (0x943b),A
+NOVA_ADVANCE_PLANET_STATE:
+    JP 0x080b
 NOVA_PLANET_APPROACH_WAIT:
     CALL $3831
     CALL FAST_TRAVEL
@@ -751,6 +755,10 @@ NOVA_PLANET_APPROACH_WAIT:
     ; Queue erase and CHANCE STAGE in the same update, on the terminal tick.
     CALL NOVA_PLANET_CAPTION_ERASE
     JP NOVA_CHANCE_BANNER
+    IF TUNE_SPLIT_AIM
+    ASSERT $ == TUNE_FORMATION_TABLE
+    INCLUDE "../encounter/formation-aim.asm"
+    ENDIF
     DEFS $0BAF-$,0
     ASSERT $ == $0BAF
 NOVA_CHALLENGE_BREAKDOWN:
@@ -763,7 +771,7 @@ NOVA_CHALLENGE_BREAKDOWN:
     ASSERT $ == $0BBC
     INCLUDE "../progression/entry-rate.asm"
     ASSERT $ == $0BE7
-    JR $0B97 ; Reuse the existing JP080B: state16 advances after the banner.
+    JR NOVA_ADVANCE_PLANET_STATE ; Follow the shared JP even when split aim moves it.
     ASSERT $ == $0BE9
 NOVA_ENTRY_SPACING:
     JP FORMATION_LAUNCH_SPACING
@@ -864,7 +872,7 @@ NOVA_CHANCE_BANNER:
     JP $080B
     ASSERT $ == $0C97
 NOVA_CHALLENGE_SUM_BALANCE:
-    DB $08 ; Unreachable after JP080B; preserve native sum0BC0..0CBF=31.
+    DB $0C ; Unreachable after JP080B; preserve native sum0BC0..0CBF=31.
     ASSERT $ == $0C98
 NOVA_SCORE_MUSIC_ENTRY:
     JP NOVA_SCORE_MUSIC_WAIT
@@ -995,6 +1003,9 @@ TUNING_STAGE:
     ASSERT $ == $0DE8
 CACHE_TUNING_STAGE:
     LD ($9E31),A ; Cache the raw stage for CAP_LOAD_PROFILE's fast compare.
+    IF TUNE_SPLIT_AIM
+    LD HL,TUNE_FORMATION_TABLE ; TUNING_STAGE and loop division preserve HL.
+    ENDIF
     JP TUNING_STAGE
     DEFS $0DF2-$,0
 STAGE_PHASE:
@@ -1158,7 +1169,7 @@ CAPTION_RECORD:
     DB $0B,$08,$CD,$D6,$01,$CD,$43,$0E,$3A,$62,$96,$3C,$E6,$01,$32,$62 ; $13E3
     DB $96,$3E,$5A,$32,$65,$94,$3A,$F4,$24,$32,$2C,$94,$C9,$21,$0C,$14 ; $13F3
     DB $11,$B0,$94,$01,$11,$00,$ED,$B0,$C9,$FF,$05,$F6,$80,$32,$17,$9C ; $1403
-    DB $C9,$DD,$21,$74,$98,$FD,$BF,$24,$AE,$46,$0A,$87,$0F,$30,$F5,$FA ; $1413
+    DB $C9,$DD,$21,$74,$98,$FD,$BF,$24,$AE,$46,$0A,$87,$0F,$A7,$F5,$FA ; $1413 | YUPITER starts at $1420
     DB $48,$39,$0F,$6D,$9E,$21,$F4,$4A,$11 ; $1423
     DB $40,$9B ; $142C
     DB $01,$28,$00,$ED,$B0 ; $142E

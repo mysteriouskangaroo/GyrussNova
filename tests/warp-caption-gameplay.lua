@@ -8,10 +8,10 @@ local function tap(a,name,fn)taps[#taps+1]=mem:install_read_tap(a,a,name,functio
  local pc=cpu.state["PC"].value;if pc==a or pc==a+1 then fn()end
 end)end
 -- Independent expectations: a corrupt text pointer must not also change
--- the expected glyphs. All three opening announcements are for Neptune.
+-- the expected glyphs. All three opening announcements are for Meptune.
 local glyph={[" "]=0x83,["1"]=0x17,["2"]=0x8f,["3"]=0x73,
  W=0x2a,A=0xee,R=0x6d,P=0xfa,S=0x37,T=0x39,O=0xb1,H=0x7f,E=0x0f,
- N=0x47,U=0xf5,G=0x9d}
+ M=0x3a,N=0x47,U=0xf5,G=0x9d}
 local function literal(dest,str,expected)
  for i=1,#str do expected[dest]=assert(glyph[str:sub(i,i)]);dest=dest-32 end
 end
@@ -43,7 +43,7 @@ tap(0x38,"caption-render-start",function()
  if stage<3 and de>=0x12c and de<=0x12e and not rows[stage]then
   local expected={};for i=0,21 do expected[0x8734-i*32]=0x83 end
   if nova then
-   literal(0x8734,({"3 WARPS TO THE NEPTUNE","2 WARPS TO THE NEPTUNE"," 1 WARP TO THE NEPTUNE"})[stage+1],expected)
+   literal(0x8734,({"3 WARPS TO THE MEPTUNE","2 WARPS TO THE MEPTUNE"," 1 WARP TO THE MEPTUNE"})[stage+1],expected)
   else
    text(de&255,expected);text(0x26+math.floor(mem:read_u8(0x960b)/4),expected)
   end
@@ -67,7 +67,7 @@ emu.register_frame_done(function()
  if approach and frame>=approach+3 and (not erased or frame==erased+5)then
   if not erased then approach_samples=approach_samples+1 end
   local expected={}
-  literal(0x870a,erased and string.rep(" ",17)or "GO TO THE NEPTUNE",expected)
+  literal(0x870a,erased and string.rep(" ",17)or "GO TO THE MEPTUNE",expected)
   for a,v in pairs(expected)do
    if mem:read_u8(a)~=v or (mem:read_u8(a-0x400)&0xe0)~=0 then fail(string.format("approach glyph or cleanup at %04X",a))end
   end

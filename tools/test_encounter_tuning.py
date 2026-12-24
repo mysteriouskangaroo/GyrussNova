@@ -4,6 +4,7 @@ from pathlib import Path
 from project import ROOT,current_build,write,sha
 from progression import CONFIG,encode_density
 from capacity import addresses
+from encounter_tuning import spread_coefficient
 from test_three_warp_formations import lua
 from test_wave_music import run_mame
 
@@ -16,7 +17,9 @@ def main():
                  asteroid_interval_min_seconds=.2+i*.05,asteroid_interval_max_seconds=.8+i*.05,
                  beam_interval_min_seconds=.4+i*.1,beam_interval_max_seconds=1.6+i*.1,beam_width_max_percent=100+i*10)
         rows.append(dict(total=r['center_attack_max'],entry=list(r['center_attack_entry_max'].values()),shots=r['enemy_bullet_max'],spacing=r['bonus_launch_spacing_percent'],random=r['random_formations']))
-    fixture=runtime/'config.lua';fixture.write_text('return '+lua(dict(addresses=addresses(),variant=list(encode_density(d)),rows=rows))+'\n')
+    formation=[spread_coefficient(r, 'formation_shot_spread_max_percent') for r in d['loops']]
+    fixture=runtime/'config.lua'
+    fixture.write_text('return '+lua(dict(addresses=addresses(),formation=formation,variant=list(encode_density(d)),rows=rows))+'\n')
     report=run_mame('gyruss-nova',runtime,ROOT/'tests/encounter-tuning.lua',{'GYRUSS_ENCOUNTER_CONFIG':str(fixture)})
     report['fixture_sha256']=sha(fixture.read_bytes());report['observations']=json.loads((runtime/'result.json').read_text())
     write(out/'encounter-tuning.json',report);print(report['observations'],flush=True)

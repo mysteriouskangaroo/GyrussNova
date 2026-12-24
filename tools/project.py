@@ -223,6 +223,9 @@ def check_source_layout(path, origin):
             check_source_layout(include, None)
         elif path.name=='payload.asm' and path.parent.name=='capacity' and code in ('DISP $9A00','DISP $9B68','DISP $9EB0','ENT'):
             pass # Explicit512-byte on-board bootstrap allocation, validated separately.
+        elif (path.parts[-2:] in (('chips','gyrussk_1.asm'), ('encounter','fast-launch.asm'),
+                                  ('encounter','runtime.asm')) and code in ('IF TUNE_SPLIT_AIM','ELSE','ENDIF')):
+            pass  # Reviewed aim selector. Both branches still undergo the source checks.
         elif path.name=='runtime.asm' and path.parent.name=='progression' and code in ('DISP $A600','ENT'):
             pass # Existing shared bootstrap staging, retained resident after page3.
         elif path.name=='runtime.asm' and path.parent.name=='encounter' and code in ('DISP $A720','DISP $9680','ENT'):
@@ -281,7 +284,9 @@ def structural(chips, manifest):
                      'chance_stage_address':0x9609,'chance_stages_per_step':4,
                      'sprite_code_bytes':[0x56,0x57,0x81,0x95]}:
             raise ValueError('Unreviewed progressive formation bonus allocation')
-        if (main[0xdcc:0xdf3] != bytes.fromhex('cc5d162e0b347efe18381b360018173a1e96b73a0996f0e603f6f0c932319ec3db0d0000000078')
+        from capacity import addresses
+        stage_tail = '21a40bc3db0d0078' if addresses()['TUNE_SPLIT_AIM'] else 'c3db0d0000000078'
+        if (main[0xdcc:0xdf3] != bytes.fromhex('cc5d162e0b347efe18381b360018173a1e96b73a0996f0e603f6f0c932319e'+stage_tail)
                 or main[0x165d:0x1662] != bytes.fromhex('2e1ecbfec9')
                 or main[0x5a93:0x5a9c] != bytes.fromhex('3a1e96b7f83a0996c9')):
             raise ValueError('Bonus stage must saturate through the player stage-byte rollover')
@@ -432,14 +437,18 @@ def structural(chips, manifest):
                 main[0x5c9a:0x5ca6]!=bytes.fromhex("3e05f53effcd5b5cf1c33f5c") or
                 main[0xc7c:0xc7f]!=bytes.fromhex("cd9a5c")):
             raise ValueError("Opening and later warp sound routes changed")
-        if main[0xb71:0xb9a] != bytes.fromhex("cd0438cd684bcdf23acd3f4f0f0fe607c6205f1601ff0000000000cdce5dcd861b3efb323b94c30b08"):
+        from capacity import addresses
+        split = addresses()['TUNE_SPLIT_AIM']
+        wait = 0xb9a - 4*split
+        if main[0xb71:wait] != (bytes.fromhex("cd0438cd684bcdf23acd3f4f0f0fe607c6205f1601ff")
+                               + bytes(5-4*split) + bytes.fromhex("cdce5dcd861b3efb323b94c30b08")):
             raise ValueError("Native planet-approach initialization changed")
-        if main[0xb9a:0xbaf] != bytes.fromhex("cd3138cdd81ba7c0cd9b0cc3700c00000000000000"):
+        if main[wait:wait+14] != bytes.fromhex("cd3138cdd81ba7c0cd9b0cc3700c") or (not split and main[wait+14:0xbaf] != bytes(7)):
             raise ValueError("Double-speed travel or arrival-triggered caption erase changed")
         if (main[0xd97:0xda2]!=bytes.fromhex("cd3138cdd81ba7c0cd2e17") or
                 main[0x1bc3:0x1be0]!=bytes.fromhex("cb1ccb1dcb2ccb1dcb2ccb1d0604cb2ccb1d10fac9cde01bb7c8c3e01b")):
             raise ValueError("Ship travel must stop on the first terminal tick")
-        if main[0xc9b:0xca0] != bytes.fromhex("112003ffc9") or main[0xbb9:0xbbc] != bytes.fromhex("c3a00c") or main[0xbe7:0xbe9] != bytes.fromhex("18ae"):
+        if main[0xc9b:0xca0] != bytes.fromhex("112003ffc9") or main[0xbb9:0xbbc] != bytes.fromhex("c3a00c") or main[0xbe7:0xbe9] != bytes((0x18, (wait-3-0xbe9) & 255)):
             raise ValueError("Planet caption or post-travel banner state changed")
         checks.append("Chance stage v4:independent loop-selected launch spacing and movement clocks; double-speed planet travel then120-frame announcement; static100x kill-count breakdown; no bonus enemy fire; immediate 100 per hit or 10000/20000/30000 perfect; full double-speed 255-frame score tune; ten actors/eight bullets; no new allocations")
     formations = manifest.get("features", {}).get("three_warp_formations_v1")

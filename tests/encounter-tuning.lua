@@ -43,6 +43,9 @@ local co=coroutine.create(function()
   local trip=math.min(board//24,10)
   local row=trip*10;local profile=cfg.rows[trip+1]
   for i=0,6 do check(mem:read_u8(a.TUNE_SPEED_COEF+i)==override[row+4+i],'all seven controls selected')end
+  if a.TUNE_SPLIT_AIM==1 then
+   check(mem:read_u8(a.TUNE_FORMATION_COEF)==cfg.formation[trip+1],'formation coefficient follows stage and rollover')
+  end
   local cap=profile.total
   if pending~=0 and board%4<3 then cap=math.min(cap,profile.entry[board%4+1])end
   cap=math.min(cap,12)
@@ -135,6 +138,26 @@ local co=coroutine.create(function()
    local signed=mem:read_u8(0x9337)*256+mem:read_u8(0x9338)
    check(signed==0xfe00-(x*range//256),'sample to fixed-point velocity')
   end end
+ end
+ phase='formation-aim-transition'
+ -- Alternate actors and then change state on the same actor, with no stage reload.
+ for _,pair in ipairs({{0,255},{255,0},{64,128},{128,64}})do
+  clear()
+  mem:write_u8(a.TUNE_SPREAD_COEF,pair[1]);mem:write_u8(a.TUNE_FORMATION_COEF,pair[2])
+  for _,state in ipairs({1,4,1,2,3,5,6,7})do
+   local ix=state==4 and 0x9210 or 0x9200
+   mem:write_u8(ix+10,state)
+   local expected=state==1 and a.TUNE_SPLIT_AIM==1 and pair[2] or pair[1]
+   local peak=0
+   for r=0,127,8 do
+    cpu.state.IX.value=ix;cpu.state.AF.value=0;cpu.state.BC.value=0x2000
+    cpu.state.DE.value=0x4100;cpu.state.R.value=r
+    invoke(mem:read_u16(0x2bf1))
+    peak=math.max(peak,math.abs(((cpu.state.AF.value>>8)+128)%256-128))
+   end
+   local width=32*expected//256
+   check(peak<=width and (width==0 or peak>width//2),'wrong aim range for state '..state)
+  end
  end
  phase='stock-and-randomized-aim'
  for _,coef in ipairs({0,1,64,128,255})do for _,cone in ipairs({0,1,16,32})do for base=0,255,51 do

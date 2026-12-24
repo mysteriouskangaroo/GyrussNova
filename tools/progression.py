@@ -277,7 +277,17 @@ def generate():
             '    DEFS $4131-$,$00\n    ASSERT $ == $4131\n')
     if not TABLE.exists() or TABLE.read_text() != text:
         TABLE.write_text(text, encoding='utf-8')
-    from encounter_tuning import generate as generate_encounter
+    from encounter_tuning import generate as generate_encounter, spread_coefficient
+    # Elide the selector and its table when all eleven pairs match.
+    formation = bytes(spread_coefficient(r, 'formation_shot_spread_max_percent') for r in document['loops'])
+    split = formation != density[4:110:10]
+    folder = TABLE.parent.parent / 'encounter'
+    (folder / 'spread-policy.asm').write_text(
+        '; Generated from regular and formation aim columns.\n'
+        f'TUNE_SPLIT_AIM EQU {int(split)}\n')
+    (folder / 'formation-aim.asm').write_text(
+        '; Generated formation aim coefficients in loop order.\n' +
+        ('    DB '+','.join(f'${v:02X}' for v in formation)+'\n' if split else ''))
     generate_encounter()
     return values
 

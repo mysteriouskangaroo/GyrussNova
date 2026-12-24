@@ -343,7 +343,7 @@ BEAM_DRAW:
     DB $FE,$10,$28,$16,$FE,$1F,$C0,$06,$01,$FD,$7E,$00,$07,$07,$E6,$03 ; $4A60
     DB $87,$80,$21,$B3,$4A,$CF,$FD,$77,$01,$C9,$06,$00,$18,$EB,$21,$FE ; $4A70
     DB $92,$35,$11,$03,$04,$FF,$CD,$16,$5D,$DD,$36,$00,$00,$DD,$36,$01 ; $4A80
-    DB $00,$FD,$36,$00,$00,$FD,$36,$03,$00,$3A,$FE,$92,$A7,$C0,$CD,$D9 ; $4A90
+    DB $00,$FD,$36,$00,$00,$FD,$36,$03,$00,$3A,$FE,$92,$A7,$C0,$CD,$DB ; $4A90
     DB $A7,$00,$00,$00,$AF,$32,$BE,$92,$2A,$17,$96,$36,$00,$2A,$13,$96 ; $4AA0
     DB $36,$00,$C9,$64,$65,$65,$66,$66,$67,$67,$67 ; $4AB0
     INCLUDE "../warnings/draw.asm"
@@ -1192,7 +1192,7 @@ ENTRY_NATIVE_VECTOR:
 ; 5FAF unused LD A,(nn), followed immediately by LD A,5A. Read an immutable
 ; low-ROM byte with the same13T instruction; address bytes balance full-ROM sum00.
 ; A and flags have no live use here. Never disable the native integrity checks.
-    DB $45,$96,$3A,$59,$00,$3E,$5A,$32,$65,$94,$CD,$43,$0E,$CD,$F2,$3A ; $5FAD
+    DB $45,$96,$3A,$08,$00,$3E,$5A,$32,$65,$94,$CD,$43,$0E,$CD,$F2,$3A ; $5FAD
     DB $C3,$0B,$08,$30,$31,$32,$33,$2E,$2F,$2C,$2D,$2A,$2B,$28,$29,$26 ; $5FBD
     DB $27,$24,$25,$22,$23,$20,$21,$26,$27,$24,$25,$2A,$2B,$28,$29,$2E ; $5FCD
     DB $2F,$2C,$2D,$30,$31,$32,$33,$2D,$2C,$2F,$2E,$29,$28,$2B,$2A,$25 ; $5FDD

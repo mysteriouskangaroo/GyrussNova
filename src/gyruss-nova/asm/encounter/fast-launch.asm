@@ -8,6 +8,22 @@ SHOT_PRODUCT_TAIL:
     RET
 
     ASSERT $ == SHOT_AIM
+    IF TUNE_SPLIT_AIM
+    ; IX is the firing actor. Only state 1 follows the shared entry route.
+    ; Read its current state even while independent ships are also firing.
+    LD C,A
+    LD A,(IX+10)
+    DEC A
+    LD HL,TUNE_SPREAD_COEF
+    JR NZ,SHOT_AIM_SELECTED
+    LD L,LOW TUNE_FORMATION_COEF
+SHOT_AIM_SELECTED:
+    LD A,(HL)
+    OR A
+    LD A,C
+    RET Z
+    JP TUNE_AIM
+    ELSE
     LD C,A
     LD A,(TUNE_SPREAD_COEF)
     INC A
@@ -20,6 +36,7 @@ SHOT_PRODUCT_TAIL:
     ADC A,0
     LD H,A
     JP TUNE_AIM_RANGE
+    ENDIF
 
     ASSERT $ == SHOT_SPEED
     LD A,E

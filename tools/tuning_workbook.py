@@ -34,6 +34,7 @@ COLUMNS = (
     ('random_formations', 'Random formations', 'Choose formation types randomly instead of using the planet sequence. Entrance position and direction remain separate controls. Regular and chance-stage pools stay separate; native enemy identities and hardware pools are preserved.', 'No = original planet sequence; Yes = randomized formation types', 'Yes,No'),
     ('formation_launch_spacing_percent', 'Formation spacing %', 'Wait between successive regular formation enemies, including secondary streams. Wider spacing changes gaps along the path, not path size or movement speed. May lengthen a group. Delays saturate at 255 ticks; warning forecasts use the same delay.', '100 = native regular launch waits', '100,125,150,200'),
     ('center_armor_percent', 'Center armor %', 'Chance of green armor on first settling in the center.', '100 = all eligible ships', 'Whole number 0..100'),
+    ('formation_shot_spread_max_percent', 'Formation spread max %', 'Aim variation during formation entry.', '100 = stock aiming', 'Integer 100..200'),
 )
 
 # Keep the original layout importable when changing the player-facing layout.
@@ -81,8 +82,11 @@ PLAYER_HELP = {
     'enemy_shot_speed_max_percent': ('Enemy bullet speed: max %',
         'Each enemy bullet gets a random travel speed between the original stage speed and this maximum. This changes travel speed, not how often enemies fire.',
         '100 uses original speed every time; 150 lets individual bullets range from original speed to about 1.5 times as fast. Not every bullet uses the maximum.'),
-    'enemy_shot_spread_max_percent': ('Enemy aim variation: max %',
-        'How much random sideways variation is added to the original aim. 100 keeps original aiming, including aiming ahead of your ship. Higher values scatter aim farther to either side; they do not add bullets.',
+    'formation_shot_spread_max_percent': ('Formation aim variation: max %',
+        'Applies only while a ship follows its incoming formation route. Once it leaves the route, it uses column P. Chance stages still have no enemy fire.',
+        'Try 125 here and 200 in P. Formation shots scatter up to a quarter of the native half-angle. Tighter shots can be more accurate.'),
+    'enemy_shot_spread_max_percent': ('Regular aim variation: max %',
+        'Controls sideways scatter outside incoming formations, including dives from the center. Column Q sets formation aim. 100 keeps original aiming, including aiming ahead of your ship. Higher values scatter aim farther to either side; they do not add bullets.',
         'If the original firing half-angle were 10 degrees, 150 would add at most 5 degrees left or right; 200 would add at most 10. The actual original angle depends on the stage.'),
     'asteroid_interval_min_seconds': ('Asteroid wait: min seconds',
         'Lower end of the random wait from one asteroid appearance to the next. A new combat stage also chooses an initial wait. Use stock in both asteroid cells for original timing.',
@@ -118,7 +122,8 @@ GROUPS = (
         'center_attack_entry_max.3_warps', 'center_attack_entry_max.2_warps',
         'center_attack_entry_max.1_warp')),
     ('ENEMY FIRING', ('enemy_fire_percent', 'enemy_bullet_max',
-        'enemy_shot_speed_max_percent', 'enemy_shot_spread_max_percent')),
+        'enemy_shot_speed_max_percent', 'enemy_shot_spread_max_percent',
+        'formation_shot_spread_max_percent')),
     ('ASTEROIDS', ('asteroid_interval_min_seconds', 'asteroid_interval_max_seconds')),
     ('BEAMS', ('beam_interval_min_seconds', 'beam_interval_max_seconds', 'beam_width_max_percent')),
     ('ARMOR', ('center_armor_percent',)),
@@ -141,15 +146,29 @@ COLUMNS = tuple((key, heading + (SLOWDOWN_MARKER if key in SLOWDOWN_RISKS else '
                 for key, heading, *rest in COLUMNS)
 
 
+# Earlier grouped sheets ended with beams, then optional armor and formation aim.
+PREVIOUS_GROUPED_COLUMNS = tuple(c for c in COLUMNS if c[0] != 'formation_shot_spread_max_percent') + (
+    next(c for c in COLUMNS if c[0] == 'formation_shot_spread_max_percent'),)
+
+
 def workbook_columns(sheet):
     """Recognize complete layouts before interpreting any numeric cells."""
-    for columns in (COLUMNS, UNGROUPED_COLUMNS, COLUMNS[:-1], UNGROUPED_COLUMNS[:-1]):
-        if all(sheet.cell(HEADER_ROW, i).value in (heading, LEGACY_BY_KEY[key], PLAYER_HELP[key][0])
-               for i, (key, heading, *_rest) in enumerate(columns, 1)):
-            if len(columns) < len(COLUMNS) and any(sheet.cell(n,len(COLUMNS)).value is not None
-                                                   for n in range(HEADER_ROW, LAST_ROW+1)):
+    size = max((cell.column for line in sheet.iter_rows(min_row=HEADER_ROW, max_row=LAST_ROW)
+                for cell in line if cell.value is not None), default=0)
+    if size > len(COLUMNS):
+        raise ValueError('Tuning has extra columns; only the supported settings are imported')
+    if size >= 21:  # Armor and formation aim were appended after the first 21 settings.
+        for layout in (COLUMNS, PREVIOUS_GROUPED_COLUMNS, UNGROUPED_COLUMNS):
+            if layout is COLUMNS and size != len(COLUMNS):
                 continue
-            return columns
+            for i, (key, heading, *_rest) in enumerate(layout[:size], 1):
+                names = {heading, LEGACY_BY_KEY[key], PLAYER_HELP[key][0]}
+                if key == 'enemy_shot_spread_max_percent':
+                    names.add('Enemy aim variation: max %')
+                if sheet.cell(HEADER_ROW, i).value not in names:
+                    break
+            else:
+                return layout[:size]
     raise ValueError('Tuning column headers changed; keep a supported grouped or original layout')
 
 
@@ -184,8 +203,6 @@ def read_workbook(path=WORKBOOK):
             raise ValueError('Workbook needs its Tuning sheet')
         sheet = book['Tuning']
         columns = workbook_columns(sheet)
-        if sheet.max_column > len(COLUMNS) and any(cell.value is not None for line in sheet.iter_rows(min_row=HEADER_ROW, max_row=LAST_ROW, min_col=len(COLUMNS)+1) for cell in line):
-            raise ValueError('Tuning has extra columns; only the supported settings are imported')
         rows = []
         for n in range(FIRST_ROW, LAST_ROW+1):
             row = {'center_attack_entry_max': {}}
@@ -221,6 +238,7 @@ def read_workbook(path=WORKBOOK):
                 else:
                     row[key] = value
             row.setdefault('center_armor_percent', 0)  # Pre-armor workbooks retain one-hit play.
+            row.setdefault('formation_shot_spread_max_percent', row['enemy_shot_spread_max_percent'])
             if type(row['loop']) is not int or not 1 <= row['loop'] <= 11:
                 raise ValueError(f'Tuning row {n}: Loop must be 1..11')
             if boards != field_value(row, 'boards'):
@@ -396,7 +414,7 @@ def create_workbook(path, document):
     guide.column_dimensions['D'].width = 42
     guide.sheet_properties.tabColor = '4472C4'
     steps = (
-        ('1. Edit', 'Use the Tuning tab. All twenty-two columns are together: one row per loop. Freeze panes keep Loop and Boards visible while scrolling. Filter arrows are in the headers.'),
+        ('1. Edit', 'Use the Tuning tab. All twenty-three columns are together: one row per loop. Freeze panes keep Loop and Boards visible while scrolling. Filter arrows are in the headers.'),
         ('2. Understand', 'Hover over a header note, select a setting for its input hint, or use the Field guide. Enter percentages as whole numbers: type 125 for 125%, not 1.25.'),
         ('3. Set intervals', 'Use stock in both min/max cells for a hazard, or enter positive seconds in both. Minimum must not exceed maximum. Build checks catch pasted values that bypass spreadsheet validation.'),
         ('4. Save', 'Save this file as .xlsx. Keep the Tuning sheet name, column headers and eleven loop rows. Keep the derived Loop/Boards identities. Enter values directly; formulas are rejected.'),
@@ -486,9 +504,12 @@ def explain_workbook(book):
         ('Speed versus enemy gaps', 'Speed is how fast enemies travel along their route. Within-group gap is the wait before the next enemy in that SAME formation launches, not a fixed pixel distance. At Incoming 150, Within combat group: gap 150 roughly preserves the original real-time launch wait. The route stays the same size.'),
         ('Between whole formations', 'There is no spreadsheet control for the wait between whole formations. The native release rules and available slots determine when the next group launches. Warnings overlap the outgoing group and add no launch wait; about two seconds is a preview target, not a guaranteed pause. Within-group gaps can affect how long a formation takes to enter.'),
         ('Chance speed multiplies', 'Chance-stage total speed = Incoming group speed x Chance-stage extra speed / 100. Example: 125 x 150 / 100 = 187.5%. The within-group launch waits count down on that faster clock too; music, points and planet travel do not use this multiplier.'),
-        ('Firing has three controls', 'Frequency controls chances to fire; Enemy bullets on screen limits how many can exist; Enemy bullet speed controls travel speed. Aim variation scatters the aim of each shot. A higher percentage is not automatically harder: scattered aim can miss your current position.'),
+        ('Enemy firing and aim', 'Frequency controls chances to fire; Enemy bullets on screen limits how many can exist; Enemy bullet speed controls travel speed. P controls regular aim and Q controls aim during formation entry. A higher percentage is not automatically harder: scattered aim can miss your current position.'),
         ('Example values are not presets', 'Examples explain individual controls; they have not changed your saved settings. Try one cell at a time, save, rebuild and compare the same stage. A supported value is not a hardware-performance approval.'),
     )
+    for label in instructions['A']:
+        if label.value == 'Firing has three controls':
+            label.value = 'Enemy firing and aim'
     for title, text in extra:
         row = next((n for n in range(2, instructions.max_row+1) if instructions.cell(n, 1).value == title), instructions.max_row+1)
         for j, value in enumerate((title, text), 1):
@@ -497,7 +518,7 @@ def explain_workbook(book):
     if columns == COLUMNS:
         row = next((n for n in range(2, instructions.max_row+1) if instructions.cell(n, 1).value == 'Grouped column map'), instructions.max_row+1)
         instructions.cell(row, 1, 'Grouped column map')._style = copy(instructions.cell(3, 1)._style)
-        instructions.cell(row, 2, 'A-B Stages; C-G Formations (C incoming speed, D combat gap, E chance extra speed, F chance gap, G random types); H-L Ring attackers; M-P Enemy firing; Q-R Asteroids; S-U Beams, V Green armor chance. Earlier copies used a different column order; all saved values are preserved by setting name.')._style = copy(instructions.cell(3, 2)._style)
+        instructions.cell(row, 2, 'A-B Stages; C-G Formations (C incoming speed, D combat gap, E chance extra speed, F chance gap, G random types); H-L Ring attackers; M-Q Enemy firing (P regular aim, Q formation aim), R-S Asteroids, T-V Beams, W Green armor chance. Earlier copies used a different column order; all saved values are preserved by setting name.')._style = copy(instructions.cell(3, 2)._style)
         instructions.row_dimensions[row].height = 80
 
 
@@ -545,26 +566,33 @@ def group_workbook(source=WORKBOOK, destination=None):
     try:
         sheet = book['Tuning']
         old_columns = workbook_columns(sheet)
-        if len(old_columns) < len(COLUMNS):
+        while len(old_columns) < len(COLUMNS):
             from openpyxl.worksheet.table import TableColumn
+            index = len(old_columns) + 1
+            # Append missing legacy fields before moving the columns together by key.
+            new = UNGROUPED_COLUMNS[index-1]
+            letter = get_column_letter(index)
             table = sheet.tables['LoopTuning']
-            table.ref = f'A4:V{LAST_ROW}'
+            table.ref = f'A4:{letter}{LAST_ROW}'
             if table.autoFilter:
                 table.autoFilter.ref = table.ref
-            table.tableColumns.append(TableColumn(id=22, name=COLUMNS[-1][1]))
+            table.tableColumns.append(TableColumn(id=index, name=new[1]))
             for n in (1, 2):
-                sheet.unmerge_cells(f'A{n}:U{n}')
-                sheet.merge_cells(f'A{n}:V{n}')
-            sheet.print_area = f'A1:V{LAST_ROW}'
+                for area in list(sheet.merged_cells.ranges):
+                    if area.min_row == area.max_row == n and area.min_col == 1:
+                        sheet.unmerge_cells(str(area))
+                sheet.merge_cells(f'A{n}:{letter}{n}')
+            sheet.print_area = f'A1:{letter}{LAST_ROW}'
             for n in range(HEADER_ROW, LAST_ROW+1):
-                cell = sheet.cell(n, 22, COLUMNS[-1][1] if n == HEADER_ROW else 0)
+                value = new[1] if n == HEADER_ROW else expected['loops'][int(sheet.cell(n, 1).value)-1][new[0]]
+                cell = sheet.cell(n, index, value)
                 cell._style = copy(sheet.cell(n, 3)._style)
                 if n > HEADER_ROW:
                     cell.number_format = '0"%"'
             guide = book['Field guide']
             for i in range(1, 6):
-                guide.cell(23, i)._style = copy(guide.cell(22, i)._style)
-            old_columns += COLUMNS[-1:]
+                guide.cell(index+1, i)._style = copy(guide.cell(index, i)._style)
+            old_columns += (new,)
         old_positions = {column[0]: i for i, column in enumerate(old_columns, 1)}
         saved = {key: [copy(sheet.cell(n, i)) for n in range(HEADER_ROW, LAST_ROW+1)]
                  for key, i in old_positions.items()}
