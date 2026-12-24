@@ -14,9 +14,13 @@ def main():
  for name,actor,output,id,radius,speed in targets:
   for phase in(0,1):
    for double in(False,True):
-    for offset in ((0,30,(4 if name.startswith('parked')else 6))if not double and speed==0 else (0,30)):
+    width={'parked-inner':8,'parked-middle':6,'parked-outer':4}.get(name)
+    offsets=(0,30)
+    if not double and speed==0:
+     offsets+=(width,-width,width+1,-width-1) if width else (6,)
+    for offset in offsets:
      for slot in (range(3)if speed==0 else (0,)):
-      cases.append(dict(name=f'{name}/speed{speed}/phase{phase}/double{double}/offset{offset}/slot{slot}',actor=actor,output=output,id=id,radius=radius,speed=speed,phase=phase,double=double,offset=offset,slot=slot))
+      cases.append(dict(name=f'{name}/speed{speed}/phase{phase}/double{double}/offset{offset}/slot{slot}',expect_hit=offset==0 or bool(width and not double and abs(offset)<=width),actor=actor,output=output,id=id,radius=radius,speed=speed,phase=phase,double=double,offset=offset,slot=slot))
  # A parked miss must leave the original shot radius in L for the mover
  # sweep, even when the ring selector subtracts a nonzero oscillator offset.
  for actor,output in ((0x9010,0x9810),(0x9e00,0x9e80),(0x9e10,0x9e88)):
@@ -26,7 +30,7 @@ def main():
      for offset in (0,30):
       cases.append(dict(name=f'routed-fallback/{actor:04x}/ring{ring_offset}/phase{phase}/double{double}/offset{offset}',
                         actor=actor,output=output,id=0,radius=160,speed=-2,phase=phase,double=double,offset=offset,slot=0,ring_offset=ring_offset))
- assert len(cases)==414
+ assert len(cases)==468
  fixture=run/'config.lua';fixture.write_text('return '+lua(dict(cases=cases))+'\n')
  script=ROOT/'tests/collision-motion.lua';digest=sha(script.read_bytes());(run/'result.json').unlink(missing_ok=True)
  binding=run_mame('gyruss-nova',run,script,{'GYRUSS_COLLISION_MOTION_CONFIG':str(fixture)},seconds=700)

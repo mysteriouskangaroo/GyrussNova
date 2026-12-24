@@ -338,7 +338,7 @@
       "initial_rings": 1,
       "center_layout": "native_3760_ring_order",
       "initial_appearance": "after_ship_center_before_warp_caption",
-      "attack_policy": "seek_each_free_frame",
+      "attack_policy": "seek_during_entry_then_standard_bursts",
       "parked_update": "cached_frame_private_30db",
       "formation_batches": 4,
       "entry_slots": 6,

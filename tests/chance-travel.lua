@@ -8,6 +8,7 @@ frames=0
 local trace,sounds,warps={},{},{}
 local warp=nil
 local label,erased=false,false
+local erase_frame,banner_frame=-1,-1
 local function tap(a,name,fn)
  taps[#taps+1]=mem:install_read_tap(a,a,name,function()
   local pc=cpu.state["PC"].value;if pc==a or pc==a+1 then fn()end
@@ -32,7 +33,8 @@ tap(0x38,"travel-caption",function()
  if not playing()or not start or done then return end
  local de=cpu.state["DE"].value
  if de>=0x120 and de<=0x125 then label=true end
- if de==0x320 then erased=true end
+ if de==0x320 and not erased then erased=true;erase_frame=frames-start end
+ if de==0x114 then banner_frame=frames-start end
 end)
 taps[#taps+1]=mem:install_write_tap(0xc100,0xc100,"travel-music",function(a,d,_)
  if playing()and start and not done then sounds[#sounds+1]=d end
@@ -47,7 +49,7 @@ emu.register_frame_done(function()
  if mode~=17 then return end
  local has29=false;for _,n in ipairs(sounds)do if n==0x29 then has29=true end end
  local f=assert(io.open("travel.json","w"))
- f:write(string.format('{"passed":%s,"travel_frames":%d,"banner_and_transition_frames":%d,"label":%s,"caption_erased":%s,"music29":%s,"trace":[',tostring(label and erased and has29 and #trace>150),done-start,frames-done,tostring(label),tostring(erased),tostring(has29)))
+ f:write(string.format('{"passed":%s,"travel_frames":%d,"banner_and_transition_frames":%d,"label":%s,"caption_erased":%s,"music29":%s,"erase_frame":%d,"banner_frame":%d,"trace":[',tostring(label and erased and has29 and #trace>150),done-start,frames-done,tostring(label),tostring(erased),tostring(has29),erase_frame,banner_frame))
  for i,t in ipairs(trace)do if i>1 then f:write(',')end;f:write('['..table.concat(t,',')..']')end
  f:write('],"warps":[')
  for i,t in ipairs(warps)do if i>1 then f:write(',')end;f:write('['..table.concat(t,',')..']')end

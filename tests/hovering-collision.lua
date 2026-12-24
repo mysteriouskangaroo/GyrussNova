@@ -46,7 +46,7 @@ local co=coroutine.create(function()
   wb(0x9400,c.frame)
   check(rb(view)==((rb(actor+13)+c.radial)&255)and rb(view+3)==((rb(actor+12)+c.angle)&255),'native hovering coordinates')
   local aim=c.mode=='displayed'and((rb(view+3)+c.offset)&255)or c.aim
-  wb(0x9300,c.double and 254 or 255);wb(0x9900,c.mode=='displayed'and(rb(view)+(c.radial_offset or 0))or 28)
+  wb(0x9300,c.double and 254 or 255);wb(0x9900,c.mode=='displayed'and(rb(view)+(c.radial_offset or 0))or c.start)
   wb(0x9903,aim);wb(0x9904,rb(0x9900));wb(0x9907,aim+6)
   if c.double then wb(0x930e,1)end
   local hit=false
@@ -64,7 +64,7 @@ local co=coroutine.create(function()
     if rb(0x9300)==0 then break end
    end
   end
-  if c.offset==0 and not c.radial_offset then
+  if c.pixel_match or (c.offset==0 and not c.radial_offset) then
    if hit then hits=hits+1 else missed_hits=missed_hits+1 end
    check(hit,'shot through visible hovering enemy missed')
    if hit then

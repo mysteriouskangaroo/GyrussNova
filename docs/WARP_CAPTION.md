@@ -1,4 +1,37 @@
-# One-warp caption corruption
+# Nova destination captions
+
+The three countdowns read `3 WARPS TO THE SATURN`, `2 WARPS TO THE SATURN`
+and `1 WARP TO THE SATURN` for Saturn. The approach reads
+`GO TO THE SATURN`. All six planets use these patterns. Neptune and Jupiter
+fill all 22 countdown cells and 17 approach cells. The final destination
+is **EARF** in both places. Its shared record at 1662 uses the native F
+glyph 93 and three trailing blanks to keep the seven-cell name width.
+
+The approach label stays up until the ship arrives. The old 75-frame
+countdown expired about halfway through the flight. At 0B9A the final
+FAST_TRAVEL tick now queues erase 0320 and enters 0C70 to queue CHANCE STAGE
+0114 in the same update. Only the banner uses the 120-frame timer. The
+three regular warp announcements still clear before combat.
+
+Text IDs 20..25 and 26..2B share six name records. The decoder at 134E
+returns the destination, color and glyphs for both draw (07E4) and erase
+(381C). It supplies a ten-cell or four-cell prefix length only for those
+IDs. The draw path at 318D selects the full prefix at 4AE9 or its suffix at
+4AEF. Erasing uses the same length and the native name terminator. The
+ordinary warp color cycle and the six approach colors remain intact.
+
+Bonus result cleanup at 0D56 used to borrow the leading space in URANUS.
+Its blank now lives at 0E67 after the object-clear return. Both address
+byte sums equal 75 hex, preserving the integrity calculation at 4C6D.
+
+Run `python tools/test_warp_caption.py` for all 24 draw/erase combinations,
+including adjacent tiles, and an ordinary game through the first bonus
+result. The gameplay observer checks literal Neptune glyphs throughout
+travel independently of the text records. `python tools/test_chance_travel.py`
+checks that the erase and banner commands coincide with the final motion tick.
+
+## Earlier one-warp caption corruption
+
 
 The three-warps cycle moved regular combat to total-stage phases0/1/2 and
 chance stages to3. One display consumer still applied the old stage+1

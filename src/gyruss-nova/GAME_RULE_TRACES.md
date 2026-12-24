@@ -372,14 +372,22 @@ ship arrival, even when960C=0 bypasses caption38AE. No Lua seeding is needed.
 5100 forces matching-phase30DB art after setting each angle;512F resets916E.
 No combat actors are allocated until active play; captions/music stay native.
 
-324B->5080 routes ordinary/chance waves to native3530/3257; survival5110
-starts combat scheduling on the first active frame. Survival5122 checks9010
-and, when free, sets921E=1 then enters3280's native
-candidate/transfer code. It seeks one group per free frame instead of waiting
-on90FE/912E; at most eight group probes cover all36 slots.333A consumes the
-one-transfer burst normally. After entries,5106 checks9010 before5074 services
-native924E orb requests, so even3481's busy-special fallback has9010 available.
-Occupied/dying9010 suppresses further ordinary allocation.50C2 initializes six entries in
+08C5 calls 9A00 to load the loop caps and run 324B. While 9601 is nonzero,
+5080 routes normal entries to 3530 and survival to 5117. Survival 5122
+uses 9010 only when free, sets 921E to one and probes a group at 3280.
+Private entry attackers still share the configured cap.
+
+With 9601 zero, 5080 sends both modes to 3257. Pending orbs have priority.
+Otherwise 3263 compares the previous mover count 913E with limit 91DE and
+starts a burst of 912E transfers when 90FE expires. At each life or phase
+setup, 4171 calls 5074 to clear 921E and 90FE before restoring parameters.
+This prevents a one-transfer remainder and its delay from carrying into a
+new life. The player death marker 961D still governs orb and score rules.
+509F/5106 lift the entry reservation after the last formation. Native
+32EE transfers the parked identity and its view to a free moving slot.
+22F3 counts movers before parked enemies, preserving the total population.
+
+50C2 initializes six entries in
 9030..9080, and50B2 waits only on those six. Forecast/release keep four cohorts.
 Native27AD returns escaped IDs12..35 to compact native center slots.
 50ED/50F0 use each ID's unchanged3760 coordinate-table row directly; all36

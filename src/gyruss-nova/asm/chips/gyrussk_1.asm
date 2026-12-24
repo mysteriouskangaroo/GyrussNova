@@ -522,8 +522,17 @@ NATIVE_STARTUP:
     DB $CD,$8E,$07,$E7,$C9,$E6,$0F,$E5,$21,$62,$33,$CF,$E1,$12,$CB,$92 ; $0789
     DB $79,$12,$CB,$D2,$C9 ; $0799
     INCLUDE "../scoring/score-digits.asm"
-    DB $21,$A6,$40,$D7,$EB ; $07E4
-    DB $5E,$23,$56,$23,$4E,$23,$7E,$FE,$9E,$C8,$12,$CB,$92,$79,$12,$CB ; $07E9
+; Both planet caption IDs share one name record. Draw the prefix first,
+; continuing from its final tile with the same color and native glyph loop.
+    ASSERT $ == $07E4
+    CALL CAPTION_RECORD
+    JR NC,$07EF
+    PUSH HL
+    CALL $318D ; CAPTION_PREFIX
+    POP HL
+    NOP
+    ASSERT $ == $07EF
+    DB $7E,$FE,$9E,$C8,$12,$CB,$92,$79,$12,$CB
     DB $D2,$23,$E7,$C3,$EF,$07,$21,$2B,$94,$34,$AF,$32,$2C,$94,$CD,$00 ; $07F9
     DB $14,$C9,$21,$2C,$94,$34,$C9
     ASSERT $ == $0810
@@ -540,7 +549,7 @@ GAME_SUBSTATE_POINTERS:
     DB $E7,$0B,$04,$0C,$98,$0C,$F7,$0C,$4E,$40,$97,$0D,$50,$40,$80,$15 ; $0850
     DB $70,$04,$60,$04,$50,$04,$40,$04,$30,$04,$20,$04,$10,$04,$00,$04 ; $0860
     DB $F0,$04,$E0,$04,$D0,$04,$C0,$04,$B0,$04,$A0,$04,$90,$04,$80,$30 ; $0870
-    DB $90,$05,$C0,$05,$E0,$05,$00,$3C,$F0,$15,$E0,$0A,$FF,$F4,$86,$01 ; $0880
+    DB $90,$05,$C0,$05,$E0,$05,$00,$3C,$F0,$15,$E0,$0A,$FF,$14,$87,$01 ; $0880 | 1 WARP TO
     DB $17,$83,$2A,$EE,$6D,$FA,$83,$39,$B1,$9E ; $0890
 ; The absolute stage and the 24-stage cycle share the same low two
 ; bits. Only a player's first stage gets the $25 lead-in to $26.
@@ -725,8 +734,8 @@ NOVA_PLANET_APPROACH_INIT:
     LD E,A ; $0B83
     LD D,0x1 ; $0B84
     RST 0x0038 ; $0B86
-    LD A,75 ; $0B87 | Two motion ticks per displayed frame, formerly 150.
-    LD (0x9465),A ; $0B89
+    ; Arrival, not a second timer, ends the caption. Keep the music at 0B8C.
+    DEFS $0B8C-$,0
     CALL 0x5dce ; $0B8C
     CALL 0x1b86 ; $0B8F
     LD A,0xfb ; $0B92
@@ -736,14 +745,11 @@ NOVA_PLANET_APPROACH_WAIT:
     CALL $3831
     CALL FAST_TRAVEL
     AND A
-    JP Z,NOVA_CHANCE_BANNER
-    LD HL,$9465
-    LD A,(HL)
-    AND A
-    RET Z
-    DEC (HL)
     RET NZ
-    JP NOVA_PLANET_CAPTION_ERASE
+    ; Queue erase and CHANCE STAGE in the same update, on the terminal tick.
+    CALL NOVA_PLANET_CAPTION_ERASE
+    JP NOVA_CHANCE_BANNER
+    DEFS $0BAF-$,0
     ASSERT $ == $0BAF
 NOVA_CHALLENGE_BREAKDOWN:
     LD DE,$011A ; Original100 x text. Draw it once, before consuming earned917E.
@@ -939,7 +945,9 @@ NOVA_AWARD_PARTIAL:
 
     DB $CD ; $0D42
     DB $2D,$3B,$3A,$26,$35,$32,$2C,$94,$11,$19,$03,$FF,$1C,$FF,$1C,$FF ; $0D43
-    DB $1E,$1E,$FF,$3A,$34,$41,$32,$52,$86,$32,$32,$86,$32,$B2,$85,$32 ; $0D53
+    DB $1E,$1E,$FF ; $0D53
+    LD A,(BONUS_RESULT_BLANK) ; Formerly the leading space in URANUS.
+    DB $32,$52,$86,$32,$32,$86,$32,$B2,$85,$32
     DB $92,$85,$32,$D2,$85,$32,$72,$86,$C3,$BA,$0D,$36,$00,$11,$02,$04 ; $0D63
     DB $18,$C4,$3A,$18,$44,$32,$2C,$94,$3A,$B0,$46,$32,$2B,$94,$3A,$F5 ; $0D73
     DB $57,$32,$03,$98,$32,$07,$98,$32,$0B,$98,$32,$0F,$98,$CD,$43,$0E ; $0D83
@@ -1025,7 +1033,10 @@ CLEAR_OBJECT_PAIRS:
     ADD HL,DE
     DJNZ CLEAR_OBJECT_PAIRS
     RET
-    DEFS $0E69-$,0
+; 0E+67 = 41+34 preserves the 0D50..0D5C integrity sum at 4C6D.
+    ASSERT $ == $0E67
+BONUS_RESULT_BLANK:
+    DB $83,0
     ASSERT $ == $0E69
 ; Restore native special-stage preparation and planet travel music.
     CALL $5152 ; Clear survival mode; replay native special-stage preparation.
@@ -1041,7 +1052,15 @@ CLEAR_OBJECT_PAIRS:
     DB $3C,$77,$19,$10,$FC,$21,$00,$99,$06,$0E,$77,$19,$10,$FC,$21,$03 ; $0ED3
     DB $98,$06,$04,$77,$19,$10,$FC,$32,$FD,$A7,$32,$FC,$A7,$21,$00,$90 ; $0EE3
     DB $11,$10,$00,$06,$3B,$36,$00,$19,$10,$FB,$C9,$3A,$2C,$94,$F7,$11 ; $0EF3
-    DB $0F,$00,$4C,$B4,$85,$01,$83,$F5,$6D,$EE,$47,$F5,$37,$9E,$CD,$BB ; $0F03
+    DB $0F,$00,$4C ; $0F03
+    ASSERT $ == $0F06
+CAPTION_WARP_NAME:
+    LD DE,$85D4 ; THE + name fills the right end of the 22-cell row.
+    LD BC,$0401 ; Four prefix cells, native flash color 1.
+    SCF
+    RET
+    DB 0,0,$9E ; Preserve first byte of native 0F10 startup sum.
+    DB $CD,$BB
     DB $01,$3A,$A9,$37,$2A,$AA,$37,$DF,$AC,$D6,$EB,$C2,$00,$00,$C3,$0B ; $0F13
     DB $08,$21,$4C,$0F,$E5,$3A,$2C,$94,$F7,$1A,$5E,$B6,$46,$C2,$24,$09 ; $0F23
     DB $35,$09,$39,$F9,$00,$04,$41,$8F,$2E,$F4,$43,$5C,$05,$32,$87,$01 ; $0F33
@@ -1110,8 +1129,22 @@ CLEAR_OBJECT_PAIRS:
     DB $0F,$FE,$0F,$20,$05,$21,$40,$94,$36,$FF,$21,$3E,$13,$CF,$32,$49 ; $1313
     DB $94,$3A,$31,$94,$0F,$0F,$0F,$0F,$E6,$0F,$FE,$0F,$20,$05,$21,$40 ; $1323
     DB $94,$36,$FF,$21,$3E,$13,$CF,$32,$4C,$94,$C9,$01,$02,$03,$04,$05 ; $1333
-    DB $06,$07,$11,$13,$15,$21,$22,$24,$31,$33,$01,$B4,$85,$01,$83,$83 ; $1343
-    DB $0F,$EE,$6D,$39,$7F,$83,$9E,$0E,$10,$11,$7F,$84,$21,$06,$94,$CD ; $1353
+    DB $06,$07,$11,$13,$15,$21,$22,$24,$31,$33,$01 ; $1343
+; Reuse the six retired duplicate name records for the common draw/erase
+; decoder. A = text ID. Return DE = tile, HL = name, C = color.
+; Carry marks a prefixed record, with its prefix length in B.
+    ASSERT $ == $134E
+CAPTION_RECORD:
+    LD B,A
+    LD HL,$40A6
+    RST $10
+    EX DE,HL
+    LD E,(HL)
+    INC HL
+    LD D,(HL)
+    JP $2ADF ; CAPTION_KIND
+    ASSERT $ == $135A
+    DB $0E,$10,$11,$7F,$84,$21,$06,$94,$CD
     DB $7F,$07,$C9,$2A,$C1,$94,$7D,$AC,$2F,$87,$87,$ED,$6A,$22,$C1,$94 ; $1363
     DB $ED,$5F,$85,$AC,$C9,$D0,$20,$E0,$0C,$F0,$04,$00,$08,$FE,$D9,$21 ; $1373
     DB $BF,$94,$11,$C0,$94,$01,$10,$00,$ED,$B8,$21,$C0,$94,$3A,$B7,$94 ; $1383
@@ -1123,7 +1156,7 @@ CLEAR_OBJECT_PAIRS:
     DB $0B,$08,$CD,$D6,$01,$CD,$43,$0E,$3A,$62,$96,$3C,$E6,$01,$32,$62 ; $13E3
     DB $96,$3E,$5A,$32,$65,$94,$3A,$F4,$24,$32,$2C,$94,$C9,$21,$0C,$14 ; $13F3
     DB $11,$B0,$94,$01,$11,$00,$ED,$B0,$C9,$FF,$05,$F6,$80,$32,$17,$9C ; $1403
-    DB $C9,$DD,$21,$74,$98,$FD,$BF,$24,$AE,$46,$6A,$86,$0F,$30,$F5,$FA ; $1413
+    DB $C9,$DD,$21,$74,$98,$FD,$BF,$24,$AE,$46,$0A,$87,$0F,$30,$F5,$FA ; $1413
     DB $48,$39,$0F,$6D,$9E,$21,$F4,$4A,$11 ; $1423
     DB $40,$9B ; $142C
     DB $01,$28,$00,$ED,$B0 ; $142E
@@ -1186,8 +1219,8 @@ ENTRY_RESUME_STATE_BALANCE:
     DB $C3,$0B,$08,$1E,$17,$FF,$3A,$E8,$05,$32,$2C,$94,$C9 ; $1593
     INCLUDE "../scoring/score-leader-insert.asm"
     INCLUDE "../scoring/lives-award.asm"
-    DB $6A ; $1662 Earth text
-    DB $86,$06,$83,$0F,$EE,$6D,$39,$7F,$83,$9E,$08,$D0,$80,$01,$D0,$80 ; $1663
+    DB $0A,$87,$06,$0F,$EE,$6D,$93,$83,$83,$83,$9E ; $1662 EARF, IDs 25 and 2B
+    DB $08,$D0,$80,$01,$D0,$80 ; $166D
     DB $0F,$D0,$80,$1D,$D0,$80,$2B,$F0,$00,$08,$F0,$00,$16,$F0,$00,$24 ; $1673
     DB $F0,$00,$32,$21,$EE,$90,$7E,$A7,$28,$1A,$35,$20,$38,$3A,$DE,$90 ; $1683
     DB $47,$3A,$44,$94,$87,$87,$D6,$0C,$ED,$44,$80,$32,$7E,$93,$AF,$32 ; $1693
@@ -1224,7 +1257,15 @@ READ_SELECTED_PLAYER_INPUT:
     DB $00,$00,$FD,$36,$01,$00,$FD,$36,$02,$00,$FD,$36,$03,$00,$C3,$3F ; $17EE
     DB $5D,$34,$03,$F0,$28,$E8,$00,$34,$CE,$10,$44,$B8,$20,$5C,$A8,$30 ; $17FE
     DB $78,$A0,$40,$94,$A8,$50,$AC,$B8,$60,$BC,$CE,$70,$C8,$E8,$80,$BC ; $180E
-    DB $03,$90,$B4,$85,$01,$30,$F5,$FA,$48,$39,$0F,$6D,$9E,$21,$38,$94 ; $181E
+    DB $03,$90 ; $181E
+    ASSERT $ == $1820
+CAPTION_DESTINATION:
+    CP 6
+    LD B,10 ; GO TO THE + space. Keep the planet-specific color.
+    JP NC,CAPTION_WARP_NAME
+    RET
+    DEFS $182B-$,0
+    DB $21,$38,$94
     DB $7E,$47,$E6,$3F,$28,$07,$3D,$28,$04,$05,$70,$18,$0F,$23,$5E,$23 ; $182E
     DB $56,$13,$72,$2B,$73,$EB,$7E,$1B,$3C,$12,$18,$E1,$78,$CB,$7F,$C2 ; $183E
     DB $CC,$18,$CB,$77,$20,$44,$C3,$10,$19 ; $184E
@@ -1262,7 +1303,7 @@ ANGLE_COMPONENT_LOOKUP:
     DB $CF,$CB,$78,$28,$05,$4F,$3E,$80,$91,$C9,$C6,$80,$C9,$3E,$68,$CB ; $19B1
     DB $70,$20,$EE,$AF,$18,$EB,$6E,$FF,$5C,$FF,$4A,$FF,$38,$FF,$26,$FF ; $19C1
     DB $14,$FF,$02,$FF,$F0,$FE,$DE,$FE,$CC,$FE,$BA,$FE,$A8,$FE,$96,$FE ; $19D1
-    DB $84,$FE,$72,$FE,$60,$FE,$14,$87,$01,$8F,$83,$2A,$EE,$6D,$FA,$37 ; $19E1
+    DB $84,$FE,$72,$FE,$60,$FE,$34,$87,$01,$8F,$83,$2A,$EE,$6D,$FA,$37 ; $19E1 | 2 WARPS TO
     DB $83,$39,$B1,$9E,$92,$00,$A4,$00,$B6,$00,$C8,$00,$DA,$00,$EC,$00 ; $19F1
     DB $FE,$00,$10,$01,$22,$01,$34,$01,$46,$01,$58,$01,$6A,$01,$7C,$01 ; $1A01
     DB $8E,$01,$A0,$01 ; $1A11

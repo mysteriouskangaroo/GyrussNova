@@ -13,13 +13,13 @@ VOLLEY_HANDLERS=bytes.fromhex(
     '210099cd395ac8320093af320099320499c9c8110204ff3ef0a7c9003a1e96b7f83a0996c9'
     '210899cd395ac8321093af320899320c99c9cd0e31d03e721805cd693e3e79cd4a5c3ef0c9'
     '211099cd395ac8322093af321099321499c9fe722805fe79c2385ce60f32c8973e13c3385c')
-# Reviewed5AE6..5B52: asteroid precheck, moving-ring selector, shared native
-# twelve-identity setup. Every branch/operand and the retired padding is guarded.
+# 5AE6..5B52: live asteroid first, then the hovering-ring selector.
+# Single-shot angular bounds are 8/6/4. Paired bounds are preserved.
 PARKED_SHOT_SELECTOR=bytes.fromhex(
-    '6fcd0a5b30043ef0b7c93a7694ed4485d6eafe0d3825c618fe0d382cc618fe0d3833afc9'
-    '3a209efeff3fd03a939e9482bbd03a909e95c60ffe15c9'
-    '010400d921b090fd2160981818010400d9217091fd219098180b'
-    '010400d9213092fd21c098111000060cc39e5b0000000000')
+    '6f3a209e3c20153a939e9482bb300d3a909e95c60ffe1530033ef0c9'
+    '3a7694ed4485d6eafe0d380ec618fe0d3814c618fe0d381aafc9'
+    '3e08d921b090fd21609818163e06d9217091fd219098180a'
+    '3e04d9213092fd21c098d9010400cb43280457873c5fd9111000060cc39e5b')
 
 def active(main):
     return main[0x301d:0x3023]in(bytes.fromhex('3200c0c3704f'),bytes.fromhex('3200c0c3cb06'))
@@ -95,7 +95,7 @@ def replace_db(path,changes):
 def validate(main,feature):
     expected={'first_planet':'Pluto','regular_phase':2,'initial_enemies':12,'incoming_enemies':24,
       'initial_rings':1,'center_layout':'native_3760_ring_order','parked_update':'cached_frame_private_30db','formation_batches':4,'entry_slots':6,'reserved_attack_slots':1,
-      'initial_appearance':'after_ship_center_before_warp_caption','attack_policy':'seek_each_free_frame',
+      'initial_appearance':'after_ship_center_before_warp_caption','attack_policy':'seek_during_entry_then_standard_bursts',
       'total_enemy_identities':36,'completion_bonus':5000,'deathless_last_enemy':2500,'state_address':0x961f,
       'vector_ram':[0x9c00,0x9e00],'retired_pointer_rows':[0,12,13,20,21]}
     if feature!=expected:raise ValueError('Unreviewed survival allocation')
@@ -103,7 +103,7 @@ def validate(main,feature):
     for i,t in enumerate(tables):
         if t['original_address']!=BASES[i]or t['ram_address']!=RAM+i*64:raise ValueError('Vector allocation changed')
         if main[0x4fd2+i*16:0x4fe2+i*16]!=b''.join(v.to_bytes(2,'little')for v in t['quarter']):raise ValueError('Vector quarter differs from assembly authoring source')
-    guards={0x301d:'3200c0c3cb06',0x4171:'cd5250',0x3254:'c38050',0x3a34:'c32f51',0x3544:'7e47fe04',
+    guards={0x301d:'3200c0c3cb06',0x4171:'cd7450',0x3254:'c38050',0x3a34:'c32f51',0x3544:'7e47fe04',
             0x355e:'cdff2700',0x35ca:'cdb250',0x09ca:'cdd95000',0x35a9:'cded50',
             0x0e3f:'c39a5c',0x0da2:'cd3951',0x38ae:'cdc938',0x4ebf:'21409c',0x4ec5:'21409c',0x4f11:'21409d'}
     for a,h in guards.items():
@@ -112,8 +112,12 @@ def validate(main,feature):
     if main[0x35d0:0x35d4]!=bytes(4):raise ValueError('Barrier must use selected six/ten-slot count')
     if main[0x50ed:0x5100]!=bytes.fromhex('dd7e0987c6606f26377edd770c237edd770dc9')or main[0x35af:0x35bb]!=bytes.fromhex('21603711bc90014824c3b251')or main[0x51b2:0x51c0]!=bytes.fromhex('eda0eda07bc60e5f30011410f3c9'):
         raise ValueError('Survival must retain native identity/ring order for radial collision dispatch')
-    if main[0x5110:0x512f]!=bytes.fromhex('3a0196a7ca06513a3e91fe03d42251c330353a1090a7c03e01321e92c38032')or main[0x5139:0x5144]!=bytes.fromhex('3a1f96a7c4f7393a5958c9'):
-        raise ValueError('New-announcement seed, isolated cohort release or bounded one-slot attack changed')
+    if (main[0x5074:0x507e]!=bytes.fromhex('af321e9232fe90c35250') or
+        main[0x5080:0x5091]!=bytes.fromhex('3a0196a7ca57323a1f96a7c21751c33035') or
+        main[0x509f:0x50af]!=bytes.fromhex('3a1f96a7c206513a0596fe16d03e0ac9')):
+        raise ValueError('Shared settled burst setup, dispatch or native slot limit changed')
+    if main[0x5106:0x512f]!=bytes.fromhex('3a0196a7caa6503e0137c9'+'00'*6+'3a3e91fe03d42251c330353a1090a7c03e01321e92c38032')or main[0x5139:0x5144]!=bytes.fromhex('3a1f96a7c4f7393a5958c9'):
+        raise ValueError('New-announcement seed, isolated cohort release or reserved entry slot changed')
     if main[0x5100:0x5106]!=bytes.fromhex('cd263ec3e430')or main[0x3a23:0x3a26]!=bytes.fromhex('cd0051'):
         raise ValueError('Seeded output art must be initialized with the completed angle')
     if main[0x2aeb:0x2af1]!=bytes.fromhex('c34551000000')or main[0x506a:0x5074]!=bytes.fromhex('210090a6478780c3ca2a')or main[0x5145:0x5152]!=bytes.fromhex('3a1d962f07211f96a6c36a5000'):
@@ -131,9 +135,9 @@ def validate(main,feature):
             collision[a-0x590e:a-0x590e+len(bytes.fromhex(h))]=bytes.fromhex(h)
         collision[0x5a04-0x590e:0x5ae6-0x590e]=VOLLEY_HANDLERS
         collision[0x5bad-0x590e:0x5bb9-0x590e]=bytes.fromhex('cdae5ad9110104ff3ef0a7c9')
-        # Same twelve identities per native ring and unchanged angular tests.
+        # Same twelve identities per ring. Only parked single shots widen.
         # Select against the rendered9476 displacement, preserving raw L for
-        # the routed-target fallback. Retire unused5B00, not another scan.
+        # the routed-target fallback. No additional scan.
         collision[0x5ae6-0x590e:0x5b53-0x590e]=PARKED_SHOT_SELECTOR
     # Reset-time DIP decoder lies between the collision routines.
     collision[0x59bd-0x590e:0x59c0-0x590e]=bytes.fromhex('cdf34b')
@@ -142,7 +146,8 @@ def validate(main,feature):
     if (main[0x9d6]!=1 or main[0x9f8:0x9fa]!=bytes.fromhex('0624') or
             main[0x9fa:0xa1a]!=canonical[0x9fa:0xa1a] or main[0xb50:0xb64]!=canonical[0xb50:0xb64] or
             main[0x8f8:0x8fb]!=bytes.fromhex('cdd209') or main[0xdc1:0xdc7]!=bytes.fromhex('cd430ecde309') or
-            main[0xe43:0xe69]!=bytes.fromhex('cd689baf111000061e7719cd600e2110981e04061ccd600e21009906077719771910fac90000') or
+            main[0xd56:0xd59]!=bytes.fromhex('3a670e') or # Dedicated bonus cleanup blank.
+            main[0xe43:0xe69]!=bytes.fromhex('cd689baf111000061e7719cd600e2110981e04061ccd600e21009906077719771910fac98300') or
             main[0x664]!=18 or main[0x3af2:0x3b1f]!=bytes.fromhex('dd21b090111000216098010012dd7e00a72014cd8113772c712c712c0f0f0f0f772cdd1910e7c97dc6046f18f5')):
         raise ValueError('Parked save, borrowed constants, attract integrity words or travel star initialization changed')
     if main[0x09e7]!=36 or main[0x23b0:0x23b6]!=bytes.fromhex('3a00940fe61f') or main[0x23e1:0x23e3]!=bytes.fromhex('0624'):
@@ -151,5 +156,5 @@ def validate(main,feature):
             main[0x30db:0x30e5]!=bytes.fromhex('3a0094ddae0fe607c0c5')):
         raise ValueError('Private parked-art BC/phase/effect-return contract changed')
     return ['Native36 parked-enemy updates: identical coordinates, animation phases and writes; shared oscillator offsets and private30DB; native2411 effect stack return retained',
-            'Survival:Pluto onward phase2;12 seeded targets,4x6 entries,1 concurrent center slot;36 identities in native3760 compact center positions;5000 completion award',
+            'Survival:Pluto onward phase2;12 seeded targets,4x6 entries,1 reserved native slot during entry, standard bursts afterward;36 identities in native3760 compact center positions;5000 completion award',
             'Lossless512-byte movement vectors expanded to9C00..9DFF before NMI enable; same per-tick lookups; original geometry retained']

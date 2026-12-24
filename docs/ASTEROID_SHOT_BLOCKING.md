@@ -12,8 +12,8 @@ the existing single/paired angular bounds, and the player-shot radial sweep
 The native asteroid movement, appearances, cooldown, player-ship collision,
 death cleanup and wave-end wait remain intact.
 
-5AE6 calls the constant-time check at5B0A. It preserves both register banks
-and IX/IY, returning F0/NZ through the six existing shot-hit callers. It never
+5AE6 checks the asteroid inline before applying the parked single-shot
+angle limits. A hit returns F0/NZ to the existing callers. The check never
 writes the asteroid's record or queues an enemy kill. Sharing the three native
 ring-setup tails and reclaiming the retired5B00 selector fits the change inside
 5AE6..5B52; routed collision at5B53/5B66 and enemy-shot/ship collision stay fixed.

@@ -14,6 +14,7 @@ m.ioport.ports[':DSW2'].fields['Lives'].user_value=0
 m.ioport.ports[':DSW2'].fields['Difficulty'].user_value=tonumber(os.getenv('GYRUSS_SURVIVAL_DIP')or '0')
 local f=0;local taps={};local errors={};local nmi=nil;local started=false;local requested=false
 local r={frames=0,seed_events=0,cohorts=0,center_attacks_during_entries=0,max_primary=0,max_background=0,max_targets=0,
+ max_settled_attackers=0,max_resumed_attackers=0,max_resumed_last_three=0,
  max_nmi_us=0,nested_nmi=0,resets=0,deaths=0,awards=0,award_packets=0,round_checks=0,vector_writes_after_boot=0,
  max_raw_buckets={0,0,0,0},queue_builds=0,queue_truncations=0,min_stack=65535,snapshots=0,errors=errors}
 local booted=false;local captures={};local award_active=false;local award_stage=nil;local seed_frame=nil;local cleared_frame=nil
@@ -86,6 +87,16 @@ emu.register_frame_done(function()
   local total=background+count(0x9e00,0x9e10,16,true)
   for a=0x9010,0x90a0,16 do if mem:read_u8(a)==255 and mem:read_u8(a+9)<36 and mem:read_u8(a+10)~=7 and mem:read_u8(a+10)~=8 and not(a==0x90a0 and mem:read_u8(0x915e)~=0)then total=total+1 end end
   r.max_primary=math.max(r.max_primary,primary);r.max_background=math.max(r.max_background,background);r.max_targets=math.max(r.max_targets,total)
+  -- Exclude orbs, explosions and parked views. Only sample actual combat
+  -- after the entry barrier, with the ship live and this player's wave active.
+  if mem:read_u8(0x942c)==7 and mem:read_u8(0x9000)==255 and mem:read_u8(0x9601)==0 and mem:read_u8(0x961f)==1 then
+   local airborne=total-background
+   r.max_settled_attackers=math.max(r.max_settled_attackers,airborne)
+   if mem:read_u8(0x961d)&128~=0 then
+    r.max_resumed_attackers=math.max(r.max_resumed_attackers,airborne)
+    if total<=3 then r.max_resumed_last_three=math.max(r.max_resumed_last_three,airborne)end
+   end
+  end
   if total>36 or primary>12 then fail('pool population overflow')end
   if seed_frame and f-seed_frame==8 then snapshot('three-rings')end
   if r.cohorts>0 and mem:read_u8(0x9010)==255 and f%120==0 then snapshot('concurrent-attacks')end

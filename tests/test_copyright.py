@@ -170,12 +170,13 @@ class CopyrightTests(unittest.TestCase):
         self.assertEqual(game[0x2c37:0x2c55],base[0x2c37:0x2c55])
         # Source-built original credit flash/text/borrowers and native stage advancement stay exact.
         self.assertEqual(game[0xcb6:0xcf7],base[0xcb6:0xcf7])
-        # Cycle adapter and 75-frame caption. Both flights use the same two-tick helper.
+        # Cycle adapter and arrival-triggered caption erase. Both flights use the same two-tick helper.
         self.assertEqual(game[0x0b71:0x0b7a],base[0x0b71:0x0b7a])
         self.assertEqual(game[0x0b7a:0x0b7d],bytes.fromhex('cd3f4f'))
-        self.assertEqual(game[0x0b7d:0x0b88],base[0x0b7d:0x0b88])
-        self.assertEqual(game[0x0b88],75)
-        self.assertEqual(game[0x0b89:0x0b9a],base[0x0b89:0x0b9a])
+        self.assertEqual(game[0x0b7d:0x0b87],base[0x0b7d:0x0b87])
+        self.assertEqual(game[0x0b87:0x0b8c],bytes(5))
+        self.assertEqual(game[0x0b8c:0x0b9a],base[0x0b8c:0x0b9a])
+        self.assertEqual(game[0x1662:0x166d],bytes.fromhex('0a87060fee6d938383839e'))
         self.assertEqual(game[0x0b9d:0x0ba0],game[0x0d9a:0x0d9d])
         allowed.add(0x0d9b)
         allowed.update(range(0x1bcf,0x1be0))
@@ -199,7 +200,33 @@ class CopyrightTests(unittest.TestCase):
         allowed.update(range(0x4ec5,0x4ec8))
         allowed.update(range(0x4f70,0x4faf))
         allowed.update(range(0x4fd2,0x5152))
-        self.assertEqual(game[0x0d42:0x0d9a],base[0x0d42:0x0d9a])
+        # The name no longer starts with a blank. Keep the same cleanup
+        # instruction and 4C6D sum, changing only the operand of LD A,(nn).
+        self.assertEqual(game[0x0d42:0x0d9a],
+                         base[0x0d42:0x0d57]+bytes.fromhex('670e')+base[0x0d59:0x0d9a])
+        self.assertEqual(game[0x0e67],base[0x4134])
+        self.assertEqual(game[0x0e67],0x83)
+        allowed.update((0x0d57,0x0d58))
+        # The two sets of caption IDs share names. Former duplicate
+        # records hold the decoder and prefix. Check their exact boundaries.
+        self.assertEqual(game[0x40f2:0x40fe],base[0x40e6:0x40f2])
+        self.assertEqual(game[0x4ae9:0x4af4],bytes.fromhex('9db18339b183397f0f839e'))
+        for lo,hi in ((0x07e4,0x07ef),(0x381c,0x3831),(0x40f2,0x40fe)):
+            allowed.update(range(lo,hi))
+        for text_id in range(0x20,0x2f):
+            offset=0x40a6+text_id*2
+            start=int.from_bytes(base[offset:offset+2],'little')
+            end=base.index(0x9e,start+3)+1
+            if text_id>=0x2c:
+                self.assertEqual(game[start+2:end],base[start+2:end])
+                self.assertEqual(int.from_bytes(game[start:start+2],'little'),
+                                 0x8714 if text_id==0x2e else 0x8734)
+            elif text_id<0x26:
+                self.assertEqual(game[start:start+2],bytes.fromhex('0a87'))
+                self.assertEqual(game[start+2],base[start+2])
+                self.assertEqual(game[start+3:game.index(0x9e,start+3)].rstrip(b'\x83'),
+                                 bytes.fromhex('0fee6d93') if text_id==0x25 else base[start+3:end-1].strip(b'\x83'))
+            allowed.update(range(start,end))
         self.assertEqual(game[0x0d9a:0x0d9d],bytes.fromhex('cdd81b'))
         self.assertEqual(game[0x0d9d:0x0da2],base[0x0d9d:0x0da2])
         self.assertEqual(game[0x0da2:0x0da5],bytes.fromhex('cd3951'))

@@ -432,10 +432,10 @@ def structural(chips, manifest):
                 main[0x5c9a:0x5ca6]!=bytes.fromhex("3e05f53effcd5b5cf1c33f5c") or
                 main[0xc7c:0xc7f]!=bytes.fromhex("cd9a5c")):
             raise ValueError("Opening and later warp sound routes changed")
-        if main[0xb71:0xb9a] != bytes.fromhex("cd0438cd684bcdf23acd3f4f0f0fe607c6205f1601ff3e4b326594cdce5dcd861b3efb323b94c30b08"):
+        if main[0xb71:0xb9a] != bytes.fromhex("cd0438cd684bcdf23acd3f4f0f0fe607c6205f1601ff0000000000cdce5dcd861b3efb323b94c30b08"):
             raise ValueError("Native planet-approach initialization changed")
-        if main[0xb9a:0xbaf] != bytes.fromhex("cd3138cdd81ba7ca700c2165947ea7c835c0c39b0c"):
-            raise ValueError("Double-speed travel or caption countdown changed")
+        if main[0xb9a:0xbaf] != bytes.fromhex("cd3138cdd81ba7c0cd9b0cc3700c00000000000000"):
+            raise ValueError("Double-speed travel or arrival-triggered caption erase changed")
         if (main[0xd97:0xda2]!=bytes.fromhex("cd3138cdd81ba7c0cd2e17") or
                 main[0x1bc3:0x1be0]!=bytes.fromhex("cb1ccb1dcb2ccb1dcb2ccb1d0604cb2ccb1d10fac9cde01bb7c8c3e01b")):
             raise ValueError("Ship travel must stop on the first terminal tick")

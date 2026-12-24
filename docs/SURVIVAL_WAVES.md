@@ -1,6 +1,6 @@
 # Survival waves
 
-From Pluto's first **1 WARP TO PLUTO** (board7) onward, each planet's last
+From Pluto's first **1 WARP TO THE PLUTO** (board7) onward, each planet's last
 regular wave is a survival wave. Neptune's opening three waves stay unchanged;
 subsequent loops include Neptune survival waves. Chance stages retain their
 existing rules.
@@ -8,10 +8,10 @@ existing rules.
 Twelve enemies fill the innermost center ring after the ship reaches the center,
 as the new level's warp announcement begins. Four
 formations bring six enemies each: **12 + 24 = 36 ordinary enemy identities**.
-Escaped arrivals fill the remaining native center positions. One ordinary center enemy can attack
-and shoot alongside the incoming formation, using native behavior. This trial
-uses the existing ten moving records and36 background records; it does not
-implement fifteen independently moving actors.
+Escaped arrivals fill the remaining native center positions. During entry,
+one native attacker can use 9010 alongside the six incoming enemies. Private
+attackers remain subject to the loop's entry limit. Once entry ends, survival
+uses the same attack bursts as other regular waves, including after a death.
 
 Clearing the wave awards **5,000 additional points once**. The normal formation
 bonus remains separate and progresses/resets as before. The last ordinary
@@ -71,15 +71,17 @@ second-stream source offset: the forecaster retains the original record count,
 even when only six are launched. Thus the second marker remains tied to the
 actual second stream; it is not recalculated as the midpoint of six.
 
-Entry slots are9030..9080. Ordinary survival attacks search9010 only;9020
-stays free, and90A0 retains native special-object ownership. While a cohort is
-moving, a free reserved slot seeks one native candidate group each frame. It
-bypasses the ordinary idle-delay/burst-start gates90FE/912E. Eight searches
-cover all groups;916E starts at0 so the first search finds the initial ring.
-Once9010 is occupied, no new ordinary attack is sought until it becomes free.
-After entries, pending native orb requests have priority, with9010 checked
-first so the native busy-special fallback also cannot allocate a second ordinary
-attacker. The paths and projectile rules themselves retain their existing values.
+Entry slots are 9030..9080. During entry the reserved native slot 9010
+seeks one candidate group per free frame, bypassing the ordinary delay.
+Eight searches cover all 36 positions. The private scheduler shares the
+entry cap and the separate asteroid keeps 9E20.
+
+When entries finish, 5080 sends all regular waves to 3257. The same route
+runs after a life is lost with no entries pending. A pending orb group gets
+priority. Otherwise the normal difficulty settings determine burst size
+(912E), delay (907E) and concurrent mover limit (91DE). Even two survivors
+can attack together. No extra identities or scans are needed.
+
 A new center release
 never shares the frame that allocates a new cohort. The six-entry barrier
 ignores independent center/special actors, so missed enemies cannot block the
@@ -123,15 +125,20 @@ are preserved locally. The direct-skip density tests must still retain36 targets
 39F7 sets coordinates, then5100 forces each actor's matching phase through30DB
 to complete every sprite view before copying. Native3831/3938 warp stars remain
 in inactive views; these are not enemies. No formation/attacker is allocated
-here;512F resets916E, not other global tails.324B->5080->5110 schedules combat
+here;512F resets916E, not other global tails.324B->5080->5117 schedules combat
 on the first active frame; native launch delays, captions, cues and music remain.
 
 5080 retains native3530/3257 paths for other waves. Survival5122 checks9010,
 sets921E=1 and enters3280's native candidate/transfer path, bypassing idle gates.
-333A consumes that direct-search transfer count without underflow.5106/5074 preserve
-native orb priority after entries while requiring the ordinary slot to be free.
-509F caps survival ordinary attacks at one throughout the wave; other waves
-retain native population limits.50C2 selects six entry records and the shifted
+333A consumes that direct-search transfer count without underflow. The
+509F/5106 single-slot restriction applies only during survival entry.
+At phase setup, 4171 calls 5074 to clear the old burst remainder (921E)
+and cooldown (90FE) before 5052 restores the mode and destinations. This
+also covers the per-life path through 2E5D. The capacity regression seeds
+a one-transfer remainder and a long cooldown, then checks sparse groups
+with one to three survivors through the real scheduler.
+
+50C2 selects six entry records and the shifted
 base, while50B2 selects the six/ten-slot barrier. Forecast and release retain
 the native four-cohort bound.50ED/50F0 select the target ID's native3760 center-position row;
 native27AD transfers each escaped entry into its existing background identity.

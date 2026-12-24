@@ -33,7 +33,10 @@ def main():
         trace=scenario['trace']
         assert [r[5] for r in trace]==[1+i//rate for i in range(len(trace))]
         assert scenario['travel_frames']==1+(len(trace)+rate-1)//rate
-        assert [r[2] for r in trace]==[max(0,150//rate-i//rate) for i in range(len(trace))]
+        if rate==1:
+            assert [r[2] for r in trace]==[max(0,150-i) for i in range(len(trace))]
+        else:
+            assert scenario['erase_frame']==scenario['banner_frame']==trace[-1][5]
         assert scenario['warps']
         for frames,ticks in scenario['warps']:
             assert 154<=ticks<=156 and frames==(ticks+rate-1)//rate,(frames,ticks,rate)
@@ -54,7 +57,7 @@ def main():
     assert growth[0][:min(counts)]==growth[1][:min(counts)]
     assert abs(a['travel_frames']-2*b['travel_frames'])<=3
     assert 120<=b['banner_and_transition_frames']<=122
-    write(target,{'passed':True,'runs':runs,'matching_motion_ticks':common,'native_radial_step_fixed8':192,'radial_steps_compared':min(counts),'native_radial_tick_counts':counts,'natural_travel_frames':[a['travel_frames'],b['travel_frames']],'inherited_initial_fractions':seeds,'limits':'Read-only observer with real joystick/fire and native255-lives DIP. Compares the common native travel sequence and exact fraction-dependent terminal tick: ship progression and background selector, two motion ticks per Nova frame and a 75-frame caption; then exact00C0 fixed-point radial increments until the unchanged radius<2 exit. Native initial fractions can differ following intentional gameplay changes; they are recorded rather than forced. Captures actual screens; does not establish exhaustive physical-board timing.'})
+    write(target,{'passed':True,'runs':runs,'matching_motion_ticks':common,'native_radial_step_fixed8':192,'radial_steps_compared':min(counts),'native_radial_tick_counts':counts,'natural_travel_frames':[a['travel_frames'],b['travel_frames']],'inherited_initial_fractions':seeds,'limits':'Read-only observer with real joystick/fire and native255-lives DIP. Compares the common native travel sequence and exact fraction-dependent terminal tick: ship progression and background selector, two motion ticks per Nova frame and a caption held through the last travel tick; then exact00C0 fixed-point radial increments until the unchanged radius<2 exit. Native initial fractions can differ following intentional gameplay changes; they are recorded rather than forced. Captures actual screens; does not establish exhaustive physical-board timing.'})
     print('PASS: two native motion ticks per Nova frame for both flights, with the plain banner retained.')
 
 if __name__=='__main__':main()

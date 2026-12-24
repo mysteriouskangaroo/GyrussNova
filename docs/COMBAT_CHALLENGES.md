@@ -22,7 +22,7 @@ and later. This is separate from the [per-formation awards](PROGRESSIVE_FORMATIO
 
 ## Source and state flow
 
-At `0B71`, the planet approach sets a 75-frame caption and starts tune
+At `0B71`, the planet approach shows the destination until arrival and starts tune
 `29` after the `15` sweep. Both the ordinary flight at `0D97` and planet
 approach at `0B9A` update the star field once per frame and call `1BD8`.
 That helper runs up to two original `1BE0` motion steps and exits immediately
@@ -32,7 +32,8 @@ displacement calculation at `1BC3` loops its last four shifts to make room.
 at difficulty 1. Measured warp time fell from 155 to 78 frames. Planet
 travel including setup fell from 290 to 146 frames.
 
-0C70 then clears the panel, draws original CHANCE STAGE text0114, restores the
+The final motion tick queues caption erase0320. In the same update,
+0C70 clears the panel, draws original CHANCE STAGE text0114, restores the
 player and sets120 frames.0CA0 refreshes background/player during this plain
 banner, erases it and requests the native35 cue. A one-frame state16 advance
 then enters active17. The player gun is suppressed during banner and results.

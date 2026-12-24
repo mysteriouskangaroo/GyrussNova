@@ -10,14 +10,16 @@ local frames,checks,commits=0,0,0;local errors={};local phase='boot';local taps=
 local function check(ok,s)checks=checks+1;if not ok then error(s)end end
 local commit_mode=false
 local function tap(a,fn)taps[#taps+1]=mem:install_read_tap(a,a,'survival-'..a,function()local pc=cpu.state.PC.value;if pc==a or pc==a+1 then fn()end end)end
-tap(0x05f4,function()if commit_mode then cpu.state.PC.value=0x9e00;cpu.state.SP.value=0x9ef2;commits=commits+1 end end)
+tap(0x05f4,function()if commit_mode then cpu.state.PC.value=0x9fa0;cpu.state.SP.value=0x9ff2;commits=commits+1 end end)
 local function invoke(a)
  mem:write_u8(0xc000,0);mem:write_u8(0xc180,0)
- mem:write_u8(0x9e00,0xc3);mem:write_u16(0x9e01,0x9e00);mem:write_u16(0x9ef0,0x9e00)
- cpu.state.SP.value=0x9ef0;cpu.state.PC.value=a;coroutine.yield()
- check(cpu.state.PC.value==0x9e00 and cpu.state.SP.value==0x9ef2,string.format('return PC%04X SP%04X from%04X',cpu.state.PC.value,cpu.state.SP.value,a))
+ mem:write_u8(0x9fa0,0xc3);mem:write_u16(0x9fa1,0x9fa0);mem:write_u16(0x9ff0,0x9fa0)
+ cpu.state.SP.value=0x9ff0;cpu.state.PC.value=a;coroutine.yield()
+ check(cpu.state.PC.value==0x9fa0 and cpu.state.SP.value==0x9ff2,string.format('return PC%04X SP%04X from%04X',cpu.state.PC.value,cpu.state.SP.value,a))
 end
 local function clear()
+ for a=0x9e00,0x9eaf do mem:write_u8(a,0)end
+ mem:write_u8(0x9ead,1) -- Entry fixture admits the one reserved native slot.
  if wide_score then for a=0x9b30,0x9b39 do mem:write_u8(a,0)end end
  for a=0x9000,0x99ff do if a<0x9680 or a>=0x9780 then mem:write_u8(a,0)end end
  for a=0x9b00,0x9b2f do mem:write_u8(a,0)end
@@ -109,26 +111,35 @@ local co=coroutine.create(function()
   for a=0x9010,0x9020,16 do if mem:read_u8(a)==255 then targets=targets+1 end end
   check(targets==36,'all escaped targets retained exactly once')
  end
- phase='aggressive-center-attack-and-native-special-priority'
+ phase='reserved-center-slot-during-entry'
  for first_group=0,7 do
   clear();mem:write_u8(0x9609,6);mem:write_u8(0x960b,6);invoke(0x5052);invoke(0x5139)
-  mem:write_u8(0x9601,0);mem:write_u8(0x9605,12);mem:write_u8(0x960d,4)
+  mem:write_u8(0x9601,6);mem:write_u8(0x9605,12);mem:write_u8(0x960d,1)
   mem:write_u8(0x90fe,255);mem:write_u8(0x912e,0);mem:write_u8(0x921e,0);mem:write_u8(0x916e,first_group)
   local allocated=false
   for attempt=1,8 do
-   invoke(0x5080)
+   invoke(0x5122)
    if mem:read_u8(0x9010)==255 then allocated=true;break end
   end
   check(allocated,'free center slot did not attack within eight candidate scans')
   local group=mem:read_u8(0x916e);local burst=mem:read_u8(0x921e)
-  for i=1,8 do invoke(0x5080)end
+  for i=1,8 do invoke(0x5122)end
   check(mem:read_u8(0x916e)==group and mem:read_u8(0x921e)==burst,'busy center slot kept scanning')
   for a=0x9020,0x9090,16 do check(mem:read_u8(a)==0,'second ordinary attacker allocated')end
-  -- Pending native orbs with a busy special slot fall back to9010 once.
-  mem:write_u8(0x9010,0);mem:write_u8(0x924e,1);mem:write_u8(0x9070,254)
-  for i=1,16 do invoke(0x5080)end
-  for a=0x9020,0x9060,16 do check(mem:read_u8(a)==0,'orb-busy fallback expanded attacker pool')end
  end
+ phase='settled-survival-orb-priority'
+ clear();mem:write_u8(0x9609,6);mem:write_u8(0x960b,6);mem:write_u8(0x960a,6)
+ invoke(0x2e5d);invoke(0x5139)
+ mem:write_u8(0x9605,12);mem:write_u8(0x924e,1)
+ mem:write_u8(0x9010,255) -- An existing attacker cannot stall a free orb group.
+ invoke(0x5080)
+ check(mem:read_u8(0x924e)==0 and mem:read_u8(0x9070)~=0 and mem:read_u8(0x9090)~=0,'settled wave orb priority')
+ check(mem:read_u8(0x9010)==255 and mem:read_u8(0x9020)==0,'orb release must not launch an attacker')
+ -- When the special records are busy, only the first five native slots
+ -- are available to the ordinary fallback. The pending group survives.
+ mem:write_u8(0x924e,1)
+ for i=1,32 do invoke(0x5080)end
+ check(mem:read_u8(0x9020)==255 and mem:read_u8(0x9060)==0 and mem:read_u8(0x924e)==1,'orb-busy fallback respects reserved slots')
  phase='cohort-score-isolation'
  for _,mode in ipairs({0,1})do for _,a in ipairs({0x9010,0x9020,0x9030,0x9080})do for attribute=0,255 do
   clear();mem:write_u8(0x961f,mode);mem:write_u8(0x9601,1);mem:write_u8(0x9605,5);mem:write_u8(0x91fe,2)

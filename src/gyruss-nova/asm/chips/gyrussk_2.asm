@@ -405,11 +405,19 @@ ENEMY_BEHAVIOR_POINTERS:
     DB $CD ; $2A84
     DB $FE,$55,$3A,$AE,$91,$A7,$20,$30 ; $2A85
     INCLUDE "../scoring/formation-bonus.asm"
-    DB $14,$87,$01,$73,$83,$2A ; $2AAF
+    DB $34,$87,$01,$73,$83,$2A ; $2AAF | 3 WARPS TO
     DB $EE,$6D,$FA,$37,$83,$39,$B1,$9E ; $2AB5
     INCLUDE "../scoring/formation-queue.asm"
-    DB $B4,$85,$01,$83,$37,$EE ; $2ADF
-    DB $39,$F5,$6D,$47,$83,$9E ; $2AE5
+    ASSERT $ == $2ADF
+CAPTION_KIND:
+    INC HL
+    LD C,(HL)
+    INC HL
+    LD A,B
+    SUB $20
+    CP 12
+    RET NC ; All other IDs use the unprefixed text path.
+    JP $1820 ; CAPTION_DESTINATION
     INCLUDE "../scoring/native-orb-awards.asm"
     DB $2B,$0A,$2C ; $2B22 | Unchanged native glyph/award table.
     DB $0B,$2B,$0A,$2C,$0B,$2D,$0D,$DD,$36,$00,$20,$FF,$3A,$07,$94,$A7 ; $2B25
@@ -871,8 +879,17 @@ NOVA_DIVIDE_EIGHT:
     NOP ; Keep the six native stage pointers and dispatch at fixed addresses.
     JP SPEED_CHANCE_RENDER ; Defer superseded special-art paints only.
     DB $0F,$0F,$E6,$1F,$F7,$0C,$2E,$6C,$2E ; $317C
-    DB $72,$2E,$76,$2E,$80,$2E,$8C,$2E,$B4,$85,$01,$83,$83,$83,$3A,$EE ; $3185
-    DB $6D,$37,$83,$9E,$B9,$31,$B9,$31,$B9,$31,$B9,$31,$B9,$31,$C1,$31 ; $3195
+    DB $72,$2E,$76,$2E,$80,$2E,$8C,$2E ; $3185
+    ASSERT $ == $318D
+CAPTION_PREFIX:
+    LD HL,$4AE9 ; GO TO THE
+    BIT 3,B
+    JR NZ,CAPTION_PREFIX_DRAW
+    LD L,$EF ; THE
+CAPTION_PREFIX_DRAW:
+    JP $07EF
+    ASSERT $ == $3199
+    DB $B9,$31,$B9,$31,$B9,$31,$B9,$31,$B9,$31,$C1,$31
     DB $C1,$31,$C9,$31,$C9,$31,$D1,$31,$D1,$31,$D9,$31,$D9,$31,$D9,$31 ; $31A5
     DB $D9,$31,$D9,$31,$60,$D8,$5E,$D8,$5C,$D8,$5E,$D8,$62,$D8,$60,$D8 ; $31B5
     DB $5E,$D8,$60,$D8,$64,$C8,$62,$D8,$60,$D8,$62,$D8,$66,$C8,$65,$C8 ; $31C5
@@ -1174,9 +1191,25 @@ NOVA_INITIALIZE_FORMATION_ACTOR:
     LD A,($961F) ; Survival has exactly24 arrivals; suppress native reinforcements.
     DB $A7,$C0,$3A,$05,$96,$FE,$07 ; $37F6
     DB $D0,$3E,$01,$32,$3E,$90,$C9,$CD,$EF,$38,$26,$FD,$0E,$C0,$CD,$37 ; $37FD
-    DB $3A,$3A,$C2,$0C,$47,$26,$FC,$CD,$37,$3A,$2E,$FE,$C3,$B1,$39,$21 ; $380D
-    DB $A6,$40,$D7,$EB,$5E,$23,$56,$23,$23,$7E,$FE,$9E,$C8,$3E,$83,$12 ; $381D
-    DB $23,$E7,$18,$F5,$CD,$EF,$38,$3A,$3B,$94,$67,$0E,$C0,$CD,$37,$3A ; $382D
+    DB $3A,$3A,$C2,$0C,$47,$26,$FC,$CD,$37,$3A,$2E,$FE,$C3,$B1,$39 ; $380D
+    ASSERT $ == $381C
+    CALL $134E ; CAPTION_RECORD
+    JR NC,CAPTION_ERASE_NEXT
+CAPTION_ERASE_CELLS:
+    LD A,$83
+    LD (DE),A
+    RST $20
+    DJNZ CAPTION_ERASE_CELLS
+CAPTION_ERASE_NEXT:
+    LD A,(HL)
+    INC HL
+    CP $9E
+    RET Z
+    LD B,1
+    JR CAPTION_ERASE_CELLS
+    DB $75 ; Balance the 37A8..38A7 sum after the unconditional branch.
+    ASSERT $ == $3831
+    DB $CD,$EF,$38,$3A,$3B,$94,$67,$0E,$C0,$CD,$37,$3A
     DB $3A,$FA,$17,$47,$3A,$3B,$94,$3D,$67,$CD,$37,$3A,$3A,$3B,$94,$D6 ; $383D
     DB $02,$6F,$CD,$B1,$39,$FD,$21,$60,$98,$DD,$21,$B0,$90,$3A,$3B,$94 ; $384D
     DB $D6,$03,$67,$0E,$C0,$C3,$38,$39,$3E,$FB,$32,$3B,$94,$CD,$31,$38 ; $385D
@@ -1220,8 +1253,8 @@ NOVA_INITIALIZE_FORMATION_ACTOR:
     DB $7E,$03,$C6,$80,$FD,$77,$03,$FD,$7E,$00,$84,$FE,$18,$DC,$AE,$3A ; $3A3D
     DB $FD,$77,$00,$2F,$07,$07,$E6,$03,$C6,$04,$DD,$77,$02,$DD,$77,$22 ; $3A4D
     DB $DD,$75,$01,$DD,$75,$21,$FD,$19,$DD,$19,$10,$D3,$C9,$D9,$3A,$00 ; $3A5D
-    DB $94,$67,$0F,$0F,$0F,$84,$FD,$77,$03,$E6,$0F,$C6,$EC,$D9,$C9,$6A ; $3A6D
-    DB $86,$05,$47,$0F,$FA,$39,$F5,$47,$0F,$9E,$3A,$F3,$07,$47,$2E,$26 ; $3A7D
+    DB $94,$67,$0F,$0F,$0F,$84,$FD,$77,$03,$E6,$0F,$C6,$EC,$D9,$C9,$0A ; $3A6D
+    DB $87,$05,$47,$0F,$FA,$39,$F5,$47,$0F,$9E,$3A,$F3,$07,$47,$2E,$26 ; $3A7D
     DB $11,$04,$00,$FD,$7E,$00,$84,$FE,$18,$DC,$AE,$3A,$FD,$77,$00,$2F ; $3A8D
     DB $07,$07,$E6,$03,$C6,$04,$FD,$77,$02,$FD,$75,$01,$FD,$19,$10,$E3 ; $3A9D
     DB $C9,$CD,$81,$13,$FD,$77,$03,$E6,$3F,$81,$C9,$FD,$21,$18,$99,$DD ; $3AAD

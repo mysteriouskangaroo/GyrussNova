@@ -25,20 +25,22 @@ LAST_ENEMY_AWARD_INDEX:
     ADD A,A
     ADD A,B
     JP $2ACA ; Existing1000/2500 popup and500-point BCD packet queue.
-SURV_ORB_OR_ATTACK:
+CENTER_PHASE_SETUP:
     ASSERT $ == $5074
-    LD A,($924E)
-    AND A
-    JP NZ,$3481 ; Native specials have priority once the entry cohorts finish.
-    JP SURV_ATTACK
+    ; 4171 runs after entry and at per-life setup (2E5D). A partially used
+    ; burst or a cooldown from an entry attacker must not throttle this phase.
+    XOR A
+    LD ($921E),A
+    LD ($90FE),A
+    JP SURV_FLAG
     DEFS $5080-$,0
 SURV_SCHEDULE:
+    LD A,($9601)
+    AND A
+    JP Z,$3257 ; All settled waves use the same orb priority and burst gates.
     LD A,($961F)
     AND A
     JP NZ,SURV_ACTIVE
-    LD A,($9601)
-    AND A
-    JP Z,$3257 ; Native orb/population/attack gates after ordinary entries.
     JP $3530
     DEFS $5092-$,0
     ASSERT $ == $5092
@@ -56,16 +58,14 @@ SURV_COUNT_COHORT_DEATH:
 SURV_CAP:
     LD A,($961F)
     AND A
-    JR Z,SURV_CAP_NATIVE
-    LD A,1 ; One ordinary center attacker throughout survival, plus native specials.
-    SCF
-    RET
+    JP NZ,SURV_ENTRY_CAP
 SURV_CAP_NATIVE:
     LD A,($9605)
     CP 22
     RET NC
     LD A,10
     RET ; CP22 already returned carry; preserve that low-population result.
+    DEFS $50B2-$,0
 SURV_BARRIER:
     LD HL,$9010
     LD B,10
@@ -119,20 +119,16 @@ SURV_SEED_ART:
     CALL $3E26 ; ARMOR_ROLL, C is the new identity.
     JP $30E4 ; Seed every pose immediately, bypassing the 1-in-8 refresh gate.
     DEFS $5106-$,0
-SURV_AFTER_ENTRIES:
+SURV_ENTRY_CAP:
     ASSERT $ == $5106
-    LD A,($9010)
-    AND A
-    RET NZ ; Native orb-busy fallback must also find9010 free, never a second slot.
-    JP SURV_ORB_OR_ATTACK
-    DEFS $5110-$,0
-    ASSERT $ == $5110
-; Native identity/ring order is now direct. The redundant36-byte identity
-; map supplies controller storage without changing any parking positions.
-SURV_ACTIVE:
     LD A,($9601)
     AND A
-    JP Z,SURV_AFTER_ENTRIES
+    JP Z,SURV_CAP_NATIVE
+    LD A,1 ; Only while the six entry records belong to the formation.
+    SCF
+    RET
+    DEFS $5117-$,0
+SURV_ACTIVE:
     LD A,($913E)
     CP 3
     CALL NC,SURV_ATTACK ; Never allocate a new attacker with a new cohort.
@@ -140,7 +136,7 @@ SURV_ACTIVE:
 SURV_ATTACK:
     LD A,($9010)
     AND A
-    RET NZ ; Only one independent center attacker; do not scan while occupied.
+    RET NZ ; During entry only, skip the search while 9010 is occupied.
     LD A,1
     LD ($921E),A ; One native transfer;333A consumes it without underflow.
     JP $3280 ; Seek one of the native eight candidate groups each free frame.

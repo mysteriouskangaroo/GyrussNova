@@ -36,7 +36,7 @@ local co=coroutine.create(function()
    if mem:read_u8(shot)==0 then break end
    invoke(0x204a)
   end
-  if c.offset==0 then check(hit,'on-ray target missed during real shot traversal');if hit then hits=hits+1 end
+  if c.offset==0 or c.expect_hit then check(hit,'on-ray target missed during real shot traversal');if hit then hits=hits+1 end
   else check(not hit,'angular near miss became a hit');misses=misses+1 end
   if hit then check(mem:read_u8(shot)~=255 and mem:read_u8(shot)~=254 and mem:read_u8(view)==0,'hit consumes projectile once')end
  end

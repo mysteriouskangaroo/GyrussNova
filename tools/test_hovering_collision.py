@@ -23,6 +23,24 @@ def main():
         counter=(counter+1)&255
         radial=(radial+image[0x243b+((counter>>1)&31)])&255
     cases=[]
+    # At the innermost ring one screen pixel can alias up to eight bearings.
+    # Derive real examples from the supplied source-built projection tables.
+    sub=(out/'cpu-sub-physical.bin').read_bytes()
+    def project(radius, angle):
+        a=2*(angle&255)
+        return tuple((sub[radius]*sub[base+a+1]//256)*(-1 if sub[base+a]&128 else 1)
+                     for base in (0x400,0x600))
+    for identity,width in ((0,8),(12,6),(24,4)):
+        radius=image[0x3761+2*identity]
+        for delta in range(4,width+1):
+            for sign in (-1,1):
+                offset=sign*delta
+                bearing=next(a for a in range(256) if project(radius,a)==project(radius,a+offset))
+                cases.append(dict(mode='displayed',identity=identity,double=False,offset=offset,
+                                  pixel_match=True,frame=0,angle=bearing,radial=0,counter=0))
+        for offset in (width+1,-width-1):
+            cases.append(dict(mode='displayed',identity=identity,double=False,offset=offset,
+                              frame=0,angle=0,radial=0,counter=0))
     for identity in range(36):
         for frame in (0,5,10,16,29,40,60,127):
             for double in (False,True):
@@ -39,9 +57,12 @@ def main():
                     # Fixed launch bearing chosen for the point of closest approach.
                     # No steering, target jumps, widened angular checks or forced hits.
                     base_angle=image[0x3760+2*identity];base_radius=image[0x3761+2*identity]
-                    near=min(range(48),key=lambda tick:abs(28+5*tick-((base_radius+timeline[(frame+tick)&255]['radial'])&255)))
-                    aim=(base_angle+timeline[(frame+near)&255]['angle']+offset)&255
-                    cases.append(dict(mode='travel',identity=identity,double=double,offset=offset,aim=aim,**timeline[frame]))
+                    # 1F88 launches at 40 and 204A advances the shot before
+                    # the next collision pass. Retain the older 28-unit stress cases.
+                    for start in ((28,45) if not double and offset==0 else (28,)):
+                        near=min(range(48),key=lambda tick:abs(start+5*tick-((base_radius+timeline[(frame+tick)&255]['radial'])&255)))
+                        aim=(base_angle+timeline[(frame+near)&255]['angle']+offset)&255
+                        cases.append(dict(mode='travel',start=start,identity=identity,double=double,offset=offset,aim=aim,**timeline[frame]))
     run=out/('hovering-collision-before-'+v['source_sha256'][:12]if args.before else'hovering-collision')
     run.mkdir(exist_ok=True);fixture=run/'config.lua';fixture.write_text('return '+lua(dict(cases=cases))+'\n')
     script=ROOT/'tests/hovering-collision.lua';digest=sha(script.read_bytes());archive_digest=sha(archive.read_bytes())

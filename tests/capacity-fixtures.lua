@@ -329,6 +329,35 @@ local co=coroutine.create(function()
   check(mem:read_u8(cap.CAP_REQUEST+1)==0,'request latch cleared after denied/accepted admission')
  end end end
  density_override=nil
+ phase='settled-center-bursts'
+ -- Native entry completion (4171, phase 1) and per-life setup (2E5D)
+ -- must both start the stage's normal burst, even with a partial old one.
+ for _,stage in ipairs({0,6,24,30})do for _,death in ipairs({false,true})do
+  for remaining=1,3 do
+   clear()
+   mem:write_u8(0x9609,stage);mem:write_u8(0x960b,stage%24)
+   mem:write_u8(0x960a,stage==0 and 0 or 6);mem:write_u8(0x900e,1)
+   mem:write_u8(0x961d,death and 128 or 0);mem:write_u8(0x9605,remaining)
+   mem:write_u8(0x921e,1);mem:write_u8(0x90fe,160)
+   invoke(death and 0x2e5d or 0x4171)
+   check(mem:read_u8(0x961f)==(stage%4==2 and 1 or 0),'stage mode')
+   local ids={35,17,0}
+   for i=1,remaining do
+    local id=ids[i];local a=0x90b0+16*id
+    mem:write_u8(a,255);mem:write_u8(a+9,id);mem:write_u8(0x9860+4*id,0xd8)
+   end
+   local expected=math.min(remaining,mem:read_u8(0x912e),mem:read_u8(0x91de),mem:read_u8(cap.CAP_NATIVE_MAX)&15)
+   for frame=1,1+8*remaining do
+    invoke(cap.CAP_SCHEDULE)
+    -- Mirror 22F3's previous-frame mover count without advancing routes.
+    local count=0
+    for a=0x9010,0x90a0,16 do if mem:read_u8(a)==255 then count=count+1 end end
+    mem:write_u8(0x913e,count)
+   end
+   check(mem:read_u8(0x913e)==expected,string.format('stage %d death %s remaining %d expected %d movers got %d',stage,tostring(death),remaining,expected,mem:read_u8(0x913e)))
+   check(mem:read_u8(0x9605)==remaining and mem:read_u8(0x961d)==(death and 128 or 0),'population and death marker preserved')
+  end
+ end end
  phase='survival-policy-and-orb-independence'
  for total=0,1 do for _,during in ipairs({false,true})do
   clear();density_override={during and total or 0,0,0}

@@ -11,10 +11,22 @@
 ; use[-6,+6], not the old[-5,+5]. No extra targets or per-frame scan.
     ASSERT $ == $5AE6
     LD L,A
-    CALL ASTEROID_SHOT_BLOCK
+; Test the blocking asteroid with the incoming bounds before adjusting
+; single shots. Only a live (FF) asteroid absorbs the volley.
+    LD A,($9E20)
+    INC A
+    JR NZ,PARKED_SHOT_RING
+    LD A,($9E93)
+    SUB H
+    ADD A,D
+    CP E
     JR NC,PARKED_SHOT_RING
-    LD A,$F0 ; Native hit return: retire the shot, never the asteroid.
-    OR A
+    LD A,($9E90)
+    SUB L
+    ADD A,15
+    CP 21
+    JR NC,PARKED_SHOT_RING
+    LD A,$F0 ; CP left NZ on every value below 21. Retire only the shot.
     RET
 PARKED_SHOT_RING:
     LD A,($9476)
@@ -31,47 +43,38 @@ PARKED_SHOT_RING:
     JR C,PARKED_SHOT_OUTER ; Native outer twelve.
     XOR A
     RET
-; Constant-time one-object test; preserves both register banks and IX/IY.
-; Only FF is visible/live. CCF makes every inactive return explicitly NC.
-; Same single/paired angular bounds and player-shot radial sweep as movers.
-ASTEROID_SHOT_BLOCK:
-    LD A,($9E20)
-    CP $FF
-    CCF
-    RET NC
-    LD A,($9E93)
-    SUB H
-    ADD A,D
-    CP E
-    RET NC
-    LD A,($9E90)
-    SUB L
-    ADD A,15
-    CP 21
-    RET ; Carry means the asteroid absorbed the volley.
-
-; Equivalent native ring setup, with the stride/count tail shared. This and
-; the retired5B00 selector provide space without another ROM/RAM allocation.
+; At the native radii 240/216/192, different bearings can project to
+; the very same pixel. Cover those differences with symmetric bounds of
+; 8/6/4 steps. Even the widest stays below half the 21-step spacing.
 PARKED_SHOT_INNER:
-    LD BC,4
+    LD A,8
     EXX
     LD HL,$90B0
     LD IY,$9860
     JR PARKED_SHOT_SCAN
 PARKED_SHOT_MIDDLE:
-    LD BC,4
+    LD A,6
     EXX
     LD HL,$9170
     LD IY,$9890
     JR PARKED_SHOT_SCAN
 PARKED_SHOT_OUTER:
-    LD BC,4
+    LD A,4
     EXX
     LD HL,$9230
     LD IY,$98C0
 PARKED_SHOT_SCAN:
+    EXX
+    LD BC,4
+    BIT 0,E ; Single E=7, paired E=16. Paired volleys keep their two rays.
+    JR Z,PARKED_SHOT_READY
+    LD D,A
+    ADD A,A
+    INC A
+    LD E,A
+PARKED_SHOT_READY:
+    EXX
     LD DE,16
     LD B,12
     JP $5B9E
-    DEFS $5B53-$,0
     ASSERT $ == $5B53

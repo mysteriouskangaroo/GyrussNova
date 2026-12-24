@@ -6,6 +6,16 @@ from test_wave_music import run_mame
 from test_three_warp_formations import lua
 
 
+def destinations():
+    out, _ = current_build("gyruss-nova", True)
+    run = out / "destination-captions"
+    (run / "destinations.json").unlink(missing_ok=True)
+    binding = run_mame("gyruss-nova", run, ROOT / "tests/destination-captions.lua", {}, seconds=30)
+    result = json.loads((run / "destinations.json").read_text())
+    assert result["passed"] and result["cases"] == 24, result
+    return dict(binding=binding, result=result)
+
+
 def scenario(tree):
     nova = tree == "gyruss-nova"
     out, v = current_build(tree, True)
@@ -52,6 +62,7 @@ def scenario(tree):
                                     ("firepower-gameplay.lua", "combat-challenge-gameplay.lua", "wave-music-gameplay.lua")}
     r["snapshots"] = {str(p.relative_to(ROOT)): sha(p.read_bytes()) for p in sorted(live.rglob("*.png"))}
     if nova:
+        r["destinations"] = destinations()
         r["challenge"] = json.loads((live / "challenge-observer.json").read_text())
         assert r["challenge"]["passed"], r["challenge"]
     assert r["scenario"]["passed"] and r["caption"]["passed"] and r["music"]["passed"], {k: r[k] for k in ("scenario", "caption", "music")}

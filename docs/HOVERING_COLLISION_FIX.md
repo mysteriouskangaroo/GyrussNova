@@ -1,5 +1,34 @@
 # Hovering center enemies and player shots
 
+## Single shots at the center
+
+Near the center, the projection tables can map several bearings to the
+same screen pixel. A single shot used to require a difference of at most
+three angle steps, even when the projected centers coincided. The selector
+at 5AE6 now uses these symmetric limits for single shots at parked ships.
+
+| Ring | Native radius byte | Angle steps either side |
+| --- | ---: | ---: |
+| Inner | 240 | 8 |
+| Middle | 216 | 6 |
+| Outer | 192 | 4 |
+
+The limits cover coincident bearings at the native radii. They stay below
+half the minimum separation of 21 steps within a ring. This is a bounded
+angular test. It can also count close shots whose centers project to
+neighboring pixels. The existing moving radial band, paired shots, asteroid
+interception, routed targets, scoring and enemy fire retain their rules.
+There is no extra scan or persistent state.
+
+`python tools/test_hovering_collision.py` derives 18 same-pixel cases from
+the source-built projection tables. The previous package missed all 18.
+The suite also exercises 64 firing phases starting at radius 45, the first
+position after launch at 40 and one five-unit step, alongside the earlier
+radius-28 cases. `python tools/test_collision_motion.py` tests both sides
+of each boundary and one step beyond, in all three slots and both phases.
+
+## Earlier radial correction
+
 The parked-enemy collision selector used fixed ring radii, while the actual
 enemy views move radially with the native oscillator at9476. For example, an
 inner-ring enemy whose native radius is240 can be displayed at217. The old
