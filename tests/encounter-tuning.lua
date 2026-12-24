@@ -36,10 +36,12 @@ local co=coroutine.create(function()
  check(mem:read_u8(0x9b30)==0 and mem:read_u8(0x9b35)==0 and cpu.state.HL.value==0,'native entry clears scores and arrives with HL0')
  continuation:remove()
  phase='all-board-table-selection';override=cfg.variant
- for board=0,255 do for pending=0,1 do
-  clear();mem:write_u8(0x9609,board);mem:write_u8(0x9601,pending)
+ for board=0,279 do for pending=0,1 do
+  clear();mem:write_u8(0x9609,board%256);mem:write_u8(0x9601,pending)
+  if board>=256 then mem:write_u8(0x961e,0x88)end
   invoke(a.CAP_LOAD_PROFILE)
-  local row=board//24*10;local profile=cfg.rows[board//24+1]
+  local trip=math.min(board//24,10)
+  local row=trip*10;local profile=cfg.rows[trip+1]
   for i=0,6 do check(mem:read_u8(a.TUNE_SPEED_COEF+i)==override[row+4+i],'all seven controls selected')end
   local cap=profile.total
   if pending~=0 and board%4<3 then cap=math.min(cap,profile.entry[board%4+1])end

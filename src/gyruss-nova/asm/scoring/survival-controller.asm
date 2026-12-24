@@ -5,7 +5,7 @@ SURV_FLAG:
     ; Reset the normalized mode first; callers reload HL before using it.
     LD HL,$961F
     LD (HL),0
-    LD A,($9609)
+    CALL $0DDB ; TUNING_STAGE, including player-local counter rollover.
     SUB 6
     JR C,SURV_FLAG_RETURN
     AND 3

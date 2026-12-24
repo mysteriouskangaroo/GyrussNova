@@ -8,7 +8,7 @@ local function score_addr(p)return wide_score and(0x9b30+p*5)or(0x9663+p*3)end
 
 local reference=dofile(assert(os.getenv("GYRUSS_STAGE_REFERENCE")))
 local taps={};local frames=0;local resets=0;local jumps={};local errors={}
-local plan={25,49,73,97,3,4,24,256,1,2}
+local plan={25,26,27,49,73,97,3,4,24,256,1,2}
 local index=1;local last=nil;local active_at=nil;local armed=false;local nmi=nil;local max_nmi=0;local nested=0
 local last_lives,last_power,last_orbs,last_score=nil,nil,nil,nil
 local function fail(s)errors[#errors+1]=s end

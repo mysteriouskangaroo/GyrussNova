@@ -281,7 +281,7 @@ def structural(chips, manifest):
                      'chance_stage_address':0x9609,'chance_stages_per_step':4,
                      'sprite_code_bytes':[0x56,0x57,0x81,0x95]}:
             raise ValueError('Unreviewed progressive formation bonus allocation')
-        if (main[0xdcc:0xdf3] != bytes.fromhex('cc5d162e0b347efe18381b781e05d61838101e08d618380a1e0bd61838041e0018ec36002d7378')
+        if (main[0xdcc:0xdf3] != bytes.fromhex('cc5d162e0b347efe18381b360018173a1e96b73a0996f0e603f6f0c932319ec3db0d0000000078')
                 or main[0x165d:0x1662] != bytes.fromhex('2e1ecbfec9')
                 or main[0x5a93:0x5a9c] != bytes.fromhex('3a1e96b7f83a0996c9')):
             raise ValueError('Bonus stage must saturate through the player stage-byte rollover')

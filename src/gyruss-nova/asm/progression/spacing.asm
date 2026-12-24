@@ -37,7 +37,7 @@ SPACING_DONE:
     ASSERT $ == $1EC2
 SPACING_RESOLVE:
     PUSH HL
-    LD A,($9609)
+    CALL $0DDB ; TUNING_STAGE, including player-local counter rollover.
     LD HL,$9F95
 SPACING_PAIR:
     INC L

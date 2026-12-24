@@ -23,16 +23,23 @@ emu.register_frame_done(function()
   for a=0x9000,0x97ff do if a<0x9680 or a>=0x9780 then mem:write_u8(a,0)end end
  else
   if not returned then print("native stage initializer did not return",stage);m:exit();return end
-  if mem:read_u8(0x9609)~=stage-1 then
+  if mem:read_u8(0x9609)~=(stage-1)%256 then
    local f=assert(io.open("result.json","w"));f:write(string.format('{"passed":false,"expected":%d,"actual":%d,"pc":%d}',stage-1,mem:read_u8(0x9609),cpu.state["PC"].value));
    local log=assert(io.open("counter-writes.txt","w"));log:write(table.concat(changes,"\n"));log:close();f:close();m:exit();return
   end
   assert(mem:read_u8(0x960b)==(stage-1)%24)
-  values[stage]=mem:read_u8(0x960a)
+  -- Independent oracle: count completed regular increments from rank 0.
+  local expected=math.min(17,stage-1-stage//4)
+  assert(mem:read_u8(0x960a)==expected,'rank on board '..stage)
+  assert((mem:read_u8(0x961e)&128)==(stage>256 and 128 or 0),'rollover on board '..stage)
+  if stage<=256 then values[stage]=expected end
+  if stage>256 and stage%4~=0 then
+   assert(mem:read_u8(0x9b2d)==mem:read_u8(0x412c),'last tuning row after rollover')
+  end
  end
- if stage==256 then
+ if stage==280 then
   local f=assert(io.open("stage-reference.lua","w"));f:write("return {"..table.concat(values,",").."}\n");f:close()
-  local j=assert(io.open("result.json","w"));j:write('{"passed":true,"stages":256,"indices":['..table.concat(values,",")..']}');j:close();m:exit();return
+  local j=assert(io.open("result.json","w"));j:write('{"passed":true,"stages":256,"extra_rollover_stages":24,"indices":['..table.concat(values,",")..']}');j:close();m:exit();return
  end
  stage=stage+1;call()
 end)

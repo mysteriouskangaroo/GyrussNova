@@ -1,7 +1,7 @@
 ;4194..41DE replaces the native unrolled15-byte parameter copy.
 ; DE still points to the selected native record. RST08 preserves DE.
 ; Cache one packed profile from the native zero-based total-stage byte.
-    LD A,($9609)
+    CALL $0DDB ; TUNING_STAGE, including player-local counter rollover.
     LD B,$FF
 NOVA_LOOP_DIVIDE:
     INC B

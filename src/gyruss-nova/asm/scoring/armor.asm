@@ -83,7 +83,7 @@ ARMOR_ROLL:
     OR A
     RET NZ
     INC (HL)
-    LD A,($9609)
+    CALL $0DDB ; TUNING_STAGE, including player-local counter rollover.
     LD DE,ARMOR_ODDS-1
 ARMOR_LOOP:
     INC DE

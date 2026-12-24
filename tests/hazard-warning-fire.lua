@@ -160,11 +160,12 @@ local co=coroutine.create(function()
   invoke(0x4516);check(mem:read_u8(0x915e)==0 and mem:read_u8(0x9e20)==0,'native eligibility veto preserved')
  end
  phase='all regular parameter rows shoot; chance veto remains'
- for difficulty=0,17 do for _,dip in ipairs({0,3,4,7})do for parameter=0,2 do
+ for difficulty=0,17 do for dip=0,7 do for parameter=0,2 do
   clear();mem:write_u8(0x960a,difficulty);mem:write_u8(0x9444,dip);mem:write_u8(0x900e,parameter)
   invoke(0x4171)
   check(mem:read_u8(0x908e)>0,'positive native bullet allowance')
   invoke(0x1686);check(mem:read_u8(0x939e)==1,'native firing window opens')
+  check(mem:read_u8(0x90ee)==mem:read_u8(0x90ae)+4*dip-12,'enabled duration without overflow')
   mem:write_u8(0x9eaf,10);mem:write_u8(0x9001,32);mem:write_u8(0x9010,255)
   mem:write_u8(0x9810,160);mem:write_u8(0x9813,32);mem:write_u8(0x90be,0)
   cpu.state.IX.value=0x9010;cpu.state.IY.value=0x9810
@@ -172,6 +173,8 @@ local co=coroutine.create(function()
   mem:write_u8(0x9330,0);mem:write_u8(0x9e50,0);mem:write_u8(0x90be,0);mem:write_u8(0x91ae,51)
   cpu.state.IX.value=0x9010;cpu.state.IY.value=0x9810
   invoke(0x2bb3);check(mem:read_u8(0x9330)==0,'chance stages still never shoot')
+  mem:write_u8(0x91ae,0);mem:write_u8(0x90ee,1);invoke(0x1686)
+  check(mem:read_u8(0x937e)==mem:read_u8(0x90de)+12-4*dip,'disabled duration without underflow')
  end end end
  phase='native-speed actor keeps real-frame fire for all Fire presets'
  local opportunities,expected_frame=0,0

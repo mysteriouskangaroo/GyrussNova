@@ -49,8 +49,10 @@ gap %, G = Random incoming group types. The Field guide follows the same order.
 One row applies to a **trip through all six planets** (a **loop** in the code).
 Each planet has three combat stages and a **chance stage**, the bonus round
 where enemies do not shoot. That is 24 stages per trip. **Stage numbers** means
-overall progress, including chance stages. The final row covers 241-256; after
-stage 256 the original counter wraps and uses the first row again.
+overall progress, including chance stages. The last row starts at stage 241 and stays active after
+the stage counter wraps at 256. The [combat rank](../GAME_RULES.md#nova-combat-rank)
+rises independently to 17 and stays there. The three entry limits still follow
+each planet's warp count.
 
 A **formation/group** is a batch of enemies entering along a shared route.
 **Parked rings** are the enemies waiting near the center; a **ring attacker**
@@ -323,7 +325,11 @@ changed by this tuning implementation.
 
 Eleven packed bytes at4122..412C select Entry (bits0-1), Enemy (2-3), Fire
 (4-5) and Bonus (6-7). Native4171 still selects and copies the same15-byte
-DIP/stage/phase record.4194 additionally caches `floor(9609/24)` in9B2D.
+DIP/stage/phase record. At `4194` the loader caches the selected profile in
+`9B2D`. The stage reader at `0DDB` returns the board byte until `961E` bit 7
+records rollover. It then returns 240 plus the current warp phase, keeping
+the final tuning row for motion, spacing, fire, hazards, attackers and armor.
+The encounter cache still compares the raw stage byte on its fast path.
 The native overall counter remains eight bits and player save/restore remains
 unchanged. The former parameter record4122 exactly duplicated42CD; its two
 pointer references still alias42CD.
@@ -333,14 +339,14 @@ The regular4171 call later still copies the native record. Stage preparation
 also refreshes spacing/caps for direct chance-stage selection.
 
 Three stock parameter records had a zero native bullet allowance. Nova sets
-only those fields to 4/8/8 so regular waves can shoot across progression; the
-configured bullet cap and chance-stage veto still apply. See
-[warning and firing fixes](WARNING_HAZARDS_AND_REGULAR_FIRE.md).
+those fields to 4/8/8. The opening pause now matches its second phase, and
+the final firing windows fit the full DIP range without counter wraparound.
+The configured bullet cap and chance-stage veto still apply.
 
 Boot expands all eight native vector tables into9C00..9DFF once, after the
 helper bootstrap and before gameplay. These tables stay at their original
 magnitudes. The native autonomous index0..17 selects120,140,150,160,170 or180
-through44A2, preserving native progression and its cyclic reset.
+through `44A2`. The index stays at 17 across later trips.
 
 Speed uses complete actor updates instead of scaled displacement. Fractional
 clocks in retired actor bytes9E40..9E4B schedule one to three native updates

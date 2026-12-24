@@ -20,14 +20,17 @@ local function install(options)
   pending={stage=stage}
   return true
  end
- -- Native0DBA increments960A on regular stages; each24-stage wrap resets
+ -- Nova advances rank only on combat boards, including after Earth.
+ -- Older builds and the original instead reset at each 24-stage wrap.
+ local keep_rank=mem:read_u16(0x0dd7)==0x0036 and mem:read_u16(0x0dd9)==0x1718
+ -- On those builds each wrap resets
  -- its base through the0DD5 subtract24 loop (E=5,8,11,0,then repeat).
  -- Reconstruct the source-built game's sequential stage index, without
  -- altering DIP difficulty, score, lives or the per-life orb/power-up state.
  local function stage_difficulty(n)
   local value=0
   for i=1,n do
-   if i%24==0 then
+   if not keep_rank and i%24==0 then
     local a=i
     local e=5
     while true do
@@ -74,6 +77,8 @@ local function install(options)
   local pc=cpu.state["PC"].value
   if selected_difficulty~=nil and (pc==0xdf2 or pc==0xdf3)then
    local n=mem:read_u8(0x9609)
+   -- Explicit selection targets a numbered board in the first 256.
+   if keep_rank then mem:write_u8(0x961e,mem:read_u8(0x961e)&0x7f)end
    -- A selected chance board bypasses4171; seed its cached tuning profile too.
    -- Normal hardware play loads this at each regular-stage parameter refresh.
    if mem:read_u16(0x41d1)==0x9b2d then

@@ -33,7 +33,7 @@ SPACING_TABLE_OFFSET = 124 # Six packed bytes in the existing eight-byte boot pa
 SPACING_FEATURE={'regular_key':'formation_launch_spacing_percent','chance_key':'bonus_launch_spacing_percent',
                  'presets':[100,125,150,200],'runtime_rom':[0x1ea0,0x1ee5],
                  'packed_ram':[0x9f96,0x9f9c],'overflow':'saturate_255','native_zero_wait':'unchanged'}
-SPACING_RUNTIME = bytes.fromhex('c5cdc21e180679a7faa01ec5477e28104f3e039047792804cb3910fc8130019fc1c9e53a099621959f2cd63030fbfee87e38040f0f0f0f473aae91a77828020f0fe603e1c9')
+SPACING_RUNTIME = bytes.fromhex('c5cdc21e180679a7faa01ec5477e28104f3e039047792804cb3910fc8130019fc1c9e5cddb0d21959f2cd63030fbfee87e38040f0f0f0f473aae91a77828020f0fe603e1c9')
 
 def validate_spacing(main,feature):
     if feature!=SPACING_FEATURE:raise ValueError('Unreviewed launch-spacing allocation')
@@ -47,8 +47,14 @@ ENEMY_QUARTERS=tuple(0x4fd2+16*i for i in (3,3,4,5,0,0,6,6,6,6,6,6,7,7,7,7,7,7))
 DESTINATIONS = (0x905e,0x90ae,0x90de,0x92ae,0x911e,0x909e,0x908e,
                 0x907e,0x912e,0x91de,0x901e,0x914e,0x920e,0x92de,0x92ee)
 # Native zero bullet allowances made the first phase of these records silent.
-# Keep every other parameter; the ordinary chance-stage veto remains separate.
+# The ordinary chance-stage veto remains separate.
 REGULAR_FIRE_ALLOWANCES = {0x2330:4, 0x43eb:8, 0x446b:8}
+# Row 0 originally disabled fire by its slot count. Match its normal
+# second phase's off-time now that all regular phases allow fire.
+# At DIP 8 the enabled/disabled adjustments are +16/-16. Keep both
+# byte counters in range even at the final row, shared by rows 17/18.
+REGULAR_FIRE_WINDOWS = {0x232c:30, 0x20b0:255-16, 0x20b1:16}
+REGULAR_FIRE_FIELDS = {**REGULAR_FIRE_ALLOWANCES, **REGULAR_FIRE_WINDOWS}
 CLOCK_FEATURE={'vector_scale_percent':100,'entry_mode':'whole_native_updates',
                'enemy_mode':'whole_native_updates','chance_mode':'entry_times_bonus',
                'clock_ram':[0x9e40,0x9e4c],'fire_frame':'real','native_credit_state_sum':0xe6}
@@ -248,7 +254,7 @@ def generate():
     from survival import replace_db
     for number in (2,3):
         replace_db(ROOT/f'src/gyruss-nova/asm/chips/gyrussk_{number}.asm',
-                   {address:value for address,value in REGULAR_FIRE_ALLOWANCES.items() if address//0x2000+1==number})
+                   {address:value for address,value in REGULAR_FIRE_FIELDS.items() if address//0x2000+1==number})
     values = encode(document)
     armor = TABLE.with_name('armor.asm')
     armor_text = ('; Generated center armor thresholds, one byte per 24 boards. FF is always.\n'
@@ -353,6 +359,8 @@ def validate_image(main):
         raise ValueError('Compressed native parameter pointers changed')
     if any(main[address]!=value for address,value in REGULAR_FIRE_ALLOWANCES.items()):
         raise ValueError('Regular-wave zero-fire allowances must be replaced with4/8/8')
+    if any(main[a]!=v for a,v in REGULAR_FIRE_WINDOWS.items()):
+        raise ValueError('Opening and maximum-rank firing windows must stay in range')
     if any(not 1<=main[p+6]<=8 for row in pairs for p in row):
         raise ValueError('Every regular parameter record must permit enemy shots')
     if main[0x417e:0x4181] != bytes.fromhex('870087') or main[0x418e:0x4194] != bytes.fromhex('3e010034ebd7'):
@@ -360,7 +368,9 @@ def validate_image(main):
     encoded=bytes(((address & 0xf0) | ((address >> 8)-0x90)) for address in DESTINATIONS)
     if main[0x41c4:0x41d3] != encoded:
         raise ValueError('Native parameter destination order changed')
-    for address, expected in ((0x41a6,'cdb0a6'),
+    for address, expected in ((0x0df2,'7800e603fe03286fcdd45d210a96347efe1238023611'),
+                              (0x3e2d,'cddb0d'), (0x4194,'cddb0d'), (0x5057,'cddb0d'),
+                              (0x41a6,'cdb0a6'),
                               (0x0e2f,'cdd341'),
                               (0x41d3,'d511ffffcd9441d11605ffc9'),
                               (0x549e,'af00320a9b3e40320f9bc30756'),

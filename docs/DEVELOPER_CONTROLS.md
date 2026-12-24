@@ -36,8 +36,11 @@ installed ROM remains standalone and contains no keyboard or Lua dependency.
 The helper substitutes one RST10 table-word read for active states7/17 with
 native0DBA, then leaves initialization/cleanup to the game. Other readers,
 including integrity checks, receive native bytes. Explicit selection seeds
-9609/960B and supplies the960A value reconstructed from sequential native
-initialization; DIP difficulty is untouched. `tools/test_developer_controls.py`
-compares with256 actual native initializations and exercises upper-loop,
+`9609/960B` and reconstructs the rank at `960A` from the chosen board.
+Nova caps rank at 17 across loop boundaries. Explicit jumps into boards
+1-256 clear the rollover bit while preserving the player's streak. F1
+advances normally. Neither operation changes the DIP.
+`tools/test_developer_controls.py` checks the 256 numbered boards and
+24 further stages after rollover, and exercises upper-loop,
 chance/regular and wrap-boundary jumps. These are declared emulator developer
 fixtures, not evidence of normal progression or hardware behavior.

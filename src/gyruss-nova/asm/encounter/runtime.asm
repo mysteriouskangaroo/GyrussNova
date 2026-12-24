@@ -31,7 +31,7 @@ TUNE_BOOT:
 TUNE_POLICY:
 TUNE_NEW_STAGE:
     LD A,($9609)
-    LD (TUNE_STAGE),A
+    CALL $0DE8 ; Cache raw stage, select final tuning row after rollover.
     LD B,$FF
 TUNE_DIVIDE:
     INC B

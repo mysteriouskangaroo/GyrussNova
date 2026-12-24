@@ -206,8 +206,8 @@ class CopyrightTests(unittest.TestCase):
         # After object cleanup this call saves the empty parked ring.
         self.assertEqual(game[0x0da5:0x0dcc],
                          base[0x0da5:0x0dc4] + bytes.fromhex('cde309') + base[0x0dc7:0x0dcc])
-        # Preserve native difficulty steps and isolate the player stage rollover flag.
-        self.assertEqual(game[0x0dd7:0x0df0],base[0x0dd5:0x0dee])
+        # Reset only the planet cycle before joining the saturating rank increment.
+        self.assertEqual(game[0x0dd7:0x0ddb],bytes.fromhex('36001817'))
         allowed.update(range(0x0dcc,0x0df2))
         # Pin the three values the native consumers borrowed from that span.
         for pc, source in ((0x4e27,0x0dd4), (0x5d10,0x0de1), (0x5d2d,0x0dd6)):
@@ -268,7 +268,7 @@ class CopyrightTests(unittest.TestCase):
                       (0x32d5,0x32e2),(0x4905,0x4911)):
             allowed.update(range(lo,hi))
         allowed.add(0x2526)
-        for address,value in progression.REGULAR_FIRE_ALLOWANCES.items():
+        for address,value in progression.REGULAR_FIRE_FIELDS.items():
             self.assertEqual(game[address],value)
             allowed.add(address)
         # Paired art rows, heading offsets, vector math and shot caches.

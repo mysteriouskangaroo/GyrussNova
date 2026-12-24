@@ -965,23 +965,28 @@ NOVA_AWARD_PARTIAL:
     LD A,(HL)
     CP 24
     JR C,STAGE_PHASE
-    LD A,B
-    LD E,5
-STAGE_LOOP_DIFFICULTY:
-    SUB 24
-    JR C,STAGE_LOOP_RESET
-    LD E,8
-    SUB 24
-    JR C,STAGE_LOOP_RESET
-    LD E,11
-    SUB 24
-    JR C,STAGE_LOOP_RESET
-    LD E,0
-    JR STAGE_LOOP_DIFFICULTY
-STAGE_LOOP_RESET:
+    ; Only wrap the planet cycle. Regular stages still increment the
+    ; current player's $960A at $0DFD, saturating at 17. Bonus stages
+    ; leave it alone. The DIP remains a separate input at $4174.
     LD (HL),0
-    DEC L
-    LD (HL),E ; $960A. Shorter store makes room for the rollover call.
+    JR STAGE_PHASE
+    ASSERT $ == $0DDB
+; $9609 is the original eight-bit display counter. After 256 boards,
+; $961E bit 7 keeps the last workbook row and the current warp phase.
+; The normal path returns the unmodified board byte.
+TUNING_STAGE:
+    LD A,($961E)
+    OR A
+    LD A,($9609)
+    RET P
+    AND 3
+    OR $F0
+    RET
+    ASSERT $ == $0DE8
+CACHE_TUNING_STAGE:
+    LD ($9E31),A ; Cache the raw stage for CAP_LOAD_PROFILE's fast compare.
+    JP TUNING_STAGE
+    DEFS $0DF2-$,0
 STAGE_PHASE:
     ASSERT $ == $0DF2
     LD A,B

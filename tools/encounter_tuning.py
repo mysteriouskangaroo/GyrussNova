@@ -55,6 +55,8 @@ def validate_image(main,sub,symbols):
     source_image=(ROOT/'src/gyruss-nova/build/encounter-runtime.bin').read_bytes()
     if len(source_image)!=STORE_END-STORE_START or sub[STORE_START-0xe000:STORE_END-0xe000]!=source_image:
         raise ValueError('Encounter payload differs from assembled source or exceeds its allocation')
+    if sub[0x1d97:0x1d9d] != bytes.fromhex('3a0996cde80d'):
+        raise ValueError('Encounter settings must follow the player-local tuning stage')
     # CAP_LOAD_PROFILE lives in the sub image until the boot transfer.
     cache=(bytes.fromhex('2a309e3a0996bc200c3a0196f680bdc87da7c2')
            +symbols['TUNE_POLICY_READY'].to_bytes(2,'little')+b'\xc3'

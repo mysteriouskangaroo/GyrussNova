@@ -37,11 +37,47 @@ starting rules document, not a complete gameplay specification or a measured
 comparison of all eight settings. Addresses and byte constants are hexadecimal;
 level numbers, table counts and durations below are decimal.
 
-Nova removes three stock regular-wave no-fire exceptions: the bullet allowance
-fields at `2330`, `43EB` and `446B` become 4, 8 and 8 respectively. Other
-parameter fields, firing windows and cooldowns retain their existing behavior.
-Chance stages still never shoot; an explicitly configured zero bullet cap still
-disables regular shots. See [warning and firing fixes](docs/WARNING_HAZARDS_AND_REGULAR_FIRE.md).
+## Nova combat rank
+
+Each player starts at rank 0. Each new combat wave raises the rank by one,
+up to 17. Bonus stages hold the current rank and enemies never fire there.
+Losing a life or returning to Neptune does not lower the rank.
+
+| First trip | 3 warps | 2 warps | 1 warp | Bonus |
+| --- | ---: | ---: | ---: | ---: |
+| Neptune | 0 | 1 | 2 | 2 |
+| Uranus | 3 | 4 | 5 | 5 |
+| Saturn | 6 | 7 | 8 | 8 |
+| Jupiter | 9 | 10 | 11 | 11 |
+| Mars | 12 | 13 | 14 | 14 |
+| Earth | 15 | 16 | 17 | 17 |
+| All later trips | 17 | 17 | 17 | 17 |
+
+The original starts with two Neptune combat waves. On the second visit, the
+3-warp wave uses rank 17. The planet counter wraps on the 2-warp wave,
+setting rank to 8 before the regular increment brings it to 9. Nova starts
+with three combat waves per planet. Only the planet counter wraps at Earth.
+The per-player rank at `960A` stays capped, and the regular increment still
+runs at `0DFD`.
+
+DIP difficulty stays independent. Levels 1-4 use the current rank's row and
+levels 5-8 use the next row. Rows 17 and 18 share the same settings. At the
+default DIP 5, the initial firing window grows from 104 updates on and 26 off
+at rank 0 to 243 on and 12 off at rank 17. The angled-shot cooldown drops
+from 13 to 6 updates. In the original game at that DIP, the change from
+rank 17 to 9 takes the window from 244 on and 6 off to 164 on and 18 off,
+even though both rows allow eight bullets.
+
+The workbook can keep raising firing frequency, bullet limits, speed and
+armor after rank 17. Its separate center-attacker limits still follow the
+warp count. Routes, aim, remaining enemies and timing can change how many
+shots you actually see.
+
+Nova sets the three stock zero bullet allowances at `2330`, `43EB` and
+`446B` to 4, 8 and 8. A configured zero bullet cap still disables shots.
+The opening record uses its later phase's 30-update base pause. The final
+record uses 239 on and 16 off before DIP adjustment so even the largest
+adjustment (+16 and -16) fits both byte counters.
 
 ## Nova formation-clear bonus
 
@@ -113,7 +149,7 @@ opportunities as well as the DIP setting. This is not a spare-capacity claim.
 
 Canonical parameter stores `4194-41A9` supply the base values used by
 `1686-16C7`. Nova's loop-tuning implementation uses an equivalent compact
-copy at `41A6-41C0`; the parameter values and formulas remain the same:
+copy. The six record edits above retain the original formulas.
 
 ```text
 enabled-window counter = base[90AE] + 4*d - 12

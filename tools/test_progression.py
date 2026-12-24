@@ -3,7 +3,7 @@ import json
 from project import ROOT,current_build,sha,write
 from test_wave_music import run_mame
 from test_three_warp_formations import lua
-from progression import DESTINATIONS,ENEMY_QUARTERS,encode_density,CONFIG,REGULAR_FIRE_ALLOWANCES
+from progression import DESTINATIONS,ENEMY_QUARTERS,encode_density,CONFIG,REGULAR_FIRE_FIELDS
 
 
 def main():
@@ -25,7 +25,7 @@ def main():
             d=stage%8;difficulty=stage%18
             p=word(native,0x41df+(difficulty+(d>=4))*6+2*min(phase,2))
             expected=list(native[p:p+15])
-            for address,value in REGULAR_FIRE_ALLOWANCES.items():
+            for address,value in REGULAR_FIRE_FIELDS.items():
                 if p<=address<p+15:expected[address-p]=value
             cases.append(dict(kind='parameters',stage=stage,dip=d,difficulty=difficulty,phase=phase,
                               profile=profiles[stage//24],expected=expected))
