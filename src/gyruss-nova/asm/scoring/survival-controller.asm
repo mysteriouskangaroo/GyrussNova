@@ -87,19 +87,12 @@ SURV_BATCH:
     LD IY,$9820
     LD A,6
     JP TUNE_RELEASE_COUNT
-SURV_SCORE:
-    LD A,($961F)
-    AND A
-    JR Z,SURV_SCORE_DONE
-    LD B,10
-    LD DE,$0406
-SURV_SCORE_LOOP:
-    RST $38
-    DJNZ SURV_SCORE_LOOP
-SURV_SCORE_DONE:
+SURV_COMPLETE:
+    ; Mark the wave complete without queuing points. Keep the final kill intact.
     LD A,$FF
     LD ($960C),A
     RET
+    DEFS $50ED-$,0
 SURV_COORDS:
     LD A,(IX+9)
 SURV_NATIVE_COORDS:

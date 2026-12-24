@@ -192,12 +192,12 @@ local co=coroutine.create(function()
  phase='completion-score-and-player-isolation'
  for player=0,1 do for _,survival in ipairs({0,1})do
   clear();mem:write_u8(0x961f,survival);mem:write_u8(0x9662,player);mem:write_u8(0x961e,6);mem:write_u8(0x935d,2)
-  invoke(0x50d9);check(mem:read_u8(0x9432)==survival*20,'ten500-point packets')
+  invoke(0x50d9);check(mem:read_u8(0x9432)==0,'no wave completion packets')
   commit_mode=true
   while mem:read_u8(0x9433)~=mem:read_u8(0x9432)do invoke(0x05f7)end
   commit_mode=false
   local function score(p)local n=0;for k=0,2 do local v=mem:read_u8(score_addr(p)+k);n=n+((v>>4)*10+(v&15))*100^k end;return n end
-  check(score(player)==survival*5000 and score(1-player)==0,'actual BCD survival award')
+  check(score(player)==0 and score(1-player)==0,'no completion points for either player')
   check(mem:read_u8(0x961e)==6 and mem:read_u8(0x935d)==2,'formation bonus progression preserved')
   check(mem:read_u8(0x960c)==255,'native completion state')
  end end

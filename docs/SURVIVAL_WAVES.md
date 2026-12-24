@@ -13,14 +13,14 @@ one native attacker can use 9010 alongside the six incoming enemies. Private
 attackers remain subject to the loop's entry limit. Once entry ends, survival
 uses the same attack bursts as other regular waves, including after a death.
 
-Clearing the wave awards **5,000 additional points once**. The normal formation
+Clearing the wave adds no extra points. The normal formation
 bonus remains separate and progresses/resets as before. The last ordinary
 enemy awards2500 if the player has not died on this wave, otherwise1000;
 a pending ship-death animation also disqualifies the2500 award. A center attacker kill
 cannot advance the incoming formation's clear-bonus counter. Losing a life
 preserves completed entries and native killed-target state. Existing orb
 progression/death suppression, power-ups, ordinary awards and extra lives remain.
-F1 developer skip bypasses completion and does not award the survival bonus.
+F1 developer skip bypasses completion.
 
 ## Rings and entry timing
 
@@ -159,10 +159,8 @@ player F0/B4/00 pending-death state guard the upgrade;961E/935D are unchanged.
 The physical fixture checks every attribute byte, both modes and both pools.
 
 09A6 retains the native population/pending/special gates and918E countdown.
-Natural completion09CA->50D9 queues ten native0406 (500-point) commands,
-restores960C=FF and proceeds through native0DBA. Foreground05F7/0685 commits
-the real BCD score, high score and extra lives. The native score table and
-independent961E/935D formation counters remain unchanged by this award.
+Natural completion at 09CA calls 50D9 to set 960C to FF and proceeds through
+0DBA. It leaves the score queue and formation counters unchanged.
 
 ## ROM space and exact movement tables
 
@@ -322,4 +320,4 @@ scoring. There is no runtime movement change or additional RAM/chip.5052 uses
 total-stage phase, equivalent to the paired raw-stage phase on all native
 paths. Physical fixtures compare all256 words and all256 stage selections,
 and commit both players' last-enemy awards for all256 death-byte values plus
-pending-death states. The separate5000 completion award is unchanged.
+pending-death states. There is no separate completion award.

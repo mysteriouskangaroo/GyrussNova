@@ -352,8 +352,8 @@ ring. After the ship reaches the center, the ring appears with the new level's
 warp announcement, with
 fully initialized artwork. Parked enemies can be shot normally. One center enemy
 at a time seeks an attack promptly whenever its movement slot is free, including
-while formations enter; ordinary idle delays do not apply. Clearing the wave awards an
-additional5000 points once. The last ordinary enemy is worth2500 if you have
+while formations enter; ordinary idle delays do not apply. Clearing the wave adds no extra points.
+The last ordinary enemy is worth 2,500 if you have
 not died on this survival wave; after a death it remains1000. Neptune's opening sequence and chance stages retain
 their rules. See [Survival waves](docs/SURVIVAL_WAVES.md) for counts, radii,
 per-player restoration, tuning locations and validation limits.

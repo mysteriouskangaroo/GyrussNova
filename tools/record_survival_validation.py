@@ -37,7 +37,8 @@ def main():
    shutil.copy2(path,held/path.name);digests[name]=sha(path.read_bytes())
   scoring_fixture=json.loads((out/'survival-fixtures.json').read_text())
   assert scoring_fixture['script_sha256']==sha((ROOT/'tests/survival.lua').read_bytes())
-  assert scoring_fixture['observations']['checks']>=23336 and scoring_fixture['observations']['commits']>=2852
+  # Completion now queues zero packets for either player.
+  assert scoring_fixture['observations']['checks']>=23186 and scoring_fixture['observations']['commits']==2832
   assert maximum<1e6/60.606
   from export_graphics import sprite
   raw=b''.join((out/'chips'/n).read_bytes()for n in ('gyrussk.6','gyrussk.5','gyrussk.8','gyrussk.7'))
@@ -145,7 +146,7 @@ def main():
    tools_sha256=v['tools_sha256'],tested_archive_sha256=v['archive_sha256'],report_sha256=digests,source_units=count,
    max_observed_nmi_us=maximum,nmi_deadline_us=1e6/60.606,changed_chips=changed,
    survival=dict(first_board=7,first_planet='Pluto',phase=2,initial_enemies=12,initial_rings=1,center_layout='native_3760_ring_order',
-     incoming_groups=4,enemies_per_group=6,ordinary_identity_limit=36,concurrent_center_attackers=1,completion_bonus=5000,deathless_last_enemy=2500,last_enemy_after_death=1000,
+     incoming_groups=4,enemies_per_group=6,ordinary_identity_limit=36,concurrent_center_attackers=1,completion_bonus=0,deathless_last_enemy=2500,last_enemy_after_death=1000,
      initial_appearance='after_ship_center_before_warp_caption',attack_policy='seek_each_free_frame',first_attack_latency_frames=startup_positive['observations']['attack_latency_frames'],ship_center_frame=start['ship_center_frame'],seed_frame=start['seed_frame'],caption_frame=start['caption_frame'],combat_frame=start['combat_frame']),
    raster_requirement='Zero observed clipped visible gameplay views. Raw tails and non-star tails remain recorded; tracked native ship-death particles and one-pixel26 decorative stars may clip. Native death initializer, updater, animation and clear match canonical source.',
    layout_correction=dict(parent_source_sha256=parent['source_sha256'],changed_chip_offsets=layout_differences,scope='Equivalent parked updates23B0..241A/30DB..311A, post-travel seed0DA2..0DA4/39F7..3A36, controller3254/5052..5151 and cold decoder4F70..4FAE/51FA, direct identity restore51B4..51B6 and compensation5FB0. All other physical chip bytes identical to the prior tested survival build.'),

@@ -96,7 +96,7 @@ def validate(main,feature):
     expected={'first_planet':'Pluto','regular_phase':2,'initial_enemies':12,'incoming_enemies':24,
       'initial_rings':1,'center_layout':'native_3760_ring_order','parked_update':'cached_frame_private_30db','formation_batches':4,'entry_slots':6,'reserved_attack_slots':1,
       'initial_appearance':'after_ship_center_before_warp_caption','attack_policy':'seek_during_entry_then_standard_bursts',
-      'total_enemy_identities':36,'completion_bonus':5000,'deathless_last_enemy':2500,'state_address':0x961f,
+      'total_enemy_identities':36,'completion_bonus':0,'deathless_last_enemy':2500,'state_address':0x961f,
       'vector_ram':[0x9c00,0x9e00],'retired_pointer_rows':[0,12,13,20,21]}
     if feature!=expected:raise ValueError('Unreviewed survival allocation')
     tables=json.loads((ROOT/'src/gyruss-nova/asm/scoring/vector-quarters.json').read_text())['tables']
@@ -104,7 +104,7 @@ def validate(main,feature):
         if t['original_address']!=BASES[i]or t['ram_address']!=RAM+i*64:raise ValueError('Vector allocation changed')
         if main[0x4fd2+i*16:0x4fe2+i*16]!=b''.join(v.to_bytes(2,'little')for v in t['quarter']):raise ValueError('Vector quarter differs from assembly authoring source')
     guards={0x301d:'3200c0c3cb06',0x4171:'cd7450',0x3254:'c38050',0x3a34:'c32f51',0x3544:'7e47fe04',
-            0x355e:'cdff2700',0x35ca:'cdb250',0x09ca:'cdd95000',0x35a9:'cded50',
+            0x355e:'cdff2700',0x35ca:'cdb250',0x09ca:'cdd95000',0x50d9:'3eff320c96c9',0x35a9:'cded50',
             0x0e3f:'c39a5c',0x0da2:'cd3951',0x38ae:'cdc938',0x4ebf:'21409c',0x4ec5:'21409c',0x4f11:'21409d'}
     for a,h in guards.items():
         if main[a:a+len(bytes.fromhex(h))]!=bytes.fromhex(h):raise ValueError(f'Survival hook changed at{a:04X}')
@@ -156,5 +156,5 @@ def validate(main,feature):
             main[0x30db:0x30e5]!=bytes.fromhex('3a0094ddae0fe607c0c5')):
         raise ValueError('Private parked-art BC/phase/effect-return contract changed')
     return ['Native36 parked-enemy updates: identical coordinates, animation phases and writes; shared oscillator offsets and private30DB; native2411 effect stack return retained',
-            'Survival:Pluto onward phase2;12 seeded targets,4x6 entries,1 reserved native slot during entry, standard bursts afterward;36 identities in native3760 compact center positions;5000 completion award',
+            'Survival:Pluto onward phase2;12 seeded targets,4x6 entries,1 reserved native slot during entry, standard bursts afterward;36 identities in native3760 compact center positions;no completion award',
             'Lossless512-byte movement vectors expanded to9C00..9DFF before NMI enable; same per-tick lookups; original geometry retained']
