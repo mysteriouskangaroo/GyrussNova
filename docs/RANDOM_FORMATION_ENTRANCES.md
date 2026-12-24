@@ -62,18 +62,15 @@ or rendering work is added. See [visibility/title fix](WARNING_VISIBILITY_AND_TI
 
 ## Earlier previews, unchanged releases
 
-The next group is chosen during the current group's entry, or during the
-native stage caption for the first group. Foreground geometry runs while
-play continues. A separate current-cohort counter at9E98 tracks members that
-have not yet appeared. Every real26CC->0461 appearance restarts9B2C. Once the
-last member appears, the next cue publishes60 subsequent video frames later
-(about one second). Long launch gaps cannot publish between pending members.
+The game selects the next group during the current entry or, for the first
+group, during the stage caption. The foreground calculates the marker while
+play continues. The counter at `9E98` tracks ships that have yet to appear.
+When one or fewer remain, the next symbol and arrow can appear together.
 
-The last-enemy bonus call2A84->55FE sets the clock to1 before preserving the
-native5D86 call. A ready cue publishes at the same NMI tail, alongside the
-bonus. Existing explosion/award/slot-retirement delays remain; the warning
-adds none. Missing enemies gives a longer preview, while fast clears chain
-sooner. Death/mode/state changes cancel both unpublished and visible cues.
+The first draw starts the [three-second warning timer](FORMATION_WARNING_SCHEDULE.md).
+The last-enemy bonus cannot restart it. A quick clear can shorten the preview.
+The warning disappears when the new group appears or play is interrupted.
+Neither the timer nor the forecast can hold up a launch.
 
 Asteroids exclusively use9E20 /9E90 and their own interval. They no longer
 hold a native entry slot or wait for a formation population. Native stage

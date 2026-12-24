@@ -20,8 +20,8 @@ ARMOR_HIT:
     CALL ARMOR_ADDRESS
     BIT 7,(HL)
     JR Z,ARMOR_KILL
-    LD DE,$0401           ; One 50-point packet, for either pool and either volley.
-    RST $38               ; Native queue preserves HL and C.
+    ; Damage only. The caller awards one hit at the current pool's rate,
+    ; even if this identity moved between the ring and a dive.
     DEC (HL)
     POP HL
     LD A,$FF              ; Palette D -> C. SCF leaves the DEC sign intact.
@@ -29,8 +29,9 @@ ARMOR_HIT:
     RET M
     LD B,$F8              ; Palette C -> native 4..7.
     CALL ARMOR_NATIVE
-    SCF                   ; Suppress the kill award until the third volley.
+    SCF                   ; Absorbed hit: update the pose and play the ping.
     RET
+    DEFS $3DEA-$,0        ; Preserve the following armor entry points.
 ARMOR_KILL:
     POP HL
     LD A,$F0

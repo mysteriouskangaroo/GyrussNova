@@ -1,5 +1,6 @@
 -- Focused RAM/register fixtures executing the rebuilt warning and shot code.
 local m=manager.machine;local cpu=m.devices[':maincpu'];local mem=cpu.spaces.program
+local lifetime=180
 local frames,checks=0,0;local errors={};local phase='boot'
 local function check(ok,s)checks=checks+1;if not ok then errors[#errors+1]=phase..': '..s end end
 local function clear()
@@ -50,7 +51,7 @@ local co=coroutine.create(function()
   end
   invoke(0x1136)
   local count=c.beam and 4 or 2
-  check(mem:read_u8(0x9b03)==count and mem:read_u8(0x9b2c)==100 and mem:read_u8(0x9b0e)==2,'penultimate appearance draws all streams and starts a single100-update lifetime')
+  check(mem:read_u8(0x9b03)==count and mem:read_u8(0x9b2c)==lifetime and mem:read_u8(0x9b0e)==2,'penultimate appearance draws all streams and starts one shared lifetime')
   check(mem:read_u8(base)==255 and mem:read_u8(0x902e)==255,'warning overlaps an active preceding cohort')
   local cells={}
   for i=0,count-1 do local p=0x9b10+i*5
@@ -58,17 +59,17 @@ local co=coroutine.create(function()
   end
   local pointer=mem:read_u16(0x9b0c);local rotation=mem:read_u8(0x9b00)
   invoke(0x55fe)
-  check(mem:read_u8(0x9b2c)==100,'bonus events cannot restart or extend an already-visible cue')
+  check(mem:read_u8(0x9b2c)==lifetime,'bonus events cannot restart or extend an already-visible cue')
   cpu.state.IX.value=base;cpu.state.IY.value=0x9810+(base-0x9010)//2;invoke(0x0461)
-  check(mem:read_u8(0x9e98)==0 and mem:read_u8(0x9b2c)==100,'last appearance cannot restart the lifetime')
-  for tick=1,99 do
+  check(mem:read_u8(0x9e98)==0 and mem:read_u8(0x9b2c)==lifetime,'last appearance cannot restart the lifetime')
+  for tick=1,lifetime-1 do
    invoke(0x1136)
    invoke(0x3530)
-   check(mem:read_u8(0x9b2c)==100-tick and mem:read_u8(0x9b03)==count,'all warning parts share one update lifetime')
+   check(mem:read_u8(0x9b2c)==lifetime-tick and mem:read_u8(0x9b03)==count,'all warning parts share one update lifetime')
    check(mem:read_u8(0x960d)==0,'the native occupied-slot barrier is still respected')
   end
   invoke(0x1136)
-  check(mem:read_u8(0x9b03)==0 and mem:read_u8(0x9b2c)==0,'all streams disappear exactly100 updates after first draw')
+  check(mem:read_u8(0x9b03)==0 and mem:read_u8(0x9b2c)==0,'all streams disappear on the final update')
   check(mem:read_u8(0x9b02)==128 and mem:read_u8(0x9b0e)==2,'expiry retains the queued formation and remembers this preview was already shown')
   for _,cell in ipairs(cells)do
    check(mem:read_u8(cell.a)==cell.tile and mem:read_u8(cell.a-1024)==cell.color,'expiry restores tile and color without gold residue')
@@ -91,7 +92,7 @@ local co=coroutine.create(function()
  mem:write_u16(0x9b10,0x85e0);mem:write_u8(0x9b19,0x74)
  invoke(0x55fe)
  invoke(0x1136);check(mem:read_u8(0x9b03)==2,'cue visible at the bonus NMI tail')
- check(mem:read_u8(0x9b2c)==100,'lifetime begins when drawn, not when queued or cleared')
+ check(mem:read_u8(0x9b2c)==lifetime,'lifetime begins when drawn, not when queued or cleared')
  mem:write_u16(0x9b0c,0x5213);invoke(0x3530)
  check(mem:read_u8(0x960d)==1,'rapid-clear release has no added warning hold')
  cpu.state.IX.value=0x9010;cpu.state.IY.value=0x9810;invoke(0x0461)
@@ -102,11 +103,11 @@ local co=coroutine.create(function()
  invoke(0x55fe);invoke(0x5552)
  check(mem:read_u8(0x9b2c)==0 and mem:read_u8(0x960d)==0,'geometry calculation does not consume visible lifetime')
  mem:write_u8(0x9b0e,3);invoke(0x565a)
- check(mem:read_u8(0x9b2c)==100 and mem:read_u8(0x9b03)==2,'late geometry receives a full capped lifetime')
+ check(mem:read_u8(0x9b2c)==lifetime and mem:read_u8(0x9b03)==2,'late geometry receives a full capped lifetime')
  invoke(0x3530)
  check(mem:read_u8(0x960d)==1,'late geometry publishes immediately without a121-frame hold')
  phase='native launch cadence is independent of every warning-clock state'
- for _,clock in ipairs({0,42,121,254,255})do
+ for _,clock in ipairs({0,42,121,lifetime,254,255})do
   clear();mem:write_u8(0x9b02,128);mem:write_u8(0x9b0e,3);mem:write_u16(0x9b0c,0x5213)
   mem:write_u8(0x9b2c,clock);invoke(0x3530)
   check(mem:read_u8(0x960d)==1,'no warning-clock value can delay native allocation')

@@ -18,7 +18,7 @@ ENTRY_APPEARANCE_DONE:
     INCLUDE "../progression/commit-policy.asm"
     DEFS $1F08-$,$00
 ENTRY_START_LIFETIME:
-    LD A,100 ; Conservative update budget; live tests enforce <=151 video frames.
+    LD A,180 ; Shared icon/arrow timer. Live limit is 181 display frames at 60.606 Hz.
     LD ($9B2C),A
     JP $4ABB ; First draw; later NMIs decrement the one shared lifetime.
     ASSERT $ == $1F10

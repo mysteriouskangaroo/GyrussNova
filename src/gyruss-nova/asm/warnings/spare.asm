@@ -4,7 +4,7 @@ ENTRY_CLOCK_CAPTION:
     AND A
     RET Z ; Only visible cues own a running lifetime.
     LD HL,$9B2C
-    DEC (HL) ; One tick per real video NMI, independent of enemy motion speed.
+    DEC (HL) ; One tick per serviced update. Missed NMIs can extend display time.
     RET NZ
     JP $56EF ; Erase artwork only; retain queued geometry and published-state2.
     DEFS $5561-$,$00

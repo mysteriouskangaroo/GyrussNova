@@ -121,20 +121,20 @@ local co=coroutine.create(function()
     check(rb(actor)==255 and rb(state)==0x81-layer,'armor layer '..layer)
     check(rb(view+2)==flags+color and (parked or rb(view+6)==rb(view+2)),'immediate damage tint')
     check(rb(state~1)==0x81 and rb(0x91fe)==6,'isolated armor and kill counter')
-    check(rb(0x9500+2*layer-2)==4 and rb(0x9500+2*layer-1)==1,'50 point packet')
+    check(rb(0x9500+2*layer-2)==4 and rb(0x9500+2*layer-1)==(parked and 1 or 2),'one armor award at the current location')
     check(rb(0x9543)==1 and rb(0x9544)==(parked and 0x72 or 0x79),'armor cue')
     sound_frame(0x13)
     for i=1,(parked and 2 or 9)-1 do sound_frame(nil)end
     sound_frame(0x93)
     check(rb(0x97c8)==0,'stopped effect')
-    commit(player,layer==1 and 0x50 or 0x100)
+    commit(player,parked and (layer==1 and 0x50 or 0x100) or layer*0x100)
     refresh()
     check(rb(view+2)==flags+color,'persistent tint')
    end
    shoot(view,n,pair)
    check(rb(actor)==240 and rb(0x9504)==4 and rb(0x9505)==(parked and 1 or 2),'single kill award')
    check(rb(0x9543)==0,'no armor cue on kill')
-   commit(player,parked and 0x150 or 0x200)
+   commit(player,parked and 0x150 or 0x300)
   end end
  end
  for _,player in ipairs({0,1})do
@@ -165,6 +165,25 @@ local co=coroutine.create(function()
     select_actor(ring,out);invoke(0x30db)
     check(rb(out+2)&15==tint,'parked color')
    end
+  end
+ end
+ -- Follow the same identity through a dive and return between hits.
+ -- Transfer the record in the fixture, then use the actual pose and shot code.
+ for _,player in ipairs({0,1})do
+  phase='mixed armor P'..(player+1)
+  clear();wb(0x9662,player);wb(0x9780+player,0x81)
+  local flying=player==1
+  for hit=1,3 do
+   local actor,view=flying and 0x9010 or 0x90b0,flying and 0x9810 or 0x9860
+   wb(actor,255);wb(actor+9,0);wb(actor+10,flying and 4 or 0)
+   wb(view,flying and 128 or 240);wb(view+3,64)
+   select_actor(actor,view);invoke(flying and 0x2d81 or 0x30db)
+   shoot(view,hit-1,hit==2)
+   check(rb(actor)==(hit==3 and 240 or 255),'mixed hit status')
+   local totals=player==1 and {0x100,0x150,0x250} or {0x50,0x150,0x200}
+   commit(player,totals[hit])
+   wb(actor,0);wb(view,0)
+   flying=not flying
   end
  end
  phase='attract sound gate'

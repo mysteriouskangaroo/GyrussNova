@@ -205,7 +205,7 @@
       "regular_and_chance": true,
       "rotation_units": 256,
       "random_angular_reversal": true,
-      "warning_frames": 151,
+      "warning_frames": 181,
       "state_range": [
         39680,
         39728
@@ -280,7 +280,7 @@
         96
       ],
       "reserved_catalog_address": 39727,
-      "schedule": "penultimate_appearance_max151_video_frames_100_updates_native_release",
+      "schedule": "penultimate_appearance_max181_video_frames_180_updates_native_release",
       "rapid_clear_minimum": false
     },
     "loop_progression_v1": {

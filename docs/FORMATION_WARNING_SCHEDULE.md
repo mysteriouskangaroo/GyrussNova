@@ -8,35 +8,60 @@ that event). Regular and chance stages share this rule. An opening queue has no
 previous group and can publish immediately. A rapid clear remains immediately
 eligible; it never adds a launch wait.
 
-The first draw starts a100-update lifetime, with headroom for skipped updates
-in the current experimental engine. This is about1.65 seconds at full rate;
-live acceptance checks enforce no more than151 actual screen frames(2.4915s),
-below the requested2.5-second maximum. All parts disappear together at expiry,
-even if the old group is still flying. They disappear sooner when
-the next formation appears, or death/READY/mode changes cancel them. The native
-formation cadence, movement, spacing and appearance sound remain unchanged.
+The first draw gives the symbol and arrow one shared timer of 180 gameplay
+updates. At 60.606 Hz that lasts 2.97 seconds. The three-second limit allows
+at most 181 displayed frames, leaving one frame for a missed update. The
+gameplay observer counts actual video frames separately from updates. Longer
+stalls can stretch a software timer, so repeat the measurement after changes
+to CPU load.
+
+All cells disappear together at expiry or earlier when the next formation
+appears, the player dies, READY starts or the mode changes. Movement,
+spacing and appearance sound keep their normal timing.
 
 Expiry clears artwork only. It retains the queued formation pointer, rotation,
 direction and geometry, and remembers that this warning was already shown.
 Waiting for a lingering enemy cannot reroll or redisplay the same warning.
 This removes the need to forecast whether the player will kill the formation.
 
-Implementation:9E98 counts actual unappeared members. A completed forecast
-(9B0E=3) becomes eligible at9E98<=1. Publication changes9B0E to2 and1F08 starts
-9B2C=100;5552 decrements only while9B03 owns visible cells. At zero it calls
-the artwork-only eraser56EF, retaining published-state2 and queue flag9B02.
-The clear-bonus hook55FE keeps its native sound without restarting this timer.
-Native3530 never consults the timer or warning readiness. No new RAM, physical
+The counter at `9E98` tracks ships that have yet to appear. A completed
+forecast (`9B0E=3`) becomes eligible at `9E98<=1`. Publication sets `9B0E=2`
+and `1F08` loads 180 into `9B2C`. The routine at `5552` decrements the timer
+only while `9B03` owns visible cells. At zero it calls the artwork eraser
+at `56EF`, retaining the published state and queue flag at `9B02`.
+The clear-bonus hook at `55FE` plays its sound without restarting the timer.
+The launch routine at `3530` ignores both the timer and warning readiness. No new RAM, physical
 chips, sprite actors or per-frame actor scans are needed.
 
-A151-update trial reached207 actual video frames because busy scenes skipped
+## Three-second timing check
+
+The [24-stage MAME run](WARNING_THREE_SECOND_RESULTS.json) covered 100
+releases and all 48 formation definitions with firing disabled. The longest
+warning lasted 180 video frames (2.97 seconds). The timer expired 44 times.
+The longest main update took 16.479 ms against the 16.500 ms deadline.
+The run recorded no nested interrupts or resets.
+
+The run failed its separate arrow direction check. Five Earth readings on
+routes 20 and 22 exceeded the 30 degree limit, with a peak of 31.031 degrees.
+The timing change leaves the arrow data and the direction tolerance intact.
+The deployment block remains in force.
+
+Focused MAME checks passed for warning expiry and early release, overlay
+cleanup, launch timing, death and READY, and object capacity. To repeat
+the timing run after building, use
+`python tools/test_formation_warning_gameplay.py --walk --no-fire`.
+
+## Previous 100-update schedule and validation
+
+The previous schedule used 100 updates and a 151-frame limit. An earlier
+151-update trial reached 207 actual video frames because busy scenes skipped
 main-CPU updates; it is preserved under
 `src/gyruss-nova/build/warning-lifetime-validation/3e77b49d3243/`. The shorter
 counter addresses visible duration without relaxing any hardware deadline.
 Its screen-frame bound must be checked again if CPU load changes; it is not
 an independent hardware clock or proof of timing safety on a physical board.
 
-Current evidence and remaining acceptance limits are recorded in
+Evidence and remaining acceptance limits for the 100-update build are in
 `WARNING_LIFETIME_RESULTS.json`. The older schedules below are historical.
 
 The41,027-frame no-fire tour completed24 stages and all48 definitions, including

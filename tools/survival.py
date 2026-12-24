@@ -10,7 +10,7 @@ VOLLEY_HANDLERS=bytes.fromhex(
     '210099cd135ac8320093af320099c97e2c2c2c66110703cde65ac0110b05cd535b1862000000'
     '210899cd135ac8321093af320899c97e2c2c2c66111005cde65ac0cd665b183f329e91c3a72a'
     '211099cd135ac8322093af321099c93ac897b7280b3d32c89720053e93c3385c7ea7c8c3255c00'
-    '210099cd395ac8320093af320099320499c9c8d8110204ff060205c93a1e96b7f83a0996c9'
+    '210099cd395ac8320093af320099320499c9c8110204ff3ef0a7c9003a1e96b7f83a0996c9'
     '210899cd395ac8321093af320899320c99c9cd0e31d03e721805cd693e3e79cd4a5c3ef0c9'
     '211099cd395ac8322093af321099321499c9fe722805fe79c2385ce60f32c8973e13c3385c')
 # Reviewed5AE6..5B52: asteroid precheck, moving-ring selector, shared native
@@ -130,7 +130,7 @@ def validate(main,feature):
                     (0x5bc3,'7e92bb300e2d2d2d7e91c60ffe1538952c2c2c7dc6086f10e7afc97e3c2081cdc13de1d0c3b65a')):
             collision[a-0x590e:a-0x590e+len(bytes.fromhex(h))]=bytes.fromhex(h)
         collision[0x5a04-0x590e:0x5ae6-0x590e]=VOLLEY_HANDLERS
-        collision[0x5bad-0x590e:0x5bb9-0x590e]=bytes.fromhex('cdae5ad93804110104ffa7c9')
+        collision[0x5bad-0x590e:0x5bb9-0x590e]=bytes.fromhex('cdae5ad9110104ff3ef0a7c9')
         # Same twelve identities per native ring and unchanged angular tests.
         # Select against the rendered9476 displacement, preserving raw L for
         # the routed-target fallback. Retire unused5B00, not another scan.

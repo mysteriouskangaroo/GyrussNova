@@ -903,12 +903,12 @@ ARMOR_SOUND_DRAIN:
     RET
 ROUTED_VOLLEY_RESULT:
     RET Z                  ; Miss.
-    RET C                  ; Armor already earned 50 points.
-    LD DE,$0402
+    LD DE,$0402            ; Flying: 100 for each armor layer or the kill.
     RST $38
-    LD B,2                 ; Force NZ without changing the returned A.
-    DEC B
+    LD A,$F0               ; Consume the volley even when the queue index wraps.
+    AND A
     RET
+    DEFS $5A93-$,0
 ; The two bonus rules share a single player-local stage reader.
 ; A negative streak byte means the stage byte has wrapped at least once.
     ASSERT $ == $5A93
@@ -1001,10 +1001,9 @@ ROUTED_SHOT_MATCH:
     ASSERT $ == $5BAD
     CALL PARKED_ARMOR_SOUND
     EXX
-    JR C,PARKED_ABSORBED
-    LD DE,$0401
+    LD DE,$0401            ; Parked: 50 for each armor layer or the kill.
     RST $38
-PARKED_ABSORBED:
+    LD A,$F0               ; Same consumed-volley result as a flying hit.
     AND A
     RET
     DB $D9,$FD,$09,$D9,$19 ; $5BB9
@@ -1189,7 +1188,7 @@ ENTRY_NATIVE_VECTOR:
 ; 5FAF unused LD A,(nn), followed immediately by LD A,5A. Read an immutable
 ; low-ROM byte with the same13T instruction; address bytes balance full-ROM sum00.
 ; A and flags have no live use here. Never disable the native integrity checks.
-    DB $45,$96,$3A,$90,$00,$3E,$5A,$32,$65,$94,$CD,$43,$0E,$CD,$F2,$3A ; $5FAD
+    DB $45,$96,$3A,$73,$00,$3E,$5A,$32,$65,$94,$CD,$43,$0E,$CD,$F2,$3A ; $5FAD
     DB $C3,$0B,$08,$30,$31,$32,$33,$2E,$2F,$2C,$2D,$2A,$2B,$28,$29,$26 ; $5FBD
     DB $27,$24,$25,$22,$23,$20,$21,$26,$27,$24,$25,$2A,$2B,$28,$29,$2E ; $5FCD
     DB $2F,$2C,$2D,$30,$31,$32,$33,$2D,$2C,$2F,$2E,$29,$28,$2B,$2A,$25 ; $5FDD

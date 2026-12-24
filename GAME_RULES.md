@@ -1,5 +1,10 @@
 # Gyruss game rules: difficulty and enemy shooting
 
+Green ships take three hits. Each armor hit and the final kill earn 50 points
+while the ship is parked or 100 while it is flying. A ship hit once in the
+center and twice in flight earns 250 points. All three hits in flight earn 300.
+Special bonuses are separate.
+
 The [interactive formation guide](docs/formation-indicators.html) shows
 how each regular and bonus formation moves. The symbol follows the selected
 route even when a random wave borrows it from another planet.
@@ -256,22 +261,20 @@ arrivals stay outside. Whole groups share their transform, preserving paired
 streams, fans, spacing and native launch order. Regular waves retain their
 normal, left/right or top/bottom reflection before randomization.
 
-Small amber formation silhouettes and curved outgoing arrows mark the actual
-inward crossing of the ship's111px orbit (marker108px, centered within the
-sampled crossing band) or outward24px center crossing. The next group is previewed
-while the current entry is running, or during the stage caption. Markers stay
-until native release or cancellation and sit behind gameplay sprites. Arrows
-describe the first turn and16 movement frames from the crossing; paired sources
-get separate arrows. Enemies pass through the marked source.
+The [amber formation symbol](docs/formation-indicators.html) and curved arrow
+mark where enemies cross the player's orbit on the way in or pass 24 pixels
+from the center on the way out. Each arrow shows the first turn over 16
+movement frames. Paired entries get separate arrows.
 
-The next cue appears about one second after the final member of the current
-group appears, or alongside an earlier formation-clear bonus. Existing death/score
-and slot-retirement delays remain. Asteroids run independently of entries. See
+Regular and bonus waves show the next warning for **up to three seconds**.
+The warning can appear as soon as the current group's second-to-last ship
+appears. Opening groups and early clears can show it immediately. The symbol
+and arrow disappear together when the next group appears, the timer expires,
+or play is interrupted. A quick clear can shorten the preview. The warning
+never delays enemies or their appearance sound. See
 [warning scheduling](docs/FORMATION_WARNING_SCHEDULE.md).
 
-Warnings add no launch delay. Native all-free/kill conditions release the next
-group, and appearance sound remains on that release. Very quick clears can
-shorten the preview. Regular waits stay native; chance movement and launch spacing follow the
+Regular waits stay native; chance movement and launch spacing follow the
 per-loop tuning table and enemies never fire. Live actor fractional positions
 remain unchanged; live/forecast movement share the four-phase bonus clock. Discrete positions keep the
 markers reliable across their rounding differences. Scores, counts and bullet

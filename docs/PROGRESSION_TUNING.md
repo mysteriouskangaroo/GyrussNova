@@ -22,9 +22,10 @@ ship gets one roll when it first settles in a ring or starts there. A roll of
 waves. At 0 all ships remain unarmored. At 100 every eligible ship turns green.
 
 An armored ship starts bright green. The first hit turns it dark green and
-the second restores its original color. Each armor hit awards 50 points and
-plays a soft ping in the center or a louder ting during a dive. The third hit
-keeps the usual explosion and kill award, for a total of 100 extra points.
+the second restores its original color. Each hit earns 50 points while the ship
+is parked or 100 while it is flying. All three hits in flight earn 300 points.
+All three in the center earn 150. An armor hit plays a soft ping in the center
+or a louder ting during a dive. The third hit destroys the ship as usual.
 A paired volley counts as one hit. Ships keep their remaining armor
 when diving and returning to the rings. Each player has separate armor
 records. Formation entries, bonus targets and special enemies keep their usual

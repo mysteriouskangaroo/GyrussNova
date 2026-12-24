@@ -1,0 +1,163 @@
+{
+  "source_sha256": "66704fa80506b7b9893849b6dc17f4d7e2eaae480754b6cd958477e2ba8e441c",
+  "archive_sha256": "df88376c657ef3a22a5d3ebd0d5527bbf84ae3fdddbd01b602f37c568ad23021",
+  "script_sha256": "e63f35a0538fc96d31b8ccb7ae27d767dd549d7736d7ba890bcaf8a1b26a0bca",
+  "video_frame_limit": 181,
+  "update_lifetime": 180,
+  "observations": {
+    "four_orb_groups": 0,
+    "passed": false,
+    "frames": 34629,
+    "groups": 100,
+    "actors": 852,
+    "expired": 100,
+    "cancelled": 32,
+    "restored_cells": 366,
+    "arrivals": 804,
+    "rotation_values": 16,
+    "direction_values": 2,
+    "catalog_types": 48,
+    "palette_values": 2,
+    "snapshots": 48,
+    "min_observed_sp": 40916,
+    "unowned_ram_accesses": 0,
+    "resets": 0,
+    "nested_nmi": 0,
+    "max_nmi_us": 16478.841,
+    "stage_walk_completed": true,
+    "lifetime_expiries": 44,
+    "max_visible_frames": 180,
+    "errors": [
+      "wrong live arrow stage21 id20 stream2 error30.62",
+      "wrong live arrow stage22 id20 stream1 error31.03",
+      "wrong live arrow stage22 id20 stream2 error30.93",
+      "wrong live arrow stage22 id22 stream1 error30.26",
+      "wrong live arrow stage22 id22 stream2 error30.26"
+    ],
+    "missing_leader_stage_retries": 1,
+    "forward_clock_starts": 131,
+    "clear_clock_overrides": 0,
+    "queue_previews": 132,
+    "release_sounds": 100,
+    "min_warning_lead_frames": 110,
+    "max_warning_lead_frames": 344,
+    "origin_checks": 141,
+    "origin_catalog_types": 48,
+    "max_origin_dx": 0.0,
+    "max_origin_dy": 0.0,
+    "direction_checks": 139,
+    "direction_catalog_types": 48,
+    "opening_direction_stages": 3,
+    "max_direction_error_degrees": 31.031,
+    "slowest_context": [
+      26801,
+      18,
+      21,
+      0,
+      76,
+      0,
+      76,
+      0,
+      0
+    ],
+    "overruns": []
+  },
+  "focused": {
+    "hazard-warning-fire": [
+      {
+        "passed": true,
+        "frames": 4445,
+        "checks": 7761,
+        "errors": []
+      }
+    ],
+    "warning-cleanup": [
+      {
+        "passed": true,
+        "cases": 126,
+        "errors": [],
+        "paths": {
+          "gate": 28,
+          "nmi": 28,
+          "live-overwrite": 8,
+          "live-mixed-writes": 2,
+          "cold": 4,
+          "dispatch": 28,
+          "reset": 28
+        }
+      }
+    ],
+    "warning-native-cadence": [
+      {
+        "passed": true,
+        "cases": [
+          {
+            "clock": 0,
+            "batch": 1,
+            "returned": true
+          },
+          {
+            "clock": 42,
+            "batch": 1,
+            "returned": true
+          },
+          {
+            "clock": 121,
+            "batch": 1,
+            "returned": true
+          },
+          {
+            "clock": 254,
+            "batch": 1,
+            "returned": true
+          },
+          {
+            "clock": 255,
+            "batch": 1,
+            "returned": true
+          }
+        ]
+      }
+    ],
+    "warning-death-gameplay": [
+      {
+        "passed": true,
+        "recolor_fixture": false,
+        "frames": 1087,
+        "death_seed_frame": 834,
+        "warning_cells": 4,
+        "cleared_first_nmi": true,
+        "ready_seen": true,
+        "respawn_seen": true,
+        "ready_snapshot": true,
+        "nested_nmi": 0,
+        "max_nmi_us": 15441.406,
+        "errors": []
+      },
+      {
+        "passed": true,
+        "recolor_fixture": true,
+        "frames": 1087,
+        "death_seed_frame": 834,
+        "warning_cells": 4,
+        "cleared_first_nmi": true,
+        "ready_seen": true,
+        "respawn_seen": true,
+        "ready_snapshot": true,
+        "nested_nmi": 0,
+        "max_nmi_us": 15441.406,
+        "errors": []
+      }
+    ],
+    "capacity-fixtures": [
+      {
+        "passed": true,
+        "phase": "done",
+        "checks": 146303,
+        "renderer_cases": 4466,
+        "frames": 18226,
+        "errors": []
+      }
+    ]
+  }
+}

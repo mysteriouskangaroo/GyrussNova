@@ -496,7 +496,7 @@ def structural(chips, manifest):
     entrances = manifest.get("features", {}).get("random_formation_entrances_v1")
     if entrances is not None:
         if entrances != {"regular_and_chance": True, "rotation_units": 256,
-                         "random_angular_reversal": True, "warning_frames": 151,
+                         "random_angular_reversal": True, "warning_frames": 181,
                          "state_range": [0x9b00,0x9b30], "tile_codes": entrances["tile_codes"],
                          "additional_actors": 0, "physical_rom_expansion": 0}:
             raise ValueError("Unreviewed entrance/warning allocation")
@@ -642,9 +642,9 @@ def structural(chips, manifest):
             raise ValueError('Unvalidated per-formation outgoing path profile')
         if main[0x3530:0x353d]!=bytes.fromhex('212e907ea7c2ca3535dd211090') or main[0x1136:0x1146]!=bytes.fromhex('cd4f00cd5255cd5a56c3800200000000'):
             raise ValueError('Native release timing / real-frame warning tick hook changed')
-        if catalog_document['warning_frames']!=151 or main[0x48c:0x48f]!=bytes.fromhex('c3e90b'):
+        if catalog_document['warning_frames']!=181 or main[0x48c:0x48f]!=bytes.fromhex('c3e90b'):
             raise ValueError('Warnings must preserve maximum lifetime metadata and independent member spacing')
-        if manifest['features'].get('queued_formation_warning_v1')!={'lookahead_groups':1,'additional_launch_wait_frames':0,'schedule':'penultimate_appearance_max151_video_frames_100_updates_native_release','rapid_clear_minimum':False,'reserved_catalog_address':0x9b2f,'queue_flag_address':0x9b02,'vector_padding_code':[0x4f,0x60]}:
+        if manifest['features'].get('queued_formation_warning_v1')!={'lookahead_groups':1,'additional_launch_wait_frames':0,'schedule':'penultimate_appearance_max181_video_frames_180_updates_native_release','rapid_clear_minimum':False,'reserved_catalog_address':0x9b2f,'queue_flag_address':0x9b02,'vector_padding_code':[0x4f,0x60]}:
             raise ValueError('Unreviewed queued warning allocation')
         if main[0x4f:0x5e]!=bytes.fromhex('3a039b210e9bb6c0cde502d0c36f02'):
             raise ValueError('Queue must require idle warning storage and a valid native sequence state')
@@ -656,7 +656,7 @@ def structural(chips, manifest):
             raise ValueError('Visible-warning lifetime must erase artwork without forgetting the queued formation')
         schedule=bytes.fromhex('dde53a029ba7cce756dde121989e7ea7280135c3ef26')
         schedule+=bytes.fromhex(count_code(policy))
-        schedule+=bytes.fromhex('3e64322c9bc3bb4a3a00940f0f0fe601c63e4fc9')
+        schedule+=bytes.fromhex('3eb4322c9bc3bb4a3a00940f0f0fe601c63e4fc9')
         if main[0x1ee5:0x1f1c]!=schedule or main[0x55fe:0x5607]!=bytes.fromhex('c3865dcd925dc30b08'):
             raise ValueError('Penultimate-appearance schedule or native clear-bonus sound hook changed')
         if main[0x53d9:0x53f5] != bytes.fromhex('dd7500dd7401dd77047edd7702cb947edd7703cbd4110500dd19c900'):
