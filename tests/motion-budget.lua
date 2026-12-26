@@ -70,8 +70,55 @@ for _,v in ipairs(funcs)do
   end
  end)
 end
+-- Track the four already-allocated ship pieces, including raster slot reuse.
+-- Sample the display bank at release, before the video CPU starts reading it.
+local sub=m.devices[":sub"].spaces.program
+local video={frames=0,pieces=0,incomplete=0,stale=0,late=0,latest_us=0,completion_us=0,unfinished=0}
+local want,begin,waiting
+local function finish_ship()
+ if want and next(want) then video.incomplete=video.incomplete+1 end
+ want=nil
+end
+taps[#taps+1]=mem:install_write_tap(0xa701,0xa701,"ship-release",function(_,data)
+ if data~=1 or frames<900 then return end
+ finish_ship()
+ local state=mem:read_u8(0x942c)
+ if mem:read_u8(0x942b)~=3 or (state~=5 and state~=6 and state~=7 and state~=17)
+    or mem:read_u8(0x9000)~=255 or mem:read_u8(0x943f)~=0 or not begin then return end
+ video.frames=video.frames+1
+ if waiting then video.unfinished=video.unfinished+1 end
+ waiting=begin
+ want={}
+ local bank=0xa200-mem:read_u8(0xa700)*512
+ for offset=0,12,4 do
+  local piece=mem:read_u32(0x9800+offset)
+  if piece~=mem:read_u32(bank+offset) then video.stale=video.stale+1 end
+  want[piece]=true
+ end
+end)
+taps[#taps+1]=sub:install_write_tap(0x4040,0x40ff,"ship-piece",function(a,d)
+ if not want or a%4~=3 then return end
+ -- Reassemble in Z80 byte order. The video CPU is big endian.
+ local piece=sub:read_u8(a-3)|(sub:read_u8(a-2)<<8)|(sub:read_u8(a-1)<<16)|(d<<24)
+ if want[piece] then
+  video.pieces=video.pieces+1
+  -- The board scanline register wraps during blanking. Compare only
+  -- active lines against the first visible row of this upright sprite.
+  local line=sub:read_u8(0)
+  if line>=16 and line<240 and line>=241-d then video.late=video.late+1 end
+  video.latest_us=math.max(video.latest_us,(emu.time()-begin)*1e6)
+  want[piece]=nil
+ end
+end)
+taps[#taps+1]=sub:install_write_tap(0x6710,0x6710,"video-completion",function()
+ if waiting then
+  video.completion_us=math.max(video.completion_us,(emu.time()-waiting)*1e6)
+  waiting=nil
+ end
+end)
 local nmi_stack={};local completed={regular={},chance={},regular_single={},chance_single={}};local nested=0
 tap(0x0103,'budget-nmi-start',function()
+ finish_ship();begin=emu.time()
  if #nmi_stack>0 then nested=nested+1;for _,n in ipairs(nmi_stack)do n.nested=true end end
  nmi_stack[#nmi_stack+1]={start=emu.time(),totals={},board=mem:read_u8(0x9609)+1,
   chance=mem:read_u8(0x91ae)~=0,live=mem:read_u8(0x9669)~=0}
@@ -130,9 +177,10 @@ emu.register_frame_done(function()
  end
 end)
 emu.register_stop(function()
+ finish_ship()
  if beam_trace then beam_trace:close()end
  local f=assert(io.open('motion-budget.json','w'))
- f:write(json({frames=frames,nested=nested,completed=completed,function_max_us=maxima,
+ f:write(json({ship_video=video,frames=frames,nested=nested,completed=completed,function_max_us=maxima,
   function_total_us=totals,function_counts=counts,effective_bullet_center_caps=caps,pending=#pending}));f:close()
 end)
 dofile(assert(os.getenv('GYRUSS_BUDGET_GAMEPLAY')))

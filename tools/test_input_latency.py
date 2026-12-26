@@ -31,7 +31,7 @@ def main():
             samples[key] = {k: int(v) for k, v in row.items()}
             print(key, samples[key], flush=True)
     expected = dict(button=1, fire=1, shot_copy=1, shot_video=2,
-                    stick=1, turn=1, ship_copy=1, ship_video=2)
+                    stick=1, turn=1, ship_copy=1, ship_video=1)
     passed = all(row == expected for row in samples.values())
     if sha(archive.read_bytes()) != build["archive_sha256"]:
         raise RuntimeError("Archive changed during the test")

@@ -536,9 +536,11 @@ def structural(chips, manifest):
         suffix = bytes.fromhex("3e07"+"2c2c1c1ceda0eda0"+"3d20f52c2c1c1c1829")
         if main[0x4ab:0x4be]!=suffix or main[0x4e7:0x4ea]!=bytes.fromhex("c3bb9a"):
             raise ValueError("Strided sprite transfer or expanded tail changed")
-        if main[0x4be:0x4df]!=bytes.fromhex("2a2b947de603fe03c07cfe11280dd605fe03d0b72005cd2c12a7c0cd5718c3301f"):
+        if main[0x4be:0x4e7]!=bytes.fromhex("2a2b942c7de603c07cfe11280dd605fe03d0b72005cd2c12a7c0cd57183a00a787eea2573a009037c9"):
             raise ValueError("Early player state gates changed")
-        if main[0x15e:0x16a]!=bytes.fromhex("cdbe04cd44022100012201a7"):
+        if main[0x119:0x122]!=bytes.fromhex("3e003201a7af3202a7") or main[0x2563:0x256d]!=bytes.fromhex("c0210098011000edb0c9"):
+            raise ValueError("Live ship must refresh only the four ship pieces in the display bank")
+        if main[0x14f:0x169]!=bytes.fromhex("cdbe043c1e00dc63253e013201a7dc301fcd44022100012201a7"):
             raise ValueError("Player must be staged before sprite copy and buffer release")
         if main[0x136]!=7 or main[0x5cac:0x5caf]!=bytes.fromhex("3a3601"):
             raise ValueError("Enemy fire sound must still read command 07")

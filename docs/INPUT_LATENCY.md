@@ -5,11 +5,11 @@ is the next completed emulated frame. The endpoint is the first matching
 write to video sprite RAM. Host input polling, display scanout and monitor
 latency are outside this measurement.
 
-| Starting at the bottom, state 7 | Previous build | Updated build |
-| --- | ---: | ---: |
-| Single shot | 3 | 2 |
-| Left turn | 4 | 2 |
-| Right turn | 3 | 2 |
+| Starting at the bottom, state 7 | Before input changes | Earlier input sampling | Current |
+| --- | ---: | ---: | ---: |
+| Single shot | 3 | 2 | 2 |
+| Left turn | 4 | 2 | 1 |
+| Right turn | 3 | 2 | 1 |
 
 The old main Z80 interrupt copied the previous ship and shots before sampling
 the controls. Both inputs were read on frame 1. Fire allocated a shot that
@@ -21,10 +21,22 @@ step crossed an integer boundary immediately.
 
 ## Implementation
 
-* The interrupt still selects the alternating buffer and signals A701 first.
-  It selects the cabinet side, samples the five ports, and calls the new
-  dispatcher at 04BE before 0244 copies the sprite records. After the complete
-  copy, a little-endian word store clears A701 and sets A702 in order.
+* The Z80 selects the alternating buffer and holds A701 and A702 low.
+  It samples the five ports and calls the dispatcher at 04BE. The dispatcher
+  returns carry set when player control ran, D pointing at the opposite
+  display page, and A holding the ship state. INC A preserves carry and
+  selects state FF for the live ship copy.
+* At 2563, the live ship updates the first 16 bytes of the display bank
+  from 9800. The video CPU already queued indices 0 through 3 at F566.
+  They use screen coordinates. No slots are added or reordered. Setting
+  A701 releases the video CPU only after all four pieces are coherent.
+  A fast turn may cross a raster bucket boundary while the list still uses
+  the previous bucket. The live audit checks for missing pieces.
+* Carry survives the copy and gates normal fire at 1F30. A new shot at
+  9900 is stored as radius and angle and has no guaranteed entry in the
+  previous list. It needs projection and queue placement by the video CPU.
+  Copying that data straight into live sprite memory would give incorrect
+  coordinates. The full copy at 0244 and A702 still prepare the next list.
 * Mode 3 states 5, 6, 7 and 17 run 1857 and 1F30 once from this dispatcher.
   State 5 retains its arrival gate at 122C. The old call sites skip the pair.
   The collision pass now sees the updated ship and shots. This can affect
@@ -43,13 +55,22 @@ across all 48 slots. Both directions passed in states 5, 6 and 7. Each run
 started with a free shot slot. This does not time a held fire button, a
 full shot pool, every ship angle or physical hardware.
 
-The build with archive digest
-`5104d88e1b14f4d8fc4b7d5053833832753e2b456b3f8f6f0e84036e2a6b2d69`
-passed a 15,000-frame `python tools/profile_motion_budget.py --stage 49`
-run at difficulty 8. Peak main update time was 16.187 ms against 16.500 ms,
-with zero late returns or nested entries. Encounter timing and RNG vary.
-In a separate opening-stage run alternating turns every 45 frames and firing
-every six, all 1,799 A701 starts had a corresponding video CPU 6710 write.
-Peak time between those writes increased from 13.713 to 15.553 ms. The video
-CPU waits longer for A702. Neither run proves all raster deadlines or
-authorizes a hardware release.
+The opening-stage audit alternated turns every 45 frames and pulsed fire every
+six. It observed all 5,984 expected pieces in 1,496 live updates with no
+late writes detected by the scanline check. This is a sample of emulated
+sprite writes. The original hardware release restriction remains in place.
+
+Run `python tools/profile_motion_budget.py --stage 49` to measure the
+two CPUs under load. The `timing.ship_video` counters compare all four
+display records against the ship shadow at release, watch writes to all
+48 video slots, and track completion at the video CPU's 6710 write.
+Only live gameplay with the arrival timer clear is sampled. The scanline
+check assumes an upright display and the first visible row at 241 minus
+the sprite Y byte, clipped to the active area.
+
+The 15,000-frame difficulty 8 run on archive
+`7ebf7dc9d8d24a4d27e0cf4445ba4ce95395c4d8251f89210ee2db38af0efbf3`
+tracked 36,848 pieces in 9,212 live updates. All matched, with no incomplete
+ship or unfinished handoff. Maximum main update time was 16.309 ms.
+The latest observed video completion was 16.038 ms from main interrupt
+entry. The 16.500 ms deadline leaves little margin in this sample.

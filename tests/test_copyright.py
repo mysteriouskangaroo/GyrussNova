@@ -145,7 +145,7 @@ class CopyrightTests(unittest.TestCase):
         allowed.update(range(0x0253,0x0433))
         allowed.update(range(0x0439,0x04ab))
         # Early input capture, player scheduling, and the two initial angular deltas.
-        for lo,hi in ((0x122,0x172),(0x4ab,0x4e7),(0x08bf,0x08c5),(0x2561,0x256d),
+        for lo,hi in ((0x119,0x172),(0x4ab,0x4e7),(0x08bf,0x08c5),(0x2561,0x256d),
                       (0x2e16,0x2e1c),(0x19c7,0x19c9),(0x19f5,0x19f7)):
             allowed.update(range(lo,hi))
         allowed.update(range(0x1540,0x154c))

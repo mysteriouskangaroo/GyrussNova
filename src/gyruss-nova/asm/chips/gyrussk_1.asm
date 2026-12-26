@@ -46,10 +46,14 @@ VBLANK_NMI:
 ; 0111 toggles A700 parity; A701/A702 serialize copy0244 with Konami-1. Preserve ordering and frame timing.
 MAIN_NMI_HANDLER:
     DB $F5,$C5,$D5,$E5,$08,$D9,$F5,$C5,$D5,$E5,$DD,$E5,$FD,$E5,$21,$00 ; $0103
-    DB $A7,$7E,$3C,$E6,$01,$77,$3E,$01,$32,$01,$A7,$AF,$32,$02,$A7 ; $0113
+    DB $A7,$7E,$3C,$E6,$01,$77 ; $0113
+    ; Hold the video CPU until the ship is ready. Keep the borrowed
+    ; arrival count 32 at 011B and formation turn step 02 at 0120.
+    LD A,0
+    LD ($A701),A
+    XOR A
+    LD ($A702),A
     ASSERT $ == $0122
-    ; A701 already released the previous list to the video CPU. Keep A702
-    ; low until the current player and shot records are copied in full.
     LD ($C000),A
     LD A,($9662)
     AND A
@@ -67,22 +71,27 @@ NOVA_SET_SIDE:
     LD ($9407),A
     LD ($C185),A
 CAPTURE_PHYSICAL_INPUTS:
-    LD A,($C000)
+    ; C000, C080, C0A0, C0C0, C0E0 -> 942D..9431
+    LD HL,$C000
+    LD DE,$942D
+    LD BC,$0580
+NOVA_SAMPLE_PORT:
+    LD A,(HL)
     CPL
-    LD ($942D),A
-    LD A,($C080)
-    CPL
-    LD ($942E),A
-    LD A,($C0A0)
-    CPL
-    LD ($942F),A
-    LD A,($C0C0)
-    CPL
-    LD ($9430),A
-    LD A,($C0E0)
-    CPL
-    LD ($9431),A
+    LD (DE),A
+    INC E
+    LD L,C
+    LD A,C
+    ADD A,$20
+    LD C,A
+    DJNZ NOVA_SAMPLE_PORT
     CALL NOVA_STAGE_PLAYER
+    INC A ; Preserve carry and test live state FF.
+    LD E,0
+    CALL C,$2563 ; Preserve carry for fire, Z selects a live ship.
+    LD A,1
+    LD ($A701),A
+    CALL C,$1F30
     CALL $0244
     ; Z80 writes L first. Clear busy before setting ready, as before.
     LD HL,$0100
@@ -91,7 +100,7 @@ CAPTURE_PHYSICAL_INPUTS:
     LD ($C180),A
     JR NOVA_FRAME_TICK
     DEFS $0170-$,0
-    DB $52,$BA ; Preserve sum 0071..0170 and XOR 0100..01FF.
+    DB $76,$EE ; Preserve sum 0071..0170 and XOR 0100..01FF.
 NOVA_FRAME_TICK:
     ASSERT $ == $0172
     DB $21,$00,$94,$34,$21,$4E,$94,$7E,$3C,$27,$77,$CD,$BC ; $016F
@@ -510,9 +519,9 @@ NOVA_STAGE_PLAYER:
     ; Same mode mask and state numbers as 0184 and 0830. State 5
     ; retains the arrival gate. No controls during results or transitions.
     LD HL,($942B)
+    INC L
     LD A,L
-    AND 3
-    CP 3
+    AND 3 ; Only mode 3 wraps to zero. Clear carry on non-game returns.
     RET NZ
     LD A,H
     CP 17
@@ -527,7 +536,13 @@ NOVA_STAGE_PLAYER:
     RET NZ
 NOVA_PLAYER_PAIR:
     CALL $1857
-    JP $1F30
+    LD A,($A700)
+    ADD A,A
+    XOR $A2 ; Opposite bank. The display list references this page.
+    LD D,A
+    LD A,($9000)
+    SCF ; A player update ran.
+    RET
     DEFS $04E7-$,0
     DB $C3,$BB,$9A ; $04E7 CAP_COPY
 

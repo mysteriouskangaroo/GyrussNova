@@ -307,7 +307,15 @@ ENEMY_BEHAVIOR_POINTERS:
     DB $BE,$26,$CF,$26,$35,$27,$0A,$28,$78,$29,$AB,$29,$5B,$27,$3A,$46 ; $2541
     DB $13,$47,$7E,$47,$61,$26,$F3,$25,$1F,$26,$CD,$0E,$59,$CD,$04,$38 ; $2551
     JR $256D ; Arrival gate and player pair moved to NOVA_STAGE_PLAYER.
-    DEFS $256D-$,0
+    ; The display list already owns indices 0..3. Only the live ship
+    ; is in screen coordinates. Shots still require video CPU projection.
+    ASSERT $ == $2563
+    RET NZ
+    LD HL,$9800
+    LD BC,16
+    LDIR ; Carry survives, including the early return above.
+    RET
+    ASSERT $ == $256D
     DB $CD,$F3,$22,$CD
     DB $AC,$25,$3A,$00,$94,$E6,$03,$C8,$21,$65,$94,$35,$C0,$11,$09,$03 ; $2571
     DB $FF,$11,$2C,$03,$FF,$11,$26,$03,$FF,$11,$1C,$03,$FF,$06,$00,$21 ; $2581
@@ -318,7 +326,7 @@ ENEMY_BEHAVIOR_POINTERS:
 ; B is dead: RST18/RST08 do not read it, and25C8 overwrites it with22.
 ;25B0 is a generated compensation byte preserving sum24C1..25C0=E6 for1581.
 ; The native subtraction/XOR/dispatch remain unchanged.
-    DB $3E,$2A,$32,$65,$94,$CD,$82,$5C,$C3,$0B,$08,$3A,$09,$96,$06,$67 ; $25A1
+    DB $3E,$2A,$32,$65,$94,$CD,$82,$5C,$C3,$0B,$08,$3A,$09,$96,$06,$77 ; $25A1
     DB $E6,$03,$87,$87,$21,$CF,$25,$DF,$3A,$00,$94,$0F,$0F,$0F,$E6,$03 ; $25B1
     DB $CF,$21,$34,$83,$11,$E0,$FF,$06,$16,$77,$19,$10,$FC,$C9,$0F,$0F ; $25C1
     DB $0D,$0E,$00,$00,$0F,$0D,$01,$01,$00,$0F
