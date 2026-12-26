@@ -11,6 +11,48 @@ local function invoke(pc)
  assert(cpu.state.PC.value==0x9fa0 and cpu.state.SP.value==0x9ff2,'motion fixture return')
 end
 local co=coroutine.create(function()
+ -- Run actual allocation + first 5-unit advance before the contact pass.
+ -- Test aligned unarmored attackers, and prove a ram without a shot
+ -- still kills the ship. Include both banks of actors and angle wrap.
+ for _,private in ipairs({false,true})do
+  for _,double in ipairs({false,true})do
+   for _,angle in ipairs({0,64,255})do
+    for _,radius in ipairs({40,45,48,50})do
+     for parity=0,1 do
+      for _,fire in ipairs({false,true})do
+       phase=string.format("nose/private=%s/double=%s/angle=%d/r=%d/parity=%d/fire=%s",private,double,angle,radius,parity,fire)
+       for a=0x9000,0x99ff do if a<0x9680 or a>=0x9780 then mem:write_u8(a,0)end end
+       for a=0x9e00,0x9eaf do mem:write_u8(a,0)end
+       for a=0x9500,0x953f do mem:write_u8(a,255)end
+       local actor=private and 0x9e00 or 0x9010
+       local output=private and 0x9e80 or 0x9810
+       mem:write_u8(actor,255);mem:write_u8(actor+10,3)
+       mem:write_u8(output,radius);mem:write_u8(output+3,angle)
+       mem:write_u8(0x9000,255);mem:write_u8(0x9001,angle)
+       mem:write_u8(0x942b,3);mem:write_u8(0x942c,7);mem:write_u8(0x9669,1)
+       mem:write_u8(0xa7fd,0);mem:write_u8(0x930e,double and 1 or 0)
+       mem:write_u8(0x942f,fire and 16 or 0)
+       cpu.state.AF.value=1;cpu.state.DE.value=0xa000
+       invoke(0x1f30)
+       check(mem:read_u8(0x9900)==(fire and 45 or 0),"first logical radius")
+       mem:write_u8(0x9400,parity)
+       invoke(0x590e)
+       if fire and parity==1 and radius>48 then
+        -- Just beyond contact. Next frame is the regular projectile pass.
+        invoke(0x204a);mem:write_u8(0x9400,2);invoke(0x590e)
+       end
+       if fire then
+        check(mem:read_u8(actor)==0xf0 and mem:read_u8(0x9000)==255,"missed point-blank save")
+        check(mem:read_u8(0x9900)==0,"shot still active")
+       elseif parity==1 and radius<=48 then
+        check(mem:read_u8(0x9000)==0xf0,"unopposed contact must kill")
+       end
+      end
+     end
+    end
+   end
+  end
+ end
  for n,c in ipairs(cfg.cases)do
   index=n;phase=c.name
   for a=0x9000,0x99ff do if a<0x9680 or a>=0x9780 then mem:write_u8(a,0)end end

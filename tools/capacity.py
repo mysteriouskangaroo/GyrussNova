@@ -256,7 +256,7 @@ def generate():
     p.label('native_ready')
     p.emit('b6', '6701', 'LDA original main-ready flag')
     p.branch('27', 'irq_poll', 'BEQ poll')
-    p.emit('7e', 'f0cf', 'JMP original IRQ bank selection')
+    p.emit('7e', 'fbdd', 'JMP decode launch request before loading the display list')
     head += p.source(0xf7d5, checksum_padding=True)
     p=Program(0xf7d5)
     p.emit('4a',note='DECA: request1..6')
@@ -328,7 +328,19 @@ def generate():
         p.label('drop')
         p.emit('32', '62', 'LEAS2,S: discard only this helper return')
         p.emit('7e', dropped_pc, 'JMP next optional piece / native loop advance')
-        tail += p.source(end, checksum_padding=True)
+        tail += p.source(min(end,0xfb34), checksum_padding=True)
+    # F386 appends to an already capped list. Reapply the physical limits
+    # before display so a full bucket defers the new piece, never an old one.
+    p = Program(0xfb34)
+    p.emit('96','11','LDA display queue page')
+    p.emit('5f',note='CLRB')
+    p.emit('1f','01','TFR D,X')
+    for i in range(4):
+        if i!=2:
+            p.emit('86','17' if i in (0,3) else '29','LDA native regional cap')
+        p.emit('bd','fb62','JSR clamp one bucket and advance X')
+    p.emit('7e','f0cf','JMP original display selection')
+    tail += p.source(0xfb50)
     p = Program(0xfb50)
     p.emit('a6', '9f4211', 'LDA selected regional queue prefix count')
     p.emit('d6', '12', 'LDB prefix offset00/40/80/C0')
@@ -340,7 +352,15 @@ def generate():
     p.label('outer')
     p.emit('81', '17', 'CMPA23: carry means room')
     p.emit('39', note='RTS')
-    tail += p.source(0xfb70, checksum_padding=True)
+    tail += p.source(0xfb62)
+    p = Program(0xfb62)
+    p.emit('a1','84','CMPA ,X')
+    p.branch('24','next','BCC within cap')
+    p.emit('a7','84','STA ,X')
+    p.label('next')
+    p.emit('30','8840','LEAX 64,X')
+    p.emit('39',note='RTS')
+    tail += p.source(0xfb70)
     # Owned tail padding, not diagnostic compensation or another physical ROM.
     # Both paired converters share instruction offsets. The popup-only helper
     # advances its saved return by55h to the existing queue tail after projection.
@@ -404,7 +424,28 @@ def generate():
     p.emit('39',note='RTS')
     for index in (axis_call,axis_call2):
         a,raw,note=p.rows[index];p.rows[index]=[a,raw[:1]+axis.to_bytes(2,'big'),note]
-    tail += p.source(0xfc00, checksum_padding=True)
+    tail += p.source(0xfbdd)
+    # F7CD read the positive ready flag or a negative launch command.
+    # Use the original F386 polar projection and real slot index. The
+    # following F0CF dispatch restores both native queue pointers.
+    p = Program(0xfbdd)
+    p.branch('2a','ordinary','BPL no launch')
+    p.emit('1f','89','TFR A,B')
+    p.emit('84','03','ANDA piece count')
+    p.emit('97','0c','STA native converter count')
+    p.emit('c4','18','ANDB offset 0,8,16')
+    p.emit('b6','6700','LDA build bank')
+    p.emit('48',note='ASLA')
+    p.emit('88','63','EORA 63 selects display page 61 or 63')
+    p.emit('1f','03','TFR D,U')
+    p.emit('44',note='LSRA')
+    p.emit('8b','34','ADDA 34 selects queue page 64 or 65')
+    p.emit('97','11','STA native queue page')
+    p.emit('bd','f386','JSR project and enqueue launch')
+    p.emit('7e','fb34','JMP enforce native caps')
+    p.label('ordinary')
+    p.emit('7e','f0cf','JMP native bank selection')
+    tail += p.source(0xfc00)
     (ASM / 'konami-tail.asm').write_text('; Generated physical converter; same native geometry.\n' + tail)
     # Source declarations, not post-build binary patches. Only fixed reviewed
     # instruction spans change; encoding covers opcodes, never operands.

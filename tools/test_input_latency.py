@@ -15,10 +15,11 @@ def main():
     samples = {}
     result = runtime / "input-latency.txt"
     for state in (5, 6, 7):
-        for direction in ("Left", "Right"):
+        for direction in ("Left", "Right", "Left-paired", "Right-paired"):
             key = f"{state}-{direction}"
             result.unlink(missing_ok=True)
-            env = dict(os.environ, NOVA_TURN=direction, NOVA_INPUT_STATE=str(state))
+            env = dict(os.environ, NOVA_TURN=direction.split("-")[0], NOVA_INPUT_STATE=str(state),
+                       NOVA_PAIRED=str(int(direction.endswith("-paired"))))
             cmd = [config()["mame"], "gyruss", "-noreadconfig", "-rompath", str(archive.parent),
                    "-window", "-video", "none", "-sound", "none", "-nothrottle", "-skip_gameinfo",
                    "-seconds_to_run", "20", "-autoboot_delay", "0", "-autoboot_script", str(script),
@@ -30,8 +31,8 @@ def main():
             row = dict(item.split("=") for item in result.read_text().split())
             samples[key] = {k: int(v) for k, v in row.items()}
             print(key, samples[key], flush=True)
-    expected = dict(button=1, fire=1, shot_copy=1, shot_video=2,
-                    stick=1, turn=1, ship_copy=1, ship_video=1)
+    expected = dict(button=1, fire=1, shot_copy=1, shot_video=1,
+                    stick=1, turn=1, ship_copy=1, ship_video=1, errors=0)
     passed = all(row == expected for row in samples.values())
     if sha(archive.read_bytes()) != build["archive_sha256"]:
         raise RuntimeError("Archive changed during the test")

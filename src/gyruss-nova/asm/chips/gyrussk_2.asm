@@ -9,31 +9,52 @@
 
 ; 930E selects paired shots. Two angles player-3/player+3, two display records per logical slot, stateFE.
 ALLOCATE_PAIRED_PLAYER_SHOT:
-    LD A,(0x3504) ; $2008 | 3A0435
-    LD B,A ; $200B | 47
-    LD A,(IX+0x0) ; $200C | DD7E00
-    AND A ; $200F | A7
-    JR NZ,0x2042 ; $2010 | 2030
-    LD (IY+0x0),0x28 ; $2012 | FD360028
-    LD (IY+0x4),0x28 ; $2016 | FD360428
-    LD A,(0x9001) ; $201A | 3A0190
-    SUB 0x3 ; $201D | D603
-    LD (IY+0x3),A ; $201F | FD7703
-    ADD A,0x6 ; $2022 | C606
-    LD (IY+0x7),A ; $2024 | FD7707
-    ADD A,0x2 ; $2027 | C602
-    LD (IY+0x2),0x8 ; $2029 | FD360208
-    LD (IY+0x6),0x8 ; $202D | FD360608
-    LD (IY+0x1),0x5b ; $2031 | FD36015B
-    LD (IY+0x5),0x5b ; $2035 | FD36055B
-    LD (IX+0x0),0xfe ; $2039 | DD3600FE
-    CALL 0x5c94 ; $203D | CD945C
-    JR 0x204a ; $2040 | 1808
-    ADD IX,DE ; $2042 | DD19
-    EXX ; $2044 | D9
-    ADD IY,DE ; $2045 | FD19
-    EXX ; $2047 | D9
-    DJNZ 0x200c ; $2048 | 10C2
+    LD (HL),$FE
+    LD H,$99
+    LD L,E
+    SUB 3
+    CALL $1F9B ; FIRE_PIECE
+    ADD A,6
+    CALL $1F9B
+    CALL $5C94
+    LD BC,8
+    ASSERT $ == $201D
+FIRE_EARLY_VIEW:
+    ; Do not replace an image still queued in the display bank. The
+    ; normal path still publishes the shot on the next frame in that case.
+    INC D
+    LD A,(DE)
+    AND A
+    JP NZ,$1F51 ; FIRE_ADVANCE
+    BIT 3,C
+    JR Z,FIRE_COPY
+    SET 2,E
+    LD A,(DE)
+    RES 2,E
+    AND A
+    JP NZ,$1F51
+FIRE_COPY:
+    ; Both sound entries preserve HL. H is still the shot shadow page.
+    LD L,E
+    LD A,C
+    RRCA
+    RRCA
+    OR E
+    OR $80 ; strobe bit 7, view offset in 4:3, piece count in 1:0
+FIRE_COPY_PIECE:
+    ; Start the visual at the nose. Do not modify the logical radius.
+    EX DE,HL
+    LD (HL),50
+    EX DE,HL
+    INC L
+    INC E
+    DEC C
+    LDI
+    LDI
+    LDI
+    JP PE,FIRE_COPY_PIECE
+    JP $1F53 ; FIRE_PUBLISH
+    ASSERT $ == $204A
 
 ; Three logical shot slots; FF single and FE paired paths. Radius advances5 through21xx, collision2D1A, retire2170.
 UPDATE_THREE_PLAYER_SHOTS:
@@ -72,8 +93,7 @@ UPDATE_THREE_PLAYER_SHOTS:
     DB $0A,$60,$12,$01,$60,$12,$0C,$60,$12,$17,$60,$12,$22,$60,$12,$2D ; $20D2
     DB $E0,$92,$01,$E0,$92,$0C,$E0,$92,$17,$E0,$92,$22,$E0,$92,$2D ; $20E2
     ASSERT $ == $20F1
-; Copy added views or clear the fresh-game actor pool. The native
-; 312-byte sprite copy has its own timing-sensitive path.
+; Copy the 240-byte prefix, added views, or clear fresh-game actors.
 ; Enter partway into the first block for the configured length modulo 16.
 ; LDI sets P/V from BC. The jump therefore runs once per 16 remaining bytes.
 COPY_ADDED_VIEWS:

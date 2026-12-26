@@ -89,9 +89,9 @@ NOVA_SAMPLE_PORT:
     INC A ; Preserve carry and test live state FF.
     LD E,0
     CALL C,$2563 ; Preserve carry for fire, Z selects a live ship.
-    LD A,1
-    LD ($A701),A
-    CALL C,$1F30
+    ; Every path releases A701. An accepted fire edge can include a
+    ; launch request before the normal advance and next-bank copy.
+    CALL $1F30
     CALL $0244
     ; Z80 writes L first. Clear busy before setting ready, as before.
     LD HL,$0100
@@ -99,8 +99,14 @@ NOVA_SAMPLE_PORT:
     XOR A
     LD ($C180),A
     JR NOVA_FRAME_TICK
-    DEFS $0170-$,0
-    DB $76,$EE ; Preserve sum 0071..0170 and XOR 0100..01FF.
+    ASSERT $ == $016A
+SHOT_DISPLAY_RADIUS:
+    LD A,(HL)
+    RET NZ
+    RRA ; Carry is clear after CP 8 on a player shot.
+    ADD A,29
+    RET
+    DB $90,$0A ; Preserve sum 0071..0170 and XOR 0100..01FF.
 NOVA_FRAME_TICK:
     ASSERT $ == $0172
     DB $21,$00,$94,$34,$21,$4E,$94,$7E,$3C,$27,$77,$CD,$BC ; $016F
@@ -127,25 +133,42 @@ MAIN_MODE_POINTERS:
 
 ; Source9800 goes to A000/A200 selected by A700. Main9000 objects are separate from9800 output bytes.
 COPY_SPRITE_OUTPUT_SHADOW:
-    DB $3A,$00,$A7,$A7,$21,$00,$98,$11,$00,$A0,$28,$03,$11,$00,$A2 ; $0244
-; Same240 LDI transfers and BC delta;405 extra T-states in the copy handshake.
-; A/flags are dead on return to the NMI. All addresses/order and buffer selection remain.
-    LD A,24
-ENTRY_COPY_BLOCK:
-    LDI
-    LDI
-    LDI
-    LDI
-    LDI
-    LDI
-    LDI
-    LDI
-    LDI
-    LDI
-    DEC A
-    JR NZ,ENTRY_COPY_BLOCK
+    LD A,($A700)
+    ADD A,A
+    OR $A0
+    LD D,A
+    LD HL,$9800
+    LD E,L
+    ; Reuse the existing 16-LDI burst for the 240-byte prefix.
+    LD BC,240
+    CALL $20F1
     JP $0433
-    DEFS $026F-$,$00
+    ASSERT $ == $0258
+POINT_BLANK_CHECK:
+    ; Only reached after both ship contact coordinates match. Retest
+    ; volleys before committing the ram. Keep the body scan registers.
+    PUSH BC
+    PUSH DE
+    PUSH HL
+    CALL $59D7
+    POP HL
+    POP DE
+    POP BC
+    RET
+    DEFS $0263-$,0
+    ASSERT $ == $0263
+SHOT_DISPLAY_OWNER:
+    ; The pickup uses palette 0D, death fragments use a different
+    ; palette. Only player shot 08 (plus flip bits) gets the muzzle offset.
+    INC L
+    INC L
+    LD A,(HL)
+    DEC L
+    DEC L
+    AND $3F
+    CP 8
+    JP SHOT_DISPLAY_RADIUS
+    ASSERT $ == $026F
 ENTRY_QUEUE_BATCH:
     LD A,($960D)
     CP 4
@@ -418,22 +441,26 @@ ENTRY_SECONDARY_WAVE:
     DEFS $0433-$,$00
     DB $14 ; $0433
     DB $1E,$00,$21,$00,$99 ; $0434
-; Same57 LDI transfers; second shadow range9900-9938, selected buffer+0100.
-    LD A,7
+    ; Only this output copy eases radii 45,50 to 51,54. Logical
+    ; positions and collisions use the original 40,45,50,55 sequence.
 ENTRY_COPY_SHOTS:
+    LD A,(HL)
+    CP 45
+    JR C,SHOT_DISPLAY_STORE
+    CP 55
+    CALL C,SHOT_DISPLAY_OWNER
+SHOT_DISPLAY_STORE:
+    LD (DE),A
+    INC E
+    INC L
     LDI
     LDI
     LDI
-    LDI
-    LDI
-    LDI
-    LDI
-    LDI
-    DEC A
+    LD A,L
+    CP 24
     JR NZ,ENTRY_COPY_SHOTS
-    LDI
-    JP $04AB
-    DEFS $0454-$,$00
+    JP SHOT_COPY_TAIL
+    ASSERT $ == $0454
 ENTRY_ROTATE_ANGLE:
     LD A,($9B07)
     AND A
@@ -1546,64 +1573,91 @@ FAST_TRAVEL:
 
 ; A7FD gate;9669 selects live input or attract timer. Four RLCA put firebit4 in carry; RL90CE retains edge history.
 UPDATE_PLAYER_FIRE:
-    LD A,(0xa7fd) ; $1F30 | 3AFDA7
-    AND A ; $1F33 | A7
-    RET NZ ; $1F34 | C0
-    LD A,(0x9669) ; $1F35 | 3A6996
-    AND A ; $1F38 | A7
-    JP Z,0x1fc2 ; $1F39 | CAC21F
-    CALL 0x1720 ; $1F3C | CD2017
-    RLCA ; $1F3F | 07
-    RLCA ; $1F40 | 07
-    RLCA ; $1F41 | 07
-    RLCA ; $1F42 | 07
-    LD HL,0x90ce ; $1F43 | 21CE90
-    RL (HL) ; $1F46 | CB16
-    LD A,(HL) ; $1F48 | 7E
-    AND 0x3 ; $1F49 | E603
-    CP 0x1 ; $1F4B | FE01
-    JP Z,0x1f5c ; $1F4D | CA5C1F
-    CP 0x3 ; $1F50 | FE03
-    JP 0x204a ; $1F52 | C34A20
-    DB $21,$6E,$93,$35,$C2,$4A,$20 ; $1F55
-
-; Requires player9000=FF. Scan3 logical records9300/9310/9320, stride16; matching shadows9900, stride8.
+    JR NC,FIRE_RELEASE_ONLY
+    LD A,($A7FD)
+    AND A
+    JR NZ,FIRE_RELEASE_ONLY
+    LD A,($9669)
+    AND A
+    JP Z,$1FC2
+    CALL $1720
+    RLCA
+    RLCA
+    RLCA
+    RLCA
+    LD HL,$90CE
+    RL (HL)
+    LD A,(HL)
+    AND 3
+    DEC A
+    JR Z,ALLOCATE_PLAYER_SHOT
+FIRE_ADVANCE:
+    LD A,1
+FIRE_PUBLISH:
+    LD ($A701),A
+    JP $204A
+FIRE_RELEASE_ONLY:
+    LD A,1
+    LD ($A701),A
+    RET
+    ASSERT $ == $1F5F
 ALLOCATE_PLAYER_SHOT:
-    LD A,(0x9000) ; $1F5C | 3A0090
-    INC A ; $1F5F | 3C
-    RET NZ ; $1F60 | C0
-    LD HL,0x936e ; $1F61 | 216E93
-    LD (HL),0x10 ; $1F64 | 3610
-    LD IX,0x9300 ; $1F66 | DD210093
-    LD IY,0x9900 ; $1F6A | FD210099
-    LD DE,0x10 ; $1F6E | 111000
-    EXX ; $1F71 | D9
-    LD DE,0x8 ; $1F72 | 110800
-    EXX ; $1F75 | D9
-    LD A,(0x930e) ; $1F76 | 3A0E93
-    AND A ; $1F79 | A7
-    JP NZ,0x2008 ; $1F7A | C20820
-    LD A,(0x24f5) ; $1F7D | 3AF524
-    LD B,0x3 ; $1F80 | 0603
-    LD A,(IX+0x0) ; $1F82 | DD7E00
-    AND A ; $1F85 | A7
-    JR NZ,0x1fa4 ; $1F86 | 201C
-    LD (IY+0x0),0x28 ; $1F88 | FD360028
-    LD A,(0x9001) ; $1F8C | 3A0190
-    LD (IY+0x3),A ; $1F8F | FD7703
-    LD (IY+0x2),0x8 ; $1F92 | FD360208
-    LD (IY+0x1),0x5b ; $1F96 | FD36015B
-    LD (IX+0x0),0xff ; $1F9A | DD3600FF
-    CALL 0x5c8e ; $1F9E | CD8E5C
-    JP 0x204a ; $1FA1 | C34A20
-    ADD IX,DE ; $1FA4 | DD19
-    EXX ; $1FA6 | D9
-    ADD IY,DE ; $1FA7 | FD19
-    EXX ; $1FA9 | D9
-    DJNZ 0x1f82 ; $1FAA | 10D6
-    DB $C3,$4A,$20,$21,$A6,$40,$D7,$EB,$5E,$23,$56,$23,$23,$7E,$FE,$9E ; $1FAC
-    DB $C8,$12,$23,$E7,$18,$F7,$21,$9E,$92,$35,$C2,$4A,$20,$36,$06,$C3 ; $1FBC
-    DB $5C,$1F,$CD,$F3,$22,$3E,$FB,$32,$3B,$94,$CD,$31,$38 ; $1FCC
+    LD A,($9000)
+    INC A
+    JR NZ,FIRE_RELEASE_ONLY
+    LD A,$10
+    LD ($936E),A
+    ; D still holds the display page from the ship refresh. E is the
+    ; shot view offset (0,8,16). Scan in the same order in both modes.
+    LD HL,$9300
+    LD E,L ; Ship LDIR advanced the display pointer to offset 10h.
+    LD A,($3504)
+    LD B,A
+FIRE_SCAN:
+    LD A,(HL)
+    AND A
+    JR Z,FIRE_FOUND
+    LD A,L
+    ADD A,16
+    LD L,A
+    RRCA
+    LD E,A
+    DJNZ FIRE_SCAN
+    JR FIRE_ADVANCE
+FIRE_FOUND:
+    LD A,($930E)
+    AND A
+    LD A,($9001)
+    JP NZ,$2008
+    LD (HL),$FF
+    LD H,$99
+    LD L,E
+    CALL FIRE_PIECE
+    CALL $5C8E
+    LD BC,4
+    JP $201D
+FIRE_PIECE:
+    ; A is the launch angle. HL advances by four bytes.
+    LD (HL),$28
+    INC L
+    LD (HL),$5B
+    INC L
+    LD (HL),8
+    INC L
+    LD (HL),A
+    INC L
+    RET
+SHOT_COPY_TAIL:
+    LD BC,33
+    LDIR
+    JP $04AB
+    ASSERT $ == $1FAF
+    DB $21,$A6,$40,$D7,$EB,$5E,$23,$56,$23,$23,$7E,$FE,$9E ; $1FAC
+    DB $C8,$12,$23,$E7,$18,$F7,$21,$9E,$92,$35
+    JP NZ,FIRE_ADVANCE
+    DB $36,$06,$C3
+    DW ALLOCATE_PLAYER_SHOT
+    DB $CD,$F3,$22,$3E,$FB,$32,$3B,$94,$CD,$31,$38 ; $1FCC
     ASSERT $ == $1FD9
 RESTORE_TURN:
     LD DE,$9600

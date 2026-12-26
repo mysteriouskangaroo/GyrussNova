@@ -54,7 +54,7 @@
     DB $F6,$F7,$4A ; $F7CA JMP common page-copy poll, preserving IRQ context
     DB $9E,$67,$01 ; $F7CD LDA original main-ready flag
     DB $05,$EE ; $F7D0 BEQ poll
-    DB $FC,$F0,$CF ; $F7D2 JMP original IRQ bank selection
+    DB $FC,$FB,$DD ; $F7D2 JMP decode launch request before loading the display list
     DEFS $F7D5-$,$FF
     ASSERT $ == $F7D5
     DB $68 ; $F7D5 DECA: request1..6

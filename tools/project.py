@@ -525,14 +525,16 @@ def structural(chips, manifest):
             raise ValueError("Native zero borrowed for group transform changed")
         # Sample all five ports, stage the player, then copy and signal A702.
         # Both counted loops and the strided tail retain the same output ranges.
-        if main[0x244:0x253] != bytes.fromhex("3a00a7a72100981100a028031100a2"):
-            raise ValueError("Native output buffer selection changed")
-        if main[0x253:0x26f] != bytes.fromhex("3e18"+"eda0"*10+"3d20e9c33304"):
-            raise ValueError("Native240-byte shadow copy changed")
-        if main[0x433:0x439] != bytes.fromhex("141e00210099"):
-            raise ValueError("Native second shadow range changed")
-        if main[0x439:0x453] != bytes.fromhex("3e07"+"eda0"*8+"3d20ededa0c3ab04"):
-            raise ValueError("Native57-byte shadow copy changed")
+        if main[0x244:0x263] != bytes.fromhex("3a00a787f6a0572100985d01f000cdf120c33304c5d5e5cdd759e1d1c1c900"):
+            raise ValueError("Alternating bank selection or 240-byte transfer changed")
+        if main[0x263:0x26f]+main[0x16a:0x170]!=bytes.fromhex("2c2c7e2d2de63ffe08c36a017ec01fc61dc9"):
+            raise ValueError("Only player shots may receive the muzzle offset")
+        if main[0x433:0x454]+main[0x1fa7:0x1faf]!=bytes.fromhex(
+                "141e002100997efe2d3805fe37dc6302121c2ceda0eda0eda07dfe1820e8c3a71f012100edb0c3ab04"):
+            raise ValueError("Six player views and 33 remaining sprite bytes must be transferred")
+        if main[0x201d:0x204a]!=bytes.fromhex(
+                "141aa7c2511fcb592809cbd31acb93a7c2511f6b790f0fb3f680eb3632eb2c1c0deda0eda0eda0ea3720c3531f"):
+            raise ValueError("Launch must use free display records and publish after the complete copy")
         suffix = bytes.fromhex("3e07"+"2c2c1c1ceda0eda0"+"3d20f52c2c1c1c1829")
         if main[0x4ab:0x4be]!=suffix or main[0x4e7:0x4ea]!=bytes.fromhex("c3bb9a"):
             raise ValueError("Strided sprite transfer or expanded tail changed")
@@ -540,7 +542,7 @@ def structural(chips, manifest):
             raise ValueError("Early player state gates changed")
         if main[0x119:0x122]!=bytes.fromhex("3e003201a7af3202a7") or main[0x2563:0x256d]!=bytes.fromhex("c0210098011000edb0c9"):
             raise ValueError("Live ship must refresh only the four ship pieces in the display bank")
-        if main[0x14f:0x169]!=bytes.fromhex("cdbe043c1e00dc63253e013201a7dc301fcd44022100012201a7"):
+        if main[0x14f:0x164]!=bytes.fromhex("cdbe043c1e00dc6325cd301fcd44022100012201a7"):
             raise ValueError("Player must be staged before sprite copy and buffer release")
         if main[0x136]!=7 or main[0x5cac:0x5caf]!=bytes.fromhex("3a3601"):
             raise ValueError("Enemy fire sound must still read command 07")

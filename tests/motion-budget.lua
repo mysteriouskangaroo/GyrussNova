@@ -75,12 +75,19 @@ end
 local sub=m.devices[":sub"].spaces.program
 local video={frames=0,pieces=0,incomplete=0,stale=0,late=0,latest_us=0,completion_us=0,unfinished=0}
 local want,begin,waiting
+local launch={}
+video.launches=0
+video.launch_pieces=0
+video.launch_missing=0
+video.launch_late=0
 local function finish_ship()
+ for _ in pairs(launch)do video.launch_missing=video.launch_missing+1 end
+ launch={}
  if want and next(want) then video.incomplete=video.incomplete+1 end
  want=nil
 end
 taps[#taps+1]=mem:install_write_tap(0xa701,0xa701,"ship-release",function(_,data)
- if data~=1 or frames<900 then return end
+ if data==0 or frames<900 then return end
  finish_ship()
  local state=mem:read_u8(0x942c)
  if mem:read_u8(0x942b)~=3 or (state~=5 and state~=6 and state~=7 and state~=17)
@@ -90,6 +97,12 @@ taps[#taps+1]=mem:install_write_tap(0xa701,0xa701,"ship-release",function(_,data
  waiting=begin
  want={}
  local bank=0xa200-mem:read_u8(0xa700)*512
+ if data>=128 then
+  video.launches=video.launches+1
+  for i=0,(data&3)-1 do
+   launch[bank+256+(data&24)+4*i]=true
+  end
+ end
  for offset=0,12,4 do
   local piece=mem:read_u32(0x9800+offset)
   if piece~=mem:read_u32(bank+offset) then video.stale=video.stale+1 end
@@ -100,6 +113,17 @@ taps[#taps+1]=sub:install_write_tap(0x4040,0x40ff,"ship-piece",function(a,d)
  if not want or a%4~=3 then return end
  -- Reassemble in Z80 byte order. The video CPU is big endian.
  local piece=sub:read_u8(a-3)|(sub:read_u8(a-2)<<8)|(sub:read_u8(a-1)<<16)|(d<<24)
+ if (piece&0xffff00)==0x085b00 then
+  for source in pairs(launch)do
+   if mem:read_u32(source)==piece then
+    launch[source]=nil
+    video.launch_pieces=video.launch_pieces+1
+    local line=sub:read_u8(0)
+    if line>=16 and line<240 and line>=241-d then video.launch_late=video.launch_late+1 end
+    break
+   end
+  end
+ end
  if want[piece] then
   video.pieces=video.pieces+1
   -- The board scanline register wraps during blanking. Compare only

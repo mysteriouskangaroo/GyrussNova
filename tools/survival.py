@@ -128,8 +128,8 @@ def validate(main,feature):
         from progression import slot_limits
         for a,h in ((0x5933,f'{slot_limits()[1]:02x}'),(0x5939,'509e'),(0x5943,'c3819a'),
                     (0x5948,'3a0190d6054f211098060a3a5e91a7280105110d247e92bb38077dc6086f10f5c9'
-                            '2c2c2c7e91bb2d2d2d30eee57d873804d61026906f7e3c2016e5dde1dd7e0a3d'
-                            '280d3ef077320090e1110204c33800e118c70000'),
+                            '2c2c2c7e91bb2d2d2d30eee57d873804d61026906fcd58027e3c2015e5dde1dd7e0a3d'
+                            '280c3ef077320090e1110204ffc9e118c5'),
                     (0x5b53,'7c92574d211398060ac39b9a00000000e1186d18ebe57d876fcb4c206ed6106f269018670000'),
                     (0x5bc3,'7e92bb300e2d2d2d7e91c60ffe1538952c2c2c7dc6086f10e7afc97e3c2081cdc13de1d0c3b65a')):
             collision[a-0x590e:a-0x590e+len(bytes.fromhex(h))]=bytes.fromhex(h)

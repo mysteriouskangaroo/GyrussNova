@@ -154,6 +154,19 @@
     ASSERT $ == $FB2D ; Non-executed checksum padding.
     DB NOVA_CHECKSUM_FB2D,NOVA_CHECKSUM_FB2E,NOVA_CHECKSUM_FB2F,NOVA_CHECKSUM_FB30,NOVA_CHECKSUM_FB31,NOVA_CHECKSUM_FB32,NOVA_CHECKSUM_FB33
     ASSERT $ == $FB34
+    DEFS $FB34-$,$FF
+    ASSERT $ == $FB34
+    DB $B4,$11 ; $FB34 LDA display queue page
+    DB $DD ; $FB36 CLRB
+    DB $9D,$01 ; $FB37 TFR D,X
+    DB $AE,$17 ; $FB39 LDA native regional cap
+    DB $35,$FB,$62 ; $FB3B JSR clamp one bucket and advance X
+    DB $0E,$29 ; $FB3E LDA native regional cap
+    DB $9F,$FB,$62 ; $FB40 JSR clamp one bucket and advance X
+    DB $3F,$FB,$62 ; $FB43 JSR clamp one bucket and advance X
+    DB $04,$17 ; $FB46 LDA native regional cap
+    DB $95,$FB,$62 ; $FB48 JSR clamp one bucket and advance X
+    DB $F6,$F0,$CF ; $FB4B JMP original display selection
     DEFS $FB50-$,$FF
     ASSERT $ == $FB50
     DB $84,$9F,$42,$11 ; $FB50 LDA selected regional queue prefix count
@@ -165,6 +178,13 @@
     DB $B1 ; $FB5E RTS
     DB $09,$17 ; $FB5F CMPA23: carry means room
     DB $1B ; $FB61 RTS
+    DEFS $FB62-$,$FF
+    ASSERT $ == $FB62
+    DB $23,$84 ; $FB62 CMPA ,X
+    DB $06,$02 ; $FB64 BCC within cap
+    DB $25,$84 ; $FB66 STA ,X
+    DB $18,$88,$40 ; $FB68 LEAX 64,X
+    DB $B1 ; $FB6B RTS
     DEFS $FB70-$,$FF
     ASSERT $ == $FB70
     DB $84,$42 ; $FB70 LDA popup attributes
@@ -222,5 +242,22 @@
     DB $02,$01 ; $FBD9 BPL positive component
     DB $C8 ; $FBDB NEGA
     DB $11 ; $FBDC RTS
+    DEFS $FBDD-$,$FF
+    ASSERT $ == $FBDD
+    DB $02,$1B ; $FBDD BPL no launch
+    DB $97,$89 ; $FBDF TFR A,B
+    DB $A6,$03 ; $FBE1 ANDA piece count
+    DB $15,$0C ; $FBE3 STA native converter count
+    DB $E6,$18 ; $FBE5 ANDB offset 0,8,16
+    DB $34,$67,$00 ; $FBE7 LDA build bank
+    DB $C0 ; $FBEA ASLA
+    DB $00,$63 ; $FBEB EORA 63 selects display page 61 or 63
+    DB $37,$03 ; $FBED TFR D,U
+    DB $CC ; $FBEF LSRA
+    DB $A9,$34 ; $FBF0 ADDA 34 selects queue page 64 or 65
+    DB $15,$11 ; $FBF2 STA native queue page
+    DB $9F,$F3,$86 ; $FBF4 JSR project and enqueue launch
+    DB $FC,$FB,$34 ; $FBF7 JMP enforce native caps
+    DB $F6,$F0,$CF ; $FBFA JMP native bank selection
     DEFS $FC00-$,$FF
     ASSERT $ == $FC00

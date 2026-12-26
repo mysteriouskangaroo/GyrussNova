@@ -798,6 +798,9 @@ BODY_NEAR:
     LD H,$90
 BODY_ACTIVE:
     LD L,A
+    ; Odd frames usually check only contact. A projectile already in
+    ; contact gets first chance. A surviving enemy still hits the ship.
+    CALL $0258
     LD A,(HL)
     INC A
     JR NZ,BODY_STALE
@@ -811,7 +814,8 @@ BODY_ACTIVE:
     LD ($9000),A
     POP HL
     LD DE,$0402
-    JP $0038
+    RST $38
+    RET
 BODY_STALE:
     POP HL
     JR BODY_ADVANCE
@@ -1194,7 +1198,7 @@ ENTRY_NATIVE_VECTOR:
 ; 5FAF unused LD A,(nn), followed immediately by LD A,5A. Read an immutable
 ; low-ROM byte with the same13T instruction; address bytes balance full-ROM sum00.
 ; A and flags have no live use here. Never disable the native integrity checks.
-    DB $45,$96,$3A,$E1,$00,$3E,$5A,$32,$65,$94,$CD,$43,$0E,$CD,$F2,$3A ; $5FAD
+    DB $45,$96,$3A,$DE,$00,$3E,$5A,$32,$65,$94,$CD,$43,$0E,$CD,$F2,$3A ; $5FAD
     DB $C3,$0B,$08,$30,$31,$32,$33,$2E,$2F,$2C,$2D,$2A,$2B,$28,$29,$26 ; $5FBD
     DB $27,$24,$25,$22,$23,$20,$21,$26,$27,$24,$25,$2A,$2B,$28,$29,$2E ; $5FCD
     DB $2F,$2C,$2D,$30,$31,$32,$33,$2D,$2C,$2F,$2E,$29,$28,$2B,$2A,$25 ; $5FDD

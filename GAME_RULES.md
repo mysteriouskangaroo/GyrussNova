@@ -201,6 +201,9 @@ else:
 
 Nova samples controls and stages the ship and player shots before the sprite
 copy. A turn from rest starts with one whole angle unit in either direction.
+A fresh shot appears at the nose when the display has room. If an enemy
+reaches the ship, a shot that kills it on that update prevents the ram.
+An armored enemy that survives the hit can still kill the player.
 See [input latency](docs/INPUT_LATENCY.md) for measurements and timing limits.
 
 Player movement code `1898-18FC` maintains that movement state. At sustained

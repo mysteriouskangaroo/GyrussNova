@@ -7,7 +7,7 @@ latency are outside this measurement.
 
 | Starting at the bottom, state 7 | Before input changes | Earlier input sampling | Current |
 | --- | ---: | ---: | ---: |
-| Single shot | 3 | 2 | 2 |
+| Single shot | 3 | 2 | 1 |
 | Left turn | 4 | 2 | 1 |
 | Right turn | 3 | 2 | 1 |
 
@@ -32,45 +32,57 @@ step crossed an integer boundary immediately.
   A701 releases the video CPU only after all four pieces are coherent.
   A fast turn may cross a raster bucket boundary while the list still uses
   the previous bucket. The live audit checks for missing pieces.
-* Carry survives the copy and gates normal fire at 1F30. A new shot at
-  9900 is stored as radius and angle and has no guaranteed entry in the
-  previous list. It needs projection and queue placement by the video CPU.
-  Copying that data straight into live sprite memory would give incorrect
-  coordinates. The full copy at 0244 and A702 still prepare the next list.
-* Mode 3 states 5, 6, 7 and 17 run 1857 and 1F30 once from this dispatcher.
-  State 5 retains its arrival gate at 122C. The old call sites skip the pair.
-  The collision pass now sees the updated ship and shots. This can affect
-  close dodges and hits. The collision tolerances and fire limits are unchanged.
-* A counted loop for the same seven strided pairs at 04AB makes room for
-  the dispatcher. The final byte and capacity tail still run through 04E7.
-  No new RAM, graphics, clocks or video CPU code are required.
+* Carry gates firing at 1F30. For a fresh single or paired shot, 201D
+  checks that every required entry in the current display bank is empty.
+  It copies the launch view and sets bit 7 of A701. Bits 4 and 3 encode
+  the view offset and bits 1 and 0 encode the piece count. The video CPU
+  uses the existing projection at F386 before displaying the queued list.
+  If an entry is occupied or a raster bucket is full, the normal next-frame
+  copy still runs. This preserves existing sprites and the bucket limits.
+* The shot appears at the nose at display radius 50. The next two views
+  use 51 and 54, then follow the normal track from 55 onward. The collision
+  radius still starts at 40 and advances by five per update. Moving only
+  the image keeps the first collision check close to the ship.
+* On alternate frames the game checks for ship contact before the next
+  regular projectile pass. When both contact coordinates match, 0258 runs
+  the projectile check at 59D7 first. A destroyed attacker cannot ram the
+  ship. An enemy that survives can still kill it. The hit tolerances,
+  three volley slots and normal fire limits are unchanged.
+* Mode 3 states 5, 6, 7 and 17 run 1857 and 1F30 once from the dispatcher.
+  State 5 retains its arrival gate at 122C. The full copy at 0244 and A702
+  prepare the next list. No extra RAM, graphics or faster clocks are needed.
 * Only the first signed steps at 19C7 and 19F5 change to -1 and +1.
   Subsequent acceleration entries and top speed are unchanged.
 
 ## Reproduction and limits
 
 Run `python tools/test_input_latency.py` on the source-built Nova archive.
-The probe uses normal coin, start and P1 inputs and observes sprite writes
-across all 48 slots. Both directions passed in states 5, 6 and 7. Each run
-started with a free shot slot. This does not time a held fire button, a
-full shot pool, every ship angle or physical hardware.
+All 12 combinations of left and right turns, single and double shots, and
+states 5, 6 and 7 reached sprite RAM on frame 1 with a free slot. The test
+sets the double-shot flag for paired cases. Rapid presses fill the three
+slots and the fourth press is rejected. In a separate state 7 screenshot
+comparison, firing changed 33 pixels at the nose on the first rendered frame.
 
-The opening-stage audit alternated turns every 45 frames and pulsed fire every
-six. It observed all 5,984 expected pieces in 1,496 live updates with no
-late writes detected by the scanline check. This is a sample of emulated
-sprite writes. The original hardware release restriction remains in place.
+Run `python tools/test_collision_motion.py` for 468 moving-shot cases and
+192 point-blank scenarios. The latter cover both collision phases, both
+enemy pools, three angles, four radii, single and double shots, and controls
+without fire. All 96 aligned shots killed the unarmored attacker and saved
+the ship. At radius 50, just outside contact, the hit can occur on the next
+regular projectile pass. Unopposed contact still killed the ship.
 
 Run `python tools/profile_motion_budget.py --stage 49` to measure the
-two CPUs under load. The `timing.ship_video` counters compare all four
-display records against the ship shadow at release, watch writes to all
-48 video slots, and track completion at the video CPU's 6710 write.
-Only live gameplay with the arrival timer clear is sampled. The scanline
-check assumes an upright display and the first visible row at 241 minus
-the sprite Y byte, clipped to the active area.
+two CPUs under load. The `timing.ship_video` counters watch all 48 video
+slots and track completion at the video CPU's 6710 write. Only live gameplay
+with the arrival timer clear is sampled. The scanline check assumes an
+upright display and the first visible row at 241 minus the sprite Y byte,
+clipped to the active area.
 
 The 15,000-frame difficulty 8 run on archive
-`7ebf7dc9d8d24a4d27e0cf4445ba4ce95395c4d8251f89210ee2db38af0efbf3`
-tracked 36,848 pieces in 9,212 live updates. All matched, with no incomplete
-ship or unfinished handoff. Maximum main update time was 16.309 ms.
-The latest observed video completion was 16.038 ms from main interrupt
-entry. The 16.500 ms deadline leaves little margin in this sample.
+`c87a50dc3fa4c9be3448d152f5fc93b75f369237f9e8a0230ccd77ac4f34526b`
+tracked 35,964 ship pieces and 733 early launch requests in 8,991 live
+updates. No sampled ship or launch writes were missing or late. The latest
+video completion was 15.904 ms from main interrupt entry.
+
+The overall timing test failed. One main CPU update took 17.308 ms against
+the 16.500 ms deadline. There were no nested interrupts or unexpected
+resets. These emulation results do not clear the hardware release restriction.
