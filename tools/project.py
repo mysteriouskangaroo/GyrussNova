@@ -523,9 +523,8 @@ def structural(chips, manifest):
                 raise ValueError("Native IDs/ten-slot formation capacity exceeded")
         if main[0x4f6f] != 0:
             raise ValueError("Native zero borrowed for group transform changed")
-        # The original NMI byte range, buffer selection/handshake and retained
-        # suffix stay intact. Both counted loops still transfer exactly297 bytes
-        # before the unchanged strided15-byte suffix. A/flags are dead at0125.
+        # Sample all five ports, stage the player, then copy and signal A702.
+        # Both counted loops and the strided tail retain the same output ranges.
         if main[0x244:0x253] != bytes.fromhex("3a00a7a72100981100a028031100a2"):
             raise ValueError("Native output buffer selection changed")
         if main[0x253:0x26f] != bytes.fromhex("3e18"+"eda0"*10+"3d20e9c33304"):
@@ -534,9 +533,18 @@ def structural(chips, manifest):
             raise ValueError("Native second shadow range changed")
         if main[0x439:0x453] != bytes.fromhex("3e07"+"eda0"*8+"3d20ededa0c3ab04"):
             raise ValueError("Native57-byte shadow copy changed")
-        suffix = bytes.fromhex(("2c2c1c1ceda0eda0"*7)+("2c2c1c1cc3bb9a" if 'capacity_trial_v1' in manifest['features'] else "2c2c1c1ceda0c9"))
-        if main[0x4ab:0x4ea] != suffix:
-            raise ValueError("Native strided shadow suffix changed")
+        suffix = bytes.fromhex("3e07"+"2c2c1c1ceda0eda0"+"3d20f52c2c1c1c1829")
+        if main[0x4ab:0x4be]!=suffix or main[0x4e7:0x4ea]!=bytes.fromhex("c3bb9a"):
+            raise ValueError("Strided sprite transfer or expanded tail changed")
+        if main[0x4be:0x4df]!=bytes.fromhex("2a2b947de603fe03c07cfe11280dd605fe03d0b72005cd2c12a7c0cd5718c3301f"):
+            raise ValueError("Early player state gates changed")
+        if main[0x15e:0x16a]!=bytes.fromhex("cdbe04cd44022100012201a7"):
+            raise ValueError("Player must be staged before sprite copy and buffer release")
+        if main[0x136]!=7 or main[0x5cac:0x5caf]!=bytes.fromhex("3a3601"):
+            raise ValueError("Enemy fire sound must still read command 07")
+        for site, size in ((0x2561,12),(0x2e16,6),(0x08bf,6),(0x0c0d,6)):
+            if main[site:site+2]!=bytes((0x18,size-2)):
+                raise ValueError("Late player update must be skipped")
         from entry_formations import flags
         sub=chips['gyrussk.9']
         if main[0x525a:0x525f] != bytes.fromhex('ebe7ebc900') or main[0x53d0:0x53d9] != bytes.fromhex('211a9b7eee0177c900'):

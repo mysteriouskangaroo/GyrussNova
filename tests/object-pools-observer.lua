@@ -241,7 +241,7 @@ tap(0x0103,"inventory-nmi-entry",function()
   endpoint_wave=mem:read_u8(0x92be),pending=mem:read_u8(0x9601)}
 end)
 for _,p in ipairs({{0x08b3,"stage_work"},{0x08b6,"misc"},{0x08b9,"collision"},
- {0x08bc,"timers"},{0x08bf,"ship"},{0x08c2,"player_shots"},{0x08c5,"allocator"},
+ {0x08bc,"timers"},{0x04d9,"ship"},{0x04dc,"player_shots"},{0x0244,"sprite_copy"},{0x08c5,"allocator"},
  {0x08c8,"enemy_bullets"},{0x08cb,"actors"},{0x08ce,"asteroid"},{0x08d1,"wave"},
  {0x08d4,"misc2"},{0x08d7,"pickup"},{0x08da,"epilogue"}})do
  local address,name=p[1],p[2]

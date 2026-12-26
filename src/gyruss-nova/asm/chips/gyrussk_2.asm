@@ -306,7 +306,9 @@ DISPATCH_ENEMY_OBJECT_STATE:
 ENEMY_BEHAVIOR_POINTERS:
     DB $BE,$26,$CF,$26,$35,$27,$0A,$28,$78,$29,$AB,$29,$5B,$27,$3A,$46 ; $2541
     DB $13,$47,$7E,$47,$61,$26,$F3,$25,$1F,$26,$CD,$0E,$59,$CD,$04,$38 ; $2551
-    DB $CD,$2C,$12,$A7,$20,$06,$CD,$57,$18,$CD,$30,$1F,$CD,$F3,$22,$CD ; $2561
+    JR $256D ; Arrival gate and player pair moved to NOVA_STAGE_PLAYER.
+    DEFS $256D-$,0
+    DB $CD,$F3,$22,$CD
     DB $AC,$25,$3A,$00,$94,$E6,$03,$C8,$21,$65,$94,$35,$C0,$11,$09,$03 ; $2571
     DB $FF,$11,$2C,$03,$FF,$11,$26,$03,$FF,$11,$1C,$03,$FF,$06,$00,$21 ; $2581
     DB $C0,$0B,$78,$86,$23,$10,$FC,$D6,$31,$C4,$00,$00,$AF,$32,$0C,$96 ; $2591
@@ -316,7 +318,7 @@ ENEMY_BEHAVIOR_POINTERS:
 ; B is dead: RST18/RST08 do not read it, and25C8 overwrites it with22.
 ;25B0 is a generated compensation byte preserving sum24C1..25C0=E6 for1581.
 ; The native subtraction/XOR/dispatch remain unchanged.
-    DB $3E,$2A,$32,$65,$94,$CD,$82,$5C,$C3,$0B,$08,$3A,$09,$96,$06,$59 ; $25A1
+    DB $3E,$2A,$32,$65,$94,$CD,$82,$5C,$C3,$0B,$08,$3A,$09,$96,$06,$67 ; $25A1
     DB $E6,$03,$87,$87,$21,$CF,$25,$DF,$3A,$00,$94,$0F,$0F,$0F,$E6,$03 ; $25B1
     DB $CF,$21,$34,$83,$11,$E0,$FF,$06,$16,$77,$19,$10,$FC,$C9,$0F,$0F ; $25C1
     DB $0D,$0E,$00,$00,$0F,$0D,$01,$01,$00,$0F
@@ -803,7 +805,10 @@ NOVA_DIVIDE_EIGHT:
     DB $03 ; 405C region XOR compensation, after unconditional jump.
     ASSERT $ == $2E0C
     DB $CD,$D9,$2F,$C9,$CD,$0E,$59,$CD,$04 ; $2E0C
-    DB $38,$CD,$57,$18,$CD,$30,$1F,$CD,$F3,$22,$21,$65,$94,$35,$C0,$21 ; $2E15
+    DB $38
+    JR $2E1C ; Player and shots already staged before the copy.
+    DB $7C,0,0,0 ; Preserve native integrity result.
+    DB $CD,$F3,$22,$21,$65,$94,$35,$C0,$21
     DB $8E,$91,$36,$02,$CD,$5D,$2E,$21,$50,$15,$06,$00,$AF,$86,$23,$10 ; $2E25
     DB $FC,$D6,$95,$C2,$00,$00,$AF,$32,$AD,$93,$32,$4E,$92,$32,$BE,$92 ; $2E35
     DB $32,$1E,$93,$32,$5E,$93,$32,$EE,$91,$32,$5D,$93,$32,$0E,$96,$32 ; $2E45

@@ -63,7 +63,13 @@ local function setup(c)
   for _,x in ipairs({{'P1 Left',1},{'P1 Right',2},{'P1 Up',4},{'P1 Down',8},{'P1 Button 1',16}})do p[x[1]]:set_value((base[0x42f+1]&x[2])~=0 and 1 or 0)end
   m.ioport.ports[':DSW2'].fields['Lives'].user_value=0
   m.ioport.ports[':DSW2'].fields['Difficulty'].user_value=(~base[0x42d+1])&0x70
-  cpu.state.SP.value=0x9fea;cpu.state.PC.value=0x0125
+  cpu.state.SP.value=0x9fea
+  if mem:read_u8(0x0122)==0x32 then
+   cpu.state.AF.value=0x0044 -- XOR A immediately before the watchdog write
+   cpu.state.PC.value=0x0122
+  else
+   cpu.state.PC.value=0x0125 -- Historical builds enter after the sprite copy.
+  end
  else
   mem:write_u16(0x9ff0,0x9fa0);cpu.state.SP.value=0x9ff0;cpu.state.PC.value=0x23b0
  end

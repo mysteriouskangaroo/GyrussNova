@@ -199,6 +199,10 @@ else:
     target = player_angle[9001]
 ```
 
+Nova samples controls and stages the ship and player shots before the sprite
+copy. A turn from rest starts with one whole angle unit in either direction.
+See [input latency](docs/INPUT_LATENCY.md) for measurements and timing limits.
+
 Player movement code `1898-18FC` maintains that movement state. At sustained
 movement, `900D` is the current angle minus `40` in one direction or plus `40`
 in the other: a fixed quarter-turn lead. Resting/aligned movement at `1910`

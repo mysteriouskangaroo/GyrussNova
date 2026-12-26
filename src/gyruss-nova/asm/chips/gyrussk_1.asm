@@ -46,16 +46,55 @@ VBLANK_NMI:
 ; 0111 toggles A700 parity; A701/A702 serialize copy0244 with Konami-1. Preserve ordering and frame timing.
 MAIN_NMI_HANDLER:
     DB $F5,$C5,$D5,$E5,$08,$D9,$F5,$C5,$D5,$E5,$DD,$E5,$FD,$E5,$21,$00 ; $0103
-    DB $A7,$7E,$3C,$E6,$01,$77,$3E,$01,$32,$01,$A7,$AF,$32,$02,$A7,$CD ; $0113
-    DB $44,$02,$AF,$32,$01,$A7,$3E,$01,$32,$02,$A7,$AF,$32,$80,$C1,$32 ; $0123
-    DB $00,$C0,$32,$07,$94,$3A,$62,$96,$A7,$28,$0B,$3A,$42,$94,$A7,$20 ; $0133
-    DB $05,$3E,$01,$32,$07,$94,$3A,$07,$94,$32,$85,$C1 ; $0143
-
-; C000/C080/C0A0/C0C0/C0E0 are complemented into942D..9431; fire is shadow bit4.
+    DB $A7,$7E,$3C,$E6,$01,$77,$3E,$01,$32,$01,$A7,$AF,$32,$02,$A7 ; $0113
+    ASSERT $ == $0122
+    ; A701 already released the previous list to the video CPU. Keep A702
+    ; low until the current player and shot records are copied in full.
+    LD ($C000),A
+    LD A,($9662)
+    AND A
+    JR Z,NOVA_SET_SIDE
+    LD A,($9442)
+    AND A
+    JR Z,NOVA_FLIP_SIDE
+    XOR A
+    JR NOVA_SET_SIDE
+NOVA_FLIP_SIDE:
+    INC A
+NOVA_SET_SIDE:
+    ; Keep operand 07 at 0136. The enemy fire sound at 5CAC reads it.
+    ASSERT $ == $0135
+    LD ($9407),A
+    LD ($C185),A
 CAPTURE_PHYSICAL_INPUTS:
-    DB $3A,$00,$C0,$2F,$32,$2D,$94,$3A,$80,$C0,$2F,$32,$2E,$94,$3A,$A0 ; $014F
-    DB $C0,$2F,$32,$2F,$94,$3A,$C0,$C0,$2F,$32,$30,$94,$3A,$E0,$C0,$2F ; $015F
-    DB $32,$31,$94,$21,$00,$94,$34,$21,$4E,$94,$7E,$3C,$27,$77,$CD,$BC ; $016F
+    LD A,($C000)
+    CPL
+    LD ($942D),A
+    LD A,($C080)
+    CPL
+    LD ($942E),A
+    LD A,($C0A0)
+    CPL
+    LD ($942F),A
+    LD A,($C0C0)
+    CPL
+    LD ($9430),A
+    LD A,($C0E0)
+    CPL
+    LD ($9431),A
+    CALL NOVA_STAGE_PLAYER
+    CALL $0244
+    ; Z80 writes L first. Clear busy before setting ready, as before.
+    LD HL,$0100
+    LD ($A701),HL
+    XOR A
+    LD ($C180),A
+    JR NOVA_FRAME_TICK
+    DEFS $0170-$,0
+    DB $52,$BA ; Preserve sum 0071..0170 and XOR 0100..01FF.
+NOVA_FRAME_TICK:
+    ASSERT $ == $0172
+    DB $21,$00,$94,$34,$21,$4E,$94,$7E,$3C,$27,$77,$CD,$BC ; $016F
     DB $10,$21,$92,$01,$E5,$3A,$2B,$94,$E6,$03,$F7 ; $017F
 
 ; Four inline words indexed by942B&3, consumed by RST30 at0189; continuation0192 was pushed explicitly.
@@ -81,7 +120,7 @@ MAIN_MODE_POINTERS:
 COPY_SPRITE_OUTPUT_SHADOW:
     DB $3A,$00,$A7,$A7,$21,$00,$98,$11,$00,$A0,$28,$03,$11,$00,$A2 ; $0244
 ; Same240 LDI transfers and BC delta;405 extra T-states in the copy handshake.
-; A/flags are dead at caller0125. All addresses/order and buffer selection remain.
+; A/flags are dead on return to the NMI. All addresses/order and buffer selection remain.
     LD A,24
 ENTRY_COPY_BLOCK:
     LDI
@@ -450,11 +489,47 @@ ENTRY_SECONDARY_WAVE_END:
     CALL ENTRY_COMPOSE_ALIAS
     JP $5460
     DEFS $04AB-$,$00
-    DB $2C,$2C,$1C,$1C,$ED,$A0,$ED,$A0,$2C ; $04AB
-    DB $2C,$1C,$1C,$ED,$A0,$ED,$A0,$2C,$2C,$1C,$1C,$ED,$A0,$ED,$A0,$2C ; $04B4
-    DB $2C,$1C,$1C,$ED,$A0,$ED,$A0,$2C,$2C,$1C,$1C,$ED,$A0,$ED,$A0,$2C ; $04C4
-    DB $2C,$1C,$1C,$ED,$A0,$ED,$A0,$2C,$2C,$1C,$1C,$ED,$A0,$ED,$A0,$2C ; $04D4
-    DB $2C,$1C,$1C,$C3,$BB,$9A ; $04E4
+    ; Seven two-byte copies at stride four, then the original final
+    ; byte and expanded pool tail. LDI still accounts for every byte in BC.
+    LD A,7
+NOVA_COPY_PAIR:
+    INC L
+    INC L
+    INC E
+    INC E
+    LDI
+    LDI
+    DEC A
+    JR NZ,NOVA_COPY_PAIR
+    INC L
+    INC L
+    INC E
+    INC E
+    JR $04E7
+NOVA_STAGE_PLAYER:
+    ; Same mode mask and state numbers as 0184 and 0830. State 5
+    ; retains the arrival gate. No controls during results or transitions.
+    LD HL,($942B)
+    LD A,L
+    AND 3
+    CP 3
+    RET NZ
+    LD A,H
+    CP 17
+    JR Z,NOVA_PLAYER_PAIR
+    SUB 5
+    CP 3
+    RET NC
+    OR A
+    JR NZ,NOVA_PLAYER_PAIR
+    CALL $122C
+    AND A
+    RET NZ
+NOVA_PLAYER_PAIR:
+    CALL $1857
+    JP $1F30
+    DEFS $04E7-$,0
+    DB $C3,$BB,$9A ; $04E7 CAP_COPY
 
 ; Optional diagnostic signature55 at6000; sum0F10..100F must equalB3; failure JP NZ3785 remains intact.
 NATIVE_STARTUP:
@@ -573,8 +648,8 @@ NOVA_WAVE_RESUME_MUSIC:
 
 ; Calls player1857, firing1F30, attack release324B, projectile/object work2190/22F3 and special object handlers4516/4816.
 ACTIVE_GAME_UPDATE:
-    DB $CD,$B0,$9E,$CD,$A1,$0E,$CD,$0E,$59,$CD,$86,$16,$CD,$57,$18,$CD ; $08B3
-    DB $30,$1F,$CD,$00,$9A,$CD,$90,$21,$CD,$F3,$22,$CD,$16,$45,$CD,$16 ; $08C3
+    DB $CD,$B0,$9E,$CD,$A1,$0E,$CD,$0E,$59,$CD,$86,$16,$18,$04,$00,$00 ; $08B3 (skip former player pair)
+    DB $00,$00,$CD,$00,$9A,$CD,$90,$21,$CD,$F3,$22,$CD,$16,$45,$CD,$16 ; $08C3
     DB $48,$CD,$17,$16,$CD,$03,$22,$3A,$00,$90,$3C,$CA,$A6,$09,$3D,$C0 ; $08D3
     DB $3A,$69,$96,$A7,$CA,$75,$0D,$CD,$8F,$9B,$C0 ; $08E3
     JR $08F8 ; Skip helper after the existing private death barrier.
@@ -803,8 +878,8 @@ NOVA_CHALLENGE_FRAME:
     CALL $5323 ; Clear parked decorative stars, then animate an adaptive field.
     CALL $1686
     CALL $590E ; Shared collision pass also tests player shots on alternate frames.
-    CALL $1857
-    CALL $1F30
+    JR $0C13 ; Player and shots already staged before the copy.
+    DB $3C,0,0,0 ; Preserve native integrity result.
     CALL $324B
     CALL $22F3
     CALL $1617
@@ -1329,10 +1404,12 @@ BUILD_PLAYER_SPRITE_PIECES:
 ANGLE_COMPONENT_LOOKUP:
     DB $47,$E6,$3F,$28,$18,$CB,$70,$28,$04,$4F,$3E,$40,$91,$21,$DA,$5D ; $19A1
     DB $CF,$CB,$78,$28,$05,$4F,$3E,$80,$91,$C9,$C6,$80,$C9,$3E,$68,$CB ; $19B1
-    DB $70,$20,$EE,$AF,$18,$EB,$6E,$FF,$5C,$FF,$4A,$FF,$38,$FF,$26,$FF ; $19C1
+    ; First acceleration entries at 19C7/19F5 are -1/+1 so a tap moves
+    ; even when the previous fractional position would round it away.
+    DB $70,$20,$EE,$AF,$18,$EB,$00,$FF,$5C,$FF,$4A,$FF,$38,$FF,$26,$FF ; $19C1
     DB $14,$FF,$02,$FF,$F0,$FE,$DE,$FE,$CC,$FE,$BA,$FE,$A8,$FE,$96,$FE ; $19D1
     DB $84,$FE,$72,$FE,$60,$FE,$34,$87,$01,$8F,$83,$2A,$EE,$6D,$FA,$37 ; $19E1 | 2 WARPS TO
-    DB $83,$39,$B1,$9E,$92,$00,$A4,$00,$B6,$00,$C8,$00,$DA,$00,$EC,$00 ; $19F1
+    DB $83,$39,$B1,$9E,$00,$01,$A4,$00,$B6,$00,$C8,$00,$DA,$00,$EC,$00 ; $19F1
     DB $FE,$00,$10,$01,$22,$01,$34,$01,$46,$01,$58,$01,$6A,$01,$7C,$01 ; $1A01
     DB $8E,$01,$A0,$01 ; $1A11
 
