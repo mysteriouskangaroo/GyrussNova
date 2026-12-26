@@ -110,8 +110,8 @@ def compiled_actor_target(document=None):
     return 0x4905
 
 def count_code(policy):
-    return {'native':'212e9234c3f60b000000000000',
-            'formation':'212e92343a00903cc3bba60000'}[policy]
+    return {'native':'212e9234c3f60b00000000',
+            'formation':'212e92343a00903cc3bba6'}[policy]
 
 def validate_motion_clock(main,feature):
     if feature!=CLOCK_FEATURE:raise ValueError('Unreviewed motion geometry/clock allocation')
@@ -137,7 +137,7 @@ def validate_motion_clock(main,feature):
             0x3166:'cdf64ecde226c359a6',
             0x0bec:'dd7e00fefed83cc22a25dd7e0ac3f008',
             0x08ed:'c01808fe01cacf26c34025cdd209',0x2543:'cf26',
-            0x21a6:'cd101f',0x2d01:'cd101fcd5531',
+            0x21a6:'cd0e1f',0x2d01:'cd0e1fcd5531',
             0x3155:'fd360208fd7e00070707e60681fd7701c9',
             0x3346:'c3164faf322d9b0608cd704fc3db9a',0x4f11:'21409d18c5',
             0x3171:'3a0d960fd2812d00c3f251',0x51f2:'3a419eddbe0ac8cd3f4fc37c31'}

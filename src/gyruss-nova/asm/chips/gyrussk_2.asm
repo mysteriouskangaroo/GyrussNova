@@ -158,7 +158,7 @@ UPDATE_ENEMY_SHOTS:
     EXX
     ASSERT $ == $21A4
     LD B,CAP_BULLET_COUNT
-    CALL $1F10 ; C = 3E + bit 3 of the frame, common to every shot.
+    CALL $1F0E ; C = 3E + bit 3 of the frame, common to every shot.
 SHOT_NEXT:
     LD A,(IX+0)
     AND A
@@ -628,7 +628,7 @@ NOVA_ACTIVATE_SHOT:
     LD (IX+0),$FF
     JR $2D01
     DEFS $2D01-$,0
-    CALL $1F10 ; Same frame base when painting a newly allocated shot.
+    CALL $1F0E ; Same frame base when painting a newly allocated shot.
     CALL $3155
     POP IY
     POP IX
@@ -830,7 +830,7 @@ NOVA_DIVIDE_EIGHT:
     DB $7E,$00,$07,$07,$07,$E6,$07,$21,$B0,$2F,$D7,$FD,$7E,$03,$C6,$08 ; $2F95
     DB $4F,$0F,$0F,$0F,$E6,$0E,$EB,$CF,$C3,$25,$2F,$1B,$15,$1B,$15,$0B ; $2FA5
     DB $15,$FB,$14,$EB,$14,$DB,$14,$C0,$2F,$C0,$2F,$82,$69,$81,$69,$81 ; $2FB5
-    DB $69,$81,$69,$80,$E9,$81,$E9,$81,$E9,$81,$E9,$4E,$86,$01,$B5,$B1 ; $2FC5
+    DB $69,$81,$69,$80,$E9,$81,$E9,$81,$E9,$81,$E9,$CE,$85,$01,$B5,$B1 ; $2FC5
     DB $47,$F5,$37,$9E,$FD,$7E,$00,$C6,$04,$FE,$09,$DA,$FF,$2F,$3A,$00 ; $2FD5
     DB $94,$21,$16,$11,$CB,$4F,$28,$03,$21,$26,$11,$FD,$7E,$03,$C6,$08 ; $2FE5
     DB $4F,$0F,$0F,$0F,$E6,$0E,$CF,$C3,$25,$2F,$FD,$36,$01,$00,$FD,$36 ; $2FF5
@@ -1240,9 +1240,14 @@ CAPTION_ERASE_NEXT:
     DB $DC,$AE,$3A,$FD,$77,$00,$2F,$07,$07,$E6,$03,$C6,$04,$FD,$77,$02 ; $394D
     DB $FD,$75,$01,$FD,$19,$DD,$19,$DD,$19,$DD,$19,$DD,$19,$10,$D5,$C9 ; $395D
     DB $09,$96,$1A,$22,$60,$38,$08,$73,$03,$04,$45,$01,$43,$01,$D2,$09 ; $396D
-    DB $9B,$18,$22,$5F,$38,$08,$73,$03,$04,$44,$01,$43,$01,$B4,$50,$2D ; $397D
-    DB $70,$11,$80,$15,$FE,$B0,$86,$01,$DC,$7F,$EE,$47,$DC,$0F,$83,$37 ; $398D
-    DB $39,$EE,$9D,$0F,$9E,$08,$A0,$16,$24,$5E,$38,$08,$6E,$03,$04,$43 ; $399D
+    DB $9B,$18,$22,$5F,$38,$08,$73,$03,$04,$44,$01,$43,$01,$B4 ; $397D
+    DB $55 ; Preserve the 3900..39EF sum after moving route 11 to $5110.
+    DEFS $3990-$,0
+    ASSERT $ == $3990
+    DW $86D0 ; Center fourteen tiles on row 16.
+    DB $01,$DC,$7F,$EE,$6D,$EE,$47,$9D,$0F,$83,$37,$39,$EE,$9D,$0F,$9E ; CHARANGE STAGE
+    ASSERT $ == $39A2
+    DB $08,$A0,$16,$24,$5E,$38,$08,$6E,$03,$04,$43 ; $39A2
     DB $01,$43,$01,$B4,$DD,$21,$30,$93,$FD,$21,$18,$99,$11,$10,$00,$01 ; $39AD
     DB $04,$00,$26,$80,$D9,$3A,$A3,$00,$47,$D9,$DD,$7E,$00,$A7,$C2,$EF ; $39BD
     DB $39,$FD,$7E,$03,$84,$FD,$77,$03,$FD,$7E,$00,$85,$FE,$18,$DC,$6A ; $39CD

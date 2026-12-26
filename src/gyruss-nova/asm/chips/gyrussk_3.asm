@@ -18,9 +18,9 @@
     DB $F0,$15,$E0,$0A,$FF,$21,$6D,$41,$79,$CF,$DD,$77,$04,$C9,$20,$40 ; $4090
     DB $C0,$A0,$00,$60,$E0,$80,$A8,$37,$FF,$10,$D2,$36,$A9,$42,$73,$43 ; $40A0
     DB $9D,$26,$3A,$0B,$98,$44,$E8,$1A,$B5,$1D,$FD,$46,$8A,$1E,$DA,$0C ; $40B0
-    DB $2D,$46,$E8,$1A,$32,$1E,$FE,$47,$10,$08,$DB,$25,$73,$10,$92,$39 ; $40C0
-    DB $2B,$15,$B1,$30,$F1,$01,$D0,$2F,$40,$0F,$5B,$24,$34,$14,$42,$30 ; $40D0
-    DB $DA,$12,$1C,$1F,$24,$05,$7C,$3A,$31,$41,$CA,$4B,$1D,$14,$B1,$4D ; $40E0
+    DB $2D,$46,$E8,$1A,$32,$1E,$FE,$47,$10,$08,$DB,$25,$73,$10,$90,$39 ; $40C0
+    DB $2B,$15,$B1,$30,$F1,$01,$D0,$2F,$19,$1F,$5B,$24,$34,$14,$42,$30 ; $40D0
+    DB $DA,$12,$40,$0F,$24,$05,$7C,$3A,$31,$41,$CA,$4B,$1D,$14,$B1,$4D ; $40E0
     DB $62,$16 ; $40F0
     DW $3A7C,$4131,$4BCA,$141D,$4DB1,$1662 ; $26..2B reuse $20..25
     DW $2AAF
@@ -403,11 +403,13 @@ LIFE_READ_SWITCHES:
     ; both banks independent, including SW3:1 demo music and C's difficulty.
     LD B,A
     LD A,($C100)
-    AND 2
-    OR B
+    RRCA
+    RRCA ; Carry = raw SW3:2, set on the default Off position.
+    LD A,B
+    ADC A,A ; Mode = 2 * complemented SW2:4 + SW3:2. Off/Off selects 25K.
     LD ($9443),A
     RET
-    DB $D1,0 ; Unreachable after RET, retain 13AC sum of 4BC7..4CC6.
+    DB $44 ; Unreachable after RET, retain 13AC sum of 4BC7..4CC6.
     ASSERT $ == $4C00
     DB $CD,$07,$02,$C0,$3E,$01,$32,$FF,$A7,$CD,$00,$14,$CD,$B8,$3A,$11 ; $4C00
     DB $04,$01,$FF,$1C,$FF,$21,$00,$01,$06,$00,$AF,$AE,$23,$10,$FC,$D6 ; $4C10
@@ -1192,7 +1194,7 @@ ENTRY_NATIVE_VECTOR:
 ; 5FAF unused LD A,(nn), followed immediately by LD A,5A. Read an immutable
 ; low-ROM byte with the same13T instruction; address bytes balance full-ROM sum00.
 ; A and flags have no live use here. Never disable the native integrity checks.
-    DB $45,$96,$3A,$05,$00,$3E,$5A,$32,$65,$94,$CD,$43,$0E,$CD,$F2,$3A ; $5FAD
+    DB $45,$96,$3A,$66,$00,$3E,$5A,$32,$65,$94,$CD,$43,$0E,$CD,$F2,$3A ; $5FAD
     DB $C3,$0B,$08,$30,$31,$32,$33,$2E,$2F,$2C,$2D,$2A,$2B,$28,$29,$26 ; $5FBD
     DB $27,$24,$25,$22,$23,$20,$21,$26,$27,$24,$25,$2A,$2B,$28,$29,$2E ; $5FCD
     DB $2F,$2C,$2D,$30,$31,$32,$33,$2D,$2C,$2F,$2E,$29,$28,$2B,$2A,$25 ; $5FDD

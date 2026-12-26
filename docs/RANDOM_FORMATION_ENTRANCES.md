@@ -67,7 +67,7 @@ group, during the stage caption. The foreground calculates the marker while
 play continues. The counter at `9E98` tracks ships that have yet to appear.
 When one or fewer remain, the next symbol and arrow can appear together.
 
-The first draw starts the [three-second warning timer](FORMATION_WARNING_SCHEDULE.md).
+The first draw starts the [four-second warning timer](FORMATION_WARNING_SCHEDULE.md).
 The last-enemy bonus cannot restart it. A quick clear can shorten the preview.
 The warning disappears when the new group appears or play is interrupted.
 Neither the timer nor the forecast can hold up a launch.

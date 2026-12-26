@@ -119,9 +119,11 @@ ENTRY_WARNING_UPDATE:
     CALL ENTRY_WARNING_VALID
     JP NC,$56DE
 ENTRY_WARNING_LIVE:
-    LD A,($9B02) ; Queued cues persist until native release, never delay it.
-    AND A
-    JP Z,$56DE
+    ; Allocation clears 9B02 before the first ship finishes its launch wait.
+    ; Keep repainting until 0461 removes the cue on the first appearance.
+    JR ENTRY_WARNING_FLASH
+    DEFS $0295-$,0
+ENTRY_WARNING_FLASH:
     LD A,($9400)
     AND 8
     LD C,$21
@@ -332,7 +334,7 @@ ENTRY_RENDER_STREAM:
     DJNZ ENTRY_RENDER_STREAM
     LD A,2 ; Published, including after artwork expiry. Never queue/reroll it again.
     LD ($9B0E),A
-    JP $1F08 ; Arm the bounded lifetime at the first draw, never beforehand.
+    JP $1F06 ; Arm the bounded lifetime at the first draw, never beforehand.
     ASSERT $ == $03F2
 ENTRY_VECTOR_STORE:
     LD (IX+4),A
@@ -752,7 +754,7 @@ NOVA_PLANET_APPROACH_WAIT:
     CALL FAST_TRAVEL
     AND A
     RET NZ
-    ; Queue erase and CHANCE STAGE in the same update, on the terminal tick.
+    ; Queue erase and CHARANGE STAGE in the same update, on the terminal tick.
     CALL NOVA_PLANET_CAPTION_ERASE
     JP NOVA_CHANCE_BANNER
     IF TUNE_SPLIT_AIM
@@ -762,10 +764,13 @@ NOVA_PLANET_APPROACH_WAIT:
     DEFS $0BAF-$,0
     ASSERT $ == $0BAF
 NOVA_CHALLENGE_BREAKDOWN:
-    LD DE,$011A ; Original100 x text. Draw it once, before consuming earned917E.
-    RST $38
-    LD A,($917E)
-    JP NOVA_CHALLENGE_KILL_COUNT
+    RST $38 ; BONUS at column 8. Queue writes preserve DE and BC.
+    LD E,$1E
+    RST $38 ; FAILURE at column 0.
+    LD E,$1A
+    RST $38 ; Native 100 x
+    LD A,B
+    JR NOVA_CHALLENGE_KILL_COUNT
     DEFS $0BB9-$,$00
     JP NOVA_CHANCE_BANNER_WAIT ; State15: plain120-frame banner after native approach.
     ASSERT $ == $0BBC
@@ -819,13 +824,16 @@ NOVA_CHALLENGE_RESULTS:
     LD ($91AE),A ; Returns zero, preserving earned-hit917E.
     DEC A
     LD ($9465),A ;255 frames for the complete double-speed results tune.
-    LD C,1 ; Shared native number-display mode for either award.
+    LD DE,$0118 ; Partial results queue BONUS after the space in FAILURE BONUS.
+    LD C,D ; Native digit palette 1.
     LD A,($917E)
     CP $40
     JR C,NOVA_CHALLENGE_PARTIAL
+    INC E ; Text 19 is the centered perfect message, erased by 0319.
+    RST $38
     ; The leading digit is also the number of 10,000-point payments.
     CALL $5A93 ; This player's stage, including the post-255 cap.
-    LD B,1
+    LD B,C ; Start at tier 1.
     CP 24
     JR C,PERFECT_TIER
     INC B
@@ -835,21 +843,19 @@ NOVA_CHALLENGE_RESULTS:
 PERFECT_TIER:
     LD A,B
     LD ($934E),A
-    LD DE,$85D2
-    CALL $1714 ; Native digit and palette, C=1.
-    XOR A
-    JR DRAW_CHANCE_HUNDREDS
+    LD DE,$8692 ; Nine cells, centered below the perfect heading.
+    CALL $50DE ; DRAW_PERFECT_TOTAL
+    JR NOVA_CHALLENGE_RESULT_TEXT
 NOVA_CHALLENGE_PARTIAL:
+    LD B,A ; Preserve hit count across text requests.
     CALL NOVA_CHALLENGE_BREAKDOWN
     LD A,B ; $05EA keeps the original two BCD digits in B.
-DRAW_CHANCE_HUNDREDS:
     LD DE,$85B2
-    CALL $05EA ; Two earned BCD digits or the middle 00 of a perfect award.
+    CALL $05EA
+    LD DE,$011B ; Partial calculation retains its native 00 PTS suffix.
+    RST $38
 NOVA_CHALLENGE_RESULT_TEXT:
-    LD DE,$0118 ; Native BONUS label;100 x count and total stay visible.
-    RST $38
-    LD E,$1B ; Native00PTS suffix.
-    RST $38
+    DEFS $0C6A-$,0
     CALL $5C88
     JP $5601 ; Play the results tune and advance the state.
     ASSERT $ == $0C70
@@ -872,7 +878,7 @@ NOVA_CHANCE_BANNER:
     JP $080B
     ASSERT $ == $0C97
 NOVA_CHALLENGE_SUM_BALANCE:
-    DB $0C ; Unreachable after JP080B; preserve native sum0BC0..0CBF=31.
+    DB $20 ; Unreachable after JP080B; preserve native sum0BC0..0CBF=31.
     ASSERT $ == $0C98
 NOVA_SCORE_MUSIC_ENTRY:
     JP NOVA_SCORE_MUSIC_WAIT
@@ -957,8 +963,17 @@ NOVA_AWARD_PARTIAL:
     DB $2D,$3B,$3A,$26,$35,$32,$2C,$94,$11,$19,$03,$FF,$1C,$FF,$1C,$FF ; $0D43
     DB $1E,$1E,$FF ; $0D53
     LD A,(BONUS_RESULT_BLANK) ; Formerly the leading space in URANUS.
-    DB $32,$52,$86,$32,$32,$86,$32,$B2,$85,$32
-    DB $92,$85,$32,$D2,$85,$32,$72,$86,$C3,$BA,$0D,$36,$00,$11,$02,$04 ; $0D63
+    LD ($8652),A
+    LD ($8632),A
+    LD DE,$8692
+    LD B,9 ; Cover both the centered total and partial calculation digits.
+CLEAR_CHANCE_TOTAL:
+    LD (DE),A
+    RST $20
+    LD A,(BONUS_RESULT_BLANK) ; RST $20 clobbers A.
+    DJNZ CLEAR_CHANCE_TOTAL
+    ASSERT $ == $0D6B
+    DB $C3,$BA,$0D,$36,$00,$11,$02,$04 ; $0D6B
     DB $18,$C4,$3A,$18,$44,$32,$2C,$94,$3A,$B0,$46,$32,$2B,$94,$3A,$F5 ; $0D73
     DB $57,$32,$03,$98,$32,$07,$98,$32,$0B,$98,$32,$0F,$98,$CD,$43,$0E ; $0D83
 ;0D97 waits for1BE0 to return A=0 after ship-center travel, then172E resets
@@ -1076,8 +1091,8 @@ CAPTION_WARP_NAME:
     DB $CD,$BB
     DB $01,$3A,$A9,$37,$2A,$AA,$37,$DF,$AC,$D6,$EB,$C2,$00,$00,$C3,$0B ; $0F13
     DB $08,$21,$4C,$0F,$E5,$3A,$2C,$94,$F7,$1A,$5E,$B6,$46,$C2,$24,$09 ; $0F23
-    DB $35,$09,$39,$F9,$00,$04,$41,$8F,$2E,$F4,$43,$5C,$05,$32,$87,$01 ; $0F33
-    DB $FA,$0F,$6D,$93,$0F,$DC,$39,$67,$9E,$3A,$2B,$94,$3D,$CC,$04,$38 ; $0F43
+    DB $35,$09,$39,$F9,$00,$04,$41,$8F,$2E,$F4,$43,$5C,$05,$CE,$86,$01 ; $0F33 (FAILURE at $0F40)
+    DB $93,$EE,$48,$8B,$F5,$6D,$0F,$9E,$34,$3A,$2B,$94,$3D,$CC,$04,$38 ; $0F43 (padding at $0F4B balances startup sum)
     DB $3A,$06,$94,$A7,$CA,$67,$0F,$3A,$F1,$00,$32,$2B,$94,$3A,$12,$01 ; $0F53
     DB $32,$2C,$94,$C9,$3A,$40,$94,$A7,$C8,$3A,$2E,$94,$E6,$18,$C8,$CD ; $0F63
     DB $CB,$0E,$CD,$88,$5C,$CD,$D4,$5D,$3A,$2E,$94,$CB,$67,$20,$05,$CB ; $0F73
@@ -1432,8 +1447,10 @@ FAST_TRAVEL:
     DB $0A,$7D,$7D,$5C,$3D,$70,$86,$0E,$9D,$EE,$3A,$0F,$83,$B1,$AE,$0F ; $1E85
     DB $6D,$9E,$7D,$BD,$9D,$20,$50,$52,$4F,$47,$52 ; $1E95..1E9F
     INCLUDE "../progression/spacing.asm"
-    DB $EE,$86,$01,$DC,$B1,$47,$9D,$6D,$EE ; $1F1C: native tile-text record unchanged.
-    DB $39,$F5,$8B,$EE,$39,$48,$B1,$47,$37,$67,$9E ; $1F25
+    ASSERT $ == $1F19
+    DW $872E ; Same center as BONUS, seven tiles farther left.
+    DB $01,$A7,$B1,$F5,$83,$01,$48,$01,$83,$A7,$B1,$F5,$6D,$83,$B5,$0F,$37,$39,$67,$67,$9E ; YOU DID YOUR BEST!!
+    ASSERT $ == $1F30
 
 ; A7FD gate;9669 selects live input or attract timer. Four RLCA put firebit4 in carry; RL90CE retains edge history.
 UPDATE_PLAYER_FIRE:

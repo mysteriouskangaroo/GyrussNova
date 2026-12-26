@@ -74,7 +74,9 @@ Partial results restore the original100 x earned-count row and total, drawn
 once by0BAF/0C23 before the award consumes917E. The displayed information
 stays in video RAM throughout the jingle. For perfect results, the stage
 reader at `5A93` selects tier 1, 2 or 3 at stage thresholds 0, 24 and 48.
-The result routine draws the tier digit through `1714` and stores the
+The nine-cell perfect total starts at `8692`, centered below **YOU DID YOUR BEST!!**. Partial scores show **FAILURE BONUS**. The partial
+calculation keeps its original alignment. The result routine draws the tier
+digit through `1714` and stores the
 remaining number of 10,000-point payments at `934E`. The full total is
 visible immediately. Each of the first one to three calls to `0D14` queues
 four 2,500-point awards and consumes one payment. Partial results consume

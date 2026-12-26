@@ -159,6 +159,14 @@ local function check(c)
   if mem:read_u8(0x9000)~=255 or mem:read_u8(0x9600)~=7 then fail(string.format("ship %02x lives %d",mem:read_u8(0x9000),mem:read_u8(0x9600)))end
   if mem:read_u8(0x900f)~=2 or mem:read_u8(0x930e)~=1 then fail("per-life state lost")end
   local perfect=c.hits>=0x40
+  if nova then
+   local found,prefix=false,false
+   for a=0x9500,0x953f,2 do
+    if mem:read_u8(a)==1 and mem:read_u8(a+1)==0x1e then prefix=true end
+    if mem:read_u8(a)==1 and mem:read_u8(a+1)==(perfect and 0x19 or 0x18) then found=true end
+   end
+   if not found or prefix==perfect then fail("result heading")end
+  end
   local expected=nova and c.hits or(perfect and mem:read_u8(0x1208)or c.hits)
   if mem:read_u8(0x917e)~=expected then fail("earned hit award changed")end
   if mem:read_u8(0x934e)~=(perfect and (nova and c.tier or mem:read_u8(0x24ea))or 0)then fail("perfect award state")end
@@ -167,12 +175,16 @@ local function check(c)
    if not perfect then
     if mem:read_u8(0x8652)~=mem:read_u8(0x3362+(c.hits>>4)) or mem:read_u8(0x8632)~=mem:read_u8(0x3362+(c.hits&15))then fail("static kill count")end
    end
-   if perfect and (mem:read_u8(0x85d2)~=mem:read_u8(0x3362+c.tier) or mem:read_u8(0x81d2)~=1)then fail("perfect leading digit/palette")end
-   local digits=perfect and 0 or c.hits
-   if mem:read_u8(0x85b2)~=mem:read_u8(0x3362+(digits>>4)) or mem:read_u8(0x8592)~=mem:read_u8(0x3362+(digits&15))then fail("award hundreds")end
+   if perfect then
+    local tiles={mem:read_u8(0x3362+c.tier),0x6e,0x6e,0x6e,0x6e,0x83,0xfa,0x39,0x37}
+    for i,code in ipairs(tiles)do
+     local addr=0x8692-(i-1)*32
+     if mem:read_u8(addr)~=code or mem:read_u8(addr-0x400)~=1 then fail(string.format("perfect total tile %04X",addr))end
+    end
+   elseif mem:read_u8(0x85b2)~=mem:read_u8(0x3362+(c.hits>>4)) or mem:read_u8(0x8592)~=mem:read_u8(0x3362+(c.hits&15))then fail("award hundreds")end
    -- Execute the actual first result refresh; further refreshes must not pay twice.
    c.kind="refresh";c.refreshes=0;c.cells={}
-   for _,a in ipairs({0x8652,0x8632,0x85d2,0x85b2,0x8592})do c.cells[a]=mem:read_u8(a)end
+   for a=0x8592,0x8692,32 do c.cells[a]=mem:read_u8(a)end
    mem:write_u16(0x9ff0,0x9fa0);cpu.state["SP"].value=0x9ff0;cpu.state["PC"].value=0xcf7;returned=false
    return false
   end

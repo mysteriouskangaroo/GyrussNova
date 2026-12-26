@@ -412,14 +412,14 @@ def structural(chips, manifest):
                          "hit_costs_life": False, "native_actor_slots": 10, "native_bullet_slots": 8,
                          "new_rom_or_ram_bytes": 0, "score_countdown": False, "planet_travel_restored": True, "enemy_fire": False, "static_bonus_breakdown": True}:
             raise ValueError("Unreviewed chance stage configuration")
-        if main[0xbaf:0xbb9] != bytes.fromhex("111a01ff3a7e91c3230c"):
+        if main[0xbaf:0xbb9] != bytes.fromhex("ff1e1eff1e1aff78186a"):
             raise ValueError("Static bonus100x breakdown helper changed")
         if main[0xbe9:0xbec] != bytes.fromhex("c3a01e"):
             raise ValueError("Independent regular/chance launch spacing hook changed")
         if (main[0xc2a:0xc34] != bytes.fromhex("cd430e32ae913d326594") or
                 main[0xd03:0xd0b] != bytes.fromhex("21659435c0c3420d")):
             raise ValueError("Challenge must award once and hold the result for 255 frames")
-        if (main[0xc34:0xc70] != bytes.fromhex('0e013a7e91fe40381ccd935a0601fe18380604fe3038010478324e9311d285cd1417af1804cdaf0b7811b285cdea05111801ff1e1bffcd885cc30156')
+        if (main[0xc34:0xc70] != bytes.fromhex('1118014a3a7e91fe40381c1cffcd935a41fe18380604fe3038010478324e93119286cdde50180f47cdaf0b7811b285cdea05111b01ffcd885cc30156')
                 or main[0xd10:0xd42] != bytes.fromhex('00000000214e937ea7280e35af327e91110e040604ff10fdc9217e91ed674f463600110b0478a7c4250d79a7c83c5fffc900')):
             raise ValueError('Perfect bonus must display and pay 10000/20000/30000 once')
         if main[0xcb6:0xcf7] != bytes.fromhex("3a009447e607c0780f0f0fe60321f30ccf212e8311dbff0e140605772c10fc190d20f6c92f87064847faf53983a7b1f56d834847483948ee8b3783679e0101000f"):
@@ -505,7 +505,7 @@ def structural(chips, manifest):
     entrances = manifest.get("features", {}).get("random_formation_entrances_v1")
     if entrances is not None:
         if entrances != {"regular_and_chance": True, "rotation_units": 256,
-                         "random_angular_reversal": True, "warning_frames": 181,
+                         "random_angular_reversal": True, "warning_frames": 242,
                          "state_range": [0x9b00,0x9b30], "tile_codes": entrances["tile_codes"],
                          "additional_actors": 0, "physical_rom_expansion": 0}:
             raise ValueError("Unreviewed entrance/warning allocation")
@@ -651,9 +651,9 @@ def structural(chips, manifest):
             raise ValueError('Unvalidated per-formation outgoing path profile')
         if main[0x3530:0x353d]!=bytes.fromhex('212e907ea7c2ca3535dd211090') or main[0x1136:0x1146]!=bytes.fromhex('cd4f00cd5255cd5a56c3800200000000'):
             raise ValueError('Native release timing / real-frame warning tick hook changed')
-        if catalog_document['warning_frames']!=181 or main[0x48c:0x48f]!=bytes.fromhex('c3e90b'):
+        if catalog_document['warning_frames']!=242 or main[0x48c:0x48f]!=bytes.fromhex('c3e90b'):
             raise ValueError('Warnings must preserve maximum lifetime metadata and independent member spacing')
-        if manifest['features'].get('queued_formation_warning_v1')!={'lookahead_groups':1,'additional_launch_wait_frames':0,'schedule':'penultimate_appearance_max181_video_frames_180_updates_native_release','rapid_clear_minimum':False,'reserved_catalog_address':0x9b2f,'queue_flag_address':0x9b02,'vector_padding_code':[0x4f,0x60]}:
+        if manifest['features'].get('queued_formation_warning_v1')!={'lookahead_groups':1,'additional_launch_wait_frames':0,'schedule':'penultimate_appearance_max242_video_frames_240_updates_native_release','rapid_clear_minimum':False,'reserved_catalog_address':0x9b2f,'queue_flag_address':0x9b02,'vector_padding_code':[0x4f,0x60]}:
             raise ValueError('Unreviewed queued warning allocation')
         if main[0x4f:0x5e]!=bytes.fromhex('3a039b210e9bb6c0cde502d0c36f02'):
             raise ValueError('Queue must require idle warning storage and a valid native sequence state')
@@ -665,12 +665,12 @@ def structural(chips, manifest):
             raise ValueError('Visible-warning lifetime must erase artwork without forgetting the queued formation')
         schedule=bytes.fromhex('dde53a029ba7cce756dde121989e7ea7280135c3ef26')
         schedule+=bytes.fromhex(count_code(policy))
-        schedule+=bytes.fromhex('3eb4322c9bc3bb4a3a00940f0f0fe601c63e4fc9')
-        if main[0x1ee5:0x1f1c]!=schedule or main[0x55fe:0x5607]!=bytes.fromhex('c3865dcd925dc30b08'):
+        schedule+=bytes.fromhex('3ef0322c9bc3bb4a3a0094e6080e3ec80cc900')
+        if main[0x1ee5:0x1f19]!=schedule or main[0x55fe:0x5607]!=bytes.fromhex('c3865dcd925dc30b08'):
             raise ValueError('Penultimate-appearance schedule or native clear-bonus sound hook changed')
         if main[0x53d9:0x53f5] != bytes.fromhex('dd7500dd7401dd77047edd7702cb947edd7703cbd4110500dd19c900'):
             raise ValueError('Warning cell save must preserve the icon, count and tile address')
-        if main[0x3ea:0x3f2]!=bytes.fromhex('3e02320e9bc3081f'):
+        if main[0x3ea:0x3f2]!=bytes.fromhex('3e02320e9bc3061f'):
             raise ValueError('A published cue must arm its lifetime once and retain published-state2 after expiry')
         for code,pixels in zip(codes,[f['glyph']for f in catalog]+arrows()):
             if chips['gyrussk.4'][(code+256)*16:(code+257)*16]!=encode_glyph(pixels):
@@ -680,7 +680,7 @@ def structural(chips, manifest):
         if main[0x56d0:0x56de] != bytes.fromhex('fd7e00d628fe053fd81e6cc35f52'):
             raise ValueError('Outer forecast must wait for the actual inward orbit crossing')
         for address, expected in ((0x280,'3a039ba7cae15647cde502d2de56'),
-                                  (0x292,'cade56'),(0x48f,'f5af32029b32039b320e9bf13200c0c9'),
+                                  (0x28e,'180500000000003a0094e608'),(0x48f,'f5af32029b32039b320e9bf13200c0c9'),
                                   (0x565a,'cde502d2e756c39e55'),
                                   (0x559e,'cdab9ad0c3b80300'),
                                   (0x56de,'cde756214395c3225c'),

@@ -30,8 +30,8 @@ sets those existing fields. With the archive alone, use this mapping in
 | Nova setting | SW2:4 | SW3:2 | Stock Bonus Life label | Stock Unused |
 | --- | --- | --- | --- | --- |
 | No extra lives | Off | On | 30k 90k 60k+ | On |
-| Every 25K | On | On | 40k 110k 70k+ | On |
-| Every 50K (default) | Off | Off | 30k 90k 60k+ | Off |
+| Every 25K (default) | Off | Off | 30k 90k 60k+ | Off |
+| Every 50K | On | On | 40k 110k 70k+ | On |
 | Every 75K | On | Off | 40k 110k 70k+ | Off |
 
 At startup, `59BD` calls `4BF3` with the complemented SW2:4 bit. The

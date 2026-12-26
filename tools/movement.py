@@ -110,7 +110,11 @@ def validate_movement(main, native, formation=False):
     original = (FOLDER.parents[2]/'originals/build/cpu-main.bin').read_bytes()
     if main[0x6d] != 0x80 or main[INDEX:0x57dc] != b''.join(p.to_bytes(2,'little') for p in pointers):
         raise ValueError('Reflection or route pointer table changed')
-    for p in pointers:
+    for i,p in enumerate(pointers):
+        if i == 11:
+            if p != 0x5110 or main[p:p+7] != original[0x398b:0x3992]:
+                raise ValueError('Relocated route 11 changed')
+            continue
         if p in streams:
             data = streams[p]
         else:

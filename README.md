@@ -89,7 +89,7 @@ The project launcher enables **F1** to skip a board and **Shift+F1** to select
 a board/loop. See [developer controls](docs/DEVELOPER_CONTROLS.md).
 
 For Nova, open **Tab ? Plugin Options ? Gyruss Nova ? Extra lives**.
-Choose no extra lives or one every 25K, 50K (default) or 75K. Reset to
+Choose no extra lives or one every 25K (default), 50K or 75K. Reset to
 apply the change. The stock Bonus Life labels remain in the DIP Switches
 menu. See the [switch mapping](docs/LIFE_COUNTER.md#choosing-extra-lives)
 for launching without the project plugin.

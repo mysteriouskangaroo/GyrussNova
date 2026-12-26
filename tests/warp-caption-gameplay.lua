@@ -20,7 +20,7 @@ local approach_samples=0
 if nova then
  tap(0x0d6b,"bonus-totals-erased",function()
   if mem:read_u8(0x9669)==0 then return end
-  for _,a in ipairs({0x8652,0x8632,0x85b2,0x8592,0x85d2,0x8672})do
+  for a=0x8592,0x8692,32 do
    if mem:read_u8(a)~=0x83 then fail(string.format("bonus score residue at %04X",a))end
   end
   bonus_cleanup=true

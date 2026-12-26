@@ -153,6 +153,13 @@ class CopyrightTests(unittest.TestCase):
         allowed.update(range(0x3658,0x365c))
         allowed.update(range(0x5399,0x5409))
         allowed.update(range(0x570e,0x577e))
+        allowed.update(range(0x0f40,0x0f4c))
+        allowed.update((0x2fd0,0x2fd1))
+        allowed.update((0x40d8,0x40d9,0x40e2,0x40e3))
+        allowed.update(range(0x398b,0x39a2))
+        allowed.update((0x40ce,0x5794,0x5795))
+        self.assertEqual(game[0x3990:0x39a2],bytes.fromhex('d08601dc7fee6dee479d0f833739ee9d0f9e'))
+        self.assertEqual(game[0x5110:0x5117],base[0x398b:0x3992])
         allowed.update(range(0x57e9,0x57ec))
         allowed.update(range(0x5c1f,0x5c22))
         allowed.update(range(0x26be,0x26c1))
@@ -213,10 +220,12 @@ class CopyrightTests(unittest.TestCase):
         # The name no longer starts with a blank. Keep the same cleanup
         # instruction and 4C6D sum, changing only the operand of LD A,(nn).
         self.assertEqual(game[0x0d42:0x0d9a],
-                         base[0x0d42:0x0d57]+bytes.fromhex('670e')+base[0x0d59:0x0d9a])
+                         base[0x0d42:0x0d57]+bytes.fromhex('670e')+base[0x0d59:0x0d5f]+
+                         bytes.fromhex('119286060912e73a670e10f9')+base[0x0d6b:0x0d9a])
         self.assertEqual(game[0x0e67],base[0x4134])
         self.assertEqual(game[0x0e67],0x83)
         allowed.update((0x0d57,0x0d58))
+        allowed.update(range(0xd5f,0xd6b))
         # The two sets of caption IDs share names. Former duplicate
         # records hold the decoder and prefix. Check their exact boundaries.
         self.assertEqual(game[0x40f2:0x40fe],base[0x40e6:0x40f2])
@@ -235,7 +244,9 @@ class CopyrightTests(unittest.TestCase):
                 self.assertEqual(game[start:start+2],bytes.fromhex('0a87'))
                 self.assertEqual(game[start+2],base[start+2])
                 self.assertEqual(game[start+3:game.index(0x9e,start+3)].rstrip(b'\x83'),
-                                 bytes.fromhex('0fee6d93') if text_id==0x25 else base[start+3:end-1].strip(b'\x83'))
+                                 {0x20:bytes.fromhex('3a0ffa39f5470f'),  # MEPTUNE
+                                  0x23:bytes.fromhex('a7f5fa48390f6d'),  # YUPITER
+                                  0x25:bytes.fromhex('0fee6d93')}.get(text_id,base[start+3:end-1].strip(b'\x83')))
             allowed.update(range(start,end))
         self.assertEqual(game[0x0d9a:0x0d9d],bytes.fromhex('cdd81b'))
         self.assertEqual(game[0x0d9d:0x0da2],base[0x0d9d:0x0da2])
@@ -299,7 +310,7 @@ class CopyrightTests(unittest.TestCase):
         for address in (0x5a10,0x5a36,0x5a5c):
             allowed.update((address,address+1))
         # Launch spacing, fire schedule, movement clocks and return paths.
-        for lo,hi in ((0x1ea0,0x1f1c),(0x253d,0x2540),(0x2622,0x2628),
+        for lo,hi in ((0x1ea0,0x1f30),(0x253d,0x2540),(0x2622,0x2628),
                       (0x267d,0x2683),(0x275b,0x280a),(0x2b57,0x2b59),
                       (0x3159,0x3179),(0x32b3,0x32b6),(0x32d0,0x32d2),
                       (0x32d5,0x32e2),(0x4905,0x4911)):

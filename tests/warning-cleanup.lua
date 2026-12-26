@@ -14,7 +14,7 @@ local function setup(c)
  for a=0x9b00,0x9b3f do mem:write_u8(a,0)end
  mem:write_u8(0x942b,c.mode);mem:write_u8(0x942c,c.state);mem:write_u8(0x9000,c.player)
  mem:write_u8(0x9b03,c.count);mem:write_u8(0x9b02,128);mem:write_u8(0x9b0e,c.pending)
- mem:write_u8(0x9b2c,180);mem:write_u8(0x9b2d,0x3c)
+ mem:write_u8(0x9b2c,240);mem:write_u8(0x9b2d,0x3c)
  mem:write_u8(0x9400,8) -- Deterministic yellow phase for complete-overlay checks.
  mem:write_u8(0x9543,2);mem:write_u8(0x9544,0x20);mem:write_u8(0x9545,0x21)
  for i,cell in ipairs(c.cells)do

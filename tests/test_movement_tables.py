@@ -20,13 +20,16 @@ class MovementTables(unittest.TestCase):
 
     def test_all_route_operands_and_exits(self):
         pointers, _ = movement.route_tables()
-        self.assertEqual(self.image[0x577e:0x57dc], self.original[0x577e:0x57dc])
+        expected = bytearray(self.original[0x577e:0x57dc])
+        expected[22:24] = (0x5110).to_bytes(2,'little')
+        self.assertEqual(self.image[0x577e:0x57dc], expected)
         for selector in range(47):
             p = pointers[selector]
+            old = 0x398b if selector == 11 else p
             for off in range(0, 256, 2):
-                h = self.original[p+off]
+                h = self.original[old+off]
                 n = 1 if h >= 254 else 2
-                self.assertEqual(self.image[p+off:p+off+n], self.original[p+off:p+off+n])
+                self.assertEqual(self.image[p+off:p+off+n], self.original[old+off:old+off+n])
                 if n == 1:
                     break
             else:

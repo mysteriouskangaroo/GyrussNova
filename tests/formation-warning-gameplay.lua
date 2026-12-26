@@ -3,8 +3,8 @@
 if os.getenv("GYRUSS_BONUS_OBSERVER")then dofile(os.getenv("GYRUSS_BONUS_OBSERVER"))end
 local m=manager.machine;local cpu=m.devices[":maincpu"];local mem=cpu.spaces["program"]
 local config=dofile(assert(os.getenv("GYRUSS_WARNING_CONFIG")))
-local lifetime=180
-local max_frames=math.floor(3*60.606)
+local lifetime=240
+local max_frames=math.floor(4*60.606)
 local walk=os.getenv("GYRUSS_WARNING_WALK")=="1"
 local full_fire=os.getenv("GYRUSS_WARNING_FULL_FIRE")=="1"
 local no_fire=os.getenv("GYRUSS_WARNING_NO_FIRE")=="1"
@@ -274,7 +274,7 @@ local function observe_warning_end()
  if not episode.restoration_checked then
   local duration=frames-episode.frame
   max_visible_frames=math.max(max_visible_frames,duration)
-  if duration>max_frames then fail(string.format("warning exceeded three seconds (%d frames, stage %d)",duration,episode.stage))end
+  if duration>max_frames then fail(string.format("warning exceeded four seconds (%d frames, stage %d)",duration,episode.stage))end
   if rb(0x9b02)==128 and rb(0x9b0e)==2 and rb(0x9b2c)==0 then
    if episode.lifetime_ticks~=lifetime then fail("timer expired on the wrong update")end
    episode.expire_frame=frames;lifetime_expiries=lifetime_expiries+1

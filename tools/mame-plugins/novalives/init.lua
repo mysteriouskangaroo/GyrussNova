@@ -10,7 +10,7 @@ end
 
 local function selection()
     local bonus,unused=fields()
-    return (unused.user_value & 2) | (bonus.user_value==0 and 1 or 0)
+    return ((unused.user_value & 2) >> 1) | (bonus.user_value==0 and 2 or 0)
 end
 
 function exports.menu_populate()
@@ -25,8 +25,8 @@ function exports.menu_callback(index,event)
     if index==1 and (event=='left' or event=='right' or event=='select') then
         local mode=(selection()+(event=='left' and -1 or 1))%4
         local bonus,unused=fields()
-        bonus.user_value=(mode & 1)==0 and 8 or 0
-        unused.user_value=(mode & 2)==0 and 0 or 254
+        bonus.user_value=(mode & 2)==0 and 8 or 0
+        unused.user_value=(mode & 1)==0 and 0 or 254
         return true
     elseif index==3 and event=='select' then
         manager.machine:soft_reset()

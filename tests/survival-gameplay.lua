@@ -47,7 +47,7 @@ tap(mem,cpu,0x50d9,function()
 end)
 tap(mem,cpu,0x0038,function()
  local ret=mem:read_u16(cpu.state.SP.value)
- if ret>=0x50da and ret<=0x50ed then r.award_packets=r.award_packets+1;fail('unexpected wave completion packet')end
+ if ret>=0x50da and ret<=0x50de then r.award_packets=r.award_packets+1;fail('unexpected wave completion packet')end
 end)
 taps[#taps+1]=mem:install_write_tap(0x9c00,0x9dff,'survival-vector-ownership',function(a,d)if booted then r.vector_writes_after_boot=r.vector_writes_after_boot+1;fail(string.format('vector overwrite %04X PC%04X',a,cpu.state.PC.value))end end)
 taps[#taps+1]=mem:install_write_tap(0x9e00,0x9fff,'survival-stack-watermark',function(a,d)if booted then r.min_stack=math.min(r.min_stack,a)end end)

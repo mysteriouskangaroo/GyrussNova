@@ -9,7 +9,7 @@ FEATURE={'counter':0x9600,'player_saves':[0x9620,0x9640],'maximum':255,
          'display':'spare_ships_left_aligned', 'public_draw':0x42ee, 'erase':0x42dc}
 def validate(main,feature):
     if feature!=FEATURE:raise ValueError('Unreviewed life counter/HUD allocation')
-    guards={0x59bd:'cdf34b',0x4bf3:'473a00c1e602b0324394c9',
+    guards={0x59bd:'cdf34b',0x4bf3:'473a00c10f0f788f324394c9',
             0x1565:'16013a4394c60f5fff',
             0x1617:'3a6996a7c83a4394a7c8215316cf4fcdc006131a47131aa8e60fa80f0f0f0f',
             0x1636:'2104969627b9d87e8127772e007e3cc877c35716',

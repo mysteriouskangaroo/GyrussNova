@@ -89,10 +89,19 @@ SURV_BATCH:
     JP TUNE_RELEASE_COUNT
 SURV_COMPLETE:
     ; Mark the wave complete without queuing points. Keep the final kill intact.
-    LD A,$FF
+    DEC A ; 09C3..09CA requires A=0 before calling this routine.
     LD ($960C),A
     RET
-    DEFS $50ED-$,0
+DRAW_PERFECT_TOTAL:
+    ASSERT $ == $50DE
+    CALL $1714 ; Tier digit
+    RST $20
+    XOR A
+    CALL $05EA ; Middle two zeros
+    RST $20
+    LD HL,$1437 ; Reuse the native "00 PTS" glyphs at the current cursor.
+    JP $07EF
+    ASSERT $ == $50ED
 SURV_COORDS:
     LD A,(IX+9)
 SURV_NATIVE_COORDS:
@@ -116,11 +125,13 @@ SURV_ENTRY_CAP:
     ASSERT $ == $5106
     LD A,($9601)
     AND A
-    JP Z,SURV_CAP_NATIVE
+    JR Z,SURV_CAP_NATIVE
     LD A,1 ; Only while the six entry records belong to the formation.
     SCF
     RET
-    DEFS $5117-$,0
+    ASSERT $ == $5110
+    DB $50,$2D,$70,$11,$80,$15,$FE ; Route 11 from $398B, unchanged.
+    ASSERT $ == $5117
 SURV_ACTIVE:
     LD A,($913E)
     CP 3

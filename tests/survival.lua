@@ -192,6 +192,7 @@ local co=coroutine.create(function()
  phase='completion-score-and-player-isolation'
  for player=0,1 do for _,survival in ipairs({0,1})do
   clear();mem:write_u8(0x961f,survival);mem:write_u8(0x9662,player);mem:write_u8(0x961e,6);mem:write_u8(0x935d,2)
+  cpu.state.AF.value=0 -- Native 09C3 completion gate
   invoke(0x50d9);check(mem:read_u8(0x9432)==0,'no wave completion packets')
   commit_mode=true
   while mem:read_u8(0x9433)~=mem:read_u8(0x9432)do invoke(0x05f7)end

@@ -30,7 +30,7 @@ movement steps on Mars and from 17 to 7 on Earth. Every enabled start fits
 horizontally at the initial orbit crossing. These counts describe sprite boxes.
 Transparent pixels and the number of display frames can vary.
 
-The three-second warning timer leaves launch timing unchanged. A long
+The four-second warning timer leaves launch timing unchanged. A long
 interval between groups can still outlast a warning. See
 [Formation warning schedule](FORMATION_WARNING_SCHEDULE.md).
 

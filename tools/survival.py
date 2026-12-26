@@ -104,7 +104,7 @@ def validate(main,feature):
         if t['original_address']!=BASES[i]or t['ram_address']!=RAM+i*64:raise ValueError('Vector allocation changed')
         if main[0x4fd2+i*16:0x4fe2+i*16]!=b''.join(v.to_bytes(2,'little')for v in t['quarter']):raise ValueError('Vector quarter differs from assembly authoring source')
     guards={0x301d:'3200c0c3cb06',0x4171:'cd7450',0x3254:'c38050',0x3a34:'c32f51',0x3544:'7e47fe04',
-            0x355e:'cdff2700',0x35ca:'cdb250',0x09ca:'cdd95000',0x50d9:'3eff320c96c9',0x35a9:'cded50',
+            0x355e:'cdff2700',0x35ca:'cdb250',0x09ca:'cdd95000',0x09c0:'3abe92a7c0218e9135c0',0x50d9:'3d320c96c9',0x35a9:'cded50',
             0x0e3f:'c39a5c',0x0da2:'cd3951',0x38ae:'cdc938',0x4ebf:'21409c',0x4ec5:'21409c',0x4f11:'21409d'}
     for a,h in guards.items():
         if main[a:a+len(bytes.fromhex(h))]!=bytes.fromhex(h):raise ValueError(f'Survival hook changed at{a:04X}')
@@ -116,7 +116,7 @@ def validate(main,feature):
         main[0x5080:0x5091]!=bytes.fromhex('3a0196a7ca57323a1f96a7c21751c33035') or
         main[0x509f:0x50af]!=bytes.fromhex('3a1f96a7c206513a0596fe16d03e0ac9')):
         raise ValueError('Shared settled burst setup, dispatch or native slot limit changed')
-    if main[0x5106:0x512f]!=bytes.fromhex('3a0196a7caa6503e0137c9'+'00'*6+'3a3e91fe03d42251c330353a1090a7c03e01321e92c38032')or main[0x5139:0x5144]!=bytes.fromhex('3a1f96a7c4f7393a5958c9'):
+    if main[0x5106:0x512f]!=bytes.fromhex('3a0196a7289a3e0137c9502d70118015fe'+'3a3e91fe03d42251c330353a1090a7c03e01321e92c38032')or main[0x5139:0x5144]!=bytes.fromhex('3a1f96a7c4f7393a5958c9'):
         raise ValueError('New-announcement seed, isolated cohort release or reserved entry slot changed')
     if main[0x5100:0x5106]!=bytes.fromhex('cd263ec3e430')or main[0x3a23:0x3a26]!=bytes.fromhex('cd0051'):
         raise ValueError('Seeded output art must be initialized with the completed angle')

@@ -20,10 +20,10 @@ local function read(a)return mem:read_u8(a)end
 emu.register_frame_done(function()
  frames=frames+1
  if frames==65 and configure then
-  check(selection()==labels[3],'default')
+  check(selection()==labels[2] and read(0x9443)==1,'default 25K')
   plugin.menu_callback(1,'left')
-  check(selection()==labels[2],'left')
-  for i=1,(mode-1)%4 do plugin.menu_callback(1,'right')end
+  check(selection()==labels[1],'left')
+  for i=1,mode do plugin.menu_callback(1,'right')end
   check(selection()==labels[mode+1],'select')
   plugin.menu_callback(3,'select')
  end

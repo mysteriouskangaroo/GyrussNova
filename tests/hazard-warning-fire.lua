@@ -1,6 +1,6 @@
 -- Focused RAM/register fixtures executing the rebuilt warning and shot code.
 local m=manager.machine;local cpu=m.devices[':maincpu'];local mem=cpu.spaces.program
-local lifetime=180
+local lifetime=240
 local frames,checks=0,0;local errors={};local phase='boot'
 local function check(ok,s)checks=checks+1;if not ok then errors[#errors+1]=phase..': '..s end end
 local function clear()
@@ -94,7 +94,14 @@ local co=coroutine.create(function()
  invoke(0x1136);check(mem:read_u8(0x9b03)==2,'cue visible at the bonus NMI tail')
  check(mem:read_u8(0x9b2c)==lifetime,'lifetime begins when drawn, not when queued or cleared')
  mem:write_u16(0x9b0c,0x5213);invoke(0x3530)
- check(mem:read_u8(0x960d)==1,'rapid-clear release has no added warning hold')
+ check(mem:read_u8(0x960d)==1 and mem:read_u8(0x9b02)==0,'rapid-clear group allocated')
+ -- Service the warning loop between allocation and actual appearance.
+ for tick=1,5 do
+  invoke(0x1136)
+  check(mem:read_u8(0x9b03)==2 and mem:read_u8(0x9b0e)==2,'allocated group retains its warning')
+  check(mem:read_u8(0x9b2c)==lifetime-tick,'allocation does not restart the timer')
+  check(mem:read_u8(0x85e0)==mem:read_u8(0x9b14) and mem:read_u8(0x85c0)==0x74,'both tiles stay visible')
+ end
  cpu.state.IX.value=0x9010;cpu.state.IY.value=0x9810;invoke(0x0461)
  check(mem:read_u8(0x9b03)==0 and mem:read_u8(0x9b0e)==0,'next formation appearance removes a cue before its maximum lifetime')
  phase='deferred geometry starts its lifetime only after complete publication'

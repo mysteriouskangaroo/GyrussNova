@@ -8,12 +8,16 @@ that event). Regular and chance stages share this rule. An opening queue has no
 previous group and can publish immediately. A rapid clear remains immediately
 eligible; it never adds a launch wait.
 
-The first draw gives the symbol and arrow one shared timer of 180 gameplay
-updates. At 60.606 Hz that lasts 2.97 seconds. The three-second limit allows
-at most 181 displayed frames, leaving one frame for a missed update. The
+The first draw gives the symbol and arrow one shared timer of 240 gameplay
+updates. At 60.606 Hz that lasts 3.96 seconds. The four-second limit allows
+at most 242 displayed frames, leaving two frames for missed updates. The
 gameplay observer counts actual video frames separately from updates. Longer
 stalls can stretch a software timer, so repeat the measurement after changes
 to CPU load.
+
+Allocation clears the queue flag while ships can still be counting down.
+The indicator stays visible during that wait. The first ship removes it at
+`0461` just before its route starts.
 
 All cells disappear together at expiry or earlier when the next formation
 appears, the player dies, READY starts or the mode changes. Movement,
@@ -26,14 +30,14 @@ This removes the need to forecast whether the player will kill the formation.
 
 The counter at `9E98` tracks ships that have yet to appear. A completed
 forecast (`9B0E=3`) becomes eligible at `9E98<=1`. Publication sets `9B0E=2`
-and `1F08` loads 180 into `9B2C`. The routine at `5552` decrements the timer
+and `1F08` loads 240 into `9B2C`. The routine at `5552` decrements the timer
 only while `9B03` owns visible cells. At zero it calls the artwork eraser
 at `56EF`, retaining the published state and queue flag at `9B02`.
 The clear-bonus hook at `55FE` plays its sound without restarting the timer.
 The launch routine at `3530` ignores both the timer and warning readiness. No new RAM, physical
 chips, sprite actors or per-frame actor scans are needed.
 
-## Three-second timing check
+## Previous three-second timing check
 
 The [24-stage MAME run](WARNING_THREE_SECOND_RESULTS.json) covered 100
 releases and all 48 formation definitions with firing disabled. The longest

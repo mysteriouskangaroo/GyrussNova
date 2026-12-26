@@ -303,7 +303,7 @@ mark where enemies cross the player's orbit on the way in or pass 24 pixels
 from the center on the way out. Each arrow shows the first turn over 16
 movement frames. Paired entries get separate arrows.
 
-Regular and bonus waves show the next warning for **up to three seconds**.
+Regular and bonus waves show the next warning for **up to four seconds**.
 The warning can appear as soon as the current group's second-to-last ship
 appears. Opening groups and early clears can show it immediately. The symbol
 and arrow disappear together when the next group appears, the timer expires,

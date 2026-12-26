@@ -64,5 +64,5 @@ SPACING_KIND:
     RET
     ASSERT $ == $1EE5
     INCLUDE "../warnings/schedule.asm"
-    ASSERT $ <= $1F1C
-    DEFS $1F1C-$,0
+    ASSERT $ <= $1F19
+    DEFS $1F19-$,0
