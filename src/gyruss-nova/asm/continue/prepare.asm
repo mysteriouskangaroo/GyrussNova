@@ -1,7 +1,13 @@
-PREPARE_PRIMARY:
-    CALL UNPACK_BATCH
-    INC HL
-    LD ($9B0C),HL
+; The native and private contact scans share one projectile pass.
+; $5946 seeds Z in AF' on every invocation. The first match tests all
+; volleys, consuming each hit. No target or projectile moves before the
+; remaining contacts, so a surviving miss cannot become a hit here.
+; Keep checking every body, including the one that triggered this call.
+BODY_VOLLEYS_ONCE:
+    EX AF,AF'
+    CALL Z,$0258
+    OR 1 ; Record completion even if the last volley returned zero.
+    EX AF,AF'
     RET
     ASSERT $ == $5411
 PREPARE_SECONDARY:

@@ -13,6 +13,12 @@ def main():
  regular=[[0],[4],[8,9],[12,13],[16,18],[20,21]]
  chance=[list(range(i,i+4)) for i in range(24,48,4)]
  cases=[dict(kind=kind,side=s)for s in (0,1) for kind in ('copy','ring')]
+ # Exercise every direct (no foreground time) release and both asteroid
+ # angle sources using the same mapped-RAM return stub as normal launches.
+ for f in formations:
+  cases.append(dict(kind='init',immediate=True,stage=(f['id']%24//4)*4+(3 if f['chance'] else 0),
+                    batch=f['batch']-1,side=0,bonus=f['chance'],records=formations[f['storage_id']]['records'],id=f['id']))
+ cases.extend(dict(kind='asteroid',frame=frame) for frame in range(256))
  for bonus,pool in ((False,regular),(True,chance)):
   # Cover each of the 6*5*4*3 ordered planet draws, plus repeated and
   # changing RNG samples to exercise both ends of the variant ranges.

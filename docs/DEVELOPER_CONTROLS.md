@@ -3,9 +3,9 @@
 Launch from the repository:
 
 ```powershell
-.\tools\Start-Mame.ps1
+.\Start-Mame.ps1
 # Or start a game directly on board49 (loop3):
-.\tools\Start-Mame.ps1 -Stage 49
+.\Start-Mame.ps1 -Stage 49
 ```
 
 A direct jump to a bonus stage loads the destination loop's settings before

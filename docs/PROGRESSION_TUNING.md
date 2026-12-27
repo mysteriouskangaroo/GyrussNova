@@ -214,7 +214,7 @@ then run:
 
 ```powershell
 .\build.ps1 -SkipDeployment -SkipPackageChecks
-.\tools\Start-Mame.ps1
+.\Start-Mame.ps1
 ```
 
 The build is required even after changing workbook labels or formatting,
@@ -321,7 +321,7 @@ eleven Loop identities and derived Boards ranges.
 
 ```powershell
 .\build.ps1 -SkipDeployment -SkipPackageChecks
-.\tools\Start-Mame.ps1
+.\Start-Mame.ps1
 ```
 
 The build reads the saved workbook automatically; no import command or JSON
@@ -519,7 +519,7 @@ Graphics/PROM chips match the previous source-built ramp; the installed MAME
 archive was left unchanged. Use the current local build for playtesting:
 
 ```powershell
-.\tools\Start-Mame.ps1 -Stage 7
+.\Start-Mame.ps1 -Stage 7
 ```
 
 Exact package/source bindings and raw measurements are in
@@ -569,8 +569,8 @@ negative evidence. The installed MAME archive is unchanged. Deployment and
 hardware export remain blocked; use the project launcher for local testing:
 
 ```powershell
-.\tools\Start-Mame.ps1
-.\tools\Start-Mame.ps1 -Stage 25
+.\Start-Mame.ps1
+.\Start-Mame.ps1 -Stage 25
 ```
 
 Run these from `C:\code\GyrussNova`. Board25 starts loop2;49 starts loop3;
@@ -625,10 +625,12 @@ forty total. Survival overrides the released count to six, preserving12 seeded
 plus24 incoming enemies. With the policy off, native source counts are retained.
 
 The chosen catalog ID lives in9B2F, separate from the virtual actor's native
-state at9B2E. The queued source pointer9B0C is retained until release; the
-forecast reads the source count from that saved pointer. Preview never allocates
-actors or changes91FE; release reuses the saved pointer, normalizes the count,
-and clears the queue. Each primary actor captures its source vector index in
+state at 9B2E. Selection saves the compressed ROM descriptor at 9B0C.
+The foreground forecast expands it at 97D0, then publishes 97D1 with a
+single word store. Bit 7 of the pointer high byte distinguishes RAM from
+ROM. If release arrives first, it runs the same expansion immediately.
+Preview leaves actor slots and 91FE alone. Release takes the count from
+the resolved block, normalizes it and clears the queue. Each primary actor captures its source vector index in
 +04 at initialization, so preparing a different next route cannot alter an
 already moving group. The same field is initialized in the virtual actor.
 Settling/return states4..6

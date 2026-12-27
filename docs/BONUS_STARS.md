@@ -48,7 +48,7 @@ remain blocked; the installed archive is unchanged.
 Play the rebuilt local package from the repository with:
 
 ```powershell
-.\tools\Start-Mame.ps1
+.\Start-Mame.ps1
 ```
 
 Reproduce the focused checks with:

@@ -126,9 +126,9 @@ def validate(main,feature):
     collision=bytearray(canonical[0x590e:0x5bff])
     if main[0x08c5:0x08c8]==bytes.fromhex('cd009a'):
         from progression import slot_limits
-        for a,h in ((0x5933,f'{slot_limits()[1]:02x}'),(0x5939,'509e'),(0x5943,'c3819a'),
+        for a,h in ((0x5933,f'{slot_limits()[1]:02x}'),(0x5939,'509e'),(0x5943,'c3819aaf08'),
                     (0x5948,'3a0190d6054f211098060a3a5e91a7280105110d247e92bb38077dc6086f10f5c9'
-                            '2c2c2c7e91bb2d2d2d30eee57d873804d61026906fcd58027e3c2015e5dde1dd7e0a3d'
+                            '2c2c2c7e91bb2d2d2d30eee57d873804d61026906fcd09547e3c2015e5dde1dd7e0a3d'
                             '280c3ef077320090e1110204ffc9e118c5'),
                     (0x5b53,'7c92574d211398060ac39b9a00000000e1186d18ebe57d876fcb4c206ed6106f269018670000'),
                     (0x5bc3,'7e92bb300e2d2d2d7e91c60ffe1538952c2c2c7dc6086f10e7afc97e3c2081cdc13de1d0c3b65a')):
@@ -152,7 +152,8 @@ def validate(main,feature):
         raise ValueError('Parked save, borrowed constants, attract integrity words or travel star initialization changed')
     if main[0x09e7]!=36 or main[0x23b0:0x23b6]!=bytes.fromhex('3a00940fe61f') or main[0x23e1:0x23e3]!=bytes.fromhex('0624'):
         raise ValueError('Parked-enemy count or per-frame cache changed')
-    if (main[0x23f8:0x2412]!=bytes.fromhex('cddb3078dd860cfd770379dd860dfd77001807c5c364240000c1') or
+    if (main[0x23e6:0x241b]!=bytes.fromhex(
+            '7ea7ca1324e5dde179908787fd6f7ed9212e92343c201acddb3078dd860cfd770379dd860dfd7700180200c1d91910d0c9c5c36424') or
             main[0x30db:0x30e5]!=bytes.fromhex('3a0094ddae0fe607c0c5')):
         raise ValueError('Private parked-art BC/phase/effect-return contract changed')
     return ['Native36 parked-enemy updates: identical coordinates, animation phases and writes; shared oscillator offsets and private30DB; native2411 effect stack return retained',

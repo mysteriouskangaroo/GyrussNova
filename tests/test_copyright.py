@@ -27,6 +27,21 @@ class CopyrightTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'057F'):
             project.structural(chips,self.manifest)
 
+    def test_asteroid_still_computes_the_full_state_sum(self):
+        import project
+        main = (ROOT/'src/gyruss-nova/build/cpu-main.bin').read_bytes()
+        self.assertEqual((main[0x4574] - sum(main[0x55e:0x5de])) & 255, 7)
+        # A shorter loop or a missing second subtraction would still leave
+        # the input bytes and the expected result intact. Guard the code too.
+        for addr in (0x456c, 0x456f, 0x4570, 0x4572):
+            with self.subTest(addr=hex(addr)):
+                chips = self.chips.copy()
+                damaged = bytearray(chips['gyrussk.3'])
+                damaged[addr-0x4000] ^= 1
+                chips['gyrussk.3'] = bytes(damaged)
+                with self.assertRaisesRegex(ValueError, 'sum-derived state'):
+                    project.structural(chips, self.manifest)
+
     def test_native_aliases_preserve_the_exact_glyph_storage(self):
         graphics = self.chips['gyrussk.4']
         # gfx_layout is a bijection over all16 bytes of each8x8 character.
@@ -167,8 +182,8 @@ class CopyrightTests(unittest.TestCase):
         # Random entry/warnings: two equivalent counted shadow-copy blocks,
         # batch initialization/NMI-tail hooks, and unreachable old launch data.
         # The new feature's structural and executable tests guard these spans.
-        allowed.update(range(0x0253,0x0433))
-        allowed.update(range(0x0439,0x04ab))
+        allowed.update(range(0x0253,0x04ab))
+        self.assertEqual(game[0x433:0x438],bytes.fromhex('1459210099'))
         # Early input capture, player scheduling, and the two initial angular deltas.
         for lo,hi in ((0x244,0x26f),(0x1f30,0x1faf),(0x1fc7,0x1fc9),(0x1fcc,0x1fce),(0x2008,0x204a),
                       (0x119,0x172),(0x4ab,0x4e7),(0x08bf,0x08c5),(0x2561,0x256d),
@@ -348,7 +363,7 @@ class CopyrightTests(unittest.TestCase):
         # Projectile update, private records, body and swept-shot collision.
         for lo,hi in ((0x2065,0x2067),(0x2124,0x214a),(0x219b,0x219d),
                       (0x21a5,0x21b2),(0x21f4,0x2203),(0x5939,0x593b),
-                      (0x5943,0x5946),(0x5948,0x599d),(0x5ae7,0x5b79),
+                      (0x5943,0x599d),(0x5ae7,0x5b79),
                       (0x5bc4,0x5bea)):
             allowed.update(range(lo,hi))
         allowed.update((0x21b9,0x5933))
@@ -389,7 +404,7 @@ class CopyrightTests(unittest.TestCase):
         allowed.update(range(0x5c29,0x5c2c))
         # Dedicated asteroid, beam timing/art and hyperspace music stop.
         for lo,hi in ((0x09bc,0x09be),(0x4527,0x4540),(0x4543,0x4545),
-                      (0x4547,0x4549),(0x454d,0x454f),(0x457e,0x4580),
+                      (0x4547,0x4549),(0x454d,0x4573),(0x457e,0x4580),
                       (0x4582,0x4584),(0x45a3,0x45e0),(0x45fa,0x45fd),
                       (0x4852,0x4855),(0x4864,0x4869),(0x488f,0x4894),
                       (0x4900,0x4905),(0x495d,0x49a4),(0x4a04,0x4a07),

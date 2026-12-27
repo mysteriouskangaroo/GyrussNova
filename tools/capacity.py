@@ -106,7 +106,8 @@ def generate():
         '; Generated low six bits of A * E. BC untouched, DE restored.\n'+bits*6)
     (shots/'multiply-policy.asm').write_text(
         '; Generated unsigned 8-bit product.\n'
-        '    PUSH DE\n    LD H,A\n    LD L,0\n    LD D,L\n'+bits*2+
+        '    ; Seed the high bit without a branch. Carry masks E into L.\n'
+        '    PUSH DE\n    ADD A,A\n    LD H,A\n    SBC A,A\n    AND E\n    LD L,A\n    LD D,0\n'+bits+
         '    JP SHOT_PRODUCT_TAIL\n    DEFS $2C93-$,0\n')
     (shots/'shot-targets.asm').write_text(
         '; Generated shot dispatch for this movement configuration.\n'
@@ -622,7 +623,7 @@ def validate(main, sub, feature, stars):
                          (0x32d7,'2fc625cb3fc60347c3d09bd97ea7'),
                          (0x08ea,'cd8f9b'),
                          (0x08c5, 'cd009a'), (0x4a04, 'c37023'),
-                         (0x23d8,'3aae91a7c0fd2698d90624cd782d'),(0x2d78,'21b0901110000e60c9'),
+                         (0x23d8,'3aae91a7c0fd2698d90624cd782d'),(0x2d78,'21b0901110000e3cc9'),
                          (0x2d65,'3823'),(0x2d81,'3a0094ddae0fe607c0cdb73d'),
                          (0x2d98,'e638cb732807cb7b20030fe618b35f180b'),
                          (0x2db4,'fd7e03c608074f070707e607b36f263fcb199fe6c0ae47e63f1415ca193d'),
@@ -644,6 +645,7 @@ def validate(main, sub, feature, stars):
                          (0x0b45,'cd430eaf326996cd665faf'),
                          (0x2115,'326296c9'), (0x5f53,'211090111190af77019f03cdf320cd665f180d1101966268770e5fedb0c31521'),
                          (0x14c4,'01390021009b11019b75edb06068229c9ec9'),
+                         (0x2c82,'d587679fa36f160029300119c3a93c0000'),
                          (0x2da9,'cb00cb009204d2ad2d67c9'),
                          (0x2df7,'7afe207c30b0bb38ad0493bb30fbcb0018a0000003'),
                          (0x238a, '11b09e016800edb0cde69b0000cd4933')):
@@ -660,7 +662,7 @@ def validate(main, sub, feature, stars):
         raise ValueError('Extra view copy loop changed')
     # The limit must reduce actual work, not merely admission. These are raw
     # Z80 declarations stored as data in the Konami ROM, before RAM bootstrap.
-    for offset, raw in ((0x1886,call+'4859'),(0x189b,call+'c35bc021839e'),
+    for offset, raw in ((0x1886,call+'4659'),(0x189b,call+'c35bc021839e'),
                         (0x188e,f'21809e06{private:02x}c35a59'), (0x18a2,f'06{private:02x}c3c35b00000000'),
                         (0x19ad,f'06{bullets:02x}'),
                         (0x18ab,'3a0e9bfe033fd03a989efe02c9000000'), (0x1933,'0603'),

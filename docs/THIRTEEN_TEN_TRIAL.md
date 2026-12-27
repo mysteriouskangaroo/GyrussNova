@@ -108,7 +108,7 @@ The previous final15/12 package, source and reports are preserved locally in
 `src/gyruss-nova/build/before-13-10/`; its committed results remain in
 [ADAPTIVE_COMBAT_STARS_RESULTS.json](ADAPTIVE_COMBAT_STARS_RESULTS.json).
 
-Play this candidate with `.\tools\Start-Mame.ps1`; add `-Stage 17` for the
+Play this candidate with `.\Start-Mame.ps1`; add `-Stage 17` for the
 late-wave starting point.
 The normal installed MAME archive is unchanged.
 

@@ -5,35 +5,36 @@
 FORMATION_LAUNCH_SPACING:
     PUSH BC
     CALL SPACING_RESOLVE
-    JR SPACING_APPLY
+    JR SPACING_RESTORE
     ASSERT $ == $1EA6
-; Primary releases restore C from the loop stack for every member.
-; The independent secondary path at 53F5 supplies 80 and has no batch.
+; Primary C already contains the group selector. Read each wait directly
+; and leave both BC and the route pointer intact. Only secondary launches
+; need the full stage lookup above. POP BC preserves the selector flags.
 SPACING_MEMBER:
     LD A,C
     AND A
     JP M,FORMATION_LAUNCH_SPACING
-    PUSH BC
-SPACING_APPLY:
-    LD B,A
-    LD A,(HL)
-    JR Z,SPACING_DONE
-    LD C,A
-    LD A,3
-    SUB B
-    LD B,A
-    LD A,C
-    JR Z,SPACING_ADD
-SPACING_SHIFT:
-    SRL C
-    DJNZ SPACING_SHIFT
-SPACING_ADD:
-    ADD A,C
-    JR NC,SPACING_DONE
-    SBC A,A ; Saturate at FF.
-SPACING_DONE:
+    JR SPACING_APPLY
+SPACING_RESTORE:
     POP BC
+SPACING_APPLY:
+    JR Z,SPACING_NATIVE
+    CP 2
+    LD A,(HL)
+    JR Z,SPACING_HALF
+    JR NC,SPACING_ADD
+    SRL A
+SPACING_HALF:
+    SRL A
+SPACING_ADD:
+    ADD A,(HL)
+    RET NC
+    SBC A,A ; Saturate even for the longest secondary delays.
     RET
+SPACING_NATIVE:
+    LD A,(HL)
+    RET
+    DEFS $1EC2-$,0
     ASSERT $ == $1EC2
 SPACING_RESOLVE:
     PUSH HL

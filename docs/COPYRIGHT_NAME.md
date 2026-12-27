@@ -39,7 +39,7 @@ expected values change:
 | 24CD | XOR0500-06FF plusD3 equals00 | Original XOR2D retained |
 | 0DA8 | Sum0500-057F equalsC9 | Same data and failure branch. Nova [adds two bytes per loop](TESTING.md#round-end-timing). |
 | 1B77 | Sum0560-065F plus62 equals00 | Original sum9E retained |
-| 4569 | Negated sum055E-05DD plus9F produces state07 | Original bytes retained |
+| 4569 | Negated sum055E-05DD plus9F produces state07 | Nova starts at 4567 and subtracts two bytes per iteration. All 128 reads and operand 4574 are retained. |
 | 4C15 | XOR0100-01FF equalsA9 | 9F XOR BE = 3F XOR 1E |
 | 4FB5 | Byte0000 plus sum0000-5FFF equals00 | Original routine/failure loop4FCC retained |
 

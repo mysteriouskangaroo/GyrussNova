@@ -6,10 +6,11 @@
     ASSERT $ == SPEED_ACTOR
     JP NZ,$0BF6
     LD A,(IX+10)
-    AND A
-    JP Z,$27E0
-    DEC A
-    JP NZ,$0BF6
+    CP 1
+    JP C,$27E0
+    ; States 2+ already have their table index in A. Skip the duplicate
+    ; IX+10 read and state-1 check, retaining the native RST dispatch.
+    JP NZ,$2540
     LD A,(IX+7)
     AND A
     JR NZ,FLIGHT_STEP

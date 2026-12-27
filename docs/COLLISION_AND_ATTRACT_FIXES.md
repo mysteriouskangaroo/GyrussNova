@@ -78,7 +78,7 @@ functional fixes do not establish original-board timing or permit deployment.
 The installed archive remains unchanged; use the rebuilt local package:
 
 ```powershell
-.\tools\Start-Mame.ps1
+.\Start-Mame.ps1
 ```
 
 Regression commands:

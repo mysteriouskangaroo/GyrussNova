@@ -342,12 +342,12 @@ def structural(chips, manifest):
             if sub[0x1c4b:0x1c60]!=bytes.fromhex(tick):
                 raise ValueError('Shared fire gate changed')
             flight=bytes.fromhex(
-                'c2f60bdd7e0aa7cae0273dc2f60bdd7e07a7200dcdef26dd7e0a3dc2dc26'
+                'c2f60bdd7e0afe01dae027c24025dd7e07a7200dcdef26dd7e0a3dc2dc26'
                 'dd7e0721439e963812dd770746053aae91a7c29849cd1d4fc3e926'
                 'dd3507cd164fc3d526000000')
             if fast_chance():
                 flight=bytes.fromhex(
-                    'c2f60bdd7e0aa7cae0273dc2f60b21439e46dd7e07a7200fc5cdef26c1dd7e0a3dc2dc26'
+                    'c2f60bdd7e0afe01dae027c2402521439e46dd7e07a7200fc5cdef26c1dd7e0a3dc2dc26'
                     'dd7e07903811dd7707053aae91a7c26d31cd1d4fc3e926dd3507c5cd164fc110cd')
             if sub[0x1cbb:0x1d00]!=flight:
                 raise ValueError('Formation dispatch or turn boundary changed')
@@ -505,7 +505,8 @@ def structural(chips, manifest):
                 0x4f16:'3aae91a720f5'+('' if native_dispatch else '47')+'2a77947ca77d200addcb0a56c2765fdd7e04',
                 (0x4f2e if native_dispatch else 0x4f2f):'21b937d7ebc3'+('c8a600' if native_dispatch else '413c'),
                 0x5f76:'3a0b96cdd614c3'+('2e4f' if native_dispatch else '2f4f'),
-                0x4fa8:'2a0c9b2bc3'+link['TUNE_RELEASE_BATCH'].to_bytes(2,'little').hex(),
+                0x5409:'08cc5802f60108c9',0x53a9:'cdd202',0x2d2:'2a0c9bcb7cc0cd765623220c9bc9',
+                0x4fa8:'cdd2022bc3'+link['TUNE_RELEASE_BATCH'].to_bytes(2,'little').hex(),
                 0x3581:'cd'+link['TUNE_ACTOR_VECTOR'].to_bytes(2,'little').hex()}
         for address,raw in guards.items():
             if main[address:address+len(bytes.fromhex(raw))]!=bytes.fromhex(raw):
@@ -521,7 +522,7 @@ def structural(chips, manifest):
         for address, expected in ((0x355e,"cdff2700" if "survival_wave_v1" in manifest.get("features",{}) else "cd200300"),(0x3581,"cd"+link["TUNE_ACTOR_VECTOR"].to_bytes(2,"little").hex() if independent else "cd5404"),
                                   (0x358c,"cd7404"),(0x359a,"cda61e"),
                                   (0x5c1f,"c33611"),(0x57e9,"cd7104"),(0x367a,"cdf553"),
-                                  (0x5f4,"c3a153"),(0x26be,"3a0090"),(0x3658,"cd115400"),(0x0376,"cd095400")):
+                                  (0x5f4,"c3a153"),(0x26be,"3a0090"),(0x3658,"cd115400"),(0x0376,"220c9b00")):
             if main[address:address+len(bytes.fromhex(expected))] != bytes.fromhex(expected):
                 raise ValueError(f"Entrance hook changed at{address:04X}")
         if "survival_wave_v1" not in manifest.get("features",{}) and main[0x35a8:0x35b3] != bytes.fromhex("d9dd7e0987c6606f26377e"):
@@ -539,17 +540,17 @@ def structural(chips, manifest):
         if main[0x263:0x26f]+main[0x16a:0x170]!=bytes.fromhex("2c2c7e2d2de63ffe08c36a017ec01fc61dc9"):
             raise ValueError("Only player shots may receive the muzzle offset")
         if main[0x433:0x454]+main[0x1fa7:0x1faf]!=bytes.fromhex(
-                "141e002100997efe2d3805fe37dc6302121c2ceda0eda0eda07dfe1820e8c3a71f012100edb0c3ab04"):
+                "14592100997efe2d3805fe37dc6302121c2ceda0eda0eda07dfe1820e804c3a71f0e20cdf120c3a904"):
             raise ValueError("Six player views and 33 remaining sprite bytes must be transferred")
         if main[0x201d:0x204a]!=bytes.fromhex(
                 "141aa7c2511fcb592809cbd31acb93a7c2511f6b790f0fb3f680eb3632eb2c1c0deda0eda0eda0ea3720c3531f"):
             raise ValueError("Launch must use free display records and publish after the complete copy")
-        suffix = bytes.fromhex("3e07"+"2c2c1c1ceda0eda0"+"3d20f52c2c1c1c1829")
-        if main[0x4ab:0x4be]!=suffix or main[0x4e7:0x4ea]!=bytes.fromhex("c3bb9a"):
+        suffix = bytes.fromhex("eda03e07"+"2c2c1c1ceda0eda0"+"3d20f52c2c1c1c1829")
+        if main[0x4a9:0x4be]!=suffix or main[0x4e7:0x4ea]!=bytes.fromhex("c3bb9a"):
             raise ValueError("Strided sprite transfer or expanded tail changed")
         if main[0x4be:0x4e7]!=bytes.fromhex("2a2b942c7de603c07cfe11280dd605fe03d0b72005cd2c12a7c0cd57183a00a787eea2573a009037c9"):
             raise ValueError("Early player state gates changed")
-        if main[0x119:0x122]!=bytes.fromhex("3e003201a7af3202a7") or main[0x2563:0x256d]!=bytes.fromhex("c0210098011000edb0c9"):
+        if main[0x119:0x122]!=bytes.fromhex("3e003201a7af3202a7") or main[0x2563:0x256d]!=bytes.fromhex("c0210098011000c3f120"):
             raise ValueError("Live ship must refresh only the four ship pieces in the display bank")
         if main[0x14f:0x164]!=bytes.fromhex("cdbe043c1e00dc6325cd301fcd44022100012201a7"):
             raise ValueError("Player must be staged before sprite copy and buffer release")
@@ -820,14 +821,21 @@ def structural(chips, manifest):
     for value in main[0x3778:0x37f8]: xor ^= value
     if (xor+main[0x057a]) & 255:
         raise ValueError("Native attract XOR3778-37F7 plus057A must equal00")
+    state_site = 0x4569
     guarded = bytearray(COPYRIGHT_STATE_ROUTINE)
-    guarded[11] = main[0x4574]
-    if main[0x4569:0x4569+len(guarded)] != guarded:
+    if "queued_formation_warning_v1" in manifest.get("features", {}):
+        # Same 128 operands on one page, two subtractions per iteration.
+        state_site = 0x4567
+        if main[0x454f:state_site] != bytes.fromhex("2a06903a009407077d30017cfd77033af824fd7700cda345"):
+            raise ValueError("Asteroid angle, radius or launch draw changed")
+        guarded = bytearray.fromhex("215e05af0640962c962c10fac69f322c94c9")
+    guarded[0x4574-state_site] = main[0x4574]
+    if main[state_site:state_site+len(guarded)] != guarded:
         raise ValueError("Native sum-derived state routine changed")
     if (-sum(main[0x055e:0x05de])+main[0x4574]) & 255 != 7:
         raise ValueError("Native copyright-dependent state calculation must produce07")
     checks += ["Native attract XOR3778-37F7 + operand057A =00; failure branch retained",
-               "Native state4569: -sum055E-05DD + operand4574 =07; state transition retained"]
+               f"Native state at {state_site:04X}: -sum055E-05DD + operand4574 =07; state transition retained"]
     if main[0x4c15:0x4c15+len(STARTUP_XOR_ROUTINE)] != STARTUP_XOR_ROUTINE:
         raise ValueError("Native startup XOR loop/failure branch changed")
     xor = 0

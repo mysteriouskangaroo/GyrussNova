@@ -60,7 +60,12 @@ local function setup(c)
  for a=0x8400,0x87ff do mem:write_u8(a,(a*7+index)%192)end
  for a=0x9500,0x953f do mem:write_u8(a,255)end
  mem:write_u8(0x9fa0,0xc3);mem:write_u16(0x9fa1,0x9fa0)
- if c.kind=="draw"then
+ if c.kind=="asteroid"then
+  mem:write_u8(0x9400,c.frame)
+  mem:write_u16(0x9006,0xb325)
+  cpu.state.IY.value=0x9e90
+  call(0x454f)
+ elseif c.kind=="draw"then
   mem:write_u8(0x9ead,128)
   mem:write_u8(0x91ae,c.bonus and 51 or 0)
   c.step=1
@@ -110,7 +115,10 @@ local function finish(c)
   if c.phase=="forecast"or c.phase=="warning"or c.phase=="held"then c.forecast_frames=(c.forecast_frames or 0)+1;if c.forecast_frames<8 then return false end end
   fail("fixture failed to return");return
  end
- if c.kind=="draw"then
+ if c.kind=="asteroid"then
+  if mem:read_u8(0x9e93)~=((c.frame&64)==0 and 0x25 or 0xb3) or mem:read_u8(0x9e90)~=mem:read_u8(0x24f8) then fail("asteroid angle or radius")end
+  if mem:read_u8(0x942c)~=7 or cpu.state.HL.value~=0x05de or cpu.state.BC.value>=256 then fail("asteroid state calculation")end
+ elseif c.kind=="draw"then
   if mem:read_u8(0x9b2f)~=c.want then fail("incorrect planet or formation at draw "..c.step)end
   if mem:read_u8(0x9e9c)~=c.step%4 then fail("pool size")end
   c.step=c.step+1
@@ -161,9 +169,25 @@ local function finish(c)
     end
    end
    if mem:read_u8(0x9b2f)~=c.id then fail("selected independent catalog ID")end
-   c.selected_pointer=mem:read_u16(0x9b0c)
+   if mem:read_u16(0x9b0c)>=0x6000 then fail("queue must defer descriptor expansion")end
+   if mem:read_u8(0x97d0)~=0 then fail("queue expanded a group on the interrupt path")end
+   if c.immediate then
+    c.phase="immediate";call(0x4fa8);return false
+   end
    c.phase="forecast";call(0x53a1);return false
+  elseif c.phase=="immediate"then
+   if mem:read_u16(0x9b0c)~=0x97d1 or mem:read_u8(0x9b02)~=0 or
+      mem:read_u8(0x91fe)~=#c.records or mem:read_u8(0x9e98)~=#c.records then fail("immediate launch count")end
+   for i,record in ipairs(c.records)do
+    for j=1,3 do
+     if mem:read_u8(0x97d0+3*(i-1)+j)~=record[j] then fail(string.format("immediate launch record %d/%d expected %d got %d",i,j,record[j],mem:read_u8(0x97d0+3*(i-1)+j)))end
+    end
+   end
+   checks=checks+1
+   return
   elseif c.phase=="forecast"then
+   c.selected_pointer=mem:read_u16(0x9b0c)
+   if c.selected_pointer~=0x97d1 then fail("forecast must resolve the queued descriptor")end
    if mem:read_u8(0x9b0e)~=3 then fail("foreground prediction did not finish")end
    mem:write_u8(0x9400,8)
    mem:write_u8(0x902e,255)

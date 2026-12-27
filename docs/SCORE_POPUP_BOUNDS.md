@@ -53,5 +53,5 @@ this visual correction does not establish original-board readiness.
 Play the rebuilt local archive with:
 
 ```powershell
-.\tools\Start-Mame.ps1
+.\Start-Mame.ps1
 ```

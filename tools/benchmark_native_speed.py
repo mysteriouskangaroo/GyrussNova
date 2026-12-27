@@ -15,7 +15,7 @@ def main():
  extra=ROOT/'tests/combat-state.lua'
  compare=v['capacity_trial'].get('actor_dispatch')=='native' and v['capacity_trial']['ordinary_movers']==12 and v['capacity_trial']['enemy_bullet_slots']==10
  results={}
- for name,archive in (('before',before/'gyruss.7z'),('after',Path(v['archive']))):
+ for name,archive in (('before',before/Path(binding['archive']).name),('after',Path(v['archive']))):
   run=out/f'native-speed-{name}';run.mkdir(exist_ok=True);target=run/'result.json';target.unlink(missing_ok=True)
   (run/'comparisons.txt').unlink(missing_ok=True)
   (run/'paired.json').unlink(missing_ok=True)

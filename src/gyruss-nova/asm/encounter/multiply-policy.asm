@@ -1,11 +1,12 @@
 ; Generated unsigned 8-bit product.
+    ; Seed the high bit without a branch. Carry masks E into L.
     PUSH DE
+    ADD A,A
     LD H,A
-    LD L,0
-    LD D,L
-    ADD HL,HL
-    JR NC,$+3
-    ADD HL,DE
+    SBC A,A
+    AND E
+    LD L,A
+    LD D,0
     ADD HL,HL
     JR NC,$+3
     ADD HL,DE

@@ -31,10 +31,10 @@ def main():
  parser.add_argument('--before',type=Path)
  old=parser.parse_args().before or ROOT/'src/gyruss-nova/build/direction-validation-candidate/9070e015'
  oldv=json.loads((old/'verification.json').read_text())
- assert sha((old/'gyruss.7z').read_bytes())==oldv['archive_sha256']
+ assert sha((old/Path(oldv['archive']).name).read_bytes())==oldv['archive_sha256']
  old=old.resolve()
  script=ROOT/'tests/shot-arithmetic.lua';runs=[]
- for name,archive,source in [('baseline',old/'gyruss.7z',oldv['source_sha256']),('current',Path(v['archive']),v['source_sha256'])]:
+ for name,archive,source in [('baseline',old/Path(oldv['archive']).name,oldv['source_sha256']),('current',Path(v['archive']),v['source_sha256'])]:
   r=b/('shot-arithmetic-'+name);r.mkdir(exist_ok=True);fixture=r/'config.lua';fixture.write_text('return '+lua(dict(cases=cases))+'\n')
   result=r/'result.json';result.unlink(missing_ok=True)
   p=subprocess.run([config()['mame'],'gyruss','-noreadconfig','-rompath',str(archive.parent),'-window','-video','none','-sound','none','-nothrottle','-skip_gameinfo','-seconds_to_run','200','-autoboot_delay','0','-autoboot_script',str(script),'-cfg_directory',str(r/'cfg'),'-nvram_directory',str(r/'nvram')],cwd=r,env=dict(os.environ,GYRUSS_SHOT_ARITHMETIC_CONFIG=str(fixture)),capture_output=True,text=True,timeout=160)

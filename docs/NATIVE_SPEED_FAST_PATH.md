@@ -167,7 +167,7 @@ Routine package smoke is skipped at the user's request. Assembly, native
 integrity, layout and complete-archive checks pass. Test bindings and retained
 timing failures are in
 [NATIVE_SPEED_FAST_PATH_RESULTS.json](NATIVE_SPEED_FAST_PATH_RESULTS.json).
-The installed MAME archive is unchanged; use `tools/Start-Mame.ps1` for the
+The installed MAME archive is unchanged; use `Start-Mame.ps1` for the
 current local test package. Interactive and physical-board testing remain
 separate from these automated checks.
 

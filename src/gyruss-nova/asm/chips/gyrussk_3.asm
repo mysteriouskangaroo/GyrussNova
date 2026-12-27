@@ -115,7 +115,7 @@
     AND A
     JR NZ,$4579
     ; Keep all three launch checks in order. The old two five-byte
-    ; reservations are unreachable. Leave the 4569 integrity sum intact.
+    ; reservations are unreachable. Keep the full 128-byte integrity calculation below.
     LD A,($906E)
     AND A
     RET NZ
@@ -135,10 +135,38 @@ ENTRY_ICON_BANK:
     ADD A,E
     RET
     ASSERT $ == $4540
-    DB $35,$DD,$21,$20,$9E,$FD,$21,$90,$9E,$DD,$35,$00,$CD,$93,$2C,$21 ; $4540
-    DB $06,$90,$3A,$00,$94,$07,$07,$E6,$01,$28,$01,$2C,$7E,$FD,$77,$03 ; $4550
-    DB $3A,$F8,$24,$FD,$77,$00,$CD,$A3,$45,$21,$5E,$05,$AF,$06,$80,$96 ; $4560
-    DB $23,$10,$FC,$C6,$9F,$32,$2C,$94,$C9,$CD,$E6,$5C,$DD,$21,$20,$9E ; $4570
+    DB $35,$DD,$21,$20,$9E,$FD,$21,$90,$9E,$DD,$35,$00,$CD,$93,$2C ; $4540
+    ; Two adjacent player angles. The second rotate puts frame bit 6
+    ; in carry, the same bit formerly tested with AND 1.
+    LD HL,($9006)
+    LD A,($9400)
+    RLCA
+    RLCA
+    LD A,L
+    JR NC,ASTEROID_ANGLE
+    LD A,H
+ASTEROID_ANGLE:
+    LD (IY+3),A
+    LD A,($24F8)
+    LD (IY+0),A
+    CALL $45A3
+    ASSERT $ == $4567
+    ; Preserve the native state calculation, including every subtraction
+    ; and its order. $055E..$05DD stays on one page. HL exits at $05DE.
+    LD HL,$055E
+    XOR A
+    LD B,64
+ASTEROID_STATE_PAIR:
+    SUB (HL)
+    INC L
+    SUB (HL)
+    INC L
+    DJNZ ASTEROID_STATE_PAIR
+    ASSERT $ == $4573
+    ADD A,$9F
+    LD ($942C),A
+    RET
+    DB $CD,$E6,$5C,$DD,$21,$20,$9E ; $4579
     DB $FD,$21,$90,$9E,$DD,$36,$00,$FF,$3A,$0A,$96,$E6,$1F,$21,$C6,$44 ; $4580
     DB $D7,$FD,$66,$00,$DD,$6E,$03,$19,$FD,$74,$00,$DD,$75,$03,$7C,$FE ; $4590
     DB $20,$38,$4B ; $45A0
@@ -825,7 +853,10 @@ ENTRY_REFLECT_OFFSET:
     DB $3A,$00,$90,$3C,$C0,$3A,$00,$94,$E6,$01,$CA,$D7,$59,$CD,$21,$59 ; $590E
     DB $CD,$43,$59,$3A,$01,$90,$67,$2E,$28,$16,$04,$1E,$09,$01,$04,$00 ; $591E
     DB $D9,$11,$10,$00,$06,$0A,$21,$30,$93,$FD,$21,$50,$9E,$CD,$79,$5B ; $592E
-    DB $C8,$32,$00,$90,$C9,$C3,$81,$9A,$A7,$C0 ; $593E
+    DB $C8,$32,$00,$90,$C9,$C3,$81,$9A ; $593E
+    ASSERT $ == $5946
+    XOR A
+    EX AF,AF' ; Private to the contact scan. The NMI saved both banks.
     ASSERT $ == $5948
     LD A,($9001)
     SUB 5
@@ -872,7 +903,7 @@ BODY_ACTIVE:
     LD L,A
     ; Odd frames usually check only contact. A projectile already in
     ; contact gets first chance. A surviving enemy still hits the ship.
-    CALL $0258
+    CALL BODY_VOLLEYS_ONCE
     LD A,(HL)
     INC A
     JR NZ,BODY_STALE
@@ -1272,7 +1303,7 @@ ENTRY_NATIVE_VECTOR:
 ; 5FAF unused LD A,(nn), followed immediately by LD A,5A. Read an immutable
 ; low-ROM byte with the same13T instruction; address bytes balance full-ROM sum00.
 ; A and flags have no live use here. Never disable the native integrity checks.
-    DB $45,$96,$3A,$68,$00,$3E,$5A,$32,$65,$94,$CD,$43,$0E,$CD,$F2,$3A ; $5FAD
+    DB $45,$96,$3A,$5C,$00,$3E,$5A,$32,$65,$94,$CD,$43,$0E,$CD,$F2,$3A ; $5FAD
     DB $C3,$0B,$08,$30,$31,$32,$33,$2E,$2F,$2C,$2D,$2A,$2B,$28,$29,$26 ; $5FBD
     DB $27,$24,$25,$22,$23,$20,$21,$26,$27,$24,$25,$2A,$2B,$28,$29,$2E ; $5FCD
     DB $2F,$2C,$2D,$30,$31,$32,$33,$2D,$2C,$2F,$2E,$29,$28,$2B,$2A,$25 ; $5FDD

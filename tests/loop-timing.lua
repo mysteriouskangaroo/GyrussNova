@@ -25,12 +25,28 @@ for b=first,last do
  rows[b]={groups=0,n=0,active=0,beam=0,peak=0,combat=0,late=0,slow=0,last=0}
 end
 local function active(state) return state==7 or state==17 end
+-- Attribute the slowest update on each board without touching game RAM.
+-- Use consecutive main-loop call sites so the times include callees.
+local phases={{0x8b9,"collision"},{0x8bc,"timers"},{0x8c5,"allocation"},
+              {0x8c8,"bullets"},{0x8cb,"actors"},{0x8ce,"asteroid"},
+              {0x8d1,"beam"},{0x8d4,"other"},{0x8da,"tail"}}
+local function split(name)
+ if not sample or sample.state~=7 then return end
+ local now=emu.time()
+ sample[sample.phase]=(now-sample.since)*1000000
+ sample.phase=name
+ sample.since=now
+end
+for _,p in ipairs(phases) do
+ tap(p[1],function() split(p[2]) end)
+end
+tap(0x2c55,function() if sample then sample.launched=sample.launched+1 end end)
 tap(0x103,function()
  if sample then fail("nested interrupt") end
  local b=read(0x9609)+1
  if b~=wanted or b>last or read(0x9669)==0 or read(0x942b)~=3 then return end
  local state=read(0x942c)
- sample={start=emu.time(),state=state,row=rows[b],beam=read(0x92be)~=0}
+ sample={start=emu.time(),since=emu.time(),phase="early",launched=0,state=state,row=rows[b],beam=read(0x92be)~=0}
  if active(state) and read(0x9b2d)~=profile then fail("wrong cached loop profile") end
 end)
 tap(0x1a8,function()
@@ -39,7 +55,18 @@ tap(0x1a8,function()
  local r=sample.row
  r.n=r.n+1
  if dt>=limit then r.late=r.late+1 end
- if dt>r.peak then r.peak=dt;r.slow=sample.state end
+ if dt>r.peak then
+  split("end")
+  r.peak=dt
+  r.slow=sample.state
+  r.detail=string.format('"frame":%d,"enemy_shots_created":%d',frame,sample.launched)
+  if sample.state==7 then
+   r.detail=r.detail..string.format(',"early_us":%.3f',sample.early or 0)
+   for _,p in ipairs(phases) do
+    r.detail=r.detail..string.format(',"%s_us":%.3f',p[2],sample[p[2]] or 0)
+   end
+  end
+ end
  if active(sample.state) then
   r.active=r.active+1
   r.combat=math.max(r.combat,dt)
@@ -61,7 +88,7 @@ local function report()
  for b=first,last do
   local r=rows[b]
   if b>first then f:write(",") end
-  f:write(string.format('{"board":%d,"groups":%d,"samples":%d,"combat_samples":%d,"beam_samples":%d,"peak_us":%.3f,"combat_peak_us":%.3f,"late":%d,"peak_state":%d}',b,r.groups,r.n,r.active,r.beam,r.peak,r.combat,r.late,r.slow))
+  f:write(string.format('{"board":%d,"groups":%d,"samples":%d,"combat_samples":%d,"beam_samples":%d,"peak_us":%.3f,"combat_peak_us":%.3f,"late":%d,"peak_state":%d,"peak_detail":{%s}}',b,r.groups,r.n,r.active,r.beam,r.peak,r.combat,r.late,r.slow,r.detail or ""))
  end
  f:write("]}")
  f:close()

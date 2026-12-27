@@ -16,7 +16,7 @@ def main():
     runs = [('current', current, Path(current['archive']))]
     if args.before:
         old = json.loads((args.before/'verification.json').read_text())
-        runs.append(('before', old, args.before.resolve()/'gyruss.7z'))
+        runs.append(('before', old, args.before.resolve()/Path(old['archive']).name))
     report = {'script_sha256': sha(script.read_bytes())}
     for name, binding, archive in runs:
         folder = out/('fire-schedule-'+name)

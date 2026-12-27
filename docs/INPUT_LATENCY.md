@@ -44,8 +44,12 @@ step crossed an integer boundary immediately.
   radius still starts at 40 and advances by five per update. Moving only
   the image keeps the first collision check close to the ship.
 * On alternate frames the game checks for ship contact before the next
-  regular projectile pass. When both contact coordinates match, 0258 runs
-  the projectile check at 59D7 first. A destroyed attacker cannot ram the
+  regular projectile pass. The first contact in either enemy pool calls
+  0258 to test all volleys at 59D7. The scan starts at 5946 with the
+  alternate zero flag set. The helper at 5409 clears it after that first
+  call. All hits consume their shots and the remaining misses cannot move
+  during the same scan. Every body still gets its own contact test.
+  A destroyed attacker cannot ram the
   ship. An enemy that survives can still kill it. The hit tolerances,
   three volley slots and normal fire limits are unchanged.
 * Mode 3 states 5, 6, 7 and 17 run 1857 and 1F30 once from the dispatcher.
@@ -69,6 +73,12 @@ enemy pools, three angles, four radii, single and double shots, and controls
 without fire. All 96 aligned shots killed the unarmored attacker and saved
 the ship. At radius 50, just outside contact, the hit can occur on the next
 regular projectile pass. Unopposed contact still killed the ship.
+
+Five additional crowded-contact fixtures count actual calls to 59D7.
+They include stale native views, an incoming actor and live private
+attackers. Each pass must check projectiles exactly once. The fixtures
+verify a miss, a kill, an armor hit, a surviving second attacker and
+two separate volleys that destroy both attackers.
 
 Run `python tools/profile_motion_budget.py --stage 49` to measure the
 two CPUs under load. The `timing.ship_video` counters watch all 48 video

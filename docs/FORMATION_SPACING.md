@@ -37,7 +37,7 @@ Save the workbook and run:
 
 ```powershell
 .\build.ps1 -SkipDeployment -SkipPackageChecks
-.\tools\Start-Mame.ps1
+.\Start-Mame.ps1
 ```
 
 The launcher uses the locally built archive. The installed archive is unchanged;

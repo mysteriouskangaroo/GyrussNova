@@ -1,5 +1,5 @@
 ; Native parked-enemy art. Low-three-bit XOR is exactly the old phase test.
-; Caller $23F8 needs BC preserved; skip stack work on seven of eight phases.
+; Caller $23FD needs BC preserved; skip stack work on seven of eight phases.
 ; B and C now hold the shared bearing and radius offsets.
     ASSERT $ == $30DB
     LD A,($9400)

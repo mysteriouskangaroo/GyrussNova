@@ -16,7 +16,7 @@ also remains selectable; it is a finite count, now displayed accurately.
 
 ## Choosing extra lives
 
-Launch with `./tools/Start-Mame.ps1` and open **Tab ? Plugin Options ?
+Launch with `./Start-Mame.ps1` and open **Tab ? Plugin Options ?
 Gyruss Nova ? Extra lives**. Use Left or Right, then select **Reset to apply
 (ends game)** or restart MAME. The menu also works with `-NoDeveloperControls`.
 MAME saves the DIP settings in the launcher's own configuration directory.

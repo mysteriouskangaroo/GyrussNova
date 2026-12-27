@@ -15,9 +15,11 @@ def main():
                         help='Exercise byte wrap and release during double steps in a formation build')
     subset.add_argument('--chance-turns',action='store_true',help='Three-step Chance flights, launches and turns')
     parser.add_argument('--before',type=Path)
+    parser.add_argument('--jobs',type=int,default=1,choices=range(1,9),
+                        help='Split independent paths across MAME processes. Each also runs the common clock checks.')
     args=parser.parse_args()
     out,v=current_build('gyruss-nova',True)
-    if args.before:v=json.loads((args.before/'verification.json').read_text());v['archive']=str(args.before.resolve()/'gyruss.7z')
+    if args.before:v=json.loads((args.before/'verification.json').read_text());v['archive']=str(args.before.resolve()/Path(v['archive']).name)
     b=((args.before or out)/'cpu-main.bin').read_bytes()
     catalog=json.loads((ROOT/'src/gyruss-nova/asm/formation-catalog.json').read_text())['formations']
     vectors=[int.from_bytes(vector(b,base)[i:i+2],'little')for base in BASES for i in range(0,64,2)]
@@ -83,20 +85,43 @@ def main():
         cases+=[dict(key=f"triple-wait/{wait}/{slot}",profile=194,chance=True,state=0,
                      wait=wait,slot=slot,route=0,maximum=8)
                 for wait in (0,1,2,3,4,5,255) for slot in (0,9,10,11)]
-    runtime=out/mode;runtime.mkdir(exist_ok=True);fixture=runtime/'config.lua'
-    fixture.write_text('return '+lua(dict(cases=cases,vectors=vectors,native=native,flight=flight,attack=attack,triple=triple))+'\n')
-    script=ROOT/'tests/motion-clock.lua';target=runtime/'motion-clock.json';target.unlink(missing_ok=True)
-    proc=subprocess.run([config()['mame'],'gyruss','-noreadconfig','-rompath',str(Path(v['archive']).parent),
-          '-window','-video','none','-sound','none','-nothrottle','-skip_gameinfo','-seconds_to_run','6000',
-          '-autoboot_delay','0','-autoboot_script',str(script),'-cfg_directory',str(runtime/'cfg'),
-          '-nvram_directory',str(runtime/'nvram')],cwd=runtime,env=dict(os.environ,GYRUSS_MOTION_CONFIG=str(fixture)),
-          capture_output=True,text=True,timeout=1200)
-    write(runtime/'mame.log',proc.stdout+proc.stderr)
-    assert proc.returncode==0 and target.exists(),str(runtime/'mame.log')
-    observed=json.loads(target.read_text());print(observed,flush=True);assert observed['passed'],observed
-    assert observed['paths']==len(cases) and sha(Path(v['archive']).read_bytes())==v['archive_sha256']
+    from concurrent.futures import ThreadPoolExecutor
+    script=ROOT/'tests/motion-clock.lua'
+    runtime=out/mode
+    runtime.mkdir(exist_ok=True)
+    script_hash=sha(script.read_bytes())
+    archive=Path(v['archive'])
+    def run(part):
+        folder=runtime if args.jobs==1 else runtime/f'part-{part}'
+        folder.mkdir(exist_ok=True)
+        fixture=folder/'config.lua'
+        paths=cases[part::args.jobs]
+        fixture.write_text('return '+lua(dict(cases=paths,vectors=vectors,native=native,flight=flight,attack=attack,triple=triple))+'\n')
+        target=folder/'motion-clock.json'
+        target.unlink(missing_ok=True)
+        proc=subprocess.run([config()['mame'],'gyruss','-noreadconfig','-rompath',str(archive.parent),
+              '-window','-video','none','-sound','none','-nothrottle','-skip_gameinfo','-seconds_to_run','6000',
+              '-autoboot_delay','0','-autoboot_script',str(script),'-cfg_directory',str(folder/'cfg'),'-nvram_directory',str(folder/'nvram')],
+              cwd=folder,env=dict(os.environ,GYRUSS_MOTION_CONFIG=str(fixture)),
+              capture_output=True,text=True,timeout=1200)
+        write(folder/'mame.log',proc.stdout+proc.stderr)
+        assert proc.returncode==0 and target.exists(),str(folder/'mame.log')
+        result=json.loads(target.read_text())
+        print(part,result,flush=True)
+        assert result['passed'] and result['paths']==len(paths),result
+        return result,sha(fixture.read_bytes())
+    with ThreadPoolExecutor(max_workers=args.jobs) as workers:
+        parts=list(workers.map(run,range(args.jobs)))
+    observed,fixture_hash=parts[0]
+    if args.jobs>1:
+        observed=dict(passed=True,phase='done',errors=[],jobs=args.jobs,
+                      **{key:sum(r[key] for r,_ in parts) for key in ('paths','frames','checks','samples')})
+        fixture_hash=sha(''.join(h for _,h in parts).encode())
+        observed['part_sha256']=[h for _,h in parts]
+    assert observed['paths']==len(cases) and sha(archive.read_bytes())==v['archive_sha256']
+    assert sha(script.read_bytes())==script_hash
     write(out/(mode+'.json'),dict(passed=True,source_sha256=v['source_sha256'],archive_sha256=v['archive_sha256'],
-        script_sha256=sha(script.read_bytes()),fixture_sha256=sha(fixture.read_bytes()),observations=observed,native_only=native,dispatch=policy,
+        script_sha256=script_hash,fixture_sha256=fixture_hash,observations=observed,native_only=native,dispatch=policy,
         limits='Three-step Chance route replay and launch waits.' if args.chance_turns else
                'Targeted launch wait cases in ordinary and private actor records.' if args.flight_waits else
                'Independent attackers, exits, FE startup and all mover slots.' if args.independent else

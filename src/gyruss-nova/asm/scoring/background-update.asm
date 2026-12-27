@@ -27,7 +27,7 @@
     AND A
     RET NZ
     ; All views fit in 9860..98EF. The alternate bank walks
-    ; records in HL and carries only the low byte of each view.
+    ; records in HL. Derive a view only for an occupied identity.
     LD IYH,$98
     EXX
     LD B,36
@@ -38,7 +38,13 @@ PARKED_NEXT:
     JP Z,PARKED_EMPTY
     PUSH HL
     POP IX
-    LD IYL,C
+    ; B runs 36..1. Low byte = 4*(60-B) = $60..$EC.
+    LD A,C
+    SUB B
+    ADD A,A
+    ADD A,A
+    LD IYL,A
+    LD A,(HL)
     EXX
     LD HL,$922E
     INC (HL)
@@ -52,9 +58,6 @@ PARKED_NEXT:
     ADD A,(IX+13)
     LD (IY+0),A
     JR PARKED_ADVANCE
-PARKED_EFFECT:
-    PUSH BC
-    JP $2464
     DEFS $2411-$,0
     ASSERT $ == $2411
     POP BC ; Native2464's manual effect return; no save on other paths.
@@ -62,9 +65,9 @@ PARKED_ADVANCE:
     EXX
 PARKED_EMPTY:
     ADD HL,DE
-    LD A,C
-    ADD A,4
-    LD C,A
     DJNZ PARKED_NEXT
     RET
+PARKED_EFFECT:
+    PUSH BC
+    JP $2464
     ASSERT $ == $241B

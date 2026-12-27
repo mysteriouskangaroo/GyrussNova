@@ -83,7 +83,7 @@ CAP_SELECT_NATIVE:
     ; Zero private attackers use JP instead of CALL for both collision
     ; routines. Return directly after the native scan, never DJNZ from zero.
     DB CAP_RANGE_CALL
-    DW $5948
+    DW $5946 ; Reset the volley check once, before both body ranges.
     LD A,($9000)
     INC A
     RET NZ

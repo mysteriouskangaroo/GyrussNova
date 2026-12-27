@@ -33,7 +33,7 @@ SPACING_TABLE_OFFSET = 124 # Six packed bytes in the existing eight-byte boot pa
 SPACING_FEATURE={'regular_key':'formation_launch_spacing_percent','chance_key':'bonus_launch_spacing_percent',
                  'presets':[100,125,150,200],'runtime_rom':[0x1ea0,0x1ee5],
                  'packed_ram':[0x9f96,0x9f9c],'overflow':'saturate_255','native_zero_wait':'unchanged'}
-SPACING_RUNTIME = bytes.fromhex('c5cdc21e180679a7faa01ec5477e28104f3e039047792804cb3910fc8130019fc1c9e5cddb0d21959f2cd63030fbfee87e38040f0f0f0f473aae91a77828020f0fe603e1c9')
+SPACING_RUNTIME = bytes.fromhex('c5cdc21e180779a7faa01e1801c1280ffe027e28043004cb3fcb3f86d09fc97ec900e5cddb0d21959f2cd63030fbfee87e38040f0f0f0f473aae91a77828020f0fe603e1c9')
 
 def validate_spacing(main,feature):
     if feature!=SPACING_FEATURE:raise ValueError('Unreviewed launch-spacing allocation')

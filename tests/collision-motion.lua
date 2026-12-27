@@ -11,6 +11,48 @@ local function invoke(pc)
  assert(cpu.state.PC.value==0x9fa0 and cpu.state.SP.value==0x9ff2,'motion fixture return')
 end
 local co=coroutine.create(function()
+ -- Multiple nose contacts used to restart the full volley scan. A stale
+ -- native view and an incoming actor must not hide a private attacker.
+ local passes=0
+ local counter=mem:install_read_tap(0x59d7,0x59d7,"contact-volley-pass",function()
+  local pc=cpu.state.PC.value
+  if pc==0x59d7 or pc==0x59d8 then passes=passes+1 end
+ end)
+ for _,kind in ipairs({"miss","ordinary","armor","second","two-shots"})do
+  phase="crowded nose/"..kind
+  for a=0x9000,0x99ff do if a<0x9680 or a>=0x9780 then mem:write_u8(a,0)end end
+  for a=0x9e00,0x9eaf do mem:write_u8(a,0)end
+  for a=0x9500,0x953f do mem:write_u8(a,255)end
+  mem:write_u8(0x9669,1);mem:write_u8(0x9000,255);mem:write_u8(0x9001,255)
+  mem:write_u8(0x942b,3);mem:write_u8(0x942c,7);mem:write_u8(0x9400,1)
+  for i=0,9 do
+   mem:write_u8(0x9810+i*8,45);mem:write_u8(0x9813+i*8,255)
+  end
+  -- Incoming actor overlaps the ship but lies outside the shot angle.
+  mem:write_u8(0x9020,255);mem:write_u8(0x902a,1);mem:write_u8(0x981b,6)
+  for i=0,1 do
+   if i==0 or kind=="second" or kind=="two-shots" then
+    mem:write_u8(0x9e00+i*16,255);mem:write_u8(0x9e0a+i*16,3)
+    mem:write_u8(0x9e09+i*16,i+1)
+    mem:write_u8(0x9e80+i*8,45);mem:write_u8(0x9e83+i*8,0)
+   end
+  end
+  if kind=="armor" then mem:write_u8(0x9782,0x81)end
+  for i=0,(kind=="two-shots" and 1 or 0)do
+   mem:write_u8(0x9300+i*16,255);mem:write_u8(0x9900+i*8,45)
+   mem:write_u8(0x9903+i*8,kind=="miss" and 80 or 0)
+  end
+  passes=0
+  invoke(0x590e)
+  check(passes==1,"expected exactly one complete projectile scan")
+  local saved=kind=="ordinary" or kind=="two-shots"
+  check(mem:read_u8(0x9000)==(saved and 255 or 240),"wrong survival result")
+  check(mem:read_u8(0x9020)==255,"incoming actor changed")
+  check(mem:read_u8(0x9900)==(kind=="miss" and 45 or 0),"projectile consumption")
+  if kind=="armor" then check(mem:read_u8(0x9782)==0x80,"one armor layer")end
+  if kind=="two-shots" then check(mem:read_u8(0x9908)==0 and mem:read_u8(0x9e10)==240,"second volley")end
+ end
+ counter:remove()
  -- Run actual allocation + first 5-unit advance before the contact pass.
  -- Test aligned unarmored attackers, and prove a ram without a shot
  -- still kills the ship. Include both banks of actors and angle wrap.

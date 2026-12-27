@@ -38,7 +38,7 @@ their shared state, graphics and timing limits.
 **Edit wave speeds, difficulty and hazards in the spreadsheet:**
 [GyrussNova-Tuning.xlsx](GyrussNova-Tuning.xlsx) combines every setting in one
 table. The Field guide tab and header notes explain each column. Save your
-edits, then run `.\build.ps1 -SkipDeployment` and `.\tools\Start-Mame.ps1`.
+edits, then run `.\build.ps1 -SkipDeployment` and `.\Start-Mame.ps1`.
 The build validates the workbook and generates JSON/assembly automatically;
 there is no separate Markdown or JSON editing step. On a fresh workstation,
 run `python -m pip install -r requirements.txt` once.
@@ -77,16 +77,19 @@ enemy firing windows, bullet limits and player targeting.
 
 ## Build, test and play
 
+After building, double-click `Start-Mame.bat` or run it from Command Prompt.
+It accepts the same options as the PowerShell script, such as `Start-Mame.bat -Stage 49`.
+
 Run in PowerShell from this directory:
 
 ```powershell
 ./build.ps1
-./tools/Start-Mame.ps1
+./Start-Mame.ps1
 # Optional original reference or interactive debugger:
-./tools/Start-Mame.ps1 -Tree originals
-./tools/Start-Mame.ps1 -Debugger
+./Start-Mame.ps1 -Tree originals
+./Start-Mame.ps1 -Debugger
 # Jump to board49 after starting a game:
-./tools/Start-Mame.ps1 -Stage 49
+./Start-Mame.ps1 -Stage 49
 ```
 
 The build creates only `src/gyruss-nova/build/mame-roms/gyruss.zip`.

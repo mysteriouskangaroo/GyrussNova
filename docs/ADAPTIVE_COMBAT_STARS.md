@@ -88,7 +88,7 @@ specific emulator observations, not an exhaustive density or physical-board test
 and the late run19.206706ms against16.5000165ms. Both observe nested NMI entries.
 The late slow frame spends about9.23ms in actor updates. Removing stars does
 not solve that enemy-processing cost. Deployment/hardware release stays blocked;
-the updated candidate is playable locally using `tools/Start-Mame.ps1`.
+the updated candidate is playable locally using `Start-Mame.ps1`.
 
 Reproduce with:
 

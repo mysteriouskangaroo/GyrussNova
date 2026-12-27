@@ -246,6 +246,19 @@ ENTRY_WARNING_WRITE_COLOR:
     LD ($9B03),A
 ENTRY_WARNING_DONE:
     RET
+; Queue selection still samples RNG in the same NMI. The foreground
+; forecast expands the immutable ROM descriptor and publishes the RAM
+; pointer with a single word store. An immediate release without a forecast
+; takes this same cold path, never waiting for a foreground tick.
+ENTRY_RESOLVE_BATCH:
+    ASSERT $ == $02D2
+    LD HL,($9B0C)
+    BIT 7,H
+    RET NZ ; Already expanded (or an explicit RAM route).
+    CALL $5676 ; UNPACK_BATCH
+    INC HL
+    LD ($9B0C),HL
+    RET
     ASSERT $ <= $02E5
     DEFS $02E5-$,$00
 ; Shared eligibility also cancels an unpublished cue on death/mode changes.
@@ -335,7 +348,7 @@ ENTRY_CATALOG_INDEX:
     CALL $335D ; Reset this queued preview's single lifetime.
     CALL ENTRY_COMPOSE_ALIAS
     POP HL
-    CALL $5409 ; Expand the chosen batch once for both warning and release.
+    LD ($9B0C),HL ; Save the descriptor for forecast or immediate release.
     NOP
     LD A,1
     LD ($9B0E),A
@@ -443,8 +456,9 @@ ENTRY_SECONDARY_WAVE:
     AND $80
     JR ENTRY_SECONDARY_WAVE_END
     DEFS $0433-$,$00
-    DB $14 ; $0433
-    DB $1E,$00,$21,$00,$99 ; $0434
+    INC D
+    LD E,C ; The 240-byte burst returned BC=0.
+    LD HL,$9900
     ; Only this output copy eases radii 45,50 to 51,54. Logical
     ; positions and collisions use the original 40,45,50,55 sequence.
 ENTRY_COPY_SHOTS:
@@ -463,6 +477,7 @@ SHOT_DISPLAY_STORE:
     LD A,L
     CP 24
     JR NZ,ENTRY_COPY_SHOTS
+    INC B ; 18 LDIs from zero left B=$FF.
     JP SHOT_COPY_TAIL
     ASSERT $ == $0454
 ENTRY_ROTATE_ANGLE:
@@ -528,7 +543,8 @@ ENTRY_SECONDARY_WAVE_END:
     LD ($9B07),A
     CALL ENTRY_COMPOSE_ALIAS
     JP $5460
-    DEFS $04AB-$,$00
+    ASSERT $ == $04A9
+    LDI ; 33rd contiguous byte, just before the strided suffix.
     ; Seven two-byte copies at stride four, then the original final
     ; byte and expanded pool tail. LDI still accounts for every byte in BC.
     LD A,7
@@ -1711,9 +1727,9 @@ FIRE_PIECE:
     INC L
     RET
 SHOT_COPY_TAIL:
-    LD BC,33
-    LDIR
-    JP $04AB
+    LD C,32
+    CALL $20F1 ; Two existing unrolled bursts, then byte 33.
+    JP $04A9
     ASSERT $ == $1FAF
     DB $21,$A6,$40,$D7,$EB,$5E,$23,$56,$23,$23,$7E,$FE,$9E ; $1FAC
     DB $C8,$12,$23,$E7,$18,$F7,$21,$9E,$92,$35

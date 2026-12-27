@@ -340,8 +340,7 @@ ENEMY_BEHAVIOR_POINTERS:
     RET NZ
     LD HL,$9800
     LD BC,16
-    LDIR ; Carry survives, including the early return above.
-    RET
+    JP $20F1 ; The 16-LDI burst also preserves carry for the fire edge.
     ASSERT $ == $256D
     DB $CD,$F3,$22,$CD
     DB $AC,$25,$3A,$00,$94,$E6,$03,$C8,$21,$65,$94,$35,$C0,$11,$09,$03 ; $2571
@@ -353,7 +352,7 @@ ENEMY_BEHAVIOR_POINTERS:
 ; B is dead: RST18/RST08 do not read it, and25C8 overwrites it with22.
 ;25B0 is a generated compensation byte preserving sum24C1..25C0=E6 for1581.
 ; The native subtraction/XOR/dispatch remain unchanged.
-    DB $3E,$2A,$32,$65,$94,$CD,$82,$5C,$C3,$0B,$08,$3A,$09,$96,$06,$77 ; $25A1
+    DB $3E,$2A,$32,$65,$94,$CD,$82,$5C,$C3,$0B,$08,$3A,$09,$96,$06,$09 ; $25A1
     DB $E6,$03,$87,$87,$21,$CF,$25,$DF,$3A,$00,$94,$0F,$0F,$0F,$E6,$03 ; $25B1
     DB $CF,$21,$34,$83,$11,$E0,$FF,$06,$16,$77,$19,$10,$FC,$C9,$0F,$0F ; $25C1
     DB $0D,$0E,$00,$00,$0F,$0D,$01,$01,$00,$0F
@@ -730,7 +729,7 @@ NOVA_ART_PHASE:
 PARKED_STRIDES:
     LD HL,$90B0
     LD DE,16
-    LD C,$60
+    LD C,60 ; 36 identities + $60/4
     RET
     ASSERT $ == $2D81
     ; Inline the test on the common path. Pay for the radius lookup only

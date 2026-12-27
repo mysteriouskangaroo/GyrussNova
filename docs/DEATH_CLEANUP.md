@@ -62,7 +62,7 @@ they do not establish hardware readiness or every possible stack/timing case.
 Run the rebuilt local archive with:
 
 ```powershell
-.\tools\Start-Mame.ps1 -Stage 7
+.\Start-Mame.ps1 -Stage 7
 ```
 
 Regression commands are `python tools/test_capacity.py`,
