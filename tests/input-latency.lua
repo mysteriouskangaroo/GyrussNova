@@ -8,6 +8,12 @@ local p=m.ioport.ports[":P1"].fields
 local dir=os.getenv("NOVA_TURN") or "Left"
 local target=tonumber(os.getenv("NOVA_INPUT_STATE") or "7")
 local frame,start,angle=0,nil,nil
+local board=tonumber(os.getenv("NOVA_INPUT_BOARD") or "1")
+local dev=nil
+local requested=false
+if board>1 then
+ dev=dofile(assert(os.getenv("GYRUSS_DEV_CONTROLS")))({keyboard=false})
+end
 local first={}
 -- The paired fixture supplies only the power-up flag. Controls, allocation,
 -- firing, motion, conversion and video writes still run in the game.
@@ -50,7 +56,13 @@ emu.register_frame_done(function()
  frame=frame+1
  if frame==600 or frame==606 then system["Coin 1"]:set_value(frame==600 and 1 or 0)end
  if frame==640 or frame==646 then system["1 Player Start"]:set_value(frame==640 and 1 or 0)end
- if not start and frame>760 and r(0x942b)==3 and r(0x942c)==target and r(0x9000)==255 and r(0x943f)==0 then
+ if dev and not requested and r(0x9669)~=0 and r(0x942b)==3 and r(0x942c)==7 and r(0x9000)==255 then
+  requested=dev.request(board)
+ end
+ if not start and frame>760 and r(0x9609)+1==board and r(0x942b)==3 and r(0x942c)==target and r(0x9000)==255 and r(0x943f)==0 then
+  if dev then
+   assert(requested and not dev.pending() and r(0x9b2d)==r(0x4122+math.floor((board-1)/24)))
+  end
   start=frame
   angle=r(0x9001)
   assert(angle==0x40 and r(0x9803)==0x7b and r(0x9300)==0)

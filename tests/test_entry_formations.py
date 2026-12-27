@@ -1,6 +1,6 @@
 import json,math,sys,unittest
 from pathlib import Path
-ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT/'tools'))
+ROOT=Path(__file__).resolve().parents[1];sys.path.insert(1,str(ROOT/'tools'))
 from formation_model import transform
 from entry_formations import arrows,encode_glyph,preview
 from entry_geometry import warning_cells
@@ -108,16 +108,22 @@ class EntryFormationsTests(unittest.TestCase):
      cues=preview(f,main=main,sub=sub,rotation=rotation,reverse=reverse)
      cells=set()
      for cue in cues:
+      if f['inner'] and f['paired']:
+       # The 16px single-stream gate forces one Neptune tile off its ship.
+       self.assertIn(f['id'], (0,1,2,3,32,34))
+       self.assertEqual((sub[cue['entry']['radius']],cue['entry']['tick']),
+                        (19,51 if f['chance'] else 32), (f['id'],rotation,reverse))
       arrow=cue['arrow_address']
       shape=cue['address']
       cells.update((arrow,shape))
       sides.add(arrow-shape)
-      col,row=divmod(arrow-0x8400,32)
-      x,y=232-8*col,8*row
       left,top,right,bottom=cue['entry']['box']
-      for shift in (0,4):
-       self.assertTrue(x<=right and x+7>=left and y<=bottom-shift and y+7>=top-shift,
-                       (f['id'],rotation,reverse,x,y,left,top,shift))
+      for address in (arrow,shape):
+       col,row=divmod(address-0x8400,32)
+       x,y=232-8*col,8*row
+       for shift in (0,4):
+        self.assertTrue(x<=right and x+7>=left and y<=bottom-shift and y+7>=top-shift,
+                        (f['id'],rotation,reverse,address,x,y,left,top,shift))
      self.assertEqual(len(cells),2*len(cues))
   self.assertEqual(sides,{-32,32})
  def test_jupiter_and_mars_ships_cross_arrow_center_on_first_outward_pass(self):

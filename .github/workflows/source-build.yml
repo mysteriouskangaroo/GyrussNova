@@ -20,5 +20,7 @@ jobs:
         run: |
           ./src/originals/asm/build.ps1 -SkipPackaging
           ./build.ps1 -SkipPackaging
+      - name: Prove Nova entrance bearings and sprite overlap for every fractional starting position
+        run: python tools/test_entry_bins.py --nova-model
       - name: Check structural and packaging failure paths without ROM inputs
         run: python -m unittest discover -s tests -p "test_*.py" -v

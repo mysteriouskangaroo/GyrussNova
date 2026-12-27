@@ -2,7 +2,7 @@
 import copy,json,sys,unittest
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
-sys.path.insert(0,str(ROOT/'tools'))
+sys.path.insert(1,str(ROOT/'tools'))
 from progression import CLOCK_FEATURE,CONFIG,compiled_actor_target,fast_independent,fast_chance,movement_policy,validate_motion_clock,movement_rates,fire_min_rates
 
 class MotionClockGuards(unittest.TestCase):

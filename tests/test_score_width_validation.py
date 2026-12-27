@@ -2,7 +2,7 @@
 import json,sys,unittest
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
-sys.path.insert(0,str(ROOT/'tools'))
+sys.path.insert(1,str(ROOT/'tools'))
 from score_width import validate
 
 class ScoreWidthValidation(unittest.TestCase):

@@ -3,7 +3,7 @@ import sys
 from pathlib import Path
 import unittest
 ROOT=Path(__file__).resolve().parents[1]
-sys.path.insert(0,str(ROOT/'tools'))
+sys.path.insert(1,str(ROOT/'tools'))
 from progression import REGULAR_FIRE_ALLOWANCES, REGULAR_FIRE_WINDOWS
 
 class RegularFireTests(unittest.TestCase):

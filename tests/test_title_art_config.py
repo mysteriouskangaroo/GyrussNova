@@ -1,7 +1,7 @@
 """Native tile capacity, reserved blank and source-pixel orientation."""
 import sys,json,unittest
 from pathlib import Path
-ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT/'tools'))
+ROOT=Path(__file__).resolve().parents[1];sys.path.insert(1,str(ROOT/'tools'))
 from title_logo import compile_logo,CONFIG
 from export_graphics import tile
 

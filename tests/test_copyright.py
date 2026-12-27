@@ -289,8 +289,13 @@ class CopyrightTests(unittest.TestCase):
         self.assertEqual(game[0x0d9d:0x0da2],base[0x0d9d:0x0da2])
         self.assertEqual(game[0x0da2:0x0da5],bytes.fromhex('cd3951'))
         # After object cleanup this call saves the empty parked ring.
-        self.assertEqual(game[0x0da5:0x0dcc],
-                         base[0x0da5:0x0dc4] + bytes.fromhex('cde309') + base[0x0dc7:0x0dcc])
+        # Nova reads two consecutive bytes per iteration. The store, final
+        # subtraction, conditional reset and return keep their native addresses.
+        self.assertEqual(game[0x0da5:0x0da8], base[0x0da5:0x0da8])
+        self.assertEqual(game[0x0da8:0x0db4], bytes.fromhex('210005af0640862c862c10fa'))
+        self.assertEqual(game[0x0db4:0x0dcc],
+                         base[0x0db4:0x0dc4] + bytes.fromhex('cde309') + base[0x0dc7:0x0dcc])
+        allowed.update(range(0x0da8,0x0db4))
         # Reset only the planet cycle before joining the saturating rank increment.
         self.assertEqual(game[0x0dd7:0x0ddb],bytes.fromhex('36001817'))
         allowed.update(range(0x0dcc,0x0df2))

@@ -5,7 +5,7 @@ import sys
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT/'tools'))
+sys.path.insert(1, str(ROOT/'tools'))
 from entry_geometry import component
 
 
@@ -42,6 +42,9 @@ class HoveringProjectionTests(unittest.TestCase):
             # Read the actual LD A,n bounds in the assembled selector.
             self.assertEqual(main[selector], 0x3e)
             width = main[selector + 1]
+            # Preserve the extra step for one-pixel grazes and the first
+            # intentional miss outside each ring, even if exact centers pass.
+            self.assertEqual(width, {240: 10, 216: 8, 192: 6}[radius])
             self.assertLess(width * 2, 21)
             total = 0
             for start in range(64):
@@ -62,7 +65,7 @@ class HoveringProjectionTests(unittest.TestCase):
                 self.assertTrue(checks)
                 for base, ray in matches:
                     distance = min(abs((base + a - ray + 128) % 256 - 128) for a in checks)
-                    self.assertLessEqual(distance, width, (identity, start, base, ray))
+                    self.assertLessEqual(distance, width, (identity, start, base, ray, checks))
                 total += len(matches)
             self.assertEqual(total, expected)
 

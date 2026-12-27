@@ -63,6 +63,7 @@ ATTRACT_XOR_ROUTINE = bytes.fromhex("068021783797ae2310fcc610c24518c9")
 ATTRACT_SUM_ROUTINE = bytes.fromhex("216005af47862310fcc662c20000c9")
 COPYRIGHT_STATE_ROUTINE = bytes.fromhex("215e05af0680962310fcc69f322c94c9")
 ROUND_SUM_ROUTINE = bytes.fromhex("1100050100801a814f1310fad6c9c20000c9")
+NOVA_ROUND_SUM_ROUTINE = bytes.fromhex("210005af0640862c862c10fad6c9c20000c9")
 TITLE_BLOCK_XOR_ROUTINE = bytes.fromhex("01020021000597ae2310fc0d20f9c6d3c2ff07")
 TITLE_DRAW_SUM_ROUTINE = bytes.fromhex("21a04006003e00862310fcc6e5c27648")
 MARS_LIFE_SUM_ROUTINE = bytes.fromhex("21e00606003ec0862310fc473a009680320096")
@@ -784,7 +785,8 @@ def structural(chips, manifest):
         if sum(main[origin:origin+size]) & 255 != expected:
             raise ValueError(f"Native checksum at {caller}: {origin:04X}+{size} must sum to {expected:02X}")
         checks.append(f"Native {caller} checksum: {origin:04X}-{origin+size-1:04X} sum={expected:02X}")
-    if main[0x0da8:0x0da8+len(ROUND_SUM_ROUTINE)] != ROUND_SUM_ROUTINE:
+    round_sum = NOVA_ROUND_SUM_ROUTINE if 'random_formation_entrances_v1' in manifest.get('features', {}) else ROUND_SUM_ROUTINE
+    if main[0x0da8:0x0dba] != round_sum:
         raise ValueError("Native round-end checksum routine/failure branch changed")
     if sum(main[0x0500:0x0580]) & 255 != 0xc9:
         raise ValueError("Native round-end checksum0500-057F must equalC9")
@@ -1145,6 +1147,18 @@ def require_capacity_release(output):
                          'Use -SkipDeployment for local experiments. See docs/CAPACITY_TRIAL.md.')
 
 
+def check_nova_aim(output):
+    """Use the just-assembled CPU images before packaging or publishing a pass."""
+    suites = ("test_entry_formations", "test_hovering_projection")
+    result = subprocess.run([sys.executable, "-m", "unittest", "-v", *suites],
+                            cwd=ROOT/"tests", capture_output=True, text=True, timeout=120)
+    log = output/"aim-regressions.log"
+    write(log, result.stdout + result.stderr)
+    if result.returncode:
+        raise ValueError(f"Formation or parked-shot regression. See {log}\n{result.stderr[-1800:]}")
+    print("PASS Nova formation arrows and parked-shot coverage")
+
+
 def build(args):
     asm = ROOT/"src"/args.tree/"asm"
     output = ROOT/"src"/args.tree/"build"
@@ -1227,9 +1241,9 @@ def build(args):
                     [f['source_address'],f['source_address']+1+3*len(f['records'])]
                     for f in json.loads((asm/'formation-catalog.json').read_text())['formations']
                     if f['storage_id']!=f['id']],
-                "origin_geometry": "Sixteen evenly spaced bins/type; outer inward111px orbit crossing; inner outward24px crossing; complete two-cell badge within224x256 visible field; native radius/trig and retained fractions preserved",
+                "origin_geometry": "Sixteen evenly spaced bins/type; outer inward111px orbit crossing; inner outward 15/16/19px crossings; complete two-cell badge within224x256 visible field; native radius/trig and retained fractions preserved",
                 "forecast_execution": "Bounded main foreground work; mapped scratch actor9B24-9B2E; no extra actors",
-                "chance_frame_phase": "Fixed virtual alternating reference; live native9400 clock unchanged; both actual parities and every retained fraction pair proved at selected bins",
+                "chance_frame_phase": "Fixed virtual alternating reference; live native9400 clock unchanged; see the separate entry-bin proof for all clock phases and retained fractions",
                 "warning_release": "One queued entrance; regular forward clock and early chance previews overlap active cohorts; native launch timing is never gated",
                 "background_ownership": "Capture all cells before any write; stagger overlapping sources into separate rows so both outgoing arrows remain visible",
                 "secondary_storage_aliases": "All32 selectors retain native geometry/waits;256 phase/cocktail fixtures",
@@ -1254,6 +1268,8 @@ def build(args):
                 source_bootstrap_bytes=1232, clocks_and_populated_chips_unchanged=True)
             report['entrance_warning_allocations']['capacity_override'] = 'See capacity_trial: see ordinary_movers, enemy_bullet_slots and copied_bytes'
         if args.tree == "gyruss-nova":
+            check_nova_aim(output)
+            checks.append("Nova formation arrows and moving-ring shot coverage passed on assembled images")
             from formation_indicator_guide import publish_guide
             guide = publish_guide(output, main, chips["gyrussk.9"], chips["gyrussk.4"])
             report["formation_guide"] = guide.relative_to(ROOT).as_posix()

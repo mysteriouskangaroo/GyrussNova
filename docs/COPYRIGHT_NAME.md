@@ -37,7 +37,7 @@ expected values change:
 | 01E1 | Sum3900-39EF equals operand01EC | 1E toBE |
 | 056F | XOR3778-37F7 plus10 equals00 | Original XORF0 retained |
 | 24CD | XOR0500-06FF plusD3 equals00 | Original XOR2D retained |
-| 0DA8 | Sum0500-057F equalsC9 | Original bytes retained |
+| 0DA8 | Sum0500-057F equalsC9 | Same data and failure branch. Nova [adds two bytes per loop](TESTING.md#round-end-timing). |
 | 1B77 | Sum0560-065F plus62 equals00 | Original sum9E retained |
 | 4569 | Negated sum055E-05DD plus9F produces state07 | Original bytes retained |
 | 4C15 | XOR0100-01FF equalsA9 | 9F XOR BE = 3F XOR 1E |

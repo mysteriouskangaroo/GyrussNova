@@ -5,7 +5,7 @@ import sys
 import unittest
 
 ROOT=Path(__file__).resolve().parents[1]
-sys.path.insert(0,str(ROOT/'tools'))
+sys.path.insert(1,str(ROOT/'tools'))
 from export_graphics import sprite
 from progressive_bonus import NEW_GLYPHS, compiled_sprites, original_sprite_source, audit_native_art
 

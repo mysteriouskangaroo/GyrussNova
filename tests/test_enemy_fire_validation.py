@@ -5,7 +5,7 @@ from pathlib import Path
 import unittest
 
 ROOT=Path(__file__).resolve().parents[1]
-sys.path.insert(0,str(ROOT/'tools'))
+sys.path.insert(1,str(ROOT/'tools'))
 spec=importlib.util.spec_from_file_location('fire_project',ROOT/'tools/project.py')
 project=importlib.util.module_from_spec(spec);spec.loader.exec_module(project)
 

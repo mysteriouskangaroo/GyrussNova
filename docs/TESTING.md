@@ -1,5 +1,96 @@
 # Testing and evidence
 
+## Nova gameplay regressions
+
+Every Nova build checks the assembled CPU images before packaging. The
+formation checks cover all 48 regular and bonus patterns in both directions.
+They pin the early Jupiter and Mars crossings and the separate paired-stream
+crossings. The parked-shot test checks all 64 movement phases and 256
+orientations. Failures stop the build. See `src/gyruss-nova/build/aim-regressions.log`.
+
+CI also runs `python tools/test_entry_bins.py --nova-model` on the source-only
+build. Each distinct speed pair in the workbook gets 436,207,616 cases,
+including both starting fractions, both signs, 16 rotations, all four bonus
+phases and both sprite centering modes. Each arrow and symbol must overlap the
+ship at its first crossing. The firing bearing can differ by at most one
+angle step for center exits or three steps at the outer orbit.
+
+For MAME, build a local ZIP once and leave it unchanged during the suite.
+
+```powershell
+./build.ps1 -SkipDeployment
+python tools/run_gameplay_regressions.py --quick
+python tools/run_gameplay_regressions.py
+```
+
+The full command includes the quick tests. It keeps running after a failed
+scenario and returns a failure if any check fails. Reports and individual
+logs go under `src/gyruss-nova/build/gameplay-regressions/`. To investigate a
+specific failure, run its test directly.
+
+| Test under `tools/` | What it measures |
+| --- | --- |
+| `test_arrival_timing.py` | All six planets, complete ship travel updates, ordered reads of all 128 round-check bytes, and return to state 4 |
+| `test_input_latency.py` | Single and paired shots, left and right turns, and the first corresponding video sprite writes in states 5, 6 and 7 |
+| `test_jupiter_aim.py` | 512 aimed launches on the two possible Jupiter and Mars crossing bearings, including the gold pulse during fire |
+| `test_input_latency.py --upper-loops` | The same one-frame controls in active play on boards 25, 49 and 73 |
+| `test_hovering_collision.py` and `test_collision_motion.py` | Real projectile travel, parked and moving targets, nearby misses, both weapon modes and score commits |
+| `test_formation_warning_gameplay.py --walk --no-fire` | All 48 formations in a 24-board first-loop tour, including placement, direction, removal and timing |
+| `test_loop_timing.py` | All 96 boards with the compiled loop profiles, movement and repeated fire. Measures update time and counts late updates by loop |
+
+The frame limit is 1/60.606 second, about 16.500 ms. The timing probes
+measure the main CPU interrupt from $0103 through $01A8 at the normal
+emulated clocks. Input tests separately require one emulated frame from the
+input request to the corresponding sprite writes. A single late update
+fails the timing test even if the controls pass.
+
+The four-loop test launches one headless MAME instance per loop. The
+developer picker selects boards, retaining the workbook and game clocks.
+The test requests alternating 80-frame turns and repeated fire. It requires
+all four group releases on each board and observes another 120 frames after
+the last release. It uses the extra-lives test DIP and otherwise leaves
+gameplay to the emulated CPUs. The report in `build/loop-timing/report.json`
+under the Nova tree identifies the peak state, measured updates, beam
+samples and late updates on each board. This is sampled play. It cannot
+cover every random combination, a continuous four-loop run, host input
+polling, monitor latency or physical-board behavior.
+
+### Round-end timing
+
+On the final travel update, state 21 resets the ship and can seed the
+parked enemies before running the round check. The Nova loop at $0DA8
+accumulates two adjacent bytes per branch. It still reads $0500 through
+$057F in order, checks for $C9, resets on mismatch and returns at $0DB9
+on success. The loop saves 2,111 Z80 cycles per arrival. The measured check
+fell from 1.427 ms to 0.740 ms. In the six-arrival test the slowest complete
+update fell from 16.538 ms to 15.851 ms. Gameplay timing and input tests
+must pass independently.
+
+### Results after the round-end change
+
+On the build with source ID `05544bedb73f`, the first-loop tour without
+fire completed 35,005 frames with a peak of 15.918 ms. It checked 143
+crossings across all 48 formation types with zero placement errors. The
+earlier tour peaked at 16.715 ms. All 24 control tests took one frame,
+including active play at the start of each of the four loops.
+
+The separate firing tour below covered all four group releases on boards
+1 through 96. It **failed the 16.500 ms limit** on 14 of 139,947 sampled
+updates. Every board with a late update peaked in regular combat (state 7).
+Keep the strict deadline. These measurements are a reference for comparison,
+not allowances for future builds.
+
+| Loop | Boards | Updates | Late | Peak | Boards with late updates |
+| ---: | ---: | ---: | ---: | ---: | --- |
+| 1 | 1-24 | 33,008 | 1 | 16.728 ms | 3 |
+| 2 | 25-48 | 35,651 | 3 | 16.763 ms | 26, 33 |
+| 3 | 49-72 | 35,317 | 8 | 16.967 ms | 49, 53, 59, 61, 63, 67, 71 |
+| 4 | 73-96 | 35,971 | 2 | 16.861 ms | 79, 95 |
+
+The highest peak occurred on board 67. These runs used the compiled
+spreadsheet values with normal movement and firing. They did not change
+slots, reduce the star count or lower the game speed.
+
 For guaranteed orb appearances, also run `python tools/test_guaranteed_spinners.py`
 and `python tools/test_guaranteed_orb_gameplay.py`. They cover the original
 zero/low-population skip, pending-wave blocking, busy slots and actual native

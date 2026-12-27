@@ -1,7 +1,7 @@
 import copy,sys,unittest
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
-sys.path.insert(0,str(ROOT/'tools'))
+sys.path.insert(1,str(ROOT/'tools'))
 from lives import FEATURE,validate
 
 class LifeGuards(unittest.TestCase):

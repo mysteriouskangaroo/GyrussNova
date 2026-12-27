@@ -1097,8 +1097,27 @@ CLEAR_CHANCE_TOTAL:
     RET NZ
     CALL $172E
     CALL $5139 ; $0DA2 | Ship travel finished and172E reset it; replay LD A,(5859).
-    DB $32,$2C,$94,$11,$00,$05,$01,$00,$80,$1A,$81,$4F,$13,$10 ; $0DA5
-    DB $FA,$D6,$C9,$C2,$00,$00,$C9,$3A,$69,$96,$A7,$CA,$75,$0D,$CD,$43 ; $0DB3
+    LD ($942C),A
+    ASSERT $ == $0DA8
+    ; State 21 ends with the full round check on the same NMI as center
+    ; seeding. Keep the sum in A and add two bytes per branch. L advances
+    ; from 00 to 80 without crossing a page. The mode return at $4B7C
+    ; reloads A and B, and the NMI restores the interrupted registers.
+    LD HL,$0500
+    XOR A
+    LD B,64
+NOVA_ROUND_SUM_PAIR:
+    ADD A,(HL)
+    INC L
+    ADD A,(HL)
+    INC L
+    DJNZ NOVA_ROUND_SUM_PAIR
+    ASSERT $ == $0DB4
+    SUB $C9
+    JP NZ,$0000
+    RET
+    ASSERT $ == $0DBA
+    DB $3A,$69,$96,$A7,$CA,$75,$0D,$CD,$43
     DB $0E ; High byte of CALL 0E43.
     CALL SAVE_EMPTY_PARKED
     LD HL,$9609

@@ -128,6 +128,14 @@ python -m unittest discover -s tests -p 'test_*.py' -v
 archives are not silently deleted on a failed build; consult the current
 verification/deployment reports and rebuild before use.
 
+### Gameplay regression checks
+
+Every Nova build checks formation placement and parked single-shot coverage
+before packaging. With a current local ZIP, run
+`python tools/run_gameplay_regressions.py --quick` for ship arrival timing,
+input response and aimed shots. Omit `--quick` for the full suite, including
+the [four-loop timing test and collision checks](docs/TESTING.md#nova-gameplay-regressions).
+
 ## Structure and tools
 
 | Path | Purpose |
