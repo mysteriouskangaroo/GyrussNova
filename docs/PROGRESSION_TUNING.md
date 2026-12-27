@@ -154,7 +154,7 @@ All examples below are illustrative; edit the workbook to choose actual values.
 | D: **Within combat group: gap %** (Formation spacing %) | The wait between enemies launching within a regular combat group, including both streams of a split group. Higher values spread enemies along the same route and may make the group take longer to enter. | At Incoming group speed 100, 150 turns a 10-tick launch wait into 15 ticks. At Incoming 150, that 15-tick wait takes roughly the original real time. This spaces enemies within one group, not whole formations. | 100,125,150,200 |
 | E: **Chance-stage extra speed % [SLOWDOWN RISK >100%]** (Bonus %) | An additional speed multiplier on the bonus (chance) stage, where enemies do not shoot. Multiply this by Incoming group speed to get the total chance-stage movement rate. | Incoming 125 with Chance 150 gives 187.5% of original movement speed. Set this to 100 to use Incoming group speed without an extra multiplier. | 100,125,150,175 |
 | F: **Within chance group: gap %** (Bonus spacing %) | The wait between enemies launching within a chance-stage group. Higher values spread enemies out along the same path. The incoming/chance speed settings also affect how fast that wait counts down. | At 100% movement speeds, 200 doubles a 10-tick launch wait to 20 ticks. Zero waits stay zero; very long waits stop at 255 ticks. | 100,125,150,200 |
-| G: **Random incoming group types** (Random formations) | Whether each incoming group chooses its route type independently. No keeps the original planet sequence. Yes allows repeats and keeps combat/chance-stage choices separate. Entrance position and direction are separate rules. | Yes can pick the same route twice in a row; it does not promise a different route every time. No restores the ordered types, while Nova entrance-position/direction rules still apply. | Yes,No |
+| G: **Random incoming group types** (Random formations) | Yes picks four different shapes per stage and randomizes each direction. Combat and bonus stages use separate pools. Death or a new stage resets the pool. | A clockwise spiral rules out a counterclockwise spiral too. No keeps the planet sequence and the fixed two-warps sweep. | Yes,No |
 
 ### Ring Attackers
 
@@ -434,9 +434,9 @@ background cues. Warning geometry does not change the within-group launch
 gaps. The current scheduler overlaps previews with the outgoing formation and
 adds no launch hold. See the current warning policy linked above.
 
-Formation direction remains separately authored: random entrances with a
-counterclockwise primary sweep at2 warps, and random entrances/directions at
-1 warp. See [FORMATION_DIRECTION.md](FORMATION_DIRECTION.md).
+When random formations are enabled, every group gets a random direction.
+Ordered stages keep the counterclockwise sweep at two warps.
+See [Formation direction](FORMATION_DIRECTION.md).
 
 ## Validation and playtesting
 
@@ -583,18 +583,30 @@ proposal from the generated source-built path fixture; it never writes ROMs.
 `python tools/record_relative_progression_validation.py` records matching local
 reports and preserves the candidate without deploying it or approving hardware.
 
-## Independent group selection
+## Drawing shapes without replacement
 
 `random_formations` is a strict per-loop boolean generated from the workbook's
 Yes/No column. Bit7 of row byte2 and cache9EAD controls selection; the low
 nibble still holds the native slot prefix and bit6 still controls bonus spacing.
 No table size or actor/bullet pool changes are required.
 
-At queue preparation, the engine samples the native RNG for a type, then samples
-again for entrance rotation/direction. It uses fixed-work multiply mapping,
-without rejection loops. Regular representatives are catalog0,4,8,9,12,13,16,
-18,20,21; their ten warning symbols identify the selected route. Chance selection
-uses catalog24..47. A sampled type can repeat; the engine does not enforce a bag.
+Each attempt draws four different shapes. Regular and survival stages use
+catalog IDs 0, 4, 8, 9, 12, 13, 16, 18, 20 and 21. Bonus stages use twelve
+shapes across IDs 24 through 47. IDs that differ only in bit 1 share a
+bonus shape. Picking either version removes both from consideration.
+
+The preview draws once. For a pool of N shapes after k draws, the high
+byte of the random sample times (N - k) gives a rank in the remaining
+pool. The picker walks earlier ranks in reverse order, incrementing the
+new rank each time it reaches a removed position. This takes at most
+three comparisons and never retries. Bit 7 of the low product byte chooses
+the bonus variant. A separate sample determines rotation and direction.
+The warning and the incoming ships use the same choices.
+
+The count at 9E9C returns to zero on the fourth draw. Stage initialization
+and death also clear it, so old ranks at 9E9D through 9EA0 are ignored.
+Bonus setup loads the destination loop profile before its first preview,
+including when a developer jump skips the preceding combat stage.
 
 Random regular groups contain nine enemies each, preserving36 identities across
 four groups. The ten-record Neptune source supplies the first nine records;

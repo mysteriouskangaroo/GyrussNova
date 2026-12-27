@@ -503,13 +503,13 @@ def structural(chips, manifest):
         guards={0x3f2:'dd7704c35404',0x160c:'3aae91a73e09c83cc9',
                 0x4f16:'3aae91a720f5'+('' if native_dispatch else '47')+'2a77947ca77d200addcb0a56c2765fdd7e04',
                 (0x4f2e if native_dispatch else 0x4f2f):'21b937d7ebc3'+('c8a600' if native_dispatch else '413c'),
-                0x5f76:'3a0b96cdd514c3'+('2e4f' if native_dispatch else '2f4f'),
+                0x5f76:'3a0b96cdd614c3'+('2e4f' if native_dispatch else '2f4f'),
                 0x4fa8:'2a0c9b2bc3'+link['TUNE_RELEASE_BATCH'].to_bytes(2,'little').hex(),
                 0x3581:'cd'+link['TUNE_ACTOR_VECTOR'].to_bytes(2,'little').hex()}
         for address,raw in guards.items():
             if main[address:address+len(bytes.fromhex(raw))]!=bytes.fromhex(raw):
                 raise ValueError(f'Independent formation hook changed at{address:04X}')
-        checks.append('Independent groups: separate10-type regular/24-source chance pools; queued ID/pointer reused at release; nine regular/ten chance/six survival entries; per-actor source vector retained; original pools/chips')
+        checks.append('Distinct groups: draw without replacement from 10 regular shapes or 12 bonus shapes (24 sources); queued ID/pointer reused at release; nine regular/ten chance/six survival entries; per-actor source vector retained; original pools/chips')
     entrances = manifest.get("features", {}).get("random_formation_entrances_v1")
     if entrances is not None:
         if entrances != {"regular_and_chance": True, "rotation_units": 256,
@@ -716,10 +716,19 @@ def structural(chips, manifest):
             selected = {rotation_for_sample(index, value) for value in range(256)}
             if sorted(selected) != f.get('allowed_rotations', f['entry_rotation_bins']):
                 raise ValueError(f'Incorrect allowed rotations for formation {index}')
-        direction_code = bytes.fromhex('477bfe28300d3a0b96e6033d79c078070707c979e60380e60f219b03cfa9e638a94fc36b0400')
+        if independent:
+            # Two source variants (bit 1) always describe the same bonus shape.
+            regular = [catalog[i]['formation_type'] for i in independent['regular_pool']]
+            bonus = [catalog[i]['formation_type'] for i in independent['chance_pool']]
+            if (len(set(regular)) != 10 or len(set(bonus)) != 12
+                    or any(shape != bonus[i ^ 2] for i, shape in enumerate(bonus))):
+                raise ValueError('Formation draws require ten distinct regular shapes and twelve paired bonus shapes')
+            if main[0xe8d:0xe90] != bytes.fromhex('cdd341') or main[0x32a:0x32e] != bytes.fromhex('3a0b9657'):
+                raise ValueError('Bonus profile or ordered formation phase missing')
+        direction_code = bytes.fromhex('477bfe28300b7ae6433d79c078070707c979e60380e60f219b03cfa9e638a94fc36b04000000')
         if main[0x422b:0x4251] != direction_code:
             raise ValueError('Queued rotation and direction selector changed')
-        checks.append('Formation direction:2-warps primary sweep CCW;3/1/chance random; queued transform shared by warnings and release')
+        checks.append('Formation direction: ordered two-warps CCW, all randomized groups use the direction sample; queued transform shared by warnings and release')
         checks.append("Random entrances: sixteen rotations except eight screened rotations for bonus patterns 40..47; independent reversal; bounded foreground gate forecast and speed-calibrated16-bearing arrows;48 mapped RAM bytes; no launch delays or added actors/chips")
     # Reset0000 -> 04EA: B=0 iterates 256 bytes, 0F10..100F, then
     # SUB B3 / JP NZ,3785. This is Gyruss's native test, not Pac-Man's sums.

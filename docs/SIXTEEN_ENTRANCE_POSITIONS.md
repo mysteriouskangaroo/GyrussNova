@@ -6,7 +6,7 @@ random sample. The Mars and Earth bonus patterns (40 through 47) use eight
 equally likely rotations each, even when randomly selected on another planet.
 The game samples once for the entire formation. The warning and the release
 share that choice. Bit 0 still controls reversal where random direction is
-enabled. The two-warps counterclockwise policy stays in effect.
+enabled. Only ordered two-warps stages force counterclockwise movement.
 
 ## Side clearance on Mars and Earth bonus paths
 

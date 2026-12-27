@@ -62,15 +62,17 @@ RESET_ENTRY_STATE:
     ; A turn boundary enters here with BC=47 to retain both scores.
     LD HL,$9B00
     LD DE,$9B01
-    LD (HL),0
+    LD (HL),L ; 9B00 starts the zero fill.
     LDIR
-    LD HL,0 ; Native5F7F stores this to both saved stage counters.
+    LD H,B
+    LD L,B ; LDIR left BC=0. Native5F7F stores HL to both stage counters.
+    LD ($9E9C),HL ; Death/new game starts a fresh draw, even mid-stage.
     RET
     ASSERT $ <= $14DB ; Also retire rank-suffix table14CC..14DA (sole reader replaced).
-    ASSERT $ == $14D5
+    ASSERT $ == $14D6
 ENTRY_NATIVE_VECTOR_INDEX:
     AND $FC
     RET Z
     DEC A
     RET
-    DEFS $14DB-$,0
+    ASSERT $ == $14DB

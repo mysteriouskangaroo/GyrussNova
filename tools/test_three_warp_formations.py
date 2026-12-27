@@ -16,6 +16,8 @@ def main():
     runs={}
     for tree in ('originals','gyruss-nova'):
         nova=tree=='gyruss-nova';out,v=current_build(tree,True);run=out/'three-warp-formations';run.mkdir(exist_ok=True)
+        from progression import CONFIG
+        row=json.loads(CONFIG.read_text())['loops'][0]
         cases=[]
         for stage in range(24):
             old=(stage-1)%24 if nova else stage
@@ -26,7 +28,16 @@ def main():
             for batch in range(4):
                 p=word(0x5152+base*8+batch*2)
                 records=[list(program[p+1+i*3:p+4+i*3])for i in range(program[p])]
-                for side in (0,1):cases.append(dict(kind='init',stage=stage,batch=batch,side=side,bonus=bonus,phase=stage%4 if nova else 0,records=records))
+                if nova:
+                    # Four catalog groups were rotated as a unit to fit the
+                    # shared source records. Check every relative angle, route
+                    # and unscaled delay against the canonical source.
+                    group=(24 if bonus else 0)+4*(stage//4)+batch
+                    shift={6:-48,7:48,27:96,30:64}.get(group,0)
+                    for record in records:
+                        record[0]=(record[0]+shift)%256
+                for side in (0,1):cases.append(dict(kind='init',stage=stage,batch=batch,side=side,bonus=bonus,phase=stage%4 if nova else 0,records=records,
+                    spacing=row['bonus_launch_spacing_percent' if bonus else 'formation_launch_spacing_percent'] if nova else 100))
         tables=sorted({0x4f6f}|{word(0x37b9+2*b)for b in (0,3,7,11,15,19)})
         for table in tables:
             if nova:

@@ -4,7 +4,7 @@ local dev=dofile(assert(os.getenv('GYRUSS_DEV_CONTROLS')))({keyboard=false})
 local delay=tonumber(os.getenv('GYRUSS_START_DELAY')or '0')
 local random_groups=os.getenv("GYRUSS_RANDOM_GROUPS")=="1"
 local stages=random_groups and{25,26,27,28,41,45,48}or{13,14,15,17,18,19,21,22,23};local wanted=1;local frame=0
-local resets,code_writes=0,0
+local resets,code_writes,attempt=0,0,0
 local records={};local taps={};local seen={};local last=nil;local requested=false
 m.ioport.ports[':DSW2'].fields['Lives'].user_value=0
 local function rb(a)return mem:read_u8(a)end
@@ -16,8 +16,13 @@ taps[1]=mem:install_read_tap(0x35bb,0x35bb,'late-planet-actual-entrance',functio
  local batch=rb(0x960d);if batch<1 or batch>4 then return end
  local key=stages[wanted]..'/'..batch;if seen[key]then return end;seen[key]=true
  local iy=cpu.state.IY.value
- records[#records+1]={board=stages[wanted],batch=batch,rotation=rb(0x9b00),reverse=rb(0x9b01),angle=rb(iy+3),route=rb(base+5),frame=frame,catalog=rb(0x9b2f),count=rb(0x91fe),vector=rb(base+4),survival=rb(0x961f)==1}
+ records[#records+1]={attempt=attempt,board=stages[wanted],batch=batch,rotation=rb(0x9b00),reverse=rb(0x9b01),angle=rb(iy+3),route=rb(base+5),frame=frame,catalog=rb(0x9b2f),count=rb(0x91fe),vector=rb(base+4),survival=rb(0x961f)==1}
  if batch==4 then last=frame end
+end)
+-- An actual turn reset permits the next batch to reuse a shape.
+taps[#taps+1]=mem:install_read_tap(0x14c7,0x14c7,'entrance-attempt',function()
+ local pc=cpu.state.PC.value
+ if pc==0x14c7 or pc==0x14c8 then attempt=attempt+1 end
 end)
 taps[#taps+1]=mem:install_read_tap(0x04ea,0x04ea,'entrance-gameplay-reset',function()
  if requested and(cpu.state.PC.value==0x04ea or cpu.state.PC.value==0x04eb)then resets=resets+1 end
@@ -28,7 +33,7 @@ end)
 local function report()
  local f=assert(io.open('result.json','w'));f:write('{"completed":'..tostring(wanted>#stages)..',"resets":'..resets..',"code_writes":'..code_writes..',"records":[')
  for i,r in ipairs(records)do if i>1 then f:write(',')end
-  f:write(string.format('{"board":%d,"batch":%d,"rotation":%d,"reverse":%d,"angle":%d,"route":%d,"frame":%d,"catalog":%d,"count":%d,"vector":%d,"survival":%s}',r.board,r.batch,r.rotation,r.reverse,r.angle,r.route,r.frame,r.catalog,r.count,r.vector,tostring(r.survival)))
+  f:write(string.format('{"attempt":%d,"board":%d,"batch":%d,"rotation":%d,"reverse":%d,"angle":%d,"route":%d,"frame":%d,"catalog":%d,"count":%d,"vector":%d,"survival":%s}',r.attempt,r.board,r.batch,r.rotation,r.reverse,r.angle,r.route,r.frame,r.catalog,r.count,r.vector,tostring(r.survival)))
  end;f:write(']}');f:close()
 end
 emu.register_frame_done(function()

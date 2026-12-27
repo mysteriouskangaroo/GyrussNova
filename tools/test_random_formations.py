@@ -9,7 +9,13 @@ def main():
  parser=argparse.ArgumentParser();parser.add_argument('--spacing-only',action='store_true');args=parser.parse_args()
  out,v=current_build('gyruss-nova',True);archive=Path(v['archive'])
  catalog=json.loads((ROOT/'src/gyruss-nova/asm/formation-catalog.json').read_text());formations=catalog['formations']
- cases=[dict(kind='copy',side=s)for s in (0,1)]
+ regular_ids=[0,4,8,9,12,13,16,18,20,21]
+ cases=[dict(kind=kind,side=s)for s in (0,1) for kind in ('copy','ring')]
+ for bonus,pool in ((False,regular_ids),(True,[i for i in range(24,48) if not i&2])):
+  for sample in range(256):
+   for samples in ([sample]*4,[sample,(sample*7)%256,255-sample,(sample*31)%256]):
+    cases.append(dict(kind='draw',bonus=bonus,pool=pool,samples=samples))
+
  for stage in range(24):
   bonus=stage%4==3
   for batch in range(4):
@@ -29,17 +35,20 @@ def main():
                       side=0,bonus=f['chance'],records=f['records'],inner=f['inner'],
                       paired=f['paired'],cw=f['low_route_clockwise'],id=f['id'],
                       glyph_code=f['glyph_code'],selector=selector))
- # Independent choices on every loop/phase; every route plus all16 bins/signs.
- regular_ids=[0,4,8,9,12,13,16,18,20,21]
+ # Every possible first draw on each loop, including both sources per bonus shape.
  for loop in range(11):
   for phase in range(4):
    pool=list(range(24,48))if phase==3 else regular_ids
    for choice,selected_id in enumerate(pool):
     f=formations[selected_id]
+    # Bonus samples select one of 12 types then one of its two aliases.
+    bucket=(choice&~3)|((choice&1)<<1)|((choice&2)>>1) if phase==3 else choice
     cases.append(dict(kind='init',stage=(loop*24+phase)%256,batch=choice%4,
       side=choice%2,bonus=phase==3,records=f['records'],inner=f['inner'],
       paired=f['paired'],cw=f['low_route_clockwise'],id=f['id'],glyph_code=f['glyph_code'],
-      random_policy=True,type_selector=(choice*256+128)//len(pool),selector=(choice*16+(choice%2))%256))
+      random_policy=True,type_selector=(bucket*256+128)//len(pool),selector=(choice*16+(choice%2))%256))
+    if phase==1:
+     cases.append(dict(cases[-1],selector=cases[-1]['selector']^1))
  for cancel,overwrite in ((True,False),(False,True)):
   for stage in (0,3,20,23):
    f=formations[(24 if stage%4==3 else 0)+(stage//4)*4]

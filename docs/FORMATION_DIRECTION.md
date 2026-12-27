@@ -1,14 +1,15 @@
 # Formation direction
 
-Entrance position and angular direction are separate formation choices. Every
-planet uses the following rule on every loop:
+Each incoming group gets one direction for its primary outgoing sweep.
+The workbook controls the rule for each loop.
 
-| Displayed wave | Entrance position | Primary outgoing sweep |
+| Random formations | Two warps | Three warps, one warp and bonus |
 | --- | --- | --- |
-| 3 WARPS TO GO | Random, four proved bins per formation | Random, as before |
-| 2 WARPS TO GO | Random, four proved bins per formation | Counterclockwise |
-| 1 WARP TO GO | Random, four proved bins per formation | Random clockwise/counterclockwise |
-| Chance stage | Random, four proved bins per formation | Random, as before |
+| Yes | Random | Random |
+| No | Counterclockwise | Random |
+
+Random directions can repeat. A shape drawn on a randomized stage is
+unavailable in both directions until death or the next stage.
 
 A direction describes the first stream's outgoing sweep at its original entrance,
 in the upright playfield. Some inner routes turn before reaching that entrance;
@@ -31,15 +32,12 @@ of the entrance does not change handedness. `preview(..., direction=...)` uses
 that same authoring option; `reverse` supplies the sampled bit in random mode.
 No new formation needs a separate copy of its paths for each direction.
 
-The current shipping wave policy lives in
-`src/gyruss-nova/asm/warnings/direction.asm`, called once from the batch queue.
-Its three-byte mask is derived from the regular catalog's outgoing profiles
-and is checked by the build against the reusable authoring function. It fixes
-raw `960B&3 == 1` to counterclockwise; the other phases retain random bit0,
-independent of entrance-bin bits6/7. Changing that runtime policy requires an
-assembly edit, build and gameplay checks; it is not another field in the
-per-loop movement/fire JSON yet. The authoring helper also supports clockwise
-for subsequent rule changes.
+The batch queue calls `src/gyruss-nova/asm/warnings/direction.asm` once
+per preview. For ordered groups D holds the stage index within the loop.
+For random draws it holds the source table page (51 or 52 hex). Masking
+with 43 hex gives 1 only on an ordered two-warps stage. That case uses
+the catalog's outgoing profile. Every other group keeps the direction bit
+from the entrance sample, independent of the shape draw.
 
 The decision precedes wave/cocktail/storage composition. The foreground warning
 forecast and the released actors reuse the same queued transform, with no new
@@ -66,11 +64,9 @@ cover all48 types, all three opening waves, native integrity returns and the
 unchanged16.5000165ms interrupt deadline. Emulator measurements do not establish
 physical-board timing or suitability to burn and install.
 
-Only physical main-Z80 chips `gyrussk.1` and `gyrussk.3` change from the
-validated progression foundation. Sound, graphics, PROMs and the Konami-1
-image are unchanged. The source/package evidence is recorded in
-[FORMATION_DIRECTION_VALIDATION.json](FORMATION_DIRECTION_VALIDATION.json).
-
+The picker and direction selector span the three main Z80 chips. The
+[earlier validation report](FORMATION_DIRECTION_VALIDATION.json) covers the
+original ordered direction policy.
 
 The [outer-warning adjustment](WARNING_ORBIT_AND_CLEANUP.md) moves its marker
 farther along the existing path, to the ship orbit. `direction_reference_clockwise`

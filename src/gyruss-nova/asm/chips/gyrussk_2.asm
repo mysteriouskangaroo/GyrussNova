@@ -1177,13 +1177,47 @@ NOVA_INITIALIZE_FORMATION_ACTOR:
     DB $51,$0F,$5A,$51,$01,$15,$87,$06,$FA,$8B,$0F,$EE,$37,$0F,$83,$01 ; $36CD
     DB $0F,$FA,$B1,$37,$48,$39,$83,$DC,$B1,$48,$47,$9E,$AF,$32,$76,$94 ; $36DD
     DB $32,$3E,$92,$FD,$21,$60,$98,$DD,$21,$B0,$90,$11,$04,$00,$01,$10 ; $36ED
-    DB $00,$D9,$21,$60,$37,$00,$3E,$24,$47,$3A,$62,$96,$E6,$01,$20,$29 ; $36FD
-    DB $DD,$7E,$05,$3C,$20,$18,$DD,$36,$00,$FF,$7E,$FD,$77,$03,$23,$7E ; $370D
-    DB $FD,$77,$00,$FD,$36,$01,$00,$FD,$36,$02,$00,$23,$18,$02,$23,$23 ; $371D
-    DB $D9,$FD,$19,$DD,$09,$D9,$10,$D8,$C9,$DD,$7E,$06,$3C,$20,$19,$DD ; $372D
-    DB $36,$00,$FF,$79,$86,$FD,$77,$03,$23,$7E,$FD,$77,$00,$23,$FD,$36 ; $373D
-    DB $01,$00,$FD,$36,$02,$00,$18,$02,$23,$23,$D9,$FD,$19,$DD,$09,$D9 ; $374D
-    DB $10,$D7,$C9,$00,$F0,$40,$F0,$80,$F0,$C0,$F0,$15,$F0,$2A,$F0,$55 ; $375D
+    DB $00,$D9 ; $36FD
+    ; Restore the parked ring. Both players use the same positions and
+    ; output fields. Only the saved identity byte and angular offset differ.
+    LD HL,$3760
+    LD B,36
+RING_RESTORE:
+    LD A,($9662)
+    RRCA ; Carry selects the player through INC A and the occupancy test.
+    LD A,(IX+5)
+    JR NC,RING_SAVED
+    LD A,(IX+6)
+RING_SAVED:
+    INC A
+    JR NZ,RING_SKIP
+    LD (IX+0),$FF
+    LD A,0
+    JR NC,RING_BEARING
+    LD A,C
+RING_BEARING:
+    ADD A,(HL)
+    LD (IY+3),A
+    INC L
+    LD A,(HL)
+    LD (IY+0),A
+    XOR A
+    LD (IY+1),A
+    LD (IY+2),A
+    JR RING_NEXT
+RING_SKIP:
+    INC L
+RING_NEXT:
+    INC L
+    EXX
+    ADD IY,DE
+    ADD IX,BC
+    EXX
+    DJNZ RING_RESTORE
+    RET
+    INCLUDE "../encounter/draw-type.asm"
+    ASSERT $ == $3760
+    DB $00,$F0,$40,$F0,$80,$F0,$C0,$F0,$15,$F0,$2A,$F0,$55 ; $3760
     DB $F0,$6A,$F0,$95,$F0,$AA,$F0,$D5,$F0,$EA,$F0,$00,$D8,$15,$D8,$2A ; $376D
     DB $D8,$40,$D8,$55,$D8,$6A,$D8,$80,$D8,$95,$D8,$AA,$D8,$C0,$D8,$D5 ; $377D
     DB $D8,$EA,$D8,$00,$C0,$40,$C0,$80,$C0,$C0,$C0,$15,$C0,$2A,$C0,$55 ; $378D

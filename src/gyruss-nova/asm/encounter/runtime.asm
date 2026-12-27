@@ -352,31 +352,34 @@ TUNE_SWEEP_TEST:
     ASSERT $ <= $9719
     DEFS $9719-$,0
     ASSERT $ == $9719
-; Independent choice: a second native random sample selects the route family;
-; the caller samples rotation/direction afterward. HL is the native pointer,
-; A/E the catalog ID. The queued ID and pointer survive until actual release.
+; One draw per preview, without replacement until death or stage change.
+; HL is the native pointer, A the catalog ID, D the ordered stage index.
+; Return D unchanged for ordered groups or the pointer page for random
+; groups. The queue keeps the ID and pointer until actual release.
 TUNE_PICK_FORMATION:
     LD ($9B2F),A
     LD A,($9EAD)
     RLCA
     RET NC
-    CALL $1381
-    LD E,10
-    LD B,A
     LD A,($91AE)
-    AND A
-    LD A,B
+    OR A
+    LD A,10
     JR Z,TUNE_PICK_REGULAR
-    LD E,24
-    CALL TUNE_MUL
-    LD A,H
+    LD A,12
+    CALL $3739 ; DRAW_TYPE, one choice for each pair of bonus aliases
+    RRCA
+    ADD A,A
+    ADC A,A ; Map rank to 0,1,4,5,...,20,21. Bit 1 is the variant.
     ADD A,24
+    OR C
     JR TUNE_PICK_SELECTED
 TUNE_PICK_REGULAR:
-    CALL TUNE_MUL
-    LD A,H
+    CALL $3739
     LD HL,$1602
     RST $08
+    ASSERT $ <= $9740
+    DEFS $9740-$,0
+    ASSERT $ == $9740
 TUNE_PICK_SELECTED:
     LD ($9B2F),A
     LD E,A
@@ -404,7 +407,7 @@ TUNE_PICK_POINTER:
 ; settling;4F16 must select the wave vector for states4..6.
 TUNE_ACTOR_VECTOR:
     LD A,($9B2F)
-    CALL $14D5
+    CALL $14D6
     JP $03F2
 ; Called with HL already restored to the queued count byte.
 TUNE_RELEASE_BATCH:

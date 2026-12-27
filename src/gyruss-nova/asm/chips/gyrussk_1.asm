@@ -290,6 +290,7 @@ ENTRY_SETUP_BATCH:
     JP $4FA8
 ENTRY_PREPARE_BATCH:
     LD A,($960B)
+    LD D,A ; Ordered picker returns the phase. Random picker returns a table cursor.
     AND $FC
     LD E,A
     LD A,($960D)
@@ -302,7 +303,6 @@ ENTRY_PREPARE_BATCH:
     JR Z,ENTRY_PICK_CATALOG
     ADD A,24
 ENTRY_PICK_CATALOG:
-    LD E,A
     CALL TUNE_PICK_FORMATION
     PUSH HL
     CALL $1381
@@ -1190,7 +1190,9 @@ BONUS_RESULT_BLANK:
 
     DB $3E,$33,$32,$01 ; $0E6F
     DB $96,$32,$05,$96,$32,$AE,$91,$AF,$32,$0D,$96,$32,$2E,$90,$32,$3E ; $0E73
-    DB $91,$32,$02,$96,$32,$7E,$91,$32,$5E,$91,$16,$05,$FF,$21,$65,$94 ; $0E83
+    DB $91,$32,$02,$96,$32,$7E,$91,$32,$5E,$91 ; $0E83
+    CALL PROG_EARLY_PREP ; Refresh this bonus stage's loop before the first preview.
+    DB $21,$65,$94 ; $0E90
     DB $36,$78,$3E,$0F,$32,$8E,$91,$3A,$42,$35,$32,$2C,$94,$C9,$21,$06 ; $0E93
     DB $96,$CD,$C0,$0E,$D8,$21,$5E,$93,$34,$7E,$FE,$32,$20,$03,$32,$EE ; $0EA3
     DB $91,$21,$08,$96,$CD,$C0,$0E,$D8,$2D,$CD,$C0,$0E,$C9,$7E,$C6,$01 ; $0EB3

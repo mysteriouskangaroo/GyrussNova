@@ -216,6 +216,9 @@ class CopyrightTests(unittest.TestCase):
         allowed.update(range(0x3544,0x3548))
         allowed.update(range(0x35ca,0x35d4))
         allowed.update(range(0x36c9,0x36cb))
+        allowed.update(range(0x36ff,0x3760))  # Shared parked restore and shrinking pool.
+        self.assertEqual(game[0xe8d:0xe90],bytes.fromhex('cdd341'))
+        allowed.update(range(0xe8d,0xe90))  # Bonus setup uses the same profile call as combat.
         allowed.update(range(0x4c61,0x4c6d))  # Lower the footer on initials only.
         allowed.update(range(0x37b9,0x37e9))
         allowed.update(range(0x37f3,0x37f6))

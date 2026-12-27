@@ -3,11 +3,12 @@
 Current warning timing: [Formation warning schedule](FORMATION_WARNING_SCHEDULE.md).
 Historical180/90-frame descriptions below are superseded.
 
-Regular and chance groups choose one of sixteen evenly spaced rotations. Direction
-is random except at2 warps to go, where the primary outgoing sweep is
-counterclockwise. The source catalog defines the choices for all48 formation
-types. Independent per-group route selection is separately controlled by
-`Random formations` in the workbook. See [current implementation](SIXTEEN_ENTRANCE_POSITIONS.md).
+The workbook's **Random formations** setting draws four unique shapes for
+each regular or bonus stage attempt. Each draw also chooses a direction.
+Opposite directions and alternate source records still count as the same
+shape. Death or a stage change clears the history.
+See [entrance positions](SIXTEEN_ENTRANCE_POSITIONS.md).
+
 A whole group shares its transform: paired streams, spacing, launch
 order, radial routes, counts and normal/X/Y wave reflections remain intact.
 Secondary3623 entries keep native geometry and do not get random warnings.
@@ -222,11 +223,10 @@ read was redundant for preview allocation; native gameplay readers are intact.
 
 ## Direction by wave
 
-See [Formation direction](FORMATION_DIRECTION.md):2-warps queues now choose
-the primary counterclockwise outgoing sweep, while1-warp queues randomize
-both entrance and direction. Three-warps and chance direction stay random.
+Only ordered two-warps stages force the primary sweep counterclockwise.
+All other groups choose clockwise or counterclockwise independently.
 Paired streams retain their relative choreography and individual arrows.
-
+See [Formation direction](FORMATION_DIRECTION.md).
 
 ## Current outer orbit and reset implementation
 

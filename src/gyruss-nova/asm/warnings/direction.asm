@@ -5,12 +5,15 @@ ENTRY_WAVE_DIRECTION:
     LD A,E
     CP 40
     JR NC,ENTRY_BONUS_START
-    LD A,($960B)
-    AND 3
+    ; Ordered selection keeps D=0..23. A random draw returns DE pointing
+    ; into the source table on page 51 or 52. Only an ordered two-warps
+    ; entry uses the fixed sweep. All draws retain the sample in C.
+    LD A,D
+    AND $43 ; Bit 6 marks a random draw, bits 0..1 give the ordered phase.
     DEC A
     LD A,C
     RET NZ
-    LD A,B ; Two warps remaining uses the measured CCW bit in the layout.
+    LD A,B
     RLCA
     RLCA
     RLCA

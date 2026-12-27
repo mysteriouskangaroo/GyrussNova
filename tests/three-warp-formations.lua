@@ -56,6 +56,9 @@ local function setup(c)
   mem:write_u8(0x9810,0x91);mem:write_u8(0x9813,0x6b)
   cpu.state["HL"].value=c.table;call(0x4f37)
  else
+  -- These calls bypass the preview queue. Seed its catalog group so the
+  -- initializer captures the source planet's vector instead of always using 0.
+  if nova then mem:write_u8(0x9b2f,(c.stage&0xfc)+(c.bonus and 24 or 0))end
   if c.record then
    c.driver=code
    for i,v in ipairs(c.record)do mem:write_u8(0x9fa4+i-1,v)end
@@ -87,7 +90,7 @@ local function check(c)
    local a=0x9010+(i-1)*16;local s=0x9810+(i-1)*8
    if mem:read_u8(s+3)~=angle(r[1],c.phase,c.side)then fail("initial angle")end
    if mem:read_u8(a+5)~=route(r[2],c.phase)then fail("route direction")end
-   local wait=r[3]+(nova and c.bonus and (mem:read_u8(0x9b2d)&128)~=0 and math.floor(r[3]/4)or 0)
+   local wait=math.min(255,(r[3]*c.spacing)//100)
    if mem:read_u8(a+8)~=wait then fail("launch spacing changed")end
    if mem:read_u8(a)~=255 or mem:read_u8(s)~=255 or mem:read_u8(a+10)~=0 then fail("actor setup")end
   end

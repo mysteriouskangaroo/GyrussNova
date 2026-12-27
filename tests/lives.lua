@@ -108,7 +108,9 @@ local co=coroutine.create(function()
    -- A queued group can be unpublished when a player dies.
    for a=0x9b00,0x9b2f do wb(a,0x87)end
    wb(0x9b03,0);wb(0x9b0e,1);wb(0x9b2f,17)
+   wb(0x9e9c,3)
    invoke(0x0910)
+   check(rb(0x9e9c)==0,'formation pool survived death')
    for a=0x9b00,0x9b2f do check(rb(a)==0,'stale turn formation')end
    for i=0,9 do check(rb(0x9b30+i)==0x11+i,'turn changed score')end
    for i=0,31 do check(rb(other+i)==4+i,'other turn changed')end

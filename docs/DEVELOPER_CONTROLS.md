@@ -8,6 +8,9 @@ Launch from the repository:
 .\tools\Start-Mame.ps1 -Stage 49
 ```
 
+A direct jump to a bonus stage loads the destination loop's settings before
+the first formation warning. Every jump starts a fresh set of shapes.
+
 Start a game normally, then:
 
 | Key | Action |

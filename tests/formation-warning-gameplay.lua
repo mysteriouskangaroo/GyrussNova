@@ -306,8 +306,8 @@ for _,kind in ipairs({"install_read_tap","install_write_tap"})do
   -- RESET_ENTRY_STATE at 14C7 zeroes the first byte, then propagates it
   -- with LDIR on new credits and turn restores. Only that copy is legal.
   local reading=kind=='install_read_tap'
-  if pc==0x14cf and not reading and a==0x9b00 and d==0 then return end
-  if pc==0x14d1 and cpu.state.HL.value+1==cpu.state.DE.value and
+  if pc==0x14ce and not reading and a==0x9b00 and d==0 then return end
+  if pc==0x14d0 and cpu.state.HL.value+1==cpu.state.DE.value and
      ((reading and a==cpu.state.HL.value)or(not reading and a==cpu.state.DE.value and d==0))then return end
   -- Native double-vector forecast (A6C8) uses the same virtual actor as
   -- the scaled helpers below. Match each instruction, operand and direction.

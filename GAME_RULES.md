@@ -314,12 +314,16 @@ bonus still requires a clean wave. See [orb recovery](docs/ORBS_AFTER_DEATH.md).
 
 ## Random formation entrances and advance warnings
 
-Each incoming group on regular and chance stages chooses one of sixteen starting
-rotations. At2 warps to go its primary outgoing sweep is counterclockwise; at1
-warp,3 warps and chance stages the direction is random. Center arrivals stay inside; outside
-arrivals stay outside. Whole groups share their transform, preserving paired
-streams, fans, spacing and native launch order. Regular waves retain their
-normal, left/right or top/bottom reflection before randomization.
+With **Random formations** enabled, all four groups on a stage have
+different shapes. Combat and survival stages draw from ten shapes and bonus
+stages draw from twelve. Each group independently chooses clockwise or
+counterclockwise motion. Changing direction or entrance position cannot
+bring back a used shape. Dying or starting a new stage resets the choices.
+
+With the setting off, the planet keeps its usual sequence and the primary
+sweep at two warps stays counterclockwise. Other waves still randomize
+direction. Whole groups share their transform, preserving paired streams,
+launch order and spacing.
 
 The [amber formation symbol](docs/formation-indicators.html) and curved arrow
 mark where enemies cross the player's orbit on the way in or pass 24 pixels

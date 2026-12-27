@@ -12,9 +12,13 @@ def main():
  write(run/'mame.log',proc.stdout+proc.stderr);assert proc.returncode==0 and(run/'result.json').exists(),str(run/'mame.log')
  r=json.loads((run/'result.json').read_text());assert r['completed']and len(r['records'])==(28 if a.random_groups else 36) and r.get('resets',0)==0 and r.get('code_writes',0)==0,r
  catalog=json.loads((ROOT/'src/gyruss-nova/asm/formation-catalog.json').read_text())['formations']
+ seen=set()
  for record in r['records']:
   stage=record['board']-1;f=catalog[record['catalog']if a.random_groups else(stage//4)*4+record['batch']-1]
   if a.random_groups:
+   key=(stage,record['attempt'],f['formation_type'])
+   assert key not in seen,('repeated shape before death or stage change',key,record)
+   seen.add(key)
    assert f['chance']==(stage%4==3),record
    assert record['count']==(10 if f['chance']else 6 if record['survival']else 9),record
    assert record['vector']==max((f['id']&252)-1,0),record

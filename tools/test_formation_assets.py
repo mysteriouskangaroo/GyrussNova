@@ -7,8 +7,8 @@ def main():
  doc=json.loads((ROOT/'src/gyruss-nova/asm/formation-catalog.json').read_text())
  codes=doc['owned_codes']
  a=(canonical/'chips/gyrussk.4').read_bytes();b=(out/'chips/gyrussk.4').read_bytes()
- from title_logo import compile_logo,life_ship_glyphs
- hud=life_ship_glyphs()
+ from title_logo import compile_logo,hud_glyphs
+ hud=hud_glyphs()
  for code,glyph in hud.items():assert b[(code+256)*16:(code+257)*16]==bytes(glyph)
  _,new_logo=compile_logo()
  owned={i for code in set(codes)|set(new_logo)|set(hud) for i in range((code+256)*16,(code+257)*16)}

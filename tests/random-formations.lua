@@ -38,6 +38,17 @@ local function transformed(a,r,c,rotation,reverse)
  if reverse~=0 then a=-a;r=r~128 end
  return(a+rotation+c.side*128)%256,r
 end
+-- Feed reproducible type samples through the native RNG. Check the
+-- physical picker against removing entries from an ordinary Lua array.
+local function draw(c)
+ local sample=c.samples[c.step]
+ mem:write_u8(0x94b6,sample)
+ mem:write_u8(0x94bf,0)
+ local product=sample*#c.pool
+ c.want=table.remove(c.pool,1+(product>>8))
+ if c.bonus and (product&128)~=0 then c.want=c.want+2 end
+ call(0x9719)
+end
 local function setup(c)
  current=c;c.phase="init";predicted_arrows={}
  mem:write_u8(0xc180,0)
@@ -48,7 +59,22 @@ local function setup(c)
  for a=0x8400,0x87ff do mem:write_u8(a,(a*7+index)%192)end
  for a=0x9500,0x953f do mem:write_u8(a,255)end
  mem:write_u8(0x9fa0,0xc3);mem:write_u16(0x9fa1,0x9fa0)
- if c.kind=="init"then
+ if c.kind=="draw"then
+  mem:write_u8(0x9ead,128)
+  mem:write_u8(0x91ae,c.bonus and 51 or 0)
+  c.step=1
+  draw(c)
+ elseif c.kind=="ring"then
+  mem:write_u8(0x9662,c.side)
+  -- Ring restore uses C from the alternate register set after EXX.
+  for i,v in ipairs({0xd9,0x0e,0x53,0xd9,0xc3,0xe9,0x36})do mem:write_u8(0x9fa3+i-1,v)end
+  for i=0,35 do
+   mem:write_u8(0x90b5+i*16,i%3==0 and 255 or 0)
+   mem:write_u8(0x90b6+i*16,i%3==1 and 255 or 0)
+   mem:write_u32(0x9860+i*4,0x55555555)
+  end
+  call(0x9fa3)
+ elseif c.kind=="init"then
   mem:write_u8(0x9669,1);mem:write_u8(0x9000,255);mem:write_u8(0x9601,36);mem:write_u8(0x9605,36)
   mem:write_u8(0x960b,c.stage%24);mem:write_u8(0x9609,c.stage);mem:write_u8(0x960d,c.batch);mem:write_u8(0x9407,c.side)
   mem:write_u8(0x91ae,c.bonus and 51 or 0);mem:write_u8(0x942b,3);mem:write_u8(0x942c,c.bonus and 17 or 7)
@@ -83,7 +109,19 @@ local function finish(c)
   if c.phase=="forecast"or c.phase=="warning"or c.phase=="held"then c.forecast_frames=(c.forecast_frames or 0)+1;if c.forecast_frames<8 then return false end end
   fail("fixture failed to return");return
  end
- if c.kind=="copy"then
+ if c.kind=="draw"then
+  if mem:read_u8(0x9b2f)~=c.want then fail("incorrect shape/alias at draw "..c.step)end
+  if mem:read_u8(0x9e9c)~=c.step%4 then fail("pool size")end
+  c.step=c.step+1
+  if c.step<=4 then draw(c);return false end
+ elseif c.kind=="ring"then
+  for i=0,35 do
+   local active=i%3==c.side
+   local angle=(mem:read_u8(0x3760+2*i)+c.side*0x53)&255
+   local expected=active and ((angle<<24)|mem:read_u8(0x3761+2*i)) or 0x55555555
+   if mem:read_u32(0x9860+4*i)~=expected or mem:read_u8(0x90b0+16*i)~=(active and 255 or 0)then fail("ring restore "..i)end
+  end
+ elseif c.kind=="copy"then
   local base=0xa000+c.side*512
   for i=0,1023 do
    local expected=0xa5;local offset=base-0xa000
@@ -108,7 +146,7 @@ local function finish(c)
    if c.id>=40 then expected=(c.rng&128)|cfg.bonus_starts[c.id-39][1+(c.rng&7)] end
    if c.rotation~=expected then fail("wrong queued rotation for catalog "..c.id.." sample "..c.rng)end
    rotations[c.rotation]=true;reversals[c.reverse]=true
-   if c.stage%4==1 then
+   if c.stage%4==1 and not c.random_policy then
     if c.reverse~=c.expected_reverse then fail("2-warps direction differs from primary outgoing CCW")end
     local _,route=transformed(c.records[1][1],c.records[1][2],c,c.rotation,c.reverse)
     -- Catalog offset is a native measured vector, not a reversal flag.
@@ -172,6 +210,7 @@ local function finish(c)
    c.phase="released";call(0x3530);return false
   elseif c.phase=="released"then
    if mem:read_u8(0x9b00)~=c.rotation or mem:read_u8(0x9b01)~=c.reverse then fail("entrance rerolled at release")end
+   if mem:read_u8(0x9e9c)~=(c.random_policy and 1 or 0)then fail("release redrew a shape")end
    if mem:read_u8(0x9b02)~=0 or mem:read_u8(0x960d)~=c.batch+1 then fail("native release/queue flag")end
    local count=c.random_policy and not c.bonus and 9 or #c.records
    if mem:read_u8(0x91fe)~=count or mem:read_u8(0x9602)~=count or mem:read_u8(0x9e98)~=count then fail("bounded released group count")end
