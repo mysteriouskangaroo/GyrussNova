@@ -25,6 +25,13 @@ local requested,ended,ranked,done,cue=false,false,false,false,false
 local errors,observed={},{}
 local before,extra
 local function check(v,msg)if not v then errors[#errors+1]=msg end end
+-- Compare dedicated star positions and the complete Earth sprite block
+-- across the payout and the long final-score hold.
+local function sprite_bytes(first,last,step)
+ local bytes={}
+ for a=first,last,step do bytes[#bytes+1]=r(a)end
+ return string.char(table.unpack(bytes))
+end
 local function finish(reason)
  check(ended==(target==96),"wrong ending route")
  check(done,reason)
@@ -94,6 +101,15 @@ emu.register_frame_done(function()
    if state==19 then
     ended=true
     observed.ending=age
+    if age>=32 then
+     local stars=sprite_bytes(0x9938,0x9957,4)
+     local earth=sprite_bytes(0x9818,0x985f,1)
+     if observed.stars then
+      check(stars~=observed.stars,"frozen stars at ending frame "..age)
+      check(earth==observed.earth,"Earth changed at ending frame "..age)
+     end
+     observed.stars,observed.earth=stars,earth
+    end
     if age==2 then
      check(observed.results==255,"bonus hold")
      check(before==(perfect and 30000 or 0),"bonus score")

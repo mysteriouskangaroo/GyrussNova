@@ -13,7 +13,9 @@ extra-life setting and holds for 255 updates. At `0D6B`, after removing
 the score text, `END_CHECK` takes live board index 95 to state 19.
 Earlier boards keep the usual `0DBA` advance. The endpoint uses the
 existing Earth picture at `4CEA` and the opening cue at `5DB6`.
-No sound data changes.
+State 19 continues the results star animation at `3831` once per update
+through the payout and final score. The Earth sprites occupy `9818..985F`,
+below the idle slots the star routine can use. No sound data changes.
 
 The screen reads
 
@@ -72,7 +74,9 @@ fixtures use the developer jump to reach Earth and let the full bonus run.
 They seed reserve counts and a perfect hit count for the perfect scenario.
 They check all four visits, P1 and P2 finishes, the extra life earned during
 perfect results, zero and maximum spares, score display, ALL, no-qualifier
-display and player handoff. The sound-latch test observes command 25 hex.
+display and player handoff. During the ending they also check that the
+eight dedicated star positions keep moving while the Earth sprite records
+stay fixed. The sound-latch test observes command 25 hex.
 It does not evaluate listening quality. Screenshots and results are under
 `src/gyruss-nova/build/ending/`. The pose fixture runs both rendering
 paths for 2,304 combinations against the canonical source assembly.

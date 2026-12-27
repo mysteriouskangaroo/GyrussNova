@@ -15,6 +15,9 @@ END_CHECK:
     JP $5DB6 ; Reuse the opening fanfare.
     ASSERT $ == $3B91
 END_TICK:
+    ; Keep the result screen's star layers moving during the clear, payout
+    ; and final score. The Earth sprites end at 985F, below the idle views.
+    CALL $3831
     LD A,($9408)
     AND A
     JR Z,END_TALLY
@@ -22,14 +25,13 @@ END_TICK:
     RET NZ
     CALL $4CEA ; Native Earth tile patch plus its eighteen sprite records.
     LD HL,$9300 ; Player shots are inactive until the next turn.
-    LD B,5
+    LD BC,$0501 ; Clear five bytes and select the first text color.
     XOR A
 END_ZERO:
     LD (HL),A
     INC HL
     DJNZ END_ZERO
     LD HL,END_MESSAGE
-    LD C,1
     CALL END_THREE
     LD HL,END_SECOND
     LD C,6
@@ -39,7 +41,7 @@ END_ZERO:
     LD A,$25
     LD ($81B8),A ; Bank 1 equals sign, x16.
     CALL $1462
-    LD BC,1
+    LD C,1 ; END_ZERO left B=0 and the text writers preserve it.
     CALL $4311 ; Save the original reserve count on screen before paying it.
     LD A,180
     LD ($9465),A
@@ -104,6 +106,6 @@ END_THREE:
     CALL END_LINE
 END_TWO:
     CALL END_LINE
-    JP END_LINE
+    JR END_LINE
     ASSERT $ <= $3C41
     DEFS $3C41-$,0
