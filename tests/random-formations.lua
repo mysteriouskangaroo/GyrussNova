@@ -38,15 +38,15 @@ local function transformed(a,r,c,rotation,reverse)
  if reverse~=0 then a=-a;r=r~128 end
  return(a+rotation+c.side*128)%256,r
 end
--- Feed reproducible type samples through the native RNG. Check the
+-- Feed reproducible planet samples through the native RNG. Check the
 -- physical picker against removing entries from an ordinary Lua array.
 local function draw(c)
  local sample=c.samples[c.step]
  mem:write_u8(0x94b6,sample)
  mem:write_u8(0x94bf,0)
  local product=sample*#c.pool
- c.want=table.remove(c.pool,1+(product>>8))
- if c.bonus and (product&128)~=0 then c.want=c.want+2 end
+ local variants=table.remove(c.pool,1+(product>>8))
+ c.want=variants[1+((product%256)*#variants)//256]
  call(0x9719)
 end
 local function setup(c)
@@ -110,7 +110,7 @@ local function finish(c)
   fail("fixture failed to return");return
  end
  if c.kind=="draw"then
-  if mem:read_u8(0x9b2f)~=c.want then fail("incorrect shape/alias at draw "..c.step)end
+  if mem:read_u8(0x9b2f)~=c.want then fail("incorrect planet or formation at draw "..c.step)end
   if mem:read_u8(0x9e9c)~=c.step%4 then fail("pool size")end
   c.step=c.step+1
   if c.step<=4 then draw(c);return false end

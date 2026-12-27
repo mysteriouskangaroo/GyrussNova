@@ -16,8 +16,8 @@ def main():
  for record in r['records']:
   stage=record['board']-1;f=catalog[record['catalog']if a.random_groups else(stage//4)*4+record['batch']-1]
   if a.random_groups:
-   key=(stage,record['attempt'],f['formation_type'])
-   assert key not in seen,('repeated shape before death or stage change',key,record)
+   key=(stage,record['attempt'],f['planet'])
+   assert key not in seen,('repeated planet before death or stage change',key,record)
    seen.add(key)
    assert f['chance']==(stage%4==3),record
    assert record['count']==(10 if f['chance']else 6 if record['survival']else 9),record

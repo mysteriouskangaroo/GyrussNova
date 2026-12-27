@@ -509,7 +509,7 @@ def structural(chips, manifest):
         for address,raw in guards.items():
             if main[address:address+len(bytes.fromhex(raw))]!=bytes.fromhex(raw):
                 raise ValueError(f'Independent formation hook changed at{address:04X}')
-        checks.append('Distinct groups: draw without replacement from 10 regular shapes or 12 bonus shapes (24 sources); queued ID/pointer reused at release; nine regular/ten chance/six survival entries; per-actor source vector retained; original pools/chips')
+        checks.append('Distinct planets: four of six per attempt, then choose a regular or bonus record for that planet; queued ID/pointer reused at release; nine regular/ten chance/six survival entries; per-actor source vector retained; original pools/chips')
     entrances = manifest.get("features", {}).get("random_formation_entrances_v1")
     if entrances is not None:
         if entrances != {"regular_and_chance": True, "rotation_units": 256,
@@ -718,6 +718,10 @@ def structural(chips, manifest):
                 raise ValueError(f'Incorrect allowed rotations for formation {index}')
         if independent:
             # Two source variants (bit 1) always describe the same bonus shape.
+            # DRAW_PLANET uses contiguous four-record blocks in both halves.
+            planets = [catalog[i]['planet'] for i in range(0,24,4)]
+            if len(set(planets)) != 6 or any(catalog[i]['planet'] != planets[(i % 24)//4] for i in range(48)):
+                raise ValueError('Formation draws require six matching planet blocks in each half')
             regular = [catalog[i]['formation_type'] for i in independent['regular_pool']]
             bonus = [catalog[i]['formation_type'] for i in independent['chance_pool']]
             if (len(set(regular)) != 10 or len(set(bonus)) != 12

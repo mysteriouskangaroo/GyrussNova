@@ -3,10 +3,10 @@
 Current warning timing: [Formation warning schedule](FORMATION_WARNING_SCHEDULE.md).
 Historical180/90-frame descriptions below are superseded.
 
-The workbook's **Random formations** setting draws four unique shapes for
-each regular or bonus stage attempt. Each draw also chooses a direction.
-Opposite directions and alternate source records still count as the same
-shape. Death or a stage change clears the history.
+With **Random formations** enabled, each combat, survival or bonus wave
+draws four different source planets. A group can use any eligible formation
+from its planet. Its direction is random. Death or a wave change makes
+all six planets available again.
 See [entrance positions](SIXTEEN_ENTRANCE_POSITIONS.md).
 
 A whole group shares its transform: paired streams, spacing, launch

@@ -1,8 +1,8 @@
-; A is the number of distinct shapes. Save the rank drawn from the
-; remaining shapes, not the expanded ID. Undo earlier removals newest
+; Draw one of six planets and return 4 * planet + a variant (0..3).
+; Store the rank among remaining planets. Undo earlier removals newest
 ; first, skipping one hole per previous draw. At most three comparisons.
     ASSERT $ == $3739
-DRAW_TYPE:
+DRAW_PLANET:
     LD HL,$9E9C ; Retired mover views. Full cleanup resets the count.
     SUB (HL)
     LD E,A
@@ -14,11 +14,7 @@ DRAW_TYPE:
     PUSH HL
     CALL $1381
     CALL $2C82 ; HL = sample * remaining
-    LD A,L
-    RLCA
-    RLCA
-    AND 2
-    LD C,A ; Bit 1 selects one of two bonus source variants.
+    LD C,L ; Keep the fractional part separate from planet history.
     LD A,H
     POP HL
     LD (HL),A
@@ -31,6 +27,11 @@ DRAW_EXPAND:
     INC A
 DRAW_TEST:
     DJNZ DRAW_EXPAND
+    ; Append the top two fractional bits after expanding the planet.
+    SLA C
+    RLA
+    SLA C
+    RLA
     RET
     ASSERT $ <= $3760
     DEFS $3760-$,0

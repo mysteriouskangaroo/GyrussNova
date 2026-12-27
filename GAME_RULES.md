@@ -48,8 +48,8 @@ Each spare ship earns 25,000 points. The ship in play earns nothing, and
 the ending payout cannot earn more ships. The ending shows the ship count multiplied by 25,000 and the resulting bonus.
 After about two seconds, the final score appears below for ten more seconds. The other player can finish their own trips.
 
-The ranking table's **STAGE** column between **SCORE** and **NAME** shows the number of stages cleared.
-A loss on stage 25 records 24. A fourth Earth finish records **ALL**.
+The ranking table's **STAGE** column shows the stage the player reached.
+A loss on stage 41 records 41. Only finishing the fourth Earth bonus earns **ALL**.
 Built-in entries have no recorded stage and leave the column blank.
 See the [ending implementation and MAME checks](docs/FOUR_TRIPS.md).
 
@@ -314,11 +314,11 @@ bonus still requires a clean wave. See [orb recovery](docs/ORBS_AFTER_DEATH.md).
 
 ## Random formation entrances and advance warnings
 
-With **Random formations** enabled, all four groups on a stage have
-different shapes. Combat and survival stages draw from ten shapes and bonus
-stages draw from twelve. Each group independently chooses clockwise or
-counterclockwise motion. Changing direction or entrance position cannot
-bring back a used shape. Dying or starting a new stage resets the choices.
+With **Random formations** enabled, each wave draws four different source
+planets from the six available. This applies to combat, survival and bonus
+waves. Each group gets a formation from its planet and an independent
+clockwise or counterclockwise direction. Once either Earth formation appears,
+both Earth formations are out until you die or start the next wave.
 
 With the setting off, the planet keeps its usual sequence and the primary
 sweep at two warps stays counterclockwise. Other waves still randomize

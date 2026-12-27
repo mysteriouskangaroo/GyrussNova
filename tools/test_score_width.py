@@ -32,7 +32,10 @@ def main():
    if rank is not None:expected.insert(rank,dict(score=score,initials=[0x83]*3));expected=expected[:5]
    cases.append(dict(kind='insert',player=player,score=score,leaders=leaders,qualifies=rank is not None,rank=rank or 0,expected=expected))
  cases.append(dict(kind='new',leaders=leaders,high=MAXIMUM))
- cases.append(dict(kind='rows',leaders=leaders,colors=[1,0,15,13,14]))
+ # Include the reported 41 in first place, blank defaults and the ALL marker.
+ tags=[41,97,96,1,0]+list(range(1,96))
+ for i in range(0,len(tags),5):
+  cases.append(dict(kind='rows',leaders=leaders,colors=[1,0,15,13,14],stages=tags[i:i+5]))
  for player in(0,1):
   # Each saved milestone is the last paid multiple of the selected interval.
   # Test just before, on, and past it, including a repeated check and rollover.

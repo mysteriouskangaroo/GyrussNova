@@ -8,8 +8,9 @@ The workbook controls the rule for each loop.
 | Yes | Random | Random |
 | No | Counterclockwise | Random |
 
-Random directions can repeat. A shape drawn on a randomized stage is
-unavailable in both directions until death or the next stage.
+Random directions can repeat. Once a randomized wave uses a planet,
+all formations from that planet are unavailable in both directions
+until death or the next wave.
 
 A direction describes the first stream's outgoing sweep at its original entrance,
 in the upright playfield. Some inner routes turn before reaching that entrance;

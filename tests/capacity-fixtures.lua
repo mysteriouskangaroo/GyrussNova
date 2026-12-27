@@ -438,6 +438,17 @@ local co=coroutine.create(function()
   check(attackers>0,'surviving added attackers still render')
   render_cases=render_cases+1
  end
+ phase='demo-credit-cleanup'
+ clear()
+ -- A credit during the demo enters this full-screen erase from $13A0.
+ -- Both the original activity bytes and the relocated sprite radii must go.
+ for i=0,58 do mem:write_u8(0x9000+16*i,255)end
+ for i=0,9 do mem:write_u8(0x9e50+4*i,80)end
+ for i=0,2 do mem:write_u8(0x9e80+8*i,90)end
+ invoke(0x0ecb)
+ for i=0,58 do check(mem:read_u8(0x9000+16*i)==0,'credit activity '..i)end
+ for i=0,9 do check(mem:read_u8(0x9e50+4*i)==0,'credit bullet '..i)end
+ for i=0,2 do check(mem:read_u8(0x9e80+8*i)==0,'credit mover '..i)end
  phase='complete-cleanup-with-score-and-code-preservation'
  clear();mem:write_u8(0x9b30,0x77)
  for a=0x9e00,0x9e40,16 do mem:write_u8(a,255)end

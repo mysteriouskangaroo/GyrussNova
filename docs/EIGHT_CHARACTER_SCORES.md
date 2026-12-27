@@ -15,7 +15,7 @@ score wraps to zero. High score and ranked records retain greater values.
 
 Stock leading-zero suppression remains, including its two-digit zero display.
 HUD fields start at upright x0/80/160,y8, each eight cells wide. Ranked scores
-occupy columns 5 through 12. The rank is in column 2. The completed stage or
+occupy columns 5 through 12. The rank is in column 2. The stage reached or
 ALL precedes the three initials in columns 21 through 23. The entry cursor
 uses the same position. The table keeps the existing font and row colors.
 
@@ -38,7 +38,7 @@ Life awards saturate at 255 and deaths cannot underflow zero.
 | 9B35..39 | Player2 score |
 | 9B40..67 | Five8-byte entries: five score bytes then three initial glyphs |
 | 940B..0F | High score; existing three bytes extended into940E/0F |
-| 9B3A..3E | One stage tag per ranked entry, one plus stages cleared. Zero is a built-in row and 97 displays ALL. |
+| 9B3A..3E | One stage tag per ranked entry, 1 through 96 for the stage reached. Zero is a built-in row and 97 displays ALL. |
 | 9B3F | Discarded sixth stage tag during backward insertion |
 
 The [four-trip ending](FOUR_TRIPS.md) uses the former gap at 9B3A..3F. These are existing physical work-RAM addresses,

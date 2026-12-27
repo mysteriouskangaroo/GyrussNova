@@ -9,7 +9,7 @@ Launch from the repository:
 ```
 
 A direct jump to a bonus stage loads the destination loop's settings before
-the first formation warning. Every jump starts a fresh set of shapes.
+the first formation warning. Every jump makes all six source planets available again.
 
 Start a game normally, then:
 

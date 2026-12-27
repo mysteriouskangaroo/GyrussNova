@@ -306,6 +306,9 @@ class CopyrightTests(unittest.TestCase):
                       (0x2115,0x2119),(0x42dc,0x4338),
                       (0x4c58,0x4c5a),(0x5f59,0x5f5b),(0x5f5e,0x5f73)):
             allowed.update(range(lo,hi))
+        # $0ECB also clears relocated shots on a coin during the demo.
+        self.assertEqual(game[0x0ef0:0x0ef6],bytes.fromhex('cd689b210090'))
+        allowed.update(range(0x0ef0,0x0ef6))
         # Display copy, adaptive stars, extra actors, parked saves and cleanup.
         for lo,hi in ((0x04e7,0x04ea),(0x08b4,0x08b6),(0x08c6,0x08c8),
                       (0x08e3,0x08f8),(0x09d2,0x09fa),(0x0e43,0x0e69),

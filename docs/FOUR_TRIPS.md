@@ -55,8 +55,9 @@ The five stage tags at `9B3A..9B3E` occupy the documented gap after both
 player scores. Cold boot clears them. New-credit clearing stops at `9B39`.
 A qualifying insertion shifts the tags backward with the same rank index
 as the score records, dropping the old fifth tag into `9B3F`. A tag of zero
-means no play history. Other values store one plus completed stages,
-so losing on stage one displays 0 and the completion tag 97 displays ALL.
+means no play history. Values 1 through 96 display the stage reached,
+including an unfinished stage. Only the ending advances the tag to 97,
+which displays ALL after the fourth Earth bonus.
 
 The new code fits the three main Z80 chips. It shares space with compact
 pose tables in `gyrussk.2`. Each of 256 poses on page `3F` stores two flip

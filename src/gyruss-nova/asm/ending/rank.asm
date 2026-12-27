@@ -37,12 +37,12 @@ RANK_STAGE:
     LD HL,RANK_ALL
     JR Z,RANK_WON
     RST $20
+    ; RANK_INSERT already stores the one-based stage reached. Convert
+    ; all B units to packed decimal. Only the completion tag 97 draws ALL.
     XOR A
-    JR RANK_TEST
 RANK_DECIMAL:
     INC A
     DAA
-RANK_TEST:
     DJNZ RANK_DECIMAL
     CALL $16FF
     JR RANK_DONE

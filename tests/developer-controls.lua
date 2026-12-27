@@ -34,16 +34,16 @@ tap(0x4ea,"developer-reset",function()if #jumps>0 then resets=resets+1 end end)
 tap(0x103,"developer-nmi",function()if nmi then nested=nested+1 end;nmi=emu.time()end)
 tap(0x1a8,"developer-nmi-return",function()if nmi then max_nmi=math.max(max_nmi,emu.time()-nmi);nmi=nil end end)
 -- Let the direct loop-two bonus jump play out to all four releases.
--- A second source or a different rotation/direction still has the same shape.
+-- All four records from one planet count as a single choice.
 local released,seen=0,{}
 tap(0x976a,"developer-bonus-release",function()
  if mem:read_u8(0x9609)~=27 or mem:read_u8(0x942b)~=3 then return end
  local id=mem:read_u8(0x9b2f)
  if id<24 or id>47 then fail("non-bonus source after jump")end
  if (mem:read_u8(0x9ead)&128)~=0 then
-  local shape=id&0xfd
-  if seen[shape]then fail("repeated bonus shape "..shape)end
-  seen[shape]=true
+  local planet=(id-24)//4
+  if seen[planet]then fail("repeated bonus planet "..planet)end
+  seen[planet]=true
  end
  released=released+1
 end)

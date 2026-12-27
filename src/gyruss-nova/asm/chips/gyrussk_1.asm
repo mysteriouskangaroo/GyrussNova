@@ -1198,8 +1198,21 @@ BONUS_RESULT_BLANK:
     DB $91,$21,$08,$96,$CD,$C0,$0E,$D8,$2D,$CD,$C0,$0E,$C9,$7E,$C6,$01 ; $0EB3
     DB $27,$77,$FE,$60,$D8,$36,$00,$C9,$21,$00,$98,$11,$04,$00,$AF,$06 ; $0EC3
     DB $3C,$77,$19,$10,$FC,$21,$00,$99,$06,$0E,$77,$19,$10,$FC,$21,$03 ; $0ED3
-    DB $98,$06,$04,$77,$19,$10,$FC,$32,$FD,$A7,$32,$FC,$A7,$21,$00,$90 ; $0EE3
-    DB $11,$10,$00,$06,$3B,$36,$00,$19,$10,$FB,$C9,$3A,$2C,$94,$F7,$11 ; $0EF3
+    DB $98,$06,$04,$77,$19,$10,$FC,$32,$FD,$A7,$32,$FC,$A7 ; $0EE3
+    ASSERT $ == $0EF0
+    ; Full screen changes, including a coin during the demo ($13A0).
+    ; Clear Nova's relocated shot and mover views before the next bank
+    ; copy. CAP_CLEAN returns DE=16 for the original actor erase below.
+    CALL CAP_CLEAN
+    LD HL,$9000
+    LD B,$3B
+CLEAR_SCREEN_ACTORS:
+    LD (HL),0
+    ADD HL,DE
+    DJNZ CLEAR_SCREEN_ACTORS
+    RET
+    ASSERT $ == $0EFE
+    DB $3A,$2C,$94,$F7,$11 ; $0EFE
     DB $0F,$00,$4C ; $0F03
     ASSERT $ == $0F06
 CAPTION_WARP_NAME:

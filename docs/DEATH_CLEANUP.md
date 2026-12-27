@@ -26,6 +26,18 @@ the hook then restores `HL=9900, DE=9901`. The original fourteen-particle erase,
 startup/round checks and native `1B77` checksum remain enabled. ROM sizes,
 clocks, scoring, progression settings, sound and graphics are unchanged.
 
+## Leaving the demo on a credit
+
+A coin during demo combat selects the start screen at `139D`. Its call at
+`13A0` enters the full-screen erase at `0ECB`. That erase cleared the
+original activity bytes but left the relocated shot radii intact. Each
+display copy kept sending the same shots to both sprite banks.
+
+At `0EF0` the erase now calls `CAP_CLEAN` to retire both shots and extra
+movers. The helper returns DE set to 16 for the original activity loop.
+This runs during a screen change and adds no work to regular combat frames.
+The capacity fixtures exercise all ten shot positions and three mover views.
+
 ## Verification
 
 Source `8fad117a8980`, archive `541d61035416`.

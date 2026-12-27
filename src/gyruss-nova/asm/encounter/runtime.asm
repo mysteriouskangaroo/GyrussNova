@@ -352,7 +352,7 @@ TUNE_SWEEP_TEST:
     ASSERT $ <= $9719
     DEFS $9719-$,0
     ASSERT $ == $9719
-; One draw per preview, without replacement until death or stage change.
+; Draw one planet per preview, without replacement until death or stage change.
 ; HL is the native pointer, A the catalog ID, D the ordered stage index.
 ; Return D unchanged for ordered groups or the pointer page for random
 ; groups. The queue keeps the ID and pointer until actual release.
@@ -361,20 +361,24 @@ TUNE_PICK_FORMATION:
     LD A,($9EAD)
     RLCA
     RET NC
+    LD A,6
+    CALL $3739 ; DRAW_PLANET
+    LD B,A
     LD A,($91AE)
     OR A
-    LD A,10
+    LD A,B
     JR Z,TUNE_PICK_REGULAR
-    LD A,12
-    CALL $3739 ; DRAW_TYPE, one choice for each pair of bonus aliases
-    RRCA
-    ADD A,A
-    ADC A,A ; Map rank to 0,1,4,5,...,20,21. Bit 1 is the variant.
-    ADD A,24
-    OR C
+    ADD A,24 ; All four bonus records per planet are eligible.
     JR TUNE_PICK_SELECTED
 TUNE_PICK_REGULAR:
-    CALL $3739
+    ; Two choices per planet, except Neptune and Uranus have only one.
+    ; Center on Saturn so only the two negative pairs need folding.
+    SRL A ; 0..11
+    SUB 4
+    JR NC,TUNE_PICK_INDEX
+    SRA A ; -4,-3,-2,-1 become -2,-2,-1,-1
+TUNE_PICK_INDEX:
+    ADD A,2 ; 0,0,1,1,2,3,4,5,6,7,8,9 in the regular catalog
     LD HL,$1602
     RST $08
     ASSERT $ <= $9740
