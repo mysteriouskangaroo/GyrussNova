@@ -1,5 +1,5 @@
 """Exhaustive retained-fraction/clock proof for source-defined entrance bins."""
-import itertools,json,subprocess
+import argparse,itertools,json,subprocess
 from project import ROOT,current_build,sha,write
 from entry_geometry import trajectory
 from progression import CONFIG
@@ -11,7 +11,10 @@ def active_profiles(document=None):
 
 def main():
  out,v=current_build('gyruss-nova',True)
- original,reference=current_build('originals')
+ parser=argparse.ArgumentParser()
+ parser.add_argument('--nova-model',action='store_true',help='Use only Nova source-built tables for the geometric model')
+ args=parser.parse_args()
+ original,reference=(out,v) if args.nova_model else current_build('originals')
  main=(original/'cpu-main.bin').read_bytes();sub=original/'cpu-sub-physical.bin'
  catalog=ROOT/'src/gyruss-nova/asm/formation-catalog.json'
  base=json.loads(catalog.read_text())['formations']
@@ -33,8 +36,8 @@ def main():
  proc=subprocess.run(['powershell','-NoProfile','-ExecutionPolicy','Bypass','-File',str(ROOT/'tools/Test-EntryBins.ps1'),'-Fixture',str(fixture),'-SubImage',str(sub),'-Output',str(result)],capture_output=True,text=True,timeout=900)
  write(run/'proof.log',proc.stdout+proc.stderr);assert proc.returncode==0,str(run/'proof.log')
  evidence=json.loads(result.read_text(encoding='utf-8-sig'));assert evidence['passed']
- report=dict(evidence,relative_profiles=profiles,source_sha256=v['source_sha256'],archive_sha256=v['archive_sha256'],reference_source_sha256=reference['source_sha256'],catalog_sha256=sha(catalog.read_bytes()),fixture_sha256=sha(fixture.read_bytes()),validator_sha256=sha((ROOT/'tools/entry_bin_validation.cs').read_bytes()),limits='Independent source-built native vector/projection model. Every65536 retained fractional combination for all active Entry/Bonus pairs; all four bonus phases, both route signs, sixteen bins and both sprite centering modes. Cue must intersect the actual sprite within3 frames of its first gate, never a later route loop; arrow error <=30 degrees against16-frame travel from that same actual cell-crossing frame. Native execution and live timing are separate.')
- write(out/'entry-bin-proof.json',report)
+ report=dict(evidence,model_tree='gyruss-nova' if args.nova_model else 'originals',relative_profiles=profiles,source_sha256=v['source_sha256'],archive_sha256=v['archive_sha256'],reference_source_sha256=reference['source_sha256'],catalog_sha256=sha(catalog.read_bytes()),fixture_sha256=sha(fixture.read_bytes()),validator_sha256=sha((ROOT/'tools/entry_bin_validation.cs').read_bytes()),limits='Independent source-built native vector/projection model. Every65536 retained fractional combination for all active Entry/Bonus pairs; all four bonus phases, both route signs, sixteen bins and both sprite centering modes. Both arrow and shape must intersect the sprite at the first gate tick. Direction error must be <=30 degrees against the next 16 native ticks. Native execution and live timing are separate.')
+ write(out/('entry-bin-proof-nova.json' if args.nova_model else 'entry-bin-proof.json'),report)
  print({k:v for k,v in report.items()if k!='formations'},flush=True)
 
 if __name__=='__main__':main()

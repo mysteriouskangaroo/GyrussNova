@@ -383,7 +383,7 @@ def validate_image(main):
                               (0x41a6,'cdb0a6'),
                               (0x0e2f,'cdd341'),
                               (0x41d3,'d511ffffcd9441d11605ffc9'),
-                              (0x549e,'af00320a9b3e40320f9bc30756'),
+                              (0x52e6,'3a0b9bf5dd21249bfd21089bfd360740'), (0x5315,'c30756'), (0x5607,'6f22099b'),
                               (0x26e2,'3aae91a7c27131'),
                               (0x4ecb,'3a0a9621a244d7eb'+('3a479efe02cae04e' if fast_independent() else 'c3db4e0000000000')),
                               (0x335a,'c360a6af322c9bc9'),

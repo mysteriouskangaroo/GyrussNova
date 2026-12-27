@@ -3,9 +3,11 @@ using System.Collections.Generic;
 public static class EntryBinValidator {
  public class Route { public int id,reverse,phase,stream,offset; public bool inner; public int[] a,r; }
  struct Point { public bool valid; public int left,top,x,y; }
- struct Cue { public int address,head; }
+ struct Cue { public int address,head,bearing; public bool single,arrowLeft; }
  static List<Route> routes=new List<Route>(); static Point[] points=new Point[65536];
- public static int MaximumCrossingDistance; public static long Checked,Accepted,EvaluatedFractionClasses; public static double MaximumError; static long trialCount; static double trialError;
+ public static int MaximumCenterSteps,MaximumOuterSteps;
+ public const int MaximumCrossingDistance=0; // Only the first gate tick is accepted.
+  public static long Checked,Accepted,EvaluatedFractionClasses; public static double MaximumError; static long trialCount; static double trialError;
  public static void Setup(byte[] sub) {
   for(int r=0;r<256;r++)for(int a=0;a<256;a++) {
    int radius=sub[r], mx=radius*sub[0x401+a*2]/256,my=radius*sub[0x601+a*2]/256;
@@ -21,53 +23,67 @@ public static class EntryBinValidator {
   int a=(((c.a[k]+af)&65535)>>8)+rotation; int r=((c.r[k]+rf)&65535)>>8;
   return r*256+(a&255);
  }
+ static bool HighCurl(Route c) { return c.id%48==12 || c.id%48==14; }
+ static int Limit(Route c) {
+  int id=c.id%48;
+  return HighCurl(c)?202:id>=12&&id<20?207:186;
+ }
  static int Gate(Route c,int rotation,int af,int rf) {
   // Live forecast tests the crossing after each of its64 steps, including64.
   for(int k=0;k<c.a.Length-16&&k<(c.inner?65:64);k++) { int ix=Index(c,rotation,af,rf,k),r=ix>>8;
-   if((c.inner?r<=168:r>=40&&r<45)&&points[ix].valid)return k;
+   if((c.inner?r<=Limit(c):r>=40&&r<45)&&points[ix].valid)return k;
   } return -1;
  }
+ static bool SingleInner(Route c) { return c.inner && !routes.Exists(other=>other.id==c.id && other.stream==1); }
  static Cue MakeCue(Route c,int rotation) {
   int k=Gate(c,rotation,0,0);if(k<0)throw new Exception("No reference gate");
   int ix=Index(c,rotation,0,0,k);Point p=points[ix];
-  { // Marker lies on the selected24px inner or111px ship-orbit gate.
-   int a=ix&255; p=c.inner?innerPoints[a]:outerPoints[a];
+  { // Marker lies on the selected 15/16/19px inner or111px ship-orbit gate.
+   int a=ix&255; p=!c.inner?outerPoints[a]:!SingleInner(c)?pairPoints[a]:HighCurl(c)?innerPoints[a]:lowPoints[a];
   }
-  int x=Math.Max(0,Math.Min(200,p.left-1)), y=Math.Max(24,Math.Min(248,p.top+7));
-  int address=0x8400+((239-x)/8)*32+y/8-32;
-  return new Cue{address=address,head=((ix+c.offset+8)&255)/16};
+  bool single=SingleInner(c);
+  int x=p.left+8, y=Math.Max(24,Math.Min(248,p.top+(c.inner?4:7)));
+  // Place the arrow on the crossing first. Choose the neighbor on
+  // the side containing more of the actual ship, including at the edges.
+  if(x>=8&&x<86)x+=x<40?-3:x<64?-1:1;
+  int arrow=0x8400+((239-x)/8)*32+y/8;
+  bool arrowLeft=(x&4)!=0;
+  int address=arrowLeft?arrow:arrow+32;
+  if(address<0x8460||address>=0x87c0)throw new Exception("Hidden preview column");
+  return new Cue{address=address,bearing=ix&255,arrowLeft=arrowLeft,single=single,head=((ix+Math.Min(127,c.offset)+8)&255)/16};
  }
- static Point[] innerPoints=new Point[256],outerPoints=new Point[256];
+ static Point[] lowPoints=new Point[256],innerPoints=new Point[256],pairPoints=new Point[256],outerPoints=new Point[256];
  public static void SetupInner(byte[] sub) {
-  foreach(int radius in new int[]{24,108})for(int a=0;a<256;a++) {
+  foreach(int radius in new int[]{15,16,19,108})for(int a=0;a<256;a++) {
    int x=radius*sub[0x401+a*2]/256,y=radius*sub[0x601+a*2]/256;
    if(sub[0x400+a*2]>=128)x=-x;if(sub[0x600+a*2]>=128)y=-y;
    Point p=new Point{valid=true,left=((120+x)&255)-17,top=(124+y)&255,x=x,y=y};
-   if(radius==24)innerPoints[a]=p;else outerPoints[a]=p;
+   if(radius==15)lowPoints[a]=p;else if(radius==16)innerPoints[a]=p;else if(radius==19)pairPoints[a]=p;else outerPoints[a]=p;
   }
  }
- static bool Overlap(Point p,Cue q,bool inner,int shift) {
-  int wx=232-((q.address-0x8400)/32)*8,wy=(q.address%32)*8;
-  int l=Math.Max(0,p.left),r=Math.Min(223,p.left+15),right=wx+7;
-  if(wx>r||right<l)return false;
+ static bool Overlap(Point p,Cue q,int shift) {
+  int x=232-((q.address-0x8400)/32)*8,wy=(q.address%32)*8;
+  int ax=x+(q.arrowLeft?0:8),wx=x+(q.arrowLeft?8:0);
+  int l=Math.Max(0,p.left),r=Math.Min(223,p.left+15);
+  if(ax>r||ax+7<l||wx>r||wx+7<l)return false;
+  if(q.single && (ax+3<l || ax+4>r))return false;
   int top=(p.top-shift)&255,second=(top+8)&255;
+  if(q.single && (wy+3<top || wy+4>top+15))return false;
   return wy<=Math.Min(255,top+7)&&wy+7>=top||wy<=Math.Min(255,second+7)&&wy+7>=second;
  }
- // A tile is an8px area, not a point at one arbitrarily rounded frame.
- // Require a real first-approach crossing within3 frames of the radial gate;
- // a later loop, arbitrary screen position or forecast-only overlap cannot pass.
+ // The gate selects one tick. Require both tiles to intersect the same
+ // ship at that tick in both centering modes. Check() measures direction
+ // from that exact pose, so a later turn cannot mask an incorrect arrow.
  static int Crossing(Route c,int rotation,int af,int rf,Cue cue) {
-  int gate=Gate(c,rotation,af,rf); if(gate<0)return -1;
-  for(int distance=0;distance<=3;distance++)for(int sign=0;sign<(distance==0?1:2);sign++) {
-   int k=gate+(sign==0?distance:-distance);if(k<0||k+16>=c.a.Length)continue;
-   Point p=points[Index(c,rotation,af,rf,k)];
-   if(p.valid && Overlap(p,cue,c.inner,0)&&Overlap(p,cue,c.inner,4)) {
-    Point end=points[Index(c,rotation,af,rf,k+16)];
-    double direction=Math.Atan2(end.y-p.y,end.x-p.x)*180/Math.PI;
-    if(Math.Abs(((cue.head*22.5-direction+540)%360)-180)>30)continue;
-    MaximumCrossingDistance=Math.Max(MaximumCrossingDistance,distance);return k;
-   }
-  }return -1;
+  int gate=Gate(c,rotation,af,rf);
+  if(gate<0)return -1;
+  Point arrival=points[Index(c,rotation,af,rf,gate)];
+  return Overlap(arrival,cue,0)&&Overlap(arrival,cue,4)?gate:-1;
+ }
+ static void Separate(Cue first,ref Cue second) {
+  // Addresses are left tiles in reverse column order. Mirror the packed
+  // comparison, ignoring the pending arrow-side flags in both high bytes.
+  if(((second.address-first.address+32)&0x3f9f)==0)second.address^=1;
  }
  static bool Check(Route c,int rotation,Cue cue) {
   // Include the final paired-stream adjustment in the HUD clearance proof.
@@ -88,7 +104,17 @@ public static class EntryBinValidator {
    int weight=((ai+1<aa.Length?aa[ai+1]:256)-af)*((ri+1<rr.Length?rr[ri+1]:256)-rf);
    Checked+=weight;trialCount+=weight;EvaluatedFractionClasses++;
    int k=Crossing(c,rotation,af,rf,cue);if(k<0)return false;
-   Point p=points[Index(c,rotation,af,rf,k)];
+   int ix=Index(c,rotation,af,rf,k);
+   // Measure the firing line separately from the 16-step movement arrow.
+   int steps=Math.Abs(((ix-cue.bearing+128)&255)-128);
+   if(c.inner) {
+    MaximumCenterSteps=Math.Max(MaximumCenterSteps,steps);
+    if(steps>1)return false;
+   } else {
+    MaximumOuterSteps=Math.Max(MaximumOuterSteps,steps);
+    if(steps>3)return false;
+   }
+   Point p=points[ix];
    Point end=points[Index(c,rotation,af,rf,k+16)];
    double direction=Math.Atan2(end.y-p.y,end.x-p.x)*180/Math.PI;
    double err=Math.Abs(((cue.head*22.5-direction+540)%360)-180);
@@ -118,7 +144,7 @@ public static class EntryBinValidator {
     Route first=routes.Find(c=>c.id==id&&c.reverse==rev&&c.phase==0&&c.stream==0);
     Route second=routes.Find(c=>c.id==id&&c.reverse==rev&&c.phase==0&&c.stream==1);
     Cue one=MakeCue(first,r),two=second==null?one:MakeCue(second,r);
-    if(second!=null&&(one.address==two.address||Math.Abs(one.address-two.address)==32))two.address^=1;
+    if(second!=null)Separate(one,ref two);
     foreach(Route c in routes)if(c.id==id&&c.reverse==rev)if(!Check(c,r,c.stream==0?one:two)){valid=false;break;}
    }
    if(valid)safe.Add(rotation);
@@ -134,7 +160,7 @@ public static class EntryBinValidator {
     Route first=routes.Find(c=>c.id==id&&c.reverse==reverse&&c.phase==0&&c.stream==0);
     Route second=routes.Find(c=>c.id==id&&c.reverse==reverse&&c.phase==0&&c.stream==1);
     Cue one=MakeCue(first,rotation),two=second==null?one:MakeCue(second,rotation);
-    if(second!=null&&(one.address==two.address||Math.Abs(one.address-two.address)==32))two.address^=1;
+    if(second!=null)Separate(one,ref two);
     foreach(Route c in routes)if(c.id==id&&c.reverse==reverse) {
      if(!Check(c,rotation,c.stream==0?one:two)){valid=false;break;}
     }
@@ -150,7 +176,7 @@ public static class EntryBinValidator {
    Route first=routes.Find(c=>c.id==id&&c.reverse==reverse&&c.phase==0&&c.stream==0);
    Route second=routes.Find(c=>c.id==id&&c.reverse==reverse&&c.phase==0&&c.stream==1);
    Cue one=MakeCue(first,rotation),two=second==null?one:MakeCue(second,rotation);
-   if(second!=null&&(one.address==two.address||Math.Abs(one.address-two.address)==32))two.address^=1;
+   if(second!=null)Separate(one,ref two);
    foreach(Route c in routes)if(c.id==id&&c.reverse==reverse)
     if(!Check(c,rotation,c.stream==0?one:two))throw new Exception("Unsafe bin formation="+id+" rotation="+rotation+" reverse="+reverse+" phase="+c.phase+" stream="+c.stream);
   }

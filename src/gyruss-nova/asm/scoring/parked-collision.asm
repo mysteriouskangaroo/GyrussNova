@@ -44,22 +44,23 @@ PARKED_SHOT_RING:
     XOR A
     RET
 ; At the native radii 240/216/192, different bearings can project to
-; the very same pixel. Cover those differences with symmetric bounds of
-; 8/6/4 steps. Even the widest stays below half the 21-step spacing.
+; the same pixel (8/6/4 steps). Allow two more steps for a moving target
+; between alternate collision passes and pixel rounding. Even the widest
+; single-shot window stays below half the 21-step identity spacing.
 PARKED_SHOT_INNER:
-    LD A,8
+    LD A,10
     EXX
     LD HL,$90B0
     LD IY,$9860
     JR PARKED_SHOT_SCAN
 PARKED_SHOT_MIDDLE:
-    LD A,6
+    LD A,8
     EXX
     LD HL,$9170
     LD IY,$9890
     JR PARKED_SHOT_SCAN
 PARKED_SHOT_OUTER:
-    LD A,4
+    LD A,6
     EXX
     LD HL,$9230
     LD IY,$98C0

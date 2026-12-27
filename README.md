@@ -1,11 +1,24 @@
 # Gyruss Nova
 
+**[Continues and initials](docs/CONTINUES.md)**
+
+After losing your last ship, press your own Start button to continue. Hold Up
+and press your Start button to end the run. Use Up or Down to choose letters
+and either Start button to confirm each initial.
+
 **[Interactive formation guide](docs/formation-indicators.html)**
 
 See all 10 regular and 12 bonus indicators beside animated flight paths.
 Pause, rotate or mirror a route to match what you saw in play. The gold
 symbol shows the main turns. The curved arrow in the game shows the initial
 direction and whether the ships turn clockwise or counterclockwise.
+The symbols and arrows pulse gold together, even when you aim or fire
+through them. Line up with the arrow and allow time for the shot to travel.
+Ships entering from outside cross the arrow at your orbit. From the center,
+Mars and Jupiter's Low Curl (the open D) cross at 15 pixels, Jupiter's High
+Curl at 16 pixels, and the paired Neptune and Saturn bonus streams at 19
+pixels. The shape can sit on either side of the arrow. Randomized formations
+keep their own crossing distances on every planet.
 
 Open the HTML file in a browser. It works offline and refreshes automatically
 with every Nova build, including source-only builds.
@@ -76,12 +89,13 @@ Run in PowerShell from this directory:
 ./tools/Start-Mame.ps1 -Stage 49
 ```
 
-A normal variation build assembles all gameplay/graphics sources, verifies
-layout and native integrity constraints, creates the complete merged
-`gyruss.7z`, tests that exact archive in MAME, and deploys it to
-`C:/games/mame/MAME 0.158 ROMs/gyruss.7z`. The first installed archive is kept
-at `build/deployment-backup/gyruss.pre-build.7z`. The source archive under
-`roms/` is immutable. Packaging retains all **22 files and three folders**, with
+The build creates only `src/gyruss-nova/build/mame-roms/gyruss.zip`.
+MAME tests the complete ZIP and `Start-Mame.ps1` loads it directly.
+The source archive under `roms/` is immutable.
+
+Deployment remains blocked by hardware timing checks. When enabled, it
+targets `C:/games/mame/MAME 0.158 ROMs/gyruss.zip` and keeps the first
+installed ZIP at `build/deployment-backup/gyruss.pre-build.zip`. Packaging retains all **22 files and three folders**, with
 sound and clone contents checked byte for byte. Shared parent changes may also
 affect clones; preserving them does not establish unchanged clone gameplay.
 

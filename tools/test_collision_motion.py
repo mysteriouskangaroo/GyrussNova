@@ -14,7 +14,7 @@ def main():
  for name,actor,output,id,radius,speed in targets:
   for phase in(0,1):
    for double in(False,True):
-    width={'parked-inner':8,'parked-middle':6,'parked-outer':4}.get(name)
+    width={'parked-inner':10,'parked-middle':8,'parked-outer':6}.get(name)
     offsets=(0,30)
     if not double and speed==0:
      offsets+=(width,-width,width+1,-width-1) if width else (6,)

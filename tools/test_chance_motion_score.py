@@ -10,6 +10,9 @@ def main():
         out,v=current_build(tree,True);archive=Path(v['archive']);run=out/'chance-motion-score';run.mkdir(exist_ok=True)
         (run/'result.json').unlink(missing_ok=True)
         env=os.environ.copy();env['GYRUSS_FIRE_NOVA']=str(int(tree=='gyruss-nova'))
+        if tree=='gyruss-nova':
+            from test_three_warp_formations import chance_batches
+            env['GYRUSS_BATCHES']=str(chance_batches(out, run))
         p=subprocess.run([config()['mame'],'gyruss','-noreadconfig','-rompath',str(archive.parent),'-window','-video','none','-sound','none',
           '-nothrottle','-skip_gameinfo','-seconds_to_run','500','-autoboot_delay','0','-autoboot_script',str(ROOT/'tests/chance-motion-score.lua'),
           '-cfg_directory',str(run/'cfg'),'-nvram_directory',str(run/'nvram')],cwd=run,env=env,capture_output=True,text=True,timeout=120)

@@ -16,6 +16,9 @@ def main():
         runtime=output/'combat-challenge-test';runtime.mkdir(exist_ok=True)
         (runtime/'result.json').unlink(missing_ok=True)
         env=os.environ.copy();env['GYRUSS_FIRE_NOVA']=str(int(tree=='gyruss-nova'))
+        if tree=='gyruss-nova':
+            from test_three_warp_formations import chance_batches
+            env['GYRUSS_BATCHES']=str(chance_batches(output, runtime))
         cmd=[config()['mame'],'gyruss','-noreadconfig','-rompath',str(archive.parent),'-window','-video','none','-sound','none',
              '-nothrottle','-skip_gameinfo','-seconds_to_run','120','-autoboot_delay','0',
              '-autoboot_script',str(ROOT/'tests/combat-challenge.lua'),'-cfg_directory',str(runtime/'cfg'),'-nvram_directory',str(runtime/'nvram')]

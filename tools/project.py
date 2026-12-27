@@ -216,9 +216,9 @@ def check_source_layout(path, origin):
         match = re.fullmatch(r"ORG\s+\$([0-9a-f]+)", code, re.I)
         if match:
             origins.append(int(match[1], 16))
-        elif re.fullmatch(r'INCLUDE "\.\./(?:warnings|progression|scoring|capacity|encounter|ending)/[a-z-]+\.asm"', code):
+        elif re.fullmatch(r'INCLUDE "\.\./(?:warnings|progression|scoring|capacity|encounter|ending|continue)/[a-z-]+\.asm"', code):
             include=(path.parent/code.split('"')[1]).resolve()
-            if include.parent not in [(path.parent.parent/d).resolve() for d in ('warnings','progression','scoring','capacity','encounter','ending')]:
+            if include.parent not in [(path.parent.parent/d).resolve() for d in ('warnings','progression','scoring','capacity','encounter','ending','continue')]:
                 raise ValueError('Warning source include escaped its assembly directory')
             check_source_layout(include, None)
         elif path.name=='payload.asm' and path.parent.name=='capacity' and code in ('DISP $9A00','DISP $9B68','DISP $9EB0','ENT'):
@@ -520,13 +520,13 @@ def structural(chips, manifest):
         for address, expected in ((0x355e,"cdff2700" if "survival_wave_v1" in manifest.get("features",{}) else "cd200300"),(0x3581,"cd"+link["TUNE_ACTOR_VECTOR"].to_bytes(2,"little").hex() if independent else "cd5404"),
                                   (0x358c,"cd7404"),(0x359a,"cda61e"),
                                   (0x5c1f,"c33611"),(0x57e9,"cd7104"),(0x367a,"cdf553"),
-                                  (0x5f4,"c3a153"),(0x26be,"3a0090"),(0x3658,"cd995300")):
+                                  (0x5f4,"c3a153"),(0x26be,"3a0090"),(0x3658,"cd115400"),(0x0376,"cd095400")):
             if main[address:address+len(bytes.fromhex(expected))] != bytes.fromhex(expected):
                 raise ValueError(f"Entrance hook changed at{address:04X}")
         if "survival_wave_v1" not in manifest.get("features",{}) and main[0x35a8:0x35b3] != bytes.fromhex("d9dd7e0987c6606f26377e"):
             raise ValueError("Native coordinate lookup page-bound assumption changed")
         for row in ([2,3,6,7,10,11,14,15,18,19,22,23] if orb_spread else range(24)):
-            counts=[main[int.from_bytes(main[0x5152+row*8+i*2:0x5154+row*8+i*2],'little')] for i in range(4)]
+            counts=[main[0x5300+main[int.from_bytes(main[0x5152+row*8+i*2:0x5154+row*8+i*2],'little')]] for i in range(4)]
             if any(n>10 for n in counts) or sum(counts)!=(40 if row%4==2 else 36):
                 raise ValueError("Native IDs/ten-slot formation capacity exceeded")
         if main[0x4f6f] != 0:
@@ -559,10 +559,15 @@ def structural(chips, manifest):
                 raise ValueError("Late player update must be skipped")
         from entry_formations import flags
         sub=chips['gyrussk.9']
-        if main[0x525a:0x525f] != bytes.fromhex('ebe7ebc900') or main[0x53d0:0x53d9] != bytes.fromhex('211a9b7eee0177c900'):
+        if main[0x5422:0x5427] != bytes.fromhex('ed44e03dc9') or main[0x3db:0x3de] != bytes.fromhex('cdb452') or main[0x53d0:0x53d9] != bytes.fromhex('211a9b7eee0177c900'):
             raise ValueError('Both emanation cells must lie inside the actual crossing sprite')
-        if main[0x5561:0x556a] != bytes.fromhex('fd7e00fea93fd81e18') or any(not 24<=sub[r]<=25 for r in range(165,169)):
-            raise ValueError('Center gate must follow the native outward24px crossing with at most1px radial overshoot')
+        if (main[0x5250:0x5260] != bytes.fromhex('2a049bcb1cd2d0567de606c35f550000')
+                or main[0x555f:0x556b] != bytes.fromhex('cd9e54fd7e00ba3fd8c36052')
+                or main[0x549e:0x54ac] != bytes.fromhex('1113bbc81110cbcb7dc0110fd0c9')
+                or sub[186]!=19
+                or sub[207]!=15
+                or any(sub[r]!=16 for r in range(199,203))):
+            raise ValueError('Center gates require 15px for Mars and Low Curl, 16px for High Curl and 19px for paired streams')
         if main[0x570e:0x574e]!=bytes(sub[0x601+2*i]for i in range(64)):
             raise ValueError('Warning projection must use the native source-built radius/trig data')
         catalog_document=json.loads((ROOT/'src/gyruss-nova/asm/formation-catalog.json').read_text())
@@ -585,11 +590,16 @@ def structural(chips, manifest):
         if main[0x3346:0x3349]!=bytes.fromhex('c3164f'):
             raise ValueError('Forecast must use native geometric steps')
         from formation_model import transform
+        # The catalog retains stable source IDs. Descriptors follow source
+        # order in the five fixed banks, including aliases shared across rows.
+        sources=sorted({f['storage_address'] for f in catalog})
+        locations=[base+7*j for base,count in ((0x2154,4),(0x526f,8),(0x5466,8),(0x5536,4),(0x556e,4)) for j in range(count)]
+        descriptors=dict(zip(sources,locations,strict=True))
         for f in catalog:
             if f['storage_rotation']&31 or not isinstance(f['storage_reverse'],bool):
                 raise ValueError('Packed storage transforms require32-unit rotations and boolean reversal')
-            p=f['storage_address'];n=main[p]
-            records=[tuple(main[p+1+3*i:p+4+3*i])for i in range(n)]
+            p=descriptors[f['storage_address']]
+            records=unpack_batch(main,p)
             if transform(records,rotation=f['storage_rotation'],reverse=f['storage_reverse'])!=[tuple(r)for r in f['records']]:
                 raise ValueError(f"Formation storage alias changed geometry: {f['id']}")
             row=((f['id']%24//4)*4+(2 if f['chance']else 23))%24
@@ -621,7 +631,7 @@ def structural(chips, manifest):
             if row not in (1,3,7,12,15):raise ValueError('Unreviewed native secondary vector selector')
             for batch in range(4):
                 f=catalog[((row+1)&0xfc)+batch]
-                if int.from_bytes(main[table+batch*2:table+batch*2+2],'little')!=f['storage_address']:
+                if int.from_bytes(main[table+batch*2:table+batch*2+2],'little')!=descriptors[f['storage_address']]:
                     raise ValueError('Secondary selector bypasses its proved storage alias')
         if main[0x3345]!=0xc9 or main[0x4ab2]!=0xc9 or main[0x4ab3:0x4abb]!=bytes.fromhex('6465656666676767'):
             raise ValueError('Native boundaries/appearance data beside retired launch records changed')
@@ -655,6 +665,13 @@ def structural(chips, manifest):
                         raise ValueError('Runtime arrow calibration differs from source speed metadata')
         from generate_warning_art import icon_banks
         regular, bonus = icon_banks(catalog)
+        if [(f['id'],bool(profile(f)&128)) for f in catalog if f['inner'] and profile(f)&2] != [(12,True),(13,False),(14,True),(15,False)]:
+            raise ValueError('Early exit marker must select only both Jupiter combat shapes')
+        for f in catalog:
+            if f['inner']:
+                single = bool(profile(f) & 6)
+                if single == f['paired'] or (single and bool(profile(f) & 128) != (f['id'] in (12,14))):
+                    raise ValueError('Inner icon bits must distinguish paired streams, High Curl and other singles')
         if main[0x1540:0x154c]!=bytes(regular) or main[0x1550:0x155c]!=bytes(bonus):
             raise ValueError('Combat or bonus warning table differs from source')
         for f in catalog:
@@ -667,7 +684,7 @@ def structural(chips, manifest):
                 or main[0x54b3:0x54ba] != bytes.fromhex('7de60784c33845')
                 or main[0x4538:0x4540] != bytes.fromhex('5f3aae91e61083c9')):
             raise ValueError('Queued formation indicator lookup changed')
-        if any(f['arrow_offset']%8 or not 0<abs(f['arrow_offset'])<128 or f['arrow_window_frames']!=16 or f['arrow_max_error_degrees']>30 for f in catalog):
+        if any(f['arrow_offset']%8 or not (-128<=f['arrow_offset']<128 and f['arrow_offset']!=0) or f['arrow_window_frames']!=16 or f['arrow_max_error_degrees']>30 for f in catalog):
             raise ValueError('Unvalidated per-formation outgoing path profile')
         if main[0x3530:0x353d]!=bytes.fromhex('212e907ea7c2ca3535dd211090') or main[0x1136:0x1146]!=bytes.fromhex('cd4f00cd5255cd5a56c3800200000000'):
             raise ValueError('Native release timing / real-frame warning tick hook changed')
@@ -681,7 +698,7 @@ def structural(chips, manifest):
             raise ValueError('Forward warning clock must follow native appearances and last-enemy bonus')
         if main[0x461:0x471]!=bytes.fromhex('c3e51e32fe9132989ec9cb80cb9079c9'):
             raise ValueError('Appearance/count trampoline must preserve native route and cohort ownership')
-        if main[0x5552:0x5561]!=bytes.fromhex('3a039ba7c8212c9b35c0c3ef56')+bytes(2):
+        if main[0x5552:0x555f]!=bytes.fromhex('3a039ba7c8212c9b35c0c3ef56'):
             raise ValueError('Visible-warning lifetime must erase artwork without forgetting the queued formation')
         schedule=bytes.fromhex('dde53a029ba7cce756dde121989e7ea7280135c3ef26')
         schedule+=bytes.fromhex(count_code(policy))
@@ -697,14 +714,14 @@ def structural(chips, manifest):
                 raise ValueError("Warning artwork differs from source formation catalog")
         if catalog_document.get('outer_warning_gate') != {'radius_parameter':40,'radius_pixels':111,'marker_radius_pixels':108,'overshoot_parameter_end':45,'reference':'native ship collision orbit5921'} or sub[40]!=111:
             raise ValueError('Outer warning must use the native ship orbit')
-        if main[0x56d0:0x56de] != bytes.fromhex('fd7e00d628fe053fd81e6cc35f52'):
+        if main[0x56d0:0x56de] != bytes.fromhex('fd7e00d628fe053fd81e6cc36052'):
             raise ValueError('Outer forecast must wait for the actual inward orbit crossing')
         for address, expected in ((0x280,'3a039ba7cae15647cde502d2de56'),
-                                  (0x28e,'180500000000003a0094e608'),(0x48f,'f5af32029b32039b320e9bf13200c0c9'),
+                                  (0x28e,'3a0094e6080e2120020e2f21109b'),(0x48f,'f5af32029b32039b320e9bf13200c0c9'),
                                   (0x565a,'cde502d2e756c39e55'),
                                   (0x559e,'cdab9ad0c3b80300'),
                                   (0x56de,'cde756214395c3225c'),
-                                  (0x56e7,'f5cdef56f1c38f043a039ba7c8470e00c3a002')):
+                                  (0x56e7,'f5cdef56f1c38f043a039ba7c8470e00c39902')):
             if main[address:address+len(bytes.fromhex(expected))] != bytes.fromhex(expected):
                 raise ValueError(f'Warning cleanup/drain/reset contract changed at{address:04X}')
         if any(type(f.get('direction_reference_clockwise')) is not bool for f in catalog):
@@ -945,7 +962,7 @@ def package(chips, output, sound_tempo=None):
         if before.get(name) != {"size": size, "directory": False}:
             raise ValueError("Missing sound input: "+name)
     template_hash = sha(template.read_bytes())
-    archive = output/"mame-roms/gyruss.7z"
+    archive = output/"mame-roms/gyruss.zip"
     archive.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="gyruss-package-", dir=output) as temp:
         temp = Path(temp)
@@ -966,7 +983,7 @@ def package(chips, output, sound_tempo=None):
         # Recompress every member, including the original directories. The
         # supplied archive has a non-member trailing block that 7-Zip cannot
         # update in place. Verify every path and unchanged byte after creation.
-        result = subprocess.run([str(resolve(config()["seven_zip"])), "a", "-t7z", "-mx=9", str(archive), "*"],
+        result = subprocess.run([str(resolve(config()["seven_zip"])), "a", "-tzip", "-mx=9", str(archive), "*"],
                                 cwd=stage, text=True, capture_output=True, timeout=120)
         write(output/"archive-update.log", result.stdout+result.stderr)
         if result.returncode:
@@ -998,7 +1015,10 @@ def current_build(tree, require_package=False):
         if sha((output/"chips"/name).read_bytes()) != digest:
             raise ValueError("Built chip changed: "+name)
     if require_package:
-        if not report.get("packaged") or sha(Path(report["archive"]).read_bytes()) != report["archive_sha256"]:
+        if not report.get("packaged") or Path(report["archive"]) != output/"mame-roms/gyruss.zip":
+            raise ValueError("Expected a complete gyruss.zip build")
+        assert_no_conflicts(output/"mame-roms")
+        if sha(Path(report["archive"]).read_bytes()) != report["archive_sha256"]:
             raise ValueError("Complete validated archive missing or changed; rebuild first")
     return output, report
 
@@ -1016,13 +1036,14 @@ def smoke(args, archive_path=None, report_name="mame-smoke"):
     if sha(archive.read_bytes()) != verification["archive_sha256"]:
         raise ValueError("Test archive differs from validated build")
     # An isolated rompath containing just the exact complete archive avoids CRC
-    # fallback to a conflicting ZIP, loose directory or another installed set.
+    # fallback to a conflicting archive, loose directory or another installed set.
     runtime = output/report_name
     runtime.mkdir(parents=True, exist_ok=True)
     isolated = runtime/"roms"
     isolated.mkdir(exist_ok=True)
-    tested = isolated/"gyruss.7z"
+    tested = isolated/"gyruss.zip"
     remove_output(tested)
+    assert_no_conflicts(isolated)
     shutil.copy2(archive, tested)
     result_path = output/(report_name+".json")
     result_path.unlink(missing_ok=True)
@@ -1061,7 +1082,7 @@ def smoke(args, archive_path=None, report_name="mame-smoke"):
 
 
 def assert_no_conflicts(directory):
-    conflicts = [directory/name for name in ("gyruss.zip", "gyruss") if (directory/name).exists()]
+    conflicts = [directory/name for name in ("gyruss.7z", "gyruss") if (directory/name).exists()]
     if conflicts:
         raise ValueError("Conflicting installed set would make loading ambiguous: "+", ".join(map(str, conflicts)))
 
@@ -1072,23 +1093,23 @@ def deploy(archive, output):
     target = resolve(settings["rom_directory"]).resolve()
     target.mkdir(parents=True, exist_ok=True)
     assert_no_conflicts(target)
-    destination = target/"gyruss.7z"
+    destination = target/"gyruss.zip"
     template = resolve(settings["template"]).resolve()
     if destination.resolve() == template:
         raise ValueError("Deployment must not overwrite immutable input")
     backup_dir = ROOT/"build/deployment-backup"
     backup_dir.mkdir(parents=True, exist_ok=True)
-    backup = backup_dir/"gyruss.pre-build.7z"
+    backup = backup_dir/"gyruss.pre-build.zip"
     if destination.exists() and not backup.exists():
         shutil.copy2(destination, backup)
-        write(backup_dir/"first-deployment.json", {"created_utc": now(), "original": str(destination),
+        write(backup_dir/"first-zip-deployment.json", {"created_utc": now(), "original": str(destination),
               "backup": str(backup), "sha256": sha(backup.read_bytes())})
-    previous = output/"deployment-previous.7z"
+    previous = output/"deployment-previous.zip"
     had_previous = destination.exists()
     if had_previous:
         remove_output(previous)  # Prior snapshots may inherit the installed archive's read-only bit.
         shutil.copy2(destination, previous)
-    temporary = target/"gyruss.nova-pending.7z"
+    temporary = target/"gyruss.nova-pending.zip"
     try:
         shutil.copy2(archive, temporary)
         temporary.chmod(temporary.stat().st_mode | stat.S_IWRITE)
@@ -1128,8 +1149,12 @@ def build(args):
     asm = ROOT/"src"/args.tree/"asm"
     output = ROOT/"src"/args.tree/"build"
     output.mkdir(parents=True, exist_ok=True)
-    archive = output/"mame-roms/gyruss.7z"
+    archive = output/"mame-roms/gyruss.zip"
     remove_output(archive)
+    # Retire only generated sets from the former output format. Supplied
+    # inputs, installed archives and historical backups are never removed.
+    for legacy in ("mame-roms", "mame-smoke/roms", "mame-installed/roms"):
+        remove_output(output/legacy/"gyruss.7z")
     for name in ("mame-smoke.json", "mame-installed.json", "package.json", "deployment.json", "copyright-test.json", "gameplay-test.json", "enemy-fire-test.json", "firepower-gameplay.json", "bullet-travel-test.json"):
         (output/name).unlink(missing_ok=True)
     report_path = output/"verification.json"
@@ -1292,7 +1317,7 @@ def fork(args):
 def installed(args):
     directory = resolve(config()["deployment"]["rom_directory"])
     assert_no_conflicts(directory)
-    smoke(args, archive_path=directory/"gyruss.7z", report_name="mame-installed")
+    smoke(args, archive_path=directory/"gyruss.zip", report_name="mame-installed")
 
 
 def release(args):
@@ -1312,6 +1337,26 @@ def release(args):
             raise ValueError("Existing dated release differs; select a new date")
         path.write_bytes(data)
     print("Exported 12 source-built physical gameplay/graphics/PROM images; no sound or complete archive.")
+
+
+def unpack_batch(main, ptr):
+    """Expand one Nova launch descriptor for independent catalog checks."""
+    template, step, a, r, b, s, delay = main[ptr:ptr+7]
+    pos = 0x5300 + template
+    count = main[pos]
+    if not (0x5329 <= pos and 8 <= count <= 10 and pos + count < 0x538e):
+        raise ValueError(f"Invalid launch template at {ptr:04X}")
+    half = (count + 1) // 2
+    records = []
+    for i, offset in enumerate(main[pos+1:pos+1+count]):
+        if offset not in range(0x6d, 0x85, 2):
+            raise ValueError(f"Invalid launch delta at {ptr:04X}")
+        da, dr = main[0x1600+offset:0x1602+offset]
+        if i == half:
+            a, r = b, s
+        tick = 1+i*step if i < half else delay+(i-half)*step
+        records.append(((a+da)&255, (r+dr)&255, tick))
+    return records
 
 
 def main():

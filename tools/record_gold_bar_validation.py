@@ -35,11 +35,13 @@ def main():
   assert speed['passed'] and speed['source_sha256']==v['source_sha256'] and speed['archive_sha256']==v['archive_sha256']
   shutil.copy2(out/'live-speed-observer/evidence.json',held/'live-bullet-speed.json')
   shutil.copytree(out/'chips',held/'chips',dirs_exist_ok=True)
-  shutil.copy2(Path(v['archive']),held/'gyruss.7z');shutil.copy2(out/'verification.json',held/'verification.json')
+  shutil.copy2(Path(v['archive']),held/'gyruss.zip');shutil.copy2(out/'verification.json',held/'verification.json')
   gold=json.loads((out/'warning-ready-overwrite.json').read_text())
   prior=ROOT/'build/gold-bar-before/gyruss.7z'
   assert sha(prior.read_bytes())==gold['runs']['negative_control']['archive_sha256']
-  shutil.copy2(prior,held/'negative-control.7z')
+  # The historical archive is already preserved. Record its identity
+  # without creating another 7z in a new validation run.
+  write(held/'negative-control.json',dict(path=str(prior),sha256=sha(prior.read_bytes())))
   shutil.copy2(ROOT/'build/gold-bar-before/verification.json',held/'negative-verification.json')
   for label,key in (('before','negative_control'),('after','candidate')):
    image=Path(gold['runs'][key]['runtime'])/'snap/gyruss/0000.png'
@@ -64,7 +66,7 @@ def main():
  for name,digest in v['chips_sha256'].items():assert sha((held/'chips'/name).read_bytes())==digest,name
  installed=json.loads((out/'mame-installed.json').read_text())
  assert installed['passed'] and installed['source_sha256']==v['source_sha256'] and installed['archive_sha256']==v['archive_sha256']
- candidate=held/'gyruss.7z';assert sha(candidate.read_bytes())==data['tested_archive_sha256']
+ candidate=held/'gyruss.zip';assert sha(candidate.read_bytes())==data['tested_archive_sha256']
  current=Path(installed['tested_archive']);a=archive_entries(candidate,held,'candidate-members');b=archive_entries(current,held,'installed-members');assert a==b
  for label,archive in (('candidate-payloads',candidate),('installed-payloads',current)):run7(['x','-y','-o'+str(held/label),archive],held,label)
  count=0

@@ -43,7 +43,7 @@ def main():
   for folder in ('warning-death-visible','warning-death-recolor'):
    shutil.copytree(out/folder/'snap',held/folder,dirs_exist_ok=True)
   shutil.copytree(out/'chips',held/'chips',dirs_exist_ok=True)
-  shutil.copy2(v['archive'],held/'gyruss.7z');shutil.copy2(out/'verification.json',held/'verification.json')
+  shutil.copy2(v['archive'],held/'gyruss.zip');shutil.copy2(out/'verification.json',held/'verification.json')
   data=dict(passed=False,status='tested; deployment pending',source_sha256=v['source_sha256'],
    archive_sha256=v['archive_sha256'],parent_source_sha256=previous['source_sha256'],
    parent_validation_sha256=sha((parent/'summary.json').read_bytes()),changed_chip_offsets=differences,
@@ -54,7 +54,7 @@ def main():
  installed=json.loads((out/'mame-installed.json').read_text())
  assert installed['passed']and installed['source_sha256']==v['source_sha256']and installed['archive_sha256']==v['archive_sha256']
  archive=Path(installed['tested_archive']);assert sha(archive.read_bytes())==v['archive_sha256']
- candidate=held/'gyruss.7z';assert sha(candidate.read_bytes())==data['archive_sha256']
+ candidate=held/'gyruss.zip';assert sha(candidate.read_bytes())==data['archive_sha256']
  assert archive_entries(candidate,held,'candidate-members')==archive_entries(archive,held,'installed-members')
  for label,path in (('candidate',candidate),('installed',archive)):run7(['x','-y','-o'+str(held/label),path],held,label)
  members=[p for p in(held/'candidate').rglob('*')if p.is_file()]

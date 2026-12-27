@@ -1,6 +1,17 @@
 -- Public native3530 entry, declared RAM/register fixtures; no ROM patches.
 local m=manager.machine;local cpu=m.devices[':maincpu'];local mem=cpu.spaces.program
 local clocks={0,42,121,254,255};local index=0;local frames=0;local cases={};local active=false
+-- Prequeue the two five-ship streams at their native RAM destination.
+local function queue_first_batch()
+ mem:write_u8(0x97d0,10)
+ for i=0,9 do
+  local p=0x97d1+3*i
+  mem:write_u8(p,i<5 and 0xd0 or 0xb0)
+  mem:write_u8(p+1,i<5 and 0 or 128)
+  mem:write_u8(p+2,(i<5 and 1 or 8)+14*(i%5))
+ end
+ mem:write_u16(0x9b0c,0x97d1)
+end
 local function setup(clock)
  mem:write_u8(0xc180,0)
  for a=0x9000,0x967f do mem:write_u8(a,0)end
@@ -9,7 +20,7 @@ local function setup(clock)
  for a=0x9e00,0x9eaf do mem:write_u8(a,0)end
  mem:write_u8(0x9000,255);mem:write_u8(0x942b,3);mem:write_u8(0x942c,7);mem:write_u8(0x9669,1)
  mem:write_u8(0x9b02,128);mem:write_u8(0x9b0e,3);mem:write_u8(0x9b2c,clock)
- mem:write_u16(0x9b0c,0x5213);mem:write_u16(0x9b10,0x85e0);mem:write_u8(0x9b19,0x74)
+ queue_first_batch();mem:write_u16(0x9b10,0x85e0);mem:write_u8(0x9b19,0x74)
  mem:write_u8(0x9fa0,0xc3);mem:write_u16(0x9fa1,0x9fa0);mem:write_u16(0x9ff0,0x9fa0)
  cpu.state.SP.value=0x9ff0;cpu.state.PC.value=0x3530
 end

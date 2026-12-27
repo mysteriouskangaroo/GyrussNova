@@ -40,9 +40,11 @@
     INCLUDE "../progression/load.asm"
     INCLUDE "../progression/parameter-pairs.asm"
     INCLUDE "../warnings/direction.asm"
-    DB $06,$06,$00,$0E,$21,$51,$42,$3A,$00,$94,$0F,$0F,$0F,$E6,$03 ; $4250
-    DB $CF,$21,$70,$82,$11,$E0,$FF,$06,$0C,$77,$19,$10,$FC,$3E,$FD,$32 ; $4260
-    DB $3B,$94,$CD,$31,$38,$21,$65,$94,$35,$C0,$0E,$00,$21,$83,$46,$3A ; $4270
+    DB $06,$06,$00,$0E ; $4251
+    ASSERT $ == $4255
+    INCLUDE "../continue/dispatch.asm"
+    DEFS $427A-$,0
+    DB $0E,$00,$21,$83,$46,$3A ; $427A
     DB $2B,$94,$96,$23,$0D,$20,$FB,$D6,$E9,$32,$2B,$94,$CD,$A0,$15,$D2 ; $4280
     DW $42A3 ; JP NC, initials
     LD A,11
@@ -75,9 +77,11 @@
     DB $FB,$EE,$02,$32,$2C,$94,$C3,$0B,$08,$0A,$91,$1C,$20,$62,$38,$08 ; $4410
     DB $78,$03,$04,$46,$01,$43,$01,$D2,$08,$A5,$14,$24,$5D,$38,$08,$64 ; $4420
     DB $03,$04,$42,$01,$42,$01,$B4,$08,$AA,$14,$25,$5C,$38,$08,$5A,$03 ; $4430
-    DB $05,$41,$01,$42,$01,$96,$0A,$40,$02,$01,$40,$03,$07,$40,$02,$0D ; $4440
-    DB $40,$03,$13,$40,$02,$19,$40,$03,$1F,$40,$02,$25,$40,$03,$2B,$40 ; $4450
-    DB $02,$31,$40,$03,$37,$08,$AF,$14,$25,$5B,$38,$08,$50,$03,$05,$40 ; $4460
+    DB $05,$41,$01,$42,$01,$96 ; $4440
+    ASSERT $ == $4446
+    INCLUDE "../continue/actions.asm"
+    DEFS $4465-$,0
+    DB $08,$AF,$14,$25,$5B,$38,$08,$50,$03,$05,$40 ; $4465
     DB $01,$41,$01,$96,$67,$FE,$67,$FE,$4D,$FE,$34,$FE,$1A,$FE,$1A,$FE ; $4470
     DB $1A,$FE,$1A,$FE,$00,$FE,$00,$FE,$00,$FE,$00,$FE,$00,$FE,$00,$FE ; $4480
     DB $00,$FE,$00,$FE,$00,$FE,$00,$FE,$5F,$85,$0D,$DC,$6D,$0F,$01,$48 ; $4490
@@ -621,83 +625,104 @@ NOVA_FORMATION_ROUTE:
     LD ($961F),A
     JP $5C5B ; Queue 00 to silence music and effects before the 15 travel cue.
     NOP
-    DB $12,$52,$12,$52,$6D,$16,$6D,$16 ; $515A | Retained secondary-table alias.
-    DB $31,$52 ; $5162
-    DB $23,$30 ; $5164
-    DB $31,$52 ; $5166
-    DB $23,$30 ; $5168 | source-proven chance alias27->25,160 units and reversal.
-    DB $6F,$52 ; $516A
-    DB $8B,$52 ; $516C
-    DB $6F,$52 ; $516E
-    DB $8B,$52 ; $5170
+    DW $5276,$5276,$2154,$2154 ; $515A
+    DW $527D ; $5162
+    DW $2169 ; $5164
+    DW $527D ; $5166
+    DW $2169 ; $5168
+    DW $5284 ; $516A
+    DW $528B ; $516C
+    DW $5284 ; $516E
+    DW $528B ; $5170
     INCLUDE "../scoring/orb-spread.asm"
-    DB $CC,$52 ; $5182
-    DB $46,$44 ; $5184
-    DB $CC,$52 ; $5186
-    DB $46,$44 ; $5188
-    DB $29,$53 ; $518A
-    DB $45,$53 ; $518C
-    DB $61,$53 ; $518E
-    DB $7D,$53 ; $5190
+    DW $5292 ; $5182
+    DW $526F ; $5184
+    DW $5292 ; $5186
+    DW $526F ; $5188
+    DW $5299 ; $518A
+    DW $52A0 ; $518C
+    DW $5466 ; $518E
+    DW $546D ; $5190
     INCLUDE "../scoring/orb-select.asm"
-    DB $D2,$20 ; $51A2
-    DB $D9,$54 ; $51A4
-    DB $D2,$20 ; $51A6
-    DB $D9,$54 ; $51A8
-    DB $66,$54 ; $51AA
-    DB $54,$21 ; $51AC
-    DB $82,$54 ; $51AE
-    DB $54,$21 ; $51B0
+    DW $215B ; $51A2
+    DW $5490 ; $51A4
+    DW $215B ; $51A6
+    DW $5490 ; $51A8
+    DW $547B ; $51AA
+    DW $2162 ; $51AC
+    DW $5482 ; $51AE
+    DW $2162 ; $51B0
     INCLUDE "../scoring/survival-restore.asm"
-    DB $BA,$54 ; $51C2
-    DB $09,$54 ; $51C4
-    DB $BA,$54 ; $51C6
-    DB $09,$54 ; $51C8
-    DB $36,$55 ; $51CA
-    DB $36,$55 ; $51CC
-    DB $6E,$55 ; $51CE
-    DB $6E,$55 ; $51D0
+    DW $5489 ; $51C2
+    DW $5474 ; $51C4
+    DW $5489 ; $51C6
+    DW $5474 ; $51C8
+    DW $5497 ; $51CA
+    DW $5497 ; $51CC
+    DW $5536 ; $51CE
+    DW $5536 ; $51D0
     INCLUDE "../scoring/formation-row.asm"
-    DB $A6,$55 ; $51E2
-    DB $C5,$55 ; $51E4
-    DB $A6,$55 ; $51E6
-    DB $C5,$55 ; $51E8
-    DB $22,$56 ; $51EA
-    DB $3E,$56 ; $51EC
-    DB $22,$56 ; $51EE
-    DB $76,$56 ; $51F0
+    DW $553D ; $51E2
+    DW $5544 ; $51E4
+    DW $553D ; $51E6
+    DW $5544 ; $51E8
+    DW $554B ; $51EA
+    DW $556E ; $51EC
+    DW $554B ; $51EE
+    DW $5575 ; $51F0
     INCLUDE "../scoring/vector-outer.asm"
-    DB $92,$56 ; $5202
-    DB $B1,$56 ; $5204
-    DB $92,$56 ; $5206
-    DB $B1,$56 ; $5208
-    DB $12,$52 ; $520A
-    DB $12,$52 ; $520C
-    DB $6D,$16 ; $520E
-    DB $6D,$16 ; $5210
-    DB $0A,$D0,$00,$01,$D0,$00,$0F,$D0,$00,$1D,$D0,$00,$2B,$D0 ; $5212
-    DB $00,$39,$B0,$80,$08,$B0,$80,$16,$B0,$80,$24,$B0,$80,$32,$B0,$80 ; $5220
-    DB $40,$0A,$70,$08,$01,$70,$08,$0D,$70,$08,$19,$70,$08,$25,$70,$08 ; $5230
-    DB $31,$10,$88,$01,$10,$88,$0D,$10,$88,$19,$10,$88,$25,$10,$88,$31 ; $5240
+    DW $557C ; $5202
+    DW $5583 ; $5204
+    DW $557C ; $5206
+    DW $5583 ; $5208
+    DW $5276 ; $520A
+    DW $5276 ; $520C
+    DW $2154 ; $520E
+    DW $2154 ; $5210
+    ASSERT $ == $5212
+    INCLUDE "../continue/offer.asm"
+    DEFS $5250-$,0
     INCLUDE "../warnings/project.asm"
-    DB $09 ; $526F
-    DB $80,$15,$01,$82,$14,$08,$84,$15,$0F,$86,$14,$16,$88,$14,$1D,$7E ; $5270
-    DB $14,$08,$7C,$15,$0F,$7A,$14,$16,$78,$14,$1D,$09,$00,$95,$01,$02 ; $5280
-    DB $94,$08,$04,$95,$0F,$06,$94,$16,$08,$94,$1D,$FE,$94,$08,$FC,$95 ; $5290
-    DB $0F,$FA,$94,$16,$F8,$94,$1D ; $52A0
+    ASSERT $ == $526F
+; Template, tick stride, angle/route A, angle/route B, first B tick. Source IDs at right.
+    DB $47,$06,$40,$02,$40,$03,$1F ; $4446
+    DB $32,$0E,$D0,$00,$B0,$80,$08 ; $5212
+    DB $32,$0C,$70,$08,$10,$88,$01 ; $5231
+    DB $52,$07,$80,$15,$7E,$14,$08 ; $526F
+    DB $52,$07,$00,$95,$FE,$94,$08 ; $528B
+    DB $32,$0A,$B0,$01,$10,$81,$01 ; $52CC
+    DB $5C,$09,$B0,$0A,$B0,$0B,$2E ; $5329
+    DB $5C,$09,$D0,$0C,$D0,$0D,$2E ; $5345
+    DEFS $52A7-$,0
     INCLUDE "../warnings/project-x.asm"
-    DB $CD,$28,$14,$32,$00,$C0,$C3,$BE,$20,$0A,$B0,$01,$01 ; $52C3
-    DB $B0,$01,$0B,$B0,$01,$15,$B0,$01,$1F,$B0,$01,$29,$10,$81,$01,$10 ; $52D0
-    DB $81,$0B,$10,$81,$15,$10,$81,$1F,$10,$81,$29 ; $52E0
+    DB $CD,$28,$14,$32,$00,$C0,$C3,$BE,$20 ; $52C3
+    ASSERT $ == $52CC
+    INCLUDE "../continue/choices.asm"
+    DEFS $52E6-$,0
     INCLUDE "../warnings/forecast.asm"
-    DB $09,$B0,$0A,$01,$B0,$0A,$0A ; $5329
-    DB $B0,$0B,$13,$B0,$0A,$1C,$B0,$0A,$25,$B0,$0B,$2E,$B0,$0A,$37,$B0 ; $5330
-    DB $0A,$40,$B0,$0B,$49,$09,$D0,$0C,$01,$D0,$0C,$0A,$D0,$0D,$13,$D0 ; $5340
-    DB $0C,$1C,$D0,$0C,$25,$D0,$0D,$2E,$D0,$0C,$37,$D0,$0C,$40,$D0,$0D ; $5350
-    DB $49,$09,$30,$8A,$01,$30,$8A,$0A,$30,$8B,$13,$30,$8A,$1C,$30,$8A ; $5360
-    DB $25,$30,$8A,$2E,$30,$8B,$37,$30,$8A,$40,$30,$8B,$49,$09,$50,$8C ; $5370
-    DB $01,$50,$8C,$0A,$50,$8D,$13,$50,$8C,$1C,$50,$8C,$25,$50,$8C,$2E ; $5380
-    DB $50,$8D,$37,$50,$8C,$40,$50,$8D,$49 ; $5390
+    ASSERT $ == $5329
+; Launch templates: count, then one $16xx delta offset per ship.
+    DB $08,$6D,$6D,$6D,$6D,$6D,$6D,$6D,$6D
+    DB $0A,$6D,$6D,$6D,$6D,$6D,$6D,$6D,$6D,$6D,$6D
+    DB $09,$6D,$6D,$6D,$6D,$6F,$6D,$6F,$6F,$6F
+    DB $0A,$6D,$6F,$6D,$6F,$6D,$6D,$71,$6D,$71,$6D
+    DB $09,$6D,$73,$75,$77,$79,$6D,$7B,$7D,$7F
+    DB $09,$6D,$6D,$6F,$6D,$6D,$6D,$71,$71,$6D
+    DB $09,$6D,$6D,$6F,$6D,$6D,$6D,$6F,$6D,$6F
+    DB $09,$6D,$6D,$6D,$6F,$6D,$6D,$6F,$6F,$6F
+    DB $09,$6D,$6F,$6D,$81,$6D,$6D,$83,$6F,$83
+    DB $09,$6D,$6F,$81,$6D,$6D,$6D,$6F,$81,$6D
+BATCH_BASE:
+    EXX
+    LD A,(DE)
+    INC DE
+    LD B,A
+    LD A,(DE)
+    INC DE
+    LD C,A
+    EXX
+    RET
+    DEFS $5399-$,0
 ; Proven equivalent launch storage: native secondary transform and foreground forecast.
     INCLUDE "../warnings/foreground.asm"
 ENTRY_WARNING_SAVE_CELL:
@@ -726,46 +751,59 @@ ENTRY_SECONDARY_STORAGE_WAVE:
     JP $0428
     ASSERT $ <= $5409
     DEFS $5409-$,$00
-    DB $0A,$60,$13,$01,$60,$13,$0C ; $5409
-    DB $60,$13,$17,$60,$13,$22,$60,$13,$2D,$20,$93,$01,$20,$93,$0C,$20 ; $5410
-    DB $93,$17,$20,$93,$22,$20,$93,$2D ; $5420
+    ASSERT $ == $5409
+    INCLUDE "../continue/prepare.asm"
+    ASSERT $ == $5422
+ENTRY_REFLECT_OFFSET:
+    NEG
+    RET PO
+    DEC A ; Mirror -128 to +127 to retain the opposite curve at a half turn.
+    RET
+    DEFS $5428-$,0
     INCLUDE "../warnings/component.asm"
-    DB $09,$D0,$04,$01,$D0,$04,$09,$D0,$04,$11 ; $5466
-    DB $D0,$05,$19,$D0,$04,$21,$D0,$04,$29,$D0,$05,$31,$D0,$05,$39,$D0 ; $5470
-    DB $05,$41,$09,$70,$84,$01,$70,$84,$09,$70,$84,$11,$70,$84,$19,$70 ; $5480
-    DB $85,$21,$70,$84,$29,$70,$85,$31,$70,$85,$39,$70,$85,$41 ; $5490
+    ASSERT $ == $5466
+; Template, tick stride, angle/route A, angle/route B, first B tick. Source IDs at right.
+    DB $66,$09,$30,$8A,$30,$8A,$2E ; $5361
+    DB $66,$09,$50,$8C,$50,$8C,$2E ; $537D
+    DB $32,$0B,$60,$13,$20,$93,$01 ; $5409
+    DB $70,$08,$D0,$04,$D0,$04,$29 ; $5466
+    DB $3D,$08,$70,$84,$70,$84,$29 ; $5482
+    DB $32,$0E,$70,$18,$10,$98,$01 ; $54BA
+    DB $32,$0B,$60,$19,$20,$99,$01 ; $54D9
+    DB $7A,$0A,$90,$1A,$90,$1D,$33 ; $5536
+    DEFS $549E-$,0
     INCLUDE "../warnings/dispatch.asm"
-    DB $0A,$70,$18,$01,$70,$18 ; $54BA
-    DB $0F,$70,$18,$1D,$70,$18,$2B,$70,$18,$39,$10,$98,$01,$10,$98,$0F ; $54C0
-    DB $10,$98,$1D,$10,$98,$2B,$10,$98,$39,$0A,$60,$19,$01,$60,$19,$0C ; $54D0
-    DB $60,$19,$17,$60,$19,$22,$60,$19,$2D,$20,$99,$01,$20,$99,$0C,$20 ; $54E0
-    DB $99,$17,$20,$99,$22,$20,$99,$2D ; $54F0
+    ASSERT $ == $54BA
+    INCLUDE "../continue/accept.asm"
+    DEFS $54F8-$,0
     INCLUDE "../warnings/arrows.asm"
-    DB $09,$90,$1A,$01,$90,$1B,$0B,$90,$1A,$15 ; $5536
-    DB $90,$1C,$1F,$90,$1A,$29,$90,$1D,$33,$90,$1A,$3D,$90,$1E,$47,$90 ; $5540
-    DB $1A,$51 ; $5550
+    ASSERT $ == $5536
+; Template, tick stride, angle/route A, angle/route B, first B tick. Source IDs at right.
+    DB $7A,$0A,$B0,$1F,$B0,$22,$33 ; $556E
+    DB $32,$12,$30,$24,$D0,$A4,$01 ; $55A6
+    DB $32,$12,$F0,$25,$90,$A5,$01 ; $55C5
+    DB $84,$0A,$80,$26,$00,$A6,$01 ; $5622
+    DEFS $5552-$,0
     INCLUDE "../warnings/spare.asm"
-    DB $09,$B0 ; $556E
-    DB $1F,$01,$B0,$20,$0B,$B0,$1F,$15,$B0,$21,$1F,$B0,$1F,$29,$B0,$22 ; $5570
-    DB $33,$B0,$1F,$3D,$B0,$23,$47,$B0,$1F,$51 ; $5580
+    ASSERT $ == $556E
+; Template, tick stride, angle/route A, angle/route B, first B tick. Source IDs at right.
+    DB $84,$0A,$90,$29,$F0,$A9,$01 ; $563E
+    DB $84,$0A,$F0,$29,$90,$A9,$01 ; $5676
+    DB $32,$0E,$60,$2C,$20,$AC,$01 ; $5692
+    DB $32,$0E,$A0,$2D,$60,$AD,$01 ; $56B1
+    DEFS $558A-$,0
     INCLUDE "../warnings/project-tile.asm"
-    DB $0A,$30,$24,$01,$30,$24,$13,$30,$24,$25 ; $55A6
-    DB $30,$24,$37,$30,$24,$49,$D0,$A4,$01,$D0,$A4,$13,$D0,$A4,$25,$D0 ; $55B0
-    DB $A4,$37,$D0,$A4,$49,$0A,$F0,$25,$01,$F0,$25,$13,$F0,$25,$25,$F0 ; $55C0
-    DB $25,$37,$F0,$25,$49,$90,$A5,$01,$90,$A5,$13,$90,$A5,$25,$90,$A5 ; $55D0
-    DB $37,$90,$A5,$49 ; $55E0
+    ASSERT $ == $55A6
+    INCLUDE "../continue/update.asm"
+    DEFS $55E4-$,0
     INCLUDE "../warnings/foreground-second.asm"
-    DB $09,$80,$26,$01,$80,$27,$0B,$80,$28,$15,$80,$26,$1F,$80 ; $5622
-    DB $26,$29,$00,$A6,$01,$00,$A7,$0B,$00,$A8,$15,$00,$A6,$1F,$09,$90 ; $5630
-    DB $29,$01,$90,$2A,$0B,$90,$2B,$15,$90,$29,$1F,$90,$29,$29,$F0,$A9 ; $5640
-    DB $01,$F0,$AA,$0B,$F0,$AB,$15,$F0,$A9,$1F ; $5650
+    ASSERT $ == $5622
+    INCLUDE "../continue/payment.asm"
+    DEFS $565A-$,0
     INCLUDE "../warnings/wait-gate.asm"
-    DB $09,$F0,$29,$01,$F0,$2A,$0B,$F0,$2B,$15 ; $5676
-    DB $F0,$29,$1F,$F0,$29,$29,$90,$A9,$01,$90,$AA,$0B,$90,$AB,$15,$90 ; $5680
-    DB $A9,$1F,$0A,$60,$2C,$01,$60,$2C,$0F,$60,$2C,$1D,$60,$2C,$2B,$60 ; $5690
-    DB $2C,$39,$20,$AC,$01,$20,$AC,$0F,$20,$AC,$1D,$20,$AC,$2B,$20,$AC ; $56A0
-    DB $39,$0A,$A0,$2D,$01,$A0,$2D,$0F,$A0,$2D,$1D,$A0,$2D,$2B,$A0,$2D ; $56B0
-    DB $39,$60,$AD,$01,$60,$AD,$0F,$60,$AD,$1D,$60,$AD,$2B,$60,$AD,$39 ; $56C0
+    ASSERT $ == $5676
+    INCLUDE "../continue/unpack.asm"
+    DEFS $56D0-$,0
     INCLUDE "../warnings/radius.asm"
     INCLUDE "../warnings/project-row.asm"
 ; Native source-built quarter sine and packed48-entry storage/warning flags.
@@ -1109,7 +1147,9 @@ ROUTED_SHOT_ACTIVE:
     DB $C9,$E5,$F5,$3A,$69,$96,$A7,$20,$16,$F1,$E1,$C9,$E5,$F5,$3A,$69 ; $5C3E
     DB $96,$A7,$20,$0B,$3A,$46,$94,$A7,$20,$05,$F1,$E1,$C9,$E5,$F5,$21 ; $5C4E
     DB $43,$95,$34,$7E,$CF,$F1,$77,$E1,$C9,$3A,$2C,$94,$D6,$08,$FE,$03 ; $5C5E
-    DB $D0,$C3,$78,$5C,$3A,$69,$96,$A7,$20,$EF,$AF,$CD,$5B,$5C,$3A,$8B ; $5C6E
+    DB $D0,$C3,$78,$5C ; $5C6E
+    CALL $3023 ; Debounced coin event.
+    DB $A7,$20,$EF,$AF,$CD,$5B,$5C,$3A,$8B ; $5C75
     DB $09,$C3,$5B,$5C ; $5C7E
 
 ; Preserve original sound command35 despite moving DEC(HL) at0C27.
@@ -1154,7 +1194,7 @@ ROUTED_SHOT_ACTIVE:
     DB $3A,$1C,$12,$CD,$5B,$5C,$3A,$F9,$09,$CD,$5B,$5C,$3A,$84,$40,$CD ; $5D6E
     DB $4A,$5C,$3A,$0E,$39,$C3,$4A,$5C,$3A,$95,$4C,$C3,$4A,$5C,$3A,$8C ; $5D7E
     DB $4C,$C3,$3F,$5C,$3A,$12,$35,$CD,$3F,$5C,$3A,$66,$13,$C3,$5B,$5C ; $5D8E
-    DB $3A,$BB,$11,$C3,$3F,$5C,$3A,$32,$0A,$C3,$3F,$5C,$3A,$11,$14,$C3 ; $5D9E
+    DB $3A,$BB,$11,$C3,$3F,$5C,$3A,$78,$42,$C3,$3F,$5C,$3A,$11,$14,$C3 ; $5D9E
     DB $3F,$5C,$3A,$C5,$00,$C3,$3F,$5C,$3A,$55,$22,$C3,$5B,$5C,$3A,$FC ; $5DAE
     DB $24,$C3,$5B,$5C,$3A,$03,$12,$C3,$5B,$5C,$3A,$FF,$08,$C3,$5B,$5C ; $5DBE
     DB $3A,$4F,$15,$C3,$5B,$5C ; $5DCE
@@ -1232,7 +1272,7 @@ ENTRY_NATIVE_VECTOR:
 ; 5FAF unused LD A,(nn), followed immediately by LD A,5A. Read an immutable
 ; low-ROM byte with the same13T instruction; address bytes balance full-ROM sum00.
 ; A and flags have no live use here. Never disable the native integrity checks.
-    DB $45,$96,$3A,$0A,$00,$3E,$5A,$32,$65,$94,$CD,$43,$0E,$CD,$F2,$3A ; $5FAD
+    DB $45,$96,$3A,$53,$00,$3E,$5A,$32,$65,$94,$CD,$43,$0E,$CD,$F2,$3A ; $5FAD
     DB $C3,$0B,$08,$30,$31,$32,$33,$2E,$2F,$2C,$2D,$2A,$2B,$28,$29,$26 ; $5FBD
     DB $27,$24,$25,$22,$23,$20,$21,$26,$27,$24,$25,$2A,$2B,$28,$29,$2E ; $5FCD
     DB $2F,$2C,$2D,$30,$31,$32,$33,$2D,$2C,$2F,$2E,$29,$28,$2B,$2A,$25 ; $5FDD

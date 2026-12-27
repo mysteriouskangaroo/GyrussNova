@@ -145,6 +145,7 @@ def arrows():
 def arrow_index(formation, angle, route, **speeds):
     """Use the formation's measured first16-frame path, transformed like actors."""
     offset=selected_arrow_offset(formation, **speeds)*(-1 if route&128 else 1)
+    offset=min(offset,127)  # Saturate the reflected half-turn in signed storage.
     return ((angle+offset+8)&255)//16+(16 if offset<0 else 0)
 
 
@@ -180,9 +181,9 @@ def preview(formation, *, main, sub, flip='none', rotation=0, reverse=False, sid
         arrow = arrow_index(formation, entry['angle'],route,bonus_speed_percent={0:100,50:150}.get(bonus_speed_percent,bonus_speed_percent))
         result.append(dict(angle=angle, clockwise=clockwise,
                            glyph=formation['glyph_code'], arrow=arrow_codes[arrow] if arrow_codes else arrow,
-                           address=address, arrow_address=address-32, entry=entry))
-    if len(result)==2 and abs(result[0]['address']-result[1]['address']) in (0,32):
+                           address=address, arrow_address=entry["arrow_address"], entry=entry))
+    if len(result)==2 and (result[1]['entry']['packed']-result[0]['entry']['packed']+32)&0x3f9f==0:
         result[1]['address']^=1
-        result[1]['arrow_address']=result[1]['address']-32
+        result[1]['arrow_address']^=1
         for item in result:item['shared_badge']=True
     return result

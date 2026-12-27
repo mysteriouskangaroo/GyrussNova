@@ -1,13 +1,15 @@
 ; Owned $549E-$54B9; source-defined warning implementation.
-; Virtual phase0 matches the independent four-phase clock proof.
-; Real chance movement retains the native9400 frame counter.
-ENTRY_FORECAST_PHASE:
-    XOR A
-    NOP ; Preserve the owned instruction span; first virtual update is phase1.
-    LD ($9B0A),A
-    LD A,64
-    LD ($9B0F),A
-    JP ENTRY_FORECAST_TICK
+ENTRY_CENTER_PROFILE:
+    ; Paired arrows need enough space to avoid pushing a tile off the ship.
+    LD DE,$BB13 ; Neptune tick 32 and Saturn bonus tick 51, both at 19px.
+    RET Z
+    ; Of the single streams only High Curl has a negative offset.
+    ; Reflection affects the displayed direction, never this choice.
+    LD DE,$CB10 ; High Curl: parameter <=202, 16px at tick 28
+    BIT 7,L
+    RET NZ
+    LD DE,$D00F ; 15px at tick 17 for Mars, tick 25 for Low Curl
+    RET
     DEFS $54AC-$,$00
 ENTRY_NATIVE_CROSS_PROFILE:
 LIFE_SPARES:

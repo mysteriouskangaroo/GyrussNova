@@ -12,8 +12,8 @@ ENTRY_ARROW_NORMAL:
     LD A,($9B29)
     RLCA
     LD A,B
-    JR NC,ENTRY_ARROW_BEARING
-    NEG ; Route-bit7 reflects the measured offset and curve sense together.
+    CALL C,ENTRY_REFLECT_OFFSET
+    NOP ; Preserve the bearing table address.
 ENTRY_ARROW_BEARING:
     LD C,A
     LD A,($9B0B)

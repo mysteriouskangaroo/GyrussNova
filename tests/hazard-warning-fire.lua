@@ -3,6 +3,17 @@ local m=manager.machine;local cpu=m.devices[':maincpu'];local mem=cpu.spaces.pro
 local lifetime=240
 local frames,checks=0,0;local errors={};local phase='boot'
 local function check(ok,s)checks=checks+1;if not ok then errors[#errors+1]=phase..': '..s end end
+-- Prequeue the two five-ship streams at their native RAM destination.
+local function queue_first_batch()
+ mem:write_u8(0x97d0,10)
+ for i=0,9 do
+  local p=0x97d1+3*i
+  mem:write_u8(p,i<5 and 0xd0 or 0xb0)
+  mem:write_u8(p+1,i<5 and 0 or 128)
+  mem:write_u8(p+2,(i<5 and 1 or 8)+14*(i%5))
+ end
+ mem:write_u16(0x9b0c,0x97d1)
+end
 local function clear()
  for a=0x9000,0x995f do if a<0x9680 or a>=0x9780 then mem:write_u8(a,0)end end
  for a=0x9b00,0x9b2f do mem:write_u8(a,0)end
@@ -34,7 +45,7 @@ local co=coroutine.create(function()
   mem:write_u16(0x9b10,0x85e0);mem:write_u8(0x9b19,0x74)
   mem:write_u8(0x9b05,c.beam and 2 or 0)
   mem:write_u16(0x9b1a,0x85a0);mem:write_u8(0x9b23,0x9a)
-  mem:write_u16(0x9b0c,0x5213)
+  queue_first_batch()
   local base=c.survival==1 and 0x9030 or 0x9010
   mem:write_u8(0x902e,255);mem:write_u8(base,255)
   cpu.state.AF.value=3*256;invoke(0x0464)
@@ -93,7 +104,7 @@ local co=coroutine.create(function()
  invoke(0x55fe)
  invoke(0x1136);check(mem:read_u8(0x9b03)==2,'cue visible at the bonus NMI tail')
  check(mem:read_u8(0x9b2c)==lifetime,'lifetime begins when drawn, not when queued or cleared')
- mem:write_u16(0x9b0c,0x5213);invoke(0x3530)
+ queue_first_batch();invoke(0x3530)
  check(mem:read_u8(0x960d)==1 and mem:read_u8(0x9b02)==0,'rapid-clear group allocated')
  -- Service the warning loop between allocation and actual appearance.
  for tick=1,5 do
@@ -105,7 +116,7 @@ local co=coroutine.create(function()
  cpu.state.IX.value=0x9010;cpu.state.IY.value=0x9810;invoke(0x0461)
  check(mem:read_u8(0x9b03)==0 and mem:read_u8(0x9b0e)==0,'next formation appearance removes a cue before its maximum lifetime')
  phase='deferred geometry starts its lifetime only after complete publication'
- clear();mem:write_u8(0x9b02,128);mem:write_u8(0x9b0e,1);mem:write_u8(0x9e98,1);mem:write_u16(0x9b0c,0x5213)
+ clear();mem:write_u8(0x9b02,128);mem:write_u8(0x9b0e,1);mem:write_u8(0x9e98,1);queue_first_batch()
  mem:write_u16(0x9b10,0x85e0);mem:write_u8(0x9b19,0x74)
  invoke(0x55fe);invoke(0x5552)
  check(mem:read_u8(0x9b2c)==0 and mem:read_u8(0x960d)==0,'geometry calculation does not consume visible lifetime')
@@ -115,7 +126,7 @@ local co=coroutine.create(function()
  check(mem:read_u8(0x960d)==1,'late geometry publishes immediately without a121-frame hold')
  phase='native launch cadence is independent of every warning-clock state'
  for _,clock in ipairs({0,42,121,lifetime,254,255})do
-  clear();mem:write_u8(0x9b02,128);mem:write_u8(0x9b0e,3);mem:write_u16(0x9b0c,0x5213)
+  clear();mem:write_u8(0x9b02,128);mem:write_u8(0x9b0e,3);queue_first_batch()
   mem:write_u8(0x9b2c,clock);invoke(0x3530)
   check(mem:read_u8(0x960d)==1,'no warning-clock value can delay native allocation')
  end

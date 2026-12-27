@@ -3,11 +3,12 @@ local machine=manager.machine
 local cpu=machine.devices[":maincpu"]
 local mem=cpu.spaces["program"]
 local nova=os.getenv("GYRUSS_FIRE_NOVA")=="1"
+local batches=nova and dofile(assert(os.getenv("GYRUSS_BATCHES")))
 local cases={}
 for _,stage in ipairs({2,6,10,14,18,22})do for batch=0,3 do
  local p=mem:read_u16(0x5152+2*(stage*4+batch))
- for i=0,mem:read_u8(p)-1 do for flag=0,1 do for side=0,1 do for _,profile in ipairs(nova and {0,64,128,192} or {0})do
-  cases[#cases+1]={kind="entry",p=p+1+3*i,flag=flag,side=side,id=i,profile=profile}
+ for i=0,(nova and #batches[p] or mem:read_u8(p))-1 do for flag=0,1 do for side=0,1 do for _,profile in ipairs(nova and {0,64,128,192} or {0})do
+  cases[#cases+1]={kind="entry",p=nova and 0x97d1 or p+1+3*i,record=nova and batches[p][i+1],flag=flag,side=side,id=i,profile=profile}
  end end end end
 end end
 for _,hits in ipairs({0,5,0x17,0x39,0x40})do
@@ -62,6 +63,7 @@ local function setup(c)
   mem:write_u8(0x9019,c.id)
   -- RELEASE_GROUP passes the resolved spacing in C. The old movement
   -- profile bit no longer determines each member's wait.
+  if nova then for j,v in ipairs(c.record) do mem:write_u8(c.p+j-1,v) end end
   cpu.state["HL"].value=c.p;cpu.state["DE"].value=8
   if nova then
    for i,v in ipairs({0xe5,0xd5,0xcd,0xf4,0x02,0xd1,0xe1,0x0e,c.flag~=0 and c.profile//64 or 0,0xc3,0x81,0x35})do mem:write_u8(0x9fb0+i-1,v)end

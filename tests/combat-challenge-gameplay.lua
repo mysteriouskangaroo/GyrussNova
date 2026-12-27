@@ -78,7 +78,7 @@ tap(0x3530,"combat-entry-group",function()
  if not playing()or mem:read_u8(0x91ae)==0 or mem:read_u8(0x902e)~=0 or mem:read_u8(0x960d)>=4 then return end
  local stage,batch=(mem:read_u8(0x960b)+23)%24,mem:read_u8(0x960d)
  local p=mem:read_u16(0x5152+2*((stage&31)*4+batch))
- groups=groups+1;targets=targets+mem:read_u8(p)
+ groups=groups+1;targets=targets+mem:read_u8(0x5300+mem:read_u8(p))
 end)
 taps[#taps+1]=mem:install_write_tap(0x9330,0x93a0,"combat-native-shot",function(a,d,_)
  local pc=cpu.state["PC"].value

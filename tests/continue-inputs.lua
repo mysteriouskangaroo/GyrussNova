@@ -1,0 +1,74 @@
+-- Isolated cabinet and credit combinations. Run the assembled state handlers
+-- with the same mapped-RAM return trap used by the lives tests.
+local m=manager.machine
+local cpu=m.devices[":maincpu"]
+local mem=cpu.spaces.program
+local function r(a)return mem:read_u8(a)end
+local function w(a,v)mem:write_u8(a,v)end
+local frames,checks,cases=0,0,0
+local function check(v,msg)
+ checks=checks+1
+ assert(v,"case "..cases.." "..msg)
+end
+local function call(a)
+ w(0xc180,0)
+ w(0x9fa0,0xc3)
+ mem:write_u16(0x9fa1,0x9fa0)
+ mem:write_u16(0x9ff0,0x9fa0)
+ cpu.state.SP.value=0x9ff0
+ cpu.state.PC.value=a
+ coroutine.yield()
+ check(cpu.state.PC.value==0x9fa0 and cpu.state.SP.value==0x9ff2,"return")
+end
+local function setup(player,cocktail,credits,held)
+ cases=cases+1
+ for a=0x9600,0x965f do w(a,0)end
+ for a=0x9b30,0x9b39 do w(a,0)end
+ for a=0x9500,0x953f do w(a,255)end
+ w(0x9432,0);w(0x9543,0)
+ w(0x942b,3);w(0x942c,8);w(0x9669,255)
+ w(0x9662,player);w(0x9407,cocktail)
+ w(0x9440,0);w(0x9441,5);w(0x9406,credits)
+ w(0x942e,held);w(0x942f,0);w(0x9430,0)
+ w(0x9620+32*(1-player),4)
+ call(0x20e0)
+end
+local co=coroutine.create(function()
+ for _,cab in ipairs({{0,0},{1,0},{1,1}})do
+  local player,cocktail=table.unpack(cab)
+  local button=8<<player
+  local own,other=0x942f+cocktail,0x9430-cocktail
+  for _,credits in ipairs({0,1,0x10,0x99})do
+   setup(player,cocktail,credits,button)
+   call(0x4255)
+   check(r(0x942c)==8 and r(0x9406)==credits,"held Start")
+   w(0x942e,24-button);call(0x4255)
+   check(r(0x942c)==8 and r(0x9406)==credits,"other Start")
+   w(own,4);w(0x942e,button);call(0x4255)
+   check(r(0x942c)==2 and r(0x9662)==1-player,"nonqualifier handoff")
+   check(r(0x9406)==credits,"cancel charge")
+   setup(player,cocktail,credits,0)
+   w(other,4);w(0x942e,button);call(0x4255)
+   if credits==0 then
+    check(r(0x942c)==8 and r(0x9406)==0,"zero credits")
+   else
+    check(r(0x942c)==2 and r(0x9662)==player,"accept handoff")
+    check(r(0x9406)==(credits==0x10 and 9 or credits-1),"BCD debit")
+    check(r(0x9620+32*player)==5 and r(0x9620+32*(1-player))==4,"DIP lives")
+   end
+  end
+ end
+ local f=assert(io.open("result.json","w"))
+ f:write(string.format('{"passed":true,"cases":%d,"checks":%d}',cases,checks))
+ f:close();m:exit()
+end)
+emu.register_frame_done(function()
+ frames=frames+1
+ if frames<700 then return end
+ local ok,msg=coroutine.resume(co)
+ if not ok then
+  local f=assert(io.open("result.json","w"))
+  f:write('{"passed":false,"error":',string.format("%q",msg),'}')
+  f:close();m:exit()
+ end
+end)

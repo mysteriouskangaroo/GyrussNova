@@ -15,7 +15,10 @@ local function setup(c)
  mem:write_u8(0x942b,c.mode);mem:write_u8(0x942c,c.state);mem:write_u8(0x9000,c.player)
  mem:write_u8(0x9b03,c.count);mem:write_u8(0x9b02,128);mem:write_u8(0x9b0e,c.pending)
  mem:write_u8(0x9b2c,240);mem:write_u8(0x9b2d,0x3c)
- mem:write_u8(0x9400,8) -- Deterministic yellow phase for complete-overlay checks.
+ mem:write_u8(0x9b09,255);mem:write_u8(0x9b0b,0)
+ mem:write_u8(0x9400,c.frame or 8)
+ mem:write_u8(0x9001,c.aim or 64)
+ if c.path=="pulse" then mem:write_u8(0x942f,16);mem:write_u8(0x9300,255)end
  mem:write_u8(0x9543,2);mem:write_u8(0x9544,0x20);mem:write_u8(0x9545,0x21)
  for i,cell in ipairs(c.cells)do
   local p=0x9b10+(i-1)*5

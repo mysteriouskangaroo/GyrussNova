@@ -132,6 +132,31 @@ class CopyrightTests(unittest.TestCase):
         allowed.add(0x0df3)
         allowed.update(range(0x4f16,0x4f6f))
         allowed.update(range(0x5152,0x5212))
+        # Packed launch records, continue hooks, initials and sound operand.
+        for start, size in ((0x166d,25),
+                            (0x20d2,31),
+                            (0x2154,28),
+                            (0x3023,31),
+                            (0x4446,31),
+                            (0x5212,62),
+                            (0x526f,56),
+                            (0x52cc,31),
+                            (0x5329,112),
+                            (0x5409,31),
+                            (0x5466,56),
+                            (0x54ba,62),
+                            (0x5536,28),
+                            (0x556e,28),
+                            (0x55a6,62),
+                            (0x5622,56),
+                            (0x5676,90),
+                            (0x998,5),
+                            (0x4255,37),
+                            (0x5c72,3),
+                            (0x5da5,2),
+                            (0xa1a,204),
+                            (0xaed,22)):
+            allowed.update(range(start,start+size))
         for address in (0x089a,0x08ad,0x2abd,0x3179,0x3551,0x38c9,0x38d6,0x4b68,0x4d27):allowed.update(range(address,address+3))
         # Only the initial absolute stage selects the intro. Phase 0 stays $26.
         self.assertEqual(game[0x089f:0x08a1], bytes.fromhex('b65d'))

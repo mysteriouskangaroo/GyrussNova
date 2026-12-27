@@ -34,7 +34,7 @@ def main():
   count=int(re.search(r'Ran (\d+) tests',log)[1]);assert '\nOK'in log and 'FAILED ('not in log
   shutil.copy2(ROOT/'build/spread-orb-units.log',held/'source-units.log')
   shutil.copytree(out/'chips',held/'chips',dirs_exist_ok=True)
-  shutil.copy2(Path(v['archive']),held/'gyruss.7z');shutil.copy2(out/'verification.json',held/'verification.json')
+  shutil.copy2(Path(v['archive']),held/'gyruss.zip');shutil.copy2(out/'verification.json',held/'verification.json')
   old=out/'gold-bar-validation/95a273290041/chips'
   allowed={'gyrussk.1':{0x411,0x412},'gyrussk.2':{0xa62,0xa63,0xa67,0xa68,0x14fe,0x1552,0x1553}|set(range(0xaeb,0xb22)),
            'gyrussk.3':set(range(0x1172,0x1182))|set(range(0x1192,0x11a2))|set(range(0x11d2,0x11e2))|{0x1fb0}}
@@ -64,7 +64,7 @@ def main():
  for name,digest in v['chips_sha256'].items():assert sha((held/'chips'/name).read_bytes())==digest,name
  installed=json.loads((out/'mame-installed.json').read_text())
  assert installed['passed'] and installed['source_sha256']==v['source_sha256'] and installed['archive_sha256']==v['archive_sha256']
- candidate=held/'gyruss.7z';assert sha(candidate.read_bytes())==data['tested_archive_sha256']
+ candidate=held/'gyruss.zip';assert sha(candidate.read_bytes())==data['tested_archive_sha256']
  current=Path(installed['tested_archive']);a=archive_entries(candidate,held,'candidate-members');b=archive_entries(current,held,'installed-members');assert a==b
  for label,archive in (('candidate-payloads',candidate),('installed-payloads',current)):run7(['x','-y','-o'+str(held/label),archive],held,label)
  count=0

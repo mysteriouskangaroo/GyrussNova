@@ -1,18 +1,18 @@
-; Owned $558A-$55A5; source-defined warning implementation.
-ENTRY_PROJECT_RIGHT:
-    CP 201 ; Reserve the whole two-cell badge inside the224px visible field.
-    JR C,ENTRY_PROJECT_COLUMN
-    LD A,200 ; Emanation ends at215; its right-hand arrow ends at223.
+; The arrow covers the corrected crossing. Put the shape on its
+; nearest side. The projected left tile stays within x=0..208.
+ENTRY_OUTER_COLUMN:
+    CALL ENTRY_ROUND_PAIR
+    CPL
+    SUB 20 ; 239 - (corrected center - 4), in upright video column order.
+    LD H,$21
+    BIT 2,A
+    JR Z,ENTRY_PROJECT_COLUMN
+    SET 4,H ; Two doublings place the arrow-left flag in bit 6.
 ENTRY_PROJECT_COLUMN:
-    LD B,A
-    LD A,239
-    SUB B
     AND $F8
     LD L,A
-    LD H,$21
-    ADD HL,HL
-    ADD HL,HL
     JP ENTRY_PROJECT_ROW
+    DEFS $559E-$,0
 
     ASSERT $ == $559E
 ENTRY_CLOCK_TICK:

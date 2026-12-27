@@ -26,8 +26,8 @@ def main():
       wait=f['records'][i][2]+parity
       path=trajectory(main,sub,f,angle,route,0,bonus_speed_percent=f['test_speed'],formation_speed_percent=f['test_entry'])
       e=next(point for point in path if is_entry(sub,f,point))
-      from entry_geometry import tile_address
-      e['address']=tile_address(marker_box(sub,f,e))-32
+      from entry_geometry import warning_cells
+      _,_,e['address']=warning_cells(marker_box(sub,f,e),inner=f['inner'])
       # Exact sprite/cell crossing is verified by the separate all-fraction
       # proof; this test compares the native predictor's radial sample output.
       for _ in range(16):endpoint=next(path)
@@ -46,10 +46,11 @@ def main():
        # exhaustive proof. This fixture compares physical predictor output.
        max_arrow_error=max(max_arrow_error,error);arrow_styles.add(index//16);bearings.add(index%16)
       assert e['tick']<64
-      if f['inner']:assert 24<=sub[e['radius']]<=25
+      if 12<=f['id']<16:assert sub[e['radius']]==(15 if f['id']%2 else 16)
+      elif f['inner']:assert sub[e['radius']]==(19 if f['paired'] else 15)
       if not f['inner']:
        max_radius=max(max_radius,e['radius']);max_ticks=max(max_ticks,e['tick'])
-      cases.append(dict(id=f['id'],stage=(f['id']%24//4)*4+(3 if f['chance']else 0),chance=f['chance'],inner=f['inner'],cache=f['test_cache'],profile=profile(f,**speeds),angle=angle,route=route,parity=parity,wait=wait,af=af,rf=rf,expected=e['address'],arrow=document['arrow_codes'][index]))
+      cases.append(dict(id=f['id'],stage=(f['id']%24//4)*4+(3 if f['chance']else 0),chance=f['chance'],inner=f['inner'],paired=f['paired'],cache=f['test_cache'],profile=profile(f,**speeds),angle=angle,route=route,parity=parity,wait=wait,af=af,rf=rf,expected=e['address'],arrow=document['arrow_codes'][index]))
  assert max_radius<45 and max_ticks<64
  run=out/'entry-warning-origin-test';run.mkdir(exist_ok=True)
  fixture=run/'config.lua';fixture.write_text('return '+lua(dict(cases=cases))+'\n')

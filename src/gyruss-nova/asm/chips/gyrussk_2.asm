@@ -90,8 +90,9 @@ UPDATE_THREE_PLAYER_SHOTS:
     POP BC ; $20CE | C1
     DJNZ 0x205b ; $20CF | 108A
     RET ; $20D1 | C9
-    DB $0A,$60,$12,$01,$60,$12,$0C,$60,$12,$17,$60,$12,$22,$60,$12,$2D ; $20D2
-    DB $E0,$92,$01,$E0,$92,$0C,$E0,$92,$17,$E0,$92,$22,$E0,$92,$2D ; $20E2
+    ASSERT $ == $20D2
+    INCLUDE "../continue/buttons.asm"
+    DEFS $20F1-$,0
     ASSERT $ == $20F1
 ; Copy the 240-byte prefix, added views, or clear fresh-game actors.
 ; Enter partway into the first block for the configured length modulo 16.
@@ -148,8 +149,14 @@ SHOT_RADIUS:
     ASSERT $ == $214D
     CP 0xf4 ; $214D | FEF4
     JR NC,0x2170 ; $214F | 301F
-    DB $C3,$C7,$20,$09,$10,$06,$01,$10,$06,$09,$10,$06,$11,$10,$06,$19 ; $2151
-    DB $10,$07,$21,$10,$06,$29,$10,$07,$31,$10,$07,$39,$10,$07,$41 ; $2161
+    DB $C3,$C7,$20 ; $2151
+    ASSERT $ == $2154
+; Template, tick stride, angle/route A, angle/route B, first B tick. Source IDs at right.
+    DB $29,$0E,$D0,$80,$F0,$00,$08 ; $166D
+    DB $32,$0B,$60,$12,$E0,$92,$01 ; $20D2
+    DB $3D,$08,$10,$06,$10,$06,$29 ; $2154
+    DB $32,$0A,$80,$09,$80,$09,$33 ; $3023
+    DEFS $2170-$,0
 
 ; Clear logical state and output radius, plus second output record when paired-shot mode owns it.
 RETIRE_PLAYER_SHOT:
@@ -868,11 +875,10 @@ NOVA_DIVIDE_EIGHT:
     DB $98,$01,$FF,$07,$36,$00,$ED,$B0 ; $3015
     LD ($C000),A
     JP PROG_BOOT ; Prepare tuned vectors, then native shared-RAM initialization.
-    DB $0A,$80 ; $3023
-    DB $09,$01,$80,$09,$0B,$80,$09,$15,$80,$09,$1F,$80,$09,$29,$80,$09 ; $3025
-    ; READY record3042: destination8657 (x88,y184), four tiles below stock.
-    ; Shared40DE pointer feeds both07EF drawing and381C erasing; no timing change.
-    DB $33,$80,$09,$3D,$80,$09,$47,$80,$09,$51,$80,$09,$5B,$57,$86,$01 ; $3035
+    ASSERT $ == $3023
+    INCLUDE "../continue/coin.asm"
+    DEFS $3042-$,0
+    DB $57,$86,$01 ; $3042
     DB $6D,$0F,$EE,$01,$A7,$9E,$CD,$55,$30,$FD,$34,$02,$FD,$34,$06,$C9 ; $3045
     DB $3A,$00,$94,$0E,$00,$CB,$5F,$20,$02,$0E,$0A,$FD,$7E,$00,$C6,$04 ; $3055
     DB $FE,$09,$DA,$FF,$2F,$FD,$7E,$03,$C6,$08,$47,$0F,$0F,$0F,$E6,$0E ; $3065
@@ -1160,7 +1166,7 @@ NOVA_INITIALIZE_FORMATION_ACTOR:
     DB $94,$00,$3E,$00,$32,$7B,$94,$CD,$81,$13,$47,$E6,$07,$4F,$87,$81 ; $362D
     DB $21,$BA,$36,$85,$6F,$30,$01,$24,$5E,$23,$56,$23,$7E,$32,$77,$94 ; $363D
     DB $32,$78,$94,$EB,$78,$0F,$0F,$E6,$03,$D7,$EB ; $364D
-    CALL $5399 ; Compose secondary storage alias; replay LD IX,9010.
+    CALL $5411 ; Compose secondary alias, then expand its launch batch.
     NOP
     DB $FD ; $365C
     DB $21,$10,$98,$46,$78,$32,$FE,$91,$32,$3E,$90,$3A,$05,$96,$80,$32 ; $365D

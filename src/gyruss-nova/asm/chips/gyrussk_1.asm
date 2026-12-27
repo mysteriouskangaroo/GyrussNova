@@ -190,51 +190,55 @@ ENTRY_WARNING_UPDATE:
     CALL ENTRY_WARNING_VALID
     JP NC,$56DE
 ENTRY_WARNING_LIVE:
-    ; Allocation clears 9B02 before the first ship finishes its launch wait.
-    ; Keep repainting until 0461 removes the cue on the first appearance.
-    JR ENTRY_WARNING_FLASH
-    DEFS $0295-$,0
-ENTRY_WARNING_FLASH:
+    ; All symbols and arrows share one gold pulse, independent of aim and fire.
     LD A,($9400)
     AND 8
     LD C,$21
     JR NZ,ENTRY_WARNING_CELLS
     LD C,$2F
 ENTRY_WARNING_CELLS:
-    ASSERT $ == $02A0
-    LD IX,$9B10
+    ASSERT $ == $0299 ; $56EF enters here with C=0 to restore the background.
+    LD HL,$9B10
 ENTRY_WARNING_CELL:
-    LD L,(IX+0)
-    LD H,(IX+1)
-    LD A,(HL)
-    CP (IX+4)
+    LD E,(HL)
+    INC L
+    LD D,(HL)
+    INC L
+    LD A,(DE)
+    INC L
+    INC L
+    CP (HL)
+    DEC HL ; Preserve comparison while returning to the saved tile.
+    DEC HL
     JR Z,ENTRY_WARNING_TILE_SAVED
-    LD (IX+2),A ; Retain a newer native tile underneath the whole live overlay.
+    LD (HL),A
 ENTRY_WARNING_TILE_SAVED:
     LD A,C
     AND A
-    LD A,(IX+4)
-    JR NZ,ENTRY_WARNING_WRITE_TILE
-    LD A,(IX+2)
-ENTRY_WARNING_WRITE_TILE:
-    LD (HL),A ; Refresh every part together; cancellation restores the latest tile.
-    RES 2,H
     LD A,(HL)
+    INC HL
+    INC HL
+    JR Z,ENTRY_WARNING_WRITE_TILE
+    LD A,(HL)
+ENTRY_WARNING_WRITE_TILE:
+    LD (DE),A
+    RES 2,D
+    DEC L
+    LD A,(DE)
     CP $21
     JR Z,ENTRY_WARNING_OWNED
     CP $2F
     JR Z,ENTRY_WARNING_OWNED
-    LD (IX+3),A ; New native colors also survive eventual cancellation.
+    LD (HL),A ; Retain a newer native color under the cue.
 ENTRY_WARNING_OWNED:
     LD A,C
     AND A
     JR NZ,ENTRY_WARNING_WRITE_COLOR
-    LD A,(IX+3)
+    LD A,(HL)
 ENTRY_WARNING_WRITE_COLOR:
-    LD (HL),A
-ENTRY_WARNING_NEXT:
-    LD DE,5
-    ADD IX,DE
+    LD (DE),A
+    INC L
+    INC L
     DJNZ ENTRY_WARNING_CELL
     LD A,C
     AND A
@@ -242,6 +246,7 @@ ENTRY_WARNING_NEXT:
     LD ($9B03),A
 ENTRY_WARNING_DONE:
     RET
+    ASSERT $ <= $02E5
     DEFS $02E5-$,$00
 ; Shared eligibility also cancels an unpublished cue on death/mode changes.
 ENTRY_WARNING_VALID:
@@ -330,8 +335,8 @@ ENTRY_CATALOG_INDEX:
     CALL $335D ; Reset this queued preview's single lifetime.
     CALL ENTRY_COMPOSE_ALIAS
     POP HL
-    INC HL
-    LD ($9B0C),HL
+    CALL $5409 ; Expand the chosen batch once for both warning and release.
+    NOP
     LD A,1
     LD ($9B0E),A
 ENTRY_PREPARE_DONE:
@@ -365,14 +370,13 @@ ENTRY_OVERLAPPING_ORIGINS:
     LD DE,($9B10)
     OR A
     SBC HL,DE
-    RET Z
     LD DE,32
     ADD HL,DE
     LD A,H
-    OR A
+    AND $3F ; Ignore the pending arrow-side flags on both streams.
     RET NZ
     LD A,L
-    AND $BF
+    AND $9F ; Stagger coincident or adjacent pairs, including one guard column.
     RET
     ASSERT $ <= $03B8
     DEFS $03B8-$,$00
@@ -395,7 +399,7 @@ ENTRY_RENDER_STREAM:
     LD L,(IX+0)
     LD H,(IX+1)
     LD A,C
-    CALL $53D9 ; Preserves BC and the tile address in HL.
+    CALL $52B4 ; ENTRY_SAVE_LEFT strips the side flag and saves the left tile.
     EX DE,HL
     RST $20
     EX DE,HL
@@ -412,8 +416,8 @@ ENTRY_VECTOR_STORE:
     JP $0454
 ; Packed measured bearing offsets and indicator slots (generated from source).
 ENTRY_WARNING_GLYPH_MAP:
-    DB $28,$28,$A1,$A1,$9B,$63,$CA,$3A,$44,$44,$8D,$9D,$64,$A5,$A6,$A7
-    DB $D0,$99,$8A,$5B,$A4,$A5,$9E,$9F
+    DB $10,$10,$A1,$A1,$9B,$63,$CA,$3A,$2C,$2C,$85,$9D,$64,$A5,$A6,$A7
+    DB $E0,$99,$8A,$5B,$A4,$A5,$9E,$9F
     ASSERT $ == $0410
 ENTRY_QUEUE_POINTER:
     CALL $51D2 ; Forecast and actual release select the same folded pointer row.
@@ -750,7 +754,11 @@ CHECK_OTHER_TURN:
     DB $60,$05,$70,$05,$80,$05,$A0,$0A,$80,$15,$60,$1A,$70,$05,$90,$05 ; $0963
     DB $C0,$05,$D0,$05,$D0,$05,$E8,$05,$F8,$15,$E0,$0A,$FF,$CD,$00,$14 ; $0973
     DB $32,$00,$C0,$C3,$C3,$52,$11,$09,$01,$3A,$62,$96,$A7,$28,$01,$1C ; $0983
-    DB $FF,$11,$0B,$01,$FF,$3E,$B4,$32,$65,$94,$CD,$F2,$3A ; $0993
+    DB $FF,$11,$0B,$01,$FF ; $0993
+    CALL $20E0 ; Arm the countdown and latch held Start inputs.
+    NOP
+    NOP
+    CALL $3AF2
     CALL $54FD ; Game over also needs object cleanup and the complete HUD erase.
     DB $C3,$0B,$08 ; $09A3
 
@@ -819,21 +827,7 @@ PARKED_SAVE_GENERAL:
     DB $C3,$14,$0A,$3D,$28,$07,$3A,$05,$96,$3D,$32,$05,$96,$D9,$36,$00 ; $0A03
     DB $D9,$19,$D9,$19,$10,$E1,$C9 ; $0A13
     ASSERT $ == $0A1A
-    DB $3E,$FC,$32,$3B,$94,$CD,$31,$38,$3A ; $0A13
-    DB $00,$94,$E6,$01,$C2,$ED,$0A,$CD,$20,$17,$21,$15,$94,$0F,$CB,$16 ; $0A23
-    DB $23,$0F,$CB,$16,$23,$0F,$0F,$0F,$CB,$16,$23,$0F,$CB,$16,$7E,$E6 ; $0A33
-    DB $07,$3D,$28,$3B,$2B,$7E,$E6,$07,$3D,$28,$34,$2B,$7E,$FE,$FF,$CC ; $0A43
-    DB $E2,$0A,$E6,$07,$3D,$28,$1B,$2B,$7E,$FE,$7F,$CC,$E2,$0A,$E6,$07 ; $0A53
-    DB $3D,$28,$02,$18,$5D,$21,$19,$94,$35,$7E,$FE,$80,$38,$3F,$36,$1A ; $0A63
-    DB $18,$3B,$21,$19,$94,$34,$7E,$FE,$1B,$38,$32,$36,$00,$18,$2E,$3A ; $0A73
-    DB $19,$94,$21,$DC,$4D,$CF,$2A,$11,$94,$ED,$5B,$13,$94,$12,$77,$3A ; $0A83
-    DB $10,$94,$CB,$92,$12,$CB,$D2,$E7,$23,$22,$11,$94,$ED,$53,$13,$94 ; $0A93
-    DB $21,$1A,$94,$35,$28,$2E,$AF,$32,$19,$94,$CD,$AA,$5D,$ED,$5B,$13 ; $0AA3
-    DB $94,$3A,$19,$94,$21,$DC,$4D,$CF,$12,$CB,$92,$3E,$0E,$12,$AF,$32 ; $0AB3
-    DB $1C,$94,$3A,$00,$94,$E6,$07,$20,$37,$21,$65,$94,$35,$20,$31,$2A ; $0AC3
-    DB $13,$94,$36,$83,$3E,$78,$32,$65,$94,$CD,$AA,$5D,$C3,$0B,$08,$36 ; $0AD3
-    DB $00,$AF,$C9,$20,$23,$00,$0F,$10,$0F,$FE,$21,$1C,$94,$34,$2A,$13 ; $0AE3
-    DB $94,$CB,$94,$3A,$1C,$94,$CB,$67,$28,$04,$36,$0E,$18,$02,$36,$01 ; $0AF3
+    INCLUDE "../continue/initials.asm"
     DB $21,$40,$96,$3A,$20,$96,$B6,$C0,$3A,$40,$94,$A7,$20,$20,$3A,$06 ; $0B03
     DB $94,$FE,$01,$D8,$28,$0D,$3A,$2E,$94,$E6,$18,$C8,$FE,$08,$28,$0B ; $0B13
     DB $C3,$8A,$10,$3A,$2E,$94,$E6,$18,$FE,$08,$C0,$C3,$A0,$10,$3A,$2E ; $0B23
@@ -1384,7 +1378,7 @@ ENTRY_BONUS_ICONS:
     DB $6A,$6D,$70,$77,$81,$86,$90,$95,$43,$4B,$58,$5C
     ASSERT $ == $155C
 ENTRY_RESUME_STATE_BALANCE:
-    DB $78 ; Unreachable; preserve1FF3's sum1556..15D5=6C and native state.
+    DB $79 ; Unreachable; preserve1FF3's sum1556..15D5=6C and native state.
     DEFS $155F-$,$00
     ASSERT $ == $155F
     DB $11,$00,$01,$FF ; $155F
@@ -1402,9 +1396,22 @@ ENTRY_RESUME_STATE_BALANCE:
     INCLUDE "../scoring/score-leader-insert.asm"
     INCLUDE "../scoring/lives-award.asm"
     DB $0A,$87,$06,$0F,$EE,$6D,$93,$83,$83,$83,$9E ; $1662 EARF, IDs 25 and 2B
-    DB $08,$D0,$80,$01,$D0,$80 ; $166D
-    DB $0F,$D0,$80,$1D,$D0,$80,$2B,$F0,$00,$08,$F0,$00,$16,$F0,$00,$24 ; $1673
-    DB $F0,$00,$32,$21,$EE,$90,$7E,$A7,$28,$1A,$35,$20,$38,$3A,$DE,$90 ; $1683
+    ASSERT $ == $166D
+; Shared (angle, route) deltas, addressed by low byte from the templates.
+    DB $00,$00
+    DB $00,$01
+    DB $00,$FF
+    DB $02,$FF
+    DB $04,$00
+    DB $06,$FF
+    DB $08,$FF
+    DB $FE,$01
+    DB $FC,$00
+    DB $FA,$00
+    DB $00,$02
+    DB $00,$FD
+    DEFS $1686-$,0
+    DB $21,$EE,$90,$7E,$A7,$28,$1A,$35,$20,$38,$3A,$DE,$90 ; $1686
     DB $47,$3A,$44,$94,$87,$87,$D6,$0C,$ED,$44,$80,$32,$7E,$93,$AF,$32 ; $1693
     DB $9E,$93,$18,$21,$21,$7E,$93,$7E,$A7,$20,$19,$3A,$AE,$90,$A7,$28 ; $16A3
     DB $14,$47,$3A,$44,$94,$87,$87,$D6,$0C,$80,$32,$EE,$90,$3E,$01,$32 ; $16B3

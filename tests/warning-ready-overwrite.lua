@@ -16,7 +16,11 @@ taps[#taps+1]=mem:install_write_tap(0x9000,0x9000,'ready-overwrite-death',functi
  if d==0xf0 and rb(a)==255 and rb(0x9669)~=0 then deaths=deaths+1 end
 end)
 taps[#taps+1]=mem:install_write_tap(0x8400,0x87ff,'ready-native-erase',function(a,d)
- if cpu.state.PC.value~=0x382d or d~=0x83 then return end
+ -- The shared text eraser now writes at 3823. Keep the previous
+ -- instruction site for the optional prior-source negative control.
+ local pc=cpu.state.PC.value
+ if d~=0x83 or (pc~=0x3824 and pc~=0x382d) then return end
+ if pc==0x3824 and (a>0x8657 or a<0x85d7 or (a&31)~=23) then return end
  erases=erases+1;if not snapshot_at then snapshot_at=frames+3 end
  for i=0,rb(0x9b03)-1 do
   local q=0x9b10+5*i

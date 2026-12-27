@@ -46,6 +46,17 @@ def main():
                      cancelcode=0x83 if erased else 0x55,cancelcolor=6 if recolored else i))
   cases.append(dict(path='live-mixed-writes',entry=0x280,drains=1,mode=3,state=7,player=255,
                     count=count,pending=0,cells=cells,preserve_af=False,live=True))
+ # Both stream bearings straddle zero. The frame clock alone selects
+ # the shade for every cell, even while aiming and firing across the wrap.
+ for count in (2,4):
+  for frame in (0,7,8,15,16,255):
+   gold=0x21 if frame&8 else 0x2f
+   for aim in (254,255,0,1,2):
+    cells=[dict(address=0x85f3+32*i,old=0x55,oldcolor=i,code=i+1,actualcode=i+1,
+                color=0x2f if gold==0x21 else 0x21,expectedcode=i+1,expectedcolor=gold,
+                cancelcode=0x55,cancelcolor=i) for i in range(count)]
+    cases.append(dict(path='pulse',entry=0x280,drains=1,mode=3,state=7,player=255,aim=aim,
+                      frame=frame,count=count,pending=0,cells=cells,preserve_af=False,live=True))
  run=out/'warning-cleanup';run.mkdir(exist_ok=True);fixture=run/'config.lua';fixture.write_text('return '+lua(dict(cases=cases))+'\n')
  result=run/'result.json';result.unlink(missing_ok=True);script=ROOT/'tests/warning-cleanup.lua'
  p=subprocess.run([config()['mame'],'gyruss','-noreadconfig','-rompath',str(archive.parent),'-window','-video','none','-sound','none','-nothrottle','-skip_gameinfo','-seconds_to_run','100','-autoboot_delay','0','-autoboot_script',str(script),'-cfg_directory',str(run/'cfg'),'-nvram_directory',str(run/'nvram')],cwd=run,env=dict(os.environ,GYRUSS_CLEANUP_CONFIG=str(fixture)),capture_output=True,text=True,timeout=120)

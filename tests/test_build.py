@@ -244,11 +244,14 @@ class ValidationTests(unittest.TestCase):
             root = Path(temp)
             output = root/"src/originals/build"
             (output/"mame-roms").mkdir(parents=True)
-            archive = output/"mame-roms/gyruss.7z"
+            archive = output/"mame-roms/gyruss.zip"
             archive.write_bytes(b"stale")
+            legacy = archive.with_suffix(".7z")
+            legacy.write_bytes(b"stale")
             with patch.object(project, "ROOT", root), self.assertRaises(FileNotFoundError):
                 project.build(SimpleNamespace(tree="originals", skip_packaging=True, assembler=None))
             self.assertFalse(archive.exists())
+            self.assertFalse(legacy.exists())
             self.assertEqual(json.loads((output/"verification.json").read_text())["status"], "failed")
 
     def test_deployment_failure_preserves_installed_and_first_backup(self):
@@ -256,8 +259,8 @@ class ValidationTests(unittest.TestCase):
             root = Path(temp)
             installed = root/"installed"
             installed.mkdir()
-            (installed/"gyruss.7z").write_bytes(b"original")
-            archive = root/"built.7z"
+            (installed/"gyruss.zip").write_bytes(b"original")
+            archive = root/"built.zip"
             archive.write_bytes(b"new")
             output = root/"build-output"
             output.mkdir()
@@ -266,18 +269,40 @@ class ValidationTests(unittest.TestCase):
             with patch.object(project, "ROOT", root), patch.object(project, "config", return_value=cfg):
                 with patch.object(project.os, "replace", side_effect=PermissionError("forced")), self.assertRaises(PermissionError):
                     project.deploy(archive, output)
-                self.assertEqual((installed/"gyruss.7z").read_bytes(), b"original")
+                self.assertEqual((installed/"gyruss.zip").read_bytes(), b"original")
                 project.deploy(archive, output)
                 archive.write_bytes(b"later")
-                (output/"deployment-previous.7z").chmod(project.stat.S_IREAD)
+                (output/"deployment-previous.zip").chmod(project.stat.S_IREAD)
                 project.deploy(archive, output)
-            self.assertEqual((root/"build/deployment-backup/gyruss.pre-build.7z").read_bytes(), b"original")
-            self.assertEqual((installed/"gyruss.7z").read_bytes(), b"later")
+            self.assertEqual((root/"build/deployment-backup/gyruss.pre-build.zip").read_bytes(), b"original")
+            self.assertEqual((installed/"gyruss.zip").read_bytes(), b"later")
+
+    def test_launcher_requires_zip_and_rejects_ambiguous_sets(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            output = root/"src/gyruss-nova/build"
+            directory = output/"mame-roms"
+            directory.mkdir(parents=True)
+            archive = directory/"gyruss.zip"
+            archive.write_bytes(b"candidate")
+            report = dict(status="passed", source_sha256="src", tools_sha256="tools",
+                          packaged=True, chips_sha256={}, archive=str(archive),
+                          archive_sha256=project.sha(archive.read_bytes()))
+            with patch.object(project, "ROOT", root), patch.object(project, "source_digest", return_value="src"), patch.object(project, "tool_digest", return_value="tools"):
+                project.write(output/"verification.json",report)
+                self.assertEqual(project.current_build("gyruss-nova", True)[0],output)
+                legacy = directory/"gyruss.7z"
+                legacy.write_bytes(archive.read_bytes())
+                with self.assertRaisesRegex(ValueError,"Conflicting"):
+                    project.current_build("gyruss-nova", True)
+                project.write(output/"verification.json",dict(report, archive=str(legacy)))
+                with self.assertRaisesRegex(ValueError,"gyruss.zip"):
+                    project.current_build("gyruss-nova", True)
 
     def test_installed_conflicting_sets_rejected(self):
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp)
-            (path/"gyruss.zip").write_bytes(b"conflict")
+            (path/"gyruss.7z").write_bytes(b"conflict")
             with self.assertRaisesRegex(ValueError, "Conflicting"):
                 project.assert_no_conflicts(path)
 

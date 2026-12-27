@@ -26,13 +26,13 @@ end)
 tap(0x09a3,'game-over-HUD-erased',function()
  if started then
   for _,a in ipairs({0x837e,0x837f,0x839e,0x839f})do check(rb(a)==0,'game over retained ship bank')end
-  for i=0,11 do check(rb(0x869e+i*32)==0 and rb(0x869f+i*32)==0,'game over retained HUD')end
+  for i=0,17 do check(rb(0x879e-i*32)==0 and rb(0x879f-i*32)==0,'game over retained HUD')end
  end
 end)
 tap(0x0a1a,'initials-HUD-erased',function()
  if started and not initials then
   -- The initials screen refills the upper row with the bank-0 blank.
-  for i=0,11 do check(rb(0x869e+i*32)==0x83 and rb(0x869f+i*32)==0,'initials retained HUD')end
+  for i=0,17 do check(rb(0x879e-i*32)==0x83 and rb(0x879f-i*32)==0,'initials retained HUD')end
   for _,a in ipairs({0x837e,0x837f,0x839e,0x839f})do check((rb(a)&0x20)==0,'initials ship bank still selected')end
   initials=true;finish_at=frames+60
  end

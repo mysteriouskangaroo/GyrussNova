@@ -142,6 +142,15 @@ emu.register_frame_done(function()
     check(r(0x9b3a)==0 and r(0x8771)==r(0x3363) and r(0x86af)==0x37,"nonqualifier leaderboard")
     ranked=true
    end
+   if state==10 then
+    -- Either fresh Start confirms a letter. Exercising all three also
+    -- keeps the final two-player scenario inside the emulator limit.
+    pulse(frames-age+18,"1 Player Start")
+    pulse(frames-age+32,"2 Players Start")
+    pulse(frames-age+46,"1 Player Start")
+   elseif state==11 and age==1 then
+    sys["1 Player Start"]:set_value(0)
+   end
    if (state==17 or state==18 or state==10) and age==12 or state==11 and age==40 or state==19 and (age==50+extra or age==175+extra) then
     log("snapshot "..state.." bonus "..score(0x9300).." score "..score(active));m.video:snapshot()
    end

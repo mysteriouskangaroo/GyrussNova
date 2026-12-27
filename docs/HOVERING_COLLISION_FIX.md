@@ -9,11 +9,15 @@ at 5AE6 now uses these symmetric limits for single shots at parked ships.
 
 | Ring | Native radius byte | Angle steps either side |
 | --- | ---: | ---: |
-| Inner | 240 | 8 |
-| Middle | 216 | 6 |
-| Outer | 192 | 4 |
+| Inner | 240 | 10 |
+| Middle | 216 | 8 |
+| Outer | 192 | 6 |
 
-The limits cover coincident bearings at the native radii. They stay below
+At the native radii, 8, 6 and 4 steps cover coincident bearings. The
+player-shot check runs every other frame. A moving target can share the
+shot's pixel on the intervening frame, then have a different bearing when
+collision is checked. Two extra steps cover that movement and near-pixel
+grazes, including the upper-left test cases. The limits stay below
 half the minimum separation of 21 steps within a ring. This is a bounded
 angular test. It can also count close shots whose centers project to
 neighboring pixels. The existing moving radial band, paired shots, asteroid
@@ -21,8 +25,16 @@ interception, routed targets, scoring and enemy fire retain their rules.
 There is no extra scan or persistent state.
 
 `python tools/test_hovering_collision.py` derives 18 same-pixel cases from
-the source-built projection tables. The previous package missed all 18.
-The suite also exercises 64 firing phases starting at radius 45, the first
+the source-built projection tables. Ten additional fixed rays test moving
+targets, including eight same-pixel crossings between collision checks
+and two one-pixel grazes in the upper-left quadrant.
+The model in `python tests/test_hovering_projection.py` sweeps all 256
+orientations at each of the 64 oscillator phases. Of 145,052 distinct rays
+that share a projected center pixel within the moving radial band, 48 fell
+outside the previous limits on every available check. The current limits
+cover all of them. This model isolates a single parked target.
+
+The MAME suite also exercises 64 firing phases starting at radius 45, the first
 position after launch at 40 and one five-unit step, alongside the earlier
 radius-28 cases. `python tools/test_collision_motion.py` tests both sides
 of each boundary and one step beyond, in all three slots and both phases.

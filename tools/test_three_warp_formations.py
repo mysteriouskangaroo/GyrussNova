@@ -10,6 +10,21 @@ def lua(x):
     if isinstance(x,list):return '{'+','.join(lua(v)for v in x)+'}'
     return '{'+','.join('['+lua(k)+']='+lua(v)for k,v in x.items())+'}'
 
+def chance_batches(out, run):
+    """Supply decoded launch records to isolated actor fixtures."""
+    from project import unpack_batch
+    program=(out/'cpu-main.bin').read_bytes()
+    batches={}
+    for row in range(2,24,4):
+        for batch in range(4):
+            slot=0x5152+row*8+batch*2
+            p=int.from_bytes(program[slot:slot+2],"little")
+            batches[p]=[list(record) for record in unpack_batch(program,p)]
+    path=run/'batches.lua'
+    path.write_text('return '+lua(batches))
+    return path
+
+
 def main():
     canonical,_=current_build('originals',True)
     program=(canonical/'cpu-main.bin').read_bytes();word=lambda a:int.from_bytes(program[a:a+2],'little')

@@ -4,7 +4,7 @@ local cpu=machine.devices[":maincpu"];local mem=cpu.spaces["program"]
 local cfg=dofile(assert(os.getenv("GYRUSS_RANDOM_FORMATIONS_CONFIG")))
 local cases=cfg.cases;local current=nil;local index=0;local returned=false
 local errors={};local checks=0;local rotations={};local reversals={};local taps={}
-local predicted_arrows={}
+local predicted_arrows,aims={},{}
 local forced_ccw,random_one=0,0;local one_directions={};local one_bins={}
 local function fail(s)if #errors<12 then errors[#errors+1]=string.format("case%d/%s: %s",index,current.kind,s)end end
 local function tap(a,n,fn)taps[#taps+1]=mem:install_read_tap(a,a,n,function()
@@ -25,8 +25,9 @@ tap(0x05f7,"random-forecast-idle",function()if current and current.phase=="forec
 tap(0x54f8,"random-outgoing-arrow",function()
  local route=mem:read_u8(0x9b29);local offset=mem:read_u8(0x9b04)&0xf8
  if offset>=128 then offset=offset-256 end
- if(route&128)~=0 then offset=-offset end
+ if(route&128)~=0 then offset=math.min(127,-offset) end
  local bearing=math.floor((mem:read_u8(0x9b0b)+offset+8)%256/16)
+ aims[#aims+1]=mem:read_u8(0x9b0b)
  predicted_arrows[#predicted_arrows+1]=cfg.arrow_codes[bearing+(offset<0 and 16 or 0)+1]
 end)
 local function call(a)
@@ -50,7 +51,7 @@ local function draw(c)
  call(0x9719)
 end
 local function setup(c)
- current=c;c.phase="init";predicted_arrows={}
+ current=c;c.phase="init";predicted_arrows={};aims={}
  mem:write_u8(0xc180,0)
  for a=0x9000,0x995f do if a<0x9680 or a>=0x9780 then mem:write_u8(a,0)end end
  for a=0x9b00,0x9b2f do mem:write_u8(a,0)end
@@ -181,7 +182,10 @@ local function finish(c)
     local a,route=transformed(c.records[i][1],c.records[i][2],c,c.rotation,c.reverse)
     local address=mem:read_u16(0x9b10+(stream-1)*10)
     local arrow=predicted_arrows[stream]
-    for j,expected in ipairs({{address,c.glyph_code},{address-32,arrow}})do
+    local cache=(c.paired and stream==1)and 0x9b09 or 0x9b0b
+    if mem:read_u8(cache)~=aims[stream]then fail("stream firing angle changed")end
+    local left=mem:read_u8(0x9b14+(stream-1)*10)==arrow
+    for j,expected in ipairs({{address,left and arrow or c.glyph_code},{address-32,left and c.glyph_code or arrow}})do
      local slot=0x9b10+((stream-1)*2+j-1)*5;local addr=mem:read_u16(slot)
      if addr~=expected[1]or mem:read_u8(slot+4)~=expected[2]then fail("preview/actual entrance agreement")end
      if seen[addr]then fail("paired arrows overlap")end
@@ -197,10 +201,16 @@ local function finish(c)
     local slot=c.cells[1];mem:write_u8(slot.addr,0x55);mem:write_u8(slot.addr-1024,0x06)
    end
    -- A queued warning must not expire or move the native batch counter.
+   -- Aim directly at one stream while the gold pulse changes phase.
+   mem:write_u8(0x9001,aims[1+index%#starts])
+   mem:write_u8(0x9400,16)
    c.phase="held"
    for i,v in ipairs({0x06,(c.cancel or c.overwrite)and cfg.warning_frames or 1,0xc5,0xcd,0x80,0x02,0xc1,0x10,0xf9,0xc9})do mem:write_u8(0x9fa3+i-1,v)end
    call(0x9fa3);return false
   elseif c.phase=="held"then
+   for _,cell in ipairs(c.cells)do
+    if mem:read_u8(cell.addr-1024)~=0x2f then fail("gold pulse changed with aim")end
+   end
    if mem:read_u8(0x9b03)==0 or mem:read_u8(0x960d)~=c.batch then fail("queue expired or advanced native scheduling")end
    if c.cancel then
     mem:write_u8(0x9000,240);c.phase="warning";call(0x0280);return false

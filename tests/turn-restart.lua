@@ -83,7 +83,9 @@ tap(0x976a,'observe-opening',function()
   local group=preview.stage%24 & 0xfc
   local row=(group-1)%24
   check(catalog==group,'wrong first catalog')
-  check(route==mem:read_u16(0x5152+8*row),'wrong first route')
+  local descriptor=mem:read_u16(0x5152+8*row)
+  check(route==0x97d0 and rb(route)==rb(0x5300+rb(descriptor)) and
+        rb(route+1)==rb(descriptor+2) and rb(route+2)==rb(descriptor+3),'wrong first route')
  end
  openings=openings+1
  preview=nil

@@ -1,6 +1,6 @@
 """Source-built native polar projection and deterministic entrance-gate reference.
 
-Outer warnings mark the inward ship-orbit crossing; inner warnings mark the outward24px gate.
+Outer warnings mark the inward ship-orbit crossing; inner warnings mark the outward cluster exit.
 Physical source-built Konami tables remain the authority for projection.
 """
 def component(sub, angle, radius, sine=False):
@@ -23,11 +23,25 @@ def project(sub, radius_parameter, angle):
     return raw_y-17,raw_x,raw_y-2,min(255,raw_x+15)
 
 
-def tile_address(box):
-    left,top,right,bottom=box
-    x=max(0,min(200,left-1)) # Include the emanation's +8px shift AND its arrow.
-    y=max(24,min(248,top+7)) # Leave three tile rows above the top warnings.
-    return 0x8400+((239-x)//8)*32+y//8
+def warning_cells(box, *, inner=False):
+    """Return symbol, arrow and packed left address for a single stream."""
+    left,top,_,_=box
+    x=max(4,min(219,left+8))
+    # Outer left arc. Correct for subpixel carry before rounding the
+    # two neighboring tiles, keeping the outermost column visible.
+    if 8<=x<86:
+        x+=-3 if x<40 else -1 if x<64 else 1
+    y=max(24,min(248,top+(4 if inner else 7)))
+    arrow=0x8400+((239-x)//8)*32+y//8
+    # Video columns count from the right. Keep the closest neighbor
+    # on the other side of the crossing, including the two edge tiles.
+    arrow_left=bool(x&4)
+    shape=arrow-32 if arrow_left else arrow+32
+    return shape,arrow,max(shape,arrow)|(0x4000 if arrow_left else 0)
+
+
+def tile_address(box, *, inner=False):
+    return warning_cells(box,inner=inner)[0]
 
 
 def trajectory(main,sub,formation,angle,route,parity=0,static_parity=False, angle_fraction=0, radius_fraction=0, bonus_speed_percent=100, formation_speed_percent=100):
@@ -79,15 +93,24 @@ OUTER_GATE_END = 0x2d # Bounded native overshoot window, excluding central radiu
 OUTER_GATE_RADIUS = 108 # Marker centered inside the actual111..105px crossing band.
 
 
+def central_gate(formation):
+    """Native parameter limit and marker radius before reflection."""
+    index = formation['id'] % 48
+    if index in (13,15): return 207,15  # Jupiter Low Curl
+    if index in (12,14): return 202,16  # Jupiter High Curl
+    if index in (16,17,18,19): return 207,15  # Mars fan
+    return 186,19  # Paired Neptune and Saturn bonus streams
+
+
 def is_entry(sub, formation, entry):
     """Use the actual path angle when it reaches the selected prediction gate."""
     radius = entry['radius']
-    return entry['box'] is not None and (radius <=168 if formation['inner'] else
+    return entry['box'] is not None and (radius <= central_gate(formation)[0] if formation['inner'] else
                                          OUTER_GATE_PARAMETER <= radius < OUTER_GATE_END)
 
 
 def marker_box(sub, formation, entry):
-    radius = 24 if formation['inner'] else OUTER_GATE_RADIUS
+    radius = central_gate(formation)[1] if formation['inner'] else OUTER_GATE_RADIUS
     return project(bytes([radius])*256+sub[256:],0,entry['angle'])
 
 
@@ -95,5 +118,6 @@ def first_entry(main,sub,formation,angle,route,parity=0,static_parity=False, ang
     """Replay native clocks; return the inward orbit or outward inner crossing."""
     for entry in trajectory(main,sub,formation,angle,route,parity,static_parity,angle_fraction,radius_fraction,bonus_speed_percent):
         if is_entry(sub,formation,entry):
-            return dict(entry,address=tile_address(marker_box(sub,formation,entry))-32)
+            shape,arrow,packed=warning_cells(marker_box(sub,formation,entry),inner=formation['inner'])
+            return dict(entry,address=shape,arrow_address=arrow,packed=packed)
     raise ValueError('Entry prediction exceeded its bound')

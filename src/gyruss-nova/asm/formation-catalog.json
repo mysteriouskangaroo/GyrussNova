@@ -219,9 +219,9 @@
       "storage_rotation": 0,
       "storage_reverse": false,
       "icon_family": "cross",
-      "arrow_offset": 32,
+      "arrow_offset": 16,
       "arrow_window_frames": 16,
-      "arrow_max_error_degrees": 14.369898,
+      "arrow_max_error_degrees": 5.800756,
       "entry_rotation_bins": [
         0,
         16,
@@ -242,9 +242,9 @@
       ],
       "direction_reference_clockwise": true,
       "arrow_offset_by_speed": {
-        "100": 40,
-        "125": 32,
-        "150": 32
+        "100": 16,
+        "125": 16,
+        "150": 16
       },
       "icon_variant": 0,
       "formation_type": "neptune_a"
@@ -464,9 +464,9 @@
       "storage_rotation": 224,
       "storage_reverse": false,
       "icon_family": "cross",
-      "arrow_offset": 32,
+      "arrow_offset": 16,
       "arrow_window_frames": 16,
-      "arrow_max_error_degrees": 14.369898,
+      "arrow_max_error_degrees": 5.800756,
       "entry_rotation_bins": [
         0,
         16,
@@ -487,9 +487,9 @@
       ],
       "direction_reference_clockwise": true,
       "arrow_offset_by_speed": {
-        "100": 40,
-        "125": 32,
-        "150": 32
+        "100": 16,
+        "125": 16,
+        "150": 16
       },
       "icon_variant": 0,
       "formation_type": "neptune_a"
@@ -699,9 +699,9 @@
       "storage_rotation": 0,
       "storage_reverse": false,
       "icon_family": "cross",
-      "arrow_offset": 32,
+      "arrow_offset": 16,
       "arrow_window_frames": 16,
-      "arrow_max_error_degrees": 14.369898,
+      "arrow_max_error_degrees": 5.800756,
       "entry_rotation_bins": [
         0,
         16,
@@ -722,9 +722,9 @@
       ],
       "direction_reference_clockwise": true,
       "arrow_offset_by_speed": {
-        "100": 40,
-        "125": 32,
-        "150": 32
+        "100": 16,
+        "125": 16,
+        "150": 16
       },
       "icon_variant": 0,
       "formation_type": "neptune_a"
@@ -934,9 +934,9 @@
       "storage_rotation": 96,
       "storage_reverse": false,
       "icon_family": "cross",
-      "arrow_offset": 32,
+      "arrow_offset": 16,
       "arrow_window_frames": 16,
-      "arrow_max_error_degrees": 14.369898,
+      "arrow_max_error_degrees": 5.800756,
       "entry_rotation_bins": [
         0,
         16,
@@ -957,9 +957,9 @@
       ],
       "direction_reference_clockwise": true,
       "arrow_offset_by_speed": {
-        "100": 40,
-        "125": 32,
-        "150": 32
+        "100": 16,
+        "125": 16,
+        "150": 16
       },
       "icon_variant": 0,
       "formation_type": "neptune_a"
@@ -3900,9 +3900,9 @@
       "storage_rotation": 0,
       "storage_reverse": false,
       "icon_family": "zigzag",
-      "arrow_offset": 64,
+      "arrow_offset": 40,
       "arrow_window_frames": 16,
-      "arrow_max_error_degrees": 13.527373,
+      "arrow_max_error_degrees": 11.309932,
       "entry_rotation_bins": [
         0,
         16,
@@ -4143,9 +4143,9 @@
       "storage_rotation": 160,
       "storage_reverse": true,
       "icon_family": "zigzag",
-      "arrow_offset": 64,
+      "arrow_offset": 40,
       "arrow_window_frames": 16,
-      "arrow_max_error_degrees": 13.527373,
+      "arrow_max_error_degrees": 11.309932,
       "entry_rotation_bins": [
         0,
         16,
@@ -4410,9 +4410,9 @@
       "storage_rotation": 0,
       "storage_reverse": false,
       "icon_family": "zigzag",
-      "arrow_offset": 64,
+      "arrow_offset": 40,
       "arrow_window_frames": 16,
-      "arrow_max_error_degrees": 13.527373,
+      "arrow_max_error_degrees": 11.309932,
       "entry_rotation_bins": [
         0,
         16,
@@ -4677,9 +4677,9 @@
       "storage_rotation": 224,
       "storage_reverse": true,
       "icon_family": "zigzag",
-      "arrow_offset": 64,
+      "arrow_offset": 40,
       "arrow_window_frames": 16,
-      "arrow_max_error_degrees": 13.527373,
+      "arrow_max_error_degrees": 11.309932,
       "entry_rotation_bins": [
         0,
         16,
@@ -4928,9 +4928,9 @@
       "storage_rotation": 0,
       "storage_reverse": false,
       "icon_family": "pincer",
-      "arrow_offset": -120,
+      "arrow_offset": -128,
       "arrow_window_frames": 16,
-      "arrow_max_error_degrees": 12.324489,
+      "arrow_max_error_degrees": 11.69,
       "entry_rotation_bins": [
         0,
         16,
@@ -5362,9 +5362,9 @@
       "storage_rotation": 128,
       "storage_reverse": false,
       "icon_family": "pincer",
-      "arrow_offset": -120,
+      "arrow_offset": -128,
       "arrow_window_frames": 16,
-      "arrow_max_error_degrees": 12.324489,
+      "arrow_max_error_degrees": 11.69,
       "entry_rotation_bins": [
         0,
         16,
@@ -7427,9 +7427,9 @@
       "storage_rotation": 0,
       "storage_reverse": false,
       "icon_family": "cross",
-      "arrow_offset": -48,
+      "arrow_offset": -32,
       "arrow_window_frames": 16,
-      "arrow_max_error_degrees": 12.528808,
+      "arrow_max_error_degrees": 13.037678,
       "entry_rotation_bins": [
         0,
         16,
@@ -7450,10 +7450,10 @@
       ],
       "direction_reference_clockwise": false,
       "arrow_offset_by_speed": {
-        "100": -48,
-        "125": -48,
-        "150": -48,
-        "175": -40
+        "100": -32,
+        "125": -32,
+        "150": -32,
+        "175": -32
       },
       "icon_variant": 0,
       "formation_type": "chance_spiral"
@@ -7877,9 +7877,9 @@
       "storage_rotation": 128,
       "storage_reverse": false,
       "icon_family": "cross",
-      "arrow_offset": -48,
+      "arrow_offset": -32,
       "arrow_window_frames": 16,
-      "arrow_max_error_degrees": 12.528808,
+      "arrow_max_error_degrees": 13.037678,
       "entry_rotation_bins": [
         0,
         16,
@@ -7900,10 +7900,10 @@
       ],
       "direction_reference_clockwise": false,
       "arrow_offset_by_speed": {
-        "100": -48,
-        "125": -48,
-        "150": -48,
-        "175": -40
+        "100": -32,
+        "125": -32,
+        "150": -32,
+        "175": -32
       },
       "icon_variant": 0,
       "formation_type": "chance_spiral"

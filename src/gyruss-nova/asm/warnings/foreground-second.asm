@@ -19,6 +19,9 @@ ENTRY_CLEAR_CLOCK:
     ASSERT $ == $5601
     CALL $5D92 ; Results sound after drawing the chance total at $0C2A.
     JP $080B
+ENTRY_FORECAST_PHASE:
+    LD L,A
+    LD ($9B09),HL ; First stream bearing and virtual phase zero.
 ENTRY_FORECAST_TICK:
     LD A,(IX+7)
     AND A
@@ -26,10 +29,9 @@ ENTRY_FORECAST_TICK:
     DEC (IX+7)
     CALL $3346
     CALL ENTRY_PROJECT
-    JP NC,ENTRY_INNER_CELL
-    LD HL,$9B0F
-    DEC (HL)
-    JP NZ,ENTRY_FORECAST_TICK
+    RET NC ; Projection already includes the full visible pair.
+    DEC (IY+7) ; $9B0F, private forecast budget
+    JR NZ,ENTRY_FORECAST_TICK
     ; Exhaustion is forbidden by exhaustive source-built entry tests.
     RET
     ASSERT $ <= $5622

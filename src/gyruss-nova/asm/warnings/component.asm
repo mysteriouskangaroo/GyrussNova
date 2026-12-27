@@ -11,11 +11,9 @@ ENTRY_COMPONENT:
     DEC A
 ENTRY_COMPONENT_INDEX:
     LD HL,$570E
-    PUSH BC
-    RST $08
-    POP BC
-    LD D,0
+    RST $08 ; Native lookup preserves BC.
     LD HL,0
+    LD D,H
     LD B,8
 ENTRY_MULTIPLY:
     ADD HL,HL
@@ -26,18 +24,26 @@ ENTRY_MULTIPLY_NEXT:
     DJNZ ENTRY_MULTIPLY
     LD A,H
     BIT 7,C
-    JR Z,ENTRY_COMPONENT_POSITIVE
+    RET Z ; Radius is 15, 16, 24 or 108, so neither signed component can overflow.
     NEG
-    JR Z,ENTRY_COMPONENT_OK
-    JP P,ENTRY_COMPONENT_HIDDEN
-ENTRY_COMPONENT_OK:
-    AND A
     RET
-ENTRY_COMPONENT_POSITIVE:
-    AND A
-    JP P,ENTRY_COMPONENT_OK
-ENTRY_COMPONENT_HIDDEN:
-    SCF
+
+; Nudge the projected center before choosing the neighboring symbol.
+; On the left arc, retained fractions can put the ship a few pixels
+; farther left. Keep the extreme edge and center exits unmodified.
+; A = projected X - 8. Intervals are checked over all 16 rotations.
+ENTRY_ROUND_PAIR:
+    CP 78
+    RET NC ; Outside [8,86)
+    INC A
+    CP 57
+    RET NC ; [64,86) +1
+    DEC A
+    DEC A
+    CP 31
+    RET NC ; [40,64) -1
+    DEC A
+    DEC A ; [8,40) -3
     RET
 
     ASSERT $ <= $5460

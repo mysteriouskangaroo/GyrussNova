@@ -11,7 +11,7 @@ def main():
     out=ROOT/'src/gyruss-nova/build'
     if args.before:
         held=args.before.resolve();v=json.loads((held/'verification.json').read_text())
-        archive=held/'gyruss.7z';image=(held/'cpu-main.bin').read_bytes()
+        archive=held/'gyruss.zip';image=(held/'cpu-main.bin').read_bytes()
     else:
         out,v=current_build('gyruss-nova',True);archive=Path(v['archive']);image=(out/'cpu-main.bin').read_bytes()
     # Reconstruct only the native oscillator inputs, never collision outcomes.
@@ -23,6 +23,14 @@ def main():
         counter=(counter+1)&255
         radial=(radial+image[0x243b+((counter>>1)&31)])&255
     cases=[]
+    # Moving targets. The four frame-92 and four frame-233 rays share
+    # a pixel on the skipped pass. The upper-left cases graze by one pixel.
+    # (identity, oscillator frame, bearing), starting at the live first radius.
+    for identity,frame,aim in ((2,21,127),(14,92,67),(17,92,131),(20,92,195),
+                               (23,92,3),(26,36,135),(28,233,62),(30,233,126),
+                               (32,233,190),(34,233,254)):
+        cases.append(dict(mode='travel',start=45,identity=identity,double=False,
+                          offset=0,aim=aim,**timeline[frame]))
     # At the innermost ring one screen pixel can alias up to eight bearings.
     # Derive real examples from the supplied source-built projection tables.
     sub=(out/'cpu-sub-physical.bin').read_bytes()
@@ -38,7 +46,7 @@ def main():
                 bearing=next(a for a in range(256) if project(radius,a)==project(radius,a+offset))
                 cases.append(dict(mode='displayed',identity=identity,double=False,offset=offset,
                                   pixel_match=True,frame=0,angle=bearing,radial=0,counter=0))
-        for offset in (width+1,-width-1):
+        for offset in (width+3,-width-3):
             cases.append(dict(mode='displayed',identity=identity,double=False,offset=offset,
                               frame=0,angle=0,radial=0,counter=0))
     for identity in range(36):

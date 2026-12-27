@@ -52,7 +52,7 @@ def main():
 
   log=(ROOT/'build/survival-units.log').read_text();count=int(re.search(r'Ran (\d+) tests',log)[1]);assert '\nOK'in log and 'FAILED ('not in log
   shutil.copy2(ROOT/'build/survival-units.log',held/'source-units.log')
-  shutil.copytree(out/'chips',held/'chips',dirs_exist_ok=True);shutil.copy2(v['archive'],held/'gyruss.7z');shutil.copy2(out/'verification.json',held/'verification.json')
+  shutil.copytree(out/'chips',held/'chips',dirs_exist_ok=True);shutil.copy2(v['archive'],held/'gyruss.zip');shutil.copy2(out/'verification.json',held/'verification.json')
   prior=out/'spread-orb-validation/c816469044da/chips'
   changed=[name for name in v['chips_sha256']if (prior/name).read_bytes()!=(out/'chips'/name).read_bytes()]
   assert changed==['gyrussk.1','gyrussk.2','gyrussk.3'],changed
@@ -159,7 +159,7 @@ def main():
  data=json.loads(summary.read_text());assert data['source_sha256']==v['source_sha256']
  for name,digest in v['chips_sha256'].items():assert sha((held/'chips'/name).read_bytes())==digest,name
  installed=json.loads((out/'mame-installed.json').read_text());assert installed['passed']and installed['source_sha256']==v['source_sha256']and installed['archive_sha256']==v['archive_sha256']
- candidate=held/'gyruss.7z';assert sha(candidate.read_bytes())==data['tested_archive_sha256']
+ candidate=held/'gyruss.zip';assert sha(candidate.read_bytes())==data['tested_archive_sha256']
  deployed=Path(installed['tested_archive']);before=archive_entries(candidate,held,'candidate-members');after=archive_entries(deployed,held,'installed-members');assert before==after
  for label,archive in (('candidate-payloads',candidate),('installed-payloads',deployed)):run7(['x','-y','-o'+str(held/label),archive],held,label)
  count=0

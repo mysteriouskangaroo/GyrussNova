@@ -39,27 +39,67 @@ Arrows use 16 bearings to show the first 16 movement frames after the marked
 crossing, including the first turn. Paired entrances have separate arrows;
 coincident/adjacent sources stagger into two rows of the same compact badge.
 
-Outer markers now overlap the inward crossing of the ship's111px orbit.
-The forecast follows the actual route to parameter40..44 before choosing the
-marker angle; the screen-edge origin is no longer the displayed point.
-Inner markers overlap the outward24px crossing, farther out than the8px spawn.
-Enemies pass through the indicated source. Native outer actors briefly start
-with radiusFF at the center before wrapping outside; that setup placeholder
-is not their outer entrance. The native radius/trig tables, culling, centering
-and independently wrapping sprite halves determine the actual footprint.
+Outer markers show where ships cross the player's orbit. The forecast
+follows the route to parameter 40 through 44. It ignores the brief
+radius-FF position used to initialize an outer ship at the center.
 
-Each stream normally occupies two8px background cells. Priority bit4 stays
+For center formations, the arrow marks an early outward crossing. The
+selected route sets the distance even when it appears on another planet.
+
+| Formation | Distance from center | Native movement tick |
+| --- | ---: | ---: |
+| Mars regular | 15 px | 17 |
+| Jupiter Low Curl (open D) | 15 px | 25 |
+| Jupiter High Curl | 16 px | 28 |
+| Neptune regular (paired) | 19 px | 32 |
+| Saturn bonus (paired streams only) | 19 px | 51 |
+
+Mars ships turn about 21 degrees between the 16-pixel and 24-pixel
+crossings. Waiting for the latter put the marker too far around the bend.
+Paired streams need enough space for two arrows and two symbols. Moving
+both Neptune arrows to 16 pixels could push one off its ship when the
+game separated overlapping symbols.
+
+## Gold pulse and firing alignment
+
+The frame counter at `$9400` switches every visible symbol and arrow
+between the two gold shades every eight frames. Aiming and firing leave
+the pulse unchanged. The arrow describes travel over the next 16 native
+steps.
+
+The forecast bearing and actual ship bearing differ by at most one angle
+step (1.40625 degrees) at center crossings and three steps (4.21875 degrees)
+at the outer orbit in the current configuration. These limits apply before
+8-pixel tile placement. The proof checks sprite overlap separately in both
+centering modes, including the adjustment between paired symbols. Use
+`python tools/test_entry_bins.py --nova-model` to repeat it with the current
+build. Shot timing, intervening targets and double-shot spread still matter.
+
+`python tools/test_jupiter_aim.py` checks both possible crossing bearings
+for all 256 combinations of Jupiter and Mars group, rotation and reflection. It supplies
+the crossing pose, runs the packaged launch and projectile movement,
+and tests the collision at the crossing without intervening enemies.
+
+Each stream normally occupies two 8px background cells. Priority bit4 stays
 clear, so gameplay sprites render above cues. Capture all original cells before
-any drawing; restore only cells still containing the cue's code and21/2F color.
+any drawing. Restore only cells still containing the cue's code and 21/2F color.
 A changed native glyph wins. On cancellation, a later color-only write is
 kept while any remaining warning glyph is removed. Death and mode/state cancellation remove
 owned cues without restoring stale background over new content.
 
-Both cells must fit the visible224x256 screen, not just mapped video RAM.
-The pre-centering horizontal clamp is200px; after the emanation's8px shift,
-its right-hand arrow ends at223. The most extreme right-edge marker moves
-one tile inward and still intersects the real crossing sprite. No arithmetic
-or rendering work is added. See [visibility/title fix](WARNING_VISIBILITY_AND_TITLE.md).
+The arrow marks the crossing for every regular and bonus stream. The
+foreground starts at the projected horizontal center (111 + X). On
+the outer left arc, fractional movement can change the crossing by a
+few pixels. Before rounding to tiles, the forecast subtracts 3 pixels
+at x=8..39, subtracts 1 at x=40..63 and adds 1 at x=64..85. It places
+the arrow on the resulting tile and the symbol on the nearer side. At either edge the
+shape stays inboard. The two tiles stay in visible columns 2 through 29,
+below the top three HUD rows. Paired streams each make this choice.
+
+While the cue is pending, bit 14 of the left tile address records whether
+the arrow goes on the left. The renderer clears that bit before reading
+video RAM and saves both cells in screen order. The normal cleanup path
+still sees plain addresses. No additional tiles or sprite slots are used.
 
 ## Earlier previews, unchanged releases
 
@@ -129,9 +169,13 @@ to regenerate the tables and graphics from the source pixel maps.
 ## Forecast and outgoing profiles
 
 Foreground05F4->53A1 runs the bounded forecast through native26EF/4EDB helpers
-outside the NMI. It follows each outer path until radius<45 and native visible
-projection, or each inner path until parameter<=168 (radius24..25px), projecting
-the latter gate at24px. The bound is64 movement frames. Only the scratch actor
+outside the NMI. It follows outer paths to parameters 40 through 44.
+For center exits, icon bits 1 and 2 are both clear on paired streams.
+They stop at parameter 186 or below and project at 19 pixels. Among single
+streams only High Curl has a negative unreflected offset. It stops at
+parameter 202 or below and projects at 16 pixels. Low Curl and Mars stop
+at 207 or below and project at 15 pixels.
+The forecast is bounded at 64 movement frames. Only the scratch actor
 is initialized with zero fractions. A private alternating phase models chance
 reference motion; native0BBC still reads9400 and0BC4 retains route-clock rules
 after the loop-tuning helper compaction (previously0BC8).
@@ -155,7 +199,7 @@ Transient state stays within the existing48 mapped bytes9B00..9B2F:
 
 - 00/01: selected rotation/reversal;02: queued flag;03: owned-cell count.
 - 04/05: profile and packed origin/layout/storage/bin-bias flags.
-- 06/07: composed transform;08..0B: projection/reference-frame state.
+- 06/07 hold the composed transform. 08..0B hold the projection, with 09 for the first of two bearings and 0B for the last or only bearing.
 - 0C..0F: record pointer, pending state, forecast bound.
 - 10..23: four five-byte saved background records.
 - 24..2E: virtual actor;2F: own next-group actor count. Virtual+08 (9B2C)
@@ -230,14 +274,16 @@ See [Formation direction](FORMATION_DIRECTION.md).
 
 ## Current outer orbit and reset implementation
 
-See [Orbit warnings and death cleanup](WARNING_ORBIT_AND_CLEANUP.md). Both
-marker types now center the emanation inside its own predicted crossing sprite.
-The native ship orbit supplies the outer radius; the old first-visible edge
-rule and its45-byte radius-table copy are retired. Four source-proved entrance
-bins still apply, with the Earth regular21/23 pair now using0/64/128/192.
-Outer arrows were recalibrated at that later crossing. The initial formation
-direction reference is retained separately, so this UI adjustment preserves
-the existing2-warps direction rule and all enemy paths.
+The [orbit and cleanup notes](WARNING_ORBIT_AND_CLEANUP.md) describe the
+earlier shape placement. The arrow now marks the first crossing. The
+source model requires both tiles to overlap the ship in both sprite
+alignments on that exact tick. Run `python tools/test_entry_bins.py --nova-model` for the
+Nova-only model across all 16 rotations, reflections and retained fractions.
+
+Earth regular batches 1 and 3 use a half-turn offset. The signed byte
+for -128 reflects to +127 so the mirrored route keeps the opposite curve
+while selecting the same half-turn bearing at the available rotations.
+The sweep policy and the enemy paths are unchanged.
 
 Runtime reset56E7 erases before raw048F clears ownership. NMI56DE drains the
 sound FIFO once; direct resets do not. Cold0471 intentionally uses raw048F

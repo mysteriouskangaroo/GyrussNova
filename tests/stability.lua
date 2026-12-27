@@ -59,7 +59,7 @@ emu.register_frame_done(function()
    for i=0,2 do local b=n%100;mem:write_u8(0x9b30+i,(b//10)*16+b%10);n=n//100 end
    mem:write_u8(0x9b33,n%10);mem:write_u8(0x9b34,n//10);seeded=true
   end
-  p1['P1 Button 1']:set_value(entered and frames>entered_frame+180 and frames%30<5 and not finished and 1 or 0)
+  sys['1 Player Start']:set_value(entered and frames>entered_frame+180 and frames%30<5 and not finished and 1 or 0)
   if entered and (mem:read_u8(0x942b)~=3 or mem:read_u8(0x942c)~=10) and frames>entered_frame+240 then finished=true end
  end
  local mode=mem:read_u8(0x942b)*256+mem:read_u8(0x942c)

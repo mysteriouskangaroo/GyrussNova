@@ -8,10 +8,15 @@ local wide_score=mem:read_u16(0x06c1)==0x9b30
 local function score_addr(p)return wide_score and(0x9b30+p*5)or(0x9663+p*3)end
 
 local nova=os.getenv("GYRUSS_FIRE_NOVA")=="1"
+local batches=nova and dofile(assert(os.getenv("GYRUSS_BATCHES")))
 local cases,selectors={},{}
 for _,stage in ipairs({2,6,10,14,18,22})do for batch=0,3 do
  local p=mem:read_u16(0x5152+2*(stage*4+batch))
- for i=0,mem:read_u8(p)-1 do selectors[mem:read_u8(p+2+3*i)&127]=true end
+ if nova then
+  for _,record in ipairs(batches[p]) do selectors[record[2]&127]=true end
+ else
+  for i=0,mem:read_u8(p)-1 do selectors[mem:read_u8(p+2+3*i)&127]=true end
+ end
 end end
 for route in pairs(selectors)do for side=0,1 do for _,speed in ipairs(nova and {0,50} or {0})do cases[#cases+1]={kind="motion",route=route,side=side,speed=speed}end end end
 table.sort(cases,function(a,b)return a.route*200+a.side*100+a.speed<b.route*200+b.side*100+b.speed end)

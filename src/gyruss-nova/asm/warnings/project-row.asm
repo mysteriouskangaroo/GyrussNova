@@ -1,10 +1,10 @@
 ; Owned $56FB-$570D; source-defined warning implementation.
 ENTRY_PROJECT_ROW:
-    LD A,($9B09)
-    ADD A,7
-    ; Keep top cues below the HUD: row3 rather than row2. Both prediction
-    ; radii (24/111px) give y13..235, so ADD7 cannot overflow here.
-    ; The 7px emanation still intersects both native sprite centerings.
+    ADD HL,HL
+    ADD HL,HL
+    LD A,D
+    ADD A,124+7 ; top + 7 at the orbit, top + 4 on center exits
+    ; Keep the top three HUD rows clear.
     CP 24
     JR NC,ENTRY_ROW_CLAMP
     LD A,24

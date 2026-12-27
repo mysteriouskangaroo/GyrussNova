@@ -49,7 +49,7 @@ def main():
         assert 'Ran 46 tests'in log and '\nOK'in log and 'FAILED ('not in log
         shutil.copy2(unit_log,held/'source-units.log')
         shutil.copytree(out/'chips',held/'chips',dirs_exist_ok=True)
-        shutil.copy2(Path(v['archive']),held/'gyruss.7z')
+        shutil.copy2(Path(v['archive']),held/'gyruss.zip')
         shutil.copy2(out/'verification.json',held/'verification.json')
         for name in ('cpu-main.bin','cpu-sub-physical.bin'):
             shutil.copy2(out/name,held/name)
@@ -76,7 +76,7 @@ def main():
     installed=json.loads((out/'mame-installed.json').read_text())
     assert installed['passed'] and installed['source_sha256']==v['source_sha256']
     assert installed['archive_sha256']==v['archive_sha256']
-    candidate=held/'gyruss.7z';assert sha(candidate.read_bytes())==data['tested_archive_sha256']
+    candidate=held/'gyruss.zip';assert sha(candidate.read_bytes())==data['tested_archive_sha256']
     current=Path(installed['tested_archive'])
     # Extract only these two source-built packages, never immutable CPU inputs.
     a=archive_entries(candidate,held,'candidate-members');b=archive_entries(current,held,'installed-members')

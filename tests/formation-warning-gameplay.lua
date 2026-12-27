@@ -102,6 +102,7 @@ readtap(0x280,"warning-published-cells",function()
  for address,code in pairs(final_codes)do
   if rb(address)~=code or rb(address-1024)~=0x21 then fail("live preview/background priority")end
  end
+ episode.aim=rb(0x9b0b)
  episode.frame=frames
  episode.lifetime_ticks=0
  if rb(0x9b2c)~=lifetime or rb(0x9b0e)~=2 then fail("first draw did not arm a single shared lifetime")end
@@ -149,6 +150,15 @@ local function component(angle,radius,base)
 end
 local function position(a)
  return 232-math.floor((a-0x8400)/32)*8,(a%32)*8
+end
+-- Saved cells are in screen order. The arrow can occupy either half.
+local function stream_cells(stream)
+ local left,right=recent.cells[stream*2-1],recent.cells[stream*2]
+ for _,code in ipairs(config.arrow_codes)do
+  if left.code==code then return right,left end
+  if right.code==code then return left,right end
+ end
+ error("missing arrow in published pair")
 end
 local function stream_for_actor(actor)
  if not recent or recent.stage~=rb(0x960b)or rb(0x9478)~=0 then return nil end
@@ -200,15 +210,29 @@ after_flight("warning-rendered-origin",function()
  local stream=stream_for_actor(actor)
  if not stream or recent.entered[stream]or rb(actor+10)~=1 then return end
  local shadow=cpu.state["IY"].value;local radius=sub:read_u8(0xe000+rb(shadow));local angle=rb(shadow+3)
- if f.inner and rb(shadow)>168 or not f.inner and(rb(shadow)<40 or rb(shadow)>=45) then return end
+ local limit=f.id>=12 and f.id<16 and (f.id%2==1 and 207 or 202) or (f.paired and 186 or 207)
+ if f.inner and rb(shadow)>limit or not f.inner and(rb(shadow)<40 or rb(shadow)>=45) then return end
  local x=component(angle,radius,0xe400);local y=component(angle,radius,0xe600)
  if not x or not y then return end
  local raw_y=(120+x)%256;local raw_x=(((rb(shadow+2)&16)~=0 and 120 or 124)+y)%256
  if raw_y<2 or raw_y>240 then return end
+ if f.inner and not f.paired and (angle-recent.aim)%256>1 then
+  fail(string.format("Center firing line missed id%d rotation%d predicted%d actual%d",f.id,recent.rotation,recent.aim,angle))
+ end
  recent.entered[stream]=true
  recent.last_entry_frame=frames
- local address=recent.cells[(stream-1)*2+1].address
- local wx,wy=position(address)
+ local shape,arrow=stream_cells(stream)
+ local wx,wy=position(shape.address)
+ local ax,ay=position(arrow.address)
+ if ax>raw_y-2 or ax+7<raw_y-17 or ay>raw_x+15 or ay+7<raw_x then
+  fail(string.format("arrow missed ship stage%d id%d at %d,%d sprite %d,%d",recent.stage+1,recent.id,ax,ay,raw_y-17,raw_x))
+ end
+ if f.inner and not f.paired then
+  -- Check the actual curved arrow on the first outward crossing.
+  if ax+3<raw_y-17 or ax+4>raw_y-2 or ay+3<raw_x or ay+4>raw_x+15 then
+   fail(string.format("arrow center missed ship id%d at %d,%d sprite %d,%d",recent.id,ax,ay,raw_y-17,raw_x))
+  end
+ end
  local height=8
  -- The native sprite comprises two16x8 upright pieces. Its centering flag
  -- shifts by4px and its second piece can wrap independently across the edge.
@@ -232,7 +256,7 @@ after_flight("warning-live-outgoing-direction",function()
  if probe.count>=16 then return end
  probe.count=probe.count+1
  if probe.count==16 then
-  local code=recent.cells[(stream-1)*2+2].code;local index=nil
+  local _,arrow=stream_cells(stream);local code=arrow.code;local index=nil
   for i,c in ipairs(config.arrow_codes)do if c==code then index=i-1;break end end
   if not index then fail("unrecognized outgoing arrow");return end
   local actual=math.atan(y-probe.y,x-probe.x)*180/math.pi
@@ -323,7 +347,7 @@ for _,kind in ipairs({"install_read_tap","install_write_tap"})do
     (pc>=0x1924 and pc<=0x1927 and a==0x9b25 and kind=='install_read_tap')or
     (pc>=0x466e and pc<=0x4680 and (a==0x9b26 or a==0x9b0b))or
     (pc>=0x11a1 and pc<=0x11b3 and (a==0x9b27 or a==0x9b08)))then return end
-  if not(pc>=0x5b68 and pc<0x5b79 or pc>=0x9aab and pc<0x9abb or pc>=0x4f16 and pc<0x4f48 or pc>=0x4fa8 and pc<0x4fae or pc>=0x1550 and pc<0x155c or pc>=0x4f80 and pc<0x4fa8 or pc>=0x9680 and pc<0x9780 or pc>=0x1ee5 and pc<0x1f1c or pc>=0x4194 and pc<0x41df or pc>=0x422b and pc<0x4251 or pc>=0x1540 and pc<0x154c or pc>=0x4f and pc<0x60 or pc>=0x26f and pc<0x27b or pc>=0x27b and pc<0x4ab or pc>=0x1136 and pc<0x114f or pc>=0x3346 and pc<0x3362 or pc>=0x4abb and pc<0x4ada or pc>=0x53d9 and pc<0x5409 or pc>=0x5250 and pc<0x526f or pc>=0x52a7 and pc<0x52c3 or pc>=0x52eb and pc<0x5329 or pc>=0x5399 and pc<0x53d9 or pc>=0x549e and pc<0x54ba or pc>=0x54f8 and pc<0x5536 or pc>=0x5552 and pc<0x556e or pc>=0x558a and pc<0x55a6 or pc>=0x55e4 and pc<0x5622 or pc>=0x565a and pc<0x5676 or pc>=0x56d0 and pc<0x570e or (pc==0x301d or pc>=0xa6f0 and pc<0xa700)and groups==0 or pc>=0x26ef and pc<0x2735 or pc>=0x4ecb and pc<0x4f11 or pc>=0xbbc and pc<0xbe7 or pc>=0xbe9 and pc<0xbfc)then
+  if not(pc>=0x5409 and pc<0x5411 or pc>=0x5b68 and pc<0x5b79 or pc>=0x9aab and pc<0x9abb or pc>=0x4f16 and pc<0x4f48 or pc>=0x4fa8 and pc<0x4fae or pc>=0x1550 and pc<0x155c or pc>=0x4f80 and pc<0x4fa8 or pc>=0x9680 and pc<0x9780 or pc>=0x1ee5 and pc<0x1f1c or pc>=0x4194 and pc<0x41df or pc>=0x422b and pc<0x4251 or pc>=0x1540 and pc<0x154c or pc>=0x4f and pc<0x60 or pc>=0x26f and pc<0x27b or pc>=0x27b and pc<0x4ab or pc>=0x1136 and pc<0x114f or pc>=0x3346 and pc<0x3362 or pc>=0x4abb and pc<0x4ada or pc>=0x53d9 and pc<0x5409 or pc>=0x5250 and pc<0x526f or pc>=0x52a7 and pc<0x52c3 or pc>=0x52e6 and pc<0x5329 or pc>=0x5399 and pc<0x53d9 or pc>=0x549e and pc<0x54ba or pc>=0x54f8 and pc<0x5536 or pc>=0x5552 and pc<0x556e or pc>=0x558a and pc<0x55a6 or pc>=0x55e4 and pc<0x5622 or pc>=0x565a and pc<0x5676 or pc>=0x56d0 and pc<0x570e or (pc==0x301d or pc>=0xa6f0 and pc<0xa700)and groups==0 or pc>=0x26ef and pc<0x2735 or pc>=0x4ecb and pc<0x4f11 or pc>=0xbbc and pc<0xbe7 or pc>=0xbe9 and pc<0xbfc)then
    native_ram_accesses=native_ram_accesses+1;if not unowned_pcs[pc]then unowned_pcs[pc]=true;fail(string.format("unowned RAM access PC%04X",pc))end
   end
  end)

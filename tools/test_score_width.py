@@ -27,7 +27,7 @@ def main():
  leaders=[359999999,150000000,99999999,10000000,10000]
  for player in(0,1):
   for score in values+leaders:
-   rank=next((i for i,n in enumerate(leaders)if score>=n),None)
+   rank=next((i for i,n in enumerate(leaders)if score>n),None)
    expected=[dict(score=n,initials=[0x41+i]*3)for i,n in enumerate(leaders)]
    if rank is not None:expected.insert(rank,dict(score=score,initials=[0x83]*3));expected=expected[:5]
    cases.append(dict(kind='insert',player=player,score=score,leaders=leaders,qualifies=rank is not None,rank=rank or 0,expected=expected))

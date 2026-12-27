@@ -3,7 +3,7 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT/'tools'))
 from formation_model import transform
 from entry_formations import arrows,encode_glyph,preview
-from entry_geometry import tile_address
+from entry_geometry import warning_cells
 from export_graphics import tile
 
 class EntryFormationsTests(unittest.TestCase):
@@ -41,12 +41,11 @@ class EntryFormationsTests(unittest.TestCase):
    self.assertIn(f['icon_family'],('pincer','fan','column','sweep','zigzag','cross'))
   for x in range(-15,224):
    for y in range(256):
-    a=tile_address((x,y,x+15,min(255,y+15)))
-    self.assertTrue(0x8400<=a-32<a<0x8800)
-    self.assertTrue(4<=(a-0x8400)//32<=29)
-    # ROT90 exposes columns2..29 only. Account for the emanation's -32
-    # shift and the second -32 for its arrow, not just mapped video RAM.
-    self.assertTrue(all(2<=(cell-0x8400)//32<=29 for cell in (a-32,a-64)))
+    shape,arrow,packed=warning_cells((x,y,x+15,min(255,y+15)))
+    self.assertEqual(abs(shape-arrow),32)
+    self.assertEqual(packed&0xbfff,max(shape,arrow))
+    self.assertEqual(bool(packed&0x4000),arrow>shape)
+    self.assertTrue(all(2<=(cell-0x8400)//32<=29 and cell%32>=3 for cell in (shape,arrow)))
   self.assertEqual(len(arrows()),32)
   self.assertEqual(len({bytes(encode_glyph(a))for a in arrows()}),32)
  def test_preview_keeps_paired_arrows_in_separate_cells(self):
@@ -97,6 +96,54 @@ class EntryFormationsTests(unittest.TestCase):
       self.assertTrue(crossed,(f['id'],j,rotation,reverse))
       checks+=1
   self.assertEqual(checks,4096)
+ def test_all_regular_and_bonus_arrows_mark_the_first_crossing(self):
+  asm=ROOT/'src/gyruss-nova/asm'
+  catalog=json.loads((asm/'formation-catalog.json').read_text())['formations']
+  main=(asm.parent/'build/cpu-main.bin').read_bytes()
+  sub=(asm.parent/'build/cpu-sub-physical.bin').read_bytes()
+  sides=set()
+  for f in catalog:
+   for rotation in f['entry_rotation_bins']:
+    for reverse in (False,True):
+     cues=preview(f,main=main,sub=sub,rotation=rotation,reverse=reverse)
+     cells=set()
+     for cue in cues:
+      arrow=cue['arrow_address']
+      shape=cue['address']
+      cells.update((arrow,shape))
+      sides.add(arrow-shape)
+      col,row=divmod(arrow-0x8400,32)
+      x,y=232-8*col,8*row
+      left,top,right,bottom=cue['entry']['box']
+      for shift in (0,4):
+       self.assertTrue(x<=right and x+7>=left and y<=bottom-shift and y+7>=top-shift,
+                       (f['id'],rotation,reverse,x,y,left,top,shift))
+     self.assertEqual(len(cells),2*len(cues))
+  self.assertEqual(sides,{-32,32})
+ def test_jupiter_and_mars_ships_cross_arrow_center_on_first_outward_pass(self):
+  from entry_geometry import is_entry,trajectory
+  asm=ROOT/'src/gyruss-nova/asm'
+  catalog=json.loads((asm/'formation-catalog.json').read_text())['formations']
+  main=(asm.parent/'build/cpu-main.bin').read_bytes()
+  sub=(asm.parent/'build/cpu-sub-physical.bin').read_bytes()
+  for f in catalog[12:20]:
+   self.assertTrue(f['inner'] and not f['paired'])
+   for rotation in range(0,256,16):
+    for reverse in (False,True):
+     cue,=preview(f,main=main,sub=sub,rotation=rotation,reverse=reverse)
+     col,row=divmod(cue['arrow_address']-0x8400,32)
+     x,y=232-8*col,8*row
+     # Check every route in the stream, including the trailing ships.
+     for angle,route,_ in set(transform(f['records'],rotation=rotation,reverse=reverse)):
+      exit_point=next(p for p in trajectory(main,sub,f,angle,route) if is_entry(sub,f,p))
+      # The later bend at radius 24 could also overlap a correct
+      # bounding box, but it is far from where the ships first emerge.
+      self.assertEqual((sub[exit_point['radius']],exit_point['tick']),
+                       (15,17) if f['id']>=16 else (15,25) if f['id']%2 else (16,28))
+      left,top,right,bottom=exit_point['box']
+      for shift in (0,4):
+       self.assertTrue(left<=x+3 and x+4<=right and top-shift<=y+3 and y+4<=bottom-shift,
+                       (f['id'],rotation,reverse,angle,route,shift))
  def test_bonus_starts_clear_both_sides_and_keep_independent_direction(self):
   from collections import Counter
   from entry_formations import rotation_for_sample

@@ -18,7 +18,7 @@ def main():
         output,verification=current_build(tree,require_package=True)
         archive=Path(verification['archive'])
         if args.installed and tree=='gyruss-nova':
-            archive=Path(config()['deployment']['rom_directory'])/'gyruss.7z'
+            archive=Path(config()['deployment']['rom_directory'])/'gyruss.zip'
         if sha(archive.read_bytes())!=verification['archive_sha256']:
             raise ValueError('Archive differs from current build')
         runtime=output/('copyright-installed' if args.installed else 'copyright-test')

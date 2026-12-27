@@ -53,8 +53,7 @@ SCORE_LEADER_FILL:
     RST $08
     LD ($9413),HL
     POP HL
-    AND A
-    RET
+    RET ; RST $08 added at most eight to $11, clearing carry.
 SCORE_COMPARE: ; DE player MSB, HL candidate MSB; preserve B, carry if lower.
     LD C,5
 SCORE_COMPARE_LOOP:
@@ -65,6 +64,7 @@ SCORE_COMPARE_LOOP:
     DEC HL
     DEC C
     JR NZ,SCORE_COMPARE_LOOP
+    SCF ; Older ties precede this run. Tying fifth does not qualify.
     RET
     ASSERT $ <= $1601
     DEFS $1601-$,0
@@ -82,4 +82,4 @@ ENTRY_RANDOM_COUNT:
     RET
     DEFS $1616-$,0
 SCORE_LEADER_SUM_COMPENSATION:
-    DB $13 ; Generated1550..164F sum; unreachable after compare RET.
+    DB $83 ; Generated1550..164F sum; unreachable after compare RET.

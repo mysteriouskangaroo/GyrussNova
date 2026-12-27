@@ -1,14 +1,12 @@
-; Owned $52EB-$5328; source-defined warning implementation.
+; Owned $52E6-$5328; source-defined warning implementation.
 ENTRY_FORECAST:
+    ; Preserve the previous stream's full bearing before reusing the
+    ; scratch view. A single stream reads only $9B0B, never $9B09.
+    LD A,($9B0B)
+    PUSH AF
     LD IX,$9B24
-    XOR A
-    LD (IX+2),A
-    LD (IX+3),A
-    LD (IX+6),A
-    LD (IX+7),A
-    ; Virtual zero fractions only. Bins are proved against every actual retained
-    ; fractional start and both chance clock phases; live actor state is untouched.
     LD IY,$9B08
+    LD (IY+7),64 ; Bound the private prediction, never the live route.
     CALL TUNE_ACTOR_VECTOR
     LD (IY+3),A
     LD (IY+0),$FF
@@ -16,7 +14,11 @@ ENTRY_FORECAST:
     CALL $0474
     LD (IX+5),A
     LD (IX+10),1 ; Native route-state tag; selected catalog is safely in9B2F.
-    JP $549E
+    LD HL,0
+    LD ($9B26),HL ; Zero virtual fractions. Live actors keep theirs.
+    LD ($9B2A),HL ; Reset the private timer and route state.
+    POP AF
+    JP ENTRY_FORECAST_PHASE
 
     ASSERT $ <= $5318
     DEFS $5318-$,$00

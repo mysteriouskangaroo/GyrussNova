@@ -41,7 +41,7 @@ def main():
     baseline=json.loads((out/'before-relative-progression/verification.json').read_text())
     changed=[n for n,h in v['chips_sha256'].items()if h!=baseline['chips_sha256'][n]]
     assert set(changed)<=set('gyrussk.'+str(i)for i in(1,2,3,9)),changed
-    installed=Path(config()['deployment']['rom_directory'])/'gyruss.7z'
+    installed=Path(config()['deployment']['rom_directory'])/'gyruss.zip'
     installed_hash=sha(installed.read_bytes())
     unchanged=installed_hash=='3db90f8a10911789ecca4fd8e4014daddc677f18fbe78198a2ec40fadf268a76'
     assert unchanged,'Installed archive differs from the recorded pre-task archive'
@@ -61,7 +61,7 @@ def main():
     for name in names:shutil.copy2(out/(name+'.json'),held/(name+'.json'))
     for name in ('verification.json','structural-verification.json','package.json'):
         if(out/name).exists():shutil.copy2(out/name,held/name)
-    shutil.copy2(v['archive'],held/'gyruss.7z')
+    shutil.copy2(v['archive'],held/'gyruss.zip')
     shutil.copytree(out/'chips',held/'chips',dirs_exist_ok=True)
     shutil.copytree(ROOT/'src/gyruss-nova/asm',held/'asm',dirs_exist_ok=True)
     for r in live:
