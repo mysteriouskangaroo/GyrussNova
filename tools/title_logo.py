@@ -63,6 +63,17 @@ def life_ship_glyphs():
  return {code:encode_glyph([r[col*8:col*8+8]for r in pixels[row*8:row*8+8]])
          for code,row,col in ((0xee,0,0),(0xf2,0,1),(0xf3,1,0),(0xf4,1,1))}
 
+def hud_glyphs():
+ art=life_ship_glyphs()
+ # Bank 1, inside the reserved title pool. Bank 0 remains intact.
+ owned=json.loads((ASM/'formation-catalog.json').read_text())['title_codes']
+ marks={0xf5,0xf6}
+ if not marks.issubset(owned) or marks & (set(compile_logo()[1]) | set(art)):
+  raise ValueError('Trip slash or ending equals sign conflicts with the logo or HUD ship')
+ art[0xf5]=encode_glyph([[3*int(6<=x+y<=7) for x in range(8)]for y in range(8)])
+ art[0xf6]=encode_glyph([[3*int(y in (2,5) and 1<=x<=6) for x in range(8)]for y in range(8)])
+ return art
+
 def replace_source_bytes(path,changes):
  consumed=set();out=[]
  for line in path.read_text().splitlines():
@@ -79,7 +90,7 @@ def replace_source_bytes(path,changes):
 def generate():
  table,glyphs=compile_logo()
  replace_source_bytes(ASM/'chips/gyrussk_2.asm',{0x3398+i:v for i,v in enumerate(table)})
- art=original_title_glyphs();art.update(glyphs);art.update(life_ship_glyphs())
+ art=original_title_glyphs();art.update(glyphs);art.update(hud_glyphs())
  replace_source_bytes(ASM/'graphics/gyrussk_4.asm',{
   (256+c)*16+i:v for c,glyph in art.items()for i,v in enumerate(glyph)})
 
@@ -88,12 +99,12 @@ def validate_image(chips):
  if main[0x1398:0x145c]!=table:raise ValueError('Combined title map differs from source pixels')
  for code,glyph in glyphs.items():
   if graphics[(256+code)*16:(257+code)*16]!=glyph:raise ValueError('Combined title glyph differs from source pixels')
- hud=life_ship_glyphs()
+ hud=hud_glyphs()
  for code,glyph in hud.items():
-  if graphics[(256+code)*16:(257+code)*16]!=glyph:raise ValueError('Aligned HUD ship differs from canonical source pixels')
+  if graphics[(256+code)*16:(257+code)*16]!=glyph:raise ValueError('HUD ship, trip slash or equals sign differs from source pixels')
  for code,glyph in original_title_glyphs().items():
   if code not in glyphs and code not in hud and graphics[(256+code)*16:(257+code)*16]!=glyph:raise ValueError('Unassigned native title/clear artwork changed')
  if graphics[:4096]!=original_tile_data()[:4096]:raise ValueError('Native bank0 font/ship artwork changed')
- return ['Combined GYRUSS NOVA logo:196 native cells,135 logo plus4 private HUD-ship glyphs within143 assignable reserved title codes; empty2F, clear83 and native bank0 art unchanged']
+ return ['Combined GYRUSS NOVA logo:196 native cells,135 logo plus6 private HUD glyphs within143 assignable reserved title codes; empty2F, clear83 and native bank0 art unchanged']
 
 if __name__=='__main__':generate()

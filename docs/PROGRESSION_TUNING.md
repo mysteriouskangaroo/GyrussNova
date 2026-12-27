@@ -49,8 +49,10 @@ gap %, G = Random incoming group types. The Field guide follows the same order.
 One row applies to a **trip through all six planets** (a **loop** in the code).
 Each planet has three combat stages and a **chance stage**, the bonus round
 where enemies do not shoot. That is 24 stages per trip. **Stage numbers** means
-overall progress, including chance stages. The last row starts at stage 241 and stays active after
-the stage counter wraps at 256. The [combat rank](../GAME_RULES.md#nova-combat-rank)
+overall progress, including chance stages. Normal play uses the first four
+rows and ends after the bonus on stage 96. Later rows remain available to
+isolated counter tests. The developer selector stops at stage 96. The last tuning row starts
+at stage 241 and remains active if a test wraps the counter at 256. The [combat rank](../GAME_RULES.md#nova-combat-rank)
 rises independently to 17 and stays there. The three entry limits still follow
 each planet's warp count.
 

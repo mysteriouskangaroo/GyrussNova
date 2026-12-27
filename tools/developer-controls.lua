@@ -6,6 +6,10 @@ local function install(options)
  local mem=cpu.spaces["program"]
  assert(mem:read_u16(0x083e)==0x08b3 and mem:read_u16(0x0852)==0x0c04 and mem:read_u8(0x0df2)==0x78,"Developer controls require the reviewed Gyruss stage layout")
  local three_waves=mem:read_u8(0x0df3)==0
+ -- Nova ends on the fourth Earth bonus. The original still has a
+ -- wrapping eight-bit board counter.
+ local last_stage=three_waves and 4*24 or 256
+ local function final_stage()return three_waves and mem:read_u8(0x9609)>=last_stage-1 end
  local input=m.input
  local pending,redirect,menu=nil,false,false
  local selected=1
@@ -15,7 +19,11 @@ local function install(options)
  local function notify(s)m:popmessage(s)end
  local function live()return mem:read_u8(0x9669)~=0 and mem:read_u8(0x942b)==3 end
  local function request(stage)
-  if stage and (stage%1~=0 or stage<1 or stage>256)then return false end
+  if stage==nil then
+   if final_stage()then return false end
+  elseif type(stage)~="number" or stage%1~=0 or stage<1 or stage>last_stage then
+   return false
+  end
   if pending then return false end
   pending={stage=stage}
   return true
@@ -55,6 +63,9 @@ local function install(options)
   end
   if not pending or not live()or mem:read_u8(0x9000)~=255 or (state~=7 and state~=17)then return end
   if a~=0x0830+state*2 or (pc~=0x13 and pc~=0x14)then return end
+  -- A deferred F1 can reach the last board during a transition. Let
+  -- state 17 run normally so the bonus, payout and ending all play.
+  if not pending.stage and final_stage()then pending=nil;return end
   local before={stage=mem:read_u8(0x9609)+1,lives=mem:read_u8(0x9600),player=mem:read_u8(0x9662),orbs=mem:read_u8(0x900f),power=mem:read_u8(0x930e)}
   local target=pending.stage
   if target then
@@ -77,7 +88,7 @@ local function install(options)
   local pc=cpu.state["PC"].value
   if selected_difficulty~=nil and (pc==0xdf2 or pc==0xdf3)then
    local n=mem:read_u8(0x9609)
-   -- Explicit selection targets a numbered board in the first 256.
+   -- An explicit selection always starts before counter rollover.
    if keep_rank then mem:write_u8(0x961e,mem:read_u8(0x961e)&0x7f)end
    -- A selected chance board bypasses4171; seed its cached tuning profile too.
    -- Normal hardware play loads this at each regular-stage parameter refresh.
@@ -100,14 +111,16 @@ local function install(options)
  local function frame(held,pressed)
   if pressed.F1 then
    if held.LSHIFT or held.RSHIFT then
-    menu=not menu;selected=mem:read_u8(0x9609)+1
-   elseif live()then request();notify("DEV: next board queued")
-   else notify("DEV: start a game first")end
+    -- The ending stores 96 as a completion marker, not a new board.
+    menu=not menu;selected=math.min(last_stage,mem:read_u8(0x9609)+1)
+   elseif not live()then notify("DEV: start a game first")
+   elseif final_stage()then notify("DEV: final board")
+   elseif request()then notify("DEV: next board queued")end
   end
   if not menu then return end
   if pressed.LEFT then selected=math.max(1,selected-1)end
-  if pressed.RIGHT then selected=math.min(256,selected+1)end
-  if pressed.UP then selected=math.min(256,selected+24)end
+  if pressed.RIGHT then selected=math.min(last_stage,selected+1)end
+  if pressed.UP then selected=math.min(last_stage,selected+24)end
   if pressed.DOWN then selected=math.max(1,selected-24)end
   if pressed.BACKSPACE then menu=false;return end
   if pressed.ENTER then request(selected);menu=false;return end
@@ -115,7 +128,9 @@ local function install(options)
  end
  local function poll()assert(taps);local h,p=keys();frame(h,p)end
  if options.keyboard~=false then emu.register_frame_done(poll)end
- if options.start_stage then request(options.start_stage)end
+ if options.start_stage then
+  assert(request(options.start_stage),"Developer start board must be in 1.."..last_stage)
+ end
  return {request=request,frame=frame,poll=poll,stage_difficulty=stage_difficulty,pending=function()return pending~=nil or redirect~=false or selected_difficulty~=nil end,taps=taps}
 end
 return install

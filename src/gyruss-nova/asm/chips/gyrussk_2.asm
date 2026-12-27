@@ -717,8 +717,8 @@ NOVA_ART_PHASE:
     AND 15
     LD HL,$31E1
     RST $10
-    EX DE,HL
     JP NOVA_ORIENT
+    NOP
     ASSERT $ == $2D78
 PARKED_STRIDES:
     LD HL,$90B0
@@ -740,18 +740,19 @@ NOVA_DEFAULT_ART:
     ADD A,8
     RRCA
     RRCA
+    AND $38
+    ; Only small bands 40/60 fold identical adjacent headings.
+    BIT 6,E
+    JR Z,ART_ROW
+    BIT 7,E
+    JR NZ,ART_ROW
     RRCA
-    RRCA
-    AND 14
-    BIT 3,E
-    JR Z,NOVA_FULL_ROW
-    INC A
-NOVA_FULL_ROW:
-    LD HL,$3B71
-    RST $08
-    EX DE,HL
-    RST $18
+    AND $18
+ART_ROW:
+    OR E
+    LD E,A
     JR NOVA_ORIENT
+    DEFS $2DA9-$,0
     ASSERT $ == $2DA9
 NOVA_DIVIDE_SCALE:
     RLC B
@@ -766,48 +767,44 @@ NOVA_DIVIDE_FINAL:
 NOVA_ORIENT:
     LD A,(IY+3)
     ADD A,8
+    RLCA
     LD C,A
     RLCA
     RLCA
     RLCA
-    RLCA
     AND 7
-    LD B,A
-    ADD A,A
-    ADD A,B
-    RST $18
-    ; Tagged row shares the next band's triples. Restore the two
-    ; sprite codes with +88 modulo 256. Attributes remain identical.
-    LD A,H
-    RLCA
+    OR E
+    LD L,A
+    LD H,$3F
+    RR C
     SBC A,A
-    AND $88
+    AND $C0 ; Mirroring flips both axes and exchanges left/right.
+    XOR (HL)
     LD B,A
-    RES 7,H
-    LD A,(HL)
-    ADD A,B
-    BIT 7,C
-    JR NZ,NOVA_MIRROR
+    AND $3F
+    INC D
+    DEC D
+    JP Z,ART_ONE_GLYPH
+    ADD A,A
+    ADD A,D
+    BIT 6,B
+    JR NZ,ART_EVEN
+    INC A
+ART_EVEN:
     LD (IY+1),A
-    INC HL
-    LD A,(HL)
-    ADD A,B
+    XOR 1
     LD (IY+5),A
-    INC HL
-    LD A,(HL)
-    JR NOVA_COLOR
-NOVA_MIRROR:
-    LD (IY+5),A
-    INC HL
-    LD A,(HL)
-    ADD A,B
-    LD (IY+1),A
-    INC HL
-    LD A,(HL)
-    XOR $C0
+    LD A,B
+    AND $C0
+    OR $34
+    BIT 6,D
+    JR Z,NOVA_COLOR
+    AND $DF
+    ASSERT $ == $2DEC
 NOVA_COLOR:
     CALL ARMOR_COLOR
-    DEFS $2DF0-$,0
+    NOP
+    ASSERT $ == $2DF0
     LD (IY+2),A
     LD (IY+6),A
     RET
@@ -928,8 +925,9 @@ CAPTION_PREFIX_DRAW:
     DB $5E,$D8,$60,$D8,$64,$C8,$62,$D8,$60,$D8,$62,$D8,$66,$C8,$65,$C8 ; $31C5
     DB $65,$C8,$66,$C8,$67,$C8,$66,$C8,$67,$C8,$67,$C8
     ASSERT $ == $31E1
-    DW $3D61,$BF11,$BF11,$BF11,$BF11,$3F11,$3F11,$3FD1
-    DW $3FD1,$3C11,$3C91,$3C91,$3D61,$3D61,$3D61,$3D61
+    ; Alternate pose uses the final (folded) or sixth heading row.
+    DW $0078,$B8B0,$B8B0,$B8B0,$B8B0,$30B0,$30B0,$C0F0
+    DW $C0F0,$0030,$0058,$0058,$0078,$0078,$0078,$0078
     DB $00,$00,$00,$01
     DB $01,$01,$02,$03,$03,$03,$00,$03,$23,$32,$23,$32,$2B,$32,$2B,$32 ; $3205
     DB $33,$32,$3B,$32,$3B,$32,$43,$32,$43,$32,$88,$08,$48,$C8,$34,$33 ; $3215
@@ -1340,39 +1338,18 @@ TRAVEL_STAR_OCCUPIED:
     DB $A7,$20,$04,$FD,$36,$00,$00,$FD,$19,$DD,$19,$DD,$19,$DD,$19,$DD ; $3B3D
     DB $19,$10,$EA,$C9
     ASSERT $ == $3B51
-    DW $3D19,$BE81,$BE81,$BE81,$BE81,$3E81,$3E81,$3F41
-    DW $3F41,$3B81,$3C49,$3C49,$3D19,$3D19,$3D19,$3D19
-; Heading offsets for full and paired rows. Only paired bases have bit3 set.
-    DB 0,0,24,0,48,24,72,24,96,48,120,48,144,72,168,72
-    DB $93,$93,$04,$90,$90,$84,$90,$90,$84,$90,$90,$84
-    DB $8D,$8D,$C4,$90,$90,$C4,$90,$90,$C4,$90,$90,$C4,$94,$94,$04,$8F ; $3B8D
-    DB $8F,$C4,$8F,$8F,$C4,$8F,$8F,$C4,$92,$92,$C4,$91,$91,$C4,$91,$91 ; $3B9D
-    DB $C4,$91,$91,$C4,$86,$86,$44,$85,$85,$44,$84,$84,$44,$83,$83,$44 ; $3BAD
-    DB $82,$82,$44,$83,$83,$C4,$84,$84,$C4,$85,$85,$C4,$94,$94,$44,$91 ; $3BBD
-    DB $91,$44,$91,$91,$44,$91,$91,$44,$8E,$8E,$44,$8F,$8F,$44,$8F,$8F ; $3BCD
-    DB $C4,$8F,$8F,$C4,$93,$93,$44,$90,$90,$44,$90,$90,$44,$90,$90,$44 ; $3BDD
-    DB $8D,$8D,$44,$90,$90,$04,$90,$90,$04,$90,$90,$04,$92,$92,$44,$8F ; $3BED
-    DB $8F,$44,$8F,$8F,$44,$8F,$8F,$44,$8C,$8C,$44,$91,$91,$84,$91,$91 ; $3BFD
-    DB $84,$91,$91,$84,$8B,$8B,$44,$8A,$8A,$44,$89,$89,$44,$88,$88,$44 ; $3C0D
-    DB $87,$87,$44,$88,$88,$C4,$89,$89,$C4,$8A,$8A,$C4,$8C,$8C,$44,$91 ; $3C1D
-    DB $91,$84,$91,$91,$84,$91,$91,$84,$8C,$8C,$C4,$8F,$8F,$C4,$8F,$8F ; $3C2D
-    DB $C4,$8F,$8F,$C4
+    ; D is the glyph base. E is the index of the first pose on page 3F.
+    DW $0060,$B880,$B880,$B880,$B880,$3080,$3080,$C0C0
+    DW $C0C0,$0000,$0040,$0040,$0060,$0060,$0060,$0060
+    INCLUDE "../ending/sequence.asm"
     ASSERT $ == $3C41
     INCLUDE "../progression/pair-delta-policy.asm"
     ASSERT $ == $3C49
-; Adjacent heading rows were identical in both of these radial bands.
-; Keep one copy of each pair. Parked poses remain at 3D31.
-    DB $80,$80,$04,$7F,$7F,$84,$7F,$7F,$84,$7F,$7F,$84,$7E,$7E,$C4,$7F,$7F,$C4,$7F,$7F,$C4,$7F,$7F,$C4
-    DB $7A,$7A,$44,$79,$79,$44,$79,$79,$44,$79,$79,$44,$78,$78,$C4,$79,$79,$C4,$79,$79,$C4,$79,$79,$C4
-    DB $80,$80,$44,$7F,$7F,$44,$7F,$7F,$44,$7F,$7F,$44,$7E,$7E,$44,$7F,$7F,$04,$7F,$7F,$04,$7F,$7F,$04
-    DB $7D,$7D,$44,$7C,$7C,$44,$7C,$7C,$44,$7C,$7C,$44,$7B,$7B,$C4,$7C,$7C,$C4,$7C,$7C,$C4,$7C,$7C,$C4
+    INCLUDE "../ending/lettering.asm"
     ASSERT $ == $3CA9
     INCLUDE "../encounter/launch-policy.asm"
     DEFS $3D19-$,0
-    DB $75,$75,$44,$76,$76,$C4,$76,$76,$C4,$76,$76,$C4,$77,$77,$C4,$76,$76,$84,$76,$76,$84,$76,$76,$84
-    DB $74,$74,$44,$73,$73,$44,$73,$73,$44,$73,$73,$44,$72,$72,$44,$73,$73,$C4,$73,$73,$C4,$73,$73,$C4
-    DB $75,$75,$04,$76,$76,$04,$76,$76,$04,$76,$76,$04,$77,$77,$44,$76,$76,$44,$76,$76,$44,$76,$76,$44
-    DB $77,$77,$44,$76,$76,$44,$76,$76,$44,$76,$76,$44,$75,$75,$44,$76,$76,$C4,$76,$76,$C4,$76,$76,$C4
+    INCLUDE "../ending/rank.asm"
     ASSERT $ == $3D79
     INCLUDE "../encounter/shot-cache.asm"
     DEFS $3DB7-$,0
@@ -1386,29 +1363,42 @@ NOVA_ART_RADIUS:
     RET
     ASSERT $ == $3DC1
     INCLUDE "../scoring/armor.asm"
-    DB $63,$62,$34,$65,$64,$34,$67,$66,$34,$58,$59,$F4 ; $3E7D
-    DB $5A,$5B,$F4,$5C,$5D,$F4,$5E,$5F,$F4,$60,$61,$F4,$73,$72,$34,$75 ; $3E8D
-    DB $74,$34,$77,$76,$34,$68,$69,$F4,$6A,$6B,$F4,$6C,$6D,$F4,$6E,$6F ; $3E9D
-    DB $F4,$70,$71,$F4,$3C,$3D,$74,$3A,$3B,$74,$38,$39,$74,$36,$37,$74 ; $3EAD
-    DB $34,$35,$74,$36,$37,$F4,$38,$39,$F4,$3A,$3B,$F4,$72,$73,$74,$70 ; $3EBD
-    DB $71,$74,$6E,$6F,$74,$6C,$6D,$74,$6A,$6B,$74,$68,$69,$74,$77,$76 ; $3ECD
-    DB $B4,$75,$74,$B4,$62,$63,$74,$60,$61,$74,$5E,$5F,$74,$5C,$5D,$74 ; $3EDD
-    DB $5A,$5B,$74,$58,$59,$74,$67,$66,$B4,$65,$64,$B4,$52,$53,$74,$50 ; $3EED
-    DB $51,$74,$4E,$4F,$74,$4C,$4D,$74,$4A,$4B,$74,$48,$49,$74,$57,$56 ; $3EFD
-    DB $B4,$55,$54,$B4,$46,$47,$74,$44,$45,$74,$42,$43,$74,$40,$41,$74 ; $3F0D
-    DB $3E,$3F,$74,$40,$41,$F4,$42,$43,$F4,$44,$45,$F4,$53,$52,$34,$55 ; $3F1D
-    DB $54,$34,$57,$56,$34,$48,$49,$F4,$4A,$4B,$F4,$4C,$4D,$F4,$4E,$4F ; $3F2D
-    DB $F4,$50,$51,$F4,$E3,$E2,$14,$E5,$E4,$14,$E5,$E4,$14,$E5,$E4,$14 ; $3F3D
-    DB $DE,$DF,$D4,$E0,$E1,$D4,$E0,$E1,$D4,$E0,$E1,$D4,$EB,$EA,$14,$ED ; $3F4D
-    DB $EC,$14,$ED,$EC,$14,$ED,$EC,$14,$E6,$E7,$D4,$E8,$E9,$D4,$E8,$E9 ; $3F5D
-    DB $D4,$E8,$E9,$D4,$CA,$CB,$54,$C8,$C9,$54,$C6,$C7,$54,$C4,$C5,$54 ; $3F6D
-    DB $C2,$C3,$54,$C4,$C5,$D4,$C6,$C7,$D4,$C8,$C9,$D4,$EA,$EB,$54,$E8 ; $3F7D
-    DB $E9,$54,$E8,$E9,$54,$E8,$E9,$54,$E6,$E7,$54,$ED,$EC,$94,$ED,$EC ; $3F8D
-    DB $94,$ED,$EC,$94,$E2,$E3,$54,$E0,$E1,$54,$E0,$E1,$54,$E0,$E1,$54 ; $3F9D
-    DB $DE,$DF,$54,$E5,$E4,$94,$E5,$E4,$94,$E5,$E4,$94,$DA,$DB,$54,$D8 ; $3FAD
-    DB $D9,$54,$D8,$D9,$54,$D8,$D9,$54,$D6,$D7,$54,$DD,$DC,$94,$DD,$DC ; $3FBD
-    DB $94,$DD,$DC,$94,$D4,$D5,$54,$D2,$D3,$54,$D0,$D1,$54,$CE,$CF,$54 ; $3FCD
-    DB $CC,$CD,$54,$CE,$CF,$D4,$D0,$D1,$D4,$D2,$D3,$D4,$DB,$DA,$14,$DD ; $3FDD
-    DB $DC,$14,$DD,$DC,$14,$DD,$DC,$14,$D6,$D7,$D4,$D8,$D9,$D4,$D8,$D9 ; $3FED
-    DB $D4,$D8,$D9 ; $3FFD
+    INCLUDE "../ending/panel.asm"
+    ASSERT $ == $3F00
+; One byte per pose. Bits 7:6 carry the two flips and 5:0 the
+; single glyph or even/odd pair index. capacity.verify_heading_rows
+; checks every expansion against the canonical assembly at build time.
+COMPACT_POSES:
+    DB $33,$B0,$B0,$B0,$ED,$F0,$F0,$F0
+    DB $34,$EF,$EF,$EF,$F2,$F1,$F1,$F1
+    DB $66,$65,$64,$63,$62,$E3,$E4,$E5
+    DB $74,$71,$71,$71,$6E,$6F,$EF,$EF
+    DB $73,$70,$70,$70,$6D,$30,$30,$30
+    DB $72,$6F,$6F,$6F,$6C,$B1,$B1,$B1
+    DB $6B,$6A,$69,$68,$67,$E8,$E9,$EA
+    DB $6C,$B1,$B1,$B1,$EC,$EF,$EF,$EF
+    DB $20,$9F,$9F,$9F,$DE,$DF,$DF,$DF
+    DB $5A,$59,$59,$59,$D8,$D9,$D9,$D9
+    DB $60,$5F,$5F,$5F,$5E,$1F,$1F,$1F
+    DB $5D,$5C,$5C,$5C,$DB,$DC,$DC,$DC
+    DB $55,$D6,$D6,$D6,$D7,$96,$96,$96
+    DB $54,$53,$53,$53,$52,$D3,$D3,$D3
+    DB $15,$16,$16,$16,$57,$56,$56,$56
+    DB $57,$56,$56,$56,$55,$D6,$D6,$D6
+    DB $19,$1A,$1B,$D4,$D5,$D6,$D7,$D8
+    DB $21,$22,$23,$DC,$DD,$DE,$DF,$E0
+    DB $46,$45,$44,$43,$42,$C3,$C4,$C5
+    DB $61,$60,$5F,$5E,$5D,$5C,$A3,$A2
+    DB $59,$58,$57,$56,$55,$54,$9B,$9A
+    DB $51,$50,$4F,$4E,$4D,$4C,$93,$92
+    DB $4B,$4A,$49,$48,$47,$C8,$C9,$CA
+    DB $11,$12,$13,$CC,$CD,$CE,$CF,$D0
+    DB $11,$12,$12,$12,$CF,$D0,$D0,$D0
+    DB $15,$16,$16,$16,$D3,$D4,$D4,$D4
+    DB $45,$44,$43,$42,$41,$C2,$C3,$C4
+    DB $55,$54,$54,$54,$53,$96,$96,$96
+    DB $51,$50,$50,$50,$4F,$92,$92,$92
+    DB $4D,$4C,$4C,$4C,$4B,$8E,$8E,$8E
+    DB $4A,$49,$48,$47,$46,$C7,$C8,$C9
+    DB $0D,$0E,$0E,$0E,$CB,$CC,$CC,$CC
     ASSERT $ == $4000

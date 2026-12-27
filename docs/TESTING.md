@@ -127,8 +127,9 @@ See [chance-stage implementation](COMBAT_CHALLENGES.md).
 `python tools/test_developer_controls.py` executes256 sequential native0DBA
 initializations in a declared RAM fixture, compares all computed selection
 indices and runs real boot/input with the actual developer helper. Check
-F1 edges, selector confirmation/cancel, skipped chance stages, boards25/49/73/97,
-256 and return to1, preserved score/lives/current player/per-life state,
+F1 edges, selector confirmation/cancel, skipped chance stages, boards 25/49/73,
+the board 96 ceiling, rejected out-of-range requests, deferred skips,
+return to 1, preserved score/lives/current player/per-life state,
 no reset/nested NMI and observed NMI deadline. Sound-queue cursors must be
 reset in isolated initialization fixtures because they do not run the native
 main-loop queue consumer. This reset is never done in shipping gameplay.

@@ -10,7 +10,7 @@ from project import ROOT, config, current_build, sha, source_digest, tool_digest
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--stage', type=int, choices=range(1, 257))
+    parser.add_argument('--stage', type=int, choices=range(1, 97))
     parser.add_argument('--raster', action='store_true', help='Also audit all native sprite queue tails before clipping.')
     parser.add_argument('--recorded-package', action='store_true',
                         help='Observe the last verified archive explicitly; record current source/tool drift.')

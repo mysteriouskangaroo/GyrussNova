@@ -12,17 +12,21 @@ Start a game normally, then:
 
 | Key | Action |
 | --- | --- |
-| F1 | Skip the current board |
+| F1 | Skip to the next board, stopping at 96 in Nova |
 | Shift+F1 | Open/close the board selector |
 | Left / Right | Choose previous/next board |
 | Up / Down | Move selection24 boards forward/back |
 | Enter | Queue selected board |
 | Backspace or Shift+F1 | Cancel selector |
 
-Boards are numbered1..256, including chance stages4,8,12,... . A route loop
-contains24 boards, so25 starts loop2 and49 starts loop3. Requests wait until
-the player is live in a regular or chance stage; no interruption of a death,
-planet approach or results payout. The selector does not pause the game.
+Nova has **96 boards** across four trips. The trips begin on boards 1, 25,
+49 and 73. Up from 73 stops at 96. Right and Up stay there, and F1 leaves
+the final Earth bonus and ending running. You can still choose an earlier
+board. The launcher and direct jump requests reject boards outside 1?96.
+
+Requests wait for live play in a regular or chance stage. A pending F1 skip
+is discarded if play reaches board 96 first. The selector does not pause
+the game. The original game keeps its existing 256-board developer range.
 
 F1 during attract does nothing. `-Stage` queues the chosen board after starting
 a game. Skips do not award unfinished-wave points. Existing scores, lives,
@@ -37,10 +41,9 @@ The helper substitutes one RST10 table-word read for active states7/17 with
 native0DBA, then leaves initialization/cleanup to the game. Other readers,
 including integrity checks, receive native bytes. Explicit selection seeds
 `9609/960B` and reconstructs the rank at `960A` from the chosen board.
-Nova caps rank at 17 across loop boundaries. Explicit jumps into boards
-1-256 clear the rollover bit while preserving the player's streak. F1
-advances normally. Neither operation changes the DIP.
-`tools/test_developer_controls.py` checks the 256 numbered boards and
-24 further stages after rollover, and exercises upper-loop,
-chance/regular and wrap-boundary jumps. These are declared emulator developer
-fixtures, not evidence of normal progression or hardware behavior.
+Nova caps rank at 17 across loop boundaries. Explicit jumps clear the
+rollover bit while preserving the player's streak and DIP settings.
+
+`python tools/test_developer_controls.py` tests the selector, F1 and jump
+requests through the last bonus. A separate RAM fixture tests the full
+eight-bit counter and rollover independently of the selectable range.

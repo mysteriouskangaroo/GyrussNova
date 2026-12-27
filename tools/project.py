@@ -216,9 +216,9 @@ def check_source_layout(path, origin):
         match = re.fullmatch(r"ORG\s+\$([0-9a-f]+)", code, re.I)
         if match:
             origins.append(int(match[1], 16))
-        elif re.fullmatch(r'INCLUDE "\.\./(?:warnings|progression|scoring|capacity|encounter)/[a-z-]+\.asm"', code):
+        elif re.fullmatch(r'INCLUDE "\.\./(?:warnings|progression|scoring|capacity|encounter|ending)/[a-z-]+\.asm"', code):
             include=(path.parent/code.split('"')[1]).resolve()
-            if include.parent not in [(path.parent.parent/d).resolve() for d in ('warnings','progression','scoring','capacity','encounter')]:
+            if include.parent not in [(path.parent.parent/d).resolve() for d in ('warnings','progression','scoring','capacity','encounter','ending')]:
                 raise ValueError('Warning source include escaped its assembly directory')
             check_source_layout(include, None)
         elif path.name=='payload.asm' and path.parent.name=='capacity' and code in ('DISP $9A00','DISP $9B68','DISP $9EB0','ENT'):
@@ -290,6 +290,14 @@ def structural(chips, manifest):
                 or main[0x165d:0x1662] != bytes.fromhex('2e1ecbfec9')
                 or main[0x5a93:0x5a9c] != bytes.fromhex('3a1e96b7f83a0996c9')):
             raise ValueError('Bonus stage must saturate through the player stage-byte rollover')
+        # State 18 counts out the final chance result. Only the result exit
+        # dispatches to the four-trip check, before the normal advance.
+        if (main[0x854:0x858]!=bytes.fromhex('980c913b')
+                or main[0xd6b:0xd6e]!=bytes.fromhex('c3713b')
+                or main[0x3b71:0x3b80]!=bytes.fromhex('3a0996fe5fc2ba0d3a6996a7caba0d')
+                or main[0x4e41:0x4e44]!=bytes.fromhex('c3bc3e')
+                or main[0x15ec:0x15ef]!=bytes.fromhex('cd913c')):
+            raise ValueError('Four-trip results, HUD or rank dispatch changed')
         # These three selectors used to read bytes of the stage increment code.
         if main[0x4e27:0x4e30] != bytes.fromhex('3e1d00cde4073a0996'):
             raise ValueError('HUD command 5 must use STAGE before drawing its number')
@@ -422,7 +430,7 @@ def structural(chips, manifest):
         if (main[0xc34:0xc70] != bytes.fromhex('1118014a3a7e91fe40381c1cffcd935a41fe18380604fe3038010478324e93119286cdde50180f47cdaf0b7811b285cdea05111b01ffcd885cc30156')
                 or main[0xd10:0xd42] != bytes.fromhex('00000000214e937ea7280e35af327e91110e040604ff10fdc9217e91ed674f463600110b0478a7c4250d79a7c83c5fffc900')):
             raise ValueError('Perfect bonus must display and pay 10000/20000/30000 once')
-        if main[0xcb6:0xcf7] != bytes.fromhex("3a009447e607c0780f0f0fe60321f30ccf212e8311dbff0e140605772c10fc190d20f6c92f87064847faf53983a7b1f56d834847483948ee8b3783679e0101000f"):
+        if main[0xcb6:0xcf7] != bytes.fromhex("3a009447e607c0780f0f0fe60321f30ccf212e8311dbff0e140605772c10fc190d20f6c92d87064847faf53983a7b1f56d834847483948ee8b3783679e0101000f"):
             raise ValueError("Native credit flash/text/borrowed constants must remain intact")
         if main[0x5c82:0x5c88] != bytes.fromhex("3ac809c34a5c") or main[0x9c8] != 0x35:
             raise ValueError("Borrowed sound command35 changed")

@@ -37,6 +37,22 @@ starting rules document, not a complete gameplay specification or a measured
 comparison of all eight settings. Addresses and byte constants are hexadecimal;
 level numbers, table counts and durations below are decimal.
 
+## Four trips to Earth
+
+Each player has four trips of 24 stages. The counter beside the spare ships starts at
+`TRIPS 0/4` and increases on arrival at Earth, on stages 24, 48, 72 and 96.
+The fourth Earth bonus plays in full, including its usual points and any
+earned extra lives. The player then sees Earth and hears the opening fanfare.
+
+Each spare ship earns 25,000 points. The ship in play earns nothing, and
+the ending payout cannot earn more ships. The ending shows the ship count multiplied by 25,000 and the resulting bonus.
+After about two seconds, the final score appears below for ten more seconds. The other player can finish their own trips.
+
+The ranking table's **STAGE** column between **SCORE** and **NAME** shows the number of stages cleared.
+A loss on stage 25 records 24. A fourth Earth finish records **ALL**.
+Built-in entries have no recorded stage and leave the column blank.
+See the [ending implementation and MAME checks](docs/FOUR_TRIPS.md).
+
 ## Nova combat rank
 
 Each player starts at rank 0. Each new combat wave raises the rank by one,

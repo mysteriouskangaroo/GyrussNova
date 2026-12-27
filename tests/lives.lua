@@ -76,7 +76,7 @@ local function display(n,active)
  for i=1,#text do local a=positions[i]
   glyphs[a]=text:sub(i,i)==' 'and 0x83 or rb(0x3362+tonumber(text:sub(i,i)))
  end
- local cleared={};for i=0,11 do cleared[0x869e+i*32]=true;cleared[0x869f+i*32]=true end
+ local cleared={};for i=0,6 do cleared[0x879e-i*32]=true;cleared[0x879f-i*32]=true end
  local colors={[0x837e]=0,[0x837f]=0,[0x839e]=0,[0x839f]=0}
  if active~=0 then
   for a,_ in pairs(glyphs)do colors[a-0x400]=(a==0x875f or a==0x873f or a==0x871f)and 17 or 0x22 end
@@ -161,7 +161,7 @@ local co=coroutine.create(function()
   for n=0,255 do for p=0,1 do for _,other in ipairs({0,4})do death(n,p,other)end end end
   phase='HUD-all-counts-and-bounds';for n=0,255 do display(n,1)end;display(0,0)
   phase='initials-clears-HUD';display(5,1);invoke(0x54fd)
-  for i=0,11 do check(rb(0x869e+i*32)==0 and rb(0x869f+i*32)==0,'initials erases ship and count')end
+  for i=0,17 do check(rb(0x879e-i*32)==0 and rb(0x879f-i*32)==0,'initials erases ship and count')end
   phase='drain255-lives';clear();wb(0x9600,255)
   for n=254,0,-1 do
    for a=0x9500,0x953f do wb(a,255)end;wb(0x9432,0);wb(0x9543,0)

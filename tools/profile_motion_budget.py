@@ -6,7 +6,7 @@ from progression import CONFIG,encode_density,encode
 from test_three_warp_formations import lua
 
 def main():
- p=argparse.ArgumentParser();p.add_argument('--stage',type=int,default=49)
+ p=argparse.ArgumentParser();p.add_argument('--stage',type=int,choices=range(1,97),default=49)
  p.add_argument('--center',type=int,choices=range(14));p.add_argument('--bullets',type=int,choices=range(11))
  p.add_argument('--entry-center',type=int,choices=range(14))
  p.add_argument('--entry',type=int,choices=(100,125,150));p.add_argument('--enemy',type=int,choices=(100,125,150))

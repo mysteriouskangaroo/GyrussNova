@@ -1,5 +1,8 @@
 [CmdletBinding()]
 param([ValidateSet('originals','gyruss-nova')][string]$Tree = 'gyruss-nova', [switch]$Debugger, [switch]$NoDeveloperControls, [ValidateRange(1,256)][int]$Stage = 1)
+if ($Tree -eq 'gyruss-nova' -and $Stage -gt 96) {
+    throw 'Gyruss Nova ends on stage 96. Choose a stage from 1 to 96.'
+}
 . (Join-Path $PSScriptRoot 'Project.ps1')
 Invoke-ProjectPython @((Join-Path $ProjectRoot 'tools/check_current.py'),$Tree)
 $build = Join-Path $ProjectRoot "src/$Tree/build"

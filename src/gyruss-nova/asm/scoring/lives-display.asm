@@ -2,9 +2,10 @@
 ; Reuse only the old ship-display routine and its private position table.
     ASSERT $ == $42DC
 LIFE_ERASE:
-    LD BC,$0C11 ;12 columns to clear, native yellow score color11; B ends at0.
-    LD DE,31
-    LD HL,$869E
+    LD BC,$1211 ; Clear life and trip fields together on exit.
+    ASSERT $ == $42DF
+    LD DE,-33
+    LD HL,$879E
     XOR A
 LIFE_CLEAR:
     ; 83 is blank only in bank 0. Clear with 00 (blank in both
@@ -17,7 +18,7 @@ LIFE_CLEAR:
     JR LIFE_CLEAR_BANK
 LIFE_DRAW:
     ASSERT $ == $42EE
-    CALL LIFE_ERASE
+    CALL $3D73 ; Clear x0..6 on redraw, leave the trip field alone.
     LD A,($9669)
     AND A
     RET Z ; Attract: clear the old HUD without adding a counter.

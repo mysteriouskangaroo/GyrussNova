@@ -6,10 +6,9 @@ SCORE_LEADER_ROW:
     RRCA
     RRCA
     RRCA
-    AND 7
     INC A
     CALL $078E ; Existing numeric glyph/color writer.
-    LD HL,$FF80 ; Start score four cells after rank, as stock.
+    LD HL,$FFA0 ; Two blank cells between the rank and the widest score.
     ADD HL,DE
     EX DE,HL
     POP HL
@@ -19,9 +18,7 @@ SCORE_LEADER_ROW:
     INC HL
     INC HL
     CALL SCORE_DRAW
-    RST $20 ; Keep the native initials/cursor x160 after the wider score.
-    RST $20
-    RST $20
+    LD D,$85 ; x13 to x21. Keep the initials aligned with the entry cursor.
     POP HL
     LD A,5
     RST $08 ; Returns first initial and leaves HL there.
@@ -34,6 +31,10 @@ SCORE_LEADER_INITIAL:
     DJNZ SCORE_LEADER_INITIAL
     RET
 SCORE_COMMIT:
+    ; The ending also adds to a private BCD subtotal at 9300. Only
+    ; live player scores (9B30/35) update the high score and HUD.
+    BIT 3,D
+    RET Z
     INC DE
     PUSH DE
     LD HL,$940F

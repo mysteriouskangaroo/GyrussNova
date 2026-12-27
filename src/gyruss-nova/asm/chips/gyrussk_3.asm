@@ -44,8 +44,16 @@
     DB $CF,$21,$70,$82,$11,$E0,$FF,$06,$0C,$77,$19,$10,$FC,$3E,$FD,$32 ; $4260
     DB $3B,$94,$CD,$31,$38,$21,$65,$94,$35,$C0,$0E,$00,$21,$83,$46,$3A ; $4270
     DB $2B,$94,$96,$23,$0D,$20,$FB,$D6,$E9,$32,$2B,$94,$CD,$A0,$15,$D2 ; $4280
-    DB $A3,$42,$11,$09,$03,$FF,$11,$0B,$03,$FF,$3A,$25,$5E,$32,$2C,$94 ; $4290
-    DB $C3,$D1,$13,$CD,$D6,$01,$C3,$0B,$08,$F7,$86,$06,$EE,$47,$01,$83 ; $42A0
+    DW $42A3 ; JP NC, initials
+    LD A,11
+    LD ($942C),A
+    LD A,($9609)
+    CP 96
+    JP Z,$01D6 ; Clear, then show the scores even below fifth place.
+    JP $3EFB ; Native loss, skip initials and resume as usual.
+    DEFS $42A3-$,0
+    ASSERT $ == $42A3
+    DB $CD,$D6,$01,$C3,$0B,$08,$F7,$86,$06,$EE,$47,$01,$83 ; $42A3
     DB $39,$6D,$A7,$83,$39,$7F,$48,$37,$83,$9D,$EE,$3A,$0F,$9E,$0F,$64 ; $42B0
     DB $1E,$14,$74,$38,$04,$64,$02,$02,$00,$00,$48,$00,$00,$0F,$64,$1E ; $42C0
     DB $18,$6C,$38,$05,$A0,$02,$03,$00,$00,$47,$00,$00 ; $42D0
@@ -417,7 +425,18 @@ LIFE_READ_SWITCHES:
     DB $2B,$94,$3A,$40,$94,$A7,$20,$06,$11,$07,$01,$C3,$38,$00,$11,$0D ; $4C30
     DB $01,$C3,$38,$00,$76,$F6,$48,$82,$7E,$F7,$48,$82,$86,$F8,$48,$82 ; $4C40
     DB $8E,$00,$00,$82,$CD,$31,$38,$CD,$FD,$54,$CD,$07,$02,$C0,$CD,$88 ; $4C50
-    DB $5C,$11,$00,$01,$FF,$1C,$FF,$1E,$0C,$FF,$16,$07,$FF,$21,$50,$0D ; $4C60
+    DB $5C ; $4C60
+    LD DE,$010C ; INPUT YOUR INITIALS
+    RST $38
+    LD D,7
+    RST $38
+    XOR A ; Copyright record 0. Its row 29 replaces the blank record 1.
+    CALL $3D29
+    ; Read the terminator into dead D. Opcode 56 preserves both the
+    ; 4BC7 and 4C09 native sums. 143E reloads DE before its first use.
+    LD D,(HL)
+    ASSERT $ == $4C6D
+    DB $21,$50,$0D
     DB $7D,$44,$86,$23,$10,$FC,$FE,$90,$C2,$92,$01,$CD,$3E,$14,$21,$15 ; $4C70
     DB $94,$AF,$06,$05,$77,$23,$10,$FC,$36,$03,$ED,$5B,$13,$94,$3A,$19 ; $4C80
     DB $94,$21,$DC,$4D,$CF,$12,$CB,$92,$1A,$32,$10,$94,$C3,$0B,$08,$21 ; $4C90
@@ -450,9 +469,22 @@ MARS_PLANET_SUM_LOOP:
     DB $21,$AD,$85,$11,$9D,$43 ; $4CEA
     LD A,($070F) ; Native six-row constant. Retain4404's state-derived sum FE.
     DB $47,$3A,$54,$0F,$4F,$CD,$77,$4E,$11,$18,$98,$21,$69 ; $4CF3
-    DB $4D,$3E,$12,$47,$3E,$01,$32,$FC,$A7,$3A,$07,$94,$A7,$20,$13,$7E ; $4D00
-    DB $12,$23,$13,$7E,$12,$23,$13,$7E,$12,$23,$13,$7E,$12,$23,$13,$10 ; $4D10
-    DB $EE,$C9,$78,$0F,$E6,$7F,$47 ; $4D20
+    DB $4D,$3E,$12,$47,$3E,$01,$32,$FC,$A7,$3A,$07,$94,$A7,$20,$13 ; $4D00
+    ; Upright planet copy. Each sprite record is four bytes.
+    LD A,B
+    ADD A,A
+    ADD A,A
+    LD C,A
+    LD B,0
+    LDIR
+    RET
+    ASSERT $ == $4D18
+    DW $8777 ; Ship at x2, rows 23/24
+    DB $EE,$F2,$9E
+    DW $8778
+    DB $F3,$F4,$9E
+    ASSERT $ == $4D22
+    DB $78,$0F,$E6,$7F,$47
     CALL $4F3F ; Native stage index=(960B-1) mod24, preserving original tables/text.
     DB $FE,$16,$0E,$88,$20,$02 ; $4D2A
     DB $0E,$A8,$E5,$FD,$E1,$D5,$DD,$E1,$FD,$7E,$00,$C6,$0F,$2F,$DD,$77 ; $4D30
@@ -479,7 +511,9 @@ MARS_PLANET_SUM_LOOP:
     CALL $07E4
     LD A,($9609)
     DB $47,$04,$3A,$95,$12,$C6,$01,$27,$10,$FB,$21,$40,$00,$19,$EB,$0E ; $4E30
-    DB $05,$CD,$FF,$16,$C9,$3A,$E0,$C0,$2F,$32,$31,$94,$C3,$19,$10,$83 ; $4E40
+    DB $05
+    JP $3EBC ; TRIPS_HUD also draws the native stage digits.
+    DB $C9,$3A,$E0,$C0,$2F,$32,$31,$94,$C3,$19,$10,$83 ; $4E44
     DB $00,$BC,$00,$2E,$00,$83,$00,$75,$01,$F4,$01,$3B,$00,$14,$03,$BA ; $4E50
     DB $01,$A2,$00,$16,$0F,$D2,$03,$83,$00,$3E,$0F,$21,$03,$83,$00,$C7 ; $4E60
     DB $0D,$4B,$0E,$B3,$0E,$20,$0E,$78,$08,$1A,$13,$77,$1A,$13,$CB,$94 ; $4E70
@@ -1198,7 +1232,7 @@ ENTRY_NATIVE_VECTOR:
 ; 5FAF unused LD A,(nn), followed immediately by LD A,5A. Read an immutable
 ; low-ROM byte with the same13T instruction; address bytes balance full-ROM sum00.
 ; A and flags have no live use here. Never disable the native integrity checks.
-    DB $45,$96,$3A,$DE,$00,$3E,$5A,$32,$65,$94,$CD,$43,$0E,$CD,$F2,$3A ; $5FAD
+    DB $45,$96,$3A,$7B,$00,$3E,$5A,$32,$65,$94,$CD,$43,$0E,$CD,$F2,$3A ; $5FAD
     DB $C3,$0B,$08,$30,$31,$32,$33,$2E,$2F,$2C,$2D,$2A,$2B,$28,$29,$26 ; $5FBD
     DB $27,$24,$25,$22,$23,$20,$21,$26,$27,$24,$25,$2A,$2B,$28,$29,$2E ; $5FCD
     DB $2F,$2C,$2D,$30,$31,$32,$33,$2D,$2C,$2F,$2E,$29,$28,$2B,$2A,$25 ; $5FDD

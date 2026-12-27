@@ -49,7 +49,7 @@ SCORE_LEADER_FILL:
     SUB $3F
     RRCA
     RRCA
-    LD HL,$8531
+    CALL $3C91 ; Shift stage tags in the same order as the five records.
     RST $08
     LD ($9413),HL
     POP HL
@@ -82,4 +82,4 @@ ENTRY_RANDOM_COUNT:
     RET
     DEFS $1616-$,0
 SCORE_LEADER_SUM_COMPENSATION:
-    DB $D6 ; Generated1550..164F sum; unreachable after compare RET.
+    DB $13 ; Generated1550..164F sum; unreachable after compare RET.

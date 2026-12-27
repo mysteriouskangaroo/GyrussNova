@@ -181,7 +181,10 @@ class CopyrightTests(unittest.TestCase):
         self.assertEqual(game[0x5fb2:],base[0x5fb2:])
         self.assertEqual(game[0x2c37:0x2c55],base[0x2c37:0x2c55])
         # Source-built original credit flash/text/borrowers and native stage advancement stay exact.
-        self.assertEqual(game[0xcb6:0xcf7],base[0xcb6:0xcf7])
+        self.assertEqual(game[0xcb6:0xcf7],base[0xcb6:0xcda]+b"\x2d"+base[0xcdb:0xcf7])
+        allowed.add(0xcda)  # Move the initials prompt above the new headings.
+        allowed.update(range(0x1073,0x108a))
+        allowed.update(range(0x4d0f,0x4d22))  # Planet block copy and HUD ship records.
         # Cycle adapter and arrival-triggered caption erase. Both flights use the same two-tick helper.
         self.assertEqual(game[0x0b71:0x0b7a],base[0x0b71:0x0b7a])
         self.assertEqual(game[0x0b7a:0x0b7d],bytes.fromhex('cd3f4f'))
@@ -213,6 +216,7 @@ class CopyrightTests(unittest.TestCase):
         allowed.update(range(0x3544,0x3548))
         allowed.update(range(0x35ca,0x35d4))
         allowed.update(range(0x36c9,0x36cb))
+        allowed.update(range(0x4c61,0x4c6d))  # Lower the footer on initials only.
         allowed.update(range(0x37b9,0x37e9))
         allowed.update(range(0x37f3,0x37f6))
         allowed.update(range(0x39f7,0x3a37))
@@ -226,7 +230,7 @@ class CopyrightTests(unittest.TestCase):
         # instruction and 4C6D sum, changing only the operand of LD A,(nn).
         self.assertEqual(game[0x0d42:0x0d9a],
                          base[0x0d42:0x0d57]+bytes.fromhex('670e')+base[0x0d59:0x0d5f]+
-                         bytes.fromhex('119286060912e73a670e10f9')+base[0x0d6b:0x0d9a])
+                         bytes.fromhex('119286060912e73a670e10f9c3713b')+base[0x0d6e:0x0d9a])
         self.assertEqual(game[0x0e67],base[0x4134])
         self.assertEqual(game[0x0e67],0x83)
         allowed.update((0x0d57,0x0d58))
@@ -324,6 +328,14 @@ class CopyrightTests(unittest.TestCase):
         for address,value in progression.REGULAR_FIRE_FIELDS.items():
             self.assertEqual(game[address],value)
             allowed.add(address)
+        # State 19, results exit, rank wait, trip HUD and compact pose bands.
+        # Independently decode all poses, including the alternate headers.
+        from capacity import verify_heading_rows
+        verify_heading_rows(game)
+        for lo,hi in ((0x856,0x858),(0xd6b,0xd6e),(0x13c3,0x13c5),
+                      (0x4292,0x42a3),(0x4e41,0x4e44),(0x31e1,0x3201),
+                      (0x3b51,0x3c41),(0x3d19,0x3d31),(0x3e81,0x4000)):
+            allowed.update(range(lo,hi))
         # Paired art rows, heading offsets, vector math and shot caches.
         allowed.update((0x31e1,0x3b51))
         allowed.update(range(0x31f5,0x3200,2))

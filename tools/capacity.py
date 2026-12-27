@@ -554,24 +554,31 @@ def balance_sub(sub):
 
 
 def verify_heading_rows(main):
-    # Decode paired headings and tagged +88 sprite codes. Check all 16
-    # radius choices, all headings, the alternate
-    # art entry and the parked poses against the canonical source build.
+    """Expand all five compact pose bands, including alternate headings."""
     ref=(ROOT/'src/originals/build/cpu-main.bin').read_bytes()
     def word(image,addr):
         return int.from_bytes(image[addr:addr+2],'little')
     for radius in range(16):
         for table in (0x31e1,0x3b51):
             addr=table+2*radius
-            old,new=word(ref,addr),word(main,addr)
+            old=word(ref,addr)
+            offset,base=main[addr:addr+2]
             for heading in range(8 if table==0x3b51 else 1):
                 i=old+word(ref,0x3b71+2*heading)
-                j=new+(main[0x3b71+2*heading+((new>>3)&1)] if table==0x3b51 else 0)
-                pose = main[j & 0x7fff:(j & 0x7fff)+24]
-                if new & 0x8000:
-                    pose = bytes((v + (0 if k%3 == 2 else 0x88)) & 255 for k,v in enumerate(pose))
-                if pose!=ref[i:i+24]:
-                    raise ValueError(f'Enemy pose changed at {addr:04X} heading {heading}')
+                row=heading*8 if not 0x40<=offset<0x80 else (heading//2)*8
+                for angle in range(8):
+                    packed=main[0x3f00+(offset|row|angle)]
+                    flips=packed&0xc0
+                    n=packed&63
+                    if base:
+                        left=(base+2*n+int(not (flips&64)))&255
+                        right=left^1
+                        attr=flips|(0x14 if base&64 else 0x34)
+                    else:
+                        left=right=n+0x60
+                        attr=flips|4
+                    if bytes((left,right,attr))!=ref[i+angle*3:i+angle*3+3]:
+                        raise ValueError(f'Enemy pose changed at {addr:04X} heading {heading} angle {angle}')
     if main[0x3d31:0x3d49]!=ref[0x3d31:0x3d49]:
         raise ValueError('Parked enemy poses changed')
 
@@ -617,7 +624,8 @@ def validate(main, sub, feature, stars):
                          (0x08c5, 'cd009a'), (0x4a04, 'c37023'),
                          (0x23d8,'3aae91a7c0fd2698d90624cd782d'),(0x2d78,'21b0901110000e60c9'),
                          (0x2d65,'3823'),(0x2d81,'3a0094ddae0fe607c0cdb73d'),
-                         (0x2d9c,'cb5b28013c21713bcfebdf'),
+                         (0x2d98,'e638cb732807cb7b20030fe618b35f180b'),
+                         (0x2db4,'fd7e03c608074f070707e607b36f263fcb199fe6c0ae47e63f1415ca193d'),
                          (0x3db7,'fd7e000f0f0f0fe60fc9'),
                          (0x08b3, 'cdb09e'), (0x0c04, 'cd2353'),
                          (0x5323,'0624afc36b56'),(0x566b,'216098110400c3dd07'),

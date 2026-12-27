@@ -667,7 +667,7 @@ GAME_SUBSTATE_POINTERS:
     DB $55,$42,$54,$4C,$1A,$0A,$BD,$13,$42,$0B,$71,$0B ; $0840
     DW NOVA_PLANET_APPROACH_WAIT
     DB $B9,$0B
-    DB $E7,$0B,$04,$0C,$98,$0C,$F7,$0C,$4E,$40,$97,$0D,$50,$40,$80,$15 ; $0850
+    DW $0BE7,$0C04,$0C98,$3B91,$404E,$0D97,$4050,$1580 ; State 19 END_TICK
     DB $70,$04,$60,$04,$50,$04,$40,$04,$30,$04,$20,$04,$10,$04,$00,$04 ; $0860
     DB $F0,$04,$E0,$04,$D0,$04,$C0,$04,$B0,$04,$A0,$04,$90,$04,$80,$30 ; $0870
     DB $90,$05,$C0,$05,$E0,$05,$00,$3C,$F0,$15,$E0,$0A,$FF,$14,$87,$01 ; $0880 | 1 WARP TO
@@ -1020,7 +1020,7 @@ NOVA_CHANCE_BANNER_WAIT:
 ;Text-pointer40BE references0CDA; preserve the full live text/flash span.
     DB $3A,$00,$94,$47,$E6,$07,$C0,$78,$0F,$0F,$0F,$E6,$03,$21,$F3,$0C ; $0CB6
     DB $CF,$21,$2E,$83,$11,$DB,$FF,$0E,$14,$06,$05,$77,$2C,$10,$FC,$19 ; $0CC6
-    DB $0D,$20,$F6,$C9,$2F,$87,$06,$48,$47,$FA,$F5,$39,$83,$A7,$B1,$F5 ; $0CD6
+    DB $0D,$20,$F6,$C9,$2D,$87,$06,$48,$47,$FA,$F5,$39,$83,$A7,$B1,$F5 ; $0CD6
     DB $6D,$83,$48,$47,$48,$39,$48,$EE,$8B,$37,$83,$67,$9E,$01,$01,$00 ; $0CE6
     DB $0F ; $0CF6
     ASSERT $ == $0CF7
@@ -1090,7 +1090,8 @@ CLEAR_CHANCE_TOTAL:
     LD A,(BONUS_RESULT_BLANK) ; RST $20 clobbers A.
     DJNZ CLEAR_CHANCE_TOTAL
     ASSERT $ == $0D6B
-    DB $C3,$BA,$0D,$36,$00,$11,$02,$04 ; $0D6B
+    JP $3B71 ; END_CHECK after the complete chance result.
+    DB $36,$00,$11,$02,$04
     DB $18,$C4,$3A,$18,$44,$32,$2C,$94,$3A,$B0,$46,$32,$2B,$94,$3A,$F5 ; $0D73
     DB $57,$32,$03,$98,$32,$07,$98,$32,$0B,$98,$32,$0F,$98,$CD,$43,$0E ; $0D83
 ;0D97 waits for1BE0 to return A=0 after ship-center travel, then172E resets
@@ -1228,8 +1229,11 @@ CAPTION_WARP_NAME:
     DB $CD,$B6,$0C,$3A,$2E,$94,$CB,$5F,$C2,$A0,$10,$3A,$06,$94,$3D,$C8 ; $1043
     DB $11,$17,$01,$FF,$C3,$0B,$08,$CD,$B6,$0C,$3A,$2E,$94,$CB,$67,$C2 ; $1053
     DB $8A,$10,$CB,$5F,$C2,$A0,$10,$3A,$FB,$85,$D6,$48,$C2,$FF,$07,$C9 ; $1063
-    DB $0F,$87,$06,$37,$DC,$B1,$6D,$0F,$83,$6D,$EE,$47,$D7,$48,$47,$9D ; $1073
-    DB $83,$39,$EE,$B5,$8B,$0F,$9E,$21,$06,$94,$7E,$D6,$02,$27,$77,$3E ; $1083
+    ; SCORE  STAGE NAME, native green at x8 y15.
+    DW $86AF
+    DB 6,$37,$DC,$B1,$6D,$0F,$83,$83,$37,$39,$EE,$9D,$0F,$83,$47,$EE,$3A,$0F,$9E
+    DEFS $108A-$,0
+    DB $21,$06,$94,$7E,$D6,$02,$27,$77,$3E ; $108A
     DB $FF,$32,$69,$96,$32,$58,$94,$CD,$5A,$13,$C3,$AB,$0F,$21,$06,$94 ; $1093
     DB $7E,$D6,$01,$27,$77,$3A,$58,$94,$AF,$32,$58,$94,$32,$40,$96,$3C ; $10A3
     DB $32,$69,$96,$CD,$5A,$13,$C3,$AB,$0F,$CD,$4F,$11,$CD,$C9,$11,$CD ; $10B3
@@ -1296,7 +1300,8 @@ CAPTION_RECORD:
     DB $AE,$32,$B0,$94,$21,$00,$94,$86,$D9,$C9,$CD,$92,$4E,$CD,$CB,$0E ; $1393
     DB $CD,$D6,$01,$CD,$88,$5C,$CD,$D4,$5D,$21,$C7,$4B,$AF,$47,$86,$23 ; $13A3
     DB $10,$FC,$D6,$C8,$C2,$AB,$0F,$C3,$0B,$08,$3E,$FB,$32,$3B,$94,$CD ; $13B3
-    DB $31,$38,$21,$65,$94,$35,$7E,$FE,$3C,$CA,$B0,$5D,$A7,$C0,$3A,$62 ; $13C3
+    DW $3EED ; RANK_WAIT, including the ordinary star update
+    DB $21,$65,$94,$35,$7E,$FE,$3C,$CA,$B0,$5D,$A7,$C0,$3A,$62 ; $13C5
     DB $96,$A7,$21,$40,$96,$28,$03,$21,$20,$96,$7E,$A7,$C2,$E5,$13,$C3 ; $13D3
     DB $0B,$08,$CD,$D6,$01,$CD,$43,$0E,$3A,$62,$96,$3C,$E6,$01,$32,$62 ; $13E3
     DB $96,$3E,$5A,$32,$65,$94,$3A,$F4,$24,$32,$2C,$94,$C9,$21,$0C,$14 ; $13F3
@@ -1306,27 +1311,44 @@ CAPTION_RECORD:
     DB $40,$9B ; $142C
     DB $01,$28,$00,$ED,$B0 ; $142E
     DB $C9,$72,$85,$01,$6E,$6E,$83,$FA,$39,$37,$9E ; $1433
-    LD HL,$9B40 ; Native143E public five-row display entry.
-    LD DE,$8711
-    LD C,1
-    CALL $1476
-    LD HL,$9B48
-    LD DE,$8713
-    LD C,0
-    CALL $1476
-    LD HL,$9B50
-    LD DE,$8715
-    LD C,15
-    CALL $1476
-    LD HL,$9B58
-    LD DE,$8717
-    LD C,13
-    CALL $1476
-    LD HL,$9B60
-    LD DE,$8719
-    LD C,14
-    CALL $1476
+    ASSERT $ == $143E
+    LD A,$13 ; SCORE, STAGE, NAME, shared with the attract table.
+    CALL $07E4
+    LD HL,$9B40
+    LD DE,$8771 ; Rank x2, score x5..12, stage x16..18, initials x21..23.
+    LD B,5
+RANK_NEXT:
+    PUSH BC
+    PUSH DE
+    PUSH HL
+    LD A,B
+    LD HL,$3355-1 ; RANK_COLORS
+    RST $08
+    LD C,A
+    POP HL
+    CALL $1476 ; Returns HL at next record, DE after initials.
+    CALL $3D49 ; Display cleared stage or ALL in matching row color.
+    POP DE
+    POP BC
+    INC E
+    INC E
+    DJNZ RANK_NEXT
     RET
+    ASSERT $ == $1462
+; Both rows of the same 16x16 ship as the HUD. Return DE at the count.
+END_SHIP:
+    LD HL,$4D18
+    LD C,$22
+    CALL $3C49
+    JP $3C49
+    ASSERT $ == $146D
+; A non-qualifying loss erases the original player/game-over labels.
+    LD D,3
+    RST $38
+    LD E,11
+    RST $38
+    JP $13D1
+    DEFS $1476-$,0
     ASSERT $ == $1476
     INCLUDE "../scoring/score-leader-row.asm"
     DB $85,$69,$84,$69,$84,$69,$84,$69 ; $14DB

@@ -31,7 +31,10 @@ ARMOR_HIT:
     CALL ARMOR_NATIVE
     SCF                   ; Absorbed hit: update the pose and play the ping.
     RET
-    DEFS $3DEA-$,0        ; Preserve the following armor entry points.
+    ASSERT $ == $3DE6
+RANK_ALL:
+    DB $34,$E8,$E8,$9E ; ALL in the four-byte gap after the armor return.
+    ASSERT $ == $3DEA
 ARMOR_KILL:
     POP HL
     LD A,$F0

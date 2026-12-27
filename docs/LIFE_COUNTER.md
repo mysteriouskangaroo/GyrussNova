@@ -86,7 +86,9 @@ Color `11` is the native yellow score palette, with
 the foreground priority bit. Stock numeric glyphs and the existing digit
 writer are reused. Four reserved glyphs are repurposed, with no extra work RAM,
 sprite records, draw operations or chip capacity. Inactive/attract drawing clears the life area.
-The bounded twelve-column erase remains inside the mapped video RAM.
+Normal updates clear columns 0 through 6. The TRIPS field in columns 8
+through 16 stays visible during life changes. The erase-only entry clears
+columns 0 through 17, including both fields, and leaves CREDIT alone.
 
 Actual initials setup at `4C57` calls `54FD`, replaying the displaced native
 `0E43` cleanup and then erasing the HUD. The call target preserves the native

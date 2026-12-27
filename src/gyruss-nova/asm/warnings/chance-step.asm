@@ -7,7 +7,9 @@ ENTRY_FORECAST_MOTION:
     LD B,8
     CALL $4F70
     JP CAP_LOAD_PROFILE
-    DEFS $335A-$,0
+    ASSERT $ == $3355
+RANK_COLORS:
+    DB 14,13,15,0,1 ; Fifth through first, indexed by the descending row count.
     ASSERT $ == $335A
 NOVA_LOOP_FIRE_QUARTER:
     JP PROG_FIRE_GATE

@@ -3,7 +3,7 @@ import argparse,json,os,subprocess
 from project import ROOT,current_build,config,sha,write
 
 def main():
- p=argparse.ArgumentParser();p.add_argument('--escape',action='store_true');p.add_argument('--raster',action='store_true');p.add_argument('--stage',type=int,default=7);p.add_argument('--difficulty',type=int,default=8);a=p.parse_args()
+ p=argparse.ArgumentParser();p.add_argument('--escape',action='store_true');p.add_argument('--raster',action='store_true');p.add_argument('--stage',type=int,choices=range(1,97),default=7);p.add_argument('--difficulty',type=int,default=8);a=p.parse_args()
  out,v=current_build('gyruss-nova',True);run=out/('survival-escape'if a.escape else 'survival-input')/(str(a.stage)+('-raster'if a.raster else ''));run.mkdir(parents=True,exist_ok=True)
  gameplay=ROOT/'tests/survival-gameplay.lua';script=ROOT/('tests/survival-raster-audit.lua'if a.raster else 'tests/survival-gameplay.lua');digest=sha(script.read_bytes());result=run/'survival-live.json';result.unlink(missing_ok=True)
  env=dict(os.environ,GYRUSS_SURVIVAL_GAMEPLAY=str(gameplay),GYRUSS_DEV_CONTROLS=str(ROOT/'tools/developer-controls.lua'),GYRUSS_SURVIVAL_ESCAPE=str(int(a.escape)),GYRUSS_SURVIVAL_STAGE=str(a.stage),GYRUSS_SURVIVAL_DIP=str((8-a.difficulty)*16))

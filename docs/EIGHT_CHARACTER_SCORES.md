@@ -15,9 +15,9 @@ score wraps to zero. High score and ranked records retain greater values.
 
 Stock leading-zero suppression remains, including its two-digit zero display.
 HUD fields start at upright x0/80/160,y8, each eight cells wide. Ranked scores
-start two cells earlier and ranks are numeric1–5. Initials keep their original
-columns and native cursor/input behavior. Existing numeric and A–Z glyphs are
-reused; graphics and sound ROMs do not change.
+occupy columns 5 through 12. The rank is in column 2. The completed stage or
+ALL precedes the three initials in columns 21 through 23. The entry cursor
+uses the same position. The table keeps the existing font and row colors.
 
 ## Storage and lifecycle
 
@@ -38,8 +38,10 @@ Life awards saturate at 255 and deaths cannot underflow zero.
 | 9B35..39 | Player2 score |
 | 9B40..67 | Five8-byte entries: five score bytes then three initial glyphs |
 | 940B..0F | High score; existing three bytes extended into940E/0F |
+| 9B3A..3E | One stage tag per ranked entry, one plus stages cleared. Zero is a built-in row and 97 displays ALL. |
+| 9B3F | Discarded sixth stage tag during backward insertion |
 
-9B3A..3F remains unallocated. These are existing physical work-RAM addresses,
+The [four-trip ending](FOUR_TRIPS.md) uses the former gap at 9B3A..3F. These are existing physical work-RAM addresses,
 outside the bounded warning allocation9B00..2F and below movement tables
 9C00..9DFF. Canonical absolute references and Nova's bounded computed consumers
 were reviewed: the native work clear covers these bytes, object/output loops
