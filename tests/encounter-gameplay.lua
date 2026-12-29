@@ -26,7 +26,7 @@ tap(0x48b6,'live-beam-placement-complete',function()
  beam=beam+1;local delay=mem:read_u8(0x92ce);local board=mem:read_u8(0x9609);local half=mem:read_u8(0x9e34)
  widths[half]=(widths[half]or 0)+1
  local center=mem:read_u8(0x932e)
- if half<16 or half>35 then fail('beam width outside configured range')end
+ if half<16 or half>51 then fail('beam width outside configured range')end
  if mem:read_u8(mem:read_u16(0x9613)+3)~=(center+half)%256 or mem:read_u8(mem:read_u16(0x9617)+3)~=(center-half)%256 then fail('beam endpoint layout disagrees with width')end
  if delay<cfg.beam[1]or delay>cfg.beam[2]then fail('beam selected timer outside requested range')end
  if last_beam and last_beam.board==board and beam_ticks-last_beam.tick<last_beam.delay then fail('beam reappeared before selected interval')end

@@ -10,7 +10,7 @@ The right column shows **ADD COIN** until a credit is available. Each accepted c
 
 ## Initials
 
-Move Up or Down through A through Z and blank. The second and third positions also have a back arrow, one step Down from A. Choose it to go back one position. Either Start confirms one selection per press, without spending a credit. Upright players share the P1 joystick. Cocktail P2 uses the P2 stick.
+Move Up or Down through A through Z and blank. The second and third positions also have a back arrow, one step Down from A. Choose it to go back one position. Press **Fire** or either **Start** button to confirm one selection, including the back arrow. Release and press again for the next selection. Buttons already held when the screen opens are ignored until released. Confirming costs no credits. Upright players share the P1 joystick and Fire button. Cocktail P2 uses the P2 stick and Fire button.
 
 Holding a direction moves once immediately, then repeats after 24 ticks and every six ticks thereafter. The 60-second deadline keeps running while editing or inserting coins. On expiry the current letter is accepted, with a pending back arrow saved as a blank. Earlier scores win ties, including fifth place.
 

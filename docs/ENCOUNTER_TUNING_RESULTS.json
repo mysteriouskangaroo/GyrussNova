@@ -395,5 +395,113 @@
     "unchanged": true
   },
   "preserved_evidence": "build/encounter-tuning-validation/1a7965c1d5b2",
-  "limits_note": "Declared RAM/register fixtures and two15k-frame live scenes do not prove arbitrary settings, all game modes, physical-board safety or worst-case stack depth. Timing remains above the native deadline; do not deploy/export or increase clocks."
+  "limits_note": "Declared RAM/register fixtures and two15k-frame live scenes do not prove arbitrary settings, all game modes, physical-board safety or worst-case stack depth. Timing remains above the native deadline; do not deploy/export or increase clocks.",
+  "beam_endpoint_250": {
+    "source_sha256": "b891c706b060c63bcda2daa59786127357014a530e2bfe1dea0e4585922fa62a",
+    "archive_sha256": "1c3d09cd8883207cc05025df0ac0e3a43ee3b254e41c57097a33976f65129386",
+    "tools_sha256": "d8c12a455955dd48999cb9fe834b6fe3d9b0f03e3851546da77bd1ae436e22e6",
+    "workbook_caps_percent": [
+      150,
+      175,
+      200,
+      200
+    ],
+    "valid_range_percent": [
+      100,
+      250
+    ],
+    "max_half_angle_steps": 51,
+    "host_unit_tests_passed": 113,
+    "encounter_test": {
+      "passed": true,
+      "phase": "done",
+      "frames": 17224,
+      "checks": 193099,
+      "errors": []
+    },
+    "deadline_us": 16500.0165,
+    "saved_settings_board_7_raster": {
+      "passed": true,
+      "frames": 15000,
+      "max_nmi_us": 15827.799,
+      "nested_nmi_entries": 0,
+      "unexpected_resets": 0,
+      "invalid_speeds": 0,
+      "invalid_aim_targets": 0,
+      "player_deaths": 17,
+      "nmi_overruns": 0,
+      "star_code_writes_after_boot": 0,
+      "gameplay_visible_tails": 0
+    },
+    "stress_fixture_board_7_250_percent_short_timers": {
+      "passed": true,
+      "frames": 15000,
+      "max_nmi_us": 16025.065,
+      "nested_nmi_entries": 0,
+      "unexpected_resets": 0,
+      "invalid_speeds": 0,
+      "invalid_aim_targets": 0,
+      "player_deaths": 17,
+      "nmi_overruns": 0,
+      "star_code_writes_after_boot": 0,
+      "beam_appearances": 45
+    },
+    "warning_death_scenarios_passed": true,
+    "idle": {
+      "frames": 15000,
+      "resets": 0,
+      "immutable_writes": 0,
+      "initials_confirmations": 0,
+      "initials_finished": false
+    },
+    "initials": {
+      "frames": 15000,
+      "resets": 0,
+      "immutable_writes": 0,
+      "initials_confirmations": 3,
+      "initials_finished": true
+    },
+    "limits": "Board 7 starts at difficulty 8. The stress fixture overrides settings in memory. These samples do not establish timing across all stages. No external deployment."
+  },
+  "formation_fire_controls": {
+    "host_unit_tests_passed": 114,
+    "saved_settings": {
+      "source_sha256": "c73d45f3a15943cc951df756e3539fecd772e954e7d8e98f03ac34c250035b67",
+      "archive_sha256": "304dda2473eec9266349a6042b6312becd2b745e4baf8e4373dc86f219cbe3bd",
+      "observations": {
+        "passed": true,
+        "phase": "done",
+        "frames": 18291,
+        "checks": 195970,
+        "errors": []
+      }
+    },
+    "matching_archive_members": 25,
+    "split_settings": {
+      "source_sha256": "0516a30f4f0313a4d001d80a5daf1ca11988c9c9739eb8516333e05423f4b28b",
+      "archive_sha256": "1172c883252febc3f7db9252c04726307618af36b92f1f84a173f2ea31b634e1",
+      "observations": {
+        "passed": true,
+        "phase": "done",
+        "frames": 17779,
+        "checks": 194946,
+        "errors": []
+      }
+    },
+    "test_inputs": "An isolated workbook alternated regular and formation settings by trip. Trip 2 used 130% regular and 100% formation firing frequency with 150% regular and 100% formation bullet speed caps.",
+    "split_live_archive_sha256": "a92d317f2aedc83580e4fb5163be92d9bd5d71fe1836360a3e0b37b89ad3a092",
+    "split_trip_2_gameplay": {
+      "frames": 15000,
+      "shots": 263,
+      "invalid_speeds": 0,
+      "invalid_aim_targets": 0,
+      "max_nmi_us": 16398.112,
+      "unexpected_resets": 0,
+      "nested_nmi_entries": 0,
+      "passed": true
+    },
+    "deadline_us": 16500.0165,
+    "nmi_overruns": 0,
+    "limits": "The two split runs used separate builds from the same assembly source and workbook. The live sample starts at stage 25 and does not establish a worst case across all stages. Package smoke skipped for the routine build. No external deployment."
+  }
 }

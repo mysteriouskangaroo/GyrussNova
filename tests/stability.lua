@@ -52,14 +52,16 @@ emu.register_frame_done(function()
  if cfg.scenario=='initials'then
   m.ioport.ports[':DSW2'].fields['Lives'].user_value=3
   m.ioport.ports[':DSW2'].fields['Difficulty'].user_value=0
-  if frames==600 then sys['Coin 1']:set_value(1)elseif frames==606 then sys['Coin 1']:set_value(0)
-  elseif frames==660 then sys['1 Player Start']:set_value(1)elseif frames==666 then sys['1 Player Start']:set_value(0)end
+  if frames==600 then sys['Coin 1']:set_value(1)elseif frames==606 then sys['Coin 1']:set_value(0)end
   if not seeded and mem:read_u8(0x9669)~=0 and mem:read_u8(0x9000)==255 then
    local n=12345678
    for i=0,2 do local b=n%100;mem:write_u8(0x9b30+i,(b//10)*16+b%10);n=n//100 end
    mem:write_u8(0x9b33,n%10);mem:write_u8(0x9b34,n//10);seeded=true
   end
-  sys['1 Player Start']:set_value(entered and frames>entered_frame+180 and frames%30<5 and not finished and 1 or 0)
+  -- Drive Start once per frame so an idle initials input cannot cancel game start.
+  local start_game=frames>=660 and frames<666
+  local confirm=entered and frames>entered_frame+180 and frames%30<5 and not finished
+  sys['1 Player Start']:set_value((start_game or confirm) and 1 or 0)
   if entered and (mem:read_u8(0x942b)~=3 or mem:read_u8(0x942c)~=10) and frames>entered_frame+240 then finished=true end
  end
  local mode=mem:read_u8(0x942b)*256+mem:read_u8(0x942c)

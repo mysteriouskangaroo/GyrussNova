@@ -9,7 +9,7 @@ INITIALS:
     OR L
     JR NZ,NAME_TICK
     CALL $426C
-    CALL $20D2
+    CALL NAME_BUTTONS ; Ignore Start and Fire already held on entry.
     LD HL,$3C60
 
 NAME_TICK:
@@ -17,37 +17,34 @@ NAME_TICK:
     JR NZ,NAME_TIME
     LD H,60
     LD A,L
-    SUB 1
+    DEC A ; OR L cleared carry on the timer path. DEC H preserved it.
     DAA
     LD L,A
-    JP Z,NAME_EXPIRE
+    JR Z,NAME_EXPIRE
 NAME_TIME:
     LD ($9415),HL
     LD HL,$9415
     LD DE,$861B
     LD C,6
     CALL $077F
-    CALL $20D2
+    CALL NAME_BUTTONS
     JR NZ,NAME_CONFIRM
-    CALL $1720
     AND 12
     LD HL,$9417
     CP (HL)
     LD (HL),A
     INC HL ; preserve direction comparison
+    LD B,24
     JR NZ,NAME_NEW
-    AND A
-    JR Z,NAME_SHOW
     DEC (HL)
     JR NZ,NAME_SHOW
-    LD (HL),6
-    JR NAME_STEP
+    LD B,6
 NAME_NEW:
-    LD (HL),24
+    LD (HL),B ; A direction change always restarts the initial delay.
     AND A
     JR Z,NAME_SHOW
 NAME_STEP:
-    LD HL,$941A
+    LD L,$1A ; H still points to the initials work page.
     LD B,27
     LD C,A
     LD A,(HL)
@@ -90,13 +87,13 @@ NAME_DIM:
     LD (DE),A
     RET
 NAME_EXPIRE:
-    LD A,1
-    LD ($941A),A
-    LD A,($9419)
+    LD HL,$941A
+    LD (HL),1
+    DEC L
+    LD A,(HL)
     CP 27
     JR NZ,NAME_CONFIRM
-    LD A,26
-    LD ($9419),A
+    DEC (HL) ; On timeout the back arrow becomes a blank.
 NAME_CONFIRM:
     CALL $5643
     LD HL,($9411)
@@ -123,6 +120,24 @@ NAME_BACK:
     LD A,($941A)
     INC A
     JR NAME_ADVANCE
+; Return the selected stick in A and NZ for a fresh Fire or Start press.
+; The continue countdown is over. Reuse its seconds byte for the prior
+; stick sample, adjacent to the Start history at $97CB. Sample both even
+; when pressed together so a chord confirms only one letter.
+NAME_BUTTONS:
+    CALL $1720 ; Upright uses P1, cocktail uses the active side.
+    LD C,A
+    CALL $20D2 ; START_EDGES returns HL=$97CB and preserves C.
+    DEC L
+    LD B,A
+    LD A,(HL)
+    CPL
+    LD (HL),C
+    AND C
+    AND $10
+    OR B
+    LD A,C
+    RET
     ASSERT $ <= $0AE6
     DEFS $0AE6-$,0
     DB $20,$23,$00,$0F,$10,$0F,$FE ; Adjacent route data.

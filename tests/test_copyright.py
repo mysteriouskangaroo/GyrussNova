@@ -272,10 +272,12 @@ class CopyrightTests(unittest.TestCase):
         # The name no longer starts with a blank. Keep the same cleanup
         # instruction and 4C6D sum, changing only the operand of LD A,(nn).
         self.assertEqual(game[0x0d42:0x0d9a],
-                         base[0x0d42:0x0d57]+bytes.fromhex('670e')+base[0x0d59:0x0d5f]+
+                         base[0x0d42:0x0d4b]+bytes.fromhex('1603cd241f')+
+                         base[0x0d50:0x0d57]+bytes.fromhex('670e')+base[0x0d59:0x0d5f]+
                          bytes.fromhex('119286060912e73a670e10f9c3713b')+base[0x0d6e:0x0d9a])
         self.assertEqual(game[0x0e67],base[0x4134])
         self.assertEqual(game[0x0e67],0x83)
+        allowed.update(range(0x0d4b,0x0d50))  # Two bonus rows, same native cleanup continuation.
         allowed.update((0x0d57,0x0d58))
         allowed.update(range(0xd5f,0xd6b))
         # The two sets of caption IDs share names. Former duplicate

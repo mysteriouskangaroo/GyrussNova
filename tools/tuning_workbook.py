@@ -1,6 +1,7 @@
 """One editable workbook for all loop settings; validate before generating JSON."""
 from __future__ import annotations
 import argparse
+from copy import deepcopy
 import json
 import math
 from pathlib import Path
@@ -30,11 +31,13 @@ COLUMNS = (
     ('asteroid_interval_max_seconds', 'Asteroid max s', 'Maximum asteroid start-to-start wait. Must be at least the minimum, or both cells must say stock. Rounded to native one-frame ticks. Cleanup resets the schedule; same-stage death retains native timer behavior.', 'stock = native timing', 'stock, or seconds > 0 and <= 4.2075'),
     ('beam_interval_min_seconds', 'Beam min s', 'Minimum randomly selected start-to-start wait for the beam enemy. Use stock in BOTH beam cells for native timing. A busy pool, active beam or native gate may delay the next appearance; the timer never forces allocation.', 'stock = native timing', 'stock, or seconds > 0 and <= 8.415'),
     ('beam_interval_max_seconds', 'Beam max s', 'Maximum beam start-to-start wait. Must be at least the minimum, or both cells must say stock. Rounded to native two-frame ticks. Uses the combat clock; chance stages retain their original rules.', 'stock = native timing', 'stock, or seconds > 0 and <= 8.415'),
-    ('beam_width_max_percent', 'Beam width max %', 'Randomly choose endpoint distance from stock up to this cap at the same radius. This measures chord distance, not angle. Whole angular units round the cap down. Both endpoints, sweep and collisions use the chosen width; no extra sprites.', '100 = stock endpoint distance', 'Integer 100..200'),
+    ('beam_width_max_percent', 'Beam width max %', 'Randomly choose endpoint distance from stock up to this cap at the same radius. This measures chord distance, not angle. Whole angular units round the cap down. Both endpoints, sweep and collisions use the chosen width; no extra sprites.', '100 = stock endpoint distance', 'Integer 100..250'),
     ('random_formations', 'Random formations', 'Yes picks four different planets per wave, then a formation and direction for each. Death or a new wave resets the choices. This applies to combat and bonus waves.', 'No = original planet sequence; Yes = randomized formation types', 'Yes,No'),
     ('formation_launch_spacing_percent', 'Formation spacing %', 'Wait between successive regular formation enemies, including secondary streams. Wider spacing changes gaps along the path, not path size or movement speed. May lengthen a group. Delays saturate at 255 ticks; warning forecasts use the same delay.', '100 = native regular launch waits', '100,125,150,200'),
     ('center_armor_percent', 'Center armor %', 'Chance of green armor on first settling in the center.', '100 = all eligible ships', 'Whole number 0..100'),
     ('formation_shot_spread_max_percent', 'Formation spread max %', 'Aim variation during formation entry.', '100 = stock aiming', 'Integer 100..200'),
+    ('formation_fire_percent', 'Formation fire %', 'Incoming group firing opportunities.', '100 = 10 opportunities per 128 frames', '100,110,120,130'),
+    ('formation_shot_speed_max_percent', 'Formation shot speed max %', 'Bullet speed during entry.', '100 = stock stage bullet speed', 'Integer 100..150'),
 )
 
 # Keep the original layout importable when changing the player-facing layout.
@@ -55,8 +58,14 @@ PLAYER_HELP = {
     'enemy_speed_percent': ('Independent enemy speed %',
         'How quickly enemies move and turn when they are outside the scripted incoming-group movement. The original difficulty setting still affects their underlying speed.',
         '150 runs the same movement updates 50% faster. It does not speed up your ship or enemy bullets.'),
-    'enemy_fire_percent': ('Enemy firing frequency %',
-        'How often enemies get a chance to try firing. Their cooldowns, position and the on-screen bullet limit can still prevent a shot. Chance-stage enemies never fire.',
+    'formation_fire_percent': ('Formation firing frequency %',
+        'Firing opportunities while an enemy follows its incoming formation path. Cooldowns, aim and the shared bullet limit still apply. Chance stages stay silent.',
+        '110 gives an incoming ship 11 opportunities every 128 frames. A ship leaving the group immediately uses the regular frequency.'),
+    'formation_shot_speed_max_percent': ('Formation bullet speed: max %',
+        'Maximum speed of bullets launched while following a formation path. Each bullet keeps its launch speed when the ship leaves the formation.',
+        'At 125 each incoming ship fires bullets between the original stage speed and about 1.25 times that speed.'),
+    'enemy_fire_percent': ('Regular firing frequency %',
+        'Firing opportunities for enemies outside the incoming formation, including ring attackers. Cooldowns, aim and the shared bullet limit still apply.',
         '100 gives 10 firing opportunities per 128 enemy frames; 130 gives 13. That is 30% more opportunities, not a guarantee of 30% more bullets. Nova 100 already exceeds original Gyruss by 25%.'),
     'bonus_speed_percent': ('Chance-stage extra speed %',
         'An additional speed multiplier on the bonus (chance) stage, where enemies do not shoot. Multiply this by Incoming group speed to get the total chance-stage movement rate.',
@@ -79,8 +88,8 @@ PLAYER_HELP = {
     'enemy_bullet_max': ('Enemy bullets on screen: max',
         'Maximum number of live enemy bullets. Other game rules can keep the number lower. This does not change your shots or how fast bullets travel. Chance-stage enemies never fire.',
         '4 allows at most four enemy bullets at once; 0 prevents new enemy shots. Increasing firing frequency cannot exceed this limit.'),
-    'enemy_shot_speed_max_percent': ('Enemy bullet speed: max %',
-        'Each enemy bullet gets a random travel speed between the original stage speed and this maximum. This changes travel speed, not how often enemies fire.',
+    'enemy_shot_speed_max_percent': ('Regular bullet speed: max %',
+        'Bullets fired outside formation entry get a random speed between the original stage speed and this maximum.',
         '100 uses original speed every time; 150 lets individual bullets range from original speed to about 1.5 times as fast. Not every bullet uses the maximum.'),
     'formation_shot_spread_max_percent': ('Formation aim variation: max %',
         'Applies only while a ship follows its incoming formation route. Once it leaves the route, it uses column P. Chance stages still have no enemy fire.',
@@ -102,7 +111,7 @@ PLAYER_HELP = {
         'Min 4 and max 4 target a fixed 4-second wait, rounded to two-frame ticks. Both cells stock restore original timing; the largest numeric wait is 8.415 seconds.'),
     'beam_width_max_percent': ('Beam endpoint gap: max %',
         'Maximum distance between the two beam endpoints, relative to the original gap. Each appearance randomly chooses a gap from original width up to this maximum. The sweep and collisions follow that width.',
-        '100 always keeps the original gap. 150 allows gaps up to about 1.5 times as wide; 200 up to about twice as wide. This is distance, not twice the sweep angle.'),
+        '100 keeps the original gap. 200 allows about twice the gap. At 250 the widest possible gap is about 248% because angles round down to whole steps.'),
     'random_formations': ('Random incoming group types',
         'Yes picks four different planets per wave, then a formation and direction for each. Death or a new wave resets the choices. This applies to combat and bonus waves.',
         'Either Earth formation rules out both Earth shapes for the rest of the wave. No keeps the planet sequence and the fixed two-warps sweep.'),
@@ -121,9 +130,9 @@ GROUPS = (
     ('RING ATTACKERS', ('enemy_speed_percent', 'center_attack_max',
         'center_attack_entry_max.3_warps', 'center_attack_entry_max.2_warps',
         'center_attack_entry_max.1_warp')),
-    ('ENEMY FIRING', ('enemy_fire_percent', 'enemy_bullet_max',
-        'enemy_shot_speed_max_percent', 'enemy_shot_spread_max_percent',
-        'formation_shot_spread_max_percent')),
+    ('ENEMY FIRING', ('enemy_fire_percent', 'formation_fire_percent',
+        'enemy_shot_speed_max_percent', 'formation_shot_speed_max_percent',
+        'enemy_shot_spread_max_percent', 'formation_shot_spread_max_percent', 'enemy_bullet_max')),
     ('ASTEROIDS', ('asteroid_interval_min_seconds', 'asteroid_interval_max_seconds')),
     ('BEAMS', ('beam_interval_min_seconds', 'beam_interval_max_seconds', 'beam_width_max_percent')),
     ('ARMOR', ('center_armor_percent',)),
@@ -147,8 +156,21 @@ COLUMNS = tuple((key, heading + (SLOWDOWN_MARKER if key in SLOWDOWN_RISKS else '
 
 
 # Earlier grouped sheets ended with beams, then optional armor and formation aim.
-PREVIOUS_GROUPED_COLUMNS = tuple(c for c in COLUMNS if c[0] != 'formation_shot_spread_max_percent') + (
+_by_key = {c[0]: c for c in COLUMNS}
+SHARED_FIRE_COLUMNS = COLUMNS[:12] + tuple(_by_key[key] for key in (
+    'enemy_fire_percent', 'enemy_bullet_max', 'enemy_shot_speed_max_percent',
+    'enemy_shot_spread_max_percent', 'formation_shot_spread_max_percent')) + COLUMNS[19:]
+PREVIOUS_GROUPED_COLUMNS = tuple(c for c in SHARED_FIRE_COLUMNS if c[0] != 'formation_shot_spread_max_percent') + (
     next(c for c in COLUMNS if c[0] == 'formation_shot_spread_max_percent'),)
+
+
+def last_tuning_row(sheet):
+    """Nova stops after four trips. A populated legacy tail requires all eleven."""
+    playable_end = FIRST_ROW + 3
+    for row in sheet.iter_rows(min_row=playable_end+1, max_row=LAST_ROW):
+        if any(cell.value is not None for cell in row):
+            return LAST_ROW
+    return playable_end
 
 
 def workbook_columns(sheet):
@@ -157,12 +179,16 @@ def workbook_columns(sheet):
                 for cell in line if cell.value is not None), default=0)
     if size > len(COLUMNS):
         raise ValueError('Tuning has extra columns; only the supported settings are imported')
-    if size >= 21:  # Armor and formation aim were appended after the first 21 settings.
-        for layout in (COLUMNS, PREVIOUS_GROUPED_COLUMNS, UNGROUPED_COLUMNS):
-            if layout is COLUMNS and size != len(COLUMNS):
+    if size in (21, 22, 23, len(COLUMNS)):  # Only complete versions, including both new fields together.
+        for layout in (COLUMNS, SHARED_FIRE_COLUMNS, PREVIOUS_GROUPED_COLUMNS, UNGROUPED_COLUMNS):
+            if size > len(layout) or (layout is COLUMNS and size != len(COLUMNS)):
                 continue
             for i, (key, heading, *_rest) in enumerate(layout[:size], 1):
                 names = {heading, LEGACY_BY_KEY[key], PLAYER_HELP[key][0]}
+                if key == 'enemy_fire_percent':
+                    names.add('Enemy firing frequency %')
+                if key == 'enemy_shot_speed_max_percent':
+                    names.add('Enemy bullet speed: max %')
                 if key == 'enemy_shot_spread_max_percent':
                     names.add('Enemy aim variation: max %')
                 if sheet.cell(HEADER_ROW, i).value not in names:
@@ -203,8 +229,9 @@ def read_workbook(path=WORKBOOK):
             raise ValueError('Workbook needs its Tuning sheet')
         sheet = book['Tuning']
         columns = workbook_columns(sheet)
+        last = last_tuning_row(sheet)
         rows = []
-        for n in range(FIRST_ROW, LAST_ROW+1):
+        for n in range(FIRST_ROW, last+1):
             row = {'center_attack_entry_max': {}}
             boards = None
             for i, (key, heading, *_rest) in enumerate(columns, 1):
@@ -238,6 +265,8 @@ def read_workbook(path=WORKBOOK):
                 else:
                     row[key] = value
             row.setdefault('center_armor_percent', 0)  # Pre-armor workbooks retain one-hit play.
+            row.setdefault('formation_fire_percent', row['enemy_fire_percent'])
+            row.setdefault('formation_shot_speed_max_percent', row['enemy_shot_speed_max_percent'])
             row.setdefault('formation_shot_spread_max_percent', row['enemy_shot_spread_max_percent'])
             if type(row['loop']) is not int or not 1 <= row['loop'] <= 11:
                 raise ValueError(f'Tuning row {n}: Loop must be 1..11')
@@ -255,10 +284,15 @@ def read_workbook(path=WORKBOOK):
                 raise ValueError(f'Tuning row {n} (loop {row["loop"]}): {error}') from error
             rows.append(row)
         if any(cell.value is not None for line in sheet.iter_rows(min_row=LAST_ROW+1, max_col=len(COLUMNS)) for cell in line):
-            raise ValueError('Tuning has extra data rows; keep exactly eleven loop rows')
+            raise ValueError('Tuning has extra data rows; keep four or eleven complete loop rows')
         if excess:
             raise ValueError("capacity/slots.json limits exceeded. " + " | ".join(excess))
         rows.sort(key=lambda r: r['loop'])
+        if len(rows) == 4:
+            if [row['loop'] for row in rows] != [1, 2, 3, 4]:
+                raise ValueError('Four-row Tuning sheets must contain trips 1 through 4')
+            # Keep the fixed eleven-profile ROM layout for the 8-bit counter.
+            rows.extend(dict(deepcopy(rows[3]), loop=i) for i in range(5, 12))
         document = dict(format=4, boards_per_loop=24, stage_counter_bits=8, loops=rows)
         encode(document)
         return document
@@ -278,7 +312,7 @@ def import_workbook(path=WORKBOOK, destination=CONFIG):
     return document
 
 
-def set_validations(sheet, columns):
+def set_validations(sheet, columns, last=LAST_ROW):
     """Build each input rule at its current column, including timer references."""
     from openpyxl.worksheet.datavalidation import DataValidation
     from openpyxl.utils import get_column_letter
@@ -289,6 +323,8 @@ def set_validations(sheet, columns):
         letter = get_column_letter(i)
         if key == 'random_formations':
             dv = DataValidation(type='list', formula1='"Yes,No"')
+        elif key == 'beam_width_max_percent':
+            dv = DataValidation(type='whole', operator='between', formula1=100, formula2=250)
         elif key == 'center_armor_percent':
             dv = DataValidation(type='whole', operator='between', formula1=0, formula2=100)
         elif allowed[0].isdigit() and ',' in allowed:
@@ -298,7 +334,7 @@ def set_validations(sheet, columns):
             ref = f'{letter}{FIRST_ROW}'
             dv = DataValidation(type='custom', formula1=f'OR(LOWER({ref})="stock",AND(ISNUMBER({ref}),{ref}>0,{ref}<={limit}))')
         else:
-            lo, hi = (100, 150 if key == 'enemy_shot_speed_max_percent' else 200) if key.endswith('_percent') else (0, 10 if key == 'enemy_bullet_max' else 13)
+            lo, hi = (100, 150 if key.endswith('_shot_speed_max_percent') else 200) if key.endswith('_percent') else (0, 10 if key == 'enemy_bullet_max' else 13)
             dv = DataValidation(type='whole', operator='between', formula1=lo, formula2=hi)
         dv.allow_blank = False
         dv.showErrorMessage = dv.showInputMessage = True
@@ -308,7 +344,7 @@ def set_validations(sheet, columns):
         dv.promptTitle = PLAYER_HELP[key][0]
         dv.prompt = (baseline+'. Allowed: '+allowed)[:255]
         sheet.add_data_validation(dv)
-        dv.add(f'{letter}{FIRST_ROW}:{letter}{LAST_ROW}')
+        dv.add(f'{letter}{FIRST_ROW}:{letter}{last}')
 
 
 def group_headings(sheet):
@@ -319,6 +355,7 @@ def group_headings(sheet):
             sheet.unmerge_cells(str(area))
     for cell in sheet[3]:
         cell.value = None
+    last = last_tuning_row(sheet)
     start = 1
     for n, (name, keys) in enumerate(GROUPS):
         end = start+len(keys)-1
@@ -328,7 +365,7 @@ def group_headings(sheet):
         cell.font = Font(name='Calibri', bold=True, color='FFFFFF', size=12)
         cell.fill = PatternFill('solid', fgColor=color)
         cell.alignment = Alignment(horizontal='center', vertical='center')
-        for row in sheet.iter_rows(min_row=HEADER_ROW, max_row=LAST_ROW, min_col=start, max_col=end):
+        for row in sheet.iter_rows(min_row=HEADER_ROW, max_row=last, min_col=start, max_col=end):
             for cell in row:
                 if cell.row == HEADER_ROW:
                     cell.fill = PatternFill('solid', fgColor=color)
@@ -417,7 +454,7 @@ def create_workbook(path, document):
         ('1. Edit', 'Use the Tuning tab. All twenty-three columns are together: one row per loop. Freeze panes keep Loop and Boards visible while scrolling. Filter arrows are in the headers.'),
         ('2. Understand', 'Hover over a header note, select a setting for its input hint, or use the Field guide. Enter percentages as whole numbers: type 125 for 125%, not 1.25.'),
         ('3. Set intervals', 'Use stock in both min/max cells for a hazard, or enter positive seconds in both. Minimum must not exceed maximum. Build checks catch pasted values that bypass spreadsheet validation.'),
-        ('4. Save', 'Save this file as .xlsx. Keep the Tuning sheet name, column headers and eleven loop rows. Keep the derived Loop/Boards identities. Enter values directly; formulas are rejected.'),
+        ('4. Save', 'Save this file as .xlsx. Keep the Tuning sheet name, column headers and four or eleven loop rows. Keep the derived Loop/Boards identities. Enter values directly; formulas are rejected.'),
         ('5. Build', 'From the GyrussNova project folder run: .\\build.ps1 -SkipDeployment -SkipPackageChecks. It validates this workbook, generates progression.json and assembly data, then builds the local ROM package without routine package smoke checks.'),
         ('6. Play locally', 'After a successful local build run: .\\tools\\Start-Mame.ps1. The installed MAME archive is unchanged. The existing hardware timing/deployment block still applies.'),
         ('Single editing source', 'This workbook is the editing source. progression.json is generated at build time; do not edit it separately. Markdown retains implementation notes and links here instead of duplicating editable loop tables.'),
@@ -497,14 +534,14 @@ def explain_workbook(book):
         group_headings(sheet)
     instructions['B2'] = 'Use Tuning: one row per trip through all six planets (24 stages). The first two columns identify the stages; edit the blue values in the other columns. Controls are grouped by gameplay topic in the new layout; see the column map below.'
     instructions['B3'] = 'Read Field guide for a gameplay explanation and example of every column. Header notes also include examples. Type 125 for 125%, not 1.25. The documentation at docs/PROGRESSION_TUNING.md has examples to try one change at a time.'
-    instructions['B5'] = 'Save as .xlsx. Keep the Tuning sheet name, column headers and eleven trip rows. Leave Trip through all planets and Stage numbers unchanged. Enter values directly; formulas are rejected.'
+    instructions['B5'] = 'Save as .xlsx. Keep the Tuning sheet name, column headers and four or eleven trip rows. Leave Trip through all planets and Stage numbers unchanged. Enter values directly; formulas are rejected.'
     extra = (
         ('Slowdown-risk titles', 'SLOWDOWN RISK >100% marks Incoming group speed, Chance-stage extra speed and Independent enemy speed. Higher rates add movement updates and recorded tests exceed the frame budget. These are measured risks, not a guarantee of visible slowdown in every scene. Unmarked controls are not certified safe; 100% movement already misses some regular-combat deadlines. See header notes and docs/PROGRESSION_TUNING.md for evidence.'),
         ('Words used here', 'Group/formation = enemies entering along a shared path. Rings = enemies parked near the center. Chance stage = the bonus round where enemies do not shoot. Original/stock = original Gyruss behavior at that stage/difficulty. Warps = the 3 WARPS, 2 WARPS or 1 WARP combat-stage caption, not the trip number.'),
         ('Speed versus enemy gaps', 'Speed is how fast enemies travel along their route. Within-group gap is the wait before the next enemy in that SAME formation launches, not a fixed pixel distance. At Incoming 150, Within combat group: gap 150 roughly preserves the original real-time launch wait. The route stays the same size.'),
         ('Between whole formations', 'There is no spreadsheet control for the wait between whole formations. The native release rules and available slots determine when the next group launches. Warnings overlap the outgoing group and add no launch wait; about two seconds is a preview target, not a guaranteed pause. Within-group gaps can affect how long a formation takes to enter.'),
         ('Chance speed multiplies', 'Chance-stage total speed = Incoming group speed x Chance-stage extra speed / 100. Example: 125 x 150 / 100 = 187.5%. The within-group launch waits count down on that faster clock too; music, points and planet travel do not use this multiplier.'),
-        ('Enemy firing and aim', 'Frequency controls chances to fire; Enemy bullets on screen limits how many can exist; Enemy bullet speed controls travel speed. P controls regular aim and Q controls aim during formation entry. A higher percentage is not automatically harder: scattered aim can miss your current position.'),
+        ('Enemy firing and aim', 'Each pair lists regular enemies first and incoming formations second. M/N set firing opportunities, O/P set bullet speed caps and Q/R set aim variation. S limits bullets from both groups combined. Chance stages have no enemy fire.'),
         ('Example values are not presets', 'Examples explain individual controls; they have not changed your saved settings. Try one cell at a time, save, rebuild and compare the same stage. A supported value is not a hardware-performance approval.'),
     )
     for label in instructions['A']:
@@ -518,7 +555,7 @@ def explain_workbook(book):
     if columns == COLUMNS:
         row = next((n for n in range(2, instructions.max_row+1) if instructions.cell(n, 1).value == 'Grouped column map'), instructions.max_row+1)
         instructions.cell(row, 1, 'Grouped column map')._style = copy(instructions.cell(3, 1)._style)
-        instructions.cell(row, 2, 'A-B Stages; C-G Formations (C incoming speed, D combat gap, E chance extra speed, F chance gap, G random types); H-L Ring attackers; M-Q Enemy firing (P regular aim, Q formation aim), R-S Asteroids, T-V Beams, W Green armor chance. Earlier copies used a different column order; all saved values are preserved by setting name.')._style = copy(instructions.cell(3, 2)._style)
+        instructions.cell(row, 2, 'A-B Stages; C-G Formations (C incoming speed, D combat gap, E chance extra speed, F chance gap, G random types); H-L Ring attackers; M-S Enemy firing (regular and formation pairs, then shared bullet limit), T-U Asteroids, V-X Beams, Y Green armor chance. Earlier copies used a different column order; all saved values are preserved by setting name.')._style = copy(instructions.cell(3, 2)._style)
         instructions.row_dimensions[row].height = 80
 
 
@@ -566,6 +603,7 @@ def group_workbook(source=WORKBOOK, destination=None):
     try:
         sheet = book['Tuning']
         old_columns = workbook_columns(sheet)
+        last = last_tuning_row(sheet)
         while len(old_columns) < len(COLUMNS):
             from openpyxl.worksheet.table import TableColumn
             index = len(old_columns) + 1
@@ -573,7 +611,7 @@ def group_workbook(source=WORKBOOK, destination=None):
             new = UNGROUPED_COLUMNS[index-1]
             letter = get_column_letter(index)
             table = sheet.tables['LoopTuning']
-            table.ref = f'A4:{letter}{LAST_ROW}'
+            table.ref = f'A4:{letter}{last}'
             if table.autoFilter:
                 table.autoFilter.ref = table.ref
             table.tableColumns.append(TableColumn(id=index, name=new[1]))
@@ -582,8 +620,8 @@ def group_workbook(source=WORKBOOK, destination=None):
                     if area.min_row == area.max_row == n and area.min_col == 1:
                         sheet.unmerge_cells(str(area))
                 sheet.merge_cells(f'A{n}:{letter}{n}')
-            sheet.print_area = f'A1:{letter}{LAST_ROW}'
-            for n in range(HEADER_ROW, LAST_ROW+1):
+            sheet.print_area = f'A1:{letter}{last}'
+            for n in range(HEADER_ROW, last+1):
                 value = new[1] if n == HEADER_ROW else expected['loops'][int(sheet.cell(n, 1).value)-1][new[0]]
                 cell = sheet.cell(n, index, value)
                 cell._style = copy(sheet.cell(n, 3)._style)
@@ -594,7 +632,7 @@ def group_workbook(source=WORKBOOK, destination=None):
                 guide.cell(index+1, i)._style = copy(guide.cell(index, i)._style)
             old_columns += (new,)
         old_positions = {column[0]: i for i, column in enumerate(old_columns, 1)}
-        saved = {key: [copy(sheet.cell(n, i)) for n in range(HEADER_ROW, LAST_ROW+1)]
+        saved = {key: [copy(sheet.cell(n, i)) for n in range(HEADER_ROW, last+1)]
                  for key, i in old_positions.items()}
         table = sheet.tables['LoopTuning']
         old_table_columns = {column[0]: copy(table.tableColumns[i]) for i, column in enumerate(old_columns)}
@@ -623,7 +661,7 @@ def group_workbook(source=WORKBOOK, destination=None):
             column.id, column.name = i, heading
             table.tableColumns.append(column)
             sheet.cell(HEADER_ROW, i, heading)
-        set_validations(sheet, COLUMNS)
+        set_validations(sheet, COLUMNS, last)
         explain_workbook(book)
         book.save(pending)
         if read_workbook(pending) != expected:

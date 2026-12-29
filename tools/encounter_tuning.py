@@ -6,7 +6,7 @@ import subprocess
 from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[1]
-KEYS={'formation_shot_spread_max_percent','enemy_shot_speed_max_percent','enemy_shot_spread_max_percent',
+KEYS={'formation_shot_speed_max_percent','formation_shot_spread_max_percent','enemy_shot_speed_max_percent','enemy_shot_spread_max_percent',
       'asteroid_interval_min_seconds','asteroid_interval_max_seconds',
       'beam_interval_min_seconds','beam_interval_max_seconds','beam_width_max_percent'}
 RAM_START,RAM_END=0x9680,0x9780
@@ -30,11 +30,18 @@ def spread_coefficient(row, key):
         raise ValueError(f'{key} must be an integer 100..200')
     return min(255, (percent-100)*256//100)
 
+def speed_coefficient(row, key):
+    value = row[key]
+    if type(value) is not int or not 100 <= value <= 150:
+        raise ValueError(f'{key} must be an integer 100..150')
+    return (value-100)*256//100
+
+
 def encode(row):
-    for key,hi in (('enemy_shot_speed_max_percent',150),('beam_width_max_percent',200)):
-        if type(row[key])is not int or not 100<=row[key]<=hi:
-            raise ValueError(f'{key} must be an integer100..{hi}')
-    speed=(row['enemy_shot_speed_max_percent']-100)*256//100
+    if type(row['beam_width_max_percent']) is not int or not 100 <= row['beam_width_max_percent'] <= 250:
+        raise ValueError('beam_width_max_percent must be an integer 100..250')
+    speed=speed_coefficient(row, 'enemy_shot_speed_max_percent')
+    speed_coefficient(row, 'formation_shot_speed_max_percent')
     spread=spread_coefficient(row, 'enemy_shot_spread_max_percent')
     spread_coefficient(row, 'formation_shot_spread_max_percent')
     half=math.floor(math.asin(math.sin(math.pi/8)*row['beam_width_max_percent']/100)*128/math.pi+1e-10)
@@ -71,6 +78,10 @@ def validate_image(main,sub,symbols):
     split = formation != bytes(spread_coefficient(r, 'enemy_shot_spread_max_percent') for r in rows)
     if symbols['TUNE_SPLIT_AIM'] != split or (split and main[0xba4:0xbaf] != formation):
         raise ValueError('Formation aim policy or loop table differs from the workbook')
+    speeds = bytes(speed_coefficient(r, 'formation_shot_speed_max_percent') for r in rows)
+    split_speed = speeds != bytes(speed_coefficient(r, 'enemy_shot_speed_max_percent') for r in rows)
+    if symbols['TUNE_SPLIT_SPEED'] != split_speed or (split_speed and main[0x3cf7:0x3d02] != speeds):
+        raise ValueError('Formation speed policy or loop table differs from the workbook')
     wait = 0xb96 if split else 0xb9a
     if main[0x84c:0x84e] != wait.to_bytes(2, 'little') or main[wait:wait+3] != bytes.fromhex('cd3138'):
         raise ValueError('Planet approach dispatch no longer points to its wait routine')

@@ -38,6 +38,36 @@ local co=coroutine.create(function()
   local player,cocktail=table.unpack(cab)
   local button=8<<player
   local own,other=0x942f+cocktail,0x9430-cocktail
+  -- Fire never buys a continue. Hold it across initials entry, then
+  -- exercise both sides and simultaneous Fire + Start in state 10.
+  setup(player,cocktail,1,0)
+  w(own,16)
+  call(0x4255)
+  check(r(0x942c)==8 and r(0x9406)==1,"Fire bought continue")
+  w(0x942c,10)
+  w(0x9410,1)
+  mem:write_u16(0x9411,0x9b45)
+  mem:write_u16(0x9413,0x8511)
+  for a=0x9415,0x9419 do w(a,0)end
+  w(0x941a,3)
+  local function tick(stick,start,left,msg)
+   w(own,stick);w(0x942e,start)
+   call(0x0a1a)
+   check(r(0x941a)==left and r(0x9406)==1,msg)
+  end
+  tick(16,0,3,"held Fire on entry")
+  tick(16,0,3,"held Fire repeats")
+  w(other,16)
+  tick(0,0,3,"inactive Fire")
+  w(other,0)
+  tick(16,0,2,"confirm with active Fire")
+  tick(16,0,2,"repeat after confirmation")
+  tick(0,0,2,"release")
+  tick(16,8,1,"chord")
+  tick(16,0,1,"held Fire after chord")
+  tick(0,0,1,"release chord")
+  tick(16,0,0,"finish with Fire")
+  check(r(0x942c)==11 and r(0x9b45)==0x34 and r(0x9b46)==0x34 and r(0x9b47)==0x34,"saved initials")
   for _,credits in ipairs({0,1,0x10,0x99})do
    setup(player,cocktail,credits,button)
    call(0x4255)

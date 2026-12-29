@@ -12,7 +12,7 @@ def main():
     for row in d['loops']:
         row.update(enemy_shot_speed_max_percent=150,enemy_shot_spread_max_percent=200,
                    asteroid_interval_min_seconds=.5,asteroid_interval_max_seconds=1.5,
-                   beam_interval_min_seconds=1,beam_interval_max_seconds=3,beam_width_max_percent=200)
+                   beam_interval_min_seconds=1,beam_interval_max_seconds=3,beam_width_max_percent=250)
     fixture=runtime/'config.lua';fixture.write_text('return '+lua(dict(table=list(encode_density(d)),ast=list(interval(d['loops'][0],'asteroid')),beam=list(interval(d['loops'][0],'beam'))))+'\n')
     report=run_mame('gyruss-nova',runtime,ROOT/'tests/encounter-gameplay.lua',dict(
         GYRUSS_ENCOUNTER_LIVE_CONFIG=str(fixture),GYRUSS_ENCOUNTER_LIVE_BASE=str(ROOT/'tests/object-pools-observer.lua'),

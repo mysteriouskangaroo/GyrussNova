@@ -85,6 +85,7 @@ emu.register_frame_done(function()
   if age==1 and state~=8 then
    for _,key in ipairs(start)do sys[key]:set_value(0)end
    stick["P1 Up"]:set_value(0)
+   stick["P1 Button 1"]:set_value(0)
   end
   local p=r(0x9662)
   if state==7 then
@@ -156,16 +157,16 @@ emu.register_frame_done(function()
    if age==12 then m.video:snapshot()end
    if run==2 then
     pulse(stick,"P1 Up",age,16)
-    pulse(sys,start[2],age,26,10)
+    pulse(stick,"P1 Button 1",age,26,10)
     pulse(stick,"P1 Down",age,40)
     if age==46 then check(r(0x9419)==27,"back option");m.video:snapshot()end
-    pulse(sys,start[1],age,56)
+    pulse(stick,"P1 Button 1",age,56)
     if age==62 then check(r(0x941a)==3,"back one")end
     pulse(stick,"P1 Down",age,66)
     pulse(sys,start[2],age,76)
     pulse(stick,"P1 Up",age,84,34)
     pulse(sys,start[1],age,120)
-    pulse(sys,start[2],age,130)
+    pulse(stick,"P1 Button 1",age,130)
    else
     pulse(sys,start[1],age,20)
     pulse(stick,"P1 Down",age,30)

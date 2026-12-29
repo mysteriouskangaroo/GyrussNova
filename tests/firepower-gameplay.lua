@@ -22,6 +22,21 @@ local stage_list={}
 local aim_lanes={0,0,0}
 local invalid_aim=0
 local configurable_shots=mem:read_u8(0x2c7c)==0xcd
+-- At target consumption and bullet activation, IX points at the bullet.
+-- The firing actor's saved IX is above the saved view on the stack.
+local split_speed=configurable_shots and mem:read_u8(0x3cd6)==0xd5
+local split_aim=configurable_shots and mem:read_u16(0x3cc3)==0xdd4f
+local function formation_launch()
+ local actor=mem:read_u16(cpu.state.SP.value+2)
+ return mem:read_u8(actor+10)==1
+end
+local function launch_speed()
+ if split_speed and formation_launch() then
+  local trip=mem:read_u8(0x961e)>=128 and 10 or mem:read_u8(0x9609)//24
+  return mem:read_u8(0x3cf7+trip)
+ end
+ return mem:read_u8(0x9e35)
+end
 local extra_spread_seen=false
 local taps={}
 local events=assert(io.open("events.txt","w"))
@@ -35,7 +50,7 @@ if nova then
   local target=(cpu.state["AF"].value>>8)&255
   if configurable_shots then
    local base=mem:read_u8(mem:read_u8(0x943c)&15==15 and 0x900d or 0x9001)
-   local bound=mem:read_u8(0x92ae)*mem:read_u8(0x9e36)//256
+   local bound=mem:read_u8(0x92ae)*mem:read_u8(split_aim and formation_launch() and 0x9e3f or 0x9e36)//256
    local delta=(target-base+128)%256-128
    if math.abs(delta)>bound then invalid_aim=invalid_aim+1 end
    if bound>0 then extra_spread_seen=true end
@@ -80,7 +95,7 @@ tap("install_write_tap",0x9330,bullet_last,"bullet-launch",function(a,d,m)
  local stage=mem:read_u8(0x960a)
  local base=65536-mem:read_u16(0x4474+stage*2)
  local speed=65536-(mem:read_u8(a+7)*256+mem:read_u8(a+8))
- local limit=configurable_shots and math.floor(base*(256+mem:read_u8(0x9e35))/256)or math.floor(base*(nova and 1.33 or 1))
+ local limit=configurable_shots and math.floor(base*(256+launch_speed())/256)or math.floor(base*(nova and 1.33 or 1))
  if speed<base or speed>limit then
   bad_speed=bad_speed+1
   if bad_speed<5 then events:write(string.format("invalid speed PC=%04X stage=%d base=%d speed=%d\n",pc,stage,base,speed));events:flush()end

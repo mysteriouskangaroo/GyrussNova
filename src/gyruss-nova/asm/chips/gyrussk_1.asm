@@ -956,11 +956,9 @@ NOVA_CHALLENGE_RESULTS:
     LD A,($917E)
     CP $40
     JR C,NOVA_CHALLENGE_PARTIAL
-    INC E ; Text 19 is the centered perfect message, erased by 0319.
-    RST $38
+    CALL BONUS_HEADING ; Queue both rows. B=C=1 for the first payout tier.
     ; The leading digit is also the number of 10,000-point payments.
     CALL $5A93 ; This player's stage, including the post-255 cap.
-    LD B,C ; Start at tier 1.
     CP 24
     JR C,PERFECT_TIER
     INC B
@@ -989,7 +987,7 @@ NOVA_CHALLENGE_RESULT_TEXT:
 NOVA_CHANCE_BANNER:
     LD A,$FD
     LD ($943B),A
-    CALL $4E92
+    CALL REQUEST_BONUS_HEADING
     LD DE,$0114
     RST $38
     CALL $5C9A ; Original FF/05 after the completed planet approach.
@@ -1005,7 +1003,7 @@ NOVA_CHANCE_BANNER:
     JP $080B
     ASSERT $ == $0C97
 NOVA_CHALLENGE_SUM_BALANCE:
-    DB $20 ; Unreachable after JP080B; preserve native sum0BC0..0CBF=31.
+    DB $14 ; Unreachable after JP080B; preserve native sum0BC0..0CBF=31.
     ASSERT $ == $0C98
 NOVA_SCORE_MUSIC_ENTRY:
     JP NOVA_SCORE_MUSIC_WAIT
@@ -1087,7 +1085,10 @@ NOVA_AWARD_PARTIAL:
     DEFS $0D42-$,$00
 
     DB $CD ; $0D42
-    DB $2D,$3B,$3A,$26,$35,$32,$2C,$94,$11,$19,$03,$FF,$1C,$FF,$1C,$FF ; $0D43
+    DB $2D,$3B,$3A,$26,$35,$32,$2C,$94 ; $0D43
+    LD D,3
+    CALL BONUS_HEADING ; Erase both rows and leave E=1A for the breakdown.
+    DB $FF,$1C,$FF ; $0D50
     DB $1E,$1E,$FF ; $0D53
     LD A,(BONUS_RESULT_BLANK) ; Formerly the leading space in URANUS.
     LD ($8652),A
@@ -1646,8 +1647,23 @@ FAST_TRAVEL:
     DB $6D,$9E,$7D,$BD,$9D,$20,$50,$52,$4F,$47,$52 ; $1E95..1E9F
     INCLUDE "../progression/spacing.asm"
     ASSERT $ == $1F19
-    DW $872E ; Same center as BONUS, seven tiles farther left.
-    DB $01,$A7,$B1,$F5,$83,$01,$48,$01,$83,$A7,$B1,$F5,$6D,$83,$B5,$0F,$37,$39,$67,$67,$9E ; YOU DID YOUR BEST!!
+REQUEST_BONUS_HEADING:
+    ; Once per banner. Bit 7 distinguishes the stage from boot pages 1..6.
+    ; The Konami CPU prepares the two native text records during the banner.
+    LD A,($9609)
+    OR $80
+    LD ($A7F6),A
+    JP $4E92 ; Displaced planet cleanup starts with XOR A.
+    ASSERT $ == $1F24
+BONUS_HEADING:
+    LD B,C ; $5A93 and the command queue both preserve BC.
+    LD E,$44
+    RST $38
+    LD E,$19
+    RST $38
+    INC E
+    RET
+    DEFS $1F30-$,0
     ASSERT $ == $1F30
 
 ; A7FD gate;9669 selects live input or attract timer. Four RLCA put firebit4 in carry; RL90CE retains edge history.

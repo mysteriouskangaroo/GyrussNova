@@ -129,12 +129,14 @@ class ProgressionTests(unittest.TestCase):
         row.update(beam_width_max_percent=200,enemy_shot_speed_max_percent=150,enemy_shot_spread_max_percent=200)
         self.assertEqual(encode(row)[:2],bytes((128,255)))
         self.assertEqual(encode(row)[-1],19)
+        row.update(beam_width_max_percent=250)
+        self.assertEqual(encode(row)[-1],35)  # half-width 51 minus stock 16
         row.update(asteroid_interval_min_seconds=1,asteroid_interval_max_seconds=2,
                    beam_interval_min_seconds=2,beam_interval_max_seconds=4)
         self.assertEqual(interval(row,'asteroid'),(61,121))
         self.assertEqual(interval(row,'beam'),(61,121))
         for key,value in (('enemy_shot_speed_max_percent',99),('enemy_shot_speed_max_percent',151),
-                          ('enemy_shot_spread_max_percent',201),('beam_width_max_percent',201),
+                          ('enemy_shot_spread_max_percent',201),('beam_width_max_percent',251),
                           ('beam_width_max_percent',True),('asteroid_interval_min_seconds',None),
                           ('asteroid_interval_max_seconds',10),('beam_interval_max_seconds',float('nan'))):
             d=copy.deepcopy(row);d[key]=value

@@ -36,7 +36,7 @@ center enemies, orbs, asteroids, endpoint/wave hazards, both shot pools and
 their shared state, graphics and timing limits.
 
 **Edit wave speeds, difficulty and hazards in the spreadsheet:**
-[GyrussNova-Tuning.xlsx](GyrussNova-Tuning.xlsx) combines every setting in one
+[GyrussNova-Tuning.xlsx](GyrussNova-Tuning.xlsx) combines gameplay settings in one
 table. The Field guide tab and header notes explain each column. Save your
 edits, then run `.\build.ps1 -SkipDeployment` and `.\Start-Mame.ps1`.
 The build validates the workbook and generates JSON/assembly automatically;
@@ -44,6 +44,11 @@ there is no separate Markdown or JSON editing step. On a fresh workstation,
 run `python -m pip install -r requirements.txt` once.
 See [progression tuning](docs/PROGRESSION_TUNING.md) for implementation notes
 and supported behavior. The hardware release remains blocked.
+
+**Perfect bonus messages** are in [GyrussNova-BonusWins.xlsx](GyrussNova-BonusWins.xlsx).
+Edit column C for the planet and loop in columns A and B, save, then rebuild
+as above. The game centers up to two lines of 24 characters each.
+See [bonus message formatting](docs/COMBAT_CHALLENGES.md#perfect-bonus-messages).
 
 A gameplay and graphics variant of **Konami's 1983 Gyruss**, using MAME's
 `gyruss` parent set and the development approach from `C:/code/MsPacIsBack`.

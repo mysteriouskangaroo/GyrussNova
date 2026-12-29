@@ -244,6 +244,7 @@ TUNE_RANDOM:
 TUNE_SHOT_SPEED:
     PUSH DE
     LD A,(TUNE_SPEED_COEF)
+TUNE_SPEED_SELECTED:
     AND A
     JR Z,TUNE_FIXED_SPEED
     LD C,A
@@ -320,8 +321,9 @@ TUNE_BEAM_START:
     LD (TUNE_HALF),A
     LD A,($9400) ; Replay displaced native angular-center selector.
     RET
-; Sweep the same eight phases between the actual endpoint angles. Maximum
-; half-width35 keeps phase*half <=245, before the native /4 reduction.
+; Sweep eight phases between the endpoints. At 250% the largest half-width
+; is 51. Only the final ADD can overflow: the prior product is <= 5*51.
+; SLA E clears carry for phases 0 and 1. INC B, JR and DJNZ preserve it.
 TUNE_BEAM_SWEEP:
     LD A,($9400)
     AND 7
@@ -341,7 +343,7 @@ TUNE_SWEEP_ADD:
     ADD A,E
 TUNE_SWEEP_TEST:
     DJNZ TUNE_SWEEP_ADD
-    SRL A
+    RR A ; Divide the nine-bit product (carry:A, at most 357) by two.
     SRL A
     SUB C
     LD B,A

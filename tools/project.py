@@ -103,6 +103,8 @@ def source_digest(asm):
         if path.is_file() and path.suffix in (".asm", ".json"):
             digest.update(path.relative_to(asm).as_posix().encode()+b"\0"+path.read_bytes()+b"\0")
     if asm.parent.name == 'gyruss-nova':
+        from bonus_wins import WORKBOOK
+        digest.update(WORKBOOK.name.encode()+b'\0'+WORKBOOK.read_bytes()+b'\0')
         workbook=ROOT/'GyrussNova-Tuning.xlsx'
         if not workbook.is_file():
             raise ValueError('Tuning workbook missing: '+str(workbook))
@@ -118,7 +120,7 @@ def tool_digest():
     paths += sorted((ROOT/"tools").glob("analysis-labels-*.tsv"))
     paths += [ROOT/"tools/capacity.py",ROOT/"tools/encounter_tuning.py",ROOT/"tools/tuning_workbook.py",ROOT/"requirements.txt"]
     paths += [ROOT/"tools/Initialize-Ghidra.ps1", ROOT/"tools/entry_formations.py", ROOT/"tools/entry_geometry.py", ROOT/"tools/analyze_formation_paths.py", ROOT/"tools/generate_warning_art.py", ROOT/"tools/progression.py", ROOT/"tools/survival.py", ROOT/"tools/title_logo.py", ROOT/"tools/progressive_bonus.py", ROOT/"tools/score_width.py"]
-    paths += [ROOT/"tools/lives.py", ROOT/"tools/movement.py"]
+    paths += [ROOT/"tools/bonus_wins.py", ROOT/"tools/lives.py", ROOT/"tools/movement.py"]
     paths += [ROOT/"tools/formation_indicator_guide.py", ROOT/"tools/export_graphics.py"]
     for path in paths:
         if path.is_file():
@@ -227,6 +229,10 @@ def check_source_layout(path, origin):
         elif (path.parts[-2:] in (('chips','gyrussk_1.asm'), ('encounter','fast-launch.asm'),
                                   ('encounter','runtime.asm')) and code in ('IF TUNE_SPLIT_AIM','ELSE','ENDIF')):
             pass  # Reviewed aim selector. Both branches still undergo the source checks.
+        elif path.parts[-2:] == ('encounter','fast-launch.asm') and code == 'IF TUNE_SPLIT_SPEED':
+            pass  # Alternate speed sampler in the same 3CD6..3D01 region.
+        elif path.parts[-2:] == ('progression','runtime.asm') and code in ('IF PROG_SPLIT_FIRE','ELSE','ENDIF'):
+            pass  # Both firing gates occupy A660..A67F.
         elif path.name=='runtime.asm' and path.parent.name=='progression' and code in ('DISP $A600','ENT'):
             pass # Existing shared bootstrap staging, retained resident after page3.
         elif path.name=='runtime.asm' and path.parent.name=='encounter' and code in ('DISP $A720','DISP $9680','ENT'):
@@ -416,6 +422,8 @@ def structural(chips, manifest):
         checks.append("Guaranteed orbs on regular waves through the first respawn, 0..17 enemies, pending requests block completion")
     challenge = manifest.get("features", {}).get("combat_challenge_v4")
     if challenge is not None:
+        from bonus_wins import validate
+        checks.append(validate(main, chips["gyrussk.9"]))
         if challenge != {"entry_spacing_percent": "loop_profile", "movement_speed_percent": "loop_profile",
                          "announcement_frames": 120, "result_music_frames": 255,
                          "hit_costs_life": False, "native_actor_slots": 10, "native_bullet_slots": 8,
@@ -428,7 +436,7 @@ def structural(chips, manifest):
         if (main[0xc2a:0xc34] != bytes.fromhex("cd430e32ae913d326594") or
                 main[0xd03:0xd0b] != bytes.fromhex("21659435c0c3420d")):
             raise ValueError("Challenge must award once and hold the result for 255 frames")
-        if (main[0xc34:0xc70] != bytes.fromhex('1118014a3a7e91fe40381c1cffcd935a41fe18380604fe3038010478324e93119286cdde50180f47cdaf0b7811b285cdea05111b01ffcd885cc30156')
+        if (main[0xc34:0xc70] != bytes.fromhex('1118014a3a7e91fe40381ccd241fcd935afe18380604fe3038010478324e93119286cdde50180f47cdaf0b7811b285cdea05111b01ffcd885cc30156')
                 or main[0xd10:0xd42] != bytes.fromhex('00000000214e937ea7280e35af327e91110e040604ff10fdc9217e91ed674f463600110b0478a7c4250d79a7c83c5fffc900')):
             raise ValueError('Perfect bonus must display and pay 10000/20000/30000 once')
         if main[0xcb6:0xcf7] != bytes.fromhex("3a009447e607c0780f0f0fe60321f30ccf212e8311dbff0e140605772c10fc190d20f6c92d87064847faf53983a7b1f56d834847483948ee8b3783679e0101000f"):
@@ -1192,6 +1200,8 @@ def build(args):
             if 'capacity_trial_v1' in manifest.get('features',{}):
                 from capacity import generate as generate_capacity
                 generate_capacity()
+                from bonus_wins import generate as generate_bonus_wins
+                generate_bonus_wins()
             if 'combined_title_logo_v1' in manifest.get('features',{}):
                 from title_logo import generate as generate_title
                 generate_title()

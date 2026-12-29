@@ -35,16 +35,22 @@ local co=coroutine.create(function()
  check(0x86d0,14,"CHARANGE STAGE",1)
  invoke(0x381c,0x14)
  check(0x86d0,14,"",0)
- for i=-1,19 do mem:write_u8(0x872e-i*32,(i==-1 or i==19) and 0x55 or 0x83)end
+ -- This isolated decoder fixture skips the banner. Supply its two records
+ -- from the compiled chip. bonus-wins.lua observes the real IRQ transfer.
+ local sub=m.devices[":sub"].spaces.program
+ for i=0,55 do mem:write_u8(0xa1c8+i,sub:read_u8(0xe900+i))end
+ for i=-1,24 do mem:write_u8(0x876e-i*32,(i==-1 or i==24) and 0x55 or 0x83)end
  invoke(0x07e4,0x19)
- check(0x872e,19,"YOU DID YOUR BEST!!",1)
+ for i=0,23 do
+  assert(mem:read_u8(0x876e-i*32)==sub:read_u8(0xe903+i),"perfect heading")
+ end
  invoke(0x381c,0x19)
- check(0x872e,19,"",0)
+ check(0x876e,24,"",0)
  invoke(0x07e4,0x18)
  invoke(0x07e4,0x1e)
- check(0x872e,19,"   FAILURE BONUS",1)
+ check(0x876e,24,"     FAILURE BONUS",1)
  invoke(0x381c,0x19)
- check(0x872e,19,"",0)
+ check(0x876e,24,"",0)
  for i,name in ipairs({"MEPTUNE","URANUS","SATURN","YUPITER","MARS","EARF"})do
   for n=0,3 do
    cases=cases+1

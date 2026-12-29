@@ -119,6 +119,7 @@ local co=coroutine.create(function()
   clear();mem:write_u8(a.TUNE_SPEED_COEF,(percent-100)*256//100)
   cpu.state.IX.value=0x9330;cpu.state.DE.value=(65536-velocity)&65535;cpu.state.BC.value=(sample*17&255)<<8
   cpu.state.R.value=sample
+  mem:write_u16(0x9ff4,0x9010) -- saved actor IX for a regular launch
   invoke(mem:read_u16(0x2c7d)) -- Follow the real shot-speed call, including the full interval.
   local signed=mem:read_u8(0x9337)*256+mem:read_u8(0x9338);local speed=65536-signed
   check(speed>=velocity and speed<=velocity*percent//100,'configured speed bound')
@@ -126,7 +127,7 @@ local co=coroutine.create(function()
   if percent==133 then fast=math.max(fast,speed/velocity*100);slow=math.min(slow,speed/velocity*100)end
  end end end
  check(fast>=130 and slow<110,'randomized speeds actually cover slow and fast ends')
- if mem:read_u16(0x2c7d)==0x3cd6 then
+ if a.TUNE_SPLIT_SPEED==0 and mem:read_u16(0x2c7d)==0x3cd6 then
   -- Inject every possible sampled byte after XOR B, independently
   -- of the refresh source. Check both velocity bytes including carry.
   phase='all-fast-speed-samples'
@@ -138,6 +139,44 @@ local co=coroutine.create(function()
    local signed=mem:read_u8(0x9337)*256+mem:read_u8(0x9338)
    check(signed==0xfe00-(x*range//256),'sample to fixed-point velocity')
   end end
+ end
+ phase='formation-frequency-and-speed'
+ -- Use real compiled profiles and the real launch/stack path. Change the
+ -- state of the same shooter without reloading the stage between shots.
+ local masks={0x11,0x13,0x33,0x37}
+ for trip,settings in ipairs(cfg.shots)do
+  clear();mem:write_u8(0x9609,(trip-1)*24)
+  invoke(a.CAP_LOAD_PROFILE)
+  mem:write_u8(0x9b2d,mem:read_u8(0x4121+trip))
+  mem:write_u8(0x939e,1);mem:write_u8(0x92ae,32);mem:write_u8(0x908e,8)
+  mem:write_u8(a.CAP_SHOT_MAX,10);mem:write_u8(0x9605,20);mem:write_u8(0x960a,8)
+  mem:write_u8(a.TUNE_SPREAD_COEF,0);mem:write_u8(a.TUNE_FORMATION_COEF,0)
+  mem:write_u8(0x9001,64);mem:write_u8(0x9010,255)
+  mem:write_u8(0x9810,160);mem:write_u8(0x9813,64)
+  local base=65536-mem:read_u16(0x4474+16)
+  for _,state in ipairs({1,2,1,4})do
+   local kind=state==1 and 2 or 1
+   local mask=masks[(settings[kind]-100)//10+1]
+   local coef=(settings[kind+2]-100)*256//100
+   mem:write_u8(0x901a,state)
+   cpu.state.IX.value=0x9010;cpu.state.IY.value=0x9810
+   for block=0,7 do
+    cpu.state.BC.value=(block*16+4)<<8
+    invoke(0x335a)
+    check((cpu.state.AF.value&0x40~=0)==(mask&(1<<block)~=0),'wrong optional firing block '..block..' state '..state)
+   end
+   local peak=0
+   for r=0,127,8 do
+    mem:write_u8(0x9330,0);mem:write_u8(0x90be,0)
+    cpu.state.R.value=r
+    invoke(0x2bb3)
+    check(mem:read_u8(0x9330)==255 and cpu.state.IX.value==0x9010 and cpu.state.IY.value==0x9810,'real launch and actor restore')
+    local speed=65536-mem:read_u8(0x9337)*256-mem:read_u8(0x9338)
+    check(speed>=base and speed<=base+base*coef//256,'wrong launch speed cap, state '..state)
+    peak=math.max(peak,speed-base)
+   end
+   check(peak>=base*coef//512,'missing speed range, state '..state)
+  end
  end
  phase='formation-aim-transition'
  -- Alternate actors and then change state on the same actor, with no stage reload.
@@ -253,7 +292,7 @@ local co=coroutine.create(function()
  phase='beam-width-angle-and-art'
  clear()
  cpu.state.IY.value=0x98a4
- for half=16,35 do for tick=0,7 do
+ for half=16,51 do for tick=0,7 do
   local center=(half*27+tick*13)%256
   mem:write_u8(0x932e,center);mem:write_u8(0x9400,tick);mem:write_u8(a.TUNE_HALF,half)
   invoke(a.TUNE_BEAM_SWEEP)
@@ -268,7 +307,19 @@ local co=coroutine.create(function()
   check(mem:read_u8(0x98a5)==mem:read_u8(0x4b48+ring*8+((angle>>4)&7)),'beam glyph')
  end end
  phase='real-beam-placement-sweep-and-collision'
- for _,extra in ipairs({0,4,9,19})do for center=0,255,17 do
+ -- Test the real width sampler across its full refresh-register period.
+ clear();mem:write_u8(a.TUNE_WIDTH_EXTRA,35)
+ local seen={}
+ for sample=0,127 do
+  cpu.state.BC.value=0;cpu.state.R.value=sample
+  invoke(a.TUNE_BEAM_START)
+  local width=mem:read_u8(a.TUNE_HALF)
+  check(width>=16 and width<=51,'250 percent cap')
+  seen[width]=true
+ end
+ for width=16,51 do check(seen[width],'missing width '..width) end
+ for _,extra in ipairs({0,4,9,19,35})do
+  for side=1,(extra==35 and 2 or 1)do for center=0,255,17 do
   clear();mem:write_u8(a.TUNE_BEAM_MIN,15);mem:write_u8(a.TUNE_BEAM_MAX,30);mem:write_u8(a.TUNE_WIDTH_EXTRA,extra)
   mem:write_u8(0x9605,20);mem:write_u8(0x92de,1);mem:write_u8(0x9610,3)
   for i,spec in ipairs({{0x9100,0x9874},{0x9170,0x9890},{0x91c0,0x98a4}})do
@@ -286,17 +337,20 @@ local co=coroutine.create(function()
    local expected=(center+(phase_index*half)//4-half)%256
    check(mem:read_u8(0x98a7)==expected,'sweep spans actual endpoints')
   end
+  -- Exercise both endpoint actors at the maximum configuration.
+  local actor=side==1 and 0x9100 or 0x9170
+  local view=side==1 and 0x9874 or 0x9890
   -- Existing endpoint collision follows the moved endpoint, not its old angle.
-  mem:write_u8(0x9000,255);mem:write_u8(0x9001,(center+half)%256);mem:write_u8(0x9874,0x29)
-  mem:write_u8(0x9101,255);cpu.state.IX.value=0x9100;cpu.state.IY.value=0x9874
-  mem:write_u8(0x9103,0x40)
+  mem:write_u8(0x9000,255);mem:write_u8(0x9001,mem:read_u8(view+3));mem:write_u8(view,0x29)
+  mem:write_u8(actor+1,255);cpu.state.IX.value=actor;cpu.state.IY.value=view
+  mem:write_u8(actor+3,0x40)
   invoke(0x4954);check(mem:read_u8(0x9000)==0xf0,'ship collision follows widened endpoint')
-  check(mem:read_u8(0x9103)==0x29 and mem:read_u8(0x9874)==0x28,'beam feeds the prior radius into the next step')
-  mem:write_u8(0x9400,0);mem:write_u8(0x9101,255);mem:write_u8(0x92fe,2)
+  check(mem:read_u8(actor+3)==0x29 and mem:read_u8(view)==0x28,'beam feeds the prior radius into the next step')
+  mem:write_u8(0x9400,0);mem:write_u8(actor+1,255);mem:write_u8(0x92fe,2)
   mem:write_u8(0x98a4,255)
-  mem:write_u8(0x9300,255);mem:write_u8(0x9900,mem:read_u8(0x9874));mem:write_u8(0x9903,mem:read_u8(0x9877))
+  mem:write_u8(0x9300,255);mem:write_u8(0x9900,mem:read_u8(view));mem:write_u8(0x9903,mem:read_u8(view+3))
   invoke(0x49c2)
-  check(mem:read_u8(0x9300)==0xf0 and mem:read_u8(0x9101)==0x20,'player shot hits widened endpoint')
+  check(mem:read_u8(0x9300)==0xf0 and mem:read_u8(actor+1)==0x20,'player shot hits widened endpoint')
   check(mem:read_u8(0x98a4)==0 and mem:read_u8(0x92fe)==2,'endpoint hit clears sweep before native death countdown')
   for tick=1,32 do invoke(0x4954)end
   check(mem:read_u8(0x92fe)==1,'endpoint retires once after native death countdown')
@@ -306,7 +360,8 @@ local co=coroutine.create(function()
    invoke(0x4917)
    check(mem:read_u8(0x9000)==(offset==0 and 0xf0 or 255),'sweep collision follows its displayed angle, with a genuine miss')
   end
- end end
+  end end
+ end
  phase='configured-beam-half-rate-clock'
  clear();mem:write_u8(0x92ce,2);mem:write_u8(0x9400,0);invoke(0x1686);check(mem:read_u8(0x92ce)==2,'beam clock even phase')
  mem:write_u8(0x9400,1);invoke(0x1686);invoke(0x1686);check(mem:read_u8(0x92ce)==0,'beam clock odd phase')
@@ -318,8 +373,8 @@ end)
 emu.register_frame_done(function()
  assert(taps);frames=frames+1;if frames<300 then return end
  local ok,err=coroutine.resume(co);if not ok then errors[#errors+1]=tostring(err)end
- -- Exhaustive sweep and glyph checks add 1,184 one-frame calls.
- if not ok or coroutine.status(co)=='dead'or frames>16000 then
+ -- Include all 36 half-widths, the sampler period and the wider collision cases.
+ if not ok or coroutine.status(co)=='dead'or frames>19000 then
   local f=assert(io.open('result.json','w'));f:write(string.format('{"passed":%s,"phase":%q,"frames":%d,"checks":%d,"errors":[',tostring(ok and phase=='done'),phase,frames,checks))
   for i,e in ipairs(errors)do if i>1 then f:write(',')end;f:write(string.format('%q',e))end
   f:write(']}');f:close();m:exit()

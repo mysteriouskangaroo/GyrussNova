@@ -49,9 +49,9 @@
     ASSERT $ == $F7C0
     DB $94,$67,$F6 ; $F7C0 LDA bootstrap request during ordinary IRQ wait
     DB $A5,$08 ; $F7C3 BEQ native ready gate
-    DB $A4,$01 ; $F7C5 LDA1: IRQ context must finish through the original RTI
-    DB $35,$67,$F7 ; $F7C7 STA bootstrap context
-    DB $F6,$F7,$4A ; $F7CA JMP common page-copy poll, preserving IRQ context
+    DB $5C,$E8,$00 ; $F7C5 JMP dispatch nonzero request: warm bootstrap or bonus banner
+    DEFS $F7CD-$,$FF
+    ASSERT $ == $F7CD
     DB $9E,$67,$01 ; $F7CD LDA original main-ready flag
     DB $05,$EE ; $F7D0 BEQ poll
     DB $FC,$FB,$DD ; $F7D2 JMP decode launch request before loading the display list

@@ -190,12 +190,13 @@ def encode(document):
         raise ValueError('Exactly11 loop rows cover native boards1..256')
     values = []
     for i, row in enumerate(rows, 1):
-        if set(row) != {'loop','formation_speed_percent','enemy_speed_percent','enemy_fire_percent',
+        if set(row) != {'loop','formation_speed_percent','enemy_speed_percent','enemy_fire_percent','formation_fire_percent',
                         'bonus_speed_percent','bonus_launch_spacing_percent','formation_launch_spacing_percent','center_armor_percent'} | DENSITY_KEYS | ENCOUNTER_KEYS or row['loop'] != i:
             raise ValueError('Progression loop rows must be consecutive1..11')
         try:
-            for key in ('formation_speed_percent','enemy_speed_percent','enemy_fire_percent','bonus_speed_percent','bonus_launch_spacing_percent','formation_launch_spacing_percent'):
+            for key in ('formation_speed_percent','enemy_speed_percent','enemy_fire_percent','formation_fire_percent','bonus_speed_percent','bonus_launch_spacing_percent','formation_launch_spacing_percent'):
                 if type(row[key])is not int:raise TypeError('Percentage must be an integer')
+            FIRE_CODES[row['formation_fire_percent']]
             SPACING_CODES[row['bonus_launch_spacing_percent']]
             SPACING_CODES[row['formation_launch_spacing_percent']]
             values.append(VECTOR_CODES[row['formation_speed_percent']] |
@@ -208,6 +209,10 @@ def encode(document):
     encode_density(document) # Reject unsupported density values before assembly.
     return bytes(values)
 
+def split_firing(rows):
+    return any(row['formation_fire_percent'] != row['enemy_fire_percent'] for row in rows)
+
+
 def encode_density(document, limits=None):
     """Bounded admission masks; no per-enemy scan or new moving records.
 
@@ -216,6 +221,7 @@ def encode_density(document, limits=None):
     """
     movers,bullets=limits or slot_limits()
     private=movers-10
+    split_fire = split_firing(document['loops'])
     values=[]
     for row in document['loops']:
         if type(row['random_formations'])is not bool:
@@ -230,7 +236,8 @@ def encode_density(document, limits=None):
         if max(total,*entry.values()) > (13 if movers==12 else movers) or shots>bullets:
             raise ValueError(f"Loop {row['loop']} exceeds compiled slots ({movers} ordinary movers, {bullets} enemy bullets)")
         values.extend((total | shots<<4,entry['3_warps'] | entry['2_warps']<<4,
-                       entry['1_warp'] | (0x40 if row['bonus_launch_spacing_percent']==125 else 0) |
+                       entry['1_warp'] | (FIRE_CODES[row['formation_fire_percent']] << 4 if split_fire else 0) |
+                       (0x40 if row['bonus_launch_spacing_percent']==125 else 0) |
                        (0x80 if row['random_formations'] else 0)))
         values.extend(encode_encounter(row))
     # Fourteen native/private prefix pairs, then existing boot-copy padding.
@@ -274,16 +281,27 @@ def generate():
             '    DB '+','.join(f'${value:02X}' for value in values)+'\n'
             'NOVA_TITLE_SUM_BALANCE:\n'
             f'    DB ${balance:02X} ; Unread412D: preserve native title sum40A0..419F=1B.\n'
+            '    DW $A1E4 ; Text ID44, second bonus heading row.\n'
             '    DEFS $4131-$,$00\n    ASSERT $ == $4131\n')
     if not TABLE.exists() or TABLE.read_text() != text:
         TABLE.write_text(text, encoding='utf-8')
-    from encounter_tuning import generate as generate_encounter, spread_coefficient
+    from encounter_tuning import generate as generate_encounter, spread_coefficient, speed_coefficient
     # Elide the selector and its table when all eleven pairs match.
     formation = bytes(spread_coefficient(r, 'formation_shot_spread_max_percent') for r in document['loops'])
     split = formation != density[4:110:10]
+    rows = document['loops']
+    split_fire = split_firing(rows)
+    (TABLE.parent / 'formation-fire-policy.asm').write_text(
+        f'PROG_SPLIT_FIRE EQU {int(split_fire)}\n')
+    speeds = bytes(speed_coefficient(r, 'formation_shot_speed_max_percent') for r in rows)
+    split_speed = speeds != density[3:110:10]
     folder = TABLE.parent.parent / 'encounter'
+    (folder / 'formation-speed.asm').write_text(
+        '; Generated formation bullet speed coefficients in loop order.\n' +
+        ('    DB '+','.join('$%02X' % v for v in speeds)+'\n' if split_speed else ''))
     (folder / 'spread-policy.asm').write_text(
-        '; Generated from regular and formation aim columns.\n'
+        '; Generated from regular and formation shot settings.\n'
+        f'TUNE_SPLIT_SPEED EQU {int(split_speed)}\n'
         f'TUNE_SPLIT_AIM EQU {int(split)}\n')
     (folder / 'formation-aim.asm').write_text(
         '; Generated formation aim coefficients in loop order.\n' +
@@ -353,7 +371,7 @@ def validate_image(main):
     values = encode(json.loads(CONFIG.read_text(encoding='utf-8')))
     if main[0x3e76:0x3e81] != armor_thresholds(json.loads(CONFIG.read_text())):
         raise ValueError('Center armor thresholds differ from workbook')
-    if main[0x4122:0x412d] != values or main[0x412e:0x4131] != bytes(3):
+    if main[0x4122:0x412d] != values or main[0x412e:0x4131] != bytes.fromhex('e4a100'):
         raise ValueError('Compiled loop profile differs from progression.json')
     if main[0x41e3:0x41e7] != bytes.fromhex('cd42cd42'):
         raise ValueError('Reclaimed parameter record4122 must alias the identical42CD record')

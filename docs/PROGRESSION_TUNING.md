@@ -11,10 +11,10 @@ their original meanings.
 | A-B | Stages | Trip number and stage range |
 | C-G | **Formations** | Incoming speed, combat gap, chance extra speed, chance gap, random group types |
 | H-L | Ring attackers | Independent enemy speed, overall ring-attacker limit and the three during-entry limits |
-| M-Q | Enemy firing | Frequency, simultaneous bullets, bullet speed, regular aim and formation aim |
-| R-S | Asteroids | Minimum and maximum appearance waits |
-| T-V | Beams | Minimum and maximum appearance waits and endpoint gap |
-| W | Armor | Green armor chance per ship on first reaching the center |
+| M-S | Enemy firing | Regular and formation pairs for frequency, bullet speed and aim, then a shared bullet limit |
+| T-U | Asteroids | Minimum and maximum appearance waits |
+| V-X | Beams | Minimum and maximum appearance waits and endpoint gap |
+| Y | Armor | Green armor chance per ship on first reaching the center |
 
 **Green armor chance %** accepts whole numbers from 0 to 100. Each ordinary
 ship gets one roll when it first settles in a ring or starts there. A roll of
@@ -170,26 +170,34 @@ All examples below are illustrative; edit the workbook to choose actual values.
 
 | Column and setting (old label) | What it changes | Example | Allowed values |
 | --- | --- | --- | --- |
-| M: **Enemy firing frequency %** (Fire %) | How often enemies get a chance to try firing. Their cooldowns, position and the on-screen bullet limit can still prevent a shot. Chance-stage enemies never fire. | 100 gives 10 firing opportunities per 128 enemy frames; 130 gives 13. That is 30% more opportunities, not a guarantee of 30% more bullets. Nova 100 already exceeds original Gyruss by 25%. | 100,110,120,130 |
-| N: **Enemy bullets on screen: max** (Bullets max) | Maximum number of live enemy bullets. Other game rules can keep the number lower. This does not change your shots or how fast bullets travel. Chance-stage enemies never fire. | 4 allows at most four enemy bullets at once; 0 prevents new enemy shots. Increasing firing frequency cannot exceed this limit. | Integer 0..10 |
-| O: **Enemy bullet speed: max %** (Shot speed max %) | Each enemy bullet gets a random travel speed between the original stage speed and this maximum. This changes travel speed, not how often enemies fire. | 100 uses original speed every time; 150 lets individual bullets range from original speed to about 1.5 times as fast. Not every bullet uses the maximum. | Integer 100..150 |
-| P **Regular aim variation: max %** (Enemy aim variation) | Sideways scatter for enemies outside their incoming formation, including attackers diving from the center. | 200 allows up to the full native firing half-angle on either side of the original target. | Integer 100..200 |
-| Q **Formation aim variation: max %** | Sideways scatter while the firing ship follows its incoming group route. | Try 125 in Q6 and 200 in P6 for tighter formation fire on loop 2. Lower variation can also make shots more accurate. | Integer 100..200 |
+| M **Regular firing frequency %** | Firing opportunities outside the incoming formation. | 110 gives 11 opportunities per 128 frames. | 100, 110, 120, 130 |
+| N **Formation firing frequency %** | Firing opportunities along a formation path. | 100 gives 10 opportunities per 128 frames. | 100, 110, 120, 130 |
+| O **Regular bullet speed: max %** | Maximum launch speed for independent ships, relative to original stage speed. | 150 allows up to 1.5 times the stage speed. | Integer 100..150 |
+| P **Formation bullet speed: max %** | Maximum launch speed for ships following an incoming formation. | 100 keeps the original speed for every formation bullet. | Integer 100..150 |
+| Q **Regular aim variation: max %** | Sideways scatter outside formation entry. | 100 keeps the original target. | Integer 100..200 |
+| R **Formation aim variation: max %** | Sideways scatter on formation paths. | 125 allows scatter up to one quarter of the original firing half-angle. | Integer 100..200 |
+| S **Enemy bullets on screen: max** | Simultaneous enemy bullets shared across both groups. | 0 prevents new enemy shots. | Integer 0..10 |
+
+A ring attacker can use the regular settings while an incoming group is still
+on screen. When a ship leaves its entry path it switches to the regular
+settings for subsequent shots. Bullets already in flight keep their launch
+speed. Cooldowns, position and the shared limit can prevent a shot even on
+an eligible frame. Chance stages remain free of enemy fire.
 
 ### Asteroids
 
 | Column and setting (old label) | What it changes | Example | Allowed values |
 | --- | --- | --- | --- |
-| R: **Asteroid wait: min seconds** (Asteroid min s) | Lower end of the random wait from one asteroid appearance to the next. A new combat stage also chooses an initial wait. Use stock in both asteroid cells for original timing. | Min 2 and max 3 choose a target wait of 2-3 combat seconds. This is measured from appearance to appearance, not from when the previous asteroid disappears. | stock, or seconds > 0 and <= 4.2075 |
-| S: **Asteroid wait: max seconds** (Asteroid max s) | Upper end of the asteroid wait. Must be at least the minimum. Active hazards and other game rules can delay the actual appearance; READY and planet travel do not count as combat time. | Min 2 and max 2 target a fixed 2-second wait, rounded to a game tick. A busy game can delay it. Both cells stock restore original timing; the largest numeric wait is 4.2075 seconds. | stock, or seconds > 0 and <= 4.2075 |
+| T: **Asteroid wait: min seconds** (Asteroid min s) | Lower end of the random wait from one asteroid appearance to the next. A new combat stage also chooses an initial wait. Use stock in both asteroid cells for original timing. | Min 2 and max 3 choose a target wait of 2-3 combat seconds. This is measured from appearance to appearance, not from when the previous asteroid disappears. | stock, or seconds > 0 and <= 4.2075 |
+| U: **Asteroid wait: max seconds** (Asteroid max s) | Upper end of the asteroid wait. Must be at least the minimum. Active hazards and other game rules can delay the actual appearance; READY and planet travel do not count as combat time. | Min 2 and max 2 target a fixed 2-second wait, rounded to a game tick. A busy game can delay it. Both cells stock restore original timing; the largest numeric wait is 4.2075 seconds. | stock, or seconds > 0 and <= 4.2075 |
 
 ### Beams
 
 | Column and setting (old label) | What it changes | Example | Allowed values |
 | --- | --- | --- | --- |
-| T: **Beam wait: min seconds** (Beam min s) | Lower end of the random wait between beam-enemy appearances. A new combat stage also chooses an initial wait. Use stock in both beam cells for original timing. | Min 4 and max 6 choose a target wait of 4-6 combat seconds between appearances. A smaller pair asks for more frequent appearances when the game permits them. | stock, or seconds > 0 and <= 8.415 |
-| U: **Beam wait: max seconds** (Beam max s) | Upper end of the beam wait. Must be at least the minimum. An active beam, occupied object slots or other game rules can delay the next appearance; the timer never forces a spawn. | Min 4 and max 4 target a fixed 4-second wait, rounded to two-frame ticks. Both cells stock restore original timing; the largest numeric wait is 8.415 seconds. | stock, or seconds > 0 and <= 8.415 |
-| V: **Beam endpoint gap: max %** (Beam width max %) | Maximum distance between the two beam endpoints, relative to the original gap. Each appearance randomly chooses a gap from original width up to this maximum. The sweep and collisions follow that width. | 100 always keeps the original gap. 150 allows gaps up to about 1.5 times as wide; 200 up to about twice as wide. This is distance, not twice the sweep angle. | Integer 100..200 |
+| V: **Beam wait: min seconds** (Beam min s) | Lower end of the random wait between beam-enemy appearances. A new combat stage also chooses an initial wait. Use stock in both beam cells for original timing. | Min 4 and max 6 choose a target wait of 4-6 combat seconds between appearances. A smaller pair asks for more frequent appearances when the game permits them. | stock, or seconds > 0 and <= 8.415 |
+| W: **Beam wait: max seconds** (Beam max s) | Upper end of the beam wait. Must be at least the minimum. An active beam, occupied object slots or other game rules can delay the next appearance; the timer never forces a spawn. | Min 4 and max 4 target a fixed 4-second wait, rounded to two-frame ticks. Both cells stock restore original timing; the largest numeric wait is 8.415 seconds. | stock, or seconds > 0 and <= 8.415 |
+| X: **Beam endpoint gap: max %** (Beam width max %) | Maximum distance between the two beam endpoints, relative to the original gap. Each appearance randomly chooses a gap from original width up to this maximum. The sweep and collisions follow that width. | 100 keeps the original gap. 200 allows about twice the gap. At 250 the widest possible gap is about 248% because angles round down to whole steps. | Integer 100..250 |
 
 ## Try one change at a time
 
@@ -198,16 +206,21 @@ for comparisons, and rebuild after every saved change.
 
 - **Spread out enemies within a combat formation:** leave C (Incoming group speed) at 100 and try D (Within combat group: gap) at 150, then 200. Use F separately for chance groups. This changes gaps within that formation; warnings add no pause between whole groups.
 - **Make the incoming procession faster:** try C at 125 with its gap at 100. The route stays the same size and the procession takes less time. Leave E (Chance-stage extra speed) at 100 to avoid adding another multiplier on chance stages.
-- **Allow fewer enemy bullets at once:** try N (Enemy bullets on screen: max) at 4. This limits simultaneous bullets; M (firing frequency) changes opportunities to fire and O (bullet speed) changes how fast they reach you.
+- **Reduce formation fire on trip 2.** Try N6 at 100 while keeping M6 at 110. Incoming ships lose one firing opportunity per 128 frames and independent attackers keep their usual rate.
+- **Allow fewer enemy bullets at once.** Try S at 4. This cap applies across the two enemy groups.
 - **Delay ring attacks until entry ends:** set J, K and L to 0. I still controls new ring attacks afterward. This does not stop incoming formations or their shooting.
-- **Compare asteroid frequency:** R=2 and S=3 request a 2-3-second appearance interval. Both cells `stock` restore original timing. Game eligibility can make the actual wait longer.
+- **Compare asteroid frequency:** T=2 and U=3 request a 2-3-second appearance interval. Both cells `stock` restore original timing. Game eligibility can make the actual wait longer.
 
 Higher numbers do not all mean the same kind of difficulty. Faster bullets
 reduce reaction time; a wider launch gap often gives more room; more aim
 variation can cause a shot to miss your current position. Keep changes small
 enough to tell which control caused the difference.
 
-The workbook is the only editing source. Builds validate all eleven rows and
+The Tuning sheet accepts four complete rows for trips 1 through 4 or all
+eleven rows of the older layout. The game ends on board 96. With four rows,
+the compiler repeats trip 4 in the seven unused ROM profiles. It leaves the
+workbook unchanged. Partial rows and missing playable trips fail the build.
+Builds validate all supplied rows and
 generate [progression.json](../src/gyruss-nova/asm/progression.json) and assembly
 data. JSON and the examples here are not separate settings to maintain. Save,
 then run:
@@ -239,22 +252,33 @@ See [FORMATION_SPACING.md](FORMATION_SPACING.md) for implementation and tests.
 
 ## Editing
 
-Shot and hazard controls are also per loop. **Enemy bullet speed: max %** is relative
-to that stage's original radial bullet speed: 100 removes speed randomization;
-133 samples from stock through at most 133%. Supported integers are 100..150.
-Fixed-point rounding can leave the fastest sample slightly below the cap.
+The two firing frequency columns use the same presets. Older sheets with
+one frequency or speed setting use it for both groups. When a pair matches
+across all rows, the compiler keeps the existing code for that setting.
 
-**Regular aim variation (P)** and **Formation aim variation (Q)** both accept
+With different frequencies the compiler stores the formation rate in bits
+4 and 5 of byte 2 in each ten-byte encounter row. Only optional firing
+phases check the actor's route state. With different speed caps, the compiler
+uses the space at `3CD6..3D01` for a selector and eleven formation speed
+coefficients. It reads the saved shooter after a bullet slot is allocated.
+Neither choice requires another actor scan, new RAM or additional ROM space.
+
+Both bullet speed columns accept whole percentages from 100 to 150.
+Each bullet gets a random radial speed from the stage's original speed to
+the selected cap. Fixed-point rounding can leave the fastest sample
+slightly below the cap.
+
+**Regular aim variation (Q)** and **Formation aim variation (R)** both accept
 whole percentages from 100 to 200. At 100, enemies use the original target,
 including its movement lead. At 150, each shot can deviate by up to half the
 stage's original firing half-angle to either side, rounded down. These settings
 leave firing frequency, bullet speed, player shots and chance-stage rules alone.
 
-The firing ship determines which setting applies. An incoming ship uses Q
-until it leaves its route. A center attacker diving alongside it uses P.
+The firing ship determines which setting applies. An incoming ship uses R
+until it leaves its route. A center attacker diving alongside it uses Q.
 Older workbooks with a single aim column use that value for both settings.
 
-If P and Q match on every row, the build keeps the original aiming code.
+If Q and R match on every row, the build keeps the original aiming code.
 Otherwise the build stores eleven formation coefficients at `0BA4..0BAE`,
 using padding around the planet approach routine. At stage setup the game
 caches one coefficient at `9E3F`. Each reachable aim attempt checks the
@@ -283,8 +307,10 @@ schedule; a same-stage death retains the native timer behavior.
 
 **Beam endpoint gap: max %** is endpoint distance relative to stock, at the same
 radius. 100 retains the original width; higher values randomly select a
-width from stock up to the cap. Supported integers are 100..200. Selection
+width from stock up to the cap. Supported integers are 100..250. Selection
 uses whole angular units, so the cap is rounded down to a realizable width.
+At 250% the largest half-angle is 51 steps, giving 248.12% of the stock gap.
+The sweep divides the nine-bit product of phase and half-angle by four.
 The same selection drives both endpoint angles and the eight sweep phases;
 collision continues to follow those positions. No extra sprites are added.
 
@@ -317,7 +343,7 @@ drop-down lists; numeric settings have limits. For either hazard, enter `stock`
 in both interval cells or positive seconds in both, with minimum <= maximum.
 Build-time validation also checks pasted values, formulas and paired ranges;
 invalid edits never replace the generated JSON. Keep the sheet name, headers,
-eleven Loop identities and derived Boards ranges.
+trip numbers and matching stage ranges.
 
 ```powershell
 .\build.ps1 -SkipDeployment -SkipPackageChecks

@@ -39,6 +39,35 @@ SHOT_AIM_SELECTED:
     ENDIF
 
     ASSERT $ == SHOT_SPEED
+    IF TUNE_SPLIT_SPEED
+    ; At 2C7C IX is already the bullet. The stack holds the return PC,
+    ; saved view IY and saved firing actor IX. Read that actor only after
+    ; allocation succeeds. Its 16-byte record cannot straddle a page.
+    PUSH DE
+    LD HL,6
+    ADD HL,SP
+    LD A,(HL)
+    ADD A,10
+    INC HL
+    LD H,(HL)
+    LD L,A
+    LD A,(HL)
+    DEC A
+    LD A,(TUNE_SPEED_COEF)
+    JR NZ,SHOT_SPEED_READY
+    CALL $0DDB ; Player-local tuning stage, including rollover.
+    LD HL,FORMATION_SPEED_TABLE-1
+SHOT_SPEED_ROW:
+    INC HL
+    SUB 24
+    JR NC,SHOT_SPEED_ROW
+    LD A,(HL)
+SHOT_SPEED_READY:
+    JP TUNE_SPEED_SELECTED ; Same bounded sampler and two-byte velocity store.
+    ASSERT $ == $3CF7
+FORMATION_SPEED_TABLE:
+    INCLUDE "../encounter/formation-speed.asm"
+    ELSE
     LD A,E
     AND A
     JP NZ,TUNE_SHOT_SPEED
@@ -73,6 +102,7 @@ SHOT_STORE:
     LD (IX+7),A
     RET
 
+    ENDIF
     ASSERT $ == $3D02
 ; D = 2*cone+1. For widths below 128 the circular distance to
 ; the base target must be <= cone + floor(cone*spread/256), which

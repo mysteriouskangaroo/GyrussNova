@@ -250,10 +250,13 @@ def generate():
     p = Program(0xf7c0)
     p.label('irq_poll')
     p.emit('b6', '67f6', 'LDA bootstrap request during ordinary IRQ wait')
+    p.labels['native_ready'] = 0xf7cd
     p.branch('27', 'native_ready', 'BEQ native ready gate')
-    p.emit('86', '01', 'LDA1: IRQ context must finish through the original RTI')
-    p.emit('b7', '67f7', 'STA bootstrap context')
-    p.emit('7e', 'f74a', 'JMP common page-copy poll, preserving IRQ context')
+    # Keep the zero-request branch, native gate and raster timing unchanged.
+    p.emit('7e', 'e800', 'JMP dispatch nonzero request: warm bootstrap or bonus banner')
+    head += p.source(0xf7cd)
+    p = Program(0xf7cd)
+    p.labels['irq_poll'] = 0xf7c0
     p.label('native_ready')
     p.emit('b6', '6701', 'LDA original main-ready flag')
     p.branch('27', 'irq_poll', 'BEQ poll')

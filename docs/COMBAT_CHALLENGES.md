@@ -74,7 +74,7 @@ Partial results restore the original100 x earned-count row and total, drawn
 once by0BAF/0C23 before the award consumes917E. The displayed information
 stays in video RAM throughout the jingle. For perfect results, the stage
 reader at `5A93` selects tier 1, 2 or 3 at stage thresholds 0, 24 and 48.
-The nine-cell perfect total starts at `8692`, centered below **YOU DID YOUR BEST!!**. Partial scores show **FAILURE BONUS**. The partial
+The nine-cell perfect total starts at `8692`, centered below the planet and loop message. Partial scores show **FAILURE BONUS**. The partial
 calculation keeps its original alignment. The result routine draws the tier
 digit through `1714` and stores the
 remaining number of 10,000-point payments at `934E`. The full total is
@@ -119,3 +119,39 @@ for an audible tune and completed fade before advancement.
 These source/emulator checks do not establish physical-board safety or replace
 interactive gameplay. See the retained versioned validation records for exact
 source/package identities and the scenarios actually exercised.
+
+## Perfect bonus messages
+
+The Nova build reads the first sheet of
+[GyrussNova-BonusWins.xlsx](../GyrussNova-BonusWins.xlsx). Each row contains
+a planet, a loop number from 1 to 4 and a message. Use Meptune, Uranus,
+Saturn, Yupiter, Mars and Earf once each per loop. Row order is immaterial.
+There is no header. The compiler accepts English letters, spaces, exclamation
+marks and straight apostrophes. It capitalizes the text, centers each line and
+splits longer messages at the word break closest to the middle. Each line
+holds up to 24 tiles. Missing, repeated or invalid entries fail the build.
+
+The main Z80 requests a message once at banner entry. The active player's
+zero-based stage at $9609 selects the destination even with randomized
+formations. The request uses bit 7 of $A7F6 to distinguish it from boot
+pages 1 through 6. The normal zero-request IRQ path at $F7C0 is unchanged.
+The Konami-1 handles the request at $E800 in the former fill between the
+angular tables and reset code. The 24 records start at $E900 with a 64-byte
+stride. It copies 56 bytes to $61C8 through $61FF, shared with the Z80 at
+$A1C8 through $A1FF, then acknowledges the request. The last paired sprite
+view ends at bank offset $1C7. Neither sprite conversion nor the Z80 copy
+uses these text bytes. MAME maps the whole chip and shared range in the
+[pinned driver](references/mame/gyruss.cpp).
+
+Perfect results queue text IDs $19 and $44. The second record starts with
+a terminator when the message fits one line. Both outcomes clear the same
+rows before stage advancement. The first record always covers the entire
+**FAILURE BONUS** area. The existing score tier, payment and hold routines
+still govern the award.
+
+Run `python tools/test_bonus_wins.py` after a local build. It selects boards
+with the developer controls and supplies the hit count at results entry.
+MAME executes the banner transfer, queue and cleanup. The test checks both
+rows during the 255-frame hold, perfect score tiers and cleanup across all
+24 bonus boards and one partial result per loop. Screenshots are under
+`src/gyruss-nova/build/bonus-wins/<loop>/snap/gyruss/`.

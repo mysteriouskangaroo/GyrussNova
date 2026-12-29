@@ -74,6 +74,34 @@ PROG_VECTOR_SCALED:
     ASSERT $ <= PROG_FIRE_GATE
     DEFS PROG_FIRE_GATE-$,0
     ASSERT $ == PROG_FIRE_GATE
+    INCLUDE "../progression/formation-fire-policy.asm"
+    IF PROG_SPLIT_FIRE
+    ; Blocks 0 and 4 always admit the extra phase. For other blocks the
+    ; minimum code is 2*(block & 3) - 1 + (block >> 2), in bits 4..6.
+    ; This gives the same thresholds as FIRE_MIN_RATE without the table.
+    LD A,B
+    AND $30
+    RET Z
+    ADD A,A
+    BIT 6,B
+    JR NZ,FIRE_THRESHOLD
+    SUB $10
+FIRE_THRESHOLD:
+    LD C,A
+    LD A,(IX+10)
+    DEC A
+    LD A,($9B2D)
+    JR NZ,FIRE_COMPARE
+    LD HL,(TUNE_ROW)
+    INC L
+    INC L ; Current loop row byte 2, bits 4..5. No row crosses a page.
+    LD A,(HL)
+FIRE_COMPARE:
+    AND $30
+    CP C
+    SBC A,A
+    RET
+    ELSE
 ; Only the optional phase reaches this point. Blocks 0 and 4 allow
 ; it at every rate. Otherwise index the minimum rate by frame bits
 ; 4..6. The profile already stores the rate in bits 4..5.
@@ -97,6 +125,7 @@ PROG_VECTOR_SCALED:
     ASSERT $ == $A678
 FIRE_MIN_RATE:
     INCLUDE "../progression/fire-rates.asm"
+    ENDIF
     ASSERT $ <= PROG_BONUS_EXTRA
     DEFS PROG_BONUS_EXTRA-$,0
 ; Add a sixteenth-frame rate, then publish this frame's native tick range.
