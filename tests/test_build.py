@@ -254,7 +254,7 @@ class ValidationTests(unittest.TestCase):
             self.assertFalse(legacy.exists())
             self.assertEqual(json.loads((output/"verification.json").read_text())["status"], "failed")
 
-    def test_deployment_failure_preserves_installed_and_first_backup(self):
+    def test_deployment_replaces_only_verified_zip_without_backups(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             installed = root/"installed"
@@ -272,9 +272,13 @@ class ValidationTests(unittest.TestCase):
                 self.assertEqual((installed/"gyruss.zip").read_bytes(), b"original")
                 project.deploy(archive, output)
                 archive.write_bytes(b"later")
-                (output/"deployment-previous.zip").chmod(project.stat.S_IREAD)
-                project.deploy(archive, output)
-            self.assertEqual((root/"build/deployment-backup/gyruss.pre-build.zip").read_bytes(), b"original")
+                with patch.object(project.shutil, "copyfile", side_effect=lambda src, dst: dst.write_bytes(b"partial")):
+                    with self.assertRaisesRegex(ValueError, "copy verification failed"):
+                        project.deploy(archive, output)
+                self.assertEqual((installed/"gyruss.zip").read_bytes(), b"new")
+                self.assertIsNone(project.deploy(archive, output)["backup"])
+            self.assertEqual(set(root.rglob("*.zip")), {archive, installed/"gyruss.zip"})
+            self.assertEqual(list(installed.iterdir()), [installed/"gyruss.zip"])
             self.assertEqual((installed/"gyruss.zip").read_bytes(), b"later")
 
     def test_launcher_requires_zip_and_rejects_ambiguous_sets(self):

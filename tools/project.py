@@ -1121,40 +1121,28 @@ def deploy(archive, output):
     template = resolve(settings["template"]).resolve()
     if destination.resolve() == template:
         raise ValueError("Deployment must not overwrite immutable input")
-    backup_dir = ROOT/"build/deployment-backup"
-    backup_dir.mkdir(parents=True, exist_ok=True)
-    backup = backup_dir/"gyruss.pre-build.zip"
-    if destination.exists() and not backup.exists():
-        shutil.copy2(destination, backup)
-        write(backup_dir/"first-zip-deployment.json", {"created_utc": now(), "original": str(destination),
-              "backup": str(backup), "sha256": sha(backup.read_bytes())})
-    previous = output/"deployment-previous.zip"
-    had_previous = destination.exists()
-    if had_previous:
-        remove_output(previous)  # Prior snapshots may inherit the installed archive's read-only bit.
-        shutil.copy2(destination, previous)
-    temporary = target/"gyruss.nova-pending.zip"
-    try:
-        shutil.copy2(archive, temporary)
-        temporary.chmod(temporary.stat().st_mode | stat.S_IWRITE)
-        if sha(temporary.read_bytes()) != sha(archive.read_bytes()):
+    # Verify the new file on the destination volume before a single rename.
+    # A failed copy or rename leaves the installed set in place.
+    digest = sha(archive.read_bytes())
+    with tempfile.TemporaryDirectory(dir=target, prefix=".nova-install-") as staging:
+        temporary = Path(staging)/"gyruss.zip"
+        shutil.copyfile(archive, temporary)
+        if sha(temporary.read_bytes()) != digest:
             raise ValueError("Deployment copy verification failed")
-        old_mode = destination.stat().st_mode if had_previous else None
-        if had_previous:
+        old_mode = destination.stat().st_mode if destination.exists() else None
+        readonly = old_mode is not None and not (old_mode & stat.S_IWRITE)
+        if readonly:
             destination.chmod(old_mode | stat.S_IWRITE)
-        os.replace(temporary, destination)
-        if sha(destination.read_bytes()) != sha(archive.read_bytes()):
-            raise ValueError("Installed archive verification failed")
-    except Exception:
-        if had_previous:
-            shutil.copy2(previous, destination)
-        else:
-            destination.unlink(missing_ok=True)
-        raise
-    finally:
-        temporary.unlink(missing_ok=True)
+        try:
+            os.replace(temporary, destination)
+        except OSError:
+            if readonly:
+                destination.chmod(old_mode)
+            raise
+    if sha(destination.read_bytes()) != digest:
+        raise ValueError("Installed archive verification failed")
     report = {"status": "passed", "created_utc": now(), "archive": str(destination),
-              "archive_sha256": sha(destination.read_bytes()), "backup": str(backup) if backup.exists() else None}
+              "archive_sha256": digest, "backup": None}
     write(output/"deployment.json", report)
     return report
 

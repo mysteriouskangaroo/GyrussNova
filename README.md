@@ -102,8 +102,9 @@ MAME tests the complete ZIP and `Start-Mame.ps1` loads it directly.
 The source archive under `roms/` is immutable.
 
 Deployment remains blocked by hardware timing checks. When enabled, it
-targets `C:/games/mame/MAME 0.158 ROMs/gyruss.zip` and keeps the first
-installed ZIP at `build/deployment-backup/gyruss.pre-build.zip`. Packaging retains all **22 files and three folders**, with
+verifies the new ZIP before atomically replacing
+`C:/games/mame/MAME 0.158 ROMs/gyruss.zip`. It saves no backup ZIPs.
+Packaging retains all **22 files and three folders**, with
 sound and clone contents checked byte for byte. Shared parent changes may also
 affect clones; preserving them does not establish unchanged clone gameplay.
 

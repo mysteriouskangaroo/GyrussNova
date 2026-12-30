@@ -547,10 +547,11 @@ Normal local builds preserve every member and directory of the immutable
 merged roms/gyruss.7z. Replace only source-built gameplay/explicitly modified
 graphics chips and verify all other bytes unchanged. Test the exact complete
 archive produced by the build. A variation build then deploys that archive
-through the normal flow to the configured MAME ROM directory, keeping the
-first pre-build archive recoverable. Do not silently delete conflicting ZIPs
-or loose sets. Installed tests must reject conflicts rather than load a
-different set accidentally. Preserve backups and roll back failed deployment.
+through the normal flow to the configured MAME ROM directory. For both manual
+and automated installs, verify the incoming ZIP before atomic replacement.
+Do not back up old ZIPs. Leave the installed set intact if staging fails.
+Do not silently delete conflicting ZIPs or loose sets. Installed tests must
+reject conflicts.
 
 A source build proves structure. MAME smoke evidence proves only its stated
 loaded-chip/startup/input/CPU/RAM/video observations; it does not establish
