@@ -775,16 +775,17 @@ CHECK_OTHER_TURN:
     DB $C0,$05,$D0,$05,$D0,$05,$E8,$05,$F8,$15,$E0,$0A,$FF,$CD,$00,$14 ; $0973
     DB $32,$00,$C0,$C3,$C3,$52 ; $0983
     ASSERT $ == $0989
+    LD DE,$0109
     LD A,($9662)
-    ADD A,9 ; Player 1/2 message, then GAME OVER. RST $38 preserves DE.
-    LD E,A
-    LD D,1
-    RST $38
+    AND A
+    JR Z,GAME_OVER_PLAYER ; Displacement $01 at $0991 enables NMI at $008E.
+    INC E
+GAME_OVER_PLAYER:
+    RST $38 ; Preserves DE and BC. BC is still zero from SAVE_TURN's LDIR.
     LD E,$0B
     RST $38
-    LD A,$B4
-    LD ($9465),A ; Native attract-mode timeout.
     CALL $20E0 ; Stop combat audio and arm the continue offer.
+    LD ($9465),A ; Native attract-mode timeout.
     ASSERT $ == $099D
     CALL $3AF2
     CALL $54FD ; Game over also needs object cleanup and the complete HUD erase.

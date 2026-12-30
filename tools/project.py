@@ -308,6 +308,14 @@ def structural(chips, manifest):
                 or main[0x4e41:0x4e44]!=bytes.fromhex('c3bc3e')
                 or main[0x15ec:0x15ef]!=bytes.fromhex('cd913c')):
             raise ValueError('Three-trip results, HUD or rank dispatch changed')
+        # The guarded startup vector still reads the branch displacement
+        # at 0991 to enable NMI. The other three values are now literals.
+        if main[0x991] != 1:
+            raise ValueError('NMI enable byte at 0991 must remain 01')
+        for pc, expected in ((0x2b62, '3e0100862777'),
+                             (0x5c7c, '3e0100c35b5c'), (0x5cf8, '3e0900c34a5c')):
+            if main[pc:pc+6] != bytes.fromhex(expected):
+                raise ValueError(f'Chance hit increment or sound command changed at {pc:04X}')
         # These three selectors used to read bytes of the stage increment code.
         if main[0x4e27:0x4e30] != bytes.fromhex('3e1d00cde4073a0996'):
             raise ValueError('HUD command 5 must use STAGE before drawing its number')

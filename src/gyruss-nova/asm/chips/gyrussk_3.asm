@@ -1221,8 +1221,11 @@ ROUTED_SHOT_ACTIVE:
     DB $43,$95,$34,$7E,$CF,$F1,$77,$E1,$C9,$3A,$2C,$94,$D6,$08,$FE,$03 ; $5C5E
     DB $D0,$C3,$78,$5C ; $5C6E
     CALL $3023 ; Debounced coin event.
-    DB $A7,$20,$EF,$AF,$CD,$5B,$5C,$3A,$8B ; $5C75
-    DB $09,$C3,$5B,$5C ; $5C7E
+    DB $A7,$20,$EF,$AF,$CD,$5B,$5C ; $5C75
+    ; Keep the credit sound independent of the message operand at $098B.
+    LD A,$01 ; Credit-up follows the queued stop in attract and continue.
+    NOP
+    JP $5C5B
 
 ; Preserve original sound command35 despite moving DEC(HL) at0C27.
     LD A,($09C8)
@@ -1244,7 +1247,10 @@ ROUTED_SHOT_ACTIVE:
     DB $0E,$91,$B7,$C0,$3A,$58,$12,$C3,$4A,$5C,$3A,$0E,$91,$FE,$17,$D0 ; $5CBE
     DB $3A,$10,$08,$32,$0E,$91,$3A,$B5,$37,$C3,$4A,$5C,$3A,$00,$38,$32 ; $5CCE
     DB $0E,$91,$3A,$DD,$01,$C3,$4A,$5C,$3A,$00,$94,$E6,$01,$C8,$3A,$93 ; $5CDE
-    DB $9E,$21,$01,$90,$96,$C6,$18,$FE,$31,$D0,$3A,$8A,$09,$C3,$4A,$5C ; $5CEE
+    DB $9E,$21,$01,$90,$96,$C6,$18,$FE,$31,$D0 ; $5CEE
+    LD A,$09 ; Proximity cue formerly borrowed from $098A.
+    NOP
+    JP $5C4A
     DB $3A,$FC,$06,$C3,$4A,$5C,$3A,$2E,$93,$21,$01,$90,$96,$C6,$38,$FE ; $5CFE
     DB $71,$D0 ; $5D0E
     ; Keep the sound IDs formerly borrowed from $0DE1 and $0DD6.
@@ -1344,7 +1350,7 @@ ENTRY_NATIVE_VECTOR:
 ; 5FAF unused LD A,(nn), followed immediately by LD A,5A. Read an immutable
 ; low-ROM byte with the same13T instruction; address bytes balance full-ROM sum00.
 ; A and flags have no live use here. Never disable the native integrity checks.
-    DB $45,$96,$3A,$AF,$00,$3E,$5A,$32,$65,$94,$CD,$43,$0E,$CD,$F2,$3A ; $5FAD
+    DB $45,$96,$3A,$A4,$00,$3E,$5A,$32,$65,$94,$CD,$43,$0E,$CD,$F2,$3A ; $5FAD
     DB $C3,$0B,$08,$30,$31,$32,$33,$2E,$2F,$2C,$2D,$2A,$2B,$28,$29,$26 ; $5FBD
     DB $27,$24,$25,$22,$23,$20,$21,$26,$27,$24,$25,$2A,$2B,$28,$29,$2E ; $5FCD
     DB $2F,$2C,$2D,$30,$31,$32,$33,$2D,$2C,$2F,$2E,$29,$28,$2B,$2A,$25 ; $5FDD

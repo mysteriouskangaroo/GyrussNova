@@ -20,7 +20,9 @@ The real last-life branch at `$0989` arms state 8 after the native player save. 
 
 On the last life, the game replaces the pending sound queue at $9543 with
 one stop-all command ($00). This clears the looping ray, other effects
-and music. The countdown leaves later coin and resume sounds alone.
+and music. An accepted coin input during the countdown still queues the usual
+stop followed by the credit sound ($01), just as it does in attract mode.
+The credit sound ID is explicit so editing the player message cannot change it.
 
 When a player continues, the game recalculates the saved planet phase
 from that player's zero-based stage modulo 24 before restoring the turn.

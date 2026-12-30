@@ -40,13 +40,18 @@ tap(0x910,function()
  w(0x9543,2);w(0x9544,10);w(0x9545,10)
  trace("last life")
 end)
-local stops=0
+local stops,coins=0,0
+local function checkCoin(count)
+ check(coins==count,"credit command count "..coins.." expected "..count)
+ check(sound:read_u8(0x6000)==1 or sound:read_u8(0x6002)==1,"credit sound missing on sound CPU")
+end
 taps[#taps+1]=mem:install_write_tap(0xc100,0xc100,"continue-sound",function(_,v)
- if death then
+ if frame>=600 and frame<680 or death and r(0x942c)==8 then
   trace("command "..v)
-  if r(0x942c)==8 then
-   check(v==0,"gameplay audio queued during countdown")
-   if v==0 then
+  if v==1 then coins=coins+1 end
+  if death then
+   check(v==0 or v==1,"unexpected audio during countdown")
+   if v==0 and offer==0 then
     stops=stops+1
     check(sound:read_u8(0x6000)==10 or sound:read_u8(0x6002)==10,"fixture did not start the ray")
    end
@@ -71,8 +76,9 @@ end
 local last=-1
 emu.register_frame_done(function()
  assert(taps and dev.taps);frame=frame+1
- if frame==600 or frame==635 then sys["Coin 1"]:set_value(1) end
- if frame==606 or frame==641 then sys["Coin 1"]:set_value(0) end
+ if frame==600 then sys["Coin 1"]:set_value(1) end
+ if frame==606 then sys["Coin 1"]:set_value(0) end
+ if frame==610 then checkCoin(1) end
  if frame==680 then sys["1 Player Start"]:set_value(1) end
  if frame==686 then sys["1 Player Start"]:set_value(0) end
  local state=r(0x942c)
@@ -90,6 +96,13 @@ emu.register_frame_done(function()
    -- Fault injection: leave the stage intact but substitute Meptune's
    -- last combat wave for the cached planet in the active player's save.
    w(0x962b,2)
+  elseif offer==12 then
+   check(r(0x9406)==0,"expected no remaining credit")
+   sys["Coin 1"]:set_value(1)
+  elseif offer==18 then sys["Coin 1"]:set_value(0)
+  elseif offer==22 then
+   check(r(0x9406)==1,"coin did not credit")
+   checkCoin(2)
   elseif offer==30 then sys["1 Player Start"]:set_value(1) end
  elseif offer>=30 and not advanced then
   sys["1 Player Start"]:set_value(0)

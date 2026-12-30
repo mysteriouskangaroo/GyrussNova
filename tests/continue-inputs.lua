@@ -31,9 +31,21 @@ local function setup(player,cocktail,credits,held)
  w(0x9440,0);w(0x9441,5);w(0x9406,credits)
  w(0x942e,held);w(0x942f,0);w(0x9430,0)
  w(0x9620+32*(1-player),4)
+ cpu.state.BC.value=0 -- SAVE_TURN completed its LDIR.
  call(0x20e0)
 end
 local co=coroutine.create(function()
+ -- These two handlers also used to load constants from the game-over
+ -- message instructions. Check the complete decimal hit count and cue.
+ w(0x91ae,51);w(0x917e,0)
+ for hits=1,40 do
+  call(0x2b59)
+  check(r(0x917e)==(hits//10)*16+hits%10,"chance hit "..hits)
+ end
+ w(0x91ae,0);w(0x917e,0)
+ w(0x9669,255);w(0x9446,0);w(0x9543,0)
+ call(0x5cf8)
+ check(r(0x9543)==1 and r(0x9544)==9,"proximity sound")
  for _,cab in ipairs({{0,0},{1,0},{1,1}})do
   local player,cocktail=table.unpack(cab)
   local button=8<<player
