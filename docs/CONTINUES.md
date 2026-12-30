@@ -18,6 +18,17 @@ Holding a direction moves once immediately, then repeats after 24 ticks and ever
 
 The real last-life branch at `$0989` arms state 8 after the native player save. The three debounced coin paths converge at `$5C72`. The offer uses `$97C9..CB` for the tick divider, BCD seconds and previous Start levels. The confirm path inserts the score and stage with `$15A0`, refills only the current save and enters the same-player restore through `$13F4`. Decline and victory retain the native integrity check at `$427A`. Initials use the existing work area at `$9410..1A`.
 
+On the last life, the game replaces the pending sound queue at $9543 with
+one stop-all command ($00). This clears the looping ray, other effects
+and music. The countdown leaves later coin and resume sounds alone.
+
+When a player continues, the game recalculates the saved planet phase
+from that player's zero-based stage modulo 24 before restoring the turn.
+This keeps the chance-stage ships tied to the destination even if the
+saved phase is stale. The first and third groups use the planet's artwork.
+The second and fourth use the shared fighter artwork. Random routes
+and warning icons keep their existing selection rules.
+
 The offer clears the live objects for both game modes. A solo death usually
 leaves the center ships in play, so the solo resume path skips the ring load
 at `$38C6`. Acceptance now restores the 36 saved slots through `$36E9`
@@ -29,4 +40,4 @@ when play starts again.
 
 The 28 launch records formerly used 820 bytes. Nova stores seven bytes per batch, ten shared templates and twelve pairs of angle/route deltas. The Z80 expands a selected group once into `$97D0..EE`. The preview and release read the same bytes. Secondary launches use the buffer synchronously. No per-actor movement or collision loop needs to unpack data. The source IDs in `formation-catalog.json` stay stable. The builder decodes every referenced group, checks its rotation and reversal against the catalog and verifies the secondary aliases.
 
-Run `python tests/run_continues.py` after a local package build. The input fixtures check upright and cocktail control routing, cancellation and BCD credit debits. The gameplay fixture uses the packaged game, a later-loop player save, last-life and score seeds and coinage/free-play settings. It drives the cabinet inputs in MAME and writes the trace, snapshots and result under `src/gyruss-nova/build/continues/`. Separate ending and turn-restart scenarios cover the final Earth bypass and the next credit. These checks do not establish physical-board timing or release readiness.
+Run `python tests/run_continues.py` after a local package build. The input fixtures check upright and cocktail control routing, cancellation and BCD credit debits. The gameplay fixture uses the packaged game, a later-loop player save, last-life and score seeds and coinage/free-play settings. It drives the cabinet inputs in MAME and writes the trace, snapshots and result under `src/gyruss-nova/build/continues/`. The input tests seed a stale planet on every combat board for P1 and both P2 control layouts. The chance-stage replay starts the ray, queues more ray commands, checks the sound CPU during the countdown and forces a stale Meptune phase before accepting on board 15. It checks the ship renderer for both special groups on board 16. Separate ending and turn-restart scenarios cover the final Earth bypass and the next credit. These checks do not establish physical-board timing or release readiness.

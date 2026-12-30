@@ -773,11 +773,19 @@ CHECK_OTHER_TURN:
     DB $3E,$5A,$32,$65,$94,$3A,$67,$00,$32,$2C,$94,$C9,$38,$2A,$50,$05 ; $0953
     DB $60,$05,$70,$05,$80,$05,$A0,$0A,$80,$15,$60,$1A,$70,$05,$90,$05 ; $0963
     DB $C0,$05,$D0,$05,$D0,$05,$E8,$05,$F8,$15,$E0,$0A,$FF,$CD,$00,$14 ; $0973
-    DB $32,$00,$C0,$C3,$C3,$52,$11,$09,$01,$3A,$62,$96,$A7,$28,$01,$1C ; $0983
-    DB $FF,$11,$0B,$01,$FF ; $0993
-    CALL $20E0 ; Arm the countdown and latch held Start inputs.
-    NOP
-    NOP
+    DB $32,$00,$C0,$C3,$C3,$52 ; $0983
+    ASSERT $ == $0989
+    LD A,($9662)
+    ADD A,9 ; Player 1/2 message, then GAME OVER. RST $38 preserves DE.
+    LD E,A
+    LD D,1
+    RST $38
+    LD E,$0B
+    RST $38
+    LD A,$B4
+    LD ($9465),A ; Native attract-mode timeout.
+    CALL $20E0 ; Stop combat audio and arm the continue offer.
+    ASSERT $ == $099D
     CALL $3AF2
     CALL $54FD ; Game over also needs object cleanup and the complete HUD erase.
     DB $C3,$0B,$08 ; $09A3

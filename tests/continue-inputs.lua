@@ -68,6 +68,22 @@ local co=coroutine.create(function()
   tick(0,0,1,"release chord")
   tick(16,0,0,"finish with Fire")
   check(r(0x942c)==11 and r(0x9b45)==0x34 and r(0x9b46)==0x34 and r(0x9b47)==0x34,"saved initials")
+  -- Resume every combat board, with a different cached planet in the
+  -- selected save and a sentinel phase for the other player.
+  for stage=0,71 do
+   if stage%4~=3 then
+    setup(player,cocktail,0,0)
+    local save=0x9620+32*player
+    local opponent=0x9640-32*player
+    w(save+9,stage);w(save+10,17);w(save+11,(stage+4)%24)
+    w(opponent+11,21)
+    w(0x9440,1);w(0x942e,button)
+    call(0x4255)
+    check(r(0x942c)==2 and r(0x9662)==player,"free continue")
+    check(r(save+9)==stage and r(save+10)==17 and r(save+11)==stage%24,"planet on stage "..(stage+1))
+    check(r(opponent+11)==21,"opponent planet changed")
+   end
+  end
   for _,credits in ipairs({0,1,0x10,0x99})do
    setup(player,cocktail,credits,button)
    call(0x4255)

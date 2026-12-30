@@ -12,7 +12,7 @@ def scenario(name, seconds):
     out = ROOT / "src/gyruss-nova/build" / name
     report = out / "result.json"
     report.unlink(missing_ok=True)
-    evidence = run_mame("gyruss-nova", out, ROOT / f"tests/{name}.lua", {}, seconds=seconds)
+    evidence = run_mame("gyruss-nova", out, ROOT / f"tests/{name}.lua", {"GYRUSS_DEV_CONTROLS": str(ROOT / "tools/developer-controls.lua")}, seconds=seconds)
     if not report.exists():
         raise RuntimeError(f"Missing {report}, see {out}/mame.log")
     result = json.loads(report.read_text())
@@ -24,4 +24,5 @@ def scenario(name, seconds):
 if __name__ == "__main__":
     scenario("continue-inputs", 30)
     scenario("continue-solo", 75)
+    scenario("continue-chance", 110)
     scenario("continues", 200)
