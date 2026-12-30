@@ -6,9 +6,10 @@ ENTRY_PROJECT:
     LD A,L
     AND 6 ; Paired center layouts use icon slot 0. Singles use 2 or 4.
     JP ENTRY_CENTRAL_GATE
-    DEFS $5260-$,$00
-    ASSERT $ == $5260
+    DEFS $525F-$,$00
+    ASSERT $ == $525F
 ENTRY_PROJECT_RADIUS:
+    LD B,L ; Retain the selected profile across both component products.
     LD A,(IY+3)
     CALL ENTRY_COMPONENT
     PUSH AF ; signed Y, recovered in D after the second projection

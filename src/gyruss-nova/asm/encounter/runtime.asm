@@ -171,9 +171,9 @@ TUNE_EFFECTIVE_CAP:
     RST $08
     LD D,A ; Prefix map: native low nibble, private high two bits.
     LD A,C
-    AND $C0 ; Bit6 chance spacing; bit7 random-formation engine policy.
+    AND $C0 ; Bit6 mixed chance routes; bit7 random-formation engine policy.
     OR D
-    AND $CF ; Native prefix plus spacing/random policy; private bits stay separate.
+    AND $CF ; Native prefix plus mix/random policy; private bits stay separate.
     LD ($9EAD),A
     LD A,D
     RRCA
@@ -363,6 +363,7 @@ TUNE_PICK_FORMATION:
     LD A,($9EAD)
     RLCA
     RET NC
+    LD D,A ; Rotated bit 6 selects mixed chance groups.
     LD A,6
     CALL $3739 ; DRAW_PLANET
     LD B,A
@@ -370,36 +371,32 @@ TUNE_PICK_FORMATION:
     OR A
     LD A,B
     JR Z,TUNE_PICK_REGULAR
-    ADD A,24 ; All four bonus records per planet are eligible.
+    CP 20
+    JR NC,TUNE_PICK_BONUS ; Earth is always a bonus route.
+    LD A,D
+    AND C ; Unused third fractional bit from DRAW_PLANET, independent of variant.
+    LD A,B
+    JP M,TUNE_PICK_REGULAR
+TUNE_PICK_BONUS:
+    ADD A,24
     JR TUNE_PICK_SELECTED
 TUNE_PICK_REGULAR:
-    ; Two choices per planet, except Neptune and Uranus have only one.
-    ; Center on Saturn so only the two negative pairs need folding.
-    SRL A ; 0..11
-    SUB 4
-    JR NC,TUNE_PICK_INDEX
-    SRA A ; -4,-3,-2,-1 become -2,-2,-1,-1
-TUNE_PICK_INDEX:
-    ADD A,2 ; 0,0,1,1,2,3,4,5,6,7,8,9 in the regular catalog
+    SRL A
     LD HL,$1602
     RST $08
-    ASSERT $ <= $9740
-    DEFS $9740-$,0
-    ASSERT $ == $9740
 TUNE_PICK_SELECTED:
     LD ($9B2F),A
     LD E,A
     AND 3
     LD B,A
-    LD A,E
-    AND $FC
+    XOR E
     CP 24
     JR C,TUNE_PICK_REGULAR_ROW
     SUB 22
     JR TUNE_PICK_POINTER
 TUNE_PICK_REGULAR_ROW:
-    SUB 1
-    JR NC,TUNE_PICK_POINTER
+    DEC A
+    JP P,TUNE_PICK_POINTER
     LD A,23
 TUNE_PICK_POINTER:
     ADD A,A
@@ -422,10 +419,9 @@ TUNE_RELEASE_BATCH:
     LD A,($9EAD)
     RLCA
     LD A,(HL)
-    CALL C,$160C
+    CALL C,$160E
 TUNE_RELEASE_COUNT:
     JP $0464 ; Native kill count plus a separate unappeared-member count.
-    NOP
 ; New-game path skips helpers in the retired inline padding5F76..5F7E.
 TUNE_NEW_GAME:
     CALL $14C4

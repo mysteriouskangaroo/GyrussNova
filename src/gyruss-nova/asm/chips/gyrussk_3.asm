@@ -130,9 +130,9 @@
     ASSERT $ == $4538
 ENTRY_ICON_BANK:
     LD E,A
-    LD A,($91AE) ; 00 combat, 33 chance. Banks are exactly $10 apart.
-    AND $10
-    ADD A,E
+    LD A,($9B2F)
+    CP 24
+    LD A,E
     RET
     ASSERT $ == $4540
     DB $35,$DD,$21,$20,$9E,$FD,$21,$90,$9E,$DD,$35,$00,$CD,$93,$2C ; $4540
@@ -544,7 +544,7 @@ MARS_PLANET_SUM_LOOP:
     LD A,($9609)
     DB $47,$04,$3A,$95,$12,$C6,$01,$27,$10,$FB,$21,$40,$00,$19,$EB,$0E ; $4E30
     DB $05
-    JP $3EBC ; TRIPS_HUD also draws the native stage digits.
+    JP $3EBC ; TRIP_HUD also draws the native stage digits.
     DB $C9,$3A,$E0,$C0,$2F,$32,$31,$94,$C3,$19,$10,$83 ; $4E44
     DB $00,$BC,$00,$2E,$00,$83,$00,$75,$01,$F4,$01,$3B,$00,$14,$03,$BA ; $4E50
     DB $01,$A2,$00,$16,$0F,$D2,$03,$83,$00,$3E,$0F,$21,$03,$83,$00,$C7 ; $4E60
@@ -570,8 +570,8 @@ MARS_PLANET_SUM_LOOP:
     DB $C9 ; $4F10
 
 ; Challenge-only1.5x route/position ticks. No extra bullet updates/fire calls.
-    LD HL,$9D40
-    JR $4EDB
+    LD A,1
+    JP CHANCE_VECTOR
 
 ; New cycle0/1/2 is three regular waves,3 is chance. Preserve native speeds
 ; for each planet's first-wave formation across all three mirrored entries.
@@ -713,14 +713,14 @@ NOVA_FORMATION_ROUTE:
     INCLUDE "../warnings/project.asm"
     ASSERT $ == $526F
 ; Template, tick stride, angle/route A, angle/route B, first B tick. Source IDs at right.
-    DB $47,$06,$40,$02,$40,$03,$1F ; $4446
-    DB $32,$0E,$D0,$00,$B0,$80,$08 ; $5212
-    DB $32,$0C,$70,$08,$10,$88,$01 ; $5231
-    DB $52,$07,$80,$15,$7E,$14,$08 ; $526F
-    DB $52,$07,$00,$95,$FE,$94,$08 ; $528B
-    DB $32,$0A,$B0,$01,$10,$81,$01 ; $52CC
-    DB $5C,$09,$B0,$0A,$B0,$0B,$2E ; $5329
-    DB $5C,$09,$D0,$0C,$D0,$0D,$2E ; $5345
+    DB $38,$06,$40,$02,$40,$03,$1F ; $4446
+    DB $2E,$0E,$D0,$00,$B0,$80,$08 ; $5212
+    DB $2E,$0C,$70,$08,$10,$88,$01 ; $5231
+    DB $3D,$07,$80,$15,$7E,$14,$08 ; $526F
+    DB $3D,$07,$00,$95,$FE,$94,$08 ; $528B
+    DB $2E,$0A,$B0,$01,$10,$81,$01 ; $52CC
+    DB $42,$09,$B0,$0A,$B0,$0B,$2E ; $5329
+    DB $42,$09,$D0,$0C,$D0,$0D,$2E ; $5345
     DEFS $52A7-$,0
     INCLUDE "../warnings/project-x.asm"
     DB $CD,$28,$14,$32,$00,$C0,$C3,$BE,$20 ; $52C3
@@ -729,18 +729,59 @@ NOVA_FORMATION_ROUTE:
     DEFS $52E6-$,0
     INCLUDE "../warnings/forecast.asm"
     ASSERT $ == $5329
-; Launch templates: count, then one $16xx delta offset per ship.
-    DB $08,$6D,$6D,$6D,$6D,$6D,$6D,$6D,$6D
-    DB $0A,$6D,$6D,$6D,$6D,$6D,$6D,$6D,$6D,$6D,$6D
-    DB $09,$6D,$6D,$6D,$6D,$6F,$6D,$6F,$6F,$6F
-    DB $0A,$6D,$6F,$6D,$6F,$6D,$6D,$71,$6D,$71,$6D
-    DB $09,$6D,$73,$75,$77,$79,$6D,$7B,$7D,$7F
-    DB $09,$6D,$6D,$6F,$6D,$6D,$6D,$71,$71,$6D
-    DB $09,$6D,$6D,$6F,$6D,$6D,$6D,$6F,$6D,$6F
-    DB $09,$6D,$6D,$6D,$6F,$6D,$6D,$6F,$6F,$6F
-    DB $09,$6D,$6F,$6D,$81,$6D,$6D,$83,$6F,$83
-    DB $09,$6D,$6F,$81,$6D,$6D,$6D,$6F,$81,$6D
+; Each stream stores four delta indices, low nibble first. Five-ship
+; streams lead with an implicit zero. Bonus waves use both full streams.
+    DB $08,$00,$00,$00,$00
+    DB $0A,$00,$00,$00,$00
+    DB $09,$00,$10,$10,$11
+    DB $0A,$01,$01,$02,$02
+    DB $09,$43,$65,$70,$98
+    DB $09,$10,$00,$20,$02
+    DB $09,$10,$00,$10,$10
+    DB $09,$00,$01,$10,$11
+    DB $09,$01,$0A,$B0,$B1
+    DB $09,$A1,$00,$10,$0A
+    ASSERT $ == $535B
+BATCH_DELTA:
+    LD A,B
+    SUB 5
+    JR Z,BATCH_ZERO
+    LD A,(HL)
+    BIT 0,B
+    JR Z,BATCH_LOW
+    INC L
+    RRCA
+    RRCA
+    RRCA
+    RRCA
+BATCH_LOW:
+    AND 15
+    ADD A,A
+BATCH_ZERO:
+    ADD A,$6D
+    RET
+    ASSERT $ == $5370
+; Chance normally takes one increment. Regular entrants take two from
+; their own planet, including preview ticks. Return doubled components
+; for the second/third tick fast paths. Exits use the usual chance vector.
+CHANCE_VECTOR:
+    CP (IX+10)
+    JP NZ,$0D10
+    LD A,(IX+4)
+    CP 16
+    JP NC,$0D10
+    LD HL,$37B9
+    RST $10
+    EX DE,HL
+    CALL $4F37
+    EX DE,HL
+    ADD HL,HL
+    EX DE,HL
+    SLA C
+    RL B
+    RET
 BATCH_BASE:
+    LD B,A
     EXX
     LD A,(DE)
     INC DE
@@ -791,34 +832,34 @@ ENTRY_REFLECT_OFFSET:
     INCLUDE "../warnings/component.asm"
     ASSERT $ == $5466
 ; Template, tick stride, angle/route A, angle/route B, first B tick. Source IDs at right.
-    DB $66,$09,$30,$8A,$30,$8A,$2E ; $5361
-    DB $66,$09,$50,$8C,$50,$8C,$2E ; $537D
-    DB $32,$0B,$60,$13,$20,$93,$01 ; $5409
-    DB $70,$08,$D0,$04,$D0,$04,$29 ; $5466
-    DB $3D,$08,$70,$84,$70,$84,$29 ; $5482
-    DB $32,$0E,$70,$18,$10,$98,$01 ; $54BA
-    DB $32,$0B,$60,$19,$20,$99,$01 ; $54D9
-    DB $7A,$0A,$90,$1A,$90,$1D,$33 ; $5536
+    DB $47,$09,$30,$8A,$30,$8A,$2E ; $5361
+    DB $47,$09,$50,$8C,$50,$8C,$2E ; $537D
+    DB $2E,$0B,$60,$13,$20,$93,$01 ; $5409
+    DB $4C,$08,$D0,$04,$D0,$04,$29 ; $5466
+    DB $33,$08,$70,$84,$70,$84,$29 ; $5482
+    DB $2E,$0E,$70,$18,$10,$98,$01 ; $54BA
+    DB $2E,$0B,$60,$19,$20,$99,$01 ; $54D9
+    DB $51,$0A,$90,$1A,$90,$1D,$33 ; $5536
     DEFS $549E-$,0
     INCLUDE "../warnings/dispatch.asm"
-    ASSERT $ == $54BA
+    ASSERT $ == $54BE
     INCLUDE "../continue/accept.asm"
     DEFS $54F8-$,0
     INCLUDE "../warnings/arrows.asm"
     ASSERT $ == $5536
 ; Template, tick stride, angle/route A, angle/route B, first B tick. Source IDs at right.
-    DB $7A,$0A,$B0,$1F,$B0,$22,$33 ; $556E
-    DB $32,$12,$30,$24,$D0,$A4,$01 ; $55A6
-    DB $32,$12,$F0,$25,$90,$A5,$01 ; $55C5
-    DB $84,$0A,$80,$26,$00,$A6,$01 ; $5622
+    DB $51,$0A,$B0,$1F,$B0,$22,$33 ; $556E
+    DB $2E,$12,$30,$24,$D0,$A4,$01 ; $55A6
+    DB $2E,$12,$F0,$25,$90,$A5,$01 ; $55C5
+    DB $56,$0A,$80,$26,$00,$A6,$01 ; $5622
     DEFS $5552-$,0
     INCLUDE "../warnings/spare.asm"
     ASSERT $ == $556E
 ; Template, tick stride, angle/route A, angle/route B, first B tick. Source IDs at right.
-    DB $84,$0A,$90,$29,$F0,$A9,$01 ; $563E
-    DB $84,$0A,$F0,$29,$90,$A9,$01 ; $5676
-    DB $32,$0E,$60,$2C,$20,$AC,$01 ; $5692
-    DB $32,$0E,$A0,$2D,$60,$AD,$01 ; $56B1
+    DB $56,$0A,$90,$29,$F0,$A9,$01 ; $563E
+    DB $56,$0A,$F0,$29,$90,$A9,$01 ; $5676
+    DB $2E,$0E,$60,$2C,$20,$AC,$01 ; $5692
+    DB $2E,$0E,$A0,$2D,$60,$AD,$01 ; $56B1
     DEFS $558A-$,0
     INCLUDE "../warnings/project-tile.asm"
     ASSERT $ == $55A6
@@ -1303,7 +1344,7 @@ ENTRY_NATIVE_VECTOR:
 ; 5FAF unused LD A,(nn), followed immediately by LD A,5A. Read an immutable
 ; low-ROM byte with the same13T instruction; address bytes balance full-ROM sum00.
 ; A and flags have no live use here. Never disable the native integrity checks.
-    DB $45,$96,$3A,$11,$00,$3E,$5A,$32,$65,$94,$CD,$43,$0E,$CD,$F2,$3A ; $5FAD
+    DB $45,$96,$3A,$8C,$00,$3E,$5A,$32,$65,$94,$CD,$43,$0E,$CD,$F2,$3A ; $5FAD
     DB $C3,$0B,$08,$30,$31,$32,$33,$2E,$2F,$2C,$2D,$2A,$2B,$28,$29,$26 ; $5FBD
     DB $27,$24,$25,$22,$23,$20,$21,$26,$27,$24,$25,$2A,$2B,$28,$29,$2E ; $5FCD
     DB $2F,$2C,$2D,$30,$31,$32,$33,$2D,$2C,$2F,$2E,$29,$28,$2B,$2A,$25 ; $5FDD

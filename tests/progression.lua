@@ -83,7 +83,7 @@ local co=coroutine.create(function()
    mem:write_u8(0x9014,math.max((c.stage&252)-1,0))
    mem:write_u8(0x9011,c.heading);mem:write_u8(0x9012,0x79);mem:write_u8(0x9013,0xb3)
    mem:write_u8(0x9813,0x6b);mem:write_u8(0x9810,0x91);mem:write_u8(0x901a,4)
-   if c.kind=='chance'then mem:write_u8(0x901a,1);mem:write_u8(0x9017,10)end
+   if c.kind=='chance'then mem:write_u8(0x9014,23);mem:write_u8(0x901a,1);mem:write_u8(0x9017,10)end
    mem:write_u8(0x9400,c.phase or 0);mem:write_u8(0x9b0a,((c.phase or 0)-1)%256)
    cpu.state.IX.value=0x9010;cpu.state.IY.value=0x9810
    if c.kind=='enemy' then mem:write_u8(0x9e47,1)end -- Direct native vector, no frame clock.

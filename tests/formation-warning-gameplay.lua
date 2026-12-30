@@ -255,6 +255,16 @@ after_flight("warning-live-outgoing-direction",function()
  if probe.actor~=actor then return end
  if probe.count>=16 then return end
  probe.count=probe.count+1
+ if recent.id==13 or recent.id==15 then
+  local shape,arrow=stream_cells(stream)
+  local sx=position(shape.address)
+  local ax=position(arrow.address)
+  -- Upright sprite center is 120+x-9.5. Either centering mode has
+  -- that same horizontal center. Allow a tie on a vertical exit.
+  if math.abs(107+x-ax)>math.abs(107+x-sx) then
+   fail(string.format("Low Curl crossed toward the D at step %d, rotation %d",probe.count,recent.rotation))
+  end
+ end
  if probe.count==16 then
   local _,arrow=stream_cells(stream);local code=arrow.code;local index=nil
   for i,c in ipairs(config.arrow_codes)do if c==code then index=i-1;break end end
@@ -341,6 +351,12 @@ for _,kind in ipairs({"install_read_tap","install_write_tap"})do
    if not reading and ((pc==0xa6ee and a==0x9b0b)or(pc==0xa6f1 and a==0x9b26)or
      (pc==0xa6fc and a==0x9b08)or(pc==0xa6ff and a==0x9b27))then return end
   end
+  if reading and pc==0x453c and a==0x9b2f then return end -- Published icon bank.
+  if reading and cpu.state.IX.value==0x9b24 and cpu.state.IY.value==0x9b08 and
+     ((pc==0x5373 and a==0x9b2e) or (pc==0x5379 and a==0x9b28))then return end
+  -- Low Curl reads the forecast actor's route at 544A (PC after operands).
+  if pc==0x544d and kind=='install_read_tap' and a==0x9b29 and
+     cpu.state.IX.value==0x9b24 and cpu.state.IY.value==0x9b08 then return end
   -- Accelerated updates use the same 9B24/9B08 forecast fixture.
   -- Admit only its heading and two split position words at these helpers.
   if cpu.state.IX.value==0x9b24 and cpu.state.IY.value==0x9b08 and (

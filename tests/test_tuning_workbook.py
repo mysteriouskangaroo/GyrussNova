@@ -39,8 +39,8 @@ class WorkbookTests(unittest.TestCase):
         book = load_workbook(self.path)
         sheet = book['Tuning']
         sheet.delete_rows(9, 7)
-        sheet.tables['LoopTuning'].ref = 'A4:Y8'
-        sheet['O8'] = 117
+        sheet.tables['LoopTuning'].ref = 'A4:Z8'
+        sheet['P8'] = 117
         book.save(self.path)
         book.close()
         saved = self.path.read_bytes()
@@ -64,15 +64,15 @@ class WorkbookTests(unittest.TestCase):
         settings=Path(self.temp.name)/'slots.json'
         target=Path(self.temp.name)/'progression.json'
         target.write_text('{"unchanged":true}')
-        self.edit(I15=12,J15=12,K15=12,L15=12,S15=10)
+        self.edit(J15=12,K15=12,L15=12,M15=12,T15=10)
         settings.write_text('{"ordinary_movers":11,"enemy_bullets":9}')
         with patch.object(p,'SLOTS',settings):
             with self.assertRaises(ValueError) as error:
                 w.import_workbook(self.path,target)
-            for field in ('I','J','K','L','S'):
+            for field in ('J','K','L','M','T'):
                 self.assertIn(f'Tuning!{field}15',str(error.exception))
             self.assertEqual(target.read_text(),'{"unchanged":true}')
-            self.edit(**{f'{field}{n}':9 for field in 'IJKLS' for n in range(5,16)})
+            self.edit(**{f'{field}{n}':9 for field in 'JKLMT' for n in range(5,16)})
             w.import_workbook(self.path,target)
             self.assertEqual(json.loads(target.read_text())['loops'][10]['enemy_bullet_max'],9)
 
@@ -114,16 +114,16 @@ class WorkbookTests(unittest.TestCase):
         self.assertEqual(book.sheetnames, ['Tuning', 'Field guide', 'How to use'])
         last = max(cell.row for cell in book['Tuning']['A'] if cell.value is not None)
         self.assertIn(last, (8, 15))
-        self.assertEqual(book['Tuning'].tables['LoopTuning'].ref, f'A4:Y{last}')
-        self.assertEqual(len(book['Tuning'].data_validations.dataValidation), 23)
-        for i in range(1, 26):
+        self.assertEqual(book['Tuning'].tables['LoopTuning'].ref, f'A4:Z{last}')
+        self.assertEqual(len(book['Tuning'].data_validations.dataValidation), 24)
+        for i in range(1, 27):
             self.assertIsNotNone(book['Tuning'].cell(4, i).comment)
             self.assertTrue(book['Field guide'].cell(i+1, 2).value)
 
     def test_edited_cells_reach_actual_profile_and_encounter_bytes(self):
-        self.edit(C5=125, D5=200, E5=175, F5=125, G5='Yes', H5=150,
-                  I5=7, J5=1, K5=2, L5=3, M5=130, N5=120, S5=8,
-                  O5=150, P5=117, Q5=200, R5=125, T5=1, U5=2, V5=2, W5=4, X5=200)
+        self.edit(C5=125, D5=200, E5=175, F5=125, G5='Yes', H5='Yes', I5=150,
+                  J5=7, K5=1, L5=2, M5=3, N5=130, O5=120, T5=8,
+                  P5=150, Q5=117, R5=200, S5=125, U5=1, V5=2, W5=2, X5=4, Y5=200)
         destination = Path(self.temp.name)/'config.json'
         edited = w.import_workbook(self.path, destination)
         expected = copy.deepcopy(self.document)
@@ -133,7 +133,7 @@ class WorkbookTests(unittest.TestCase):
             enemy_bullet_max=8, enemy_shot_speed_max_percent=150,
             enemy_shot_spread_max_percent=200, formation_shot_spread_max_percent=125, asteroid_interval_min_seconds=1,
             asteroid_interval_max_seconds=2, beam_interval_min_seconds=2,
-            beam_interval_max_seconds=4, beam_width_max_percent=200,random_formations=True)
+            beam_interval_max_seconds=4, beam_width_max_percent=200,random_formations=True,include_enemy_formations=True)
         self.assertEqual(edited, expected)
         self.assertEqual(json.loads(destination.read_text()), expected)
         self.assertEqual(p.encode(edited)[0], 0xf9)
@@ -144,10 +144,10 @@ class WorkbookTests(unittest.TestCase):
     def test_bad_edits_never_replace_generated_config(self):
         destination = Path(self.temp.name)/'config.json'
         destination.write_bytes(b'preserve this config')
-        for cells in ({'C5':120},{'S5':11},{'N5':125},{'P5':151},{'P5':99},{'T5':1},{'T5':2,'U5':1},
-                      {'V5':1,'W5':9},{'O5':'=100+25'},{'O5':1.25},
-                      {'P5':True},{'B5':'1-25'},{'A6':1},{'C5':None},
-                      {'A16':12},{'V4':'Extra field'},{'Q5':99},{'Q5':201},{'Q5':115.5},{'Q5':None},{'G5':'Maybe'},{'G5':True},{'D5':175},{'F5':175},{'D5':True}):
+        for cells in ({'C5':120},{'T5':11},{'O5':125},{'Q5':151},{'Q5':99},{'U5':1},{'U5':2,'V5':1},
+                      {'W5':1,'X5':9},{'P5':'=100+25'},{'P5':1.25},
+                      {'Q5':True},{'B5':'1-25'},{'A6':1},{'C5':None},
+                      {'A16':12},{'W4':'Extra field'},{'R5':99},{'R5':201},{'R5':115.5},{'R5':None},{'H5':'Maybe'},{'H5':True},{'G5':'Maybe'},{'G5':True},{'D5':175},{'F5':175},{'D5':True}):
             with self.subTest(cells=cells):
                 shutil.copy2(w.WORKBOOK,self.path)
                 self.edit(**cells)
@@ -159,7 +159,7 @@ class WorkbookTests(unittest.TestCase):
     def test_grouping_moves_appended_formation_aim_next_to_regular_aim(self):
         book = load_workbook(self.path)
         sheet = book['Tuning']
-        sheet.delete_cols(24, 2)
+        sheet.delete_cols(24, 3)
         del sheet.tables['LoopTuning'].tableColumns[23:]
         for i, (key, heading, *_rest) in enumerate(w.PREVIOUS_GROUPED_COLUMNS, 1):
             sheet.cell(4, i, heading)
@@ -175,14 +175,14 @@ class WorkbookTests(unittest.TestCase):
         book = load_workbook(self.path)
         self.addCleanup(book.close)
         sheet = book['Tuning']
-        self.assertEqual([sheet[c].value for c in ('Q6', 'R6', 'Y6')], [193, 125, 85])
-        self.assertEqual(sheet['M3'].value, 'ENEMY FIRING')
-        self.assertIn('M3:S3', sheet.merged_cells)
+        self.assertEqual([sheet[c].value for c in ('R6', 'S6', 'Z6')], [193, 125, 85])
+        self.assertEqual(sheet['N3'].value, 'ENEMY FIRING')
+        self.assertIn('N3:T3', sheet.merged_cells)
 
     def test_older_workbook_preserves_each_loops_shared_aim(self):
         book = load_workbook(self.path)
         sheet = book['Tuning']
-        sheet.delete_cols(23, 3)
+        sheet.delete_cols(23, 4)
         del sheet.tables['LoopTuning'].tableColumns[22:]
         for i, (key, heading, *_rest) in enumerate(w.PREVIOUS_GROUPED_COLUMNS[:22], 1):
             sheet.cell(4, i, heading)
@@ -197,7 +197,7 @@ class WorkbookTests(unittest.TestCase):
                          [row['enemy_shot_spread_max_percent'] for row in old['loops']])
         w.group_workbook(self.path, self.path)
         self.assertEqual(w.read_workbook(self.path),old)
-        self.edit(R6=200)
+        self.edit(S6=200)
         edited = w.read_workbook(self.path)['loops'][1]
         self.assertEqual(edited['enemy_shot_spread_max_percent'],137)
         self.assertEqual(edited['formation_shot_spread_max_percent'],200)
@@ -205,7 +205,7 @@ class WorkbookTests(unittest.TestCase):
     def test_shared_frequency_and_speed_migrate_by_loop_and_then_edit_independently(self):
         book = load_workbook(self.path)
         sheet = book['Tuning']
-        sheet.delete_cols(24, 2)
+        sheet.delete_cols(24, 3)
         del sheet.tables['LoopTuning'].tableColumns[23:]
         for i, (key, heading, *_rest) in enumerate(w.SHARED_FIRE_COLUMNS, 1):
             sheet.cell(4, i, heading)
@@ -218,7 +218,7 @@ class WorkbookTests(unittest.TestCase):
         w.group_workbook(self.path, self.path)
         row = w.read_workbook(self.path)['loops'][1]
         self.assertEqual((row['formation_fire_percent'], row['formation_shot_speed_max_percent']), (120, 137))
-        self.edit(N6=100, P6=110)
+        self.edit(O6=100, Q6=110)
         row = w.read_workbook(self.path)['loops'][1]
         self.assertEqual((row['enemy_fire_percent'], row['enemy_shot_speed_max_percent']), (120, 137))
         self.assertEqual((row['formation_fire_percent'], row['formation_shot_speed_max_percent']), (100, 110))
@@ -231,27 +231,27 @@ class WorkbookTests(unittest.TestCase):
             self.addCleanup(book.close)
             sheet = book['Tuning']
             rules = sheet.data_validations.dataValidation
-            for column, limit in (('X', '250'), ('O', '150'), ('P', '150'), ('Q', '200'), ('R', '200')):
+            for column, limit in (('Y', '250'), ('P', '150'), ('Q', '150'), ('R', '200'), ('S', '200')):
                 for n in range(5, 9):
                     rule, = [r for r in rules if f'{column}{n}' in r.sqref]
                     self.assertEqual((rule.type, rule.formula1, rule.formula2), ('whole', '100', limit))
-            self.assertIn('100..250', sheet['X4'].comment.text)
-            self.assertEqual(book['Field guide']['D25'].value, 'Integer 100..250')
-        self.edit(X5=100, X6=200, X7=225, X8=250)
+            self.assertIn('100..250', sheet['Y4'].comment.text)
+            self.assertEqual(book['Field guide']['D26'].value, 'Integer 100..250')
+        self.edit(Y5=100, Y6=200, Y7=225, Y8=250)
         document = w.read_workbook(self.path)
         self.assertEqual(list(p.encode_density(document)[9:40:10]), [0,19,26,35])
         for bad in (99, 250.5, 251):
-            self.edit(X8=bad)
+            self.edit(Y8=bad)
             with self.assertRaises(ValueError):
                 w.read_workbook(self.path)
 
     def test_center_armor_chance(self):
         self.use_eleven_rows()
-        self.edit(Y5=0, Y6=50, Y7=75, Y8=100, Y9=25)
+        self.edit(Z5=0, Z6=50, Z7=75, Z8=100, Z9=25)
         doc = w.read_workbook(self.path)
         self.assertEqual(p.armor_thresholds(doc)[:5], bytes((0,128,192,255,64)))
         for invalid in (-1, 101, 0.5, 'yes', '=50'):
-            self.edit(Y5=invalid)
+            self.edit(Z5=invalid)
             with self.assertRaises(ValueError):
                 w.read_workbook(self.path)
 
@@ -300,7 +300,7 @@ class WorkbookTests(unittest.TestCase):
             else:
                 self.assertNotIn(w.SLOWDOWN_MARKER, heading)
             sheet.cell(4, i, w.PLAYER_HELP[key][0])
-        self.assertEqual(marked, ['C', 'E', 'H'])
+        self.assertEqual(marked, ['C', 'E', 'I'])
         self.assertTrue(all(len(dv.promptTitle) <= 32 for dv in sheet.data_validations.dataValidation))
         book.save(exported)
         book.close()
@@ -320,7 +320,7 @@ class WorkbookTests(unittest.TestCase):
             w.read_workbook(self.path)
 
     def test_clarifying_saved_workbook_preserves_edited_settings_and_table(self):
-        self.edit(C5=125, E5=150, I5=4, T5=2, U5=3, D5=200)
+        self.edit(C5=125, E5=150, J5=4, U5=2, V5=3, D5=200)
         expected = w.read_workbook(self.path)
         before_book = load_workbook(self.path)
         before = list(before_book['Tuning'].iter_rows(min_row=5, max_row=15, values_only=True))
@@ -336,8 +336,8 @@ class WorkbookTests(unittest.TestCase):
         self.assertEqual(list(sheet.iter_rows(min_row=5, max_row=15, values_only=True)), before)
         self.assertEqual([c.value for c in sheet[4]], [c[1] for c in w.COLUMNS])
         self.assertEqual([c.name for c in sheet.tables['LoopTuning'].tableColumns], [c[1] for c in w.COLUMNS])
-        self.assertEqual(len(sheet.data_validations.dataValidation), 23)
-        for i in range(1, 26):
+        self.assertEqual(len(sheet.data_validations.dataValidation), 24)
+        for i in range(1, 27):
             self.assertIn('Example:', sheet.cell(4, i).comment.text)
             self.assertTrue(book['Field guide'].cell(i+1, 5).value)
         self.assertIn('Between whole formations', [row[0].value for row in book['How to use']])
@@ -354,7 +354,7 @@ class WorkbookTests(unittest.TestCase):
         sheet = book['Tuning']
         sheet['U5'].comment = Comment('My combat spacing choice', 'Player')
         sheet.tables['LoopTuning'].autoFilter.add_filter_column(3, ['150'])
-        sheet.tables['LoopTuning'].sortState = SortState(ref='A4:Y15',
+        sheet.tables['LoopTuning'].sortState = SortState(ref='A4:Z15',
             sortCondition=[SortCondition(ref='D5:D15')])
         book.save(self.path)
         book.close()
@@ -368,18 +368,19 @@ class WorkbookTests(unittest.TestCase):
         self.addCleanup(book.close)
         sheet = book['Tuning']
         self.assertEqual(sheet['D5'].comment.text, 'My combat spacing choice')
-        self.assertEqual(sheet.tables['LoopTuning'].autoFilter.filterColumn[0].colId, 7)
-        self.assertEqual(sheet.tables['LoopTuning'].sortState.sortCondition[0].ref, 'H5:H15')
-        self.assertEqual([sheet.cell(3, i).value for i in (1, 3, 8, 13, 20, 22, 25)], [g[0] for g in w.GROUPS])
+        self.assertEqual(sheet.tables['LoopTuning'].autoFilter.filterColumn[0].colId, 8)
+        self.assertEqual(sheet.tables['LoopTuning'].sortState.sortCondition[0].ref, 'I5:I15')
+        self.assertEqual([sheet.cell(3, i).value for i in (1, 3, 9, 14, 21, 23, 26)], [g[0] for g in w.GROUPS])
         rules = {str(dv.sqref): dv for dv in sheet.data_validations.dataValidation}
         self.assertEqual(rules['D5:D15'].formula1, '"100,125,150,200"')
         self.assertEqual(rules['G5:G15'].formula1, '"Yes,No"')
-        self.assertIn('M3:S3', sheet.merged_cells)
-        self.assertEqual(rules['Q5:Q15'].formula1, '100')
-        self.assertEqual(rules['Q5:Q15'].formula2, '200')
-        self.assertIn('LOWER(T5)', rules['T5:T15'].formula1)
-        self.assertIn('LOWER(V5)', rules['V5:V15'].formula1)
-        self.assertIn('8.415', rules['V5:V15'].formula1)
+        self.assertEqual(rules['H5:H15'].formula1, '"Yes,No"')
+        self.assertIn('N3:T3', sheet.merged_cells)
+        self.assertEqual(rules['R5:R15'].formula1, '100')
+        self.assertEqual(rules['R5:R15'].formula2, '200')
+        self.assertIn('LOWER(U5)', rules['U5:U15'].formula1)
+        self.assertIn('LOWER(W5)', rules['W5:W15'].formula1)
+        self.assertIn('8.415', rules['W5:W15'].formula1)
         repeated = Path(self.temp.name)/'regrouped.xlsx'
         w.group_workbook(output, repeated)
         self.assertEqual(w.read_workbook(repeated), expected)

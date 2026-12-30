@@ -19,39 +19,39 @@ UNPACK_BATCH:
     EXX
     LD L,A
     LD H,$53
+    LD A,($91AE)
+    OR A
+    LD A,10
+    JR NZ,BATCH_COUNT
     LD A,(HL)
+BATCH_COUNT:
     INC L
     LD DE,$97D0
+    PUSH DE
     LD (DE),A
     INC E
-    LD B,A
     SRL A
     PUSH AF
-    LD A,B
-    INC A
-    SRL A
-    LD B,A
+    ADC A,0
     CALL BATCH_BASE
     LD A,1
     CALL BATCH_STREAM
     POP AF
-    LD B,A
     CALL BATCH_BASE
     EXX
     LD A,(DE)
     EXX
     CALL BATCH_STREAM
+    POP HL
     EXX
     POP HL
     POP DE
     POP BC
     EXX
-    LD HL,$97D0
     RET
 BATCH_STREAM:
     PUSH AF
-    LD A,(HL)
-    INC L
+    CALL BATCH_DELTA
     EXX
     LD L,A
     LD A,(HL)

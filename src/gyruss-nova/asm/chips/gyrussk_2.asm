@@ -153,9 +153,9 @@ SHOT_RADIUS:
     ASSERT $ == $2154
 ; Template, tick stride, angle/route A, angle/route B, first B tick. Source IDs at right.
     DB $29,$0E,$D0,$80,$F0,$00,$08 ; $166D
-    DB $32,$0B,$60,$12,$E0,$92,$01 ; $20D2
-    DB $3D,$08,$10,$06,$10,$06,$29 ; $2154
-    DB $32,$0A,$80,$09,$80,$09,$33 ; $3023
+    DB $2E,$0B,$60,$12,$E0,$92,$01 ; $20D2
+    DB $33,$08,$10,$06,$10,$06,$29 ; $2154
+    DB $2E,$0A,$80,$09,$80,$09,$33 ; $3023
     DEFS $2170-$,0
 
 ; Clear logical state and output radius, plus second output record when paired-shot mode owns it.
@@ -1075,7 +1075,7 @@ SPINNER_NEXT:
     ASSERT $ <= $34FE
     DEFS $34FE-$,$00
 SPINNER_XOR_BALANCE:
-    DB $6C ; Unreachable padding; preserve native XOR34A3-35A2=ED after3551 row folding.
+    DB $6F ; Unreachable padding; preserve native XOR34A3-35A2=ED after3551 row folding.
     DEFS $3500-$,$00
     LD A,($9605)
     ADD A,C ; C is the actual initialized group size,3 or4.

@@ -9,12 +9,12 @@ their original meanings.
 | Columns | Gameplay group | Controls kept together |
 | --- | --- | --- |
 | A-B | Stages | Trip number and stage range |
-| C-G | **Formations** | Incoming speed, combat gap, chance extra speed, chance gap, random group types |
-| H-L | Ring attackers | Independent enemy speed, overall ring-attacker limit and the three during-entry limits |
-| M-S | Enemy firing | Regular and formation pairs for frequency, bullet speed and aim, then a shared bullet limit |
-| T-U | Asteroids | Minimum and maximum appearance waits |
-| V-X | Beams | Minimum and maximum appearance waits and endpoint gap |
-| Y | Armor | Green armor chance per ship on first reaching the center |
+| C-H | **Formations** | Incoming speed, combat gap, chance extra speed, chance gap, random group types and mixed chance stages |
+| I-M | Ring attackers | Independent enemy speed, overall ring-attacker limit and the three during-entry limits |
+| N-T | Enemy firing | Regular and formation pairs for frequency, bullet speed and aim, then a shared bullet limit |
+| U-V | Asteroids | Minimum and maximum appearance waits |
+| W-Y | Beams | Minimum and maximum appearance waits and endpoint gap |
+| Z | Armor | Green armor chance per ship on first reaching the center |
 
 **Green armor chance %** accepts whole numbers from 0 to 100. Each ordinary
 ship gets one roll when it first settles in a ring or starts there. A roll of
@@ -44,7 +44,7 @@ still determines the loop.
 
 **Formation controls are now adjacent:** C = Incoming group speed %, D = Within
 combat group: gap %, E = Chance-stage extra speed %, F = Within chance group:
-gap %, G = Random incoming group types. The Field guide follows the same order.
+gap %, G = Random incoming group types, H = Include enemy formations in chance stage. The Field guide follows the same order.
 
 One row applies to a **trip through all six planets** (a **loop** in the code).
 Each planet has three combat stages and a **chance stage**, the bonus round
@@ -155,28 +155,29 @@ All examples below are illustrative; edit the workbook to choose actual values.
 | E: **Chance-stage extra speed % [SLOWDOWN RISK >100%]** (Bonus %) | An additional speed multiplier on the bonus (chance) stage, where enemies do not shoot. Multiply this by Incoming group speed to get the total chance-stage movement rate. | Incoming 125 with Chance 150 gives 187.5% of original movement speed. Set this to 100 to use Incoming group speed without an extra multiplier. | 100,125,150,175 |
 | F: **Within chance group: gap %** (Bonus spacing %) | The wait between enemies launching within a chance-stage group. Higher values spread enemies out along the same path. The incoming/chance speed settings also affect how fast that wait counts down. | At 100% movement speeds, 200 doubles a 10-tick launch wait to 20 ticks. Zero waits stay zero; very long waits stop at 255 ticks. | 100,125,150,200 |
 | G: **Random incoming group types** (Random formations) | Yes picks four different planets per wave, then a formation and direction for each. Death or a new wave resets the choices. This applies to combat and bonus waves. | Either Earth formation rules out both Earth shapes for the rest of the wave. No keeps the planet sequence and the fixed two-warps sweep. | Yes,No |
+| H: **Include enemy formations in chance stage** | Allows regular formations on randomized bonus stages. | With G and H set to Yes, each planet except Earth has a 50% chance to use a regular formation. Earth keeps its bonus shapes. | Yes,No |
 
 ### Ring Attackers
 
 | Column and setting (old label) | What it changes | Example | Allowed values |
 | --- | --- | --- | --- |
-| H: **Independent enemy speed % [SLOWDOWN RISK >100%]** (Enemy %) | How quickly enemies move and turn when they are outside the scripted incoming-group movement. The original difficulty setting still affects their underlying speed. | 150 runs the same movement updates 50% faster. It does not speed up your ship or enemy bullets. | 100,125,150 |
-| I: **Attackers from rings: max** (Center max) | Limit on ordinary attackers released from the parked enemy rings. Applies after entry ends and also limits all three during-entry settings. It is a ceiling, not a requested enemy count; shared slots can mean fewer attackers. | 4 allows up to four ring attackers at once; 0 stops new ring attacks but incoming groups still move. 12 is the effective maximum; legacy 13 also means 12. The asteroid has its own reserved slot. | Integer 0..13 |
-| J: **During entry: 3 warps max** (Entry max: 3 warps) | Limit on attackers leaving the parked rings while groups are still entering on a stage showing 3 WARPS. It does not limit the incoming group itself. Also limited by Attackers from rings: max. | 0 lets groups enter without new ring attacks. 2 permits up to two ring attackers at once, with replacements after they finish. | Integer 0..13 |
-| K: **During entry: 2 warps max** (Entry max: 2 warps) | The same during-entry ring-attacker limit for a stage showing 2 WARPS. Existing attackers finish normally; incoming groups are not counted as ring attackers. | If this is 5 but Attackers from rings: max is 3, at most three ring attackers are allowed during entry. | Integer 0..13 |
-| L: **During entry: 1 warp max** (Entry max: 1 warp) | The same during-entry ring-attacker limit for the 1 WARP/survival stage. When all entry groups have launched, the overall ring-attacker limit applies. | 2 allows two at once. If one finishes and its slot becomes free, another may launch; this does not mean only two attacks in the whole stage. | Integer 0..13 |
+| I: **Independent enemy speed % [SLOWDOWN RISK >100%]** (Enemy %) | How quickly enemies move and turn when they are outside the scripted incoming-group movement. The original difficulty setting still affects their underlying speed. | 150 runs the same movement updates 50% faster. It does not speed up your ship or enemy bullets. | 100,125,150 |
+| J: **Attackers from rings: max** (Center max) | Limit on ordinary attackers released from the parked enemy rings. Applies after entry ends and also limits all three during-entry settings. It is a ceiling, not a requested enemy count; shared slots can mean fewer attackers. | 4 allows up to four ring attackers at once; 0 stops new ring attacks but incoming groups still move. 12 is the effective maximum; legacy 13 also means 12. The asteroid has its own reserved slot. | Integer 0..13 |
+| K: **During entry: 3 warps max** (Entry max: 3 warps) | Limit on attackers leaving the parked rings while groups are still entering on a stage showing 3 WARPS. It does not limit the incoming group itself. Also limited by Attackers from rings: max. | 0 lets groups enter without new ring attacks. 2 permits up to two ring attackers at once, with replacements after they finish. | Integer 0..13 |
+| L: **During entry: 2 warps max** (Entry max: 2 warps) | The same during-entry ring-attacker limit for a stage showing 2 WARPS. Existing attackers finish normally; incoming groups are not counted as ring attackers. | If this is 5 but Attackers from rings: max is 3, at most three ring attackers are allowed during entry. | Integer 0..13 |
+| M: **During entry: 1 warp max** (Entry max: 1 warp) | The same during-entry ring-attacker limit for the 1 WARP/survival stage. When all entry groups have launched, the overall ring-attacker limit applies. | 2 allows two at once. If one finishes and its slot becomes free, another may launch; this does not mean only two attacks in the whole stage. | Integer 0..13 |
 
 ### Enemy Firing
 
 | Column and setting (old label) | What it changes | Example | Allowed values |
 | --- | --- | --- | --- |
-| M **Regular firing frequency %** | Firing opportunities outside the incoming formation. | 110 gives 11 opportunities per 128 frames. | 100, 110, 120, 130 |
-| N **Formation firing frequency %** | Firing opportunities along a formation path. | 100 gives 10 opportunities per 128 frames. | 100, 110, 120, 130 |
-| O **Regular bullet speed: max %** | Maximum launch speed for independent ships, relative to original stage speed. | 150 allows up to 1.5 times the stage speed. | Integer 100..150 |
-| P **Formation bullet speed: max %** | Maximum launch speed for ships following an incoming formation. | 100 keeps the original speed for every formation bullet. | Integer 100..150 |
-| Q **Regular aim variation: max %** | Sideways scatter outside formation entry. | 100 keeps the original target. | Integer 100..200 |
-| R **Formation aim variation: max %** | Sideways scatter on formation paths. | 125 allows scatter up to one quarter of the original firing half-angle. | Integer 100..200 |
-| S **Enemy bullets on screen: max** | Simultaneous enemy bullets shared across both groups. | 0 prevents new enemy shots. | Integer 0..10 |
+| N **Regular firing frequency %** | Firing opportunities outside the incoming formation. | 110 gives 11 opportunities per 128 frames. | 100, 110, 120, 130 |
+| O **Formation firing frequency %** | Firing opportunities along a formation path. | 100 gives 10 opportunities per 128 frames. | 100, 110, 120, 130 |
+| P **Regular bullet speed: max %** | Maximum launch speed for independent ships, relative to original stage speed. | 150 allows up to 1.5 times the stage speed. | Integer 100..150 |
+| Q **Formation bullet speed: max %** | Maximum launch speed for ships following an incoming formation. | 100 keeps the original speed for every formation bullet. | Integer 100..150 |
+| R **Regular aim variation: max %** | Sideways scatter outside formation entry. | 100 keeps the original target. | Integer 100..200 |
+| S **Formation aim variation: max %** | Sideways scatter on formation paths. | 125 allows scatter up to one quarter of the original firing half-angle. | Integer 100..200 |
+| T **Enemy bullets on screen: max** | Simultaneous enemy bullets shared across both groups. | 0 prevents new enemy shots. | Integer 0..10 |
 
 A ring attacker can use the regular settings while an incoming group is still
 on screen. When a ship leaves its entry path it switches to the regular
@@ -188,16 +189,16 @@ an eligible frame. Chance stages remain free of enemy fire.
 
 | Column and setting (old label) | What it changes | Example | Allowed values |
 | --- | --- | --- | --- |
-| T: **Asteroid wait: min seconds** (Asteroid min s) | Lower end of the random wait from one asteroid appearance to the next. A new combat stage also chooses an initial wait. Use stock in both asteroid cells for original timing. | Min 2 and max 3 choose a target wait of 2-3 combat seconds. This is measured from appearance to appearance, not from when the previous asteroid disappears. | stock, or seconds > 0 and <= 4.2075 |
-| U: **Asteroid wait: max seconds** (Asteroid max s) | Upper end of the asteroid wait. Must be at least the minimum. Active hazards and other game rules can delay the actual appearance; READY and planet travel do not count as combat time. | Min 2 and max 2 target a fixed 2-second wait, rounded to a game tick. A busy game can delay it. Both cells stock restore original timing; the largest numeric wait is 4.2075 seconds. | stock, or seconds > 0 and <= 4.2075 |
+| U: **Asteroid wait: min seconds** (Asteroid min s) | Lower end of the random wait from one asteroid appearance to the next. A new combat stage also chooses an initial wait. Use stock in both asteroid cells for original timing. | Min 2 and max 3 choose a target wait of 2-3 combat seconds. This is measured from appearance to appearance, not from when the previous asteroid disappears. | stock, or seconds > 0 and <= 4.2075 |
+| V: **Asteroid wait: max seconds** (Asteroid max s) | Upper end of the asteroid wait. Must be at least the minimum. Active hazards and other game rules can delay the actual appearance; READY and planet travel do not count as combat time. | Min 2 and max 2 target a fixed 2-second wait, rounded to a game tick. A busy game can delay it. Both cells stock restore original timing; the largest numeric wait is 4.2075 seconds. | stock, or seconds > 0 and <= 4.2075 |
 
 ### Beams
 
 | Column and setting (old label) | What it changes | Example | Allowed values |
 | --- | --- | --- | --- |
-| V: **Beam wait: min seconds** (Beam min s) | Lower end of the random wait between beam-enemy appearances. A new combat stage also chooses an initial wait. Use stock in both beam cells for original timing. | Min 4 and max 6 choose a target wait of 4-6 combat seconds between appearances. A smaller pair asks for more frequent appearances when the game permits them. | stock, or seconds > 0 and <= 8.415 |
-| W: **Beam wait: max seconds** (Beam max s) | Upper end of the beam wait. Must be at least the minimum. An active beam, occupied object slots or other game rules can delay the next appearance; the timer never forces a spawn. | Min 4 and max 4 target a fixed 4-second wait, rounded to two-frame ticks. Both cells stock restore original timing; the largest numeric wait is 8.415 seconds. | stock, or seconds > 0 and <= 8.415 |
-| X: **Beam endpoint gap: max %** (Beam width max %) | Maximum distance between the two beam endpoints, relative to the original gap. Each appearance randomly chooses a gap from original width up to this maximum. The sweep and collisions follow that width. | 100 keeps the original gap. 200 allows about twice the gap. At 250 the widest possible gap is about 248% because angles round down to whole steps. | Integer 100..250 |
+| W: **Beam wait: min seconds** (Beam min s) | Lower end of the random wait between beam-enemy appearances. A new combat stage also chooses an initial wait. Use stock in both beam cells for original timing. | Min 4 and max 6 choose a target wait of 4-6 combat seconds between appearances. A smaller pair asks for more frequent appearances when the game permits them. | stock, or seconds > 0 and <= 8.415 |
+| X: **Beam wait: max seconds** (Beam max s) | Upper end of the beam wait. Must be at least the minimum. An active beam, occupied object slots or other game rules can delay the next appearance; the timer never forces a spawn. | Min 4 and max 4 target a fixed 4-second wait, rounded to two-frame ticks. Both cells stock restore original timing; the largest numeric wait is 8.415 seconds. | stock, or seconds > 0 and <= 8.415 |
+| Y: **Beam endpoint gap: max %** (Beam width max %) | Maximum distance between the two beam endpoints, relative to the original gap. Each appearance randomly chooses a gap from original width up to this maximum. The sweep and collisions follow that width. | 100 keeps the original gap. 200 allows about twice the gap. At 250 the widest possible gap is about 248% because angles round down to whole steps. | Integer 100..250 |
 
 ## Try one change at a time
 
@@ -613,7 +614,8 @@ reports and preserves the candidate without deploying it or approving hardware.
 
 `random_formations` is a strict per-loop boolean generated from the workbook's
 Yes/No column. Bit7 of row byte2 and cache9EAD controls selection; the low
-nibble still holds the native slot prefix and bit6 still controls bonus spacing.
+nibble holds the native slot prefix. Bit 6 controls mixed chance formations.
+The independent spacing settings use the packed table at 9F96 through 9F9B.
 No table size or actor/bullet pool changes are required.
 
 Each wave draws four different planets. Each planet gets one place in
@@ -636,6 +638,11 @@ This takes at most three comparisons and never retries.
 
 The top two bits of the low product byte select a bonus record. Combat
 and survival use the top bit for planets with two eligible formations.
+With column H enabled, the third fractional bit selects the regular pool
+for about half of the non-Earth draws on a randomized chance stage.
+The planet is removed once regardless of the pool. A regular group retains
+its own icon and motion vector. Both streams expand to five ships and use
+chance-stage launch spacing, movement speed and exit rules.
 A separate sample determines rotation and direction. The warning and
 the incoming ships use the same choices.
 

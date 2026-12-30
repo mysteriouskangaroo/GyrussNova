@@ -56,7 +56,11 @@ class ProgressionTests(unittest.TestCase):
                 self.document['loops'][0].update(bonus_speed_percent=speed,bonus_launch_spacing_percent=spacing)
                 self.assertEqual(p.encode(self.document)[0] & 0xc0,
                                  code<<6)
-                self.assertEqual(bool(p.encode_density(self.document)[2]&64),spacing==125)
+                for mix in (True, False):
+                    self.document['loops'][0]['include_enemy_formations'] = mix
+                    table = p.encode_density(self.document)
+                    self.assertEqual(bool(table[2]&64), mix)
+                    self.assertEqual(table[124]>>2 & 3, p.SPACING_CODES[spacing])
 
     def test_spacing_presets_pack_independently_without_growing_table(self):
         speeds=p.encode(self.document)

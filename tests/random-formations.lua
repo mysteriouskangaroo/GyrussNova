@@ -66,7 +66,7 @@ local function setup(c)
   cpu.state.IY.value=0x9e90
   call(0x454f)
  elseif c.kind=="draw"then
-  mem:write_u8(0x9ead,128)
+  mem:write_u8(0x9ead,c.mixed and 192 or 128)
   mem:write_u8(0x91ae,c.bonus and 51 or 0)
   c.step=1
   draw(c)
@@ -87,7 +87,7 @@ local function setup(c)
   c.rng=c.selector or (index*19)%256
   mem:write_u8(0x9400,c.rng)
   if c.random_policy then
-   mem:write_u8(0x9ead,128)
+   mem:write_u8(0x9ead,c.mixed and 192 or 128)
    mem:write_u8(0x94b6,(c.type_selector-c.rng)%256)
   end
   c.phase="queued";call(0x004f)
@@ -264,13 +264,20 @@ local function finish(c)
    if mem:read_u8(0x9b03)~=0 or cpu.state.IX.value~=0x9010 then fail("first appearance must clear the cue and preserve actor IX")end
    -- Preparing another route must not alter this actor's source vector.
    local vector=c.id&0xfc;if vector>0 then vector=vector-1 end
-   local base=c.bonus and 0x9d40 or mem:read_u16(0x37b9+vector*2)
+   local base=c.id>=24 and 0x9d40 or mem:read_u16(0x37b9+vector*2)
    c.vector_angular=mem:read_u16(base+6);c.vector_radial=mem:read_u16(base+54)
+   -- The direct appearance-clock call above bypassed the real state-0
+   -- launch transition. Put the actor in its incoming flight state.
+   mem:write_u8(0x901a,1)
    mem:write_u8(0x9b2f,(c.id+4)%24);mem:write_u8(0x9011,20)
    cpu.state.IX.value=0x9010;cpu.state.IY.value=0x9810
    c.phase="vector";call(0x4f16);return false
   elseif c.phase=="vector"then
-   if cpu.state.DE.value~=c.vector_angular or cpu.state.BC.value~=c.vector_radial then fail("route vector changed with next queued type")end
+   if c.bonus and c.id<24 then
+    c.vector_angular=(2*c.vector_angular)&65535
+    c.vector_radial=(2*c.vector_radial)&65535
+   end
+   if cpu.state.DE.value~=c.vector_angular or cpu.state.BC.value~=c.vector_radial then fail(string.format("id %d vector %04x/%04x expected %04x/%04x",c.id,cpu.state.DE.value,cpu.state.BC.value,c.vector_angular,c.vector_radial))end
    local row=math.max(((c.stage%24)&252)-1,0)
    local base=c.bonus and 0x9d40 or mem:read_u16(0x37b9+row*2)
    c.vector_angular=mem:read_u16(base+6);c.vector_radial=mem:read_u16(base+54)

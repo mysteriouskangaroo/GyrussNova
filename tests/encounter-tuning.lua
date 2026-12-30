@@ -50,7 +50,7 @@ local co=coroutine.create(function()
   if pending~=0 and board%4<3 then cap=math.min(cap,profile.entry[board%4+1])end
   cap=math.min(cap,12)
   local extra=math.min(math.max(cap-1,0),2)
-  check(mem:read_u8(a.CAP_NATIVE_MAX)==cap-extra+(profile.spacing==125 and 64 or 0)+(profile.random and 128 or 0),'effective native cap/spacing')
+  check(mem:read_u8(a.CAP_NATIVE_MAX)==cap-extra+(profile.mixed and 64 or 0)+(profile.random and 128 or 0),'effective native cap/spacing')
   check(mem:read_u8(a.CAP_EXTRA_MAX)==extra and mem:read_u8(a.CAP_SHOT_MAX)==profile.shots,'private/shot caps')
   check(mem:read_u8(a.TUNE_HALF)==16,'stage starts native beam width')
   mem:write_u8(a.TUNE_HALF,11)
@@ -59,7 +59,7 @@ local co=coroutine.create(function()
    local expected=math.min(profile.total,12)
    if value~=0 and board%4<3 then expected=math.min(expected,profile.entry[board%4+1])end
    local private=math.min(math.max(expected-1,0),2)
-   check(mem:read_u8(a.CAP_NATIVE_MAX)==expected-private+(profile.spacing==125 and 64 or 0)+(profile.random and 128 or 0),'cached native cap')
+   check(mem:read_u8(a.CAP_NATIVE_MAX)==expected-private+(profile.mixed and 64 or 0)+(profile.random and 128 or 0),'cached native cap')
    check(mem:read_u8(a.CAP_EXTRA_MAX)==private and mem:read_u8(a.CAP_SHOT_MAX)==profile.shots,'cached private/shot caps')
    check(mem:read_u8(a.TUNE_HALF)==11,'same stage keeps live beam width')
   end

@@ -54,7 +54,7 @@ RANK_DONE:
     DEFS $3D73-$,0
     ASSERT $ == $3D73
 LIFE_COUNT_ONLY:
-    LD BC,$0711 ; Normal life redraws leave TRIPS and CREDIT in place.
+    LD BC,$0711 ; Normal life redraws leave TRIP and CREDIT in place.
     JP $42DF
     ASSERT $ <= $3D79
     DEFS $3D79-$,0

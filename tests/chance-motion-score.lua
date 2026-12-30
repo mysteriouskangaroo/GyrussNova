@@ -20,7 +20,7 @@ for _,stage in ipairs({2,6,10,14,18,22})do for batch=0,3 do
 end end
 for route in pairs(selectors)do for side=0,1 do for _,speed in ipairs(nova and {0,50} or {0})do cases[#cases+1]={kind="motion",route=route,side=side,speed=speed}end end end
 table.sort(cases,function(a,b)return a.route*200+a.side*100+a.speed<b.route*200+b.side*100+b.speed end)
-if nova then for player=0,1 do for tier=1,3 do for hits=0,40 do
+if nova then for player=0,1 do for tier=1,4 do for hits=0,40 do
  cases[#cases+1]={kind="award",player=player,hits=hits,tier=tier}
 end end end end
 -- Start just short of each life milestone. A 30k award must pay twice
@@ -72,7 +72,7 @@ local function setup(c)
   end
   c.samples_needed=math.floor(ticks/3);c.native_ticks=c.samples_needed*3
   mem:write_u8(0x9015,c.route+c.side*128)
-  mem:write_u8(0x901a,1);mem:write_u8(0x9810,255)
+  mem:write_u8(0x9014,23);mem:write_u8(0x901a,1);mem:write_u8(0x9810,255)
   mem:write_u8(0x9813,64+c.side*128)
   call(0x26ef)
  else
@@ -88,7 +88,7 @@ local function setup(c)
    local a=score_addr(c.player)
    mem:write_u8(a+1,(c.start//1000%10)*16);mem:write_u8(a+2,c.start//10000)
   end
-  call(0xd14)
+  call(0xd16)
  end
 end
 local function check(c)
@@ -123,7 +123,7 @@ local function check(c)
  if c.hits==40 and c.frame<c.tier then
   for a=0x9500,0x953f do mem:write_u8(a,255)end
   mem:write_u8(0x9432,0);mem:write_u8(0x9433,0)
-  c.frame=c.frame+1;c.phase="queue";call(0xd14);return false
+  c.frame=c.frame+1;c.phase="queue";call(0xd16);return false
  end
  if c.dip and mem:read_u8(0x9600)~=({3,5,4,4})[c.dip+1] then fail("extra life milestone lost or repeated")end
  if score(score_addr(1-c.player))~=0 then fail("other player score changed")end

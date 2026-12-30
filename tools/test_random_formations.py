@@ -19,15 +19,18 @@ def main():
   cases.append(dict(kind='init',immediate=True,stage=(f['id']%24//4)*4+(3 if f['chance'] else 0),
                     batch=f['batch']-1,side=0,bonus=f['chance'],records=formations[f['storage_id']]['records'],id=f['id']))
  cases.extend(dict(kind='asteroid',frame=frame) for frame in range(256))
- for bonus,pool in ((False,regular),(True,chance)):
+ # Fractional bits select a variant first, then the family. Earth stays bonus.
+ mixed = [[value for j in range(4) for value in (b[j],r[j*len(r)//4] if i<5 else b[j])]
+          for i,(b,r) in enumerate(zip(chance,regular))]
+ for bonus,pool in ((False,regular),(True,chance),(True,mixed)):
   # Cover each of the 6*5*4*3 ordered planet draws, plus repeated and
   # changing RNG samples to exercise both ends of the variant ranges.
   for ranks in itertools.product(*(range(n) for n in (6,5,4,3))):
    samples=[(rank*256+128)//n for rank,n in zip(ranks,(6,5,4,3))]
-   cases.append(dict(kind='draw',bonus=bonus,pool=pool,samples=samples))
+   cases.append(dict(kind='draw',bonus=bonus,mixed=pool is mixed,pool=pool,samples=samples))
   for sample in range(256):
    for samples in ([sample]*4,[sample,(sample*7)%256,255-sample,(sample*31)%256]):
-    cases.append(dict(kind='draw',bonus=bonus,pool=pool,samples=samples))
+    cases.append(dict(kind='draw',bonus=bonus,mixed=pool is mixed,pool=pool,samples=samples))
 
  for stage in range(24):
   bonus=stage%4==3
@@ -62,6 +65,18 @@ def main():
       random_policy=True,type_selector=(choice*256+128)//24,selector=(choice*16+(choice%2))%256))
     if phase==1:
      cases.append(dict(cases[-1],selector=cases[-1]['selector']^1))
+ # Exercise all 48 first-draw buckets on both sides. A ninth-ship
+ # template grows a second five-member stream with its own base route.
+ for choice in range(48):
+  f=formations[mixed[choice//8][choice%8]]
+  records=f['records']
+  if len(records)==9:
+   records=records[:5]+[records[5]]+[[a,r,t+records[1][2]-1] for a,r,t in records[5:]]
+  for side in (0,1):
+   cases.append(dict(kind='init',stage=75,batch=choice%4,side=side,bonus=True,
+     records=records,inner=f['inner'],paired=f['paired'],cw=f['low_route_clockwise'],
+     id=f['id'],glyph_code=f['glyph_code'],random_policy=True,mixed=True,
+     type_selector=(choice*256+128)//48,selector=choice*4+side))
  for cancel,overwrite in ((True,False),(False,True)):
   for stage in (0,3,20,23):
    f=formations[(24 if stage%4==3 else 0)+(stage//4)*4]

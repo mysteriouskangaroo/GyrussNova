@@ -1,5 +1,5 @@
 ; The arrow covers the corrected crossing. Put the shape on its
-; nearest side. The projected left tile stays within x=0..208.
+; trailing side on Low Curl and the nearest side otherwise. The projected left tile stays within x=0..208.
 ENTRY_OUTER_COLUMN:
     CALL ENTRY_ROUND_PAIR
     CPL

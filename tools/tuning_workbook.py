@@ -38,6 +38,7 @@ COLUMNS = (
     ('formation_shot_spread_max_percent', 'Formation spread max %', 'Aim variation during formation entry.', '100 = stock aiming', 'Integer 100..200'),
     ('formation_fire_percent', 'Formation fire %', 'Incoming group firing opportunities.', '100 = 10 opportunities per 128 frames', '100,110,120,130'),
     ('formation_shot_speed_max_percent', 'Formation shot speed max %', 'Bullet speed during entry.', '100 = stock stage bullet speed', 'Integer 100..150'),
+    ('include_enemy_formations', 'Include enemy formations in chance stage', 'Mix in regular formations.', 'No = bonus formations only', 'Yes,No'),
 )
 
 # Keep the original layout importable when changing the player-facing layout.
@@ -112,6 +113,9 @@ PLAYER_HELP = {
     'beam_width_max_percent': ('Beam endpoint gap: max %',
         'Maximum distance between the two beam endpoints, relative to the original gap. Each appearance randomly chooses a gap from original width up to this maximum. The sweep and collisions follow that width.',
         '100 keeps the original gap. 200 allows about twice the gap. At 250 the widest possible gap is about 248% because angles round down to whole steps.'),
+    'include_enemy_formations': ('Include enemy formations in chance stage',
+        'With random groups enabled, each drawn planet except Earth has a 50% chance to use its regular formation. Earth keeps its bonus formations. All groups have ten targets and cannot fire.',
+        'Yes mixes both pools. No keeps bonus formations only. Ordered waves keep their original sequence.'),
     'random_formations': ('Random incoming group types',
         'Yes picks four different planets per wave, then a formation and direction for each. Death or a new wave resets the choices. This applies to combat and bonus waves.',
         'Either Earth formation rules out both Earth shapes for the rest of the wave. No keeps the planet sequence and the fixed two-warps sweep.'),
@@ -126,7 +130,7 @@ LEGACY_BY_KEY = dict(zip((c[0] for c in UNGROUPED_COLUMNS), LEGACY_HEADINGS))
 GROUPS = (
     ('STAGES', ('loop', 'boards')),
     ('FORMATIONS', ('formation_speed_percent', 'formation_launch_spacing_percent',
-        'bonus_speed_percent', 'bonus_launch_spacing_percent', 'random_formations')),
+        'bonus_speed_percent', 'bonus_launch_spacing_percent', 'random_formations', 'include_enemy_formations')),
     ('RING ATTACKERS', ('enemy_speed_percent', 'center_attack_max',
         'center_attack_entry_max.3_warps', 'center_attack_entry_max.2_warps',
         'center_attack_entry_max.1_warp')),
@@ -157,9 +161,11 @@ COLUMNS = tuple((key, heading + (SLOWDOWN_MARKER if key in SLOWDOWN_RISKS else '
 
 # Earlier grouped sheets ended with beams, then optional armor and formation aim.
 _by_key = {c[0]: c for c in COLUMNS}
-SHARED_FIRE_COLUMNS = COLUMNS[:12] + tuple(_by_key[key] for key in (
+BEFORE_MIX = tuple(c for c in COLUMNS if c[0] != 'include_enemy_formations')
+BOOLEAN_KEYS = {'random_formations', 'include_enemy_formations'}
+SHARED_FIRE_COLUMNS = BEFORE_MIX[:12] + tuple(_by_key[key] for key in (
     'enemy_fire_percent', 'enemy_bullet_max', 'enemy_shot_speed_max_percent',
-    'enemy_shot_spread_max_percent', 'formation_shot_spread_max_percent')) + COLUMNS[19:]
+    'enemy_shot_spread_max_percent', 'formation_shot_spread_max_percent')) + BEFORE_MIX[19:]
 PREVIOUS_GROUPED_COLUMNS = tuple(c for c in SHARED_FIRE_COLUMNS if c[0] != 'formation_shot_spread_max_percent') + (
     next(c for c in COLUMNS if c[0] == 'formation_shot_spread_max_percent'),)
 
@@ -179,8 +185,8 @@ def workbook_columns(sheet):
                 for cell in line if cell.value is not None), default=0)
     if size > len(COLUMNS):
         raise ValueError('Tuning has extra columns; only the supported settings are imported')
-    if size in (21, 22, 23, len(COLUMNS)):  # Only complete versions, including both new fields together.
-        for layout in (COLUMNS, SHARED_FIRE_COLUMNS, PREVIOUS_GROUPED_COLUMNS, UNGROUPED_COLUMNS):
+    if size in (21, 22, 23, 25, len(COLUMNS)):  # Only complete versions, including both new fields together.
+        for layout in (COLUMNS, BEFORE_MIX, SHARED_FIRE_COLUMNS, PREVIOUS_GROUPED_COLUMNS, UNGROUPED_COLUMNS):
             if size > len(layout) or (layout is COLUMNS and size != len(COLUMNS)):
                 continue
             for i, (key, heading, *_rest) in enumerate(layout[:size], 1):
@@ -213,7 +219,7 @@ def field_value(row, key):
     value = row
     for part in key.split('.'):
         value = value[part]
-    return ('Yes' if value else 'No') if key=='random_formations' else 'stock' if value is None else value
+    return ('Yes' if value else 'No') if key in BOOLEAN_KEYS else 'stock' if value is None else value
 
 
 def read_workbook(path=WORKBOOK):
@@ -242,7 +248,7 @@ def read_workbook(path=WORKBOOK):
                 if key == 'boards':
                     boards = value
                     continue
-                if key=='random_formations':
+                if key in BOOLEAN_KEYS:
                     if not isinstance(value,str)or value.strip().lower()not in('yes','no'):
                         raise ValueError(f'Tuning!{cell.coordinate} ({heading}): enter Yes or No')
                     value=value.strip().lower()=='yes'
@@ -264,6 +270,7 @@ def read_workbook(path=WORKBOOK):
                     row[parent][child] = value
                 else:
                     row[key] = value
+            row.setdefault('include_enemy_formations', False)
             row.setdefault('center_armor_percent', 0)  # Pre-armor workbooks retain one-hit play.
             row.setdefault('formation_fire_percent', row['enemy_fire_percent'])
             row.setdefault('formation_shot_speed_max_percent', row['enemy_shot_speed_max_percent'])
@@ -321,7 +328,7 @@ def set_validations(sheet, columns, last=LAST_ROW):
         if key in ('loop', 'boards'):
             continue
         letter = get_column_letter(i)
-        if key == 'random_formations':
+        if key in BOOLEAN_KEYS:
             dv = DataValidation(type='list', formula1='"Yes,No"')
         elif key == 'beam_width_max_percent':
             dv = DataValidation(type='whole', operator='between', formula1=100, formula2=250)
@@ -341,7 +348,7 @@ def set_validations(sheet, columns, last=LAST_ROW):
         dv.errorStyle = 'stop'
         dv.errorTitle = 'Unsupported setting'
         dv.error = 'Allowed: '+allowed+'. Timer min/max pairs are checked together at build time.'
-        dv.promptTitle = PLAYER_HELP[key][0]
+        dv.promptTitle = PLAYER_HELP[key][0][:32]
         dv.prompt = (baseline+'. Allowed: '+allowed)[:255]
         sheet.add_data_validation(dv)
         dv.add(f'{letter}{FIRST_ROW}:{letter}{last}')
@@ -513,7 +520,7 @@ def explain_workbook(book):
         table.tableColumns[i-1].name = heading
         for dv in sheet.data_validations.dataValidation:
             if f'{get_column_letter(i)}{FIRST_ROW}' in dv:
-                dv.promptTitle = PLAYER_HELP[key][0]
+                dv.promptTitle = PLAYER_HELP[key][0][:32]
                 dv.prompt = (example + ' Allowed: ' + allowed)[:255]
         for j, value in enumerate((heading, explanation+ risk, baseline, allowed, example), 1):
             cell = guide.cell(i+1, j, value)
@@ -541,7 +548,7 @@ def explain_workbook(book):
         ('Speed versus enemy gaps', 'Speed is how fast enemies travel along their route. Within-group gap is the wait before the next enemy in that SAME formation launches, not a fixed pixel distance. At Incoming 150, Within combat group: gap 150 roughly preserves the original real-time launch wait. The route stays the same size.'),
         ('Between whole formations', 'There is no spreadsheet control for the wait between whole formations. The native release rules and available slots determine when the next group launches. Warnings overlap the outgoing group and add no launch wait; about two seconds is a preview target, not a guaranteed pause. Within-group gaps can affect how long a formation takes to enter.'),
         ('Chance speed multiplies', 'Chance-stage total speed = Incoming group speed x Chance-stage extra speed / 100. Example: 125 x 150 / 100 = 187.5%. The within-group launch waits count down on that faster clock too; music, points and planet travel do not use this multiplier.'),
-        ('Enemy firing and aim', 'Each pair lists regular enemies first and incoming formations second. M/N set firing opportunities, O/P set bullet speed caps and Q/R set aim variation. S limits bullets from both groups combined. Chance stages have no enemy fire.'),
+        ('Enemy firing and aim', 'Each pair lists regular enemies first and incoming formations second. N/O set firing opportunities, P/Q set bullet speed caps and R/S set aim variation. T limits bullets from both groups combined. Chance stages have no enemy fire.'),
         ('Example values are not presets', 'Examples explain individual controls; they have not changed your saved settings. Try one cell at a time, save, rebuild and compare the same stage. A supported value is not a hardware-performance approval.'),
     )
     for label in instructions['A']:
@@ -555,7 +562,7 @@ def explain_workbook(book):
     if columns == COLUMNS:
         row = next((n for n in range(2, instructions.max_row+1) if instructions.cell(n, 1).value == 'Grouped column map'), instructions.max_row+1)
         instructions.cell(row, 1, 'Grouped column map')._style = copy(instructions.cell(3, 1)._style)
-        instructions.cell(row, 2, 'A-B Stages; C-G Formations (C incoming speed, D combat gap, E chance extra speed, F chance gap, G random types); H-L Ring attackers; M-S Enemy firing (regular and formation pairs, then shared bullet limit), T-U Asteroids, V-X Beams, Y Green armor chance. Earlier copies used a different column order; all saved values are preserved by setting name.')._style = copy(instructions.cell(3, 2)._style)
+        instructions.cell(row, 2, 'A-B Stages; C-H Formations (C incoming speed, D combat gap, E chance extra speed, F chance gap, G random types, H mix regular groups into chance stages), I-M Ring attackers, N-T Enemy firing (regular and formation pairs, then shared bullet limit), U-V Asteroids, W-Y Beams, Z Green armor chance. Earlier copies used a different column order; all saved values are preserved by setting name.')._style = copy(instructions.cell(3, 2)._style)
         instructions.row_dimensions[row].height = 80
 
 
@@ -623,10 +630,12 @@ def group_workbook(source=WORKBOOK, destination=None):
             sheet.print_area = f'A1:{letter}{last}'
             for n in range(HEADER_ROW, last+1):
                 value = new[1] if n == HEADER_ROW else expected['loops'][int(sheet.cell(n, 1).value)-1][new[0]]
+                if n > HEADER_ROW and new[0] in BOOLEAN_KEYS:
+                    value = 'Yes' if value else 'No'
                 cell = sheet.cell(n, index, value)
                 cell._style = copy(sheet.cell(n, 3)._style)
                 if n > HEADER_ROW:
-                    cell.number_format = '0"%"'
+                    cell.number_format = 'General' if new[0] in BOOLEAN_KEYS else '0"%"'
             guide = book['Field guide']
             for i in range(1, 6):
                 guide.cell(index+1, i)._style = copy(guide.cell(index, i)._style)

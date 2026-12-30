@@ -48,6 +48,10 @@ public static class EntryBinValidator {
   if(x>=8&&x<86)x+=x<40?-3:x<64?-1:1;
   int arrow=0x8400+((239-x)/8)*32+y/8;
   bool arrowLeft=(x&4)!=0;
+  if(c.id%48==13 || c.id%48==15) {
+   // The signed direction offset already includes route reflection.
+   arrowLeft=(p.y>=0)==(c.offset>0);
+  }
   int address=arrowLeft?arrow:arrow+32;
   if(address<0x8460||address>=0x87c0)throw new Exception("Hidden preview column");
   return new Cue{address=address,bearing=ix&255,arrowLeft=arrowLeft,single=single,head=((ix+Math.Min(127,c.offset)+8)&255)/16};
@@ -117,6 +121,15 @@ public static class EntryBinValidator {
    Point p=points[ix];
    Point end=points[Index(c,rotation,af,rf,k+16)];
    double direction=Math.Atan2(end.y-p.y,end.x-p.x)*180/Math.PI;
+   if(c.id%48==13 || c.id%48==15) {
+    // Compare centers throughout the outward segment. A crossing alone
+    // would allow the following frames to pass closer to the D.
+    int left=232-((cue.address-0x8400)/32)*8;
+    for(int t=0;t<=16;t++) {
+     int delta=points[Index(c,rotation,af,rf,k+t)].left-left;
+     if(cue.arrowLeft ? delta>0 : delta<0)return false;
+    }
+   }
    double err=Math.Abs(((cue.head*22.5-direction+540)%360)-180);
    if(err>30)return false;if(err>trialError)trialError=err;
   }return true;

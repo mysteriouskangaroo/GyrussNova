@@ -109,7 +109,7 @@ NAME_CONFIRM:
     INC HL
     LD A,($941A)
     DEC A
-    JP Z,$54E6 ; last letter
+    JP Z,$54EA ; last letter
     JR NAME_ADVANCE
 NAME_BACK:
     LD A,$83

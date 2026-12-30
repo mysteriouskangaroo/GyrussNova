@@ -36,7 +36,7 @@ tap(0x1a8,"developer-nmi-return",function()if nmi then max_nmi=math.max(max_nmi,
 -- Let the direct loop-two bonus jump play out to all four releases.
 -- All four records from one planet count as a single choice.
 local released,seen=0,{}
-tap(0x976a,"developer-bonus-release",function()
+tap(0x976b,"developer-bonus-release",function()
  if mem:read_u8(0x9609)~=27 or mem:read_u8(0x942b)~=3 then return end
  local id=mem:read_u8(0x9b2f)
  if id<24 or id>47 then fail("non-bonus source after jump")end

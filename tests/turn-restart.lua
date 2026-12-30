@@ -61,12 +61,12 @@ tap(0x9719,'opening-preview',function()
  preview={random=policy:sub(loop,loop)=='1',stage=stage,player=p,rolled=false,
           observed=(rb(0x9ead)&128)~=0,valid=rb(0x9e30)~=0 and rb(0x9e31)==stage}
 end)
-tap(0x9740,'random-catalog-picked',function()
+tap(0x9743,'random-catalog-picked',function()
  if preview then preview.rolled=true end
 end)
 -- At 976A, HL points to the count byte of the actual group. Checking only
 -- the policy at release misses stale choices already queued in state 5.
-tap(0x976a,'observe-opening',function()
+tap(0x976b,'observe-opening',function()
  if not first_group() then return end
  if not preview then check(false,'missing preview');return end
  local p=rb(0x9662)

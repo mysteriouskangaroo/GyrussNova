@@ -150,6 +150,46 @@ class EntryFormationsTests(unittest.TestCase):
       for shift in (0,4):
        self.assertTrue(left<=x+3 and x+4<=right and top-shift<=y+3 and y+4<=bottom-shift,
                        (f['id'],rotation,reverse,angle,route,shift))
+ def test_low_curl_arrow_leads_the_d_in_both_directions(self):
+  from itertools import islice
+  from entry_geometry import trajectory
+  asm=ROOT/'src/gyruss-nova/asm'
+  catalog=json.loads((asm/'formation-catalog.json').read_text())['formations']
+  main=(asm.parent/'build/cpu-main.bin').read_bytes()
+  sub=(asm.parent/'build/cpu-sub-physical.bin').read_bytes()
+  lower_left=set()
+  for ident in (13,15):
+   f=catalog[ident]
+   for rotation in range(0,256,16):
+    for reverse in (False,True):
+     cue,=preview(f,main=main,sub=sub,rotation=rotation,reverse=reverse)
+     angle,route,_=transform(f['records'],rotation=rotation,reverse=reverse)[0]
+     tick=cue['entry']['tick']
+     path=list(islice(trajectory(main,sub,f,angle,route),tick,tick+17))
+     def tile_x(addr):return 232-8*((addr-0x8400)//32)
+     ax=tile_x(cue['arrow_address'])
+     sx=tile_x(cue['address'])
+     self.assertEqual(abs(ax-sx),8)
+     self.assertEqual(len(path),17)
+     for step,point in enumerate(path):
+      # The 16px ship center relative to an 8px tile center.
+      x=point['box'][0]+4
+      self.assertLessEqual(abs(x-ax),abs(x-sx),(ident,rotation,reverse,step))
+     if 64<=cue['entry']['angle']<128:
+      lower_left.add((ident,route>>7,rotation))
+      self.assertEqual(ax<sx,not bool(route&128))
+      # In this quadrant the arrowhead itself intersects the first
+      # crossing in both sprite centering modes, including carry.
+      theta=(cue['arrow']%16)*math.pi/8
+      bend=1 if cue['arrow']<16 else -1
+      tx=ax+round(3.5+2.5*math.cos(theta)+0.5*bend*math.sin(theta))
+      ty=(cue['arrow_address']%32)*8+round(3.5+2.5*math.sin(theta)-0.5*bend*math.cos(theta))
+      for frac in (0,255):
+       point=next(islice(trajectory(main,sub,f,angle,route,angle_fraction=frac),tick,None))
+       l,t,r,b=point['box']
+       self.assertTrue(l<=tx<=r and t<=ty<=b-4,(ident,rotation,reverse,frac))
+  self.assertEqual(len(lower_left),16)
+
  def test_bonus_starts_clear_both_sides_and_keep_independent_direction(self):
   from collections import Counter
   from entry_formations import rotation_for_sample

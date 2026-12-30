@@ -23,6 +23,8 @@ ENTRY_EMANATION_INDEX:
     LD A,L
     AND 7
     ADD A,H
-    JP $4538 ; Select the combat or bonus table once per published warning.
-    DEFS $54BA-$,$00
-    DEFS $54BA-$,$00
+    CALL $4538 ; The source catalog chooses the bank even on mixed stages.
+    RET C
+    ADD A,16
+    RET
+    ASSERT $ == $54BE

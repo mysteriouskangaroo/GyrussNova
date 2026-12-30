@@ -2,12 +2,13 @@
 
 The ship reaches the planet at twice the original speed. The planet name and
 travel music follow that timing. The **CHANCE STAGE** announcement still lasts two seconds.
-Four formations/40 targets remain. Loop 1 now uses the original bonus movement speed (0% increase) and exact
-stock launch waits. Loops 2-11 retain50% faster movement and25% longer waits
-(`wait + floor(wait/4)`). Both controls live in
-[progression.json](../src/gyruss-nova/asm/progression.json), independently per loop;
-see [progression tuning](PROGRESSION_TUNING.md).
-Regular-stage movement and launch waits are unchanged.
+Each stage has four groups of ten targets. Column H in the
+[tuning workbook](../GyrussNova-Tuning.xlsx) adds regular formations to
+randomized chance stages. It is enabled on trip four. Each non-Earth source
+planet has a 50% chance to supply a regular formation. Earth always supplies
+a bonus formation. A regular formation uses its own entrance, movement
+geometry and warning glyph. Chance speed and launch spacing still apply.
+See [progression tuning](PROGRESSION_TUNING.md).
 
 Bonus enemies never fire. Native enemy-body collision remains disabled.
 Player shots still hit and score: the shared590E collision pass must remain,
@@ -17,8 +18,8 @@ that call silently produces zero kills even though the stage still finishes.
 Results show and apply the earned points immediately, without a countdown or
 tally chimes. The full score tune plays at double tempo during a 255-frame
 hold (about 4.2 seconds). Partial clears earn 100 per hit. For all 40 hits,
-the result award is 10,000 on loop 1, 20,000 on loop 2 and 30,000 on loop 3
-and later. This is separate from the [per-formation awards](PROGRESSIVE_FORMATION_BONUS.md). See [sound-command analysis](SOUND_COMMANDS.md).
+the result award is 10,000 on loop 1, 20,000 on loop 2, 30,000 on loop 3
+and 40,000 on loop 4. This is separate from the [per-formation awards](PROGRESSIVE_FORMATION_BONUS.md). See [sound-command analysis](SOUND_COMMANDS.md).
 
 ## Source and state flow
 
@@ -39,26 +40,24 @@ banner, erases it and requests the native35 cue. A one-frame state16 advance
 then enters active17. The player gun is suppressed during banner and results.
 The old four-second banner and its text animation are not restored.
 
-3581 reads `(angle, route, initial wait)` triplets through four pointers per
-stage at5152. Challenge960B indices2,6,10,14,18,22 each have four ten-target
-groups. Shared formation tables stay unchanged: helper0BE9 returns native
-waits for regular stages and stock or125% rounded-down waits for bonuses,
-selected by cached profile9B2D bit7. Its scratch B is
-safe because both callers preserve BC around initialization.
+The picker at `9719` draws a planet once for each preview. When the
+spreadsheet enables both random groups and mixed chance stages, it uses
+one more bit from the same draw to pick the source family. It always uses
+the bonus family for Earth. The icon bank follows the queued catalog ID.
 
-4F11 redirects only the challenge branch of vector movement to0BBC. One
-movement tick always runs; profile9B2D bit6 allows a second on alternate frames.
-Loop 1 leaves it disabled. For entry actors,
-that second tick also advances the segment clock and calls native26EF at a
-boundary. It does not run another object pass, firing attempt, collision or
-bullet update. All13 distinct bonus entry routes and both orientations are
-compared through all segments at equal virtual ticks. Actual route motion
-is one tick per frame on loop1, or three ticks per two frames on later loops.
-Live and forecast movement share the same extra-tick gate at0BC4 and vector
-tick at0BDC. The small helpers were rearranged within their existing owned ROM:
-0BFC checks unfinished batches,53D0 separates overlapping markers, and525A
-centers a marker. State16 reuses the existing JP080B at0B97 through a short jump.
-No extra RAM or chip capacity is used.
+The unpacker at `5676` expands the launch descriptor once for the preview
+and release. Each stream stores four packed offsets. A five-ship stream
+starts with its base angle and route, then applies the four offsets. A
+four-ship stream uses just the offsets. Chance mode expands both streams
+to five, so every stage has 40 hittable targets. Combat keeps its original
+counts and launch waits.
+
+The movement selector at `4F11` uses the incoming actor's own source vector.
+For a regular formation on a chance stage it applies two increments per
+native movement tick and doubles both components for further ticks in
+the same update. Bonus formations and exits keep the standard vector.
+The preview runs the same selector. The spreadsheet still controls the
+chance clock and launch spacing independently.
 
 Entry/departure handlers call2BB3; the restored91AE veto at2BFC rejects all
 bonus enemy fire. Regular911E radius gates are unchanged.0C04 retains590E,
@@ -73,12 +72,12 @@ initializes the following wave.
 Partial results restore the original100 x earned-count row and total, drawn
 once by0BAF/0C23 before the award consumes917E. The displayed information
 stays in video RAM throughout the jingle. For perfect results, the stage
-reader at `5A93` selects tier 1, 2 or 3 at stage thresholds 0, 24 and 48.
+reader at `5A93` selects tiers 1 through 4 at zero-based stage thresholds 0, 24, 48 and 72.
 The nine-cell perfect total starts at `8692`, centered below the planet and loop message. Partial scores show **FAILURE BONUS**. The partial
 calculation keeps its original alignment. The result routine draws the tier
 digit through `1714` and stores the
 remaining number of 10,000-point payments at `934E`. The full total is
-visible immediately. Each of the first one to three calls to `0D14` queues
+visible immediately. Each of the first one to four calls to `0D16` queues
 four 2,500-point awards and consumes one payment. Partial results consume
 the BCD hit count at `917E` once. The existing `0685` and `1617` routines
 handle player scoring and [life milestones](LIFE_COUNTER.md).
@@ -106,8 +105,8 @@ radius boundaries, between-batch completion, partial/perfect result setup,
 static kill-count/total display and repeated-refresh protection against double payout.
 
 `tools/test_chance_motion_score.py` compares 2434 samples across26 complete
-route/orientation traces, proving both100% and150% movement. It executes 254 score cases covering every 0..40-hit outcome for both
-players at all three tiers and eight extra-life milestone checks.
+route/orientation traces, proving both100% and150% movement. It executes 336 score cases covering every 0..40-hit outcome for both
+players at all four tiers and eight extra-life milestone checks.
 
 `tools/test_combat_challenge_gameplay.py` runs observer-only games at
 difficulties1/5/8, requiring zero bonus enemy shots, four groups/40 targets,

@@ -259,8 +259,11 @@ ENTRY_RESOLVE_BATCH:
     INC HL
     LD ($9B0C),HL
     RET
-    ASSERT $ <= $02E5
-    DEFS $02E5-$,$00
+    ASSERT $ == $02E0
+ENTRY_SECONDARY_SETUP_RETURN:
+    LD IX,$9010
+    RET
+    ASSERT $ == $02E5
 ; Shared eligibility also cancels an unpublished cue on death/mode changes.
 ENTRY_WARNING_VALID:
     LD A,($942B)
@@ -538,11 +541,12 @@ ENTRY_WARNING_COLD_STATE:
     POP AF
     LD ($C000),A
     RET
-    DEFS $04A0-$,$00
+    ASSERT $ == $049F
 ENTRY_SECONDARY_WAVE_END:
     LD ($9B07),A
     CALL ENTRY_COMPOSE_ALIAS
-    JP $5460
+    POP HL ; Descriptor saved at $5399.
+    JP ENTRY_SECONDARY_SETUP_RETURN
     ASSERT $ == $04A9
     LDI ; 33rd contiguous byte, just before the strided suffix.
     ; Seven two-byte copies at stride four, then the original final
@@ -959,12 +963,13 @@ NOVA_CHALLENGE_RESULTS:
     CALL BONUS_HEADING ; Queue both rows. B=C=1 for the first payout tier.
     ; The leading digit is also the number of 10,000-point payments.
     CALL $5A93 ; This player's stage, including the post-255 cap.
-    CP 24
+PERFECT_NEXT_TRIP:
+    SUB 24
     JR C,PERFECT_TIER
     INC B
-    CP 48
-    JR C,PERFECT_TIER
-    INC B
+    BIT 2,B
+    JR Z,PERFECT_NEXT_TRIP ; One 10k payment per trip, capped at four.
+    NOP
 PERFECT_TIER:
     LD A,B
     LD ($934E),A
@@ -1003,7 +1008,7 @@ NOVA_CHANCE_BANNER:
     JP $080B
     ASSERT $ == $0C97
 NOVA_CHALLENGE_SUM_BALANCE:
-    DB $14 ; Unreachable after JP080B; preserve native sum0BC0..0CBF=31.
+    DB $6D ; Unreachable after JP080B; preserve native sum0BC0..0CBF=31.
     ASSERT $ == $0C98
 NOVA_SCORE_MUSIC_ENTRY:
     JP NOVA_SCORE_MUSIC_WAIT
@@ -1035,7 +1040,7 @@ NOVA_CHANCE_BANNER_WAIT:
 NOVA_SCORE_MUSIC_WAIT:
     CALL $3831
     CALL $1857
-    CALL NOVA_AWARD_CHALLENGE_SCORE ; Pay within three refreshes while the full total is visible.
+    CALL NOVA_AWARD_CHALLENGE_SCORE ; Pay within four refreshes while the full total is visible.
     CALL $1617
     LD HL,$9465
     DEC (HL)
@@ -1046,8 +1051,11 @@ NOVA_SCORE_MUSIC_WAIT:
 OPENING_WARP:
     LD A,$2B
     JP $5C9C
-    DEFS $0D14-$,0
-    ASSERT $ == $0D14
+    ASSERT $ == $0D10
+CHANCE_STANDARD_VECTOR:
+    LD HL,$9D40
+    JP $4EDB
+    ASSERT $ == $0D16
 NOVA_AWARD_CHALLENGE_SCORE:
     LD HL,$934E
     LD A,(HL)
@@ -1059,7 +1067,7 @@ NOVA_AWARD_CHALLENGE_SCORE:
     XOR A
     LD ($917E),A
     LD DE,$040E ; Four native 2,500 awards per refresh.
-    LD B,4
+    LD B,D
 NOVA_AWARD_PACKETS:
     RST $38
     DJNZ NOVA_AWARD_PACKETS

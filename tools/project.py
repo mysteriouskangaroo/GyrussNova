@@ -436,9 +436,9 @@ def structural(chips, manifest):
         if (main[0xc2a:0xc34] != bytes.fromhex("cd430e32ae913d326594") or
                 main[0xd03:0xd0b] != bytes.fromhex("21659435c0c3420d")):
             raise ValueError("Challenge must award once and hold the result for 255 frames")
-        if (main[0xc34:0xc70] != bytes.fromhex('1118014a3a7e91fe40381ccd241fcd935afe18380604fe3038010478324e93119286cdde50180f47cdaf0b7811b285cdea05111b01ffcd885cc30156')
-                or main[0xd10:0xd42] != bytes.fromhex('00000000214e937ea7280e35af327e91110e040604ff10fdc9217e91ed674f463600110b0478a7c4250d79a7c83c5fffc900')):
-            raise ValueError('Perfect bonus must display and pay 10000/20000/30000 once')
+        if (main[0xc34:0xc70] != bytes.fromhex('1118014a3a7e91fe40381ccd241fcd935ad618380604cb5028f70078324e93119286cdde50180f47cdaf0b7811b285cdea05111b01ffcd885cc30156')
+                or main[0xd10:0xd42] != bytes.fromhex('21409dc3db4e214e937ea7280d35af327e91110e0442ff10fdc9217e91ed674f463600110b0478a7c4260d79a7c83c5fffc9')):
+            raise ValueError('Perfect bonus must display and pay 10000/20000/30000/40000 once')
         if main[0xcb6:0xcf7] != bytes.fromhex("3a009447e607c0780f0f0fe60321f30ccf212e8311dbff0e140605772c10fc190d20f6c92d87064847faf53983a7b1f56d834847483948ee8b3783679e0101000f"):
             raise ValueError("Native credit flash/text/borrowed constants must remain intact")
         if main[0x5c82:0x5c88] != bytes.fromhex("3ac809c34a5c") or main[0x9c8] != 0x35:
@@ -447,7 +447,7 @@ def structural(chips, manifest):
             raise ValueError("Challenge must finish all pending groups without collision processing")
         if main[0x2bfc:0x2c08] != bytes.fromhex("3aae91a7c03a1e9147fd7e00"):
             raise ValueError("Bonus enemy fire must be vetoed; regular radius unchanged")
-        if main[0x4f11:0x4f16] != bytes.fromhex("21409d18c5") or main[0xe69:0xe6f] != bytes.fromhex("cd5251cd9e5d"):
+        if main[0x4f11:0x4f16] != bytes.fromhex("3e01c37053") or main[0xe69:0xe6f] != bytes.fromhex("cd5251cd9e5d"):
             raise ValueError("Challenge motion hook or native travel music sequence changed")
         if (main[0x5f50:0x5f53]!=bytes.fromhex("cd0b0d") or
                 main[0xd0b:0xd10]!=bytes.fromhex("3e2bc39c5c") or
@@ -467,7 +467,7 @@ def structural(chips, manifest):
             raise ValueError("Ship travel must stop on the first terminal tick")
         if main[0xc9b:0xca0] != bytes.fromhex("112003ffc9") or main[0xbb9:0xbbc] != bytes.fromhex("c3a00c") or main[0xbe7:0xbe9] != bytes((0x18, (wait-3-0xbe9) & 255)):
             raise ValueError("Planet caption or post-travel banner state changed")
-        checks.append("Chance stage v4:independent loop-selected launch spacing and movement clocks; double-speed planet travel then120-frame announcement; static100x kill-count breakdown; no bonus enemy fire; immediate 100 per hit or 10000/20000/30000 perfect; full double-speed 255-frame score tune; ten actors/eight bullets; no new allocations")
+        checks.append("Chance stage v4:independent loop-selected launch spacing and movement clocks; double-speed planet travel then120-frame announcement; static100x kill-count breakdown; no bonus enemy fire; immediate 100 per hit or 10000/20000/30000/40000 perfect; full double-speed 255-frame score tune; ten actors/eight bullets; no new allocations")
     formations = manifest.get("features", {}).get("three_warp_formations_v1")
     if formations is not None:
         if formations != {"combat_waves_per_planet":3,"first_stage_warps":3,"regular_phase_transforms":["identity","left_right","top_bottom"],"chance_phase":3,"stage_cycle_length":24,"new_ram_bytes":0,"physical_rom_expansion":0}:
@@ -506,10 +506,10 @@ def structural(chips, manifest):
                   'regular_pool':[0,4,8,9,12,13,16,18,20,21],
                   'chance_pool':list(range(24,48)),
                   'regular_count':9,'chance_count':10,'survival_count':6}
-        if independent!=expected or main[0x1602:0x160c]!=bytes(expected['regular_pool']):
+        if independent!=expected or main[0x1602:0x160e]!=bytes([0,0,4,4]+expected['regular_pool'][2:]):
             raise ValueError('Independent formation pools/allocation changed')
         native_dispatch = policy=='native'
-        guards={0x3f2:'dd7704c35404',0x160c:'3aae91a73e09c83cc9',
+        guards={0x3f2:'dd7704c35404',0x160e:'3aae91e601c609c9',
                 0x4f16:'3aae91a720f5'+('' if native_dispatch else '47')+'2a77947ca77d200addcb0a56c2765fdd7e04',
                 (0x4f2e if native_dispatch else 0x4f2f):'21b937d7ebc3'+('c8a600' if native_dispatch else '413c'),
                 0x5f76:'3a0b96cdd614c3'+('2e4f' if native_dispatch else '2f4f'),
@@ -519,7 +519,7 @@ def structural(chips, manifest):
         for address,raw in guards.items():
             if main[address:address+len(bytes.fromhex(raw))]!=bytes.fromhex(raw):
                 raise ValueError(f'Independent formation hook changed at{address:04X}')
-        checks.append('Distinct planets: four of six per attempt, then choose a regular or bonus record for that planet; queued ID/pointer reused at release; nine regular/ten chance/six survival entries; per-actor source vector retained; original pools/chips')
+        checks.append('Distinct planets: four of six per attempt, optional mixed chance groups exclude regular Earth; queued ID/pointer reused at release; nine regular/ten chance/six survival entries; per-actor source vector retained; original pools/chips')
     entrances = manifest.get("features", {}).get("random_formation_entrances_v1")
     if entrances is not None:
         if entrances != {"regular_and_chance": True, "rotation_units": 256,
@@ -571,8 +571,8 @@ def structural(chips, manifest):
         sub=chips['gyrussk.9']
         if main[0x5422:0x5427] != bytes.fromhex('ed44e03dc9') or main[0x3db:0x3de] != bytes.fromhex('cdb452') or main[0x53d0:0x53d9] != bytes.fromhex('211a9b7eee0177c900'):
             raise ValueError('Both emanation cells must lie inside the actual crossing sprite')
-        if (main[0x5250:0x5260] != bytes.fromhex('2a049bcb1cd2d0567de606c35f550000')
-                or main[0x555f:0x556b] != bytes.fromhex('cd9e54fd7e00ba3fd8c36052')
+        if (main[0x5250:0x5260] != bytes.fromhex('2a049bcb1cd2d0567de606c35f550045')
+                or main[0x555f:0x556b] != bytes.fromhex('cd9e54fd7e00ba3fd8c35f52')
                 or main[0x549e:0x54ac] != bytes.fromhex('1113bbc81110cbcb7dc0110fd0c9')
                 or sub[186]!=19
                 or sub[207]!=15
@@ -648,6 +648,9 @@ def structural(chips, manifest):
         if main[0x2ff9:0x2fff]!=bytes.fromhex('e60ecfc3252f'):
             raise ValueError('Native1116/1126 appearance lookup must remain bounded to16 bytes')
         from entry_formations import arrows, encode_glyph, profile
+        # Low Curl selects the trailing symbol by its packed route profile.
+        if [f['id'] for f in catalog if profile(f) == 0x3a] != [13,15]:
+            raise ValueError('Both Low Curl variants must exclusively own profile 3A')
         owned=catalog_document['owned_codes']
         codes=[f['glyph_code']for f in catalog]+catalog_document['arrow_codes']
         bases=catalog_document['arrow_codes'][:16]
@@ -691,8 +694,8 @@ def structural(chips, manifest):
             if main[bank+slot] != f['glyph_code']:
                 raise ValueError(f'Wrong indicator for queued formation {f["id"]}')
         if (main[0x3b8:0x3d4] != bytes.fromhex('dd21109b2a049b7ce602c6024732039b7ce60467cdb354214015cf4f')
-                or main[0x54b3:0x54ba] != bytes.fromhex('7de60784c33845')
-                or main[0x4538:0x4540] != bytes.fromhex('5f3aae91e61083c9')):
+                or main[0x54b3:0x54be] != bytes.fromhex('7de60784cd3845d8c610c9')
+                or main[0x4538:0x4540] != bytes.fromhex('5f3a2f9bfe187bc9')):
             raise ValueError('Queued formation indicator lookup changed')
         if any(f['arrow_offset']%8 or not (-128<=f['arrow_offset']<128 and f['arrow_offset']!=0) or f['arrow_window_frames']!=16 or f['arrow_max_error_degrees']>30 for f in catalog):
             raise ValueError('Unvalidated per-formation outgoing path profile')
@@ -724,7 +727,7 @@ def structural(chips, manifest):
                 raise ValueError("Warning artwork differs from source formation catalog")
         if catalog_document.get('outer_warning_gate') != {'radius_parameter':40,'radius_pixels':111,'marker_radius_pixels':108,'overshoot_parameter_end':45,'reference':'native ship collision orbit5921'} or sub[40]!=111:
             raise ValueError('Outer warning must use the native ship orbit')
-        if main[0x56d0:0x56de] != bytes.fromhex('fd7e00d628fe053fd81e6cc36052'):
+        if main[0x56d0:0x56de] != bytes.fromhex('fd7e00d628fe053fd81e6cc35f52'):
             raise ValueError('Outer forecast must wait for the actual inward orbit crossing')
         for address, expected in ((0x280,'3a039ba7cae15647cde502d2de56'),
                                   (0x28e,'3a0094e6080e2120020e2f21109b'),(0x48f,'f5af32029b32039b320e9bf13200c0c9'),
@@ -1378,11 +1381,17 @@ def unpack_batch(main, ptr):
     template, step, a, r, b, s, delay = main[ptr:ptr+7]
     pos = 0x5300 + template
     count = main[pos]
-    if not (0x5329 <= pos and 8 <= count <= 10 and pos + count < 0x538e):
+    if not (0x5329 <= pos and 8 <= count <= 10 and pos <= 0x5356 and (pos-0x5329)%5 == 0):
         raise ValueError(f"Invalid launch template at {ptr:04X}")
     half = (count + 1) // 2
     records = []
-    for i, offset in enumerate(main[pos+1:pos+1+count]):
+    offsets = []
+    for start, size in ((pos+1, half), (pos+3, count-half)):
+        if size == 5:
+            offsets.append(0x6d)
+        for pair in main[start:start+2]:
+            offsets.extend(0x6d + 2*n for n in (pair & 15, pair >> 4))
+    for i, offset in enumerate(offsets):
         if offset not in range(0x6d, 0x85, 2):
             raise ValueError(f"Invalid launch delta at {ptr:04X}")
         da, dr = main[0x1600+offset:0x1602+offset]

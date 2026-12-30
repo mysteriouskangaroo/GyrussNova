@@ -39,7 +39,7 @@ It starts over with a new game and is independent of the regular streak.
 | 6 (Earth) | 3,500 | 5,000 | 5,000 |
 
 The separate [perfect bonus](COMBAT_CHALLENGES.md) pays 10,000,
-20,000 or 30,000 for clearing all 40 enemies in loops 1, 2 or 3+.
+20,000, 30,000 or 40,000 for clearing all 40 enemies on trips 1 through 4 respectively.
 Ordinary enemy points, orb awards and extra-life thresholds are unchanged.
 
 ## State and native integration

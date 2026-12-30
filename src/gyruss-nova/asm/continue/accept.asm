@@ -26,8 +26,8 @@ OFFER_REFILL:
     ; now. A two-player restore also reapplies its side offset at $38C6.
     CALL $36E9
     JP $13F4 ; enter ordinary clear/restore without switching players
-    DEFS $54E6-$,0
-    ASSERT $ == $54E6
+    DEFS $54EA-$,0
+    ASSERT $ == $54EA
 NAME_FINISH:
     LD ($941A),A
     LD A,120

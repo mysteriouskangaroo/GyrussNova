@@ -72,14 +72,12 @@ SCORE_COMPARE_LOOP:
     ASSERT $ == $1602
 ; Ten distinct regular routes; rotations/reflections supply their entrance variants.
 ENTRY_RANDOM_REGULAR_IDS:
-    DB 0,4,8,9,12,13,16,18,20,21
+    DB 0,0,4,4,8,9,12,13,16,18,20,21
 ENTRY_RANDOM_COUNT:
     LD A,($91AE)
-    AND A
-    LD A,9
-    RET Z
-    INC A
+    AND 1 ; 00 regular or 33 chance.
+    ADD A,9
     RET
     DEFS $1616-$,0
 SCORE_LEADER_SUM_COMPENSATION:
-    DB $83 ; Generated1550..164F sum; unreachable after compare RET.
+    DB $BB ; Generated1550..164F sum; unreachable after compare RET.

@@ -11,26 +11,25 @@ END_FINAL:
     DW $86BB
     DB $25,$88,$29,$34,$E8,$83,$C1,$03,$B2,$BF,$FF,$9E ; FINAL SCORE
     ASSERT $ == $3EBC
-TRIPS_HUD:
+TRIP_HUD:
     CALL $16FF ; Finish the native stage number first.
-    LD HL,TRIPS_LABEL
-    LD DE,$86BF ; x8..16, between reserves and CREDIT
+    LD HL,TRIP_LABEL
+    LD DE,$86BF ; x8..15, between reserves and CREDIT
     LD C,5
     CALL $07EF
     LD A,$25 ; Private slash glyph in bank 1.
-    LD ($81DF),A
-    LD A,($9609)
-    INC A
-    LD B,$FF
-TRIPS_DIVIDE:
+    LD ($81FF),A
+    LD A,($9609) ; Active player, zero-based board. Earth stays on this trip.
+    LD B,0 ; Return 1 + floor(board / 24).
+TRIP_DIVIDE:
     INC B
     SUB 24
-    JR NC,TRIPS_DIVIDE
+    JR NC,TRIP_DIVIDE
     LD A,B
-    LD DE,$85FF
+    LD DE,$861F
     JP $078E
-TRIPS_LABEL:
-    DB $FC,$BF,$88,$6A,$C1,$83,$83,$F5,$C0,$9E ; TRIPS #/4
+TRIP_LABEL:
+    DB $FC,$BF,$88,$6A,$83,$83,$F5,$C0,$9E ; TRIP #/4
     DEFS $3EED-$,0
     ASSERT $ == $3EED
 RANK_WAIT:

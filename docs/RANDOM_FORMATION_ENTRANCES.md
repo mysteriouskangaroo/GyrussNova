@@ -54,6 +54,13 @@ selected route sets the distance even when it appears on another planet.
 | Neptune regular (paired) | 19 px | 32 |
 | Saturn bonus (paired streams only) | 19 px | 51 |
 
+For Low Curl, the arrow stays on the crossing tile. The open D sits
+one tile behind the arrow in the direction of travel. In the lower half,
+clockwise ships travel left, so the D sits to the right. Counterclockwise
+ships get the opposite layout. The sides reverse in the upper half.
+The regression checks follow the ship for the next 16 movement steps
+to catch cases where it crosses back toward the D.
+
 Mars ships turn about 21 degrees between the 16-pixel and 24-pixel
 crossings. Waiting for the latter put the marker too far around the bend.
 Paired streams need enough space for two arrows and two symbols. Moving

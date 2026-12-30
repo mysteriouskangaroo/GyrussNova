@@ -22,10 +22,44 @@ local function tap(pc,fn)
  end)
 end
 tap(0x4ea,function() check(not requested,"reset") end)
+local seen,groups,targets={},{},0
+local started,peak,updates,late=nil,0,0,0
+tap(0x103,function()
+ if requested and r(0x91ae)~=0 then
+  check(not started,"nested chance update")
+  started=emu.time()
+ end
+end)
+tap(0x1a8,function()
+ if started then
+  local elapsed=emu.time()-started
+  started=nil
+  peak=math.max(peak,elapsed)
+  updates=updates+1
+  if elapsed>0.0165 then late=late+1 end
+ end
+end)
+tap(0x0464,function()
+ if not requested or r(0x91ae)==0 then return end
+ local id,policy=r(0x9b2f),r(0x9ead)
+ local planet=(id%24)//4
+ check(id<48 and (id>=24 or (id<20 and policy&192==192)),"illegal chance source "..id)
+ if policy&128~=0 then
+  check(not seen[planet],"repeated source planet")
+  seen[planet]=true
+ end
+ groups[#groups+1]=id
+ local count=cpu.state.AF.value>>8
+ check(count==10 and r(0x97d0)==10,"incomplete group")
+ targets=targets+count
+end)
 tap(0xc2a,function()
  if requested then
   local c=cases[index]
   check(r(0x9609)+1==c.board,"wrong board")
+  check(#groups==4 and targets==40,"wrong target count "..targets)
+  info("catalog "..table.concat(groups,","))
+  seen,groups,targets={},{},0
   check(r(0xa7f6)==0,"unfinished transfer")
   mem:write_u8(0x917e,c.partial and 0x14 or 0x40)
   entered=true
@@ -58,7 +92,7 @@ emu.register_frame_done(function()
    if age==12 then m.video:snapshot() end
    row(14,c.first)
    row(16,c.second)
-   if not c.partial then check(r(0x8692)==r(0x3362+math.min(3,(c.board+23)//24)),"tier") end
+   if not c.partial then check(r(0x8692)==r(0x3362+math.min(4,(c.board+23)//24)),"tier") end
    checked=true
   end
  elseif checked then
@@ -67,7 +101,11 @@ emu.register_frame_done(function()
   row(16)
   info("cleared")
   index=index+1
-  if not cases[index] then info("PASS") m:exit() return end
+  if not cases[index] then
+   info(string.format("updates %d peak %.3f ms late %d",updates,peak*1000,late))
+   check(updates>0 and late==0,"chance update timing")
+   info("PASS") m:exit() return
+  end
   requested,entered,checked,age=false,false,false,0
  end
  check(frame<32000,"timeout in state "..state)

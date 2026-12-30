@@ -61,8 +61,8 @@ The check at `1617` reads the current player's thousands and tens-of-thousands
 digits. Decimal subtraction from the saved milestone gives progress modulo
 100,000 points. The largest interval is 75,000. A single 30,000-point
 perfect award at 74,000 would appear as just 4,000 progress. To keep each
-step within range, the results screen pays 10,000 per refresh for one,
-two or three refreshes. The normal life check runs each refresh. This
+step within range, the results screen pays 10,000 per refresh for one to
+four refreshes. The normal life check runs each refresh. This
 also preserves both crossings when 24,000 grows to 54,000 at the 25,000
 setting.
 
@@ -86,8 +86,8 @@ Color `11` is the native yellow score palette, with
 the foreground priority bit. Stock numeric glyphs and the existing digit
 writer are reused. Four reserved glyphs are repurposed, with no extra work RAM,
 sprite records, draw operations or chip capacity. Inactive/attract drawing clears the life area.
-Normal updates clear columns 0 through 6. The TRIPS field in columns 8
-through 16 stays visible during life changes. The erase-only entry clears
+Normal updates clear columns 0 through 6. The TRIP field in columns 8
+through 15 stays visible during life changes. The erase-only entry clears
 columns 0 through 17, including both fields, and leaves CREDIT alone.
 
 Actual initials setup at `4C57` calls `54FD`, replaying the displaced native

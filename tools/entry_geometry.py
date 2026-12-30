@@ -23,7 +23,7 @@ def project(sub, radius_parameter, angle):
     return raw_y-17,raw_x,raw_y-2,min(255,raw_x+15)
 
 
-def warning_cells(box, *, inner=False):
+def warning_cells(box, *, inner=False, low_curl_route=None):
     """Return symbol, arrow and packed left address for a single stream."""
     left,top,_,_=box
     x=max(4,min(219,left+8))
@@ -36,6 +36,10 @@ def warning_cells(box, *, inner=False):
     # Video columns count from the right. Keep the closest neighbor
     # on the other side of the crossing, including the two edge tiles.
     arrow_left=bool(x&4)
+    if low_curl_route is not None:
+        # Use the projected hemisphere before the inner row bias.
+        # The reflected route exits to the opposite side at the same bearing.
+        arrow_left = (top >= 124) != bool(low_curl_route & 128)
     shape=arrow-32 if arrow_left else arrow+32
     return shape,arrow,max(shape,arrow)|(0x4000 if arrow_left else 0)
 
@@ -118,6 +122,7 @@ def first_entry(main,sub,formation,angle,route,parity=0,static_parity=False, ang
     """Replay native clocks; return the inward orbit or outward inner crossing."""
     for entry in trajectory(main,sub,formation,angle,route,parity,static_parity,angle_fraction,radius_fraction,bonus_speed_percent):
         if is_entry(sub,formation,entry):
-            shape,arrow,packed=warning_cells(marker_box(sub,formation,entry),inner=formation['inner'])
+            shape,arrow,packed=warning_cells(marker_box(sub,formation,entry),inner=formation['inner'],
+                low_curl_route=route if formation['id'] in (13,15) else None)
             return dict(entry,address=shape,arrow_address=arrow,packed=packed)
     raise ValueError('Entry prediction exceeded its bound')

@@ -2,11 +2,12 @@
 
 ## Gameplay and state
 
-The TRIPS field sits between the spare ships and CREDIT on the last row.
-The HUD reads the active player's zero-based board at `9609`. Integer
-division of the one-based stage by 24 counts Earth arrivals. No additional
-counter needs saving across lives or turns. The digit changes on arrival,
-while completion waits for the results of the entire fourth Earth bonus.
+The TRIP field sits between the spare ships and CREDIT on the last row.
+It reads the active player's zero-based board at `9609` and displays
+`1 + floor(board / 24)`. The game starts at TRIP 1/4 and advances to
+2/4, 3/4 and 4/4 on stages 25, 49 and 73. Each Earth bonus stays on the
+current trip. Stage 96 leads directly to the ending after its results.
+Lives and turns need no separate trip counter.
 
 The normal results state 18 still awards points, applies the player's
 extra-life setting and holds for 255 updates. At `0D6B`, after removing

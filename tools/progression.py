@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 CONFIG = ROOT/'src/gyruss-nova/asm/progression.json'
 TABLE = ROOT/'src/gyruss-nova/asm/progression/table.asm'
 DENSITY_TABLE = TABLE.with_name('density.asm')
-DENSITY_KEYS = {'center_attack_max','center_attack_entry_max','enemy_bullet_max','random_formations'}
+DENSITY_KEYS = {'center_attack_max','center_attack_entry_max','enemy_bullet_max','random_formations','include_enemy_formations'}
 ENTRY_PHASES = ('3_warps','2_warps','1_warp')
 VECTOR_CODES = {100:0,125:1,150:2}
 FIRE_CODES = {100:0,110:1,120:2,130:3}
@@ -139,7 +139,7 @@ def validate_motion_clock(main,feature):
             0x08ed:'c01808fe01cacf26c34025cdd209',0x2543:'cf26',
             0x21a6:'cd0e1f',0x2d01:'cd0e1fcd5531',
             0x3155:'fd360208fd7e00070707e60681fd7701c9',
-            0x3346:'c3164faf322d9b0608cd704fc3db9a',0x4f11:'21409d18c5',
+            0x3346:'c3164faf322d9b0608cd704fc3db9a',0x4f11:'3e01c37053',
             0x3171:'3a0d960fd2812d00c3f251',0x51f2:'3a419eddbe0ac8cd3f4fc37c31'}
     if fast_chance():
         guards.update({
@@ -226,6 +226,8 @@ def encode_density(document, limits=None):
     for row in document['loops']:
         if type(row['random_formations'])is not bool:
             raise ValueError('Random formations must be a boolean')
+        if type(row['include_enemy_formations']) is not bool:
+            raise ValueError('Include enemy formations in chance stage must be a boolean')
         total=row['center_attack_max']; entry=row['center_attack_entry_max']
         shots=row['enemy_bullet_max']
         if (type(total)is not int or not 0<=total<=13 or type(entry)is not dict or
@@ -237,7 +239,7 @@ def encode_density(document, limits=None):
             raise ValueError(f"Loop {row['loop']} exceeds compiled slots ({movers} ordinary movers, {bullets} enemy bullets)")
         values.extend((total | shots<<4,entry['3_warps'] | entry['2_warps']<<4,
                        entry['1_warp'] | (FIRE_CODES[row['formation_fire_percent']] << 4 if split_fire else 0) |
-                       (0x40 if row['bonus_launch_spacing_percent']==125 else 0) |
+                       (0x40 if row['include_enemy_formations'] else 0) |
                        (0x80 if row['random_formations'] else 0)))
         values.extend(encode_encounter(row))
     # Fourteen native/private prefix pairs, then existing boot-copy padding.
@@ -405,7 +407,7 @@ def validate_image(main):
                               (0x26e2,'3aae91a7c27131'),
                               (0x4ecb,'3a0a9621a244d7eb'+('3a479efe02cae04e' if fast_independent() else 'c3db4e0000000000')),
                               (0x335a,'c360a6af322c9bc9'),
-                              (0x4f11,'21409d18c5'),
+                              (0x4f11,'3e01c37053'),
                               (0xbe9,'c3a01e')):
         if main[address:address+len(bytes.fromhex(expected))] != bytes.fromhex(expected):
             raise ValueError(f'Progression runtime hook changed at{address:04X}')

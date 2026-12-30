@@ -27,7 +27,8 @@ def main():
       path=trajectory(main,sub,f,angle,route,0,bonus_speed_percent=f['test_speed'],formation_speed_percent=f['test_entry'])
       e=next(point for point in path if is_entry(sub,f,point))
       from entry_geometry import warning_cells
-      _,_,e['address']=warning_cells(marker_box(sub,f,e),inner=f['inner'])
+      _,_,e['address']=warning_cells(marker_box(sub,f,e),inner=f['inner'],
+          low_curl_route=route if f['id'] in (13,15) else None)
       # Exact sprite/cell crossing is verified by the separate all-fraction
       # proof; this test compares the native predictor's radial sample output.
       for _ in range(16):endpoint=next(path)
@@ -51,6 +52,10 @@ def main():
       if not f['inner']:
        max_radius=max(max_radius,e['radius']);max_ticks=max(max_ticks,e['tick'])
       cases.append(dict(id=f['id'],stage=(f['id']%24//4)*4+(3 if f['chance']else 0),chance=f['chance'],inner=f['inner'],paired=f['paired'],cache=f['test_cache'],profile=profile(f,**speeds),angle=angle,route=route,parity=parity,wait=wait,af=af,rf=rf,expected=e['address'],arrow=document['arrow_codes'][index]))
+      # A mixed-stage regular group uses its ordinary path and arrow even
+      # though the game is now in chance mode. Check each randomized source.
+      if f['id'] in (0,4,8,9,12,13,16,18):
+       cases.append(dict(cases[-1],stage=3,chance=True))
  assert max_radius<45 and max_ticks<64
  run=out/'entry-warning-origin-test';run.mkdir(exist_ok=True)
  fixture=run/'config.lua';fixture.write_text('return '+lua(dict(cases=cases))+'\n')

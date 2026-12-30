@@ -14,7 +14,7 @@ end end
 for _,hits in ipairs({0,5,0x17,0x39,0x40})do
  for _,player in ipairs({0,1})do
   for _,stage in ipairs(nova and {3,23,27,47,51,71,75,255,259} or {2})do
-   cases[#cases+1]={kind="result",hits=hits,player=player,stage=stage,tier=math.min(3,1+stage//24)}
+   cases[#cases+1]={kind="result",hits=hits,player=player,stage=stage,tier=math.min(4,1+stage//24)}
   end
  end
 end
