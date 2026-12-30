@@ -4,7 +4,7 @@ The ship reaches the planet at twice the original speed. The planet name and
 travel music follow that timing. The **CHANCE STAGE** announcement still lasts two seconds.
 Each stage has four groups of ten targets. Column H in the
 [tuning workbook](../GyrussNova-Tuning.xlsx) adds regular formations to
-randomized chance stages. It is enabled on trip four. Each non-Earth source
+randomized chance stages. It is enabled on trip three. Each non-Earth source
 planet has a 50% chance to supply a regular formation. Earth always supplies
 a bonus formation. A regular formation uses its own entrance, movement
 geometry and warning glyph. Chance speed and launch spacing still apply.
@@ -18,8 +18,7 @@ that call silently produces zero kills even though the stage still finishes.
 Results show and apply the earned points immediately, without a countdown or
 tally chimes. The full score tune plays at double tempo during a 255-frame
 hold (about 4.2 seconds). Partial clears earn 100 per hit. For all 40 hits,
-the result award is 10,000 on loop 1, 20,000 on loop 2, 30,000 on loop 3
-and 40,000 on loop 4. This is separate from the [per-formation awards](PROGRESSIVE_FORMATION_BONUS.md). See [sound-command analysis](SOUND_COMMANDS.md).
+the result award is 10,000 on loop 1, 20,000 on loop 2 and 30,000 on loop 3. This is separate from the [per-formation awards](PROGRESSIVE_FORMATION_BONUS.md). See [sound-command analysis](SOUND_COMMANDS.md).
 
 ## Source and state flow
 
@@ -72,12 +71,12 @@ initializes the following wave.
 Partial results restore the original100 x earned-count row and total, drawn
 once by0BAF/0C23 before the award consumes917E. The displayed information
 stays in video RAM throughout the jingle. For perfect results, the stage
-reader at `5A93` selects tiers 1 through 4 at zero-based stage thresholds 0, 24, 48 and 72.
+reader at `5A93` selects tiers 1 through 3 at zero-based stage thresholds 0, 24 and 48.
 The nine-cell perfect total starts at `8692`, centered below the planet and loop message. Partial scores show **FAILURE BONUS**. The partial
 calculation keeps its original alignment. The result routine draws the tier
 digit through `1714` and stores the
 remaining number of 10,000-point payments at `934E`. The full total is
-visible immediately. Each of the first one to four calls to `0D16` queues
+visible immediately. Each of the first one to three calls to `0D16` queues
 four 2,500-point awards and consumes one payment. Partial results consume
 the BCD hit count at `917E` once. The existing `0685` and `1617` routines
 handle player scoring and [life milestones](LIFE_COUNTER.md).
@@ -105,8 +104,8 @@ radius boundaries, between-batch completion, partial/perfect result setup,
 static kill-count/total display and repeated-refresh protection against double payout.
 
 `tools/test_chance_motion_score.py` compares 2434 samples across26 complete
-route/orientation traces, proving both100% and150% movement. It executes 336 score cases covering every 0..40-hit outcome for both
-players at all four tiers and eight extra-life milestone checks.
+route/orientation traces, proving both100% and150% movement. It executes 254 score cases covering every 0..40-hit outcome for both
+players at all three tiers and eight extra-life milestone checks.
 
 `tools/test_combat_challenge_gameplay.py` runs observer-only games at
 difficulties1/5/8, requiring zero bonus enemy shots, four groups/40 targets,
@@ -123,7 +122,7 @@ source/package identities and the scenarios actually exercised.
 
 The Nova build reads the first sheet of
 [GyrussNova-BonusWins.xlsx](../GyrussNova-BonusWins.xlsx). Each row contains
-a planet, a loop number from 1 to 4 and a message. Use Meptune, Uranus,
+a planet, a loop number from 1 to 3 and a message. Use Meptune, Uranus,
 Saturn, Yupiter, Mars and Earf once each per loop. Row order is immaterial.
 There is no header. The compiler accepts English letters, spaces, exclamation
 marks and straight apostrophes. It capitalizes the text, centers each line and
@@ -135,7 +134,7 @@ zero-based stage at $9609 selects the destination even with randomized
 formations. The request uses bit 7 of $A7F6 to distinguish it from boot
 pages 1 through 6. The normal zero-request IRQ path at $F7C0 is unchanged.
 The Konami-1 handles the request at $E800 in the former fill between the
-angular tables and reset code. The 24 records start at $E900 with a 64-byte
+angular tables and reset code. The 18 records start at $E900 with a 64-byte
 stride. It copies 56 bytes to $61C8 through $61FF, shared with the Z80 at
 $A1C8 through $A1FF, then acknowledges the request. The last paired sprite
 view ends at bank offset $1C7. Neither sprite conversion nor the Z80 copy
@@ -152,5 +151,5 @@ Run `python tools/test_bonus_wins.py` after a local build. It selects boards
 with the developer controls and supplies the hit count at results entry.
 MAME executes the banner transfer, queue and cleanup. The test checks both
 rows during the 255-frame hold, perfect score tiers and cleanup across all
-24 bonus boards and one partial result per loop. Screenshots are under
+18 bonus boards and one partial result per loop. Screenshots are under
 `src/gyruss-nova/build/bonus-wins/<loop>/snap/gyruss/`.

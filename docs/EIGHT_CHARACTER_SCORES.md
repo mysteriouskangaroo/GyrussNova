@@ -41,7 +41,7 @@ Life awards saturate at 255 and deaths cannot underflow zero.
 | 9B3A..3E | One stage tag per ranked entry, 1 through 96 for the stage reached. Zero is a built-in row and 97 displays ALL. |
 | 9B3F | Discarded sixth stage tag during backward insertion |
 
-The [four-trip ending](FOUR_TRIPS.md) uses the former gap at 9B3A..3F. These are existing physical work-RAM addresses,
+The [three-trip ending](FOUR_TRIPS.md) uses the former gap at 9B3A..3F. These are existing physical work-RAM addresses,
 outside the bounded warning allocation9B00..2F and below movement tables
 9C00..9DFF. Canonical absolute references and Nova's bounded computed consumers
 were reviewed: the native work clear covers these bytes, object/output loops

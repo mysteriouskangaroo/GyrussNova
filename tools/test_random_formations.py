@@ -73,7 +73,7 @@ def main():
   if len(records)==9:
    records=records[:5]+[records[5]]+[[a,r,t+records[1][2]-1] for a,r,t in records[5:]]
   for side in (0,1):
-   cases.append(dict(kind='init',stage=75,batch=choice%4,side=side,bonus=True,
+   cases.append(dict(kind='init',stage=51,batch=choice%4,side=side,bonus=True,
      records=records,inner=f['inner'],paired=f['paired'],cw=f['low_route_clockwise'],
      id=f['id'],glyph_code=f['glyph_code'],random_policy=True,mixed=True,
      type_selector=(choice*256+128)//48,selector=choice*4+side))

@@ -20,7 +20,7 @@ for _,stage in ipairs({2,6,10,14,18,22})do for batch=0,3 do
 end end
 for route in pairs(selectors)do for side=0,1 do for _,speed in ipairs(nova and {0,50} or {0})do cases[#cases+1]={kind="motion",route=route,side=side,speed=speed}end end end
 table.sort(cases,function(a,b)return a.route*200+a.side*100+a.speed<b.route*200+b.side*100+b.speed end)
-if nova then for player=0,1 do for tier=1,4 do for hits=0,40 do
+if nova then for player=0,1 do for tier=1,3 do for hits=0,40 do
  cases[#cases+1]={kind="award",player=player,hits=hits,tier=tier}
 end end end end
 -- Start just short of each life milestone. A 30k award must pay twice

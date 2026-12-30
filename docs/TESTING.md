@@ -33,10 +33,10 @@ specific failure, run its test directly.
 | `test_arrival_timing.py` | All six planets, complete ship travel updates, ordered reads of all 128 round-check bytes, and return to state 4 |
 | `test_input_latency.py` | Single and paired shots, left and right turns, and the first corresponding video sprite writes in states 5, 6 and 7 |
 | `test_jupiter_aim.py` | 512 aimed launches on the two possible Jupiter and Mars crossing bearings, including the gold pulse during fire |
-| `test_input_latency.py --upper-loops` | The same one-frame controls in active play on boards 25, 49 and 73 |
+| `test_input_latency.py --upper-loops` | The same one-frame controls in active play on boards 25 and 49 |
 | `test_hovering_collision.py` and `test_collision_motion.py` | Real projectile travel, parked and moving targets, nearby misses, both weapon modes and score commits |
 | `test_formation_warning_gameplay.py --walk --no-fire` | All 48 formations in a 24-board first-loop tour, including placement, direction, removal and timing |
-| `test_loop_timing.py` | All 96 boards with the compiled loop profiles, movement and repeated fire. Measures update time and counts late updates by loop |
+| `test_loop_timing.py` | All 72 boards with the compiled loop profiles, movement and repeated fire. Measures update time and counts late updates by loop |
 
 The frame limit is 1/60.606 second, about 16.500 ms. The timing probes
 measure the main CPU interrupt from $0103 through $01A8 at the normal
@@ -218,8 +218,8 @@ See [chance-stage implementation](COMBAT_CHALLENGES.md).
 `python tools/test_developer_controls.py` executes256 sequential native0DBA
 initializations in a declared RAM fixture, compares all computed selection
 indices and runs real boot/input with the actual developer helper. Check
-F1 edges, selector confirmation/cancel, skipped chance stages, boards 25/49/73,
-the board 96 ceiling, rejected out-of-range requests, deferred skips,
+F1 edges, selector confirmation/cancel, skipped chance stages, boards 25/49,
+the board 72 ceiling, rejected out-of-range requests, deferred skips,
 return to 1, preserved score/lives/current player/per-life state,
 no reset/nested NMI and observed NMI deadline. Sound-queue cursors must be
 reset in isolated initialization fixtures because they do not run the native

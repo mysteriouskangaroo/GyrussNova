@@ -8,7 +8,7 @@ local function score_addr(p)return wide_score and(0x9b30+p*5)or(0x9663+p*3)end
 
 local reference=dofile(assert(os.getenv("GYRUSS_STAGE_REFERENCE")))
 local taps={};local frames=0;local resets=0;local jumps={};local errors={}
-local plan={25,26,27,49,73,96,95,96,3,4,24,1,28,4,52,76,1,2}
+local plan={25,26,27,48,49,72,71,72,3,4,24,1,28,4,52,68,1,2}
 local index=1;local last=nil;local active_at=nil;local armed=false;local nmi=nil;local max_nmi=0;local nested=0
 local last_lives,last_power,last_orbs,last_score=nil,nil,nil,nil
 local function fail(s)errors[#errors+1]=s end
@@ -21,12 +21,12 @@ local dev
 local function jumped(e)
  jumps[#jumps+1]=e
  -- The redirect has been accepted, but the native advance has not run yet.
- -- A second skip requested here must be dropped when board 96 becomes live.
- if e.stage==95 and e.target==96 then assert(dev.request())end
+ -- A second skip requested here must be dropped when board 72 becomes live.
+ if e.stage==71 and e.target==72 then assert(dev.request())end
 end
 dev=install({keyboard=false,key_reader=function(k)return held_keys[k]or false end,on_jump=jumped})
 for stage=1,256 do assert(dev.stage_difficulty(stage-1)==reference[stage],"selected-stage index mismatch "..stage)end
-for _,invalid in ipairs({0,96.5,97,256})do
+for _,invalid in ipairs({0,72.5,73,96,256})do
  assert(not dev.request(invalid) and not dev.pending(),"invalid developer jump accepted")
 end
 local function tap(a,name,fn)taps[#taps+1]=mem:install_read_tap(a,a,name,function()local pc=cpu.state["PC"].value;if pc==a or pc==a+1 then fn()end end)end
@@ -76,7 +76,7 @@ emu.register_frame_done(function()
     local row=0x9f1a+10*(n//24)
     if mem:read_u16(0x9e32)~=row or mem:read_u8(0x9e31)~=n or (mem:read_u8(0x9ead)&0x80)~=(mem:read_u8(row+2)&0x80)then fail("stale bonus policy at "..last)end
    end
-   if last==96 then
+   if last==72 then
     dev.frame({},{F1=true})
     if dev.pending() or dev.request() then fail("next-board skip accepted on final Earth")end
    end
@@ -91,13 +91,13 @@ emu.register_frame_done(function()
     -- Exercise keyboard menu/selection for25; actual F1 edge for3->4 and1->2.
     if index==1 then
      dev.frame({LSHIFT=true},{F1=true});dev.frame({},{UP=true});dev.frame({},{ENTER=true})
-    elseif last==96 and mem:read_u8(0x9609)==72 then
-     -- Board 73 plus a full trip would be 97. Both controls must stop at 96.
+    elseif last==72 and mem:read_u8(0x9609)==48 then
+     -- Board 49 plus a full trip would be 73. Both controls must stop at 72.
      dev.frame({LSHIFT=true},{F1=true});dev.frame({},{UP=true})
      dev.frame({},{RIGHT=true});dev.frame({},{ENTER=true})
-    elseif last==95 then
+    elseif last==71 then
      dev.frame({RSHIFT=true},{F1=true});dev.frame({},{LEFT=true});dev.frame({},{ENTER=true})
-    elseif (last==4 and mem:read_u8(0x9609)==2) or last==2 or last==96 then
+    elseif (last==4 and mem:read_u8(0x9609)==2) or last==2 or last==72 then
      held_keys={F1=true};dev.poll() -- Actual production edge polling. Hold through the jump.
     else assert(dev.request(last))end
     active_at=nil;index=index+1

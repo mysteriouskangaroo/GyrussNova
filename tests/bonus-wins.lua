@@ -92,7 +92,7 @@ emu.register_frame_done(function()
    if age==12 then m.video:snapshot() end
    row(14,c.first)
    row(16,c.second)
-   if not c.partial then check(r(0x8692)==r(0x3362+math.min(4,(c.board+23)//24)),"tier") end
+   if not c.partial then check(r(0x8692)==r(0x3362+math.min(3,(c.board+23)//24)),"tier") end
    checked=true
   end
  elseif checked then

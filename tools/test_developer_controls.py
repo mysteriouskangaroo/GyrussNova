@@ -17,5 +17,5 @@ def main():
         r=json.loads((run/'result.json').read_text());print(name,r,flush=True);assert r['passed'],r
         runs[name]={'script_sha256':sha(script.read_bytes()),'scenario':r}
     assert sha(archive.read_bytes())==v['archive_sha256']
-    write(out/'developer-controls.json',{'passed':True,'source_sha256':v['source_sha256'],'archive_sha256':v['archive_sha256'],'controls_sha256':sha((ROOT/'tools/developer-controls.lua').read_bytes()),'runs':runs,'limits':'Isolated reference tests cover the 256-value counter. MAME input tests exercise jumps within boards 1-96, rejection beyond board 96, deferred skips, and player state preservation. No physical-board keyboard functionality is claimed.'})
+    write(out/'developer-controls.json',{'passed':True,'source_sha256':v['source_sha256'],'archive_sha256':v['archive_sha256'],'controls_sha256':sha((ROOT/'tools/developer-controls.lua').read_bytes()),'runs':runs,'limits':'Isolated reference tests cover the 256-value counter. MAME input tests exercise jumps within boards 1-72, rejection beyond board 72, deferred skips, and player state preservation. No physical-board keyboard functionality is claimed.'})
 if __name__=='__main__':main()

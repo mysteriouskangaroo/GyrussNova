@@ -963,13 +963,12 @@ NOVA_CHALLENGE_RESULTS:
     CALL BONUS_HEADING ; Queue both rows. B=C=1 for the first payout tier.
     ; The leading digit is also the number of 10,000-point payments.
     CALL $5A93 ; This player's stage, including the post-255 cap.
-PERFECT_NEXT_TRIP:
-    SUB 24
+    CP 24
     JR C,PERFECT_TIER
     INC B
-    BIT 2,B
-    JR Z,PERFECT_NEXT_TRIP ; One 10k payment per trip, capped at four.
-    NOP
+    CP 48
+    JR C,PERFECT_TIER
+    INC B ; Third trip pays three 10,000-point installments.
 PERFECT_TIER:
     LD A,B
     LD ($934E),A
@@ -1008,7 +1007,7 @@ NOVA_CHANCE_BANNER:
     JP $080B
     ASSERT $ == $0C97
 NOVA_CHALLENGE_SUM_BALANCE:
-    DB $6D ; Unreachable after JP080B; preserve native sum0BC0..0CBF=31.
+    DB $14 ; Unreachable after JP080B; preserve native sum0BC0..0CBF=31.
     ASSERT $ == $0C98
 NOVA_SCORE_MUSIC_ENTRY:
     JP NOVA_SCORE_MUSIC_WAIT
@@ -1040,7 +1039,7 @@ NOVA_CHANCE_BANNER_WAIT:
 NOVA_SCORE_MUSIC_WAIT:
     CALL $3831
     CALL $1857
-    CALL NOVA_AWARD_CHALLENGE_SCORE ; Pay within four refreshes while the full total is visible.
+    CALL NOVA_AWARD_CHALLENGE_SCORE ; Pay within three refreshes while the full total is visible.
     CALL $1617
     LD HL,$9465
     DEC (HL)

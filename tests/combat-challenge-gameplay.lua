@@ -98,7 +98,7 @@ tap(0xc2a,"combat-results",function()
   pre_result_sounds[#pre_result_sounds+1]=command
   pre_result_pending[#pre_result_pending+1]=command
  end
- local tier=mem:read_u8(0x961e)>=128 and 4 or math.min(4,1+mem:read_u8(0x9609)//24)
+ local tier=mem:read_u8(0x961e)>=128 and 3 or math.min(3,1+mem:read_u8(0x9609)//24)
  before={tier=tier,lives=mem:read_u8(0x9600),counter=mem:read_u8(0x900f),power=mem:read_u8(0x930e),earned=mem:read_u8(0x917e),score=bcd_score(score_addr(mem:read_u8(0x9662)))}
  if mem:read_u8(0x9000)~=255 then fail("player not restored before results")end
 end)

@@ -108,7 +108,7 @@ sound and clone contents checked byte for byte. Shared parent changes may also
 affect clones; preserving them does not establish unchanged clone gameplay.
 
 The project launcher enables **F1** to skip a board and **Shift+F1** to select
-a board/loop. Both stop at board 96 in Nova. See [developer controls](docs/DEVELOPER_CONTROLS.md).
+a board/loop. Both stop at board 72 in Nova. See [developer controls](docs/DEVELOPER_CONTROLS.md).
 
 For Nova, open **Tab ? Plugin Options ? Gyruss Nova ? Extra lives**.
 Choose no extra lives or one every 25K (default), 50K or 75K. Reset to

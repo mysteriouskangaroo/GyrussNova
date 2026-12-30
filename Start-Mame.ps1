@@ -1,7 +1,7 @@
 [CmdletBinding()]
 param([ValidateSet('originals','gyruss-nova')][string]$Tree = 'gyruss-nova', [switch]$Debugger, [switch]$NoDeveloperControls, [ValidateRange(1,256)][int]$Stage = 1)
-if ($Tree -eq 'gyruss-nova' -and $Stage -gt 96) {
-    throw 'Gyruss Nova ends on stage 96. Choose a stage from 1 to 96.'
+if ($Tree -eq 'gyruss-nova' -and $Stage -gt 72) {
+    throw 'Gyruss Nova ends on stage 72. Choose a stage from 1 to 72.'
 }
 $tools = Join-Path $PSScriptRoot 'tools'
 . (Join-Path $tools 'Project.ps1')

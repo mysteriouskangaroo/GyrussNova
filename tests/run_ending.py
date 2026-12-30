@@ -31,9 +31,9 @@ def scenario(row):
 
 
 if __name__ == "__main__":
-    cases = [("p2",96,2,2,False), ("perfect",96,4,2,True), ("last-ship",96,1,1,False),
-             ("maximum",96,255,1,False), ("first",24,3,1,False),
-             ("second",48,3,1,False), ("third",72,3,1,False),
+    cases = [("p2",72,2,2,False), ("perfect",72,4,2,True), ("last-ship",72,1,1,False),
+             ("maximum",72,255,1,False), ("first",24,3,1,False),
+             ("second",48,3,1,False), ("solo-perfect",72,3,1,True),
              ("poses",0,0,0,False)]
     with ThreadPoolExecutor(max_workers=3) as pool:
         outcomes = dict(pool.map(scenario, cases))

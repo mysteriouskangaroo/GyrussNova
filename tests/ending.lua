@@ -14,7 +14,7 @@ local function score(a)
 end
 local frames,last,age=0,-1,0
 local taps={}
-local target=tonumber(os.getenv("END_BOARD") or 96)
+local target=tonumber(os.getenv("END_BOARD") or 72)
 local lives=tonumber(os.getenv("END_LIVES") or 4)
 local players=tonumber(os.getenv("END_PLAYERS") or 1)
 local perfect=os.getenv("END_PERFECT")=="1"
@@ -33,14 +33,14 @@ local function sprite_bytes(first,last,step)
  return string.char(table.unpack(bytes))
 end
 local function check_trip(trip)
- local cells={0xfc,0xbf,0x88,0x6a,0x83,r(0x3362+trip),0xf5,0xc0}
+ local cells={0xfc,0xbf,0x88,0x6a,0x83,r(0x3362+trip),0xf5,0x73}
  for i,glyph in ipairs(cells)do
-  check(r(0x86bf-32*(i-1))==glyph,"TRIP "..trip.."/4 cell "..i)
+  check(r(0x86bf-32*(i-1))==glyph,"TRIP "..trip.."/3 cell "..i)
  end
  check(r(0x81ff)==0x25,"trip slash bank")
 end
 local function finish(reason)
- check(ended==(target==96),"wrong ending route")
+ check(ended==(target==72),"wrong ending route")
  check(done,reason)
  if ended then check(observed.ending>=720+extra and observed.ending<770+extra,"ending hold")end
  local f=assert(io.open("result.json","w"))
@@ -100,7 +100,7 @@ emu.register_frame_done(function()
   elseif requested then
    if state==17 and age==12 then
     check_trip(target//24) -- Earth still belongs to the current trip.
-    if target==96 then
+    if target==72 then
      dev.frame({},{F1=true})
      check(not dev.pending(),"F1 should leave the final Earth bonus running")
     end
@@ -120,7 +120,7 @@ emu.register_frame_done(function()
     end
     if age==2 then
      check(observed.results==255,"bonus hold")
-     check(before==(perfect and 40000 or 0),"bonus score")
+     check(before==(perfect and 30000 or 0),"bonus score")
     end
     if age==50+extra then
      check(extra==lives-1+(perfect and 1 or 0),"reserve count at results exit")
@@ -143,7 +143,7 @@ emu.register_frame_done(function()
     end
    elseif state==10 and age==12 then
     ranked=true
-    check(r(0x9b3a)==97 and r(0x85b1)==0x34 and r(0x8591)==0xe8 and r(0x8571)==0xe8,"ALL missing")
+    check(r(0x9b3a)==73 and r(0x85b1)==0x34 and r(0x8591)==0xe8 and r(0x8571)==0xe8,"ALL missing")
     check(r(0x86dd)==0x63 and r(0x82af)==6,"footer and headings")
     check(r(0x9620+32*player)==0 and r(0x9600)==0,"active finisher")
    elseif state==11 and age==40 and before==0 and extra==0 then
@@ -164,8 +164,8 @@ emu.register_frame_done(function()
    end
    if state==7 and (r(0x9662)~=player or r(0x9609)==target) then
     done=(players==2 and ranked and r(0x9662)==1 and r(0x9609)==0)
-        or (target<96 and r(0x9609)==target)
-    check_trip(target<96 and target//24+1 or 1) -- New trip or the other player.
+        or (target<72 and r(0x9609)==target)
+    check_trip(target<72 and target//24+1 or 1) -- New trip or the other player.
     finish("next")
    end
   end

@@ -6,7 +6,7 @@ The right column shows **ADD COIN** until a credit is available. Each accepted c
 
 * Only the player named on screen can decide. P2 can continue alone for one credit. A retired player cannot rejoin.
 * A continue restores the DIP starting lives and resumes the same player's saved stage through the regular turn restore. The completed score enters the rankings with three blanks if it qualifies. That player's score and progress toward their next extra life start at zero. The high score and the other player's score and turn stay intact.
-* Declining or running out of time ends the run. A qualifying player enters initials before the normal handoff or game over. Clearing the fourth Earth bonus still goes through the ending and **ALL** ranking without a continue offer.
+* Declining or running out of time ends the run. A qualifying player enters initials before the normal handoff or game over. Clearing the third Earth bonus still goes through the ending and **ALL** ranking without a continue offer.
 
 ## Initials
 

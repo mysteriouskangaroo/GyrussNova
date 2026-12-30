@@ -1,4 +1,4 @@
-"""Observe all 24 perfect headings and partial results in the packaged game."""
+"""Observe all 18 perfect headings and partial results in the packaged game."""
 from concurrent.futures import ThreadPoolExecutor
 
 from bonus_wins import GLYPHS, messages
@@ -35,10 +35,10 @@ def test_bonus_wins():
         assert log.exists() and log.read_text().endswith(" PASS\n") and 'FAIL' not in log.read_text(), folder
         return dict(binding=binding, cases=cases)
 
-    with ThreadPoolExecutor(max_workers=4) as pool:
-        runs = list(pool.map(play, range(4)))
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        runs = list(pool.map(play, range(3)))
     write(root / 'report.json', dict(passed=True, runs=runs))
-    print('PASS 24 perfect headings, 4 partial results, award tiers, hold and cleanup')
+    print('PASS 18 perfect headings, 3 partial results, award tiers, hold and cleanup')
 
 
 if __name__ == '__main__':

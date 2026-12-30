@@ -2,7 +2,7 @@
 ; 0CF7 for all 255 ticks. State 19 is now the separate ending phase.
 END_CHECK:
     LD A,($9609)
-    CP 95
+    CP 71 ; Third Earth bonus, stage 72. Only its results enter the ending.
     JP NZ,$0DBA
     LD A,($9669)
     AND A

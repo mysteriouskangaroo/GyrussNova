@@ -35,28 +35,28 @@ class WorkbookTests(unittest.TestCase):
         self.path = Path(self.temp.name)/'eleven.xlsx'
         w.create_workbook(self.path, self.document)
 
-    def test_four_trips_fill_only_the_unplayable_tail(self):
+    def test_three_trips_fill_only_the_unplayable_tail(self):
         book = load_workbook(self.path)
         sheet = book['Tuning']
-        sheet.delete_rows(9, 7)
-        sheet.tables['LoopTuning'].ref = 'A4:Z8'
-        sheet['P8'] = 117
+        sheet.delete_rows(8, 8)
+        sheet.tables['LoopTuning'].ref = 'A4:Z7'
+        sheet['P7'] = 117
         book.save(self.path)
         book.close()
         saved = self.path.read_bytes()
         actual = w.import_workbook(self.path, Path(self.temp.name)/'compact.json')
         self.assertEqual(self.path.read_bytes(), saved)
-        self.assertEqual(actual['loops'][:3], self.document['loops'][:3])
-        for i in range(4, 12):
-            self.assertEqual(actual['loops'][i-1], dict(self.document['loops'][3],
+        self.assertEqual(actual['loops'][:2], self.document['loops'][:2])
+        for i in range(3, 12):
+            self.assertEqual(actual['loops'][i-1], dict(self.document['loops'][2],
                 loop=i, enemy_shot_speed_max_percent=117))
         actual['loops'][4]['center_attack_entry_max']['3_warps'] = 99
-        self.assertNotEqual(actual['loops'][3]['center_attack_entry_max']['3_warps'], 99)
-        self.edit(A9=5)
+        self.assertNotEqual(actual['loops'][2]['center_attack_entry_max']['3_warps'], 99)
+        self.edit(A8=4)
         with self.assertRaises(ValueError):
             w.read_workbook(self.path)
-        self.edit(A9=None, A8=5, B8='97-120')
-        with self.assertRaisesRegex(ValueError, 'trips 1 through 4'):
+        self.edit(A8=None, A7=4, B7='73-96')
+        with self.assertRaisesRegex(ValueError, 'trips 1 through 3'):
             w.read_workbook(self.path)
 
     def test_compiled_limits_guard_all_loops_and_fields_before_import(self):
@@ -113,7 +113,7 @@ class WorkbookTests(unittest.TestCase):
         self.addCleanup(book.close)
         self.assertEqual(book.sheetnames, ['Tuning', 'Field guide', 'How to use'])
         last = max(cell.row for cell in book['Tuning']['A'] if cell.value is not None)
-        self.assertIn(last, (8, 15))
+        self.assertIn(last, (7, 15))
         self.assertEqual(book['Tuning'].tables['LoopTuning'].ref, f'A4:Z{last}')
         self.assertEqual(len(book['Tuning'].data_validations.dataValidation), 24)
         for i in range(1, 27):
@@ -209,7 +209,7 @@ class WorkbookTests(unittest.TestCase):
         del sheet.tables['LoopTuning'].tableColumns[23:]
         for i, (key, heading, *_rest) in enumerate(w.SHARED_FIRE_COLUMNS, 1):
             sheet.cell(4, i, heading)
-            for n, row in enumerate(self.document['loops'][:4], 5):
+            for n, row in enumerate(self.document['loops'][:3], 5):
                 sheet.cell(n, i, w.field_value(row, key))
         sheet['M4'], sheet['O4'] = 'Enemy firing frequency %', 'Enemy bullet speed: max %'
         sheet['M6'], sheet['O6'] = 120, 137
@@ -232,11 +232,12 @@ class WorkbookTests(unittest.TestCase):
             sheet = book['Tuning']
             rules = sheet.data_validations.dataValidation
             for column, limit in (('Y', '250'), ('P', '150'), ('Q', '150'), ('R', '200'), ('S', '200')):
-                for n in range(5, 9):
+                for n in range(5, 8):
                     rule, = [r for r in rules if f'{column}{n}' in r.sqref]
                     self.assertEqual((rule.type, rule.formula1, rule.formula2), ('whole', '100', limit))
             self.assertIn('100..250', sheet['Y4'].comment.text)
             self.assertEqual(book['Field guide']['D26'].value, 'Integer 100..250')
+        self.use_eleven_rows()
         self.edit(Y5=100, Y6=200, Y7=225, Y8=250)
         document = w.read_workbook(self.path)
         self.assertEqual(list(p.encode_density(document)[9:40:10]), [0,19,26,35])

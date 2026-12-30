@@ -1,8 +1,8 @@
 -- Declared isolated RAM/PC fixtures, executing the exact packaged Z80 image.
 local m=manager.machine;local cpu=m.devices[':maincpu'];local mem=cpu.spaces.program
 local cfg=dofile(assert(os.getenv('GYRUSS_SCORE_CONFIG')))
--- A played row records the stage reached. Only 97 is a completed game.
-local stages={97,96,41,1,0}
+-- A played row records the stage reached. Only 73 is a completed game.
+local stages={73,72,41,1,0}
 local index,current,returned=0,nil,false;local errors={};local checks=0;local frames=0
 local taps={mem:install_read_tap(0x9fa0,0x9fa0,'score-width-return',function()
  local p=cpu.state.PC.value;if p==0x9fa0 or p==0x9fa1 then returned=true end
@@ -55,7 +55,7 @@ emu.register_frame_done(function()
    for i,v in ipairs(c.expected)do
     check(get(0x9b40+8*(i-1))==v.score,'leader score/rank '..i)
     local tag=stages[i]
-    if c.qualifies and i>c.rank then tag=i==c.rank+1 and 73 or stages[i-1]end
+    if c.qualifies and i>c.rank then tag=i==c.rank+1 and 72 or stages[i-1]end
     check(rb(0x9b39+i)==tag,'stage shifted separately from score '..i)
     for k=0,2 do check(rb(0x9b45+8*(i-1)+k)==v.initials[k+1],'leader initials '..i)end
    end
@@ -76,7 +76,7 @@ emu.register_frame_done(function()
     local at=0x85b1+2*(i-1)
     local stage=c.stages[i]
     local expected=stage==0 and {0x55,0x55,0x55}
-        or stage==97 and {0x34,0xe8,0xe8}
+        or stage==73 and {0x34,0xe8,0xe8}
         or {0x55,stage>=10 and rb(0x3362+stage//10) or 0x55,rb(0x3362+stage%10)}
     -- A single digit starts at x17 and the final cell remains untouched.
     if stage<10 then expected[2],expected[3]=expected[3],0x55 end
@@ -102,7 +102,7 @@ emu.register_frame_done(function()
  wb(0x9669,1);wb(0x9662,c.player or 0)
  for a=0x9500,0x953f do wb(a,255)end
  for i,v in ipairs(c.stages or stages)do wb(0x9b39+i,v)end
- wb(0x9609,72)
+ wb(0x9609,71)
  local entry,af
  if c.kind=='award'then
   put(0x9b30+c.player*5,c.score);put(0x9b30+(1-c.player)*5,c.other);put(0x940b,c.high)

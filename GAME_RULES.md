@@ -37,11 +37,11 @@ starting rules document, not a complete gameplay specification or a measured
 comparison of all eight settings. Addresses and byte constants are hexadecimal;
 level numbers, table counts and durations below are decimal.
 
-## Four trips to Earth
+## Three trips to Earth
 
-Each player has four trips of 24 stages. The counter beside the spare ships starts at
-`TRIPS 0/4` and increases on arrival at Earth, on stages 24, 48, 72 and 96.
-The fourth Earth bonus plays in full, including its usual points and any
+Each player has three trips of 24 stages. The counter beside the spare ships starts at
+`TRIP 1/3` and advances to `TRIP 2/3` on stage 25 and `TRIP 3/3` on stage 49.
+The third Earth bonus plays in full, including its usual points and any
 earned extra lives. The player then sees Earth and hears the opening fanfare.
 
 Each spare ship earns 25,000 points. The ship in play earns nothing, and
@@ -49,7 +49,7 @@ the ending payout cannot earn more ships. The ending shows the ship count multip
 After about two seconds, the final score appears below for ten more seconds. The other player can finish their own trips.
 
 The ranking table's **STAGE** column shows the stage the player reached.
-A loss on stage 41 records 41. Only finishing the fourth Earth bonus earns **ALL**.
+A loss on stage 41 records 41. Only finishing the third Earth bonus earns **ALL**.
 Built-in entries have no recorded stage and leave the column blank.
 See the [ending implementation and MAME checks](docs/FOUR_TRIPS.md).
 
@@ -282,14 +282,12 @@ eligibility and the three-object limit remain unchanged. See
 
 ## Nova combat challenges
 
-Bonus enemies move50% faster, with launch waits 25% longer than original.
-The original planet travel remains, followed by a plain two-second CHANCE STAGE banner. Four
-formations/40 targets remain. Results award the original points immediately
-without a countdown, then let the full native score jingle finish.
+Each bonus stage has four groups of ten ships. They never fire. On trip three,
+each source planet except Earth can supply either a regular formation or
+a bonus formation. Earth always supplies a bonus formation.
 
-Bonus enemies never fire. Player shots still hit; four groups/40 targets
-remain. Partial results retain100 x kills and the total, drawn statically;
-points are added immediately. Sound chips and jingle tempo stay native.
+A partial clear pays 100 points per kill. A perfect clear pays 10,000 points
+on trip one, 20,000 on trip two and 30,000 on trip three.
 See [chance-stage rules and validation](docs/COMBAT_CHALLENGES.md).
 
 ## Nova planet-wave sequence

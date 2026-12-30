@@ -6,9 +6,9 @@ local function install(options)
  local mem=cpu.spaces["program"]
  assert(mem:read_u16(0x083e)==0x08b3 and mem:read_u16(0x0852)==0x0c04 and mem:read_u8(0x0df2)==0x78,"Developer controls require the reviewed Gyruss stage layout")
  local three_waves=mem:read_u8(0x0df3)==0
- -- Nova ends on the fourth Earth bonus. The original still has a
+ -- Nova ends on the third Earth bonus. The original still has a
  -- wrapping eight-bit board counter.
- local last_stage=three_waves and 4*24 or 256
+ local last_stage=three_waves and 3*24 or 256
  local function final_stage()return three_waves and mem:read_u8(0x9609)>=last_stage-1 end
  local input=m.input
  local pending,redirect,menu=nil,false,false
@@ -111,7 +111,7 @@ local function install(options)
  local function frame(held,pressed)
   if pressed.F1 then
    if held.LSHIFT or held.RSHIFT then
-    -- The ending stores 96 as a completion marker, not a new board.
+    -- The ending stores 72 as a completion marker, not a new board.
     menu=not menu;selected=math.min(last_stage,mem:read_u8(0x9609)+1)
    elseif not live()then notify("DEV: start a game first")
    elseif final_stage()then notify("DEV: final board")

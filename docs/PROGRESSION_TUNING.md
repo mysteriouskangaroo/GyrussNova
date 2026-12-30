@@ -49,9 +49,9 @@ gap %, G = Random incoming group types, H = Include enemy formations in chance s
 One row applies to a **trip through all six planets** (a **loop** in the code).
 Each planet has three combat stages and a **chance stage**, the bonus round
 where enemies do not shoot. That is 24 stages per trip. **Stage numbers** means
-overall progress, including chance stages. Normal play uses the first four
-rows and ends after the bonus on stage 96. Later rows remain available to
-isolated counter tests. The developer selector stops at stage 96. The last tuning row starts
+overall progress, including chance stages. Normal play uses the first three
+rows and ends after the bonus on stage 72. Later rows remain available to
+isolated counter tests. The developer selector stops at stage 72. The last tuning row starts
 at stage 241 and remains active if a test wraps the counter at 256. The [combat rank](../GAME_RULES.md#nova-combat-rank)
 rises independently to 17 and stays there. The three entry limits still follow
 each planet's warp count.
@@ -217,9 +217,9 @@ reduce reaction time; a wider launch gap often gives more room; more aim
 variation can cause a shot to miss your current position. Keep changes small
 enough to tell which control caused the difference.
 
-The Tuning sheet accepts four complete rows for trips 1 through 4 or all
-eleven rows of the older layout. The game ends on board 96. With four rows,
-the compiler repeats trip 4 in the seven unused ROM profiles. It leaves the
+The Tuning sheet accepts three complete rows for trips 1 through 3 or all
+eleven rows of the older layout. The game ends on board 72. With three rows,
+the compiler repeats trip 3 in the eight unused ROM profiles. It leaves the
 workbook unchanged. Partial rows and missing playable trips fail the build.
 Builds validate all supplied rows and
 generate [progression.json](../src/gyruss-nova/asm/progression.json) and assembly

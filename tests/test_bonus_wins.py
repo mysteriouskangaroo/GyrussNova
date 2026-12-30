@@ -32,18 +32,18 @@ class BonusWinsTests(unittest.TestCase):
             path = Path(folder) / 'bonus.xlsx'
             book = Workbook()
             sheet = book.active
-            for trip in range(4, 0, -1):
+            for trip in range(3, 0, -1):
                 for planet in reversed(self.compiler.PLANETS):
                     sheet.append([planet, trip, planet + '!'*trip])
             book.save(path)
             wins = self.compiler.messages(path)
             self.assertEqual(wins[0], ('MEPTUNE!', ''))
-            self.assertEqual(wins[-1], ('EARF!!!!', ''))
-            sheet.delete_rows(24)
+            self.assertEqual(wins[-1], ('EARF!!!', ''))
+            sheet.delete_rows(18)
             book.save(path)
             with self.assertRaisesRegex(ValueError, 'missing'):
                 self.compiler.messages(path)
-            sheet.append(['Earf', 4, 'duplicate'])
+            sheet.append(['Earf', 3, 'duplicate'])
             book.save(path)
             with self.assertRaisesRegex(ValueError, 'duplicate'):
                 self.compiler.messages(path)

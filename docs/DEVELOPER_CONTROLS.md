@@ -15,20 +15,20 @@ Start a game normally, then:
 
 | Key | Action |
 | --- | --- |
-| F1 | Skip to the next board, stopping at 96 in Nova |
+| F1 | Skip to the next board, stopping at 72 in Nova |
 | Shift+F1 | Open/close the board selector |
 | Left / Right | Choose previous/next board |
 | Up / Down | Move selection24 boards forward/back |
 | Enter | Queue selected board |
 | Backspace or Shift+F1 | Cancel selector |
 
-Nova has **96 boards** across four trips. The trips begin on boards 1, 25,
-49 and 73. Up from 73 stops at 96. Right and Up stay there, and F1 leaves
+Nova has **72 boards** across three trips. The trips begin on boards 1, 25
+and 49. Up from 49 stops at 72. Right and Up stay there, and F1 leaves
 the final Earth bonus and ending running. You can still choose an earlier
-board. The launcher and direct jump requests reject boards outside 1?96.
+board. The launcher and direct jump requests reject boards outside 1 through 72.
 
 Requests wait for live play in a regular or chance stage. A pending F1 skip
-is discarded if play reaches board 96 first. The selector does not pause
+is discarded if play reaches board 72 first. The selector does not pause
 the game. The original game keeps its existing 256-board developer range.
 
 F1 during attract does nothing. `-Stage` queues the chosen board after starting

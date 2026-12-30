@@ -1,17 +1,17 @@
-# Four trips to Earth
+# Three trips to Earth
 
 ## Gameplay and state
 
 The TRIP field sits between the spare ships and CREDIT on the last row.
 It reads the active player's zero-based board at `9609` and displays
-`1 + floor(board / 24)`. The game starts at TRIP 1/4 and advances to
-2/4, 3/4 and 4/4 on stages 25, 49 and 73. Each Earth bonus stays on the
-current trip. Stage 96 leads directly to the ending after its results.
+`1 + floor(board / 24)`. The game starts at TRIP 1/3 and advances to
+2/3 and 3/3 on stages 25 and 49. Each Earth bonus stays on the
+current trip. Stage 72 leads directly to the ending after its results.
 Lives and turns need no separate trip counter.
 
 The normal results state 18 still awards points, applies the player's
 extra-life setting and holds for 255 updates. At `0D6B`, after removing
-the score text, `END_CHECK` takes live board index 95 to state 19.
+the score text, `END_CHECK` takes live board index 71 to state 19.
 Earlier boards keep the usual `0DBA` advance. The endpoint uses the
 existing Earth picture at `4CEA` and the opening cue at `5DB6`.
 State 19 continues the results star animation at `3831` once per update
@@ -38,9 +38,9 @@ applies. After the tally, the timer advances every fourth frame. The equation
 stays up for 180 timer ticks (about 12 seconds). The final score appears
 below it after 30 ticks and stays visible for the remaining 150 ticks.
 
-The outgoing player receives a completion marker of 96 in the live
+The outgoing player receives a completion marker of 72 in the live
 stage byte and zero lives in their own save at `9620` or `9640`.
-There is no launch of stage 97. The normal qualification code at `427A`
+There is no launch of stage 73. The normal qualification code at `427A`
 runs before initials. Players below fifth place see the list without an
 initials prompt. The other player keeps their save and score.
 
@@ -56,9 +56,9 @@ The five stage tags at `9B3A..9B3E` occupy the documented gap after both
 player scores. Cold boot clears them. New-credit clearing stops at `9B39`.
 A qualifying insertion shifts the tags backward with the same rank index
 as the score records, dropping the old fifth tag into `9B3F`. A tag of zero
-means no play history. Values 1 through 96 display the stage reached,
-including an unfinished stage. Only the ending advances the tag to 97,
-which displays ALL after the fourth Earth bonus.
+means no play history. Values 1 through 72 display the stage reached,
+including an unfinished stage. Only the ending advances the tag to 73,
+which displays ALL after the third Earth bonus.
 
 The new code fits the three main Z80 chips. It shares space with compact
 pose tables in `gyrussk.2`. Each of 256 poses on page `3F` stores two flip
@@ -74,7 +74,7 @@ ship and retains bank 0. No new chip, memory, sprite slot or clock is needed.
 Run `python tests/run_ending.py` against the complete local build. The
 fixtures use the developer jump to reach Earth and let the full bonus run.
 They seed reserve counts and a perfect hit count for the perfect scenario.
-They check all four visits, P1 and P2 finishes, the extra life earned during
+They check all three visits, P1 and P2 finishes, the extra life earned during
 perfect results, zero and maximum spares, score display, ALL, no-qualifier
 display and player handoff. During the ending they also check that the
 eight dedicated star positions keep moving while the Earth sprite records

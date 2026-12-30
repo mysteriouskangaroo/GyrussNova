@@ -4,14 +4,27 @@ The deadline at 60.606 Hz is 16.5000165 ms. All times use the original
 clocks in headless MAME. These runs do not clear the timing or deployment
 block.
 
-## Four-loop check with the current workbook
+## Three-trip timing check
 
 Run `python tools/test_loop_timing.py`. It plays four formation groups on
-each of the 96 boards with alternating turns and repeated fire. The limit
+each of the 72 boards with alternating turns and repeated fire. The limit
 remains 16.5000165 ms per update. The report in
 `src/gyruss-nova/build/loop-timing/report.json` now includes the frame,
 new enemy shots and time by routine for each board's peak combat update.
 Timings come from emulated elapsed time. Host timeouts are separate.
+
+The three-trip workbook produced one late update in 101,746 samples.
+The peak on board 71 occurred at test frame 35,971. The update included
+8.283 ms of enemy updates and 0.772 ms of beam work. The strict timing
+check failed at the original 16.50 ms limit.
+
+| Trip | Stages | Samples | Late | Peak |
+| --- | --- | ---: | ---: | ---: |
+| 1 | 1-24 | 33,233 | 0 | 16.454 ms |
+| 2 | 25-48 | 32,953 | 0 | 16.478 ms |
+| 3 | 49-72 | 35,560 | 1 | 16.993 ms |
+
+## Historical four-trip measurements
 
 | Loop | Earlier late / updates | Earlier peak | Revised late / updates | Revised peak |
 | --- | ---: | ---: | ---: | ---: |

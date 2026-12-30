@@ -1,4 +1,4 @@
-"""Compile the 24 perfect-bonus captions into the existing Konami-1 ROM."""
+"""Compile the 18 perfect-bonus captions into the existing Konami-1 ROM."""
 from pathlib import Path
 from string import ascii_uppercase
 
@@ -38,7 +38,7 @@ def messages(path=WORKBOOK):
             if (planet, trip, message) == (None, None, None):
                 continue
             try:
-                if planet not in PLANETS or type(trip) is not int or not 1 <= trip <= 4:
+                if planet not in PLANETS or type(trip) is not int or not 1 <= trip <= 3:
                     raise ValueError(f'invalid planet or loop {planet!r}, {trip!r}')
                 key = (trip, planet)
                 if key in result:
@@ -48,7 +48,7 @@ def messages(path=WORKBOOK):
                 raise ValueError(f'{path.name} row {row}: {exc}') from exc
     finally:
         book.close()
-    order = [(trip, planet) for trip in range(1, 5) for planet in PLANETS]
+    order = [(trip, planet) for trip in range(1, 4) for planet in PLANETS]
     missing = [key for key in order if key not in result]
     if missing:
         raise ValueError(f'{path.name} missing bonus wins: {missing}')
@@ -82,7 +82,7 @@ def dispatch():
     p.label('banner')
     p.emit('34', '54', 'PSHS B,X,U')
     p.emit('84', '7c', 'ANDA #$7C: zero-based stage rounded down to a planet')
-    p.emit('81', '60', 'CMPA #96')
+    p.emit('81', '48', 'CMPA #72')
     p.branch('25', 'valid', 'BLO playable')
     p.emit('4f', note='CLRA: bound an invalid request to the first record')
     p.label('valid')
@@ -110,7 +110,7 @@ def generate():
         for i in range(0, 56, 14):
             source += '    DB ' + ','.join('$%02X' % x for x in data[i:i+14]) + '\n'
         source += '    DEFS 8,$FF\n'
-    source += '    ASSERT $ == $EF00\n    DEFS $F000-$,$FF\n'
+    source += '    ASSERT $ == $ED80\n    DEFS $F000-$,$FF\n'
     if not target.exists() or target.read_text() != source:
         target.write_text(source)
 
@@ -127,4 +127,4 @@ def validate(main, sub):
     records = b''.join(record(pair).ljust(64, b'\xff') for pair in messages())
     if sub[0x800:0x1000] != (code.ljust(256, b'\xff') + records).ljust(2048, b'\xff'):
         raise ValueError('Physical bonus message block differs from workbook')
-    return '24 perfect bonus headings from GyrussNova-BonusWins.xlsx, E800..EEFF, shared A1C8..A1FF'
+    return '18 perfect bonus headings from GyrussNova-BonusWins.xlsx, E800..ED7F, shared A1C8..A1FF'

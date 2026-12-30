@@ -29,7 +29,7 @@ TRIP_DIVIDE:
     LD DE,$861F
     JP $078E
 TRIP_LABEL:
-    DB $FC,$BF,$88,$6A,$83,$83,$F5,$C0,$9E ; TRIP #/4
+    DB $FC,$BF,$88,$6A,$83,$83,$F5,$73,$9E ; TRIP #/3
     DEFS $3EED-$,0
     ASSERT $ == $3EED
 RANK_WAIT:

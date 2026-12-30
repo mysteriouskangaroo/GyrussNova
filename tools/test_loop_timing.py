@@ -45,8 +45,8 @@ def main():
         print(summary, flush=True)
         return dict(summary, boards=rows)
 
-    with ThreadPoolExecutor(max_workers=4) as pool:
-        loops = list(pool.map(run, range(1, 5)))
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        loops = list(pool.map(run, range(1, 4)))
     if sha(archive.read_bytes()) != build["archive_sha256"]:
         raise RuntimeError("Archive changed during testing")
     passed = all(r["complete"] and not r["late"] and r["peak_us"] < limit for r in loops)

@@ -13,7 +13,7 @@ HEADER_ROW, FIRST_ROW, LAST_ROW = 4, 5, 15
 
 # key, heading, explanation, baseline, supported values. Nested keys use dots.
 COLUMNS = (
-    ('loop', 'Loop', 'One trip through Neptune, Uranus, Saturn, Jupiter, Mars and Earth: 24 boards including chance stages. Keep the eleven loop identities.', 'Not a percentage', '1..11, each exactly once'),
+    ('loop', 'Loop', 'One trip through Neptune, Uranus, Saturn, Jupiter, Mars and Earth: 24 boards including chance stages. Keep the trip numbers in order.', 'Not a percentage', '1 to 3, or 1 to 11 for legacy sheets'),
     ('boards', 'Boards', 'Overall board numbers covered by this loop. The eight-bit counter wraps after board 256. This column is derived; do not edit it.', 'Not a percentage', 'Derived from Loop'),
     ('formation_speed_percent', 'Entry %', 'Rate of native formation steps, route timers and within-group launch delays together. Higher values traverse the same paths and relative layouts faster. Applies to combat and chance entries.', '100 = native formation movement', '100,125,150'),
     ('enemy_speed_percent', 'Enemy %', 'Rate of complete native movement and turn updates for independent attackers. Native step sizes stay fixed; movement, turn logic and movement timers advance together. Firing opportunities stay on real game frames.', '100 = native movement at the current difficulty', '100,125,150'),
@@ -171,8 +171,8 @@ PREVIOUS_GROUPED_COLUMNS = tuple(c for c in SHARED_FIRE_COLUMNS if c[0] != 'form
 
 
 def last_tuning_row(sheet):
-    """Nova stops after four trips. A populated legacy tail requires all eleven."""
-    playable_end = FIRST_ROW + 3
+    """Nova stops after three trips. A populated legacy tail requires all eleven."""
+    playable_end = FIRST_ROW + 2
     for row in sheet.iter_rows(min_row=playable_end+1, max_row=LAST_ROW):
         if any(cell.value is not None for cell in row):
             return LAST_ROW
@@ -291,15 +291,15 @@ def read_workbook(path=WORKBOOK):
                 raise ValueError(f'Tuning row {n} (loop {row["loop"]}): {error}') from error
             rows.append(row)
         if any(cell.value is not None for line in sheet.iter_rows(min_row=LAST_ROW+1, max_col=len(COLUMNS)) for cell in line):
-            raise ValueError('Tuning has extra data rows; keep four or eleven complete loop rows')
+            raise ValueError('Tuning has extra data rows; keep three or eleven complete loop rows')
         if excess:
             raise ValueError("capacity/slots.json limits exceeded. " + " | ".join(excess))
         rows.sort(key=lambda r: r['loop'])
-        if len(rows) == 4:
-            if [row['loop'] for row in rows] != [1, 2, 3, 4]:
-                raise ValueError('Four-row Tuning sheets must contain trips 1 through 4')
+        if len(rows) == 3:
+            if [row['loop'] for row in rows] != [1, 2, 3]:
+                raise ValueError('Three-row Tuning sheets must contain trips 1 through 3')
             # Keep the fixed eleven-profile ROM layout for the 8-bit counter.
-            rows.extend(dict(deepcopy(rows[3]), loop=i) for i in range(5, 12))
+            rows.extend(dict(deepcopy(rows[2]), loop=i) for i in range(4, 12))
         document = dict(format=4, boards_per_loop=24, stage_counter_bits=8, loops=rows)
         encode(document)
         return document
@@ -461,7 +461,7 @@ def create_workbook(path, document):
         ('1. Edit', 'Use the Tuning tab. All twenty-three columns are together: one row per loop. Freeze panes keep Loop and Boards visible while scrolling. Filter arrows are in the headers.'),
         ('2. Understand', 'Hover over a header note, select a setting for its input hint, or use the Field guide. Enter percentages as whole numbers: type 125 for 125%, not 1.25.'),
         ('3. Set intervals', 'Use stock in both min/max cells for a hazard, or enter positive seconds in both. Minimum must not exceed maximum. Build checks catch pasted values that bypass spreadsheet validation.'),
-        ('4. Save', 'Save this file as .xlsx. Keep the Tuning sheet name, column headers and four or eleven loop rows. Keep the derived Loop/Boards identities. Enter values directly; formulas are rejected.'),
+        ('4. Save', 'Save this file as .xlsx. Keep the Tuning sheet name, column headers and three or eleven loop rows. Keep the derived Loop/Boards identities. Enter values directly; formulas are rejected.'),
         ('5. Build', 'From the GyrussNova project folder run: .\\build.ps1 -SkipDeployment -SkipPackageChecks. It validates this workbook, generates progression.json and assembly data, then builds the local ROM package without routine package smoke checks.'),
         ('6. Play locally', 'After a successful local build run: .\\tools\\Start-Mame.ps1. The installed MAME archive is unchanged. The existing hardware timing/deployment block still applies.'),
         ('Single editing source', 'This workbook is the editing source. progression.json is generated at build time; do not edit it separately. Markdown retains implementation notes and links here instead of duplicating editable loop tables.'),
@@ -541,7 +541,7 @@ def explain_workbook(book):
         group_headings(sheet)
     instructions['B2'] = 'Use Tuning: one row per trip through all six planets (24 stages). The first two columns identify the stages; edit the blue values in the other columns. Controls are grouped by gameplay topic in the new layout; see the column map below.'
     instructions['B3'] = 'Read Field guide for a gameplay explanation and example of every column. Header notes also include examples. Type 125 for 125%, not 1.25. The documentation at docs/PROGRESSION_TUNING.md has examples to try one change at a time.'
-    instructions['B5'] = 'Save as .xlsx. Keep the Tuning sheet name, column headers and four or eleven trip rows. Leave Trip through all planets and Stage numbers unchanged. Enter values directly; formulas are rejected.'
+    instructions['B5'] = 'Save as .xlsx. Keep the Tuning sheet name, column headers and three or eleven trip rows. Leave Trip through all planets and Stage numbers unchanged. Enter values directly; formulas are rejected.'
     extra = (
         ('Slowdown-risk titles', 'SLOWDOWN RISK >100% marks Incoming group speed, Chance-stage extra speed and Independent enemy speed. Higher rates add movement updates and recorded tests exceed the frame budget. These are measured risks, not a guarantee of visible slowdown in every scene. Unmarked controls are not certified safe; 100% movement already misses some regular-combat deadlines. See header notes and docs/PROGRESSION_TUNING.md for evidence.'),
         ('Words used here', 'Group/formation = enemies entering along a shared path. Rings = enemies parked near the center. Chance stage = the bonus round where enemies do not shoot. Original/stock = original Gyruss behavior at that stage/difficulty. Warps = the 3 WARPS, 2 WARPS or 1 WARP combat-stage caption, not the trip number.'),
@@ -820,7 +820,7 @@ def main():
         print('Validated workbook and generated progression.json')
     else:
         read_workbook()
-        print('PASS tuning workbook: eleven loops, all settings valid')
+        print('PASS tuning workbook: all settings valid')
 
 
 if __name__ == '__main__':
