@@ -494,7 +494,7 @@ def structural(chips, manifest):
         for address in (0x0b7a,0x38c9,0x38d6,0x4b68,0x4d27):
             if main[address:address+3] != bytes.fromhex("cd3f4f"):
                 raise ValueError(f"Unadapted original cycle reader at{address:04X}")
-        if main[0x3179:0x317c]!=bytes.fromhex('c3f251') or main[0x51f9:0x51fc]!=bytes.fromhex('cd3f4f'):
+        if main[0x3179:0x317c]!=bytes.fromhex('c34c52') or main[0x51fc:0x51ff]!=bytes.fromhex('cd3f4f'):
             raise ValueError('Chance renderer must retain the normalized native stage adapter')
         if not orb_spread and main[0x3551:0x3554]!=bytes.fromhex('cd3f4f'):
             raise ValueError('Unadapted native formation row selector')

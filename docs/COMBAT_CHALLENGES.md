@@ -8,6 +8,13 @@ randomized chance stages. It is enabled on trip three. Each non-Earth source
 planet has a 50% chance to supply a regular formation. Earth always supplies
 a bonus formation. A regular formation uses its own entrance, movement
 geometry and warning glyph. Chance speed and launch spacing still apply.
+
+With column H enabled, all four groups use the destination planet's
+bonus sprites. For example, a regular Mars route on Jupiter displays
+Jupiter's bonus ships. With H disabled, groups one and three use the
+planet's sprites and groups two and four use the shared fighter sprites.
+The renderer reads the current stage policy and group number because
+the preview may already hold the next group's route.
 See [progression tuning](PROGRESSION_TUNING.md).
 
 Bonus enemies never fire. Native enemy-body collision remains disabled.

@@ -27,8 +27,9 @@ The credit sound ID is explicit so editing the player message cannot change it.
 When a player continues, the game recalculates the saved planet phase
 from that player's zero-based stage modulo 24 before restoring the turn.
 This keeps the chance-stage ships tied to the destination even if the
-saved phase is stale. The first and third groups use the planet's artwork.
-The second and fourth use the shared fighter artwork. Random routes
+saved phase is stale. Mixed chance stages use the planet's bonus ships
+for all four groups. Other chance stages use them for groups one and
+three and use shared fighters for groups two and four. Random routes
 and warning icons keep their existing selection rules.
 
 The offer clears the live objects for both game modes. A solo death usually

@@ -5,10 +5,10 @@
 ; Normal art bypasses this helper, retaining its native eight-phase cadence.
     ASSERT $ == $51F2
     ASSERT $ == SPEED_CHANCE_RENDER
+    JP Z,$2D81 ; Even batches on unmixed stages keep native fighter poses.
     LD A,(SPEED_EXTRA)
     CP (IX+10)
     RET Z
     CALL $4F3F ; Native normalized planet, also for randomized chance routes.
     JP $317C
-    DEFS $5202-$,0
     ASSERT $ == $5202

@@ -910,11 +910,15 @@ NOVA_DIVIDE_EIGHT:
     INCLUDE "../progression/finish-policy.asm"
     DEFS $3171-$,0
     ASSERT $ == $3171
+    ; Mixed stages always paint the destination planet's bonus ships.
+    ; Otherwise keep the native alternation. The queued route can already
+    ; point to the next group, so use only the live batch and stage policy.
     LD A,($960D)
-    RRCA
-    JP NC,$2D81 ; Preserve every native normal-art phase, including subticks.
-    NOP ; Keep the six native stage pointers and dispatch at fixed addresses.
-    JP SPEED_CHANCE_RENDER ; Defer superseded special-art paints only.
+    RRCA ; Carry = odd batch.
+    LD A,(CAP_NATIVE_MAX)
+    ADC A,A ; Bit 7 = mixed, bit 0 = odd.
+    JP CHANCE_ART_MASK
+    ASSERT $ == $317C
     DB $0F,$0F,$E6,$1F,$F7,$0C,$2E,$6C,$2E ; $317C
     DB $72,$2E,$76,$2E,$80,$2E,$8C,$2E ; $3185
     ASSERT $ == $318D

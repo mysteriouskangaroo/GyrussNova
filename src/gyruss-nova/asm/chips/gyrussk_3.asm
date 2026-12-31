@@ -709,7 +709,10 @@ NOVA_FORMATION_ROUTE:
     DW $2154 ; $5210
     ASSERT $ == $5212
     INCLUDE "../continue/offer.asm"
-    DEFS $5250-$,0
+    ASSERT $ == CHANCE_ART_MASK
+    AND $81 ; Mixed policy or odd batch from $3171.
+    JR SPEED_CHANCE_RENDER
+    ASSERT $ == $5250
     INCLUDE "../warnings/project.asm"
     ASSERT $ == $526F
 ; Template, tick stride, angle/route A, angle/route B, first B tick. Source IDs at right.

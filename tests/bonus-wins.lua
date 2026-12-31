@@ -23,6 +23,25 @@ local function tap(pc,fn)
 end
 tap(0x4ea,function() check(not requested,"reset") end)
 local seen,groups,targets={},{},0
+local renderers={0x2e0c,0x2e6c,0x2e72,0x2e76,0x2e80,0x2e8c}
+local pending,painted=nil,{}
+-- Follow each chance paint through dispatch. Intermediate ticks that
+-- skip painting do not count as evidence for the released group.
+tap(0x3171,function()
+ if requested and r(0x91ae)~=0 then pending=r(0x960d) end
+end)
+local function paintedBy(pc)
+ if not pending then return end
+ local batch=pending
+ pending=nil
+ local board=cases[index].board
+ local special=(r(0x9ead)&64)~=0 or batch%2==1
+ local expected=special and renderers[((board-1)%24)//4+1] or 0x2d81
+ check(pc==expected,string.format("board %d batch %d renderer %04x expected %04x",board,batch,pc,expected))
+ painted[batch]=true
+end
+for _,pc in ipairs(renderers)do tap(pc,function()paintedBy(pc)end)end
+tap(0x2d81,function()paintedBy(0x2d81)end)
 local started,peak,updates,late=nil,0,0,0
 tap(0x103,function()
  if requested and r(0x91ae)~=0 then
@@ -58,6 +77,8 @@ tap(0xc2a,function()
   local c=cases[index]
   check(r(0x9609)+1==c.board,"wrong board")
   check(#groups==4 and targets==40,"wrong target count "..targets)
+  for batch=1,4 do check(painted[batch],"missing sprite group "..batch) end
+  pending,painted=nil,{}
   info("catalog "..table.concat(groups,","))
   seen,groups,targets={},{},0
   check(r(0xa7f6)==0,"unfinished transfer")

@@ -140,7 +140,8 @@ def validate_motion_clock(main,feature):
             0x21a6:'cd0e1f',0x2d01:'cd0e1fcd5531',
             0x3155:'fd360208fd7e00070707e60681fd7701c9',
             0x3346:'c3164faf322d9b0608cd704fc3db9a',0x4f11:'3e01c37053',
-            0x3171:'3a0d960fd2812d00c3f251',0x51f2:'3a419eddbe0ac8cd3f4fc37c31'}
+            0x3171:'3a0d960f3aad9e8fc34c52',0x524c:'e68118a2',
+            0x51f2:'ca812d3a419eddbe0ac8cd3f4fc37c31'}
     if fast_chance():
         guards.update({
             0x27e0:'dd7e084721439e96dd7708cac826d0ed444f78a7c8afdd770841c34ba60000',

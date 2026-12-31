@@ -9,10 +9,9 @@ OFFER_DRAW:
     LD C,6
     CALL OFFER_BLINK
     LD DE,$85D6
-    LD A,($9440)
-    LD L,A
+    LD HL,$9440 ; Free play or an available credit.
     LD A,($9406)
-    OR L
+    OR (HL)
     LD HL,OFFER_ADD
     JP Z,$07EF
     LD A,($9400)

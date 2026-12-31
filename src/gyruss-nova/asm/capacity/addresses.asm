@@ -24,7 +24,7 @@ CAP_REQUEST_VIEW EQU $9EAA
 CAP_STAR_QUOTA EQU $9EAC
 CAP_STAR_FRAME EQU $9EB0
 ; Three data bytes in the existing allocated9E00..9EAF block, after star quota.
-CAP_NATIVE_MAX EQU $9EAD ; Low nibble native prefix; bit6 legacy chance125% flag; spacing uses9F96..9F9B; bit7 random formations.
+CAP_NATIVE_MAX EQU $9EAD ; Low nibble native prefix; bit6 mixed chance patterns and planet art; spacing uses9F96..9F9B; bit7 random formations.
 CAP_EXTRA_MAX EQU $9EAE ; Enabled private center-attack slots0..2.
 CAP_SHOT_MAX EQU $9EAF ; Global enemy-shot ceiling0..10.
 ; Third on-board bootstrap page remains resident in existing shared staging RAM.
@@ -37,6 +37,7 @@ PROG_ENTRY_CACHE EQU $9F18 ; Retired vector caches, unused/reserved.
 PROG_ENEMY_CACHE EQU $9F19
 PROG_BOOT EQU $06CB
 SPEED_CHANCE_RENDER EQU $51F2
+CHANCE_ART_MASK EQU $524C
 PROG_EARLY_PREP EQU $41D3
 PROG_FIRE_BITS EQU $9F10
 

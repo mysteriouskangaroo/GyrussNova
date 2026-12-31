@@ -614,7 +614,9 @@ reports and preserves the candidate without deploying it or approving hardware.
 
 `random_formations` is a strict per-loop boolean generated from the workbook's
 Yes/No column. Bit7 of row byte2 and cache9EAD controls selection; the low
-nibble holds the native slot prefix. Bit 6 controls mixed chance formations.
+nibble holds the native slot prefix. Bit 6 controls mixed chance formations. When
+set, all four groups use the destination planet's bonus sprites, including
+groups that follow a regular formation's path.
 The independent spacing settings use the packed table at 9F96 through 9F9B.
 No table size or actor/bullet pool changes are required.
 
