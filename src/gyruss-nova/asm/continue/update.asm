@@ -5,7 +5,7 @@ OFFER_UPDATE:
     LD DE,$103C ; Initial offer or a fresh coin ($103D).
     OR A
     SBC HL,DE
-    CALL NC,OFFER_STATIC
+    CALL NC,$3C6A ; Draw offer, score and active time on first entry.
     CALL OFFER_DRAW
     CALL $20D2
     LD B,A

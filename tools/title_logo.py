@@ -67,12 +67,44 @@ def hud_glyphs():
  art=life_ship_glyphs()
  # Bank 1, inside the reserved title pool. Bank 0 remains intact.
  owned=json.loads((ASM/'formation-catalog.json').read_text())['title_codes']
- marks={0xf5,0xf6}
+ marks={0xf5,0xf6,0xf8,0xf9}
  if not marks.issubset(owned) or marks & (set(compile_logo()[1]) | set(art)):
   raise ValueError('Trip slash or ending equals sign conflicts with the logo or HUD ship')
  art[0xf5]=encode_glyph([[3*int(6<=x+y<=7) for x in range(8)]for y in range(8)])
  art[0xf6]=encode_glyph([[3*int(y in (2,5) and 1<=x<=6) for x in range(8)]for y in range(8)])
+ # Two remaining private cells, selected only by the time report.
+ for code, dots in ((0xf8,(5,6)),(0xf9,(1,2,5,6))):
+  art[code]=encode_glyph([[3*int(y in dots and x in (3,4)) for x in range(8)] for y in range(8)])
  return art
+
+def guide_clock_glyphs():
+ """Left half of the 16px clock, reflected by bank 1's horizontal flip."""
+ doc=json.loads((ASM/'formation-catalog.json').read_text())
+ codes=(0x97,0x9b)
+ used=set(doc['arrow_codes']) | {f['glyph_code'] for f in doc['formations']}
+ if not set(codes) <= set(doc['owned_codes'])-used-set(doc['title_codes']):
+  raise ValueError('Attract clock conflicts with a formation, arrow or title')
+ # The hour marks and hands use the light pen against a black dial.
+ half=(
+  '00000111',
+  '00011133',
+  '00133002',
+  '01300000',
+  '01302000',
+  '13002200',
+  '13000220',
+  '13200022',
+  '13200002',
+  '13000000',
+  '13000000',
+  '01300000',
+  '01300000',
+  '00133002',
+  '00011133',
+  '00000111',
+ )
+ return {code:encode_glyph([[int(p) for p in row] for row in half[start:start+8]])
+         for code,start in zip(codes,(0,8))}
 
 def replace_source_bytes(path,changes):
  consumed=set();out=[]
@@ -90,7 +122,7 @@ def replace_source_bytes(path,changes):
 def generate():
  table,glyphs=compile_logo()
  replace_source_bytes(ASM/'chips/gyrussk_2.asm',{0x3398+i:v for i,v in enumerate(table)})
- art=original_title_glyphs();art.update(glyphs);art.update(hud_glyphs())
+ art=original_title_glyphs();art.update(glyphs);art.update(hud_glyphs());art.update(guide_clock_glyphs())
  replace_source_bytes(ASM/'graphics/gyrussk_4.asm',{
   (256+c)*16+i:v for c,glyph in art.items()for i,v in enumerate(glyph)})
 
@@ -102,9 +134,11 @@ def validate_image(chips):
  hud=hud_glyphs()
  for code,glyph in hud.items():
   if graphics[(256+code)*16:(257+code)*16]!=glyph:raise ValueError('HUD ship, trip slash or equals sign differs from source pixels')
+ for code,glyph in guide_clock_glyphs().items():
+  if graphics[(256+code)*16:(257+code)*16]!=glyph:raise ValueError('Attract clock artwork differs from its source')
  for code,glyph in original_title_glyphs().items():
   if code not in glyphs and code not in hud and graphics[(256+code)*16:(257+code)*16]!=glyph:raise ValueError('Unassigned native title/clear artwork changed')
  if graphics[:4096]!=original_tile_data()[:4096]:raise ValueError('Native bank0 font/ship artwork changed')
- return ['Combined GYRUSS NOVA logo:196 native cells,135 logo plus6 private HUD glyphs within143 assignable reserved title codes; empty2F, clear83 and native bank0 art unchanged']
+ return ['Combined GYRUSS NOVA logo:196 native cells,135 logo plus8 private HUD glyphs within143 assignable reserved title codes; empty2F, clear83 and native bank0 art unchanged']
 
 if __name__=='__main__':generate()

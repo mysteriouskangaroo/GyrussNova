@@ -1,10 +1,34 @@
 # Gameplay tuning: what the spreadsheet changes
 
 Edit [GyrussNova-Tuning.xlsx](../GyrussNova-Tuning.xlsx). The **Tuning** tab is
-where you change values; **Field guide** explains every column with a gameplay
+where you change stage settings. **Field guide** explains each column with a gameplay
 example. Related controls sit together under colored group headings. Saved values are
 preserved; column positions have changed. Older workbooks still import with
 their original meanings.
+
+## Time played and ending bonus
+
+On **Time bonus**, set **B5** to a target in whole minutes (1 to 166) and
+**B6** to points per full tenth of a second saved (0 to 9). Save and rebuild.
+Zero points keeps the time display. Workbooks without this tab use the defaults
+of 75 minutes and 5 points per full tenth.
+
+Each player has a separate timer. It counts live combat and playable chance
+stages. It pauses during READY, death animations, travel, bonus counting,
+continue offers and the other player's turn. Continuing keeps the time.
+Game over shows the score and elapsed time in hours, minutes, seconds and
+hundredths. Only the third Earth finish pays the time bonus, once, alongside
+25,000 points per reserve ship.
+
+The board refreshes every 16.5 ms. Nova rounds the accumulated frame count
+once to the nearest hundredth, with ties rounded up. The award is
+`(max(0, 6000 * target_minutes - elapsed_hundredths) // 10) * points_per_tenth`.
+Only complete tenths count. Saving 0.10 seconds earns 5 points at the default
+rate, while saving 0.09 earns zero. Finishing in 01:00:00.00 earns 45,000 points.
+Finishing in
+01:15:00.00 or longer earns zero time points and still pays for reserve ships.
+
+## Stage settings
 
 | Columns | Gameplay group | Controls kept together |
 | --- | --- | --- |

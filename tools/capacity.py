@@ -616,7 +616,7 @@ def validate(main, sub, feature, stars):
             raise ValueError(f'Non-executed checksum padding boundary changed at {start:04X}')
     if bytes(sub[a-0xe000] for a in EXTRA_CHECKSUM_ADDRESSES) != extra_checksum_values():
         raise ValueError('Extra physical checksum bytes differ from their assembly source')
-    if sub[0x19cf:0x19d4]!=bytes.fromhex('0ec0cd373a'):
+    if sub[0x19d2:0x19d7]!=bytes.fromhex('0ec0cd373a'):
         raise ValueError('Adaptive-star respawn must retain native C0 radius base')
     for address, raw in ((0x21a4, f'06{bullets:02x}'), (0x2199, 'fd21509e'),
                          (0x5932, f'06{bullets:02x}'), (0x5937, 'fd21509e'),
@@ -631,7 +631,7 @@ def validate(main, sub, feature, stars):
                          (0x2d98,'e638cb732807cb7b20030fe618b35f180b'),
                          (0x2db4,'fd7e03c608074f070707e607b36f263fcb199fe6c0ae47e63f1415ca193d'),
                          (0x3db7,'fd7e000f0f0f0fe60fc9'),
-                         (0x08b3, 'cdb09e'), (0x0c04, 'cd2353'),
+                         (0x3c52,'06047719771910fac9'), (0x08b3, 'cdb09e'), (0x0c04, 'cd2353'),
                          (0x5323,'0624afc36b56'),(0x566b,'216098110400c3dd07'),
                          (0x07dd,'771910fcc3b79e'),
                          (0x1b6a, 'cd282c2100991101993600edb0'),
@@ -667,7 +667,7 @@ def validate(main, sub, feature, stars):
     # Z80 declarations stored as data in the Konami ROM, before RAM bootstrap.
     for offset, raw in ((0x1886,call+'4659'),(0x189b,call+'c35bc021839e'),
                         (0x188e,f'21809e06{private:02x}c35a59'), (0x18a2,f'06{private:02x}c3c35b00000000'),
-                        (0x19ad,f'06{bullets:02x}'),
+                        (0x19b0,f'06{bullets:02x}'), (0x19f3,'c3523c'),
                         (0x18ab,'3a0e9bfe033fd03a989efe02c9000000'), (0x1933,'0603'),
                         (0x18bb,f'eda01e8021509e01{4*bullets:02x}00cd{first & 255:02x}{first >> 8:02x}1eb02e800e18c30121')):
         if sub[offset:offset+len(bytes.fromhex(raw))] != bytes.fromhex(raw):

@@ -224,6 +224,8 @@ def check_source_layout(path, origin):
             if include.parent not in [(path.parent.parent/d).resolve() for d in ('warnings','progression','scoring','capacity','encounter','ending','continue')]:
                 raise ValueError('Warning source include escaped its assembly directory')
             check_source_layout(include, None)
+        elif path.parent.name == 'ending' and path.name in ('time.asm','guide.asm','guide-bonus.asm') and code in ('DISP $A600','DISP $A1C8','DISP $A3C8','ENT'):
+            pass  # $EC20..$EFFF in chip 9, shared only during results or attract.
         elif path.name=='payload.asm' and path.parent.name=='capacity' and code in ('DISP $9A00','DISP $9B68','DISP $9EB0','ENT'):
             pass # Explicit512-byte on-board bootstrap allocation, validated separately.
         elif (path.parts[-2:] in (('chips','gyrussk_1.asm'), ('encounter','fast-launch.asm'),

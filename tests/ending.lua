@@ -24,6 +24,12 @@ local other=0x9b35-5*player
 local requested,ended,ranked,done,cue=false,false,false,false,false
 local errors,observed={},{}
 local before,extra
+local elapsed,award=0,0
+local limit=assert(tonumber(os.getenv("TARGET_CS")))
+local rate=assert(tonumber(os.getenv("POINT_RATE")))
+local seed=tonumber(os.getenv("END_TICKS"))
+local live=0
+local function ticks()return r(0x9606)+mem:read_u16(0x9607)*60 end
 local function check(v,msg)if not v then errors[#errors+1]=msg end end
 -- Compare dedicated star positions and the complete Earth sprite block
 -- across the payout and the long final-score hold.
@@ -52,7 +58,7 @@ local function finish(reason)
 end
 local function amount(de,v)
  local digits=string.format("%08d",v):gsub("^0+","")
- if v==0 then digits="00"end
+ if v<10 then digits=string.format("%02d",v)end -- $077F always draws both final digits.
  for i=0,7 do
   local digit=digits:sub(#digits-i,#digits-i)
   local glyph=i>=#digits and 0x83 or r(0x3362+tonumber(digit))
@@ -72,7 +78,24 @@ tap(0x910,function()
 end)
 tap(0x4ea,function()if requested then check(false,"reset")end end)
 tap(0xc2a,function()if requested and perfect then w(0x917e,0x40)end end)
-tap(0x3b71,function()before=score(active);extra=math.max(0,r(0x9600)-1);log("after bonus "..before.." remaining "..r(0x9600))end)
+local function playing()return r(0x9669)~=0 and r(0x9662)==player end
+for _,pc in ipairs({0x08b3,0x0c04})do
+ tap(pc,function()
+  if playing() and r(0x9000)==255 then live=live+1 end
+ end)
+end
+tap(0x3b71,function()
+ if not requested then return end
+ check(ticks()==live,"active timer "..ticks().." expected "..live)
+ if seed and target==72 then
+  w(0x9606,seed%60)
+  mem:write_u16(0x9607,seed//60)
+ end
+ elapsed=(ticks()*33+10)//20
+ award=target==72 and (math.max(0,limit-elapsed)//10)*rate or 0
+ before=score(active);extra=math.max(0,r(0x9600)-1)
+ log("after bonus "..before.." remaining "..r(0x9600).." active "..live.." elapsed "..elapsed.." award "..award)
+end)
 taps[#taps+1]=mem:install_write_tap(0xc100,0xc100,"end-song",function(_,v)
  if requested and v>=0x24 and v<0x2b then if v==37 then cue=true end;log("song "..v)end
 end)
@@ -105,7 +128,11 @@ emu.register_frame_done(function()
      check(not dev.pending(),"F1 should leave the final Earth bonus running")
     end
    end
-   if state==18 then observed.results=(observed.results or 0)+1 end
+   if state==18 then
+    observed.results=(observed.results or 0)+1
+    observed.stopped=observed.stopped or ticks()
+    check(ticks()==observed.stopped,"timer ran during bonus countdown")
+   end
    if state==19 then
     ended=true
     observed.ending=age
@@ -125,8 +152,17 @@ emu.register_frame_done(function()
     if age==50+extra then
      check(extra==lives-1+(perfect and 1 or 0),"reserve count at results exit")
      check(cue,"missing fanfare")
-     check(r(0x86e9)==0x03 and r(0x86bb)~=0x25,"message or premature score")
+     check(r(0x86e9)==0x03 and r(0x86bc)~=0x25,"message or premature score")
      check(score(0x9300)==25000*extra,"bonus")
+     check(ticks()==(seed or live),"timer ran after last ship")
+     local time=string.format("%02d:%02d:%02d.%02d",elapsed//360000,(elapsed//6000)%60,(elapsed//100)%60,elapsed%100)
+     for j=1,#time do
+      local a=0x85eb-32*(j-1)
+      local c=time:sub(j,j)
+      local glyph=c==":" and 0xf9 or c=="." and 0xf8 or r(0x3362+tonumber(c))
+      check(r(a)==glyph and r(a-0x400)==(tonumber(c) and 1 or 33),"time digit "..j)
+     end
+     amount(0x859a,award)
      amount(0x8598,25000*extra)
      check(r(0x8777)==0xee and r(0x8757)==0xf2 and r(0x8778)==0xf3 and r(0x8758)==0xf4,"bonus ship")
      local n=tostring(extra)
@@ -136,17 +172,17 @@ emu.register_frame_done(function()
      end
      check(r(0x81b8)==0x25,"equals bank")
     elseif age==175+extra then
-     check(score(active)==before+25000*extra,"final")
+     check(score(active)==before+25000*extra+award,"final")
      check(score(other)==0,"other score")
-     amount(0x867c,before+25000*extra)
-     check(r(0x86bb)==0x25,"final label")
+     amount(0x867d,before+25000*extra+award)
+     check(r(0x86bc)==0x25,"final label")
     end
    elseif state==10 and age==12 then
     ranked=true
     check(r(0x9b3a)==73 and r(0x85b1)==0x34 and r(0x8591)==0xe8 and r(0x8571)==0xe8,"ALL missing")
     check(r(0x86dd)==0x63 and r(0x82af)==6,"footer and headings")
     check(r(0x9620+32*player)==0 and r(0x9600)==0,"active finisher")
-   elseif state==11 and age==40 and before==0 and extra==0 then
+   elseif state==11 and age==40 and before==0 and extra==0 and award==0 then
     check(r(0x9b3a)==0 and r(0x8771)==r(0x3363) and r(0x86af)==0x37,"nonqualifier leaderboard")
     ranked=true
    end

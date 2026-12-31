@@ -6,6 +6,12 @@ After losing your last ship, press your own Start button to continue. Hold Up
 and press your Start button to end the run. Use Up or Down to choose letters
 and either Start button to confirm each initial.
 
+**[Illustrated instructions](docs/ATTRACT_GUIDE.md)**
+
+After the high scores, the first page shows enemy points, armor and
+formation signals. The second explains the chain and ending bonuses.
+Insert a coin or press Start in free play to skip either page.
+
 **[Interactive formation guide](docs/formation-indicators.html)**
 
 See all 10 regular and 12 bonus indicators beside animated flight paths.

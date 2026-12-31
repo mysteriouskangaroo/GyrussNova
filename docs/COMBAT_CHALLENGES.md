@@ -141,8 +141,10 @@ zero-based stage at $9609 selects the destination even with randomized
 formations. The request uses bit 7 of $A7F6 to distinguish it from boot
 pages 1 through 6. The normal zero-request IRQ path at $F7C0 is unchanged.
 The Konami-1 handles the request at $E800 in the former fill between the
-angular tables and reset code. The 18 records start at $E900 with a 64-byte
-stride. It copies 56 bytes to $61C8 through $61FF, shared with the Z80 at
+angular tables and reset code. The 18 records occupy $E8C0 through $EC1F with a 48-byte
+stride. Each stores two rows of 24 tiles. The sub CPU supplies the constant
+addresses, colors and terminators when writing the 56-byte message to
+$61C8 through $61FF, shared with the Z80 at
 $A1C8 through $A1FF, then acknowledges the request. The last paired sprite
 view ends at bank offset $1C7. Neither sprite conversion nor the Z80 copy
 uses these text bytes. MAME maps the whole chip and shared range in the

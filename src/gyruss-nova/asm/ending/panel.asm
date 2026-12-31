@@ -8,7 +8,7 @@ END_SECOND:
 END_POINTS:
     DB $00,$50,$02 ; 25,000 in packed BCD
 END_FINAL:
-    DW $86BB
+    DW $86BC
     DB $25,$88,$29,$34,$E8,$83,$C1,$03,$B2,$BF,$FF,$9E ; FINAL SCORE
     ASSERT $ == $3EBC
 TRIP_HUD:

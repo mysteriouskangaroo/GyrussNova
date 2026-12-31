@@ -38,6 +38,28 @@ local function tap(pc,fn)
  end)
 end
 local saved,other,high,stage,offered,entered
+local live={[0]=0,[1]=0}
+local function ticks()return r(0x9606)+mem:read_u16(0x9607)*60 end
+local function check_report(p)
+ local cs=(live[p]*33+10)//20
+ local time=string.format("%02d:%02d:%02d.%02d",cs//360000,(cs//6000)%60,(cs//100)%60,cs%100)
+ for j=1,#time do
+  local a=0x85eb-32*(j-1)
+  local c=time:sub(j,j)
+  local glyph=c==":" and 0xf9 or c=="." and 0xf8 or r(0x3362+tonumber(c))
+  check(r(a)==glyph and r(a-0x400)==(tonumber(c) and 1 or 33),"time digit "..j)
+ end
+ for j=0,7 do
+  local digit=({[0]=0x83,[1]=0x83,[2]=r(0x3364),[3]=r(0x3362+run)})[j] or r(0x3362)
+  check(r(0x85c8-32*j)==digit,"score digit "..j)
+ end
+ check(ticks()==live[p],"countdown changed time")
+ check(r(0xa600)==0x4d,"motion page missing")
+end
+tap(0x08b3,function()
+ local p=r(0x9662)
+ if r(0x9669)~=0 and r(0x9000)==255 then live[p]=live[p]+1 end
+end)
 local survivors,other_ring,armor
 local function ring(offset)
  local s=""
@@ -62,6 +84,7 @@ tap(0x910,function()
  run=run+1
  w(0x9600,1)
  local p=r(0x9662)
+ check(ticks()==live[p],"active timer "..ticks().." expected "..live[p])
  local score=0x9b30+5*p
  for i=0,4 do w(score+i,0)end
  w(score+2,0x20+run)
@@ -112,6 +135,7 @@ emu.register_frame_done(function()
     offered=frames
    end
    if age==15 then
+    check_report(p)
     check(bytes(0x9620+p*32,32)==saved,"offer changed turn save")
     check(r(0x8755)==0xc3 and r(0x8776)==r(0x3363+p) and r(0x8719)==0x29,"two-line cancel label")
     check(r(0x85d6)==(run>=4 and r(0x3363+p) or 0x34),"payment label")
@@ -125,7 +149,7 @@ emu.register_frame_done(function()
     pulse(sys,"Coin 1",age,72,12)
     if age==78 then check(r(0x97ca)==16 and r(0x97c9)>50 and r(0x9406)==0,"partial coin")end
     pulse(sys,"Coin 1",age,108,20)
-    if age==116 then trace("coin");m.video:snapshot();check(r(0x97ca)==16 and r(0x9406)==1,"coin refill")end
+    if age==116 then check_report(p);trace("coin");m.video:snapshot();check(r(0x97ca)==16 and r(0x9406)==1,"coin refill")end
     if age==127 then check(r(0x97c9)<48,"held coin")end
     if age==129 then w(0x9449,0x01);w(0x9448,0)end
     pulse(sys,start[2],age,135)

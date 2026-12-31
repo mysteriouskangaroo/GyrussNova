@@ -17,7 +17,7 @@ def validate(main,feature):
             0x091a:'2d7ee68037cd4a16f5',
             0x164a:'1f77',
             0x164c:'2e007ea7c835c9',
-            0x09a0:'cdfd54',0x42dc:'01111211dfff219e87af7723771910fa1841',
+            0x09a0:'cd5c3c',0x3c5c:'cdfd54',0x42dc:'01111211dfff219e87af7723771910fa1841',
             0x42ee:'cd733d3a6996a7c821f2f4227e871801',
             0x531d:'cdbd07c8e7c9',0x062c:'ee42',0x4c57:'cdfd54',0x54ac:'3a0096a7c83dc9',0x54fd:'cd430ec3dc42',
             0x42fe:'c7',0x42ff:'21eef3229e87212222227e83229e83',0x430e:'115f87',0x432f:'6068227e83229e83c9',

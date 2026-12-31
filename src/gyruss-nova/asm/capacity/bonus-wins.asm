@@ -4,183 +4,170 @@
     DB $95,$67,$F7 ; $E804 STA bootstrap context
     DB $FC,$F7,$4A ; $E807 JMP warm bootstrap poll
     DB $BC,$54 ; $E80A PSHS B,X,U
-    DB $AC,$7C ; $E80C ANDA #$7C: zero-based stage rounded down to a planet
-    DB $09,$48 ; $E80E CMPA #72
-    DB $07,$01 ; $E810 BLO playable
-    DB $CD ; $E812 CLRA: bound an invalid request to the first record
-    DB $44,$10 ; $E813 LDB #16
-    DB $1F ; $E815 MUL: 64 bytes per planet
-    DB $41,$E9,$00 ; $E816 ADDD #table
-    DB $37,$01 ; $E819 TFR D,X
-    DB $46,$61,$C8 ; $E81B LDU #shared suffix after final paired view
-    DB $64,$81 ; $E81E LDD ,X++
-    DB $CF,$C1 ; $E820 STD ,U++
-    DB $6E,$81 ; $E822 LDD ,X++
-    DB $CF,$C1 ; $E824 STD ,U++
-    DB $6E,$81 ; $E826 LDD ,X++
-    DB $C5,$C1 ; $E828 STD ,U++
-    DB $64,$81 ; $E82A LDD ,X++
-    DB $C5,$C1 ; $E82C STD ,U++
-    DB $64,$81 ; $E82E LDD ,X++
-    DB $CF,$C1 ; $E830 STD ,U++
-    DB $6E,$81 ; $E832 LDD ,X++
-    DB $CF,$C1 ; $E834 STD ,U++
-    DB $6E,$81 ; $E836 LDD ,X++
-    DB $C5,$C1 ; $E838 STD ,U++
-    DB $64,$81 ; $E83A LDD ,X++
-    DB $C5,$C1 ; $E83C STD ,U++
-    DB $64,$81 ; $E83E LDD ,X++
-    DB $CF,$C1 ; $E840 STD ,U++
-    DB $6E,$81 ; $E842 LDD ,X++
-    DB $CF,$C1 ; $E844 STD ,U++
-    DB $6E,$81 ; $E846 LDD ,X++
-    DB $C5,$C1 ; $E848 STD ,U++
-    DB $64,$81 ; $E84A LDD ,X++
-    DB $C5,$C1 ; $E84C STD ,U++
-    DB $64,$81 ; $E84E LDD ,X++
-    DB $CF,$C1 ; $E850 STD ,U++
-    DB $6E,$81 ; $E852 LDD ,X++
-    DB $CF,$C1 ; $E854 STD ,U++
-    DB $6E,$81 ; $E856 LDD ,X++
-    DB $C5,$C1 ; $E858 STD ,U++
-    DB $64,$81 ; $E85A LDD ,X++
-    DB $C5,$C1 ; $E85C STD ,U++
-    DB $64,$81 ; $E85E LDD ,X++
-    DB $CF,$C1 ; $E860 STD ,U++
-    DB $6E,$81 ; $E862 LDD ,X++
-    DB $CF,$C1 ; $E864 STD ,U++
-    DB $6E,$81 ; $E866 LDD ,X++
-    DB $C5,$C1 ; $E868 STD ,U++
-    DB $64,$81 ; $E86A LDD ,X++
-    DB $C5,$C1 ; $E86C STD ,U++
-    DB $64,$81 ; $E86E LDD ,X++
-    DB $CF,$C1 ; $E870 STD ,U++
-    DB $6E,$81 ; $E872 LDD ,X++
-    DB $CF,$C1 ; $E874 STD ,U++
-    DB $6E,$81 ; $E876 LDD ,X++
-    DB $C5,$C1 ; $E878 STD ,U++
-    DB $64,$81 ; $E87A LDD ,X++
-    DB $C5,$C1 ; $E87C STD ,U++
-    DB $64,$81 ; $E87E LDD ,X++
-    DB $CF,$C1 ; $E880 STD ,U++
-    DB $6E,$81 ; $E882 LDD ,X++
-    DB $CF,$C1 ; $E884 STD ,U++
-    DB $6E,$81 ; $E886 LDD ,X++
-    DB $C5,$C1 ; $E888 STD ,U++
-    DB $64,$81 ; $E88A LDD ,X++
-    DB $C5,$C1 ; $E88C STD ,U++
-    DB $BD,$54 ; $E88E PULS B,X,U
-    DB $5D,$67,$F6 ; $E890 CLR request after both records
-    DB $FC,$F7,$CD ; $E893 JMP native ready gate
-    DEFS $E900-$,$FF
-    ASSERT $ == $E900
-    ASSERT $ == $E900 ; Board 4
-    DB $6E,$87,$01,$83,$83,$83,$A7,$B1,$F5,$83,$01,$48,$01,$83
-    DB $A7,$B1,$F5,$6D,$83,$B5,$0F,$37,$39,$67,$83,$83,$83,$9E
-    DB $70,$87,$01,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E
-    DB $9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E
-    DEFS 8,$FF
-    ASSERT $ == $E940 ; Board 8
-    DB $6E,$87,$01,$83,$83,$83,$83,$83,$83,$9D,$0F,$39,$83,$48
-    DB $39,$83,$3A,$B1,$6D,$0F,$67,$83,$83,$83,$83,$83,$83,$9E
-    DB $70,$87,$01,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E
-    DB $9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E
-    DEFS 8,$FF
-    ASSERT $ == $E980 ; Board 12
-    DB $6E,$87,$01,$83,$83,$83,$EE,$83,$2A,$48,$47,$47,$0F,$6D
-    DB $83,$EE,$FA,$FA,$0F,$EE,$6D,$0F,$01,$67,$83,$83,$83,$9E
-    DB $70,$87,$01,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E
-    DB $9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E
-    DEFS 8,$FF
-    ASSERT $ == $E9C0 ; Board 16
-    DB $6E,$87,$01,$83,$83,$83,$83,$83,$83,$83,$83,$47,$48,$DC
-    DB $0F,$83,$B1,$47,$67,$83,$83,$83,$83,$83,$83,$83,$83,$9E
-    DB $70,$87,$01,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E
-    DB $9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E
-    DEFS 8,$FF
-    ASSERT $ == $EA00 ; Board 20
-    DB $6E,$87,$01,$83,$83,$83,$83,$83,$83,$83,$83,$AE,$48,$DC
-    DB $39,$B1,$8B,$A7,$67,$83,$83,$83,$83,$83,$83,$83,$83,$9E
-    DB $70,$87,$01,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E
-    DB $9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E
-    DEFS 8,$FF
-    ASSERT $ == $EA40 ; Board 24
-    DB $6E,$87,$01,$83,$83,$83,$83,$83,$83,$83,$7F,$EE,$FA,$FA
-    DB $A7,$83,$0F,$47,$01,$67,$83,$83,$83,$83,$83,$83,$83,$9E
-    DB $70,$87,$01,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E
-    DB $9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E
-    DEFS 8,$FF
-    ASSERT $ == $EA80 ; Board 28
-    DB $6E,$87,$01,$83,$FA,$6D,$B1,$AE,$0F,$01,$83,$9D,$6D,$0F
-    DB $EE,$39,$83,$40,$F5,$37,$39,$48,$DC,$0F,$67,$83,$83,$9E
-    DB $70,$87,$01,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E
-    DB $9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E
-    DEFS 8,$FF
-    ASSERT $ == $EAC0 ; Board 32
-    DB $6E,$87,$01,$83,$83,$83,$83,$0F,$0D,$39,$6D,$0F,$3A,$0F
-    DB $83,$DC,$B1,$8B,$8B,$0F,$DC,$39,$67,$83,$83,$83,$83,$9E
-    DB $70,$87,$01,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E
-    DB $9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E
-    DEFS 8,$FF
-    ASSERT $ == $EB00 ; Board 36
-    DB $6E,$87,$01,$83,$83,$83,$83,$83,$37,$F5,$FA,$0F,$6D,$83
-    DB $0F,$0D,$DC,$0F,$0F,$01,$67,$83,$83,$83,$83,$83,$83,$9E
-    DB $70,$87,$01,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E
-    DB $9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E
-    DEFS 8,$FF
-    ASSERT $ == $EB40 ; Board 40
-    DB $6E,$87,$01,$83,$83,$83,$0F,$47,$0F,$3A,$48,$0F,$37,$83
-    DB $AE,$EE,$DC,$EE,$47,$39,$0F,$01,$67,$83,$83,$83,$83,$9E
-    DB $70,$87,$01,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E
-    DB $9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E
-    DEFS 8,$FF
-    ASSERT $ == $EB80 ; Board 44
-    DB $6E,$87,$01,$83,$83,$83,$47,$B1,$83,$3A,$0F,$6D,$DC,$A7
-    DB $83,$EE,$DC,$7F,$48,$0F,$AE,$0F,$67,$83,$83,$83,$83,$9E
-    DB $70,$87,$01,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E
-    DB $9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E
-    DEFS 8,$FF
-    ASSERT $ == $EBC0 ; Board 48
-    DB $6E,$87,$01,$83,$83,$83,$83,$83,$EE,$48,$47,$D9,$39,$83
-    DB $47,$B1,$83,$2A,$EE,$A7,$67,$83,$83,$83,$83,$83,$83,$9E
-    DB $70,$87,$01,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E
-    DB $9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E
-    DEFS 8,$FF
-    ASSERT $ == $EC00 ; Board 52
-    DB $6E,$87,$01,$83,$83,$83,$83,$83,$83,$37,$F5,$FA,$6D,$0F
-    DB $3A,$0F,$83,$01,$B1,$67,$83,$83,$83,$83,$83,$83,$83,$9E
-    DB $70,$87,$01,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E
-    DB $9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E
-    DEFS 8,$FF
-    ASSERT $ == $EC40 ; Board 56
-    DB $6E,$87,$01,$83,$83,$83,$83,$83,$83,$83,$37,$F5,$DC,$DC
-    DB $0F,$37,$37,$0F,$01,$67,$83,$83,$83,$83,$83,$83,$83,$9E
-    DB $70,$87,$01,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E
-    DB $9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E
-    DEFS 8,$FF
-    ASSERT $ == $EC80 ; Board 60
-    DB $6E,$87,$01,$83,$83,$83,$A7,$B1,$F5,$83,$EE,$6D,$0F,$83
-    DB $47,$B1,$39,$83,$0F,$6D,$6D,$B1,$6D,$67,$83,$83,$83,$9E
-    DB $70,$87,$01,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E
-    DB $9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E
-    DEFS 8,$FF
-    ASSERT $ == $ECC0 ; Board 64
-    DB $6E,$87,$01,$83,$83,$83,$83,$83,$83,$B5,$48,$9D,$83,$B5
-    DB $F5,$B1,$47,$EE,$37,$67,$83,$83,$83,$83,$83,$83,$83,$9E
-    DB $70,$87,$01,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E
-    DB $9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E
-    DEFS 8,$FF
-    ASSERT $ == $ED00 ; Board 68
-    DB $6E,$87,$01,$83,$83,$83,$83,$01,$6D,$0F,$EE,$3A,$83,$B5
-    DB $0F,$37,$39,$B1,$2A,$0F,$01,$67,$83,$83,$83,$83,$83,$9E
-    DB $70,$87,$01,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E
-    DB $9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E
-    DEFS 8,$FF
-    ASSERT $ == $ED40 ; Board 72
-    DB $6E,$87,$01,$83,$83,$83,$EE,$8B,$8B,$83,$A7,$B1,$F5,$6D
-    DB $83,$0F,$EE,$6D,$93,$83,$EE,$6D,$0F,$83,$83,$83,$83,$9E
-    DB $70,$87,$01,$83,$83,$83,$83,$83,$B5,$0F,$8B,$B1,$47,$9D
-    DB $83,$39,$B1,$83,$A7,$B1,$F5,$67,$83,$83,$83,$83,$83,$9E
-    DEFS 8,$FF
-    ASSERT $ == $ED80
-    DEFS $F000-$,$FF
+    DB $A9,$F2 ; $E80C CMPA #$F2
+    DB $AE,$10 ; $E80E BNE other page
+    DB $AC,$EC,$20 ; $E810 LDX #chain and ending page
+    DB $4C,$66,$00 ; $E813 LDU #shared motion page
+    DB $DD ; $E816 CLRB: 256 bytes
+    DB $24,$80 ; $E817 LDA ,X+
+    DB $8F,$C0 ; $E819 STA ,U+
+    DB $D2 ; $E81B DECB
+    DB $0E,$F9 ; $E81C BNE transfer
+    DB $A8,$30 ; $E81E BRA acknowledge
+    DB $AC,$ED,$20 ; $E820 LDX #time report
+    DB $03,$F0 ; $E823 CMPA #$F0
+    DB $07,$31 ; $E825 BLO heading
+    DB $A5,$03 ; $E827 BEQ time report
+    DB $A6,$EE,$90 ; $E829 LDX #illustrated attract guide
+    DB $E6,$66,$00 ; $E82C LDU #destination
+    DB $4E,$00 ; $E82F LDB length
+    DB $84,$80 ; $E831 LDA ,X+
+    DB $25,$C0 ; $E833 STA ,U+
+    DB $78 ; $E835 DECB
+    DB $A4,$F9 ; $E836 BNE transfer
+    DB $E6,$61,$C8 ; $E838 LDU #destination
+    DB $4E,$38 ; $E83B LDB length
+    DB $8E,$80 ; $E83D LDA ,X+
+    DB $2F,$C0 ; $E83F STA ,U+
+    DB $78 ; $E841 DECB
+    DB $A4,$F9 ; $E842 BNE transfer
+    DB $EC,$63,$C8 ; $E844 LDU #destination
+    DB $44,$38 ; $E847 LDB length
+    DB $8E,$80 ; $E849 LDA ,X+
+    DB $2F,$C0 ; $E84B STA ,U+
+    DB $72 ; $E84D DECB
+    DB $AE,$F9 ; $E84E BNE transfer
+    DB $17,$54 ; $E850 PULS B,X,U
+    DB $FD,$67,$F6 ; $E852 CLR request after complete report
+    DB $5C,$F7,$CD ; $E855 JMP ready gate
+    DB $AC,$7C ; $E858 ANDA #$7C: zero-based stage rounded down to a planet
+    DB $09,$48 ; $E85A CMPA #72
+    DB $0D,$01 ; $E85C BLO playable
+    DB $C7 ; $E85E CLRA: bound an invalid request to the first record
+    DB $4E,$0C ; $E85F LDB #12
+    DB $1F ; $E861 MUL: 48 bytes per planet
+    DB $41,$E8,$C0 ; $E862 ADDD #table
+    DB $3D,$01 ; $E865 TFR D,X
+    DB $4C,$61,$C8 ; $E867 LDU #shared suffix after final paired view
+    DB $44,$6E,$87 ; $E86A LDD #tile address in Z80 order
+    DB $C5,$C1 ; $E86D STD ,U++
+    DB $0E,$01 ; $E86F LDA #gold
+    DB $85,$C0 ; $E871 STA ,U+
+    DB $44,$18 ; $E873 LDB #24 glyphs
+    DB $84,$80 ; $E875 LDA ,X+
+    DB $25,$C0 ; $E877 STA ,U+
+    DB $72 ; $E879 DECB
+    DB $AE,$F9 ; $E87A BNE copy glyph
+    DB $AE,$9E ; $E87C LDA #text terminator
+    DB $2F,$C0 ; $E87E STA ,U+
+    DB $EE,$70,$87 ; $E880 LDD #tile address in Z80 order
+    DB $6F,$C1 ; $E883 STD ,U++
+    DB $A4,$01 ; $E885 LDA #gold
+    DB $25,$C0 ; $E887 STA ,U+
+    DB $EE,$18 ; $E889 LDB #24 glyphs
+    DB $2E,$80 ; $E88B LDA ,X+
+    DB $8F,$C0 ; $E88D STA ,U+
+    DB $D2 ; $E88F DECB
+    DB $04,$F9 ; $E890 BNE copy glyph
+    DB $04,$9E ; $E892 LDA #text terminator
+    DB $85,$C0 ; $E894 STA ,U+
+    DB $A2,$B8 ; $E896 BRA acknowledge both rows
+    DEFS $E8C0-$,$FF
+    ASSERT $ == $E8C0
+    ASSERT $ == $E8C0 ; Board 4
+    DB $83,$83,$83,$A7,$B1,$F5,$83,$01,$48,$01,$83,$A7
+    DB $B1,$F5,$6D,$83,$B5,$0F,$37,$39,$67,$83,$83,$83
+    DB $9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E
+    DB $9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E
+    ASSERT $ == $E8F0 ; Board 8
+    DB $83,$83,$83,$83,$83,$83,$9D,$0F,$39,$83,$48,$39
+    DB $83,$3A,$B1,$6D,$0F,$67,$83,$83,$83,$83,$83,$83
+    DB $9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E
+    DB $9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E
+    ASSERT $ == $E920 ; Board 12
+    DB $83,$83,$83,$EE,$83,$2A,$48,$47,$47,$0F,$6D,$83
+    DB $EE,$FA,$FA,$0F,$EE,$6D,$0F,$01,$67,$83,$83,$83
+    DB $9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E
+    DB $9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E
+    ASSERT $ == $E950 ; Board 16
+    DB $83,$83,$83,$83,$83,$83,$83,$83,$47,$48,$DC,$0F
+    DB $83,$B1,$47,$67,$83,$83,$83,$83,$83,$83,$83,$83
+    DB $9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E
+    DB $9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E
+    ASSERT $ == $E980 ; Board 20
+    DB $83,$83,$83,$83,$83,$83,$83,$83,$AE,$48,$DC,$39
+    DB $B1,$8B,$A7,$67,$83,$83,$83,$83,$83,$83,$83,$83
+    DB $9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E
+    DB $9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E
+    ASSERT $ == $E9B0 ; Board 24
+    DB $83,$83,$83,$83,$83,$83,$83,$7F,$EE,$FA,$FA,$A7
+    DB $83,$0F,$47,$01,$67,$83,$83,$83,$83,$83,$83,$83
+    DB $9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E
+    DB $9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E
+    ASSERT $ == $E9E0 ; Board 28
+    DB $83,$FA,$6D,$B1,$AE,$0F,$01,$83,$9D,$6D,$0F,$EE
+    DB $39,$83,$40,$F5,$37,$39,$48,$DC,$0F,$67,$83,$83
+    DB $9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E
+    DB $9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E
+    ASSERT $ == $EA10 ; Board 32
+    DB $83,$83,$83,$83,$0F,$0D,$39,$6D,$0F,$3A,$0F,$83
+    DB $DC,$B1,$8B,$8B,$0F,$DC,$39,$67,$83,$83,$83,$83
+    DB $9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E
+    DB $9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E
+    ASSERT $ == $EA40 ; Board 36
+    DB $83,$83,$83,$83,$83,$37,$F5,$FA,$0F,$6D,$83,$0F
+    DB $0D,$DC,$0F,$0F,$01,$67,$83,$83,$83,$83,$83,$83
+    DB $9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E
+    DB $9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E
+    ASSERT $ == $EA70 ; Board 40
+    DB $83,$83,$83,$0F,$47,$0F,$3A,$48,$0F,$37,$83,$AE
+    DB $EE,$DC,$EE,$47,$39,$0F,$01,$67,$83,$83,$83,$83
+    DB $9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E
+    DB $9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E
+    ASSERT $ == $EAA0 ; Board 44
+    DB $83,$83,$83,$47,$B1,$83,$3A,$0F,$6D,$DC,$A7,$83
+    DB $EE,$DC,$7F,$48,$0F,$AE,$0F,$67,$83,$83,$83,$83
+    DB $9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E
+    DB $9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E
+    ASSERT $ == $EAD0 ; Board 48
+    DB $83,$83,$83,$83,$83,$EE,$48,$47,$D9,$39,$83,$47
+    DB $B1,$83,$2A,$EE,$A7,$67,$83,$83,$83,$83,$83,$83
+    DB $9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E
+    DB $9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E
+    ASSERT $ == $EB00 ; Board 52
+    DB $83,$83,$83,$83,$83,$83,$37,$F5,$FA,$6D,$0F,$3A
+    DB $0F,$83,$01,$B1,$67,$83,$83,$83,$83,$83,$83,$83
+    DB $9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E
+    DB $9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E
+    ASSERT $ == $EB30 ; Board 56
+    DB $83,$83,$83,$83,$83,$83,$83,$37,$F5,$DC,$DC,$0F
+    DB $37,$37,$0F,$01,$67,$83,$83,$83,$83,$83,$83,$83
+    DB $9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E
+    DB $9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E
+    ASSERT $ == $EB60 ; Board 60
+    DB $83,$83,$83,$A7,$B1,$F5,$83,$EE,$6D,$0F,$83,$47
+    DB $B1,$39,$83,$0F,$6D,$6D,$B1,$6D,$67,$83,$83,$83
+    DB $9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E
+    DB $9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E
+    ASSERT $ == $EB90 ; Board 64
+    DB $83,$83,$83,$83,$83,$83,$B5,$48,$9D,$83,$B5,$F5
+    DB $B1,$47,$EE,$37,$67,$83,$83,$83,$83,$83,$83,$83
+    DB $9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E
+    DB $9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E
+    ASSERT $ == $EBC0 ; Board 68
+    DB $83,$83,$83,$83,$01,$6D,$0F,$EE,$3A,$83,$B5,$0F
+    DB $37,$39,$B1,$2A,$0F,$01,$67,$83,$83,$83,$83,$83
+    DB $9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E
+    DB $9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E,$9E
+    ASSERT $ == $EBF0 ; Board 72
+    DB $83,$83,$83,$EE,$8B,$8B,$83,$A7,$B1,$F5,$6D,$83
+    DB $0F,$EE,$6D,$93,$83,$EE,$6D,$0F,$83,$83,$83,$83
+    DB $83,$83,$83,$83,$83,$B5,$0F,$8B,$B1,$47,$9D,$83
+    DB $39,$B1,$83,$A7,$B1,$F5,$67,$83,$83,$83,$83,$83
+    ASSERT $ == $EC20
+    INCLUDE "../ending/guide-bonus.asm"
+TIME_LIMIT EQU 4500
+TIME_MULTIPLIER EQU 5
+TIME_SECONDS EQU $00
+TIME_HUNDREDS EQU $45
+    INCLUDE "../ending/time.asm"

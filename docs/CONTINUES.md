@@ -8,6 +8,11 @@ The right column shows **ADD COIN** until a credit is available. Each accepted c
 * A continue restores the DIP starting lives and resumes the same player's saved stage through the regular turn restore. The completed score enters the rankings with three blanks if it qualifies. That player's score and progress toward their next extra life start at zero. The high score and the other player's score and turn stay intact.
 * Declining or running out of time ends the run. A qualifying player enters initials before the normal handoff or game over. Clearing the third Earth bonus still goes through the ending and **ALL** ranking without a continue offer.
 
+The offer shows **SCORE** and **TIME PLAYED** for the player who just lost
+their last life. The clock stops while the offer is open. A continue starts
+a new score but keeps that player's accumulated play time, including earlier
+credits. Only finishing the third Earth chance stage pays the time bonus.
+
 ## Initials
 
 Move Up or Down through A through Z and blank. The second and third positions also have a back arrow, one step Down from A. Choose it to go back one position. Press **Fire** or either **Start** button to confirm one selection, including the back arrow. Release and press again for the next selection. Buttons already held when the screen opens are ignored until released. Confirming costs no credits. Upright players share the P1 joystick and Fire button. Cocktail P2 uses the P2 stick and Fire button.

@@ -7,7 +7,7 @@ END_CHECK:
     LD A,($9669)
     AND A
     JP Z,$0DBA
-    CALL $54FD ; Clear objects and both life HUD banks.
+    CALL TIME_REQUEST ; Clear objects and load the time report.
     CALL $0ECB ; Retire the player pieces before the Earth sprites.
     CALL $01D6 ; Begin the native row-at-a-time clear.
     LD A,19
@@ -31,7 +31,7 @@ END_ZERO:
     LD (HL),A
     INC HL
     DJNZ END_ZERO
-    LD HL,END_MESSAGE
+    LD HL,$A6C7 ; Congratulations text on the time page.
     CALL END_THREE
     LD HL,END_SECOND
     LD C,6
@@ -43,8 +43,7 @@ END_ZERO:
     CALL $1462
     LD C,1 ; END_ZERO left B=0 and the text writers preserve it.
     CALL $4311 ; Save the original reserve count on screen before paying it.
-    LD A,180
-    LD ($9465),A
+    CALL TIME_SHOW
     JR END_AMOUNT
 END_TALLY:
     LD HL,$9600
@@ -65,6 +64,7 @@ END_AMOUNT:
     LD HL,$9304
     LD DE,$8598
 END_NUMBER:
+    ASSERT $ == $3BEF
     LD C,1
     JP $0771
 END_HOLD:
@@ -83,7 +83,7 @@ END_HOLD:
     CALL $06C0
     LD HL,4
     ADD HL,DE
-    LD DE,$867C
+    LD DE,$867D
     JR END_NUMBER
 END_RETURN:
     CALL $4E92

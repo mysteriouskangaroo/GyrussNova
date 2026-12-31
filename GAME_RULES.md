@@ -45,8 +45,17 @@ The third Earth bonus plays in full, including its usual points and any
 earned extra lives. The player then sees Earth and hears the opening fanfare.
 
 Each spare ship earns 25,000 points. The ship in play earns nothing, and
-the ending payout cannot earn more ships. The ending shows the ship count multiplied by 25,000 and the resulting bonus.
-After about two seconds, the final score appears below for ten more seconds. The other player can finish their own trips.
+the ending payout cannot earn more ships. The ending shows the ship count
+multiplied by 25,000 and the resulting bonus. It also shows **TIME PLAYED**
+and a separate **TIME BONUS**. By default, each full tenth of a second saved
+under 75 minutes earns 5 points. Only finishing all three trips pays it.
+See [Time bonus settings](docs/PROGRESSION_TUNING.md#time-played-and-ending-bonus).
+
+Game over shows time played alongside the score. Each player's clock runs
+during live combat and playable chance stages, pauses between lives and
+stages, and carries over on a continue.
+
+After the spare ship tally and a pause of about two seconds, the final score appears below for ten more seconds. The other player can finish their own trips.
 
 The ranking table's **STAGE** column shows the stage the player reached.
 A loss on stage 41 records 41. Only finishing the third Earth bonus earns **ALL**.

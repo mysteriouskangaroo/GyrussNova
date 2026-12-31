@@ -788,7 +788,7 @@ GAME_OVER_PLAYER:
     LD ($9465),A ; Native attract-mode timeout.
     ASSERT $ == $099D
     CALL $3AF2
-    CALL $54FD ; Game over also needs object cleanup and the complete HUD erase.
+    CALL $3C5C ; Clear live objects and request the time display.
     DB $C3,$0B,$08 ; $09A3
 
 ; Pending orbs count as unfinished wave work; normal active-count/other gates remain.
@@ -1239,10 +1239,44 @@ BONUS_RESULT_BLANK:
     DB $91,$32,$02,$96,$32,$7E,$91,$32,$5E,$91 ; $0E83
     CALL PROG_EARLY_PREP ; Refresh this bonus stage's loop before the first preview.
     DB $21,$65,$94 ; $0E90
-    DB $36,$78,$3E,$0F,$32,$8E,$91,$3A,$42,$35,$32,$2C,$94,$C9,$21,$06 ; $0E93
-    DB $96,$CD,$C0,$0E,$D8,$21,$5E,$93,$34,$7E,$FE,$32,$20,$03,$32,$EE ; $0EA3
-    DB $91,$21,$08,$96,$CD,$C0,$0E,$D8,$2D,$CD,$C0,$0E,$C9,$7E,$C6,$01 ; $0EB3
-    DB $27,$77,$FE,$60,$D8,$36,$00,$C9,$21,$00,$98,$11,$04,$00,$AF,$06 ; $0EC3
+    DB $36,$78,$3E,$0F,$32,$8E,$91,$3A,$42,$35,$32,$2C,$94,$C9 ; $0E93
+    ASSERT $ == $0EA1
+; The native 50-second attack trigger counts all state-7 ticks, including
+; death. Give its 60-tick divider separate storage for each player.
+    LD A,($9662)
+    OR $18 ; Player index 0/1 selects $9F18/$9F19.
+    LD L,A
+    LD H,$9F
+    INC (HL)
+    LD A,(HL)
+    SUB 60
+    RET C
+    LD (HL),A
+    LD HL,$935E
+    INC (HL)
+    LD A,(HL)
+    CP 50
+    RET NZ
+    LD ($91EE),A
+    RET
+    ASSERT $ == $0EBB
+; Elapsed time in the existing player save. One group of 60 refreshes
+; is exactly 99 hundredths. No rounding until the result is displayed.
+PLAY_TICK:
+    LD HL,$9606
+    INC (HL)
+    LD A,(HL)
+    CP 60
+    RET C
+    LD (HL),0
+    INC L
+    INC (HL)
+    RET NZ
+    INC L
+    INC (HL)
+    RET
+    ASSERT $ == $0ECB
+    DB $21,$00,$98,$11,$04,$00,$AF,$06 ; $0ECB
     DB $3C,$77,$19,$10,$FC,$21,$00,$99,$06,$0E,$77,$19,$10,$FC,$21,$03 ; $0ED3
     DB $98,$06,$04,$77,$19,$10,$FC,$32,$FD,$A7,$32,$FC,$A7 ; $0EE3
     ASSERT $ == $0EF0
@@ -1270,8 +1304,10 @@ CAPTION_WARP_NAME:
     DB $CD,$BB
     DB $01,$3A,$A9,$37,$2A,$AA,$37,$DF,$AC,$D6,$EB,$C2,$00,$00,$C3,$0B ; $0F13
     DB $08,$21,$4C,$0F,$E5,$3A,$2C,$94,$F7,$1A,$5E,$B6,$46,$C2,$24,$09 ; $0F23
-    DB $35,$09,$39,$F9,$00,$04,$41,$8F,$2E,$F4,$43,$5C,$05,$CE,$86,$01 ; $0F33 (FAILURE at $0F40)
-    DB $93,$EE,$48,$8B,$F5,$6D,$0F,$9E,$34,$3A,$2B,$94,$3D,$CC,$04,$38 ; $0F43 (padding at $0F4B balances startup sum)
+    DB $35,$09,$39
+    DW $3C7B,$A1DA ; Attract 5 loads the guide, 6 shows it, 7 starts the demo clear.
+    DB $8F,$2E,$F4,$43,$5C,$05,$CE,$86,$01 ; $0F3A (FAILURE at $0F40)
+    DB $93,$EE,$48,$8B,$F5,$6D,$0F,$9E,$40,$3A,$2B,$94,$3D,$CC,$04,$38 ; $0F43 (padding at $0F4B balances startup sum)
     DB $3A,$06,$94,$A7,$CA,$67,$0F,$3A,$F1,$00,$32,$2B,$94,$3A,$12,$01 ; $0F53
     DB $32,$2C,$94,$C9,$3A,$40,$94,$A7,$C8,$3A,$2E,$94,$E6,$18,$C8,$CD ; $0F63
     DB $CB,$0E,$CD,$88,$5C,$CD,$D4,$5D,$3A,$2E,$94,$CB,$67,$20,$05,$CB ; $0F73

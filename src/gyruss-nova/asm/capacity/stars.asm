@@ -9,6 +9,8 @@
     JP NZ,$3804 ; Preserve the complete native ship-death particle behavior.
 STAR_LIVE:
     ASSERT $ == $9EB7
+    ; Both playable paths join here. Regular death takes the branch above.
+    CALL $0EBB
     LD A,($922E)
     CP 16
     JR NC,STAR_ZERO ; Population alone can suppress all optional stars.
@@ -67,10 +69,5 @@ STAR_CLEAR_PAIR:
     LD DE,4
     XOR A
     LD HL,$9918 ; Retired original enemy-shot views: decorative during live play.
-    LD B,8
-STAR_CLEAR_IDLE_VIEWS:
-    LD (HL),A
-    ADD HL,DE
-    DJNZ STAR_CLEAR_IDLE_VIEWS
-    RET
+    JP $3C52 ; Clear the eight old views in pairs.
     ASSERT $ <= $9F18

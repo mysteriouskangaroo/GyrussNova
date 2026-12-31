@@ -33,7 +33,7 @@ PROG_FIRE_GATE EQU $A660
 PROG_BONUS_EXTRA EQU $A680 ; Retired alias; now SPEED_CLOCK, never extra displacement.
 PROG_STAGE_PREP EQU $A6B0
 PROG_INIT EQU $3349
-PROG_ENTRY_CACHE EQU $9F18 ; Retired vector caches, unused/reserved.
+PROG_ENTRY_CACHE EQU $9F18 ; Retired vector caches now hold P1/P2 attack dividers.
 PROG_ENEMY_CACHE EQU $9F19
 PROG_BOOT EQU $06CB
 SPEED_CHANCE_RENDER EQU $51F2
